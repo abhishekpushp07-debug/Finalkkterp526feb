@@ -245,6 +245,12 @@ const PartiesPage = () => {
                     <div className="space-y-1 text-sm text-slate-600">
                       {party.phone && <p>{party.phone}</p>}
                       {party.gstin && <p>GSTIN: {party.gstin}</p>}
+                      {party.party_type === 'staff' && (
+                        <p className="flex items-center gap-1 text-xs text-indigo-600">
+                          <MapPin className="w-3 h-3" />
+                          {party.assigned_site_id ? (sites || []).find(s => s.id === party.assigned_site_id)?.name || 'Assigned Site' : 'Office (Default)'}
+                        </p>
+                      )}
                       {party.opening_balance > 0 && (
                         <p className="font-medium">
                           Opening: ₹{party.opening_balance.toLocaleString('en-IN')} {party.opening_balance_type.toUpperCase()}
