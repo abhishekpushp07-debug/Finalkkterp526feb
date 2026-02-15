@@ -114,6 +114,7 @@ const ExpensesPage = () => {
                     <th>Mode</th>
                     <th>Amount</th>
                     <th>Check</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
