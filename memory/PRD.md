@@ -93,15 +93,17 @@ System: `audit_logs`, `number_series`
 - [x] ~~Integrate SmartSelectors into ChallanFormPage.js~~ ✅ DONE
 - [x] ~~Integrate SmartSelectors into GRNFormPage.js~~ ✅ DONE
 - [x] ~~Add attachment upload to PaymentDetailPage and ExpenseDetailPage~~ ✅ DONE
-- [ ] Integrate SmartSelectors into BillFormPage.js
+- [x] ~~Integrate SmartSelectors into BillFormPage.js~~ ✅ DONE
+- [x] ~~Integrate SmartSelectors into ConsumptionFormPage.js~~ ✅ DONE
+- [x] ~~Integrate SmartSelectors into TransferFormPage.js~~ ✅ DONE
 
 ### P1 - Medium Priority
-- [ ] Rate auto-fill when item+supplier selected (API exists, frontend needs polish)
-- [ ] Unit auto-select based on item selection (implemented)
+- [ ] Rate auto-fill requires rate data - seed more item-supplier mappings with last_rate
 - [ ] Stock ledger frontend page
 - [ ] Inventory reports frontend page
 - [ ] Item-Unit mapping management UI
 - [ ] Item-Supplier mapping management UI
+- [ ] Site-Party mapping management UI
 
 ### P2 - Future Enhancements
 - [ ] Auto-GRN from Challan creation
