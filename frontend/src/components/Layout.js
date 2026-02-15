@@ -192,6 +192,13 @@ const Layout = () => {
 
   const p2Items = [
     { path: '/p2', label: 'P2 Dashboard', icon: FileText, permission: null },
+    { path: '/reports/p2', label: 'P2 Reports', icon: BarChart3, permission: 'report_view' },
+  ];
+
+  const fdBgItems = [
+    { path: '/fd', label: 'Fixed Deposits', icon: Landmark, permission: null },
+    { path: '/bg', label: 'Bank Guarantees', icon: Shield, permission: null },
+    { path: '/reports/fd-bg', label: 'FD & BG Reports', icon: BarChart3, permission: 'report_view' },
   ];
 
   const filteredMenuItems = menuItems.filter(
