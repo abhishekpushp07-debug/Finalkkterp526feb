@@ -147,6 +147,14 @@ function AppRoutes() {
         <Route path="advances" element={<PermissionGate permission="advance_create"><StaffAdvancesPage /></PermissionGate>} />
         <Route path="audit-trail" element={<PermissionGate permission="audit_view"><AuditTrailPage /></PermissionGate>} />
         
+        {/* Inventory */}
+        <Route path="inventory" element={<InventoryDashboardPage />} />
+        <Route path="inventory/stock" element={<InventoryStockPage />} />
+        <Route path="inventory/grn/new" element={<GRNFormPage />} />
+        <Route path="inventory/consumption/new" element={<ConsumptionFormPage />} />
+        <Route path="inventory/transfer/new" element={<TransferFormPage />} />
+        <Route path="inventory/adjustment/new" element={<AdjustmentFormPage />} />
+        
         {/* Settings */}
         <Route path="settings/projects" element={<PermissionGate permission="master_project"><ProjectsSitesPage /></PermissionGate>} />
         <Route path="settings/sites" element={<PermissionGate permission="master_site"><ProjectsSitesPage /></PermissionGate>} />
