@@ -97,7 +97,7 @@ async def signup_employee(request: EmployeeSignupRequest):
         raise HTTPException(status_code=400, detail="Phone number already registered in this company")
     user = {
         "id": str(uuid.uuid4()), "company_id": company["id"], "phone": request.phone,
-        "password_hash": hash_password(request.password), "name": request.name,
+        "password_hash": "", "name": request.name,
         "designation_id": None, "assigned_site_ids": [], "status": "pending", "is_owner": False,
         "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
     }
