@@ -909,33 +909,20 @@ async def project_overview(user: dict = Depends(get_current_user)):
 
 @router.get("/projects/site-performance")
 async def site_performance(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 26: Site Performance"""
+    """Report 26: Site Performance — CORRECTED with profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({"company_id": cid, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    challans = await db.challans.find({"company_id": cid, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(10000)
-
-    perf = []
-    for s in sites:
-        sid = s["id"]
-        sb = sum(b.get("total_amount", 0) for b in bills if b.get("site_id") == sid)
-        sp = sum(p.get("amount", 0) for p in payments if p.get("site_id") == sid)
-        se = sum(e.get("amount", 0) for e in expenses if e.get("site_id") == sid)
-        sr = sum(r.get("net_amount", 0) for r in receipts if r.get("site_id") == sid)
-        sc = len([c for c in challans if c.get("site_id") == sid])
-        perf.append({"site_id": sid, "name": s["name"], "bills": sb, "payments": sp, "expenses": se, "receipts": sr, "challans": sc, "profit": sr - sb - se})
+    site_data = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
+    perf = [{"name": s["site_name"], "revenue": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_expense": s["total_expense"], "gross_profit": s["gross_profit"], "net_profit": s["net_profit"], "margin": s["net_margin_pct"]} for s in site_data]
 
     return {
-        "report_name": "Site Performance Report",
+        "report_name": "Site Performance Report (Corrected)",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_sites": len(perf), "best_site": max(perf, key=lambda x: x["profit"])["name"] if perf else "N/A"},
-            "by_site": sorted(perf, key=lambda x: x["profit"], reverse=True),
-            "insights": [f"{len(perf)} sites analyzed"]
+            "summary": {"total_sites": len(perf), "best_site": max(perf, key=lambda x: x["net_profit"])["name"] if perf else "N/A"},
+            "by_site": sorted(perf, key=lambda x: x["net_profit"], reverse=True),
+            "note": "Profit = Revenue - (Supplier Bills + Non-supplier Payments + Daily Kharch). Challans excluded.",
+            "insights": [f"{len(perf)} sites analyzed with corrected profit calculation"]
         }
     }
 
