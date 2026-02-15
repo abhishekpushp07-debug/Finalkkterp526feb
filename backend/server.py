@@ -1854,7 +1854,9 @@ async def verify_entry(
         "govt_receipts": db.govt_receipts,
         "loans": db.loans,
         "interest_entries": db.interest_entries,
-        "staff_advances": db.staff_advances
+        "staff_advances": db.staff_advances,
+        "stock_transactions": db.stock_transactions,
+        "stock_transfers": db.stock_transfers
     }
     
     collection = module_map.get(module)
