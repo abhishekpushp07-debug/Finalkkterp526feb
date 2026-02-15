@@ -315,7 +315,9 @@ const DashboardPage = () => {
         )}
 
         {/* Quick Actions & Activity */}
+        {(isWidgetVisible('quick_actions') || isWidgetVisible('recent_activity')) && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {isWidgetVisible('quick_actions') && (
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <h2 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Quick Actions</h2>
             <div className="space-y-2">
