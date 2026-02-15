@@ -65,10 +65,12 @@ const PaymentFormPage = () => {
   };
 
   const handleTypeChange = (type) => {
-    const map = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff' };
-    const pt = map[type] || 'supplier';
-    setFormData({ ...formData, payment_type: type, party_type: pt, party_id: '' });
-    partyAPI.getParties(pt).then(r => setParties(r.data.parties || []));
+    // Find the payment type from master to get applicable party types
+    const pt = paymentTypes.find(p => p.code === type);
+    const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff' };
+    let targetPartyType = partyTypeMap[type] || (pt?.applicable_party_types?.[0]) || 'supplier';
+    setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '' });
+    partyAPI.getParties(targetPartyType).then(r => setParties(r.data.parties || []));
   };
 
   const handlePartyChange = async (partyId) => {
