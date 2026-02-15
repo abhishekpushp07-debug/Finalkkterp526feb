@@ -1926,6 +1926,45 @@ async def create_loan(request: LoanRequest, user: dict = Depends(require_permiss
     
     return {"message": "Loan created", "loan": serialize_doc(loan)}
 
+@api_router.get("/loans/{loan_id}/interest-entries")
+async def get_interest_entries(loan_id: str, user: dict = Depends(get_current_user)):
+    """Get interest entries for a loan"""
+    loan = await db.loans.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not loan:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    entries = await db.interest_entries.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    total_due = sum(e.get("interest_due", 0) for e in entries)
+    total_paid = sum(e.get("interest_paid", 0) for e in entries)
+    balance = total_due - total_paid
+    return {"entries": entries, "summary": {"total_due": total_due, "total_paid": total_paid, "balance": balance, "status": "advance" if balance < 0 else ("paid" if balance == 0 else "due")}}
+
+class InterestEntryRequest(BaseModel):
+    period_label: str
+    interest_due: float
+    interest_paid: float
+    remarks: Optional[str] = None
+
+@api_router.post("/loans/{loan_id}/interest-entries")
+async def create_interest_entry(loan_id: str, request: InterestEntryRequest, user: dict = Depends(require_permission("loan_manage"))):
+    """Create interest entry for a loan"""
+    loan = await db.loans.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not loan:
+        raise HTTPException(status_code=404, detail="Loan not found")
+    entry_no = await get_next_number(user["company_id"], "interest", "INT")
+    balance = request.interest_due - request.interest_paid
+    entry = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"], "loan_id": loan_id,
+        "entry_no": entry_no, "period_label": request.period_label,
+        "interest_due": request.interest_due, "interest_paid": request.interest_paid,
+        "balance": balance, "status": "advance" if balance < 0 else ("paid" if balance == 0 else "due"),
+        "remarks": request.remarks, "checked_status": "unchecked",
+        "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.interest_entries.insert_one(entry)
+    await create_audit_log(user["company_id"], "interest_entry", entry["id"], "create", user["id"], user["name"], after_data=entry)
+    return {"message": "Interest entry created", "entry": serialize_doc(entry)}
+
 # ==================== Staff Advance Routes ====================
 
 @api_router.get("/staff-advances")
