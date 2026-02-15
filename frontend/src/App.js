@@ -121,26 +121,26 @@ function AppRoutes() {
         <Route path="expenses/:id/edit" element={<PermissionGate permission="expense_create"><ExpenseFormPage /></PermissionGate>} />
         
         {/* Receipts */}
-        <Route path="receipts" element={<ReceiptsPage />} />
-        <Route path="receipts/new" element={<ReceiptFormPage />} />
+        <Route path="receipts" element={<PermissionGate permission="receipt_view"><ReceiptsPage /></PermissionGate>} />
+        <Route path="receipts/new" element={<PermissionGate permission="receipt_create"><ReceiptFormPage /></PermissionGate>} />
         
         {/* Checking */}
-        <Route path="checking" element={<CheckingPage />} />
+        <Route path="checking" element={<PermissionGate permission="checking_view"><CheckingPage /></PermissionGate>} />
         
         {/* Ledgers */}
-        <Route path="ledgers" element={<LedgersPage />} />
+        <Route path="ledgers" element={<PermissionGate permission="ledger_view"><LedgersPage /></PermissionGate>} />
         
         {/* Reports */}
-        <Route path="reports" element={<ReportsPage />} />
+        <Route path="reports" element={<PermissionGate permission="report_view"><ReportsPage /></PermissionGate>} />
         
         {/* Settings */}
-        <Route path="settings/projects" element={<ProjectsSitesPage />} />
-        <Route path="settings/sites" element={<ProjectsSitesPage />} />
-        <Route path="settings/parties" element={<PartiesPage />} />
-        <Route path="settings/items" element={<ItemsPage />} />
-        <Route path="settings/banks" element={<BanksPage />} />
-        <Route path="settings/users" element={<UsersPage />} />
-        <Route path="settings/designations" element={<DesignationsPage />} />
+        <Route path="settings/projects" element={<PermissionGate permission="master_project"><ProjectsSitesPage /></PermissionGate>} />
+        <Route path="settings/sites" element={<PermissionGate permission="master_site"><ProjectsSitesPage /></PermissionGate>} />
+        <Route path="settings/parties" element={<PermissionGate permission="master_party"><PartiesPage /></PermissionGate>} />
+        <Route path="settings/items" element={<PermissionGate permission="master_item"><ItemsPage /></PermissionGate>} />
+        <Route path="settings/banks" element={<PermissionGate permission="master_bank"><BanksPage /></PermissionGate>} />
+        <Route path="settings/users" element={<PermissionGate permission="user_manage"><UsersPage /></PermissionGate>} />
+        <Route path="settings/designations" element={<PermissionGate permission="designation_manage"><DesignationsPage /></PermissionGate>} />
       </Route>
       
       {/* Catch all */}
