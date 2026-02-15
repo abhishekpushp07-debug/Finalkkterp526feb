@@ -1,0 +1,139 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSite } from '../context/SiteContext';
+import { formatCurrency } from '../services/api';
+import { Send, Loader2, ArrowRight, Wallet } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+const RoznamchaTransferPage = () => {
+  const navigate = useNavigate();
+  const [wallets, setWallets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    from_wallet_id: '', to_wallet_id: '', amount: '',
+    entry_date: new Date().toISOString().slice(0, 10), narration: ''
+  });
+
+  useEffect(() => {
+    api.get('/api/roznamcha/wallets').then(r => { setWallets(r.data.wallets || []); setLoading(false); }).catch(() => { toast.error('Failed to load wallets'); setLoading(false); });
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.from_wallet_id || !form.to_wallet_id || !form.amount) { toast.error('Fill all required fields'); return; }
+    if (form.from_wallet_id === form.to_wallet_id) { toast.error('Cannot transfer to same wallet'); return; }
+    setSubmitting(true);
+    try {
+      const res = await api.post('/api/roznamcha/transfer', {
+        ...form, amount: parseFloat(form.amount),
+      });
+      toast.success(res.data.message);
+      setForm({ from_wallet_id: '', to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
+      // Refresh wallet balances
+      const r = await api.get('/api/roznamcha/wallets');
+      setWallets(r.data.wallets || []);
+    } catch (err) { toast.error(err.response?.data?.detail || 'Transfer failed'); }
+    finally { setSubmitting(false); }
+  };
+
+  const srcWallet = wallets.find(w => w.id === form.from_wallet_id);
+  const dstWallet = wallets.find(w => w.id === form.to_wallet_id);
+  const activeWallets = wallets.filter(w => w.active);
+
+  if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>;
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-6" data-testid="roznamcha-transfer-page">
+      <div className="flex items-center gap-3">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600"><Send className="w-6 h-6 text-white" /></div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Quick Transfer</h1>
+          <p className="text-sm text-slate-500">Move cash between wallets (NOT an expense)</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+          {/* From → To visual */}
+          <div className="grid grid-cols-5 gap-3 items-end">
+            <div className="col-span-2">
+              <label className="text-xs text-slate-500 block mb-1">From Wallet *</label>
+              <Select value={form.from_wallet_id} onValueChange={v => setForm(f => ({ ...f, from_wallet_id: v }))}>
+                <SelectTrigger data-testid="from-wallet"><SelectValue placeholder="Select source..." /></SelectTrigger>
+                <SelectContent>{activeWallets.map(w => <SelectItem key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
+              </Select>
+              {srcWallet && <p className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(srcWallet.current_balance)}</p>}
+            </div>
+            <div className="flex justify-center pb-2"><ArrowRight className="w-6 h-6 text-indigo-400" /></div>
+            <div className="col-span-2">
+              <label className="text-xs text-slate-500 block mb-1">To Wallet *</label>
+              <Select value={form.to_wallet_id} onValueChange={v => setForm(f => ({ ...f, to_wallet_id: v }))}>
+                <SelectTrigger data-testid="to-wallet"><SelectValue placeholder="Select destination..." /></SelectTrigger>
+                <SelectContent>{activeWallets.filter(w => w.id !== form.from_wallet_id).map(w => <SelectItem key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
+              </Select>
+              {dstWallet && <p className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(dstWallet.current_balance)}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs text-slate-500 block mb-1">Amount *</label>
+              <Input type="number" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0" className="text-lg" data-testid="transfer-amount" />
+            </div>
+            <div>
+              <label className="text-xs text-slate-500 block mb-1">Date *</label>
+              <Input type="date" value={form.entry_date} onChange={e => setForm(f => ({ ...f, entry_date: e.target.value }))} className="text-lg" data-testid="transfer-date" />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs text-slate-500 block mb-1">Note / Narration</label>
+            <Input value={form.narration} onChange={e => setForm(f => ({ ...f, narration: e.target.value }))} placeholder="e.g. Cash given for site expenses" data-testid="transfer-narration" />
+          </div>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+          <strong>Note:</strong> Wallet transfers are NOT company expenses. This only moves cash from one wallet to another. To record an actual expense, use the "Spend (Expense)" button in the wallet ledger.
+        </div>
+
+        <div className="flex justify-end gap-3">
+          <Button type="button" variant="outline" onClick={() => navigate('/roznamcha/wallets')}>Cancel</Button>
+          <Button type="submit" disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700" data-testid="submit-transfer-btn">
+            {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+            Execute Transfer
+          </Button>
+        </div>
+      </form>
+
+      {/* Recent wallet balances */}
+      {activeWallets.length > 0 && (
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-700 mb-3">Wallet Balances</h3>
+          <div className="space-y-2">
+            {activeWallets.map(w => (
+              <div key={w.id} className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/roznamcha/ledger/${w.id}`)} data-testid={`wallet-bal-${w.id}`}>
+                <div className="flex items-center gap-2">
+                  <Wallet className="w-4 h-4 text-slate-400" />
+                  <span className="text-sm text-slate-700">{w.name}</span>
+                  <span className="text-xs text-slate-400">({w.wallet_type})</span>
+                </div>
+                <span className={`text-sm font-semibold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default RoznamchaTransferPage;
