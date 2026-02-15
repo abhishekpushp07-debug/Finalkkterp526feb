@@ -33,6 +33,12 @@ import DesignationsPage from './pages/DesignationsPage';
 import LoansPage from './pages/LoansPage';
 import StaffAdvancesPage from './pages/StaffAdvancesPage';
 import AuditTrailPage from './pages/AuditTrailPage';
+import InventoryDashboardPage from './pages/InventoryDashboardPage';
+import InventoryStockPage from './pages/InventoryStockPage';
+import GRNFormPage from './pages/GRNFormPage';
+import ConsumptionFormPage from './pages/ConsumptionFormPage';
+import TransferFormPage from './pages/TransferFormPage';
+import AdjustmentFormPage from './pages/AdjustmentFormPage';
 
 // Layout & Components
 import Layout from './components/Layout';
