@@ -464,3 +464,201 @@ class NumberSeries(BaseModel):
     prefix: str
     current_number: int = 0
     financial_year: str  # e.g., "2024-25"
+
+
+
+# ==================== Smart Masters & Mappings ====================
+
+class UnitOfMeasurement(BaseModel):
+    """Standard units of measurement"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str  # e.g., "Kilogram", "Bags", "Cubic Meter"
+    symbol: str  # e.g., "Kg", "Bags", "Cum"
+    unit_type: str  # weight, volume, count, length, area
+    conversion_factor: float = 1.0  # relative to base unit
+    base_unit_id: Optional[str] = None  # for conversion
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class ItemCategory(BaseModel):
+    """Item categories for grouping materials"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str  # e.g., "Cement", "Steel", "Sand", "Electrical"
+    code: Optional[str] = None
+    parent_id: Optional[str] = None  # for sub-categories
+    description: Optional[str] = None
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class ItemUnitMapping(BaseModel):
+    """Valid units for each item"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    item_id: str
+    unit_id: str
+    is_primary: bool = False  # default unit for this item
+    conversion_factor: float = 1.0  # to primary unit
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+
+class ItemSupplierMapping(BaseModel):
+    """Which suppliers supply which items with rates"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    item_id: str
+    supplier_party_id: str  # party with type=supplier
+    unit_id: Optional[str] = None
+    last_rate: float = 0.0
+    min_order_qty: float = 0.0
+    lead_time_days: int = 0
+    is_preferred: bool = False
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class RateContract(BaseModel):
+    """Pre-negotiated rates with suppliers"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    contract_no: str
+    supplier_party_id: str
+    item_id: str
+    unit_id: str
+    rate: float
+    valid_from: datetime
+    valid_to: datetime
+    min_qty: float = 0.0
+    max_qty: Optional[float] = None
+    terms: Optional[str] = None
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class SitePartyMapping(BaseModel):
+    """Which parties are associated with which sites"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    site_id: str
+    party_id: str
+    relationship: str  # supplier, subcontractor, labour_contractor
+    is_active: bool = True
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+
+class ExpenseCategory(BaseModel):
+    """Standard expense categories"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str  # e.g., "Fuel", "Travel", "Repairs"
+    code: Optional[str] = None
+    parent_id: Optional[str] = None
+    is_reimbursable: bool = False
+    requires_approval: bool = False
+    gl_code: Optional[str] = None  # for accounting
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class Vehicle(BaseModel):
+    """Company or registered vehicles"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    vehicle_no: str
+    vehicle_type: str  # truck, tipper, jcb, mixer
+    owner_type: str  # own, hired
+    owner_party_id: Optional[str] = None  # if hired, link to party
+    capacity: Optional[str] = None
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class LabourCategory(BaseModel):
+    """Types of labour with standard rates"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str  # Mistry, Helper, Operator, Welder
+    code: Optional[str] = None
+    daily_rate: float = 0.0
+    overtime_rate: float = 0.0
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class Equipment(BaseModel):
+    """Company equipment/machinery"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str  # JCB, Concrete Mixer, Vibrator
+    code: Optional[str] = None
+    equipment_type: str  # heavy, light, tools
+    owner_type: str  # own, hired
+    owner_party_id: Optional[str] = None
+    hourly_rate: float = 0.0
+    daily_rate: float = 0.0
+    current_site_id: Optional[str] = None
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class CostCenter(BaseModel):
+    """Cost centers for expense categorization"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str
+    code: str
+    site_id: Optional[str] = None
+    parent_id: Optional[str] = None
+    budget: float = 0.0
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+class HSNCode(BaseModel):
+    """GST HSN codes master"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    code: str  # e.g., "2523", "7213"
+    description: str
+    gst_rate: float = 18.0
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+
+class Department(BaseModel):
+    """Organizational departments"""
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=generate_id)
+    company_id: str
+    name: str  # Accounts, Procurement, Site Operations
+    code: Optional[str] = None
+    head_user_id: Optional[str] = None
+    status: str = "active"
+    created_by: str
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
