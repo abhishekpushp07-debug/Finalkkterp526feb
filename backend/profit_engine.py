@@ -259,7 +259,7 @@ async def calculate_profit(
     # Supplier bills → default to direct_cost
     # EXCLUDE site_to_site bills from supplier_bill_expense (they're tracked separately)
     direct_cost = supplier_bill_expense + payment_by_category.get("direct_cost", 0)
-    overhead = daily_kharch_total + roznamcha_expense_total + p2_commission_total + payment_by_category.get("overhead", 0)
+    overhead = daily_kharch_total + roznamcha_expense_total + p2_commission_total + bg_charges_total + payment_by_category.get("overhead", 0)
     interest = payment_by_category.get("interest", 0)
 
     # Add internal transfer expense if enabled or if site-level view
