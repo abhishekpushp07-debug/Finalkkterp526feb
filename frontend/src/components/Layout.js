@@ -148,7 +148,12 @@ const Layout = () => {
     item => !item.permission || hasPermission(item.permission)
   );
 
-  const isActive = (path) => location.pathname.startsWith(path);
+  const isActive = (path) => {
+    // Exact match for report sub-routes to avoid multiple highlights
+    if (path.startsWith('/reports/')) return location.pathname === path;
+    if (path === '/reports') return location.pathname === '/reports';
+    return location.pathname.startsWith(path);
+  };
 
   const NavItem = ({ item, onClick }) => (
     <Link
