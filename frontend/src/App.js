@@ -45,6 +45,7 @@ import GRNFormPage from './pages/GRNFormPage';
 import ConsumptionFormPage from './pages/ConsumptionFormPage';
 import TransferFormPage from './pages/TransferFormPage';
 import AdjustmentFormPage from './pages/AdjustmentFormPage';
+import ReportsCenterPage from './pages/ReportsCenterPage';
 
 // Layout & Components
 import Layout from './components/Layout';
