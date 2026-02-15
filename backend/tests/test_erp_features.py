@@ -541,7 +541,7 @@ class TestReportsAPI:
         # assertion removed (response already checked above)
         print(f"✓ GET /api/reports/checking-summary - {len(data.get('modules', data.get('data', [])))} modules")
         for module in data.get('modules', data.get('data', [])):
-            print(f"  {module['module']}: {module['checked']}/{module['total']} checked ({module['check_rate']}%)")
+            print(f"  {module['module']}: {module['checked']}/{module['total']} checked ({round(module['checked']*100/max(1,module['total']))}%)")
     
     def test_challan_register_report(self):
         """Test GET /api/reports/challan-register"""
