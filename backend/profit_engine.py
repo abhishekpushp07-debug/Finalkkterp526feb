@@ -267,6 +267,9 @@ async def calculate_profit(
         direct_cost += internal_transfer_expense
         revenue += internal_transfer_income
 
+    # Add FD interest income
+    revenue += fd_interest_income
+
     total_expense = direct_cost + overhead + interest
     gross_profit = revenue - direct_cost
     net_profit = revenue - total_expense
