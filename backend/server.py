@@ -2084,8 +2084,16 @@ async def get_audit_logs(
     total = await db.audit_logs.count_documents(query)
     logs = await db.audit_logs.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
     
-    # Add user names
+    # Sanitize ObjectIds and add user names
+    import json
     for log in logs:
+        # Remove any nested ObjectIds by converting to JSON-safe format
+        for field in ["before_data", "after_data", "changes"]:
+            if log.get(field):
+                try:
+                    log[field] = json.loads(json.dumps(log[field], default=str))
+                except Exception:
+                    log[field] = None
         if log.get("user_id"):
             u = await db.users.find_one({"id": log["user_id"]}, {"_id": 0, "name": 1, "phone": 1})
             log["user_phone"] = u["phone"] if u else None
