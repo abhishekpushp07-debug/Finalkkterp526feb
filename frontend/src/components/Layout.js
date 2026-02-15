@@ -84,6 +84,18 @@ const Layout = () => {
       icon: BarChart3,
       permission: 'report_view' 
     },
+    { 
+      path: '/loans', 
+      label: 'Loans', 
+      icon: Landmark,
+      permission: 'loan_manage' 
+    },
+    { 
+      path: '/advances', 
+      label: 'Staff Advances', 
+      icon: Wallet,
+      permission: 'advance_create' 
+    },
   ];
 
   const settingsItems = [
