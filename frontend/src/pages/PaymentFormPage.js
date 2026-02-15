@@ -35,9 +35,14 @@ const PaymentFormPage = () => {
 
   const loadInitialData = async () => {
     try {
-      const [pRes, bRes] = await Promise.all([partyAPI.getParties('supplier'), bankAPI.getBankAccounts()]);
+      const [pRes, bRes, ptRes] = await Promise.all([
+        partyAPI.getParties('supplier'),
+        bankAPI.getBankAccounts(),
+        axios.get(`${API}/api/payment-types`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      ]);
       setParties(pRes.data.parties || []);
-      setBanks(bRes.data.bank_accounts || []);
+      setBanks(bRes.data.bank_accounts || bRes.data.accounts || []);
+      setPaymentTypes(ptRes.data.payment_types || []);
     } catch {}
   };
 
