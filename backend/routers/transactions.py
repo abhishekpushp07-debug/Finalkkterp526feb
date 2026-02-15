@@ -59,8 +59,17 @@ class BillRequest(BaseModel):
     source_challan_id: Optional[str] = None
     line_items: List[BillLineRequest] = []
     subtotal: float = 0.0
+    discount_type: str = "flat"
+    discount_value: float = 0.0
+    discount_amount: float = 0.0
+    transport_charge: float = 0.0
+    labour_charge: float = 0.0
+    other_charge: float = 0.0
+    gst_percent: float = 0.0
+    gst_amount: float = 0.0
     tax_amount: float = 0.0
     total_amount: float = 0.0
+    grand_total: float = 0.0
     due_date: Optional[str] = None
     remarks: Optional[str] = None
 
