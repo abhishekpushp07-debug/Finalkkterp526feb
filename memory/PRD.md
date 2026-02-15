@@ -90,14 +90,14 @@ System: `audit_logs`, `number_series`
 ## Remaining Backlog
 
 ### P0 - High Priority
-- [ ] Integrate SmartSelectors into ChallanFormPage.js (replace free-text with smart dropdowns)
+- [x] ~~Integrate SmartSelectors into ChallanFormPage.js~~ ✅ DONE
+- [x] ~~Integrate SmartSelectors into GRNFormPage.js~~ ✅ DONE
+- [x] ~~Add attachment upload to PaymentDetailPage and ExpenseDetailPage~~ ✅ DONE
 - [ ] Integrate SmartSelectors into BillFormPage.js
-- [ ] Integrate SmartSelectors into GRNFormPage.js
-- [ ] Attachment upload on Payments/Expenses detail pages
 
 ### P1 - Medium Priority
-- [ ] Rate auto-fill when item+supplier selected (use rate contracts)
-- [ ] Unit auto-select based on item selection
+- [ ] Rate auto-fill when item+supplier selected (API exists, frontend needs polish)
+- [ ] Unit auto-select based on item selection (implemented)
 - [ ] Stock ledger frontend page
 - [ ] Inventory reports frontend page
 - [ ] Item-Unit mapping management UI
