@@ -63,6 +63,9 @@ import RoznamchaLedgerPage from './pages/RoznamchaLedgerPage';
 import RoznamchaTransferPage from './pages/RoznamchaTransferPage';
 import RoznamchaExpenseReviewPage from './pages/RoznamchaExpenseReviewPage';
 import RoznamchaReportsPage from './pages/RoznamchaReportsPage';
+import P2DashboardPage from './pages/P2DashboardPage';
+import P2DealFormPage from './pages/P2DealFormPage';
+import P2DealDetailPage from './pages/P2DealDetailPage';
 
 // Layout & Components
 import Layout from './components/Layout';
