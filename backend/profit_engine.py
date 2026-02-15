@@ -288,6 +288,7 @@ async def calculate_profit(
             "daily_kharch": daily_kharch_total,
             "roznamcha_expenses": roznamcha_expense_total,
             "p2_commission": p2_commission_total,
+            "bg_charges": bg_charges_total,
             "internal_transfer_expense": internal_transfer_expense,
             "total": total_expense,
         },
