@@ -1689,6 +1689,34 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
     
     return {"message": "Expense created", "expense": serialize_doc(expense)}
 
+@api_router.get("/expenses/{expense_id}")
+async def get_expense(expense_id: str, user: dict = Depends(require_permission("expense_view"))):
+    """Get expense details"""
+    expense = await db.expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not expense:
+        raise HTTPException(status_code=404, detail="Expense not found")
+    site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
+    expense["site_name"] = site["name"] if site else None
+    return {"expense": expense}
+
+@api_router.put("/expenses/{expense_id}")
+async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
+    """Update expense"""
+    before = await db.expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before:
+        raise HTTPException(status_code=404, detail="Expense not found")
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site:
+        raise HTTPException(status_code=404, detail="Site not found")
+    update_data = {
+        "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"],
+        "category": request.category, "description": request.description, "party_id": request.party_id,
+        "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount,
+        "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.expenses.update_one({"id": expense_id}, {"$set": update_data})
+    return {"message": "Expense updated"}
+
 # ==================== Government Receipt Routes ====================
 
 @api_router.get("/govt-receipts")
