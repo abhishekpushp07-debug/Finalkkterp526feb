@@ -33,6 +33,7 @@ import DesignationsPage from './pages/DesignationsPage';
 import LoansPage from './pages/LoansPage';
 import StaffAdvancesPage from './pages/StaffAdvancesPage';
 import AuditTrailPage from './pages/AuditTrailPage';
+import MastersPage from './pages/MastersPage';
 import InventoryDashboardPage from './pages/InventoryDashboardPage';
 import InventoryStockPage from './pages/InventoryStockPage';
 import GRNFormPage from './pages/GRNFormPage';
