@@ -498,12 +498,12 @@ class TestRoznamchaModule:
     
     def test_60_profit_loss_includes_roznamcha(self, headers):
         """Verify profit engine includes roznamcha_expenses"""
-        response = requests.get(f"{BASE_URL}/api/reports/simple/profit-loss", headers=headers)
-        assert response.status_code == 200, f"Failed to get profit-loss: {response.text}"
+        response = requests.get(f"{BASE_URL}/api/profit-settings/reconciliation", headers=headers)
+        assert response.status_code == 200, f"Failed to get reconciliation: {response.text}"
         data = response.json()
         
         # Check for roznamcha_expenses in expenses breakdown
-        expenses = data.get("expenses", {})
+        expenses = data.get("expenses_for_profit", {})
         assert "roznamcha_expenses" in expenses, f"roznamcha_expenses not in profit report: {expenses.keys()}"
         print(f"Roznamcha expenses in profit: {expenses.get('roznamcha_expenses')}")
 
