@@ -689,33 +689,25 @@ async def d2_gross_profit(
 @router.get("/company/net-profit")
 async def d3_net_profit(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
+    checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D3: Simple Net Profit (Company)"""
-    cid = user["company_id"]
-    rq = {"company_id": cid}
-    bq = {"company_id": cid}
-    eq = {"company_id": cid}
-    apply_date_range(rq, "receipt_date", date_from, date_to)
-    apply_date_range(bq, "bill_date", date_from, date_to)
-    apply_date_range(eq, "expense_date", date_from, date_to)
-
-    receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(10000)
-    bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(10000)
-    expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
-    interest = await db.interest_entries.find({"company_id": cid}, {"_id": 0, "interest_due": 1}).to_list(5000)
-
-    revenue = sum(r.get("gross_amount", 0) for r in receipts)
-    direct_cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-    gp = revenue - direct_cost
-    office_exp = sum(e.get("amount", 0) for e in expenses if "office" in (e.get("category") or "").lower() or "admin" in (e.get("category") or "").lower())
-    other_exp = sum(e.get("amount", 0) for e in expenses) - office_exp
-    int_cost = sum(i.get("interest_due", 0) for i in interest)
-    np = gp - office_exp - int_cost - other_exp
-
+    """D3: Corrected Net Profit (Company). Uses profit engine."""
+    p = await calculate_profit(user["company_id"], date_from=date_from, date_to=date_to, checked=checked or "all")
     return {
-        "tiles": {"gross_profit": gp, "office_expense": office_exp, "interest": int_cost, "net_profit": np},
-        "table": [{"item": "Revenue", "amount": revenue}, {"item": "Direct Cost (Bills)", "amount": direct_cost}, {"item": "Gross Profit", "amount": gp}, {"item": "Office Expenses", "amount": office_exp}, {"item": "Other Expenses", "amount": other_exp}, {"item": "Interest", "amount": int_cost}, {"item": "Net Profit", "amount": np}]
+        "tiles": {"gross_profit": p["profit"]["gross_profit"], "overhead": p["cost_breakdown"]["overhead"], "interest": p["cost_breakdown"]["interest"], "net_profit": p["profit"]["net_profit"]},
+        "table": [
+            {"item": f"Revenue ({p['revenue']['basis'].title()} Receipts)", "amount": p["revenue"]["total"]},
+            {"item": "Supplier Bills (Accrual)", "amount": p["expenses"]["supplier_bills"]},
+            {"item": "Non-supplier Payments (Cash)", "amount": p["expenses"]["non_supplier_payments"]},
+            {"item": "Direct Cost", "amount": p["cost_breakdown"]["direct_cost"]},
+            {"item": "Gross Profit", "amount": p["profit"]["gross_profit"]},
+            {"item": "Daily Kharch", "amount": p["expenses"]["daily_kharch"]},
+            {"item": "Overhead", "amount": p["cost_breakdown"]["overhead"]},
+            {"item": "Interest", "amount": p["cost_breakdown"]["interest"]},
+            {"item": "Net Profit", "amount": p["profit"]["net_profit"]},
+        ],
+        "note": "Challans excluded. Supplier expense = Bills. Non-supplier expense = Payments."
     }
 
 
