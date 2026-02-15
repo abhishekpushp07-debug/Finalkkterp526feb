@@ -373,6 +373,29 @@ const PartiesPage = () => {
                   </div>
                 </div>
               </div>
+              {activeTab === 'staff' && (
+                <div className="col-span-2 border-t pt-4">
+                  <p className="text-sm font-medium text-slate-700 mb-3">Salary Site Assignment</p>
+                  <div className="space-y-2">
+                    <Label>Assigned Site (salary expense posts here)</Label>
+                    <Select
+                      value={formData.assigned_site_id || 'office_default'}
+                      onValueChange={(v) => setFormData({ ...formData, assigned_site_id: v === 'office_default' ? null : v })}
+                    >
+                      <SelectTrigger data-testid="assigned-site-select">
+                        <SelectValue placeholder="Office (Default)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="office_default">Office (Default)</SelectItem>
+                        {(sites || []).filter(s => !s.is_office).map(s => (
+                          <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-slate-400">If assigned to a site, salary expense counts toward that site's P&L.</p>
+                  </div>
+                </div>
+              )}
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>
