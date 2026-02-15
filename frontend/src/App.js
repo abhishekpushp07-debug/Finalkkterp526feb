@@ -12,8 +12,16 @@ import DashboardPage from './pages/DashboardPage';
 import ChallansPage from './pages/ChallansPage';
 import ChallanFormPage from './pages/ChallanFormPage';
 import BillsPage from './pages/BillsPage';
+import BillFormPage from './pages/BillFormPage';
 import PaymentsPage from './pages/PaymentsPage';
+import PaymentFormPage from './pages/PaymentFormPage';
+import ExpensesPage from './pages/ExpensesPage';
+import ExpenseFormPage from './pages/ExpenseFormPage';
+import ReceiptsPage from './pages/ReceiptsPage';
+import ReceiptFormPage from './pages/ReceiptFormPage';
 import CheckingPage from './pages/CheckingPage';
+import LedgersPage from './pages/LedgersPage';
+import ReportsPage from './pages/ReportsPage';
 import UsersPage from './pages/UsersPage';
 import PartiesPage from './pages/PartiesPage';
 import ProjectsSitesPage from './pages/ProjectsSitesPage';
@@ -62,7 +70,7 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
-// Placeholder pages for modules not fully implemented
+// Placeholder pages for modules not yet fully implemented
 const PlaceholderPage = ({ title, description }) => (
   <div className="glass-card p-8 text-center animate-slide-in">
     <h1 className="text-2xl font-bold text-slate-800 mb-2">{title}</h1>
@@ -70,10 +78,6 @@ const PlaceholderPage = ({ title, description }) => (
   </div>
 );
 
-const ExpensesPage = () => <PlaceholderPage title="Expenses" description="Manage office and site expenses" />;
-const ReceiptsPage = () => <PlaceholderPage title="Government Receipts" description="Track government payments and deductions" />;
-const LedgersPage = () => <PlaceholderPage title="Ledgers" description="View party-wise ledgers and balances" />;
-const ReportsPage = () => <PlaceholderPage title="Reports" description="Generate and export 40+ reports" />;
 const ItemsPage = () => <PlaceholderPage title="Items Master" description="Manage materials and services" />;
 const BanksPage = () => <PlaceholderPage title="Bank Accounts" description="Manage company bank accounts" />;
 const DesignationsPage = () => <PlaceholderPage title="Designations" description="Manage roles and permissions" />;
@@ -99,18 +103,22 @@ function AppRoutes() {
         
         {/* Bills */}
         <Route path="bills" element={<BillsPage />} />
-        <Route path="bills/new" element={<BillsPage />} />
+        <Route path="bills/new" element={<BillFormPage />} />
         <Route path="bills/:id" element={<BillsPage />} />
+        <Route path="bills/:id/edit" element={<BillFormPage />} />
         
         {/* Payments */}
         <Route path="payments" element={<PaymentsPage />} />
-        <Route path="payments/new" element={<PaymentsPage />} />
+        <Route path="payments/new" element={<PaymentFormPage />} />
+        <Route path="payments/:id" element={<PaymentsPage />} />
         
         {/* Expenses */}
         <Route path="expenses" element={<ExpensesPage />} />
+        <Route path="expenses/new" element={<ExpenseFormPage />} />
         
         {/* Receipts */}
         <Route path="receipts" element={<ReceiptsPage />} />
+        <Route path="receipts/new" element={<ReceiptFormPage />} />
         
         {/* Checking */}
         <Route path="checking" element={<CheckingPage />} />
