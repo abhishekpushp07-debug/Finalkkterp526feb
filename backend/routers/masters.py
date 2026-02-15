@@ -2,27 +2,67 @@
 Smart Masters Router - CRUD for all master data and smart selection endpoints
 """
 from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import List, Optional
 from datetime import datetime, timezone
 from pydantic import BaseModel
+from motor.motor_asyncio import AsyncIOMotorClient
+import os
 import uuid
+
+from auth import decode_access_token, DEFAULT_PERMISSIONS
 
 router = APIRouter(prefix="/api/masters", tags=["Masters"])
 
-# Import will be done after we set up the dependency injection
-# These will be injected from server.py
-db = None
-get_current_user = None
-require_permission = None
-create_audit_log = None
+# Database connection (reuse from main)
+mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
+db_name = os.environ.get('DB_NAME', 'construction_erp')
+client = AsyncIOMotorClient(mongo_url)
+db = client[db_name]
 
-def init_router(database, auth_func, perm_func, audit_func):
-    """Initialize router with dependencies from main app"""
-    global db, get_current_user, require_permission, create_audit_log
-    db = database
-    get_current_user = auth_func
-    require_permission = perm_func
-    create_audit_log = audit_func
+security = HTTPBearer(auto_error=False)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    """Get current authenticated user"""
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    token = credentials.credentials
+    payload = decode_access_token(token)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    
+    if user.get("status") != "approved":
+        raise HTTPException(status_code=403, detail="User not approved")
+    
+    # Get designation permissions
+    permissions = []
+    if user.get("designation_id"):
+        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
+        if designation:
+            permissions = designation.get("permissions", [])
+            user["is_admin"] = designation.get("is_admin", False)
+    
+    if user.get("is_owner"):
+        user["is_admin"] = True
+        permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
+    
+    user["permissions"] = permissions
+    return user
+
+def require_permission(permission: str):
+    """Dependency to check if user has required permission"""
+    async def check(user: dict = Depends(get_current_user)):
+        if user.get("is_admin") or user.get("is_owner"):
+            return user
+        if permission not in user.get("permissions", []):
+            raise HTTPException(status_code=403, detail=f"Permission denied: {permission}")
+        return user
+    return check
 
 # ==================== Request Models ====================
 
