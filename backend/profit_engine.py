@@ -262,6 +262,7 @@ async def calculate_profit(
             "non_supplier_payments": non_supplier_payment_expense,
             "daily_kharch": daily_kharch_total,
             "roznamcha_expenses": roznamcha_expense_total,
+            "p2_commission": p2_commission_total,
             "internal_transfer_expense": internal_transfer_expense,
             "total": total_expense,
         },
