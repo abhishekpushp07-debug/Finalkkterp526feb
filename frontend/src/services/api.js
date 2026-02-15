@@ -196,6 +196,35 @@ export const uploadAPI = {
   }
 };
 
+// Masters API
+const MASTERS_API = `${BACKEND_URL}/api/masters`;
+export const mastersAPI = {
+  // Units
+  getUnits: (unitType) => axios.get(`${MASTERS_API}/units`, { params: { unit_type: unitType } }),
+  createUnit: (data) => axios.post(`${MASTERS_API}/units`, data),
+  // Item Categories
+  getItemCategories: () => axios.get(`${MASTERS_API}/item-categories`),
+  createItemCategory: (data) => axios.post(`${MASTERS_API}/item-categories`, data),
+  // Expense Categories
+  getExpenseCategories: () => axios.get(`${MASTERS_API}/expense-categories`),
+  // Vehicles
+  getVehicles: () => axios.get(`${MASTERS_API}/vehicles`),
+  // Labour Categories
+  getLabourCategories: () => axios.get(`${MASTERS_API}/labour-categories`),
+  // Equipment
+  getEquipment: () => axios.get(`${MASTERS_API}/equipment`),
+  // HSN Codes
+  getHSNCodes: (search) => axios.get(`${MASTERS_API}/hsn-codes`, { params: { search } }),
+  // Smart Selectors
+  smartItemSearch: (search, params) => axios.get(`${MASTERS_API}/smart/items`, { params: { search, ...params } }),
+  smartSupplierSearch: (search, params) => axios.get(`${MASTERS_API}/smart/suppliers`, { params: { search, ...params } }),
+  smartPartySearch: (search, params) => axios.get(`${MASTERS_API}/smart/parties`, { params: { search, ...params } }),
+  smartVehicleSearch: (search, params) => axios.get(`${MASTERS_API}/smart/vehicles`, { params: { search, ...params } }),
+  getUnitsForItem: (itemId) => axios.get(`${MASTERS_API}/smart/units-for-item/${itemId}`),
+  getSuppliersForItem: (itemId, siteId) => axios.get(`${MASTERS_API}/smart/suppliers-for-item/${itemId}`, { params: { site_id: siteId } }),
+  getSmartRate: (itemId, supplierId) => axios.get(`${MASTERS_API}/smart/rate`, { params: { item_id: itemId, supplier_id: supplierId } }),
+};
+
 // Helper function to format currency
 export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', {
