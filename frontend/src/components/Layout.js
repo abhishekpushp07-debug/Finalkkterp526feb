@@ -5,7 +5,8 @@ import { useSite } from '../context/SiteContext';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
-  Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2
+  Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
+  ArrowLeftRight, AlertTriangle, TrendingUp
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -66,6 +67,24 @@ const Layout = () => {
       icon: Landmark,
       permission: 'receipt_view' 
     },
+    {
+      path: '/site-transfers',
+      label: 'Site Transfers',
+      icon: ArrowLeftRight,
+      permission: null
+    },
+    {
+      path: '/outstanding/payables',
+      label: 'Payables',
+      icon: AlertTriangle,
+      permission: 'report_view'
+    },
+    {
+      path: '/outstanding/receivables',
+      label: 'Receivables',
+      icon: TrendingUp,
+      permission: 'report_view'
+    },
     { 
       path: '/checking', 
       label: 'Checking', 
@@ -113,6 +132,12 @@ const Layout = () => {
       label: 'Detailed Reports', 
       icon: FileText,
       permission: 'report_view' 
+    },
+    {
+      path: '/reports/site-transfers',
+      label: 'Site Transfer Reports',
+      icon: ArrowLeftRight,
+      permission: 'report_view'
     },
     { 
       path: '/loans', 
