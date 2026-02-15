@@ -5,95 +5,87 @@ Build a production-ready ERP web app for an Indian Government Contractor with mu
 
 ## Tech Stack
 - **Frontend**: React, React Router, Tailwind CSS, Shadcn UI, Axios, Recharts
-- **Backend**: FastAPI, Pydantic, Motor (async MongoDB driver), JWT auth
+- **Backend**: FastAPI, Pydantic, Motor (async MongoDB), JWT auth
 - **Database**: MongoDB
-- **Testing**: Pytest (backend), Playwright (E2E via testing agent)
+- **Testing**: Pytest (backend), Playwright (E2E)
 
 ## Architecture
 ```
 /app/backend/
-  server.py              - Slim FastAPI app orchestrator (~260 lines)
-  deps.py                - Shared deps: DB, auth helpers, update_stock
+  server.py              - FastAPI app orchestrator
+  deps.py                - Shared deps: DB, auth, update_stock
   auth.py                - Password hashing, JWT, permissions
   routers/
     auth.py              - Auth, Users, Designations
     transactions.py      - Challans, Bills, Payments, Expenses, Receipts, Checking, Ledgers
     inventory.py         - GRN, Consumption, Transfer, Adjustment, Stock
-    masters.py           - Units, Categories, Mappings, HSN, Equipment, etc.
+    masters.py           - Units, Categories, Mappings, HSN, Equipment
     finance.py           - Loans, Advances, Audit
     dashboard.py         - Dashboard analytics
-    reports_comprehensive.py - 60 comprehensive reports + catalog + export
+    reports_comprehensive.py - 60 reports + catalog + legacy export
     reports_simple.py    - 25 simple reports + catalog
-    reports_expense.py   - 10 expense reports + catalog (NEW)
-    reports_inventory.py - 10 inventory reports + catalog (NEW)
+    reports_expense.py   - 10 expense reports + catalog
+    reports_inventory.py - 10 inventory reports + catalog
+    export.py            - Universal export (Excel/PDF) for all reports
     stock_count.py       - Physical stock count workflow
-    payment_types.py     - Configurable payment types
+    payment_types.py     - Configurable payment types (17 types)
     uploads.py           - File uploads
-    
+
 /app/frontend/src/
-  pages/                 - ~40+ page components
-  components/            - Layout, SmartSelectors, UI components
-  context/               - AuthContext, SiteContext
-  services/api.js        - Axios API client
+  pages/
+    ReportsHubPage.js    - Unified 105-report hub with global search
+    ExpenseReportsPage.js - 10 expense reports with export
+    InventoryReportsNewPage.js - 10 inventory reports with export
+    SimpleReportsPage.js - 25 quick reports with export
+    ReportsCenterPage.js - 60 comprehensive reports with export
+    BillFormPage.js      - Enhanced pricing (discount, GST, charges)
+    PaymentFormPage.js   - Configurable payment types dropdown
+    ChallanFormPage.js   - Enhanced pricing + auto inventory update
+    + 35 more pages
 ```
 
-## What's Been Implemented
+## What's Implemented
 
-### Core Features (DONE)
-- Multi-company auth with RBAC (7 roles, company codes)
-- Projects & Sites management
-- Parties (suppliers, subcontractors, labour contractors)
-- Items & Categories with unit management
-- Bank Accounts
-- Challan-to-Bill workflow with approval flow
-- Payments with cash/bank modes
-- Expenses with categories
-- Government Receipts with deduction tracking
+### Core ERP (DONE)
+- Multi-company auth with RBAC, company codes
+- Projects, Sites, Parties, Items, Bank Accounts
+- Challan-to-Bill workflow with approval
+- Payments (cash/bank), Expenses, Govt Receipts
 - Checking/Verification dashboard
-- Party Ledgers
-- Loans & Staff Advances
-- Audit Trail
+- Party Ledgers, Loans, Staff Advances, Audit Trail
 
 ### Inventory System (DONE)
-- Inventory Dashboard
-- Stock tracking per site
-- GRN (Goods Received Note)
-- Material Consumption recording
-- Inter-site Stock Transfer with approval
-- Stock Adjustment
-- Physical Stock Count workflow
-- **Challan auto-updates inventory** (Fixed Feb 2026)
+- Full inventory: GRN, Consumption, Transfer, Adjustment, Stock Count
+- **Challan → auto inventory update** (creates grn_receive stock_transaction)
 
-### Reports System (DONE - ALL COEXIST)
-- **Quick Reports (25)**: 5 sections x 5 reports at /reports
-- **Full Reports (60)**: 5 sections x 12 reports at /reports/advanced
-- **Expense Reports (10)**: Dynamic filterable at /reports/expenses (NEW Feb 2026)
-- **Inventory Reports (10)**: Dynamic filterable at /reports/inventory (NEW Feb 2026)
-- Total: **105 reports** across 4 report sections
+### Enhanced Pricing (DONE - Feb 2026)
+- **Challan Form**: discount (flat/%), transport, labour, other charges, GST
+- **Bill Form**: discount (flat/%), transport, labour, other charges, GST with live calculation
+- Backend stores all pricing fields: discount_type, discount_value, discount_amount, transport_charge, labour_charge, other_charge, gst_percent, gst_amount, grand_total
+
+### Configurable Payment Types (DONE - Feb 2026)
+- 17 payment types (supplier, subcontractor, labour, salary, advance, loan, rent, equipment hire, etc.)
+- Each type has applicable_party_types for smart filtering
+- Payment form dynamically loads types from /api/payment-types
+
+### Reports System (DONE - 105 total)
+- **Reports Hub** (/reports/hub): Unified page with global search across all 105 reports
+- **Quick Reports** (25): 5 sections × 5 reports at /reports
+- **Full Reports** (60): 5 sections × 12 reports at /reports/advanced
+- **Expense Reports** (10): Dynamic filterable at /reports/expenses
+- **Inventory Reports** (10): Dynamic filterable at /reports/inventory
+- **Universal Export**: All reports exportable to Excel (.xlsx) and PDF via POST /api/export/report
 
 ### Smart Features (DONE)
-- Smart Item/Supplier/Party/Vehicle selectors with relevance ranking
-- Smart Unit Selector with item-specific unit filtering + all-units fallback
-- Rate auto-fill from contracts and last transactions
-- Enhanced pricing: discount, GST, transport, labour, other charges
+- Smart selectors with relevance ranking
+- Rate auto-fill from contracts
+- Unit selector with item-specific filtering + all-units fallback
 
 ## Credentials
 - **Admin**: phone=9876543210, password=password123, company_code=1234
-- **Company**: Sharma Construction Pvt Ltd
 
-## Bugs Fixed (Feb 2026)
-1. **Inventory Logic (P1)**: Challan creation now auto-updates inventory_stock and creates stock_transaction
-2. **Unit Mapping (P0)**: SmartUnitSelector properly falls back to all units when no item-specific mappings exist
-3. **Comprehensive Reports Restored (P0)**: All 60 reports accessible at /reports/advanced alongside other report sections
-
-## Remaining Tasks
-
-### P2 - Frontend Enhancements
-- Complete frontend for enhanced pricing in Challan/Bill forms (backend ready, frontend partially done)
-- Wire up configurable Payment Types dropdown in Payment form
-
-### Future/Backlog
+## Remaining / Future Tasks
 - Full audit trail for all data modifications
 - Mobile optimization
 - Saved Filters/Views for reports
-- PDF/Excel export for new report sections
+- Dashboard customization
