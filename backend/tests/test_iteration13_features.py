@@ -141,7 +141,7 @@ class TestInventoryLogicFix:
             headers=self.headers
         )
         assert stock_after.status_code == 200
-        stock_after_items = {s["item_name"]: s.get("quantity", 0) for s in stock_after.json().get("stock_items", [])}
+        stock_after_items = {s["item_name"]: s.get("quantity", 0) for s in stock_after.json().get("stocks", [])}
         
         before_qty = stock_before_items.get(test_item_name, 0)
         after_qty = stock_after_items.get(test_item_name, 0)
@@ -229,7 +229,7 @@ class TestInventoryLogicFix:
             headers=self.headers
         )
         assert stock_after.status_code == 200
-        stock_after_items = {s["item_name"]: s.get("quantity", 0) for s in stock_after.json().get("stock_items", [])}
+        stock_after_items = {s["item_name"]: s.get("quantity", 0) for s in stock_after.json().get("stocks", [])}
         after_qty = stock_after_items.get(test_item_name, 0)
         
         # Expected: before_qty - original_qty + new_qty = before_qty + (new_qty - original_qty)
