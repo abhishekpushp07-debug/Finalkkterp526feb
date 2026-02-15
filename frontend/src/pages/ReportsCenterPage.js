@@ -187,7 +187,7 @@ const ReportsCenterPage = () => {
       }
       const params = {};
       if (filters.period) params.period = filters.period;
-      if (filters.site_id) params.site_id = filters.site_id;
+      if (filters.site_id && filters.site_id !== 'all') params.site_id = filters.site_id;
       if (filters.from_date) params.from_date = filters.from_date;
       if (filters.to_date) params.to_date = filters.to_date;
       const res = await api.get(`/api/reports${endpoint}`, { params });
