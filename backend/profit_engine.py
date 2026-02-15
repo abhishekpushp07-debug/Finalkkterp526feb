@@ -280,18 +280,20 @@ async def calculate_profit_by_site(
     date_to: str = None,
     checked: str = "all",
 ) -> list:
-    """Calculate profit for each site individually."""
+    """Calculate profit for each site individually. Internal transfers included at site level."""
     sites = await db.sites.find({"company_id": company_id, "status": "active"}, {"_id": 0}).to_list(500)
     results = []
     for site in sites:
-        p = await calculate_profit(company_id, site_ids=[site["id"]], date_from=date_from, date_to=date_to, checked=checked)
+        p = await calculate_profit(company_id, site_ids=[site["id"]], date_from=date_from, date_to=date_to, checked=checked, include_internal_transfers=True)
         results.append({
             "site_id": site["id"],
             "site_name": site["name"],
             "revenue": p["revenue"]["total"],
+            "internal_transfer_income": p["internal_transfers"]["income_at_source"],
             "supplier_bills": p["expenses"]["supplier_bills"],
             "non_supplier_payments": p["expenses"]["non_supplier_payments"],
             "daily_kharch": p["expenses"]["daily_kharch"],
+            "internal_transfer_expense": p["internal_transfers"]["expense_at_destination"],
             "total_expense": p["expenses"]["total"],
             "direct_cost": p["cost_breakdown"]["direct_cost"],
             "overhead": p["cost_breakdown"]["overhead"],
