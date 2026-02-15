@@ -371,44 +371,27 @@ async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = No
 
 @router.get("/financial/profitability")
 async def profitability(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 7: Profitability Analysis"""
+    """Report 7: Profitability Analysis — CORRECTED with profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid}
 
-    receipts = await db.govt_receipts.find({**q, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    bills = await db.bills.find({**q, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    sm = await _site_map(cid)
-    pm_map = await _project_map(cid)
-
-    income = sum(r.get("net_amount", 0) for r in receipts)
-    cost = sum(b.get("total_amount", 0) for b in bills) + sum(e.get("amount", 0) for e in expenses)
-
-    by_site = defaultdict(lambda: {"name": "", "income": 0, "cost": 0})
-    for r in receipts:
-        sid = r.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["income"] += r.get("net_amount", 0)
-    for b in bills:
-        sid = b.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["cost"] += b.get("total_amount", 0)
-    for e in expenses:
-        sid = e.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["cost"] += e.get("amount", 0)
-
-    site_profit = [{"site_id": k, **v, "profit": v["income"] - v["cost"], "margin": _safe_div((v["income"] - v["cost"]) * 100, v["income"])} for k, v in by_site.items()]
+    profit = await calculate_profit(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
+    site_data = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
+    site_profit = [{"site_name": s["site_name"], "revenue": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_cost": s["total_expense"], "gross_profit": s["gross_profit"], "net_profit": s["net_profit"], "margin": s["net_margin_pct"]} for s in site_data]
 
     return {
-        "report_name": "Profitability Analysis",
+        "report_name": "Profitability Analysis (Corrected)",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_income": income, "total_cost": cost, "gross_profit": income - cost, "margin_pct": _safe_div((income - cost) * 100, income)},
-            "by_site": sorted(site_profit, key=lambda x: x["profit"], reverse=True),
-            "monthly_trend": [],
-            "insights": [f"Gross profit: ₹{income - cost:,.0f} ({_safe_div((income-cost)*100, income):.1f}% margin)", f"Income: ₹{income:,.0f} | Cost: ₹{cost:,.0f}"]
+            "summary": {"total_income": profit["revenue"]["total"], "revenue_basis": profit["revenue"]["basis"], "supplier_bills": profit["expenses"]["supplier_bills"], "non_supplier_payments": profit["expenses"]["non_supplier_payments"], "daily_kharch": profit["expenses"]["daily_kharch"], "total_cost": profit["expenses"]["total"], "gross_profit": profit["profit"]["gross_profit"], "net_profit": profit["profit"]["net_profit"], "margin_pct": profit["profit"]["net_margin_pct"]},
+            "cost_breakdown": profit["cost_breakdown"],
+            "by_site": sorted(site_profit, key=lambda x: x["net_profit"], reverse=True),
+            "challan_diagnostic": {"challan_total": profit["diagnostic"]["challan_total_NOT_expense"], "note": "Challans are NOT included in expense/profit calculations"},
+            "insights": [
+                f"Revenue: ₹{profit['revenue']['total']:,.0f}",
+                f"Net profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}% margin)",
+                f"Expense breakdown: Supplier bills ₹{profit['expenses']['supplier_bills']:,.0f} + Payments ₹{profit['expenses']['non_supplier_payments']:,.0f} + Daily kharch ₹{profit['expenses']['daily_kharch']:,.0f}",
+            ]
         }
     }
 
