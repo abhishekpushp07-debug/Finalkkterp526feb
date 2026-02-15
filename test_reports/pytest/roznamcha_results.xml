@@ -1,79 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="26" failures="0" skipped="0" tests="26" time="0.502" timestamp="2026-02-15T22:43:14.731033+00:00" hostname="agent-env-d40a1843-4f1c-4219-87ff-6e1bc9f5571c"><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_01_create_office_wallet" time="0.222"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_02_create_staff_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_03_create_site_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_04_list_wallets" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_05_filter_wallets_by_type" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_10_transfer_office_to_staff" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_11_transfer_staff_to_site" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_12_transfer_validation_same_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_13_transfer_validation_negative" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_14_transfer_insufficient_balance" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_20_ledger_staff_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_21_ledger_pagination" time="0.001"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_30_create_expense" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_31_verify_expense_in_ledger" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_32_expense_categories" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_40_list_expenses" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_41_list_unchecked_expenses" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_42_check_expense" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_43_reject_expense" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_50_reports_catalog" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_51_wallet_balances_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_52_transfers_summary_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_53_site_expenses_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_54_staff_expenses_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_55_pending_expenses_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_60_profit_loss_includes_roznamcha" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
-    assert token, "No token returned"
-E   AssertionError: No token returned
-E   assert None</error></testcase></testsuite></testsuites>
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="1" tests="26" time="4.992" timestamp="2026-02-15T22:43:30.306806+00:00" hostname="agent-env-d40a1843-4f1c-4219-87ff-6e1bc9f5571c"><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_01_create_office_wallet" time="0.410" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_02_create_staff_wallet" time="0.306" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_03_create_site_wallet" time="0.241" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_04_list_wallets" time="0.151"><failure message="AssertionError: Failed to list wallets: {&quot;detail&quot;:[{&quot;type&quot;:&quot;bool_parsing&quot;,&quot;loc&quot;:[&quot;query&quot;,&quot;active&quot;],&quot;msg&quot;:&quot;Input should be a valid boolean, unable to interpret input&quot;,&quot;input&quot;:&quot;&quot;,&quot;url&quot;:&quot;https://errors.pydantic.dev/2.12/v/bool_parsing&quot;}]}&#10;assert 422 == 200&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_roznamcha_module.py:112: in test_04_list_wallets
+    assert response.status_code == 200, f"Failed to list wallets: {response.text}"
+E   AssertionError: Failed to list wallets: {"detail":[{"type":"bool_parsing","loc":["query","active"],"msg":"Input should be a valid boolean, unable to interpret input","input":"","url":"https://errors.pydantic.dev/2.12/v/bool_parsing"}]}
+E   assert 422 == 200
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_05_filter_wallets_by_type" time="0.366" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_10_transfer_office_to_staff" time="0.393" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_11_transfer_staff_to_site" time="0.279" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_12_transfer_validation_same_wallet" time="0.106" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_13_transfer_validation_negative" time="0.116" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_14_transfer_insufficient_balance" time="0.175"><failure message="AssertionError: Expected 400, got 200: {&quot;message&quot;:&quot;Transfer successful&quot;,&quot;transfer_id&quot;:&quot;b8a7f31a-7839-41bb-bf47-843aee2ac724&quot;,&quot;source_balance&quot;:-999799999.0,&quot;destination_balance&quot;:1000499999.0}&#10;assert 200 == 400&#10; +  where 200 = &lt;Response [200]&gt;.status_code">backend/tests/test_roznamcha_module.py:238: in test_14_transfer_insufficient_balance
+    assert response.status_code == 400, f"Expected 400, got {response.status_code}: {response.text}"
+E   AssertionError: Expected 400, got 200: {"message":"Transfer successful","transfer_id":"b8a7f31a-7839-41bb-bf47-843aee2ac724","source_balance":-999799999.0,"destination_balance":1000499999.0}
+E   assert 200 == 400
+E    +  where 200 = &lt;Response [200]&gt;.status_code</failure></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_20_ledger_staff_wallet" time="0.122" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_21_ledger_pagination" time="0.172" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_30_create_expense" time="0.182" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_31_verify_expense_in_ledger" time="0.105" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_32_expense_categories" time="0.114" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_40_list_expenses" time="0.100" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_41_list_unchecked_expenses" time="0.285" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_42_check_expense" time="0.255" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_43_reject_expense" time="0.105"><skipped type="pytest.skip" message="No unchecked expenses to reject">/app/backend/tests/test_roznamcha_module.py:385: No unchecked expenses to reject</skipped></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_50_reports_catalog" time="0.106" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_51_wallet_balances_report" time="0.114" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_52_transfers_summary_report" time="0.128" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_53_site_expenses_report" time="0.128" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_54_staff_expenses_report" time="0.121" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_55_pending_expenses_report" time="0.138" /><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_60_profit_loss_includes_roznamcha" time="0.139"><failure message="AssertionError: Failed to get profit-loss: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code">backend/tests/test_roznamcha_module.py:493: in test_60_profit_loss_includes_roznamcha
+    assert response.status_code == 200, f"Failed to get profit-loss: {response.text}"
+E   AssertionError: Failed to get profit-loss: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</failure></testcase></testsuite></testsuites>
