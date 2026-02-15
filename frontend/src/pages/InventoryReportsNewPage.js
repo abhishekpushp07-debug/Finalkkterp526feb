@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
-  Package, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter
+  Package, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -136,18 +136,38 @@ const InventoryReportsNewPage = () => {
   const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
   const goBack = () => { setActiveReport(null); setReportData(null); };
 
+  const handleExport = async (format) => {
+    if (!reportData || !activeReport) return;
+    try {
+      const res = await api.post('/api/export/report', { report_name: activeReport.name, data: reportData, format }, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a'); a.href = url;
+      a.download = `${activeReport.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.click(); window.URL.revokeObjectURL(url);
+      toast.success(`Exported as ${format.toUpperCase()}`);
+    } catch { toast.error('Export failed'); }
+  };
+
   if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
 
   if (activeReport) {
     return (
       <div className="space-y-4" data-testid="inventory-report-detail">
-        <div className="flex items-center gap-3">
-          <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
-          <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-600 to-emerald-800"><Package className="w-5 h-5 text-white" /></div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1>
-            <p className="text-xs text-slate-500">{activeReport.description}</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+            <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-600 to-emerald-800"><Package className="w-5 h-5 text-white" /></div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1>
+              <p className="text-xs text-slate-500">{activeReport.description}</p>
+            </div>
           </div>
+          {reportData && (
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => handleExport('excel')} data-testid="export-excel-btn"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
+              <Button size="sm" variant="outline" onClick={() => handleExport('pdf')} data-testid="export-pdf-btn"><FileText className="w-4 h-4 mr-1" />PDF</Button>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3" data-testid="inventory-filters">
