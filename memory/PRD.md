@@ -26,3 +26,33 @@ Signup: name + phone → 4-digit code. Login: code + phone.
 - Outstanding Receivables: Govt (expected-received) + Party receivable entries
 - Expense Reports: Total company expenses (supplier bills + payments + daily kharch)
 - Reconciliation view at /api/profit-settings/reconciliation
+
+## Completed Features (Feb 2026)
+
+### Backend (All Complete)
+- Configurable profit/expense engine
+- Site-to-Site transfer workflow with inventory & accounting
+- Universal Outstanding Payables/Receivables
+- Custom date filters on all report endpoints
+- 10 Site Transfer Reports
+- Universal PDF/Excel export
+- Passwordless auth flow
+- Reports Hub (105+ reports)
+
+### Frontend (Feb 15, 2026)
+- Site Transfers: List page, Create form, Detail page with status timeline & workflow actions
+- Outstanding Payables: Universal view with Party Type/Site/Date filters, summary tiles
+- Outstanding Receivables: Universal view with filters, Receivable Entry creation modal
+- Site Transfer Reports: 10-report catalog with date filters and PDF/Excel export
+- Navigation: Sidebar updated with Site Transfers, Payables, Receivables, Site Transfer Reports
+
+## Upcoming Tasks
+- **P1: Roznamcha (Daily Cash Register) Module** — Full stack
+  - Backend: Wallet schema, double-entry transfer engine, expense capture
+  - Frontend: Wallet setup, staff/site ledger views, transfer forms, expense entry
+  - Integration with profit engine + Roznamcha reports
+
+## Future/Backlog
+- Mobile optimization
+- Saved Filters/Views for reports
+- Enhanced audit trail logging
