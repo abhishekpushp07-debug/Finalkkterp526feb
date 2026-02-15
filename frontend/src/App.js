@@ -47,6 +47,8 @@ import TransferFormPage from './pages/TransferFormPage';
 import AdjustmentFormPage from './pages/AdjustmentFormPage';
 import ReportsCenterPage from './pages/ReportsCenterPage';
 import SimpleReportsPage from './pages/SimpleReportsPage';
+import ExpenseReportsPage from './pages/ExpenseReportsPage';
+import InventoryReportsNewPage from './pages/InventoryReportsNewPage';
 import StockCountPage from './pages/StockCountPage';
 
 // Layout & Components
@@ -152,6 +154,8 @@ function AppRoutes() {
         {/* Reports */}
         <Route path="reports" element={<PermissionGate permission="report_view"><SimpleReportsPage /></PermissionGate>} />
         <Route path="reports/advanced" element={<PermissionGate permission="report_view"><ReportsCenterPage /></PermissionGate>} />
+        <Route path="reports/expenses" element={<PermissionGate permission="report_view"><ExpenseReportsPage /></PermissionGate>} />
+        <Route path="reports/inventory" element={<PermissionGate permission="report_view"><InventoryReportsNewPage /></PermissionGate>} />
         <Route path="reports/old" element={<PermissionGate permission="report_view"><ReportsPage /></PermissionGate>} />
         
         {/* Loans & Advances */}
