@@ -129,6 +129,9 @@ const ChallanDetailPage = () => {
           <p className="text-slate-700">{challan.remarks}</p>
         </div>
       )}
+
+      <AttachmentManager module="challans" entityId={id} attachments={challan.attachments || []} onUpdate={loadChallan} />
+
       <div className="glass-card p-4 text-sm text-slate-500">
         <p>Created: {formatDate(challan.created_at)} {challan.project_name && `| Project: ${challan.project_name}`}</p>
       </div>
