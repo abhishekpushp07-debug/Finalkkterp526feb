@@ -36,6 +36,12 @@ const ChallanFormPage = () => {
     party_type: 'supplier',
     vehicle_no: '',
     remarks: '',
+    discount_type: 'flat',
+    discount_value: 0,
+    transport_charge: 0,
+    labour_charge: 0,
+    other_charge: 0,
+    gst_percent: 0,
     line_items: [
       { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '' }
     ]
