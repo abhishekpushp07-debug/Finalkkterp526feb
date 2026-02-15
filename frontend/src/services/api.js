@@ -134,12 +134,26 @@ export const checkingAPI = {
 export const loanAPI = {
   getLoans: (status) => axios.get(`${API}/loans`, { params: { status } }),
   createLoan: (data) => axios.post(`${API}/loans`, data),
+  getInterestEntries: (loanId) => axios.get(`${API}/loans/${loanId}/interest-entries`),
+  createInterestEntry: (loanId, data) => axios.post(`${API}/loans/${loanId}/interest-entries`, data),
 };
 
 // Staff Advance API
 export const advanceAPI = {
   getAdvances: (staffPartyId, status) => axios.get(`${API}/staff-advances`, { params: { staff_party_id: staffPartyId, status } }),
   createAdvance: (data) => axios.post(`${API}/staff-advances`, data),
+  settleAdvance: (advanceId, data) => axios.post(`${API}/staff-advances/${advanceId}/settle`, data),
+};
+
+// Attachment API
+export const attachmentAPI = {
+  addAttachment: (module, entityId, file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axios.post(`${API}/${module}/${entityId}/attachments`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  removeAttachment: (module, entityId, filename) => axios.delete(`${API}/${module}/${entityId}/attachments/${filename}`),
+  getFileUrl: (path) => `${API}/files${path.replace('/uploads', '')}`,
 };
 
 // Audit API
