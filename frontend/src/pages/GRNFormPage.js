@@ -1,46 +1,99 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { inventoryAPI, itemAPI, partyAPI } from '../services/api';
-import { ArrowLeft, ArrowDownToLine, Plus, Trash2, Save, Loader2 } from 'lucide-react';
+import { inventoryAPI } from '../services/api';
+import { ArrowLeft, ArrowDownToLine, Plus, Trash2, Loader2, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
+import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 
 const GRNFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
-  const [items, setItems] = useState([]);
-  const [parties, setParties] = useState([]);
   const [form, setForm] = useState({
-    grn_date: new Date().toISOString().split('T')[0], site_id: '', party_id: '', vehicle_no: '', remarks: '',
-    items: [{ item_id: '', item_name: '', unit: 'nos', quantity: 0, rate: 0, amount: 0 }]
+    grn_date: new Date().toISOString().split('T')[0], 
+    site_id: '', 
+    party_id: '', 
+    vehicle_no: '', 
+    remarks: '',
+    items: [{ item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 }]
   });
 
-  useEffect(() => {
-    Promise.all([itemAPI.getItems(), partyAPI.getParties('supplier')]).then(([iRes, pRes]) => {
-      setItems(iRes.data.items || []); setParties(pRes.data.parties || []);
-    });
-  }, []);
+  // Handle item selection with smart auto-fill
+  const handleItemSelect = async (index, item) => {
+    const lines = [...form.items];
+    if (item) {
+      lines[index].item_id = item.id;
+      lines[index].item_name = item.name;
+      
+      // Auto-select primary unit
+      if (item.valid_units?.length > 0) {
+        const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
+        lines[index].unit = primaryUnit.symbol;
+      }
+      
+      // Auto-fill rate if supplier is selected
+      if (form.party_id) {
+        try {
+          const rateRes = await axios.get(`${API}/smart/rate`, {
+            params: { item_id: item.id, supplier_id: form.party_id }
+          });
+          if (rateRes.data.rate) {
+            lines[index].rate = rateRes.data.rate;
+            lines[index].amount = (parseFloat(lines[index].quantity) || 0) * rateRes.data.rate;
+          }
+        } catch (err) {}
+      } else if (item.last_rate) {
+        lines[index].rate = item.last_rate;
+        lines[index].amount = (parseFloat(lines[index].quantity) || 0) * item.last_rate;
+      }
+    } else {
+      lines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 };
+    }
+    setForm({ ...form, items: lines });
+  };
+
+  // Handle supplier selection - update rates
+  const handleSupplierSelect = async (supplier) => {
+    if (supplier) {
+      const lines = [...form.items];
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].item_id) {
+          try {
+            const rateRes = await axios.get(`${API}/smart/rate`, {
+              params: { item_id: lines[i].item_id, supplier_id: supplier.id }
+            });
+            if (rateRes.data.rate) {
+              lines[i].rate = rateRes.data.rate;
+              lines[i].amount = (parseFloat(lines[i].quantity) || 0) * rateRes.data.rate;
+            }
+          } catch (err) {}
+        }
+      }
+      setForm(prev => ({ ...prev, party_id: supplier.id, items: lines }));
+    } else {
+      setForm(prev => ({ ...prev, party_id: '' }));
+    }
+  };
 
   const handleLineChange = (i, field, value) => {
     const lines = [...form.items];
     lines[i][field] = value;
-    if (field === 'item_id' && value) {
-      const item = items.find(x => x.id === value);
-      if (item) { lines[i].item_name = item.name; lines[i].unit = item.unit; }
-    }
     if (['quantity', 'rate'].includes(field)) {
       lines[i].amount = (parseFloat(lines[i].quantity) || 0) * (parseFloat(lines[i].rate) || 0);
     }
     setForm({ ...form, items: lines });
   };
 
-  const addLine = () => setForm({ ...form, items: [...form.items, { item_id: '', item_name: '', unit: 'nos', quantity: 0, rate: 0, amount: 0 }] });
+  const addLine = () => setForm({ ...form, items: [...form.items, { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 }] });
   const removeLine = (i) => { if (form.items.length > 1) setForm({ ...form, items: form.items.filter((_, idx) => idx !== i) }); };
 
   const handleSubmit = async (e) => {
@@ -69,47 +122,118 @@ const GRNFormPage = () => {
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Receipt Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2"><Label>Date *</Label><Input type="date" value={form.grn_date} onChange={(e) => setForm({ ...form, grn_date: e.target.value })} className="input-glossy" required data-testid="grn-date" /></div>
-            <div className="space-y-2"><Label>Site *</Label>
-              <Select value={form.site_id} onValueChange={(v) => setForm({ ...form, site_id: v })}><SelectTrigger data-testid="grn-site"><SelectValue placeholder="Select site" /></SelectTrigger>
+            <div className="space-y-2">
+              <Label>Date *</Label>
+              <Input type="date" value={form.grn_date} onChange={(e) => setForm({ ...form, grn_date: e.target.value })} className="input-glossy" required data-testid="grn-date" />
+            </div>
+            <div className="space-y-2">
+              <Label>Site *</Label>
+              <Select value={form.site_id} onValueChange={(v) => setForm({ ...form, site_id: v })}>
+                <SelectTrigger data-testid="grn-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-              </Select></div>
-            <div className="space-y-2"><Label>Supplier</Label>
-              <Select value={form.party_id || "none"} onValueChange={(v) => setForm({ ...form, party_id: v === "none" ? "" : v })}><SelectTrigger data-testid="grn-party"><SelectValue placeholder="Select supplier" /></SelectTrigger>
-                <SelectContent><SelectItem value="none">-- None --</SelectItem>{parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
-              </Select></div>
-            <div className="space-y-2"><Label>Vehicle No</Label><Input value={form.vehicle_no} onChange={(e) => setForm({ ...form, vehicle_no: e.target.value })} placeholder="DL01AB1234" className="input-glossy" /></div>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Supplier</Label>
+              <SmartSupplierSelector
+                value={form.party_id}
+                onChange={(id) => setForm({ ...form, party_id: id })}
+                onSupplierSelect={handleSupplierSelect}
+                siteId={form.site_id}
+                placeholder="Search supplier..."
+                data-testid="grn-party"
+              />
+              <p className="text-xs text-slate-400">Type to search, auto-fills rates</p>
+            </div>
+            <div className="space-y-2">
+              <Label>Vehicle No</Label>
+              <SmartVehicleSelector
+                value={form.vehicle_no}
+                onChange={(val) => setForm({ ...form, vehicle_no: val })}
+                placeholder="Search vehicle..."
+              />
+            </div>
           </div>
         </div>
 
         <div className="glass-card p-6">
-          <div className="flex items-center justify-between mb-4"><h2 className="text-lg font-semibold text-slate-800">Items Received</h2><Button type="button" variant="outline" size="sm" onClick={addLine}><Plus className="w-4 h-4 mr-2" />Add Item</Button></div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-slate-800">Items Received</h2>
+            <Button type="button" variant="outline" size="sm" onClick={addLine}><Plus className="w-4 h-4 mr-2" />Add Item</Button>
+          </div>
           <div className="space-y-4">
             {form.items.map((line, i) => (
               <div key={i} className="p-4 bg-slate-50 rounded-xl">
-                <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-                  <div className="md:col-span-2 space-y-2"><Label>Item</Label>
-                    <Select value={line.item_id || "custom"} onValueChange={(v) => handleLineChange(i, 'item_id', v === "custom" ? "" : v)}>
-                      <SelectTrigger><SelectValue placeholder="Select or type" /></SelectTrigger>
-                      <SelectContent><SelectItem value="custom">-- Custom --</SelectItem>{items.map(it => <SelectItem key={it.id} value={it.id}>{it.name}</SelectItem>)}</SelectContent>
-                    </Select>
-                    {!line.item_id && <Input value={line.item_name} onChange={(e) => handleLineChange(i, 'item_name', e.target.value)} placeholder="Item name" className="mt-1" />}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  {/* Item Selector */}
+                  <div className="md:col-span-4 space-y-2">
+                    <Label>Item *</Label>
+                    <SmartItemSelector
+                      value={line.item_id}
+                      onChange={(id) => handleLineChange(i, 'item_id', id)}
+                      onItemSelect={(item) => handleItemSelect(i, item)}
+                      supplierId={form.party_id}
+                      siteId={form.site_id}
+                      placeholder="Search items..."
+                      data-testid={`grn-item-${i}`}
+                    />
                   </div>
-                  <div className="space-y-2"><Label>Unit</Label><Input value={line.unit} onChange={(e) => handleLineChange(i, 'unit', e.target.value)} /></div>
-                  <div className="space-y-2"><Label>Qty *</Label><Input type="number" step="0.01" value={line.quantity} onChange={(e) => handleLineChange(i, 'quantity', e.target.value)} data-testid={`grn-qty-${i}`} /></div>
-                  <div className="space-y-2"><Label>Rate</Label><Input type="number" step="0.01" value={line.rate} onChange={(e) => handleLineChange(i, 'rate', e.target.value)} /></div>
-                  <div className="flex items-end justify-between">
-                    <span className="text-lg font-bold text-slate-800">₹{(line.amount || 0).toLocaleString('en-IN')}</span>
-                    {form.items.length > 1 && <Button type="button" variant="ghost" size="sm" onClick={() => removeLine(i)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button>}
+
+                  {/* Unit */}
+                  <div className="md:col-span-2 space-y-2">
+                    <Label>Unit</Label>
+                    <SmartUnitSelector
+                      value={line.unit}
+                      onChange={(val) => handleLineChange(i, 'unit', val)}
+                      itemId={line.item_id}
+                    />
+                  </div>
+
+                  {/* Quantity */}
+                  <div className="md:col-span-2 space-y-2">
+                    <Label>Qty *</Label>
+                    <Input type="number" step="0.01" value={line.quantity} onChange={(e) => handleLineChange(i, 'quantity', e.target.value)} data-testid={`grn-qty-${i}`} />
+                  </div>
+
+                  {/* Rate */}
+                  <div className="md:col-span-2 space-y-2">
+                    <Label>Rate</Label>
+                    <div className="relative">
+                      <Input type="number" step="0.01" value={line.rate} onChange={(e) => handleLineChange(i, 'rate', e.target.value)} />
+                      {line.rate > 0 && form.party_id && (
+                        <Star className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-400" title="Auto-filled" />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Amount & Delete */}
+                  <div className="md:col-span-2 flex items-end justify-between">
+                    <div className="text-right">
+                      <span className="text-xs text-slate-500">Amount</span>
+                      <p className="text-lg font-bold text-emerald-600">₹{(line.amount || 0).toLocaleString('en-IN')}</p>
+                    </div>
+                    {form.items.length > 1 && (
+                      <Button type="button" variant="ghost" size="sm" onClick={() => removeLine(i)} className="text-red-500">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-4 pt-4 border-t flex justify-end"><div className="text-right"><span className="text-slate-500">Total</span><p className="text-2xl font-bold text-emerald-600">₹{total.toLocaleString('en-IN')}</p></div></div>
+          <div className="mt-4 pt-4 border-t flex justify-end">
+            <div className="text-right">
+              <span className="text-slate-500">Total Value</span>
+              <p className="text-2xl font-bold text-emerald-600">₹{total.toLocaleString('en-IN')}</p>
+            </div>
+          </div>
         </div>
 
-        <div className="glass-card p-6"><Label>Remarks</Label><Textarea value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} placeholder="Notes..." rows={2} className="mt-2" /></div>
+        <div className="glass-card p-6">
+          <Label>Remarks</Label>
+          <Textarea value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} placeholder="Notes..." rows={2} className="mt-2" />
+        </div>
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/inventory')}>Cancel</Button>
