@@ -1,0 +1,301 @@
+"""
+Site-to-Site Transfer Engine — Orbital mechanics for materials.
+Source site loses mass (stock), gains energy (income).
+Destination site gains mass (stock), loses energy (expense).
+Company-level: conservation of energy — net zero.
+
+Flow: Create Transfer → Approve → Dispatch (stock OUT source) → Receive (stock IN dest) → Close
+"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+import uuid
+
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
+
+router = APIRouter(prefix="/api/site-transfers", tags=["Site Transfers"])
+
+
+class TransferLineItem(BaseModel):
+    item_id: Optional[str] = None
+    item_name: str
+    unit: str = "nos"
+    quantity: float = 0
+    rate: float = 0
+    amount: float = 0
+
+
+class SiteTransferRequest(BaseModel):
+    transfer_date: str
+    source_site_id: str
+    destination_site_id: str
+    line_items: List[TransferLineItem] = []
+    remarks: Optional[str] = None
+    vehicle_no: Optional[str] = None
+
+
+# ── CREATE TRANSFER ──
+
+@router.post("")
+async def create_site_transfer(request: SiteTransferRequest, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if request.source_site_id == request.destination_site_id:
+        raise HTTPException(status_code=400, detail="Source and destination cannot be the same site")
+
+    src = await db.sites.find_one({"id": request.source_site_id, "company_id": cid}, {"_id": 0})
+    dst = await db.sites.find_one({"id": request.destination_site_id, "company_id": cid}, {"_id": 0})
+    if not src:
+        raise HTTPException(status_code=404, detail="Source site not found")
+    if not dst:
+        raise HTTPException(status_code=404, detail="Destination site not found")
+    if not request.line_items:
+        raise HTTPException(status_code=400, detail="At least one item required")
+
+    transfer_no = await get_next_number(cid, "site_transfer", "ST")
+    total = sum(li.amount for li in request.line_items)
+
+    transfer = {
+        "id": str(uuid.uuid4()),
+        "company_id": cid,
+        "transfer_no": transfer_no,
+        "transfer_date": request.transfer_date,
+        "document_type": "site_to_site",
+        "source_site_id": request.source_site_id,
+        "source_site_name": src["name"],
+        "destination_site_id": request.destination_site_id,
+        "destination_site_name": dst["name"],
+        "line_items": [li.model_dump() for li in request.line_items],
+        "total_amount": total,
+        "vehicle_no": request.vehicle_no,
+        "remarks": request.remarks,
+        "status": "requested",  # requested → approved → dispatched → received → closed
+        "challan_id": None,
+        "bill_id": None,
+        "dispatched_at": None,
+        "received_at": None,
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.site_transfers_v2.insert_one(transfer)
+    await create_audit_log(cid, "site_transfer", transfer["id"], "create", user["id"], user["name"], after_data={"transfer_no": transfer_no, "source": src["name"], "destination": dst["name"], "total": total})
+    return {"message": "Transfer request created", "transfer": serialize_doc(transfer)}
+
+
+# ── APPROVE ──
+
+@router.post("/{transfer_id}/approve")
+async def approve_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not t:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    if t["status"] != "requested":
+        raise HTTPException(status_code=400, detail=f"Cannot approve transfer in '{t['status']}' status")
+
+    await db.site_transfers_v2.update_one({"id": transfer_id}, {"$set": {"status": "approved", "approved_by": user["id"], "approved_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "site_transfer", transfer_id, "approve", user["id"], user["name"])
+    return {"message": "Transfer approved"}
+
+
+# ── DISPATCH (Stock OUT from source + create Challan) ──
+
+@router.post("/{transfer_id}/dispatch")
+async def dispatch_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": cid}, {"_id": 0})
+    if not t:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    if t["status"] not in ("approved", "requested"):
+        raise HTTPException(status_code=400, detail=f"Cannot dispatch transfer in '{t['status']}' status")
+
+    # 1. Stock OUT from source site
+    for li in t.get("line_items", []):
+        if li.get("item_name") and li.get("quantity", 0) > 0:
+            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"])
+
+    # 2. Create stock transaction (transfer_out)
+    txn_no = await get_next_number(cid, "transfer_out", "ST-OUT")
+    out_txn = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "txn_no": txn_no, "txn_type": "transfer_out",
+        "txn_date": t["transfer_date"],
+        "site_id": t["source_site_id"],
+        "transfer_id": transfer_id,
+        "items": t["line_items"],
+        "total_amount": t["total_amount"],
+        "remarks": f"Site transfer to {t['destination_site_name']}",
+        "checked_status": "unchecked",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.stock_transactions.insert_one(out_txn)
+
+    # 3. Create internal Challan (document_type = site_to_site)
+    challan_no = await get_next_number(cid, "challan", "CH")
+    src_site = await db.sites.find_one({"id": t["source_site_id"]}, {"_id": 0})
+    challan = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "challan_no": challan_no,
+        "challan_date": t["transfer_date"],
+        "document_type": "site_to_site",
+        "site_id": t["destination_site_id"],  # Challan belongs to receiving site
+        "project_id": None,
+        "source_site_id": t["source_site_id"],
+        "destination_site_id": t["destination_site_id"],
+        "party_id": None, "party_type": "internal",
+        "vehicle_no": t.get("vehicle_no"),
+        "line_items": t["line_items"],
+        "total_amount": t["total_amount"],
+        "discount_type": "flat", "discount_value": 0, "discount_amount": 0,
+        "transport_charge": 0, "labour_charge": 0, "other_charge": 0,
+        "gst_percent": 0, "gst_amount": 0,
+        "grand_total": t["total_amount"],
+        "remarks": f"Site transfer from {t['source_site_name']} | {t.get('remarks', '')}",
+        "transfer_id": transfer_id,
+        "attachments": [],
+        "status": "submitted",
+        "checked_status": "unchecked",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.challans.insert_one(challan)
+
+    await db.site_transfers_v2.update_one({"id": transfer_id}, {"$set": {
+        "status": "dispatched",
+        "challan_id": challan["id"],
+        "dispatched_at": datetime.now(timezone.utc).isoformat(),
+        "dispatched_by": user["id"],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }})
+    await create_audit_log(cid, "site_transfer", transfer_id, "dispatch", user["id"], user["name"], after_data={"challan_no": challan_no})
+    return {"message": "Transfer dispatched, stock removed from source", "challan_no": challan_no}
+
+
+# ── RECEIVE (Stock IN to destination + create Bill) ──
+
+@router.post("/{transfer_id}/receive")
+async def receive_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": cid}, {"_id": 0})
+    if not t:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    if t["status"] != "dispatched":
+        raise HTTPException(status_code=400, detail=f"Cannot receive transfer in '{t['status']}' status")
+
+    # 1. Stock IN to destination site
+    for li in t.get("line_items", []):
+        if li.get("item_name") and li.get("quantity", 0) > 0:
+            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0))
+
+    # 2. Create stock transaction (transfer_in)
+    txn_no = await get_next_number(cid, "transfer_in", "ST-IN")
+    in_txn = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "txn_no": txn_no, "txn_type": "transfer_in",
+        "txn_date": t["transfer_date"],
+        "site_id": t["destination_site_id"],
+        "transfer_id": transfer_id,
+        "items": t["line_items"],
+        "total_amount": t["total_amount"],
+        "remarks": f"Site transfer from {t['source_site_name']}",
+        "checked_status": "unchecked",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.stock_transactions.insert_one(in_txn)
+
+    # 3. Create internal Bill (document_type = site_to_site)
+    #    This bill = EXPENSE for destination site (accrual)
+    #    This bill = INCOME for source site (accrual)
+    bill_no = await get_next_number(cid, "bill", "BILL")
+    bill_lines = [{"item_id": li.get("item_id"), "item_name": li["item_name"], "unit": li.get("unit", "nos"), "quantity": li.get("quantity", 0), "rate": li.get("rate", 0), "amount": li.get("amount", 0), "tax_percent": 0, "tax_amount": 0, "total_amount": li.get("amount", 0)} for li in t["line_items"]]
+    bill = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "bill_no": bill_no,
+        "bill_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "document_type": "site_to_site",
+        "bill_type": "site_transfer_bill",
+        "site_id": t["destination_site_id"],  # Bill belongs to receiving site (expense)
+        "project_id": None,
+        "source_site_id": t["source_site_id"],
+        "destination_site_id": t["destination_site_id"],
+        "party_id": None, "party_type": "internal",
+        "source_challan_id": t.get("challan_id"),
+        "transfer_id": transfer_id,
+        "line_items": bill_lines,
+        "subtotal": t["total_amount"],
+        "discount_type": "flat", "discount_value": 0, "discount_amount": 0,
+        "transport_charge": 0, "labour_charge": 0, "other_charge": 0,
+        "gst_percent": 0, "gst_amount": 0, "tax_amount": 0,
+        "total_amount": t["total_amount"],
+        "grand_total": t["total_amount"],
+        "remarks": f"Site transfer from {t['source_site_name']} | Transfer #{t['transfer_no']}",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.bills.insert_one(bill)
+
+    # 4. Mark challan as converted
+    if t.get("challan_id"):
+        await db.challans.update_one({"id": t["challan_id"]}, {"$set": {"status": "converted"}})
+
+    await db.site_transfers_v2.update_one({"id": transfer_id}, {"$set": {
+        "status": "received",
+        "bill_id": bill["id"],
+        "received_at": datetime.now(timezone.utc).isoformat(),
+        "received_by": user["id"],
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }})
+    await create_audit_log(cid, "site_transfer", transfer_id, "receive", user["id"], user["name"], after_data={"bill_no": bill_no})
+    return {"message": "Transfer received, stock added to destination, bill created", "bill_no": bill_no}
+
+
+# ── CLOSE ──
+
+@router.post("/{transfer_id}/close")
+async def close_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not t:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    if t["status"] != "received":
+        raise HTTPException(status_code=400, detail=f"Cannot close transfer in '{t['status']}' status")
+    await db.site_transfers_v2.update_one({"id": transfer_id}, {"$set": {"status": "closed", "closed_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": "Transfer closed"}
+
+
+# ── LIST / GET ──
+
+@router.get("")
+async def list_transfers(
+    status: Optional[str] = None,
+    source_site_id: Optional[str] = None,
+    destination_site_id: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    page: int = 1, limit: int = 50,
+    user: dict = Depends(get_current_user)
+):
+    q = {"company_id": user["company_id"]}
+    if status: q["status"] = status
+    if source_site_id: q["source_site_id"] = source_site_id
+    if destination_site_id: q["destination_site_id"] = destination_site_id
+    if date_from: q["transfer_date"] = {"$gte": date_from}
+    if date_to: q.setdefault("transfer_date", {})["$lte"] = date_to
+    total = await db.site_transfers_v2.count_documents(q)
+    docs = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+    return {"transfers": docs, "total": total, "page": page, "pages": (total + limit - 1) // limit}
+
+
+@router.get("/{transfer_id}")
+async def get_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not t:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    return {"transfer": t}
