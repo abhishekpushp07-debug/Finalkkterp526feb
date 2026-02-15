@@ -362,6 +362,20 @@ const Layout = () => {
                 />
               ))}
 
+              {/* FD & BG Section */}
+              <div className="pt-6 pb-2">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
+                  FD & BG
+                </span>
+              </div>
+              {fdBgItems.map((item) => (
+                <NavItem 
+                  key={item.path} 
+                  item={item}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+
               {filteredSettingsItems.length > 0 && (
                 <>
                   <div className="pt-6 pb-2">
