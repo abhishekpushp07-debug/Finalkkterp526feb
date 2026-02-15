@@ -1,0 +1,206 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { expenseAPI, formatCurrency, formatDate } from '../services/api';
+import { 
+  ArrowLeft, Receipt, Edit, MapPin, User, Calendar, 
+  Landmark, Banknote, Loader2, Tag
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
+import AttachmentManager from '../components/AttachmentManager';
+
+const ExpenseDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const [expense, setExpense] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => { loadExpense(); }, [id]);
+
+  const loadExpense = async () => {
+    try {
+      const res = await expenseAPI.getExpense(id);
+      setExpense(res.data.expense);
+    } catch { 
+      toast.error('Failed to load expense'); 
+      navigate('/expenses'); 
+    }
+    finally { setLoading(false); }
+  };
+
+  const getCategoryBadge = (category) => {
+    const colors = {
+      fuel: 'bg-red-100 text-red-700',
+      travel: 'bg-blue-100 text-blue-700',
+      site_welfare: 'bg-emerald-100 text-emerald-700',
+      repairs: 'bg-orange-100 text-orange-700',
+      electricity: 'bg-yellow-100 text-yellow-700',
+      telephone: 'bg-purple-100 text-purple-700',
+      stationery: 'bg-pink-100 text-pink-700',
+      rent: 'bg-indigo-100 text-indigo-700',
+      insurance: 'bg-teal-100 text-teal-700',
+      legal: 'bg-slate-100 text-slate-700',
+      petty_cash: 'bg-amber-100 text-amber-700',
+      medical: 'bg-rose-100 text-rose-700',
+      refreshments: 'bg-lime-100 text-lime-700',
+      miscellaneous: 'bg-gray-100 text-gray-700'
+    };
+    return colors[category] || 'bg-slate-100 text-slate-700';
+  };
+
+  const formatCategory = (cat) => {
+    return (cat || '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
+      </div>
+    );
+  }
+
+  if (!expense) return null;
+
+  return (
+    <div className="space-y-6 animate-slide-in max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={() => navigate('/expenses')} data-testid="back-btn">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800" data-testid="expense-no">
+              {expense.expense_no}
+            </h1>
+            <div className="flex items-center gap-3 mt-1">
+              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryBadge(expense.category)}`}>
+                {formatCategory(expense.category)}
+              </span>
+              <span className={expense.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
+                {expense.checked_status}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {hasPermission('expense_edit') && (
+            <Button variant="outline" onClick={() => navigate(`/expenses/${id}/edit`)} data-testid="edit-expense-btn">
+              <Edit className="w-4 h-4 mr-2" />Edit
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Amount Hero */}
+      <div className="glass-card p-6 bg-gradient-to-r from-rose-50 to-pink-50">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-slate-500 mb-1">Expense Amount</p>
+            <p className="text-4xl font-bold text-rose-600" data-testid="expense-amount">
+              {formatCurrency(expense.amount)}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {expense.is_cash ? (
+              <div className="flex items-center gap-2 px-4 py-2 bg-amber-100 rounded-lg">
+                <Banknote className="w-5 h-5 text-amber-600" />
+                <span className="font-medium text-amber-700">Cash</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 px-4 py-2 bg-sky-100 rounded-lg">
+                <Landmark className="w-5 h-5 text-sky-600" />
+                <span className="font-medium text-sky-700">Bank</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Info Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <Calendar className="w-4 h-4" />Date
+          </div>
+          <p className="font-semibold text-slate-800">{formatDate(expense.expense_date)}</p>
+        </div>
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <MapPin className="w-4 h-4" />Site
+          </div>
+          <p className="font-semibold text-slate-800">{expense.site_name || '-'}</p>
+        </div>
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <Tag className="w-4 h-4" />Category
+          </div>
+          <p className="font-semibold text-slate-800">{formatCategory(expense.category)}</p>
+        </div>
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <User className="w-4 h-4" />Paid To
+          </div>
+          <p className="font-semibold text-slate-800">{expense.paid_to || expense.party_name || '-'}</p>
+        </div>
+      </div>
+
+      {/* Bank Details */}
+      {!expense.is_cash && expense.bank_name && (
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Landmark className="w-5 h-5 text-sky-500" />
+            <h3 className="font-semibold text-slate-800">Bank Details</h3>
+          </div>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <span className="text-slate-500">Bank:</span>
+              <span className="ml-2 font-medium text-slate-800">{expense.bank_name}</span>
+            </div>
+            {expense.cheque_no && (
+              <div>
+                <span className="text-slate-500">Cheque/Ref:</span>
+                <span className="ml-2 font-medium text-slate-800">{expense.cheque_no}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Description */}
+      {expense.description && (
+        <div className="glass-card p-6">
+          <h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Description</h3>
+          <p className="text-slate-700">{expense.description}</p>
+        </div>
+      )}
+
+      {/* Remarks */}
+      {expense.remarks && (
+        <div className="glass-card p-6">
+          <h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3>
+          <p className="text-slate-700">{expense.remarks}</p>
+        </div>
+      )}
+
+      {/* Attachments */}
+      <AttachmentManager 
+        module="expenses" 
+        entityId={id} 
+        attachments={expense.attachments || []} 
+        onUpdate={loadExpense} 
+      />
+
+      {/* Meta Info */}
+      <div className="glass-card p-4 text-sm text-slate-500">
+        <p>Created: {formatDate(expense.created_at)} {expense.created_by_name && `by ${expense.created_by_name}`}</p>
+        {expense.checked_by_name && <p>Checked by: {expense.checked_by_name} on {formatDate(expense.checked_at)}</p>}
+      </div>
+    </div>
+  );
+};
+
+export default ExpenseDetailPage;
