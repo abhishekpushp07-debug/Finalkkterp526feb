@@ -10,6 +10,9 @@ import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
 
 const PaymentFormPage = () => {
   const { id } = useParams();
@@ -21,6 +24,7 @@ const PaymentFormPage = () => {
   const [parties, setParties] = useState([]);
   const [banks, setBanks] = useState([]);
   const [pendingBills, setPendingBills] = useState([]);
+  const [paymentTypes, setPaymentTypes] = useState([]);
   const [formData, setFormData] = useState({
     payment_date: new Date().toISOString().split('T')[0], payment_type: 'supplier_payment',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
