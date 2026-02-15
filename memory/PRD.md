@@ -3,103 +3,69 @@
 ## Overview
 Production-ready ERP web application for Indian Government Contractor companies managing multiple construction sites/projects.
 
-## Original Problem Statement
-Multi-site ERP where:
-- Site staff create Material/Service Receiving Challans
-- Central office verifies/edits challans and converts them into Bills
-- Payments and Expense entries are created ONLY by central office
-- Every transaction must be created after selecting a Site
-- Checking Dashboard: entries must be marked Checked/Verified with unchecked entries in RED
-- Profit calculations using ACCRUAL basis
-
 ## Technical Stack
 - **Frontend**: React 18, Tailwind CSS, Shadcn UI, React Router, Recharts
-- **Backend**: FastAPI, Motor (async MongoDB driver), XlsxWriter
+- **Backend**: FastAPI, Motor (async MongoDB), XlsxWriter, ReportLab
 - **Database**: MongoDB
-- **Authentication**: JWT with bcrypt password hashing
+- **Auth**: JWT + bcrypt
 
 ## Demo Credentials
-- **Company Code**: 1234
-- **Phone**: 9876543210
-- **Password**: password123
+- **Company Code**: 1234 | **Phone**: 9876543210 | **Password**: password123
 
 ## What's Been Implemented
 
-### Phase 1 - Core Auth & Foundation (Complete)
-- [x] Company signup, employee registration, login
+### Auth & Foundation
+- [x] Company signup, employee registration, login with phone+company code
 - [x] RBAC with 7 designations, JWT auth
-- [x] Demo data seeded
+- [x] PermissionGate component for frontend RBAC enforcement
+- [x] Demo data seeded (20 challans, 15 bills, 10 payments, suppliers, subcontractors, staff, banks, items)
 
-### Phase 2 - Transaction CRUD (Complete)
-- [x] Challans CRUD with line items + conversion to bills
-- [x] Bills listing + create form with line items + tax
-- [x] Payments listing + create form with cash/bank toggle
-- [x] Challan → Bill conversion + approval workflow
+### Transaction CRUD (All with Create + Edit + List + Detail View)
+- [x] Challans: CRUD + line items + approval + convert-to-bill workflow
+- [x] Bills: CRUD + line items + tax calc + detail view with source challan link
+- [x] Payments: CRUD + cash/bank toggle + pending bills reference
+- [x] Expenses: CRUD + 14 categories + detail/edit
+- [x] Government Receipts: CRUD + TDS/GST/Retention deductions
 
-### Phase 3 - Expenses & Receipts (Complete)
-- [x] Expenses module (listing + creation form, 14 categories)
-- [x] Government Receipts module (listing + form with TDS/GST/Retention deductions)
+### Detail Views
+- [x] Challan Detail Page: status badges, info cards, line items, approve/convert actions
+- [x] Bill Detail Page: type badge, info cards, line items with subtotal/tax/total
 
-### Phase 4 - Ledgers & Reports (Complete)
-- [x] Party Ledger with opening/closing balance, Dr/Cr entries
-- [x] Reports Center with 9 dynamic report types
-- [x] Checking Dashboard with verify/reject workflow
-
-### Phase 5 - Dashboard Analytics (Complete - Feb 2026)
+### Dashboard Analytics
 - [x] Monthly Bills vs Payments area chart
-- [x] Site-wise Spending horizontal bar chart
+- [x] Site-wise Spending bar chart
 - [x] Bills by Party Type donut chart
 - [x] Expense Categories pie chart
 
-### Phase 6 - Settings & Masters (Complete - Feb 2026)
-- [x] Items Master full CRUD with search, category filter, dialog form
-- [x] Bank Accounts full CRUD with card layout, edit dialog
-- [x] Designations Management with admin toggle, permission checkboxes by module
-- [x] Projects & Sites management
-- [x] Parties management (all 5 types)
-- [x] Users management with approval workflow
+### Ledgers & Reports
+- [x] Party Ledger with opening/closing balance, Dr/Cr entries
+- [x] Reports Center with 9 dynamic report types
+- [x] Excel export (Bill Register, Payment Register, Dues Summary)
+- [x] PDF export (Bill Register, Payment Register, Dues Summary)
 
-### Phase 7 - Export (Complete - Feb 2026)
-- [x] Excel export for Bill Register, Payment Register, Dues Summary reports
+### Settings & Masters (All with full CRUD)
+- [x] Projects & Sites, Parties (5 types), Items, Bank Accounts
+- [x] Users with approval workflow, Designations with permission checkboxes
+
+### Financial Modules
+- [x] Loans & Interest management with create dialog
+- [x] Staff Advances/Imprest with create dialog, status tracking
+
+### Verification
+- [x] Checking Dashboard with verify/reject + comments
 
 ## Prioritized Backlog
 
 ### P0 - Next
-- [ ] RBAC enforcement in frontend (hide/show actions by role)
-- [ ] Challan detail view page
-- [ ] Bill detail view page
-- [ ] Edit existing bills/payments/expenses
+- [ ] Attachment uploading for challans/bills/payments
+- [ ] Edit challan form (pre-fill from existing data via :id param)
 
-### P1 - High Priority
-- [ ] PDF export for reports
-- [ ] Loan & Interest management module
-- [ ] Staff Advance/Imprest workflow
-- [ ] Attachment uploading (local storage)
-
-### P2 - Medium Priority
+### P1
 - [ ] Full audit trail viewer
-- [ ] Advanced profit calculations (project-level)
-- [ ] Work order/RA bill tracking
-- [ ] TDS/GST summaries
-- [ ] Rate variance reports
+- [ ] Interest accrual calculation for loans
+- [ ] Staff advance settlement workflow
 
-### P3 - Lower Priority
-- [ ] Mobile-optimized views
-- [ ] Number series customization
-- [ ] Company profile settings
+### P2
+- [ ] Work order/RA bill tracking, TDS/GST summaries
+- [ ] Mobile-optimized views, company profile settings
 - [ ] Remaining 30+ reports
-
-## API Endpoints
-- Auth: `/api/auth/login`, `/api/auth/signup/company`, `/api/auth/signup/employee`, `/api/auth/me`
-- Users: `/api/users`, `/api/users/pending`, `/api/users/approve`
-- Masters: `/api/projects`, `/api/sites`, `/api/parties`, `/api/items`, `/api/bank-accounts`, `/api/designations`, `/api/permissions`
-- Challans: `/api/challans` (CRUD), `/api/challans/{id}/convert-to-bill`, `/api/challans/{id}/approve`
-- Bills: `/api/bills` (CRUD)
-- Payments: `/api/payments` (CRUD)
-- Expenses: `/api/expenses` (CRUD)
-- Receipts: `/api/govt-receipts` (CRUD)
-- Checking: `/api/checking/pending`, `/api/checking/{module}/{id}/verify`
-- Ledgers: `/api/ledgers/{party_id}`
-- Reports: 9 endpoints under `/api/reports/`
-- Export: `/api/reports/export/excel`
-- Dashboard: `/api/dashboard/stats`, `/api/dashboard/analytics`, `/api/dashboard/recent-activity`
