@@ -151,7 +151,7 @@ async def create_party(request: PartyRequest, user: dict = Depends(require_permi
 async def update_party(party_id: str, request: PartyRequest, user: dict = Depends(require_permission("master_party"))):
     before = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Party not found")
-    update_data = {"party_type": request.party_type, "name": request.name, "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    update_data = {"party_type": request.party_type, "name": request.name, "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     return {"message": "Party updated"}
 
