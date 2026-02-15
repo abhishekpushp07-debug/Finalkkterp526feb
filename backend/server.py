@@ -3485,6 +3485,10 @@ app.include_router(api_router)
 from routers.masters import router as masters_router
 app.include_router(masters_router)
 
+# Include comprehensive reports router
+from routers.reports_comprehensive import router as reports_comprehensive_router
+app.include_router(reports_comprehensive_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
