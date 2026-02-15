@@ -116,6 +116,7 @@ const Layout = () => {
     { path: '/settings/parties', label: 'Parties', icon: Users, permission: 'master_party' },
     { path: '/settings/items', label: 'Items', icon: Package, permission: 'master_item' },
     { path: '/settings/masters', label: 'Data Masters', icon: Scale, permission: 'master_item' },
+    { path: '/settings/mappings', label: 'Mappings (Rates)', icon: Link2, permission: 'master_item' },
     { path: '/settings/banks', label: 'Bank Accounts', icon: Landmark, permission: 'master_bank' },
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
