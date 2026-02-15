@@ -89,7 +89,7 @@ System: `audit_logs`, `number_series`
 
 ## Remaining Backlog
 
-### P0 - High Priority
+### P0 - High Priority - ALL COMPLETE ✅
 - [x] ~~Integrate SmartSelectors into ChallanFormPage.js~~ ✅ DONE
 - [x] ~~Integrate SmartSelectors into GRNFormPage.js~~ ✅ DONE
 - [x] ~~Add attachment upload to PaymentDetailPage and ExpenseDetailPage~~ ✅ DONE
@@ -97,13 +97,11 @@ System: `audit_logs`, `number_series`
 - [x] ~~Integrate SmartSelectors into ConsumptionFormPage.js~~ ✅ DONE
 - [x] ~~Integrate SmartSelectors into TransferFormPage.js~~ ✅ DONE
 
-### P1 - Medium Priority
-- [ ] Rate auto-fill requires rate data - seed more item-supplier mappings with last_rate
-- [ ] Stock ledger frontend page
-- [ ] Inventory reports frontend page
-- [ ] Item-Unit mapping management UI
-- [ ] Item-Supplier mapping management UI
-- [ ] Site-Party mapping management UI
+### P1 - Medium Priority - ALL COMPLETE ✅
+- [x] ~~Item-Supplier Mapping Management UI~~ ✅ DONE (MappingsPage with rates, preferred suppliers)
+- [x] ~~Item-Unit Mapping Management UI~~ ✅ DONE (MappingsPage with unit-item relationships)
+- [x] ~~Stock Ledger frontend page~~ ✅ DONE (StockLedgerPage with item selection, site filter, date range)
+- [x] ~~Inventory Reports frontend page~~ ✅ DONE (InventoryReportsPage with Valuation & Movement tabs)
 
 ### P2 - Future Enhancements
 - [ ] Auto-GRN from Challan creation
@@ -111,3 +109,5 @@ System: `audit_logs`, `number_series`
 - [ ] Mobile optimization
 - [ ] Complete 40 specific reports from original requirements
 - [ ] Physical stock counting workflow
+- [ ] Site-Party mapping management UI
+- [ ] Rate Contracts management UI
