@@ -2113,6 +2113,437 @@ async def get_recent_activity(
     
     return {"activities": activities[:limit]}
 
+# ==================== Ledger Routes ====================
+
+@api_router.get("/ledgers/{party_id}")
+async def get_party_ledger(
+    party_id: str,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Get party ledger with all transactions"""
+    party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not party:
+        raise HTTPException(status_code=404, detail="Party not found")
+
+    entries = []
+    bill_query = {"company_id": user["company_id"], "party_id": party_id}
+    payment_query = {"company_id": user["company_id"], "party_id": party_id}
+
+    if from_date:
+        bill_query["bill_date"] = {"$gte": from_date}
+        payment_query["payment_date"] = {"$gte": from_date}
+    if to_date:
+        bill_query.setdefault("bill_date", {})["$lte"] = to_date
+        payment_query.setdefault("payment_date", {})["$lte"] = to_date
+
+    bills = await db.bills.find(bill_query, {"_id": 0}).to_list(1000)
+    for b in bills:
+        site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
+        entries.append({
+            "date": b.get("bill_date", b.get("created_at", "")),
+            "type": "bill",
+            "ref_no": b.get("bill_no", ""),
+            "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {site['name'] if site else 'N/A'}",
+            "debit": b.get("total_amount", 0),
+            "credit": 0,
+            "site_name": site["name"] if site else None,
+        })
+
+    payments = await db.payments.find(payment_query, {"_id": 0}).to_list(1000)
+    for p in payments:
+        site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
+        entries.append({
+            "date": p.get("payment_date", p.get("created_at", "")),
+            "type": "payment",
+            "ref_no": p.get("payment_no", ""),
+            "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {site['name'] if site else 'N/A'}",
+            "debit": 0,
+            "credit": p.get("amount", 0),
+            "site_name": site["name"] if site else None,
+        })
+
+    entries.sort(key=lambda x: x["date"])
+
+    opening = party.get("opening_balance", 0)
+    if party.get("opening_balance_type") == "dr":
+        opening = -opening
+
+    running = opening
+    for e in entries:
+        running = running + e["debit"] - e["credit"]
+        e["balance"] = running
+
+    total_debit = sum(e["debit"] for e in entries)
+    total_credit = sum(e["credit"] for e in entries)
+
+    return {
+        "party": {
+            "id": party["id"],
+            "name": party["name"],
+            "party_type": party["party_type"],
+            "opening_balance": party.get("opening_balance", 0),
+            "opening_balance_type": party.get("opening_balance_type", "cr"),
+        },
+        "entries": entries,
+        "summary": {
+            "opening_balance": opening,
+            "total_debit": total_debit,
+            "total_credit": total_credit,
+            "closing_balance": running,
+        }
+    }
+
+# ==================== Reports Routes ====================
+
+@api_router.get("/reports/dues-summary")
+async def report_dues_summary(
+    site_id: Optional[str] = None,
+    party_type: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Dues summary - outstanding amounts by party"""
+    party_query = {"company_id": user["company_id"], "status": "active"}
+    if party_type:
+        party_query["party_type"] = party_type
+
+    parties = await db.parties.find(party_query, {"_id": 0}).to_list(1000)
+    results = []
+
+    for p in parties:
+        bill_q = {"company_id": user["company_id"], "party_id": p["id"]}
+        pay_q = {"company_id": user["company_id"], "party_id": p["id"]}
+        if site_id:
+            bill_q["site_id"] = site_id
+            pay_q["site_id"] = site_id
+
+        bills = await db.bills.find(bill_q, {"_id": 0, "total_amount": 1}).to_list(1000)
+        payments_list = await db.payments.find(pay_q, {"_id": 0, "amount": 1}).to_list(1000)
+
+        total_billed = sum(b.get("total_amount", 0) for b in bills)
+        total_paid = sum(p2.get("amount", 0) for p2 in payments_list)
+        opening = p.get("opening_balance", 0)
+        if p.get("opening_balance_type") == "dr":
+            opening = -opening
+        outstanding = opening + total_billed - total_paid
+
+        if total_billed > 0 or total_paid > 0 or abs(outstanding) > 0:
+            results.append({
+                "party_id": p["id"],
+                "party_name": p["name"],
+                "party_type": p["party_type"],
+                "opening_balance": opening,
+                "total_billed": total_billed,
+                "total_paid": total_paid,
+                "outstanding": outstanding,
+                "bill_count": len(bills),
+                "payment_count": len(payments_list),
+            })
+
+    results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
+    total_outstanding = sum(r["outstanding"] for r in results)
+
+    return {"data": results, "total_outstanding": total_outstanding}
+
+@api_router.get("/reports/bill-register")
+async def report_bill_register(
+    site_id: Optional[str] = None,
+    party_type: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Bill register report"""
+    query = {"company_id": user["company_id"]}
+    if site_id:
+        query["site_id"] = site_id
+    if party_type:
+        query["party_type"] = party_type
+    if from_date:
+        query["bill_date"] = {"$gte": from_date}
+    if to_date:
+        query.setdefault("bill_date", {})["$lte"] = to_date
+
+    bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(5000)
+    for b in bills:
+        site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
+        b["site_name"] = site["name"] if site else None
+        party = await db.parties.find_one({"id": b.get("party_id")}, {"_id": 0})
+        b["party_name"] = party["name"] if party else None
+
+    total = sum(b.get("total_amount", 0) for b in bills)
+    return {"data": bills, "total_amount": total, "count": len(bills)}
+
+@api_router.get("/reports/payment-register")
+async def report_payment_register(
+    site_id: Optional[str] = None,
+    party_type: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Payment register report"""
+    query = {"company_id": user["company_id"]}
+    if site_id:
+        query["site_id"] = site_id
+    if party_type:
+        query["party_type"] = party_type
+    if from_date:
+        query["payment_date"] = {"$gte": from_date}
+    if to_date:
+        query.setdefault("payment_date", {})["$lte"] = to_date
+
+    payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(5000)
+    for p in payments:
+        site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
+        p["site_name"] = site["name"] if site else None
+        party = await db.parties.find_one({"id": p.get("party_id")}, {"_id": 0})
+        p["party_name"] = party["name"] if party else None
+        if p.get("bank_account_id"):
+            bank = await db.bank_accounts.find_one({"id": p["bank_account_id"]}, {"_id": 0})
+            p["bank_name"] = bank["bank_name"] if bank else None
+
+    cash_total = sum(p.get("amount", 0) for p in payments if p.get("is_cash"))
+    bank_total = sum(p.get("amount", 0) for p in payments if not p.get("is_cash"))
+    return {"data": payments, "total_amount": cash_total + bank_total, "cash_total": cash_total, "bank_total": bank_total, "count": len(payments)}
+
+@api_router.get("/reports/expense-register")
+async def report_expense_register(
+    site_id: Optional[str] = None,
+    category: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Expense register report"""
+    query = {"company_id": user["company_id"]}
+    if site_id:
+        query["site_id"] = site_id
+    if category:
+        query["category"] = category
+    if from_date:
+        query["expense_date"] = {"$gte": from_date}
+    if to_date:
+        query.setdefault("expense_date", {})["$lte"] = to_date
+
+    expenses = await db.expenses.find(query, {"_id": 0}).sort("expense_date", -1).to_list(5000)
+    for e in expenses:
+        site = await db.sites.find_one({"id": e.get("site_id")}, {"_id": 0})
+        e["site_name"] = site["name"] if site else None
+
+    # Group by category
+    by_category = {}
+    for e in expenses:
+        cat = e.get("category", "Other")
+        by_category.setdefault(cat, {"total": 0, "count": 0})
+        by_category[cat]["total"] += e.get("amount", 0)
+        by_category[cat]["count"] += 1
+
+    total = sum(e.get("amount", 0) for e in expenses)
+    return {"data": expenses, "total_amount": total, "count": len(expenses), "by_category": by_category}
+
+@api_router.get("/reports/site-profit")
+async def report_site_profit(
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Site-wise profit/loss on accrual basis"""
+    sites_list = await db.sites.find({"company_id": user["company_id"]}, {"_id": 0}).to_list(100)
+    results = []
+
+    for site in sites_list:
+        sid = site["id"]
+        bill_q = {"company_id": user["company_id"], "site_id": sid}
+        expense_q = {"company_id": user["company_id"], "site_id": sid}
+        receipt_q = {"company_id": user["company_id"], "site_id": sid}
+
+        if from_date:
+            bill_q["bill_date"] = {"$gte": from_date}
+            expense_q["expense_date"] = {"$gte": from_date}
+            receipt_q["receipt_date"] = {"$gte": from_date}
+        if to_date:
+            bill_q.setdefault("bill_date", {})["$lte"] = to_date
+            expense_q.setdefault("expense_date", {})["$lte"] = to_date
+            receipt_q.setdefault("receipt_date", {})["$lte"] = to_date
+
+        bills = await db.bills.find(bill_q, {"_id": 0, "total_amount": 1}).to_list(5000)
+        expenses = await db.expenses.find(expense_q, {"_id": 0, "amount": 1}).to_list(5000)
+        receipts = await db.govt_receipts.find(receipt_q, {"_id": 0, "gross_amount": 1, "net_amount": 1}).to_list(5000)
+
+        total_bills = sum(b.get("total_amount", 0) for b in bills)
+        total_expenses = sum(e.get("amount", 0) for e in expenses)
+        total_receipts_gross = sum(r.get("gross_amount", 0) for r in receipts)
+        total_receipts_net = sum(r.get("net_amount", 0) for r in receipts)
+        total_cost = total_bills + total_expenses
+        profit = total_receipts_gross - total_cost
+
+        project = await db.projects.find_one({"id": site.get("project_id")}, {"_id": 0})
+
+        results.append({
+            "site_id": sid,
+            "site_name": site["name"],
+            "project_name": project["name"] if project else None,
+            "is_office": site.get("is_office", False),
+            "total_bills": total_bills,
+            "total_expenses": total_expenses,
+            "total_cost": total_cost,
+            "gross_receipts": total_receipts_gross,
+            "net_receipts": total_receipts_net,
+            "profit": profit,
+            "margin_percent": round((profit / total_receipts_gross * 100), 1) if total_receipts_gross > 0 else 0,
+        })
+
+    total_cost = sum(r["total_cost"] for r in results)
+    total_revenue = sum(r["gross_receipts"] for r in results)
+    total_profit = sum(r["profit"] for r in results)
+
+    return {"data": results, "summary": {"total_cost": total_cost, "total_revenue": total_revenue, "total_profit": total_profit}}
+
+@api_router.get("/reports/party-outstanding")
+async def report_party_outstanding(
+    party_type: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Party-wise outstanding report"""
+    party_query = {"company_id": user["company_id"], "status": "active"}
+    if party_type:
+        party_query["party_type"] = party_type
+
+    parties = await db.parties.find(party_query, {"_id": 0}).to_list(1000)
+    results = []
+
+    for p in parties:
+        bills = await db.bills.find({"company_id": user["company_id"], "party_id": p["id"]}, {"_id": 0, "total_amount": 1, "bill_date": 1}).to_list(1000)
+        payments_list = await db.payments.find({"company_id": user["company_id"], "party_id": p["id"]}, {"_id": 0, "amount": 1}).to_list(1000)
+
+        total_billed = sum(b.get("total_amount", 0) for b in bills)
+        total_paid = sum(p2.get("amount", 0) for p2 in payments_list)
+        opening = p.get("opening_balance", 0)
+        if p.get("opening_balance_type") == "dr":
+            opening = -opening
+        outstanding = opening + total_billed - total_paid
+
+        last_bill_date = max((b.get("bill_date", "") for b in bills), default=None) if bills else None
+
+        results.append({
+            "party_id": p["id"],
+            "party_name": p["name"],
+            "party_type": p["party_type"],
+            "total_billed": total_billed,
+            "total_paid": total_paid,
+            "outstanding": outstanding,
+            "last_bill_date": last_bill_date,
+        })
+
+    results = [r for r in results if abs(r["outstanding"]) > 0]
+    results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
+    return {"data": results}
+
+@api_router.get("/reports/bank-book")
+async def report_bank_book(
+    bank_account_id: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Bank book report"""
+    banks_list = await db.bank_accounts.find({"company_id": user["company_id"], "status": "active"}, {"_id": 0}).to_list(50)
+    results = []
+
+    for bank in banks_list:
+        if bank_account_id and bank["id"] != bank_account_id:
+            continue
+
+        pay_q = {"company_id": user["company_id"], "bank_account_id": bank["id"], "is_cash": False}
+        if from_date:
+            pay_q["payment_date"] = {"$gte": from_date}
+        if to_date:
+            pay_q.setdefault("payment_date", {})["$lte"] = to_date
+
+        payments_list = await db.payments.find(pay_q, {"_id": 0}).sort("payment_date", 1).to_list(5000)
+        total_out = sum(p.get("amount", 0) for p in payments_list)
+
+        receipt_q = {"company_id": user["company_id"], "bank_account_id": bank["id"]}
+        if from_date:
+            receipt_q["receipt_date"] = {"$gte": from_date}
+        if to_date:
+            receipt_q.setdefault("receipt_date", {})["$lte"] = to_date
+
+        receipts = await db.govt_receipts.find(receipt_q, {"_id": 0}).to_list(5000)
+        total_in = sum(r.get("net_amount", 0) for r in receipts)
+
+        results.append({
+            "bank_id": bank["id"],
+            "bank_name": bank["bank_name"],
+            "account_no": bank["account_no"],
+            "opening_balance": bank.get("opening_balance", 0),
+            "total_credits": total_in,
+            "total_debits": total_out,
+            "closing_balance": bank.get("opening_balance", 0) + total_in - total_out,
+            "transaction_count": len(payments_list) + len(receipts),
+        })
+
+    return {"data": results}
+
+@api_router.get("/reports/checking-summary")
+async def report_checking_summary(user: dict = Depends(get_current_user)):
+    """Checking summary - checked vs unchecked counts"""
+    collections = {
+        "challans": "challans",
+        "bills": "bills",
+        "payments": "payments",
+        "expenses": "expenses",
+    }
+    results = []
+    for label, col_name in collections.items():
+        col = db[col_name]
+        total = await col.count_documents({"company_id": user["company_id"]})
+        unchecked = await col.count_documents({"company_id": user["company_id"], "checked_status": "unchecked"})
+        checked = await col.count_documents({"company_id": user["company_id"], "checked_status": "checked"})
+        rejected = await col.count_documents({"company_id": user["company_id"], "checked_status": "rejected"})
+        results.append({
+            "module": label,
+            "total": total,
+            "unchecked": unchecked,
+            "checked": checked,
+            "rejected": rejected,
+            "check_rate": round((checked / total * 100), 1) if total > 0 else 0,
+        })
+
+    return {"data": results}
+
+@api_router.get("/reports/challan-register")
+async def report_challan_register(
+    site_id: Optional[str] = None,
+    status: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Challan register report"""
+    query = {"company_id": user["company_id"]}
+    if site_id:
+        query["site_id"] = site_id
+    if status:
+        query["status"] = status
+    if from_date:
+        query["challan_date"] = {"$gte": from_date}
+    if to_date:
+        query.setdefault("challan_date", {})["$lte"] = to_date
+
+    challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).to_list(5000)
+    for c in challans:
+        site = await db.sites.find_one({"id": c.get("site_id")}, {"_id": 0})
+        c["site_name"] = site["name"] if site else None
+        if c.get("party_id"):
+            party = await db.parties.find_one({"id": c["party_id"]}, {"_id": 0})
+            c["party_name"] = party["name"] if party else None
+
+    total = sum(c.get("total_amount", 0) for c in challans)
+    return {"data": challans, "total_amount": total, "count": len(challans)}
+
 # ==================== File Upload ====================
 
 @api_router.post("/upload")
