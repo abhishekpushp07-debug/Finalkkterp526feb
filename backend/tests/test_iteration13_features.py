@@ -92,7 +92,7 @@ class TestInventoryLogicFix:
             headers=self.headers
         )
         assert stock_before.status_code == 200
-        stock_before_items = {s["item_name"]: s.get("quantity", 0) for s in stock_before.json().get("stock_items", [])}
+        stock_before_items = {s["item_name"]: s.get("quantity", 0) for s in stock_before.json().get("stocks", [])}
         
         # Step 2: Create a challan with line items
         test_item_name = "TEST_INVENTORY_CEMENT"
@@ -183,7 +183,7 @@ class TestInventoryLogicFix:
             headers=self.headers
         )
         assert stock_before.status_code == 200
-        stock_before_items = {s["item_name"]: s.get("quantity", 0) for s in stock_before.json().get("stock_items", [])}
+        stock_before_items = {s["item_name"]: s.get("quantity", 0) for s in stock_before.json().get("stocks", [])}
         before_qty = stock_before_items.get(test_item_name, 0)
         
         # Step 2: Update the challan with different quantity
