@@ -1,0 +1,145 @@
+"""
+Shared dependencies for all routers: db connection, auth helpers, utility functions.
+"""
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from motor.motor_asyncio import AsyncIOMotorClient
+from datetime import datetime, timezone
+from pathlib import Path
+import os, uuid, logging
+
+from auth import decode_access_token, DEFAULT_PERMISSIONS
+
+ROOT_DIR = Path(__file__).parent
+
+# MongoDB
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+# Upload dir
+UPLOAD_DIR = ROOT_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+# Security / logging
+security = HTTPBearer(auto_error=False)
+logger = logging.getLogger("erp")
+
+
+def serialize_doc(doc: dict) -> dict:
+    if doc is None:
+        return None
+    result = {k: v for k, v in doc.items() if k != "_id"}
+    for key, value in result.items():
+        if isinstance(value, datetime):
+            result[key] = value.isoformat()
+    return result
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    payload = decode_access_token(credentials.credentials)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    if user.get("status") != "approved":
+        raise HTTPException(status_code=403, detail="User not approved")
+    permissions = []
+    if user.get("designation_id"):
+        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
+        if designation:
+            permissions = designation.get("permissions", [])
+            user["is_admin"] = designation.get("is_admin", False)
+    if user.get("is_owner"):
+        user["is_admin"] = True
+        permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
+    user["permissions"] = permissions
+    return user
+
+
+def require_permission(permission: str):
+    async def check(user: dict = Depends(get_current_user)):
+        if user.get("is_admin") or user.get("is_owner"):
+            return user
+        if permission not in user.get("permissions", []):
+            raise HTTPException(status_code=403, detail=f"Permission denied: {permission}")
+        return user
+    return check
+
+
+def get_financial_year() -> str:
+    today = datetime.now(timezone.utc)
+    if today.month >= 4:
+        return f"{today.year}-{str(today.year + 1)[-2:]}"
+    else:
+        return f"{today.year - 1}-{str(today.year)[-2:]}"
+
+
+async def get_next_number(company_id: str, series_type: str, prefix: str = "") -> str:
+    fy = get_financial_year()
+    series = await db.number_series.find_one(
+        {"company_id": company_id, "series_type": series_type, "financial_year": fy}, {"_id": 0}
+    )
+    if not series:
+        series = {
+            "id": str(uuid.uuid4()), "company_id": company_id,
+            "series_type": series_type, "prefix": prefix,
+            "current_number": 0, "financial_year": fy
+        }
+        await db.number_series.insert_one(series)
+    new_number = series["current_number"] + 1
+    await db.number_series.update_one(
+        {"company_id": company_id, "series_type": series_type, "financial_year": fy},
+        {"$set": {"current_number": new_number}}
+    )
+    return f"{prefix}{new_number:05d}/{fy}"
+
+
+async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
+                           action: str, user_id: str, user_name: str,
+                           before_data: dict = None, after_data: dict = None):
+    changes = None
+    if before_data and after_data:
+        changes = {}
+        for key in set(list(before_data.keys()) + list(after_data.keys())):
+            if before_data.get(key) != after_data.get(key):
+                changes[key] = {"before": before_data.get(key), "after": after_data.get(key)}
+    log = {
+        "id": str(uuid.uuid4()), "company_id": company_id,
+        "entity_type": entity_type, "entity_id": entity_id,
+        "action": action, "user_id": user_id, "user_name": user_name,
+        "before_data": before_data, "after_data": after_data,
+        "changes": changes, "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.audit_logs.insert_one(log)
+
+
+async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0):
+    """Update inventory_stock materialized view"""
+    existing = await db.inventory_stock.find_one(
+        {"company_id": company_id, "site_id": site_id, "item_id": item_id}, {"_id": 0}
+    )
+    if existing:
+        new_qty = existing.get("quantity", 0) + qty_change
+        if qty_change > 0 and rate > 0:
+            old_val = existing.get("quantity", 0) * existing.get("avg_rate", 0)
+            new_val = qty_change * rate
+            total_qty = existing.get("quantity", 0) + qty_change
+            avg_rate = (old_val + new_val) / total_qty if total_qty > 0 else rate
+        else:
+            avg_rate = existing.get("avg_rate", 0)
+        await db.inventory_stock.update_one(
+            {"company_id": company_id, "site_id": site_id, "item_id": item_id},
+            {"$set": {"quantity": new_qty, "avg_rate": avg_rate, "value": new_qty * avg_rate, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        )
+    else:
+        await db.inventory_stock.insert_one({
+            "id": str(uuid.uuid4()), "company_id": company_id, "site_id": site_id,
+            "item_id": item_id, "item_name": item_name, "unit": unit,
+            "quantity": max(0, qty_change), "avg_rate": rate, "value": max(0, qty_change) * rate,
+            "min_stock": 0, "reorder_level": 0,
+            "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+        })
