@@ -108,7 +108,7 @@ class TestRoznamchaModule:
     
     def test_04_list_wallets(self, headers):
         """Verify all wallets are listed"""
-        response = requests.get(f"{BASE_URL}/api/roznamcha/wallets?active=", headers=headers)
+        response = requests.get(f"{BASE_URL}/api/roznamcha/wallets", headers=headers)
         assert response.status_code == 200, f"Failed to list wallets: {response.text}"
         wallets = response.json().get("wallets", [])
         assert len(wallets) >= 3, f"Expected at least 3 wallets, got {len(wallets)}"
