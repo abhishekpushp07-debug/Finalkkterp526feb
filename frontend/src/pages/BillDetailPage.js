@@ -114,6 +114,8 @@ const BillDetailPage = () => {
       {bill.remarks && (
         <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700">{bill.remarks}</p></div>
       )}
+      <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
+
       <div className="glass-card p-4 text-sm text-slate-500"><p>Created: {formatDate(bill.created_at)}</p></div>
     </div>
   );
