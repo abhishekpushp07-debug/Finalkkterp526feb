@@ -99,23 +99,25 @@ function AppRoutes() {
         {/* Challans */}
         <Route path="challans" element={<ChallansPage />} />
         <Route path="challans/new" element={<ChallanFormPage />} />
-        <Route path="challans/:id" element={<ChallansPage />} />
+        <Route path="challans/:id" element={<ChallanDetailPage />} />
         <Route path="challans/:id/edit" element={<ChallanFormPage />} />
         
         {/* Bills */}
         <Route path="bills" element={<BillsPage />} />
         <Route path="bills/new" element={<BillFormPage />} />
-        <Route path="bills/:id" element={<BillsPage />} />
+        <Route path="bills/:id" element={<BillDetailPage />} />
         <Route path="bills/:id/edit" element={<BillFormPage />} />
         
         {/* Payments */}
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="payments/new" element={<PaymentFormPage />} />
         <Route path="payments/:id" element={<PaymentsPage />} />
+        <Route path="payments/:id/edit" element={<PaymentFormPage />} />
         
         {/* Expenses */}
         <Route path="expenses" element={<ExpensesPage />} />
         <Route path="expenses/new" element={<ExpenseFormPage />} />
+        <Route path="expenses/:id/edit" element={<ExpenseFormPage />} />
         
         {/* Receipts */}
         <Route path="receipts" element={<ReceiptsPage />} />
