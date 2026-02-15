@@ -668,42 +668,21 @@ async def d1_company_money_summary(
 @router.get("/company/gross-profit")
 async def d2_gross_profit(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
-    site_ids: Optional[str] = None,
+    site_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D2: Simple Gross Profit (Site-wise)"""
-    cid = user["company_id"]
+    """D2: Corrected Gross Profit (Site-wise). Uses profit engine."""
     s_filter = parse_multi(site_ids)
-    sm = await site_name_map(cid)
-    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-
-    t_rev = 0; t_cost = 0
-    rows = []
-    for site in all_sites:
-        if s_filter and site["id"] not in s_filter: continue
-        rq = {"company_id": cid, "site_id": site["id"]}
-        bq = {"company_id": cid, "site_id": site["id"]}
-        eq = {"company_id": cid, "site_id": site["id"]}
-        apply_date_range(rq, "receipt_date", date_from, date_to)
-        apply_date_range(bq, "bill_date", date_from, date_to)
-        apply_date_range(eq, "expense_date", date_from, date_to)
-
-        receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(10000)
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
-        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(10000)
-
-        revenue = sum(r.get("gross_amount", 0) for r in receipts)
-        cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills) + sum(e.get("amount", 0) for e in expenses)
-        gp = revenue - cost
-        unc = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
-
-        if revenue or cost:
-            rows.append({"site": site["name"], "revenue": revenue, "direct_cost": cost, "gross_profit": gp, "gp_pct": round(gp * 100 / revenue, 1) if revenue else 0, "unchecked": unc})
-            t_rev += revenue; t_cost += cost
-
+    sites = await calculate_profit_by_site(user["company_id"], date_from=date_from, date_to=date_to, checked=checked or "all")
+    if s_filter:
+        sites = [s for s in sites if s["site_id"] in s_filter]
+    t_rev = sum(s["revenue"] for s in sites)
+    t_direct = sum(s["direct_cost"] for s in sites)
+    rows = [{"site": s["site_name"], "revenue": s["revenue"], "supplier_bills": s["supplier_bills"], "labour_subcon_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "direct_cost": s["direct_cost"], "gross_profit": s["gross_profit"], "gp_pct": s["gross_margin_pct"]} for s in sites if s["revenue"] or s["total_expense"]]
     return {
-        "tiles": {"revenue": t_rev, "direct_cost": t_cost, "gross_profit": t_rev - t_cost},
-        "table": sorted(rows, key=lambda x: x["gross_profit"], reverse=True)
+        "tiles": {"revenue": t_rev, "direct_cost": t_direct, "gross_profit": t_rev - t_direct},
+        "table": rows,
+        "note": "Expense = Supplier Bills (accrual) + Non-supplier Payments (cash) + Daily Kharch. Challans excluded."
     }
 
 
