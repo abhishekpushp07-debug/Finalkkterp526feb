@@ -107,9 +107,12 @@ class TestSiteTransfersAPI:
         # API returns 200 or 201 on successful creation
         assert response.status_code in [200, 201], f"Failed to create transfer: {response.text}"
         data = response.json()
-        assert "transfer_id" in data
-        print(f"Created transfer: {data.get('transfer_no')}")
-        return data.get("transfer_id")
+        # ID is in the nested transfer object
+        assert "transfer" in data or "transfer_id" in data
+        transfer_id = data.get("transfer", {}).get("id") or data.get("transfer_id")
+        assert transfer_id is not None
+        print(f"Created transfer: {data.get('transfer', {}).get('transfer_no')}")
+        return transfer_id
     
     def test_get_single_transfer(self, auth_headers):
         """Test GET /api/site-transfers/{id}"""
@@ -245,8 +248,11 @@ class TestOutstandingReceivablesAPI:
         # API returns 200 or 201 on successful creation
         assert response.status_code in [200, 201], f"Failed to create receivable entry: {response.text}"
         data = response.json()
-        assert "entry_id" in data
-        print(f"Created receivable entry: {data.get('entry_id')}")
+        # ID is in the nested entry object
+        assert "entry" in data or "entry_id" in data
+        entry_id = data.get("entry", {}).get("id") or data.get("entry_id")
+        assert entry_id is not None
+        print(f"Created receivable entry: {entry_id}")
 
 
 class TestSiteTransferReportsAPI:
