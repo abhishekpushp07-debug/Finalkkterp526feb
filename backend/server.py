@@ -238,6 +238,12 @@ app.include_router(reports_comprehensive_router)
 from routers.stock_count import router as stock_count_router
 app.include_router(stock_count_router)
 
+from routers.payment_types import router as payment_types_router
+app.include_router(payment_types_router)
+
+from routers.reports_simple import router as reports_simple_router
+app.include_router(reports_simple_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
