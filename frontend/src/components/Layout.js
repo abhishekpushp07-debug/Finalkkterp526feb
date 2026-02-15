@@ -189,6 +189,10 @@ const Layout = () => {
     { path: '/roznamcha/expenses', label: 'Expense Review', icon: ClipboardCheck, permission: null },
   ];
 
+  const p2Items = [
+    { path: '/p2', label: 'P2 Dashboard', icon: FileText, permission: null },
+  ];
+
   const filteredMenuItems = menuItems.filter(
     item => !item.permission || hasPermission(item.permission)
   );
