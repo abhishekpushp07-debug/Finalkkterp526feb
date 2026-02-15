@@ -2346,6 +2346,114 @@ async def export_report_excel(
         headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
 
+@api_router.get("/reports/export/pdf")
+async def export_report_pdf(
+    report_type: str = Query(...),
+    site_id: Optional[str] = None,
+    party_type: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Export report to PDF"""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet
+    import io
+    from starlette.responses import StreamingResponse
+
+    output = io.BytesIO()
+    doc = SimpleDocTemplate(output, pagesize=landscape(A4), leftMargin=15*mm, rightMargin=15*mm, topMargin=15*mm, bottomMargin=15*mm)
+    styles = getSampleStyleSheet()
+    elements = []
+
+    company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0})
+    company_name = company["name"] if company else "Company"
+    elements.append(Paragraph(f"<b>{company_name}</b>", styles['Title']))
+    elements.append(Paragraph(f"{report_type.replace('-', ' ').title()} Report", styles['Heading2']))
+    elements.append(Spacer(1, 10))
+
+    company_id = user["company_id"]
+
+    if report_type == "bill-register":
+        query = {"company_id": company_id}
+        if site_id: query["site_id"] = site_id
+        if party_type: query["party_type"] = party_type
+        if from_date: query["bill_date"] = {"$gte": from_date}
+        if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
+        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(5000)
+        data = [["Bill No", "Date", "Type", "Site", "Party", "Amount", "Status"]]
+        for b in bills:
+            site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
+            party = await db.parties.find_one({"id": b.get("party_id")}, {"_id": 0})
+            data.append([b.get("bill_no",""), b.get("bill_date",""), b.get("bill_type","").replace("_"," ").title(),
+                         site["name"] if site else "", party["name"] if party else "",
+                         f"Rs {b.get('total_amount',0):,.0f}", b.get("checked_status","")])
+        total = sum(b.get("total_amount",0) for b in bills)
+        data.append(["", "", "", "", "TOTAL", f"Rs {total:,.0f}", ""])
+
+    elif report_type == "payment-register":
+        query = {"company_id": company_id}
+        if site_id: query["site_id"] = site_id
+        if from_date: query["payment_date"] = {"$gte": from_date}
+        if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
+        payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(5000)
+        data = [["Payment No", "Date", "Type", "Site", "Party", "Mode", "Amount"]]
+        for p in payments:
+            site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
+            party = await db.parties.find_one({"id": p.get("party_id")}, {"_id": 0})
+            data.append([p.get("payment_no",""), p.get("payment_date",""), p.get("payment_type","").replace("_"," ").title(),
+                         site["name"] if site else "", party["name"] if party else "",
+                         "Cash" if p.get("is_cash") else "Bank", f"Rs {p.get('amount',0):,.0f}"])
+        total = sum(p.get("amount",0) for p in payments)
+        data.append(["", "", "", "", "", "TOTAL", f"Rs {total:,.0f}"])
+
+    elif report_type == "dues-summary":
+        party_q = {"company_id": company_id, "status": "active"}
+        if party_type: party_q["party_type"] = party_type
+        parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
+        data = [["Party", "Type", "Billed", "Paid", "Outstanding"]]
+        for p in parties:
+            bq = {"company_id": company_id, "party_id": p["id"]}
+            pq = {"company_id": company_id, "party_id": p["id"]}
+            b_list = await db.bills.find(bq, {"_id": 0, "total_amount": 1}).to_list(1000)
+            p_list = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(1000)
+            billed = sum(x.get("total_amount", 0) for x in b_list)
+            paid = sum(x.get("amount", 0) for x in p_list)
+            opening = p.get("opening_balance", 0)
+            if p.get("opening_balance_type") == "dr": opening = -opening
+            outstanding = opening + billed - paid
+            if billed > 0 or paid > 0 or abs(outstanding) > 0:
+                data.append([p["name"], p.get("party_type","").replace("_"," ").title(),
+                             f"Rs {billed:,.0f}", f"Rs {paid:,.0f}", f"Rs {outstanding:,.0f}"])
+    else:
+        data = [["Report type not supported for PDF export"]]
+
+    if len(data) > 1:
+        t = Table(data, repeatRows=1)
+        t.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0EA5E9')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 9),
+            ('FONTSIZE', (0, 1), (-1, -1), 8),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('ROWBACKGROUNDS', (0, 1), (-1, -2), [colors.white, colors.HexColor('#F8FAFC')]),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#F1F5F9')),
+            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ]))
+        elements.append(t)
+
+    doc.build(elements)
+    output.seek(0)
+    filename = f"{report_type}_{datetime.now(timezone.utc).strftime('%Y%m%d')}.pdf"
+    return StreamingResponse(output, media_type="application/pdf", headers={"Content-Disposition": f"attachment; filename={filename}"})
+
 # ==================== Ledger Routes ====================
 
 @api_router.get("/ledgers/{party_id}")
