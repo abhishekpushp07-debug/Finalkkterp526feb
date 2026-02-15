@@ -198,6 +198,7 @@ const DashboardPage = () => {
             <p className="text-violet-100 text-sm mt-1">Govt Receipts</p>
           </div>
         </div>
+        )}
 
         {/* Alert */}
         {(stats?.total_unchecked > 0 || stats?.pending_users > 0) && (
