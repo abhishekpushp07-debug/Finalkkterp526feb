@@ -27,6 +27,15 @@ class ChallanRequest(BaseModel):
     party_type: str = "supplier"
     vehicle_no: Optional[str] = None
     line_items: List[ChallanLineRequest] = []
+    discount_type: str = "flat"  # flat or percent
+    discount_value: float = 0.0
+    discount_amount: float = 0.0
+    transport_charge: float = 0.0
+    labour_charge: float = 0.0
+    other_charge: float = 0.0
+    gst_percent: float = 0.0
+    gst_amount: float = 0.0
+    grand_total: float = 0.0
     remarks: Optional[str] = None
 
 class BillLineRequest(BaseModel):
