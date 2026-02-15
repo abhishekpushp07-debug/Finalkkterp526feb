@@ -459,6 +459,11 @@ const ReportsPage = () => {
             <Button onClick={loadReport} className="btn-glossy-primary" data-testid="apply-filters-btn">
               <Filter className="w-4 h-4 mr-2" />Apply
             </Button>
+            {canExport && data && (
+              <Button onClick={handleExport} variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50" data-testid="export-excel-btn">
+                <Download className="w-4 h-4 mr-2" />Excel
+              </Button>
+            )}
           </div>
         </div>
       )}
