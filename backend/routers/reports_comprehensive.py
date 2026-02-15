@@ -111,62 +111,54 @@ def _date_filter(date_field, start, end):
 
 @router.get("/financial/summary")
 async def financial_summary(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 1: Financial Summary Dashboard"""
+    """Report 1: Financial Summary Dashboard — CORRECTED with profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
+    sites_list = [site_id] if site_id else None
+
+    # Use profit engine for correct P&L
+    profit = await calculate_profit(cid, site_ids=sites_list, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
+
+    # Additional cashflow data
     q = {"company_id": cid}
-    if site_id:
-        q["site_id"] = site_id
-
-    bills = await db.bills.find({**q, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    if site_id: q["site_id"] = site_id
     payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    receipts = await db.govt_receipts.find({**q, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    challans = await db.challans.find({**q, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(10000)
-
-    t_bills = sum(b.get("total_amount", 0) for b in bills)
     t_pay = sum(p.get("amount", 0) for p in payments)
-    t_rec = sum(r.get("net_amount", 0) for r in receipts)
-    t_gross = sum(r.get("gross_amount", 0) for r in receipts)
-    t_exp = sum(e.get("amount", 0) for e in expenses)
-    t_chal = sum(c.get("total_amount", 0) for c in challans)
 
-    site_names = await _site_map(cid)
-    site_pnl = []
-    for sid, sinfo in site_names.items():
-        sr = sum(r.get("net_amount", 0) for r in receipts if r.get("site_id") == sid)
-        sb = sum(b.get("total_amount", 0) for b in bills if b.get("site_id") == sid)
-        se = sum(e.get("amount", 0) for e in expenses if e.get("site_id") == sid)
-        if sr or sb or se:
-            site_pnl.append({"site_id": sid, "site_name": sinfo["name"], "income": sr, "expenses": sb + se, "profit": sr - sb - se})
-
-    monthly = defaultdict(lambda: {"income": 0, "bills": 0, "expenses": 0})
-    for r in receipts:
-        m = (r.get("receipt_date") or "")[:7]
-        if m: monthly[m]["income"] += r.get("net_amount", 0)
-    for b in bills:
-        m = (b.get("bill_date") or "")[:7]
-        if m: monthly[m]["bills"] += b.get("total_amount", 0)
-    for e in expenses:
-        m = (e.get("expense_date") or "")[:7]
-        if m: monthly[m]["expenses"] += e.get("amount", 0)
+    # Site-wise P&L using profit engine
+    site_pnl = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
+    site_pnl_data = [{"site_name": s["site_name"], "income": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_expense": s["total_expense"], "profit": s["net_profit"]} for s in site_pnl if s["revenue"] or s["total_expense"]]
 
     return {
         "report_name": "Financial Summary Dashboard",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "overview": {"total_income": t_rec, "gross_income": t_gross, "total_bills": t_bills, "total_expenses": t_exp, "gross_profit": t_rec - t_bills - t_exp, "total_payments": t_pay, "material_cost": t_chal},
-            "cash_flow": {"inflow": t_rec, "outflow": t_pay + t_exp, "net_flow": t_rec - t_pay - t_exp},
-            "receivables": {"pending_amount": t_gross - t_rec},
-            "payables": {"total_billed": t_bills, "total_paid": t_pay, "outstanding": t_bills - t_pay},
-            "site_wise_pnl": sorted(site_pnl, key=lambda x: x["profit"], reverse=True),
-            "monthly_trend": [{"month": k, **v} for k, v in sorted(monthly.items())],
-            "key_ratios": {"expense_ratio": _safe_div(t_bills + t_exp, t_rec), "profit_margin": _safe_div(t_rec - t_bills - t_exp, t_rec), "payment_efficiency": _safe_div(t_pay, t_bills)},
-            "counts": {"challans": len(challans), "bills": len(bills), "payments": len(payments), "expenses": len(expenses), "receipts": len(receipts)},
+            "overview": {
+                "revenue": profit["revenue"]["total"],
+                "revenue_basis": profit["revenue"]["basis"],
+                "supplier_bills_expense": profit["expenses"]["supplier_bills"],
+                "non_supplier_payments_expense": profit["expenses"]["non_supplier_payments"],
+                "daily_kharch": profit["expenses"]["daily_kharch"],
+                "total_expense": profit["expenses"]["total"],
+                "gross_profit": profit["profit"]["gross_profit"],
+                "net_profit": profit["profit"]["net_profit"],
+                "total_payments_cashflow": t_pay,
+                "challan_total_NOT_expense": profit["diagnostic"]["challan_total_NOT_expense"],
+            },
+            "cost_breakdown": profit["cost_breakdown"],
+            "cash_flow": {"inflow": profit["revenue"]["total"], "outflow": t_pay + profit["expenses"]["daily_kharch"], "net_flow": profit["revenue"]["total"] - t_pay - profit["expenses"]["daily_kharch"]},
+            "payables": {"total_supplier_bills": profit["expenses"]["supplier_bills"], "total_supplier_payments": profit["cashflow_only"]["supplier_payments"], "supplier_dues": profit["expenses"]["supplier_bills"] - profit["cashflow_only"]["supplier_payments"]},
+            "site_wise_pnl": sorted(site_pnl_data, key=lambda x: x["profit"], reverse=True),
+            "profit_margins": profit["profit"],
+            "counts": profit["counts"],
             "insights": [
-                f"Total income ₹{t_rec:,.0f} against expenses ₹{t_bills + t_exp:,.0f}",
-                f"Net cash flow: ₹{t_rec - t_pay - t_exp:,.0f}",
-                f"Outstanding payables: ₹{t_bills - t_pay:,.0f}"
+                f"Revenue: ₹{profit['revenue']['total']:,.0f} ({profit['revenue']['basis']} basis)",
+                f"Total expense for profit: ₹{profit['expenses']['total']:,.0f}",
+                f"Supplier bills (accrual): ₹{profit['expenses']['supplier_bills']:,.0f}",
+                f"Non-supplier payments (cash): ₹{profit['expenses']['non_supplier_payments']:,.0f}",
+                f"Daily kharch: ₹{profit['expenses']['daily_kharch']:,.0f}",
+                f"Challans: ₹{profit['diagnostic']['challan_total_NOT_expense']:,.0f} (NOT counted as expense)",
+                f"Net profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}%)"
             ]
         }
     }
