@@ -1806,7 +1806,7 @@ async def get_pending_entries(
     company_id = user["company_id"]
     entries = []
     
-    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts"]
+    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts", "stock_transactions"]
     if module:
         modules_to_check = [module]
     
