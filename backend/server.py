@@ -1858,7 +1858,7 @@ async def verify_entry(
     }
     
     collection = module_map.get(module)
-    if not collection:
+    if collection is None:
         raise HTTPException(status_code=400, detail="Invalid module")
     
     entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
