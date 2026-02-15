@@ -1,0 +1,251 @@
+"""Auth, Users, Designations, Permissions router"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+import uuid, random
+
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
+
+router = APIRouter(prefix="/api", tags=["Auth"])
+
+# ── Request Models ──
+
+class CompanySignupRequest(BaseModel):
+    company_name: str
+    phone: str
+    password: str
+    owner_name: str
+
+class EmployeeSignupRequest(BaseModel):
+    company_code: str
+    phone: str
+    password: str
+    name: str
+
+class LoginRequest(BaseModel):
+    company_code: str
+    phone: str
+    password: str
+
+class ApproveUserRequest(BaseModel):
+    user_id: str
+    designation_id: str
+    assigned_site_ids: List[str] = []
+
+class DesignationRequest(BaseModel):
+    name: str
+    description: Optional[str] = None
+    is_admin: bool = False
+    permissions: List[str] = []
+
+# ── Auth Routes ──
+
+@router.post("/auth/signup/company")
+async def signup_company(request: CompanySignupRequest):
+    code = str(random.randint(1000, 9999))
+    while await db.companies.find_one({"code": code}):
+        code = str(random.randint(1000, 9999))
+    existing = await db.users.find_one({"phone": request.phone})
+    if existing:
+        raise HTTPException(status_code=400, detail="Phone number already registered")
+    company = {
+        "id": str(uuid.uuid4()), "name": request.company_name, "code": code,
+        "phone": request.phone, "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.companies.insert_one(company)
+    for perm in DEFAULT_PERMISSIONS:
+        await db.permissions.insert_one({"id": str(uuid.uuid4()), "company_id": company["id"], **perm})
+    for desig in DEFAULT_DESIGNATIONS:
+        await db.designations.insert_one({
+            "id": str(uuid.uuid4()), "company_id": company["id"],
+            "name": desig["name"], "description": desig["description"],
+            "is_admin": desig["is_admin"], "permissions": desig["permissions"],
+            "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+        })
+    super_admin = await db.designations.find_one({"company_id": company["id"], "name": "Super Admin"}, {"_id": 0})
+    user = {
+        "id": str(uuid.uuid4()), "company_id": company["id"], "phone": request.phone,
+        "password_hash": hash_password(request.password), "name": request.owner_name,
+        "designation_id": super_admin["id"] if super_admin else None,
+        "assigned_site_ids": [], "status": "approved", "is_owner": True,
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.users.insert_one(user)
+    office_project = {
+        "id": str(uuid.uuid4()), "company_id": company["id"], "name": "Head Office",
+        "code": "HO", "description": "Central Office", "status": "active",
+        "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.projects.insert_one(office_project)
+    office_site = {
+        "id": str(uuid.uuid4()), "company_id": company["id"], "project_id": office_project["id"],
+        "name": "OFFICE", "code": "OFFICE", "is_office": True, "status": "active",
+        "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.sites.insert_one(office_site)
+    token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
+    return {"message": "Company created successfully", "company_code": code, "token": token, "user": {"id": user["id"], "name": user["name"], "phone": user["phone"], "is_owner": True}}
+
+
+@router.post("/auth/signup/employee")
+async def signup_employee(request: EmployeeSignupRequest):
+    company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
+    if not company:
+        raise HTTPException(status_code=404, detail="Invalid company code")
+    existing = await db.users.find_one({"company_id": company["id"], "phone": request.phone})
+    if existing:
+        raise HTTPException(status_code=400, detail="Phone number already registered in this company")
+    user = {
+        "id": str(uuid.uuid4()), "company_id": company["id"], "phone": request.phone,
+        "password_hash": hash_password(request.password), "name": request.name,
+        "designation_id": None, "assigned_site_ids": [], "status": "pending", "is_owner": False,
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.users.insert_one(user)
+    return {"message": "Registration successful. Please wait for admin approval.", "user_id": user["id"], "status": "pending"}
+
+
+@router.post("/auth/login")
+async def login(request: LoginRequest):
+    company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
+    if not company:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    user = await db.users.find_one({"company_id": company["id"], "phone": request.phone}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if not verify_password(request.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if user["status"] == "pending":
+        raise HTTPException(status_code=403, detail="Your account is pending approval")
+    if user["status"] == "rejected":
+        raise HTTPException(status_code=403, detail="Your account has been rejected")
+    if user["status"] == "suspended":
+        raise HTTPException(status_code=403, detail="Your account has been suspended")
+    designation = None
+    permissions = []
+    if user.get("designation_id"):
+        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
+        if designation:
+            permissions = designation.get("permissions", [])
+    if user.get("is_owner"):
+        permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
+    token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
+    return {
+        "token": token,
+        "user": {
+            "id": user["id"], "name": user["name"], "phone": user["phone"],
+            "is_owner": user.get("is_owner", False),
+            "is_admin": designation.get("is_admin", False) if designation else user.get("is_owner", False),
+            "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
+            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", [])
+        },
+        "company": {"id": company["id"], "name": company["name"], "code": company["code"]}
+    }
+
+
+@router.get("/auth/me")
+async def get_me(user: dict = Depends(get_current_user)):
+    company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0})
+    designation = None
+    if user.get("designation_id"):
+        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
+    return {
+        "user": {
+            "id": user["id"], "name": user["name"], "phone": user["phone"],
+            "is_owner": user.get("is_owner", False), "is_admin": user.get("is_admin", False),
+            "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
+            "permissions": user.get("permissions", []), "assigned_site_ids": user.get("assigned_site_ids", [])
+        },
+        "company": serialize_doc(company) if company else None
+    }
+
+# ── User Management ──
+
+@router.get("/users/pending")
+async def get_pending_users(user: dict = Depends(require_permission("user_approve"))):
+    users = await db.users.find({"company_id": user["company_id"], "status": "pending"}, {"_id": 0, "password_hash": 0}).to_list(100)
+    return {"users": users}
+
+@router.get("/users")
+async def get_users(status: Optional[str] = None, user: dict = Depends(require_permission("user_manage"))):
+    query = {"company_id": user["company_id"]}
+    if status:
+        query["status"] = status
+    users = await db.users.find(query, {"_id": 0, "password_hash": 0}).to_list(500)
+    for u in users:
+        if u.get("designation_id"):
+            desig = await db.designations.find_one({"id": u["designation_id"]}, {"_id": 0})
+            u["designation_name"] = desig["name"] if desig else None
+    return {"users": users}
+
+@router.post("/users/approve")
+async def approve_user(request: ApproveUserRequest, user: dict = Depends(require_permission("user_approve"))):
+    target = await db.users.find_one({"id": request.user_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    designation = await db.designations.find_one({"id": request.designation_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not designation:
+        raise HTTPException(status_code=404, detail="Designation not found")
+    await db.users.update_one({"id": request.user_id}, {"$set": {
+        "status": "approved", "designation_id": request.designation_id,
+        "assigned_site_ids": request.assigned_site_ids, "approved_by": user["id"],
+        "approved_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }})
+    return {"message": "User approved successfully"}
+
+@router.post("/users/{user_id}/reject")
+async def reject_user(user_id: str, user: dict = Depends(require_permission("user_approve"))):
+    result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": {"status": "rejected", "updated_at": datetime.now(timezone.utc).isoformat()}})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"message": "User rejected"}
+
+@router.put("/users/{user_id}")
+async def update_user(user_id: str, designation_id: Optional[str] = None, assigned_site_ids: Optional[List[str]] = None, status: Optional[str] = None, user: dict = Depends(require_permission("user_manage"))):
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    if designation_id:
+        update_data["designation_id"] = designation_id
+    if assigned_site_ids is not None:
+        update_data["assigned_site_ids"] = assigned_site_ids
+    if status:
+        update_data["status"] = status
+    result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": update_data})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    return {"message": "User updated"}
+
+# ── Designations & Permissions ──
+
+@router.get("/designations")
+async def get_designations(user: dict = Depends(get_current_user)):
+    designations = await db.designations.find({"company_id": user["company_id"]}, {"_id": 0}).to_list(100)
+    return {"designations": designations}
+
+@router.post("/designations")
+async def create_designation(request: DesignationRequest, user: dict = Depends(require_permission("designation_manage"))):
+    designation = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "name": request.name, "description": request.description,
+        "is_admin": request.is_admin, "permissions": request.permissions,
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.designations.insert_one(designation)
+    return {"message": "Designation created", "designation": serialize_doc(designation)}
+
+@router.put("/designations/{designation_id}")
+async def update_designation(designation_id: str, request: DesignationRequest, user: dict = Depends(require_permission("designation_manage"))):
+    result = await db.designations.update_one(
+        {"id": designation_id, "company_id": user["company_id"]},
+        {"$set": {"name": request.name, "description": request.description, "is_admin": request.is_admin, "permissions": request.permissions, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Designation not found")
+    return {"message": "Designation updated"}
+
+@router.get("/permissions")
+async def get_permissions(user: dict = Depends(get_current_user)):
+    permissions = await db.permissions.find({"company_id": user["company_id"]}, {"_id": 0}).to_list(100)
+    return {"permissions": permissions}
