@@ -109,6 +109,12 @@ const Layout = () => {
       permission: 'report_view' 
     },
     { 
+      path: '/reports/detailed', 
+      label: 'Detailed Reports', 
+      icon: FileText,
+      permission: 'report_view' 
+    },
+    { 
       path: '/loans', 
       label: 'Loans', 
       icon: Landmark,
