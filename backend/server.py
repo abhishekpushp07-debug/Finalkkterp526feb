@@ -33,33 +33,7 @@ api_router = APIRouter(prefix="/api")
 
 # ==================== Request/Response Models ====================
 
-class CompanySignupRequest(BaseModel):
-    company_name: str
-    phone: str
-    password: str
-    owner_name: str
-
-class EmployeeSignupRequest(BaseModel):
-    company_code: str
-    phone: str
-    password: str
-    name: str
-
-class LoginRequest(BaseModel):
-    company_code: str
-    phone: str
-    password: str
-
-class ApproveUserRequest(BaseModel):
-    user_id: str
-    designation_id: str
-    assigned_site_ids: List[str] = []
-
-class DesignationRequest(BaseModel):
-    name: str
-    description: Optional[str] = None
-    is_admin: bool = False
-    permissions: List[str] = []
+# Auth request models moved to routers/auth.py
 
 class ProjectRequest(BaseModel):
     name: str
