@@ -189,6 +189,7 @@ const Layout = () => {
     // Exact match for report sub-routes to avoid multiple highlights
     if (path.startsWith('/reports/')) return location.pathname === path;
     if (path === '/reports') return location.pathname === '/reports';
+    if (path.startsWith('/outstanding/')) return location.pathname === path;
     return location.pathname.startsWith(path);
   };
 
