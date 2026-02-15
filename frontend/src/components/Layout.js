@@ -139,6 +139,30 @@ const Layout = () => {
       icon: ArrowLeftRight,
       permission: 'report_view'
     },
+    {
+      path: '/reports/roznamcha',
+      label: 'Roznamcha Reports',
+      icon: BookOpen,
+      permission: 'report_view'
+    },
+    {
+      path: '/roznamcha/wallets',
+      label: 'Roznamcha Wallets',
+      icon: Wallet,
+      permission: null
+    },
+    {
+      path: '/roznamcha/transfer',
+      label: 'Cash Transfer',
+      icon: Send,
+      permission: null
+    },
+    {
+      path: '/roznamcha/expenses',
+      label: 'Expense Review',
+      icon: ClipboardCheck,
+      permission: null
+    },
     { 
       path: '/loans', 
       label: 'Loans', 
