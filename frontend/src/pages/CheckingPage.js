@@ -126,14 +126,14 @@ const CheckingPage = () => {
       <div className="glass-card p-4">
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           <Select 
-            value={moduleFilter} 
-            onValueChange={setModuleFilter}
+            value={moduleFilter || "all"} 
+            onValueChange={(value) => setModuleFilter(value === "all" ? "" : value)}
           >
             <SelectTrigger className="w-48" data-testid="filter-module">
               <SelectValue placeholder="All Modules" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Modules</SelectItem>
+              <SelectItem value="all">All Modules</SelectItem>
               <SelectItem value="challans">Challans</SelectItem>
               <SelectItem value="bills">Bills</SelectItem>
               <SelectItem value="payments">Payments</SelectItem>
