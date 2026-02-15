@@ -2113,6 +2113,211 @@ async def get_recent_activity(
     
     return {"activities": activities[:limit]}
 
+@api_router.get("/dashboard/analytics")
+async def get_dashboard_analytics(user: dict = Depends(get_current_user)):
+    """Get dashboard analytics data for charts"""
+    company_id = user["company_id"]
+
+    # 1. Site-wise spending (bills + expenses)
+    sites_list = await db.sites.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+    site_spending = []
+    for site in sites_list:
+        bills_total = await db.bills.aggregate([
+            {"$match": {"company_id": company_id, "site_id": site["id"]}},
+            {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}
+        ]).to_list(1)
+        expenses_total = await db.expenses.aggregate([
+            {"$match": {"company_id": company_id, "site_id": site["id"]}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ]).to_list(1)
+        payments_total = await db.payments.aggregate([
+            {"$match": {"company_id": company_id, "site_id": site["id"]}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ]).to_list(1)
+        b = bills_total[0]["total"] if bills_total else 0
+        e = expenses_total[0]["total"] if expenses_total else 0
+        p = payments_total[0]["total"] if payments_total else 0
+        if b > 0 or e > 0 or p > 0:
+            site_spending.append({
+                "name": site["name"][:15],
+                "bills": b, "expenses": e, "payments": p
+            })
+    site_spending.sort(key=lambda x: x["bills"] + x["expenses"], reverse=True)
+
+    # 2. Monthly bill vs payment comparison (last 6 months)
+    monthly_data = []
+    now = datetime.now(timezone.utc)
+    for i in range(5, -1, -1):
+        month_start = (now.replace(day=1) - timedelta(days=30 * i)).replace(day=1)
+        if month_start.month == 12:
+            month_end = month_start.replace(year=month_start.year + 1, month=1, day=1)
+        else:
+            month_end = month_start.replace(month=month_start.month + 1, day=1)
+        ms = month_start.strftime("%Y-%m-%d")
+        me = month_end.strftime("%Y-%m-%d")
+        label = month_start.strftime("%b %y")
+
+        bills_agg = await db.bills.aggregate([
+            {"$match": {"company_id": company_id, "bill_date": {"$gte": ms, "$lt": me}}},
+            {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}
+        ]).to_list(1)
+        payments_agg = await db.payments.aggregate([
+            {"$match": {"company_id": company_id, "payment_date": {"$gte": ms, "$lt": me}}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ]).to_list(1)
+        receipts_agg = await db.govt_receipts.aggregate([
+            {"$match": {"company_id": company_id, "receipt_date": {"$gte": ms, "$lt": me}}},
+            {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}
+        ]).to_list(1)
+        monthly_data.append({
+            "month": label,
+            "bills": bills_agg[0]["total"] if bills_agg else 0,
+            "payments": payments_agg[0]["total"] if payments_agg else 0,
+            "receipts": receipts_agg[0]["total"] if receipts_agg else 0,
+        })
+
+    # 3. Expense category breakdown
+    expense_cats = await db.expenses.aggregate([
+        {"$match": {"company_id": company_id}},
+        {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
+    ]).to_list(50)
+    category_data = [{"name": c["_id"] or "Other", "value": c["total"], "count": c["count"]} for c in expense_cats if c["total"] > 0]
+    category_data.sort(key=lambda x: x["value"], reverse=True)
+
+    # 4. Party type distribution (bills)
+    party_dist = await db.bills.aggregate([
+        {"$match": {"company_id": company_id}},
+        {"$group": {"_id": "$party_type", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}}
+    ]).to_list(10)
+    party_data = [{"name": (p["_id"] or "other").replace("_", " ").title(), "value": p["total"], "count": p["count"]} for p in party_dist]
+
+    return {
+        "site_spending": site_spending,
+        "monthly_trend": monthly_data,
+        "expense_categories": category_data,
+        "party_distribution": party_data,
+    }
+
+# ==================== Report Export ====================
+
+@api_router.get("/reports/export/excel")
+async def export_report_excel(
+    report_type: str = Query(...),
+    site_id: Optional[str] = None,
+    party_type: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Export report to Excel"""
+    import xlsxwriter
+    import io
+    from starlette.responses import StreamingResponse
+
+    output = io.BytesIO()
+    workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+    worksheet = workbook.add_worksheet(report_type.replace('-', ' ').title())
+
+    header_fmt = workbook.add_format({'bold': True, 'bg_color': '#0EA5E9', 'font_color': 'white', 'border': 1})
+    money_fmt = workbook.add_format({'num_format': '#,##0', 'border': 1})
+    cell_fmt = workbook.add_format({'border': 1})
+
+    company_id = user["company_id"]
+    query = {"company_id": company_id}
+    if site_id:
+        query["site_id"] = site_id
+
+    if report_type == "bill-register":
+        if party_type:
+            query["party_type"] = party_type
+        if from_date:
+            query["bill_date"] = {"$gte": from_date}
+        if to_date:
+            query.setdefault("bill_date", {})["$lte"] = to_date
+        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(5000)
+        headers = ["Bill No", "Date", "Type", "Site", "Party", "Amount", "Status"]
+        for i, h in enumerate(headers):
+            worksheet.write(0, i, h, header_fmt)
+        for r, b in enumerate(bills, 1):
+            site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
+            party = await db.parties.find_one({"id": b.get("party_id")}, {"_id": 0})
+            worksheet.write(r, 0, b.get("bill_no", ""), cell_fmt)
+            worksheet.write(r, 1, b.get("bill_date", ""), cell_fmt)
+            worksheet.write(r, 2, (b.get("bill_type", "")).replace("_", " ").title(), cell_fmt)
+            worksheet.write(r, 3, site["name"] if site else "", cell_fmt)
+            worksheet.write(r, 4, party["name"] if party else "", cell_fmt)
+            worksheet.write(r, 5, b.get("total_amount", 0), money_fmt)
+            worksheet.write(r, 6, b.get("checked_status", ""), cell_fmt)
+        worksheet.set_column(0, 6, 18)
+
+    elif report_type == "payment-register":
+        if party_type:
+            query["party_type"] = party_type
+        if from_date:
+            query["payment_date"] = {"$gte": from_date}
+        if to_date:
+            query.setdefault("payment_date", {})["$lte"] = to_date
+        payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(5000)
+        headers = ["Payment No", "Date", "Type", "Site", "Party", "Mode", "Amount", "Status"]
+        for i, h in enumerate(headers):
+            worksheet.write(0, i, h, header_fmt)
+        for r, p in enumerate(payments, 1):
+            site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
+            party = await db.parties.find_one({"id": p.get("party_id")}, {"_id": 0})
+            worksheet.write(r, 0, p.get("payment_no", ""), cell_fmt)
+            worksheet.write(r, 1, p.get("payment_date", ""), cell_fmt)
+            worksheet.write(r, 2, (p.get("payment_type", "")).replace("_", " ").title(), cell_fmt)
+            worksheet.write(r, 3, site["name"] if site else "", cell_fmt)
+            worksheet.write(r, 4, party["name"] if party else "", cell_fmt)
+            worksheet.write(r, 5, "Cash" if p.get("is_cash") else "Bank", cell_fmt)
+            worksheet.write(r, 6, p.get("amount", 0), money_fmt)
+            worksheet.write(r, 7, p.get("checked_status", ""), cell_fmt)
+        worksheet.set_column(0, 7, 18)
+
+    elif report_type == "dues-summary":
+        party_q = {"company_id": company_id, "status": "active"}
+        if party_type:
+            party_q["party_type"] = party_type
+        parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
+        headers = ["Party", "Type", "Billed", "Paid", "Outstanding"]
+        for i, h in enumerate(headers):
+            worksheet.write(0, i, h, header_fmt)
+        row = 1
+        for p in parties:
+            bq = {"company_id": company_id, "party_id": p["id"]}
+            pq = {"company_id": company_id, "party_id": p["id"]}
+            if site_id:
+                bq["site_id"] = site_id
+                pq["site_id"] = site_id
+            b_list = await db.bills.find(bq, {"_id": 0, "total_amount": 1}).to_list(1000)
+            p_list = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(1000)
+            billed = sum(x.get("total_amount", 0) for x in b_list)
+            paid = sum(x.get("amount", 0) for x in p_list)
+            opening = p.get("opening_balance", 0)
+            if p.get("opening_balance_type") == "dr":
+                opening = -opening
+            outstanding = opening + billed - paid
+            if billed > 0 or paid > 0 or abs(outstanding) > 0:
+                worksheet.write(row, 0, p["name"], cell_fmt)
+                worksheet.write(row, 1, p.get("party_type", "").replace("_", " ").title(), cell_fmt)
+                worksheet.write(row, 2, billed, money_fmt)
+                worksheet.write(row, 3, paid, money_fmt)
+                worksheet.write(row, 4, outstanding, money_fmt)
+                row += 1
+        worksheet.set_column(0, 4, 20)
+
+    else:
+        worksheet.write(0, 0, "Report type not supported for export", cell_fmt)
+
+    workbook.close()
+    output.seek(0)
+    filename = f"{report_type}_{datetime.now(timezone.utc).strftime('%Y%m%d')}.xlsx"
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
 # ==================== Ledger Routes ====================
 
 @api_router.get("/ledgers/{party_id}")
