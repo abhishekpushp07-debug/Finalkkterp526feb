@@ -77,11 +77,12 @@ const InventoryDashboardPage = () => {
       {/* Quick Actions */}
       <div className="glass-card p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
           <QuickAction title="Receive (GRN)" icon={ArrowDownToLine} color="hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200" onClick={() => navigate('/inventory/grn/new')} testId="action-grn" />
           <QuickAction title="Issue / Consume" icon={ArrowUpFromLine} color="hover:bg-red-50 hover:text-red-700 hover:border-red-200" onClick={() => navigate('/inventory/consumption/new')} testId="action-consume" />
           <QuickAction title="Transfer" icon={ArrowLeftRight} color="hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200" onClick={() => navigate('/inventory/transfer/new')} testId="action-transfer" />
           <QuickAction title="Adjustment" icon={ClipboardCheck} color="hover:bg-yellow-50 hover:text-yellow-700 hover:border-yellow-200" onClick={() => navigate('/inventory/adjustment/new')} testId="action-adjust" />
+          <QuickAction title="Stock Ledger" icon={Package} color="hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200" onClick={() => navigate('/inventory/ledger')} testId="action-ledger" />
           <QuickAction title="Reports" icon={BarChart3} color="hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200" onClick={() => navigate('/inventory/reports')} testId="action-reports" />
         </div>
       </div>
