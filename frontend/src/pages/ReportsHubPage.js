@@ -83,7 +83,12 @@ const ReportsHubPage = () => {
   const filtered = useMemo(() => {
     if (!search.trim()) return allReports;
     const q = search.toLowerCase();
-    return allReports.filter(r => r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q) || r.sectionLabel.toLowerCase().includes(q) || r.group.toLowerCase().includes(q));
+    return allReports.filter(r => 
+      (r.name || '').toLowerCase().includes(q) || 
+      (r.description || '').toLowerCase().includes(q) || 
+      (r.sectionLabel || '').toLowerCase().includes(q) || 
+      (r.group || '').toLowerCase().includes(q)
+    );
   }, [allReports, search]);
 
   const grouped = useMemo(() => {
