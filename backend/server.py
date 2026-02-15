@@ -253,6 +253,9 @@ app.include_router(reports_inventory_router)
 from routers.export import router as export_router
 app.include_router(export_router)
 
+from routers.reports_detailed import router as reports_detailed_router
+app.include_router(reports_detailed_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
