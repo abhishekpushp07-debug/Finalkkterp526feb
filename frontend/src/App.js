@@ -183,6 +183,13 @@ function AppRoutes() {
         <Route path="outstanding/payables" element={<PermissionGate permission="report_view"><OutstandingPayablesPage /></PermissionGate>} />
         <Route path="outstanding/receivables" element={<PermissionGate permission="report_view"><OutstandingReceivablesPage /></PermissionGate>} />
         
+        {/* Roznamcha */}
+        <Route path="roznamcha/wallets" element={<WalletSetupPage />} />
+        <Route path="roznamcha/ledger/:walletId" element={<RoznamchaLedgerPage />} />
+        <Route path="roznamcha/transfer" element={<RoznamchaTransferPage />} />
+        <Route path="roznamcha/expenses" element={<RoznamchaExpenseReviewPage />} />
+        <Route path="reports/roznamcha" element={<PermissionGate permission="report_view"><RoznamchaReportsPage /></PermissionGate>} />
+        
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
         <Route path="advances" element={<PermissionGate permission="advance_create"><StaffAdvancesPage /></PermissionGate>} />
