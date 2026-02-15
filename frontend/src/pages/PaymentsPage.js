@@ -215,6 +215,11 @@ const PaymentsPage = () => {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
+                          {hasPermission('payment_edit') && (
+                            <Button size="sm" variant="ghost" onClick={() => navigate(`/payments/${payment.id}/edit`)}>
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
