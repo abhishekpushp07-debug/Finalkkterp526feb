@@ -1,0 +1,222 @@
+import React, { useState, useEffect } from 'react';
+import { useSite } from '../context/SiteContext';
+import { partyAPI, ledgerAPI, formatCurrency, formatDate } from '../services/api';
+import { 
+  BookOpen, Search, ArrowUpRight, ArrowDownRight, Filter
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '../components/ui/select';
+import { toast } from 'sonner';
+
+const LedgersPage = () => {
+  const [parties, setParties] = useState([]);
+  const [partyType, setPartyType] = useState('supplier');
+  const [selectedPartyId, setSelectedPartyId] = useState('');
+  const [search, setSearch] = useState('');
+  const [ledger, setLedger] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [dateRange, setDateRange] = useState({ from: '', to: '' });
+
+  useEffect(() => { loadParties(); }, [partyType]);
+
+  const loadParties = async () => {
+    try {
+      const res = await partyAPI.getParties(partyType);
+      setParties(res.data.parties || []);
+    } catch (e) { toast.error('Failed to load parties'); }
+  };
+
+  const loadLedger = async (partyId) => {
+    if (!partyId) return;
+    setLoading(true);
+    setSelectedPartyId(partyId);
+    try {
+      const params = {};
+      if (dateRange.from) params.from_date = dateRange.from;
+      if (dateRange.to) params.to_date = dateRange.to;
+      const res = await ledgerAPI.getPartyLedger(partyId, params);
+      setLedger(res.data);
+    } catch (e) {
+      toast.error('Failed to load ledger');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredParties = parties.filter(p => 
+    !search || p.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6 animate-slide-in">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800" data-testid="ledgers-title">Ledgers</h1>
+        <p className="text-slate-500 mt-1">View party-wise transaction ledgers</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Party Selection Panel */}
+        <div className="lg:col-span-1 space-y-4">
+          <div className="glass-card p-4 space-y-4">
+            <Select value={partyType} onValueChange={(v) => { setPartyType(v); setLedger(null); setSelectedPartyId(''); }}>
+              <SelectTrigger data-testid="ledger-party-type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="supplier">Suppliers</SelectItem>
+                <SelectItem value="subcontractor">Subcontractors</SelectItem>
+                <SelectItem value="labour_contractor">Labour Contractors</SelectItem>
+                <SelectItem value="staff">Staff</SelectItem>
+                <SelectItem value="lender">Lenders</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search party..." className="pl-10" data-testid="ledger-search" />
+            </div>
+
+            <div className="space-y-1 max-h-96 overflow-y-auto">
+              {filteredParties.map(p => (
+                <button
+                  key={p.id}
+                  onClick={() => loadLedger(p.id)}
+                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all ${
+                    selectedPartyId === p.id 
+                      ? 'bg-sky-100 text-sky-700 font-medium' 
+                      : 'hover:bg-slate-50 text-slate-700'
+                  }`}
+                  data-testid={`party-${p.id}`}
+                >
+                  {p.name}
+                  {p.code && <span className="text-xs text-slate-400 ml-2">{p.code}</span>}
+                </button>
+              ))}
+              {filteredParties.length === 0 && (
+                <p className="text-center text-sm text-slate-400 py-4">No parties found</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Ledger View */}
+        <div className="lg:col-span-3">
+          {!ledger && !loading && (
+            <div className="glass-card p-16 text-center">
+              <BookOpen className="w-20 h-20 mx-auto text-slate-300 mb-4" />
+              <h2 className="text-xl font-bold text-slate-800 mb-2">Select a Party</h2>
+              <p className="text-slate-500">Choose a party from the left to view their ledger</p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="glass-card p-16 flex items-center justify-center">
+              <div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" />
+            </div>
+          )}
+
+          {ledger && !loading && (
+            <div className="space-y-4">
+              {/* Party Header */}
+              <div className="glass-card p-6">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-800" data-testid="ledger-party-name">{ledger.party.name}</h2>
+                    <span className="text-sm text-slate-500 capitalize">{ledger.party.party_type.replace('_', ' ')}</span>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Input type="date" value={dateRange.from} onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))} className="w-40" placeholder="From" />
+                    <Input type="date" value={dateRange.to} onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))} className="w-40" placeholder="To" />
+                    <Button variant="outline" size="sm" onClick={() => loadLedger(selectedPartyId)}><Filter className="w-4 h-4" /></Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Summary Cards */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="glass-card p-4 text-center">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">Opening</p>
+                  <p className="text-lg font-bold text-slate-800 mt-1">{formatCurrency(Math.abs(ledger.summary.opening_balance))}</p>
+                  <span className="text-xs text-slate-500">{ledger.summary.opening_balance >= 0 ? 'Dr' : 'Cr'}</span>
+                </div>
+                <div className="glass-card p-4 text-center">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">Total Bills</p>
+                  <p className="text-lg font-bold text-red-600 mt-1">{formatCurrency(ledger.summary.total_debit)}</p>
+                </div>
+                <div className="glass-card p-4 text-center">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">Total Paid</p>
+                  <p className="text-lg font-bold text-emerald-600 mt-1">{formatCurrency(ledger.summary.total_credit)}</p>
+                </div>
+                <div className="glass-card p-4 text-center border-2 border-sky-200">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">Closing</p>
+                  <p className="text-lg font-bold text-sky-700 mt-1" data-testid="closing-balance">{formatCurrency(Math.abs(ledger.summary.closing_balance))}</p>
+                  <span className="text-xs text-slate-500">{ledger.summary.closing_balance >= 0 ? 'Dr (We Owe)' : 'Cr (They Owe)'}</span>
+                </div>
+              </div>
+
+              {/* Transaction Table */}
+              <div className="glass-card overflow-hidden">
+                {ledger.entries.length === 0 ? (
+                  <div className="text-center py-12">
+                    <p className="text-slate-500">No transactions found for this period</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full table-glossy">
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Type</th>
+                          <th>Ref No</th>
+                          <th>Description</th>
+                          <th className="text-right">Debit (Bills)</th>
+                          <th className="text-right">Credit (Payments)</th>
+                          <th className="text-right">Balance</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr className="bg-slate-50">
+                          <td colSpan="4" className="font-medium text-slate-600">Opening Balance</td>
+                          <td className="text-right">{ledger.summary.opening_balance >= 0 ? formatCurrency(ledger.summary.opening_balance) : '-'}</td>
+                          <td className="text-right">{ledger.summary.opening_balance < 0 ? formatCurrency(Math.abs(ledger.summary.opening_balance)) : '-'}</td>
+                          <td className="text-right font-medium">{formatCurrency(Math.abs(ledger.summary.opening_balance))}</td>
+                        </tr>
+                        {ledger.entries.map((entry, idx) => (
+                          <tr key={idx}>
+                            <td>{formatDate(entry.date)}</td>
+                            <td>
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
+                                entry.type === 'bill' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
+                              }`}>
+                                {entry.type === 'bill' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                                {entry.type === 'bill' ? 'Bill' : 'Payment'}
+                              </span>
+                            </td>
+                            <td className="font-medium text-slate-800">{entry.ref_no}</td>
+                            <td className="text-sm text-slate-600 max-w-48 truncate">{entry.description}</td>
+                            <td className="text-right font-medium text-red-600">{entry.debit > 0 ? formatCurrency(entry.debit) : '-'}</td>
+                            <td className="text-right font-medium text-emerald-600">{entry.credit > 0 ? formatCurrency(entry.credit) : '-'}</td>
+                            <td className="text-right font-bold">{formatCurrency(Math.abs(entry.balance))}</td>
+                          </tr>
+                        ))}
+                        <tr className="bg-slate-100 font-bold">
+                          <td colSpan="4">Closing Balance</td>
+                          <td className="text-right text-red-600">{formatCurrency(ledger.summary.total_debit)}</td>
+                          <td className="text-right text-emerald-600">{formatCurrency(ledger.summary.total_credit)}</td>
+                          <td className="text-right text-sky-700">{formatCurrency(Math.abs(ledger.summary.closing_balance))}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LedgersPage;
