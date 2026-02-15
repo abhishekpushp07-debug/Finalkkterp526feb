@@ -185,6 +185,17 @@ async def calculate_profit(
     roznamcha_expenses = await db.roznamcha_expenses.find(rzq, {"_id": 0}).to_list(10000)
     roznamcha_expense_total = sum(e.get("amount", 0) for e in roznamcha_expenses)
 
+    # ── P2 COMMISSION EXPENSES (Office Site overhead) ──
+    p2q = {"company_id": company_id}
+    if sites:
+        p2q["site_id"] = {"$in": sites}
+    if date_from:
+        p2q["expense_date"] = {"$gte": date_from}
+    if date_to:
+        p2q.setdefault("expense_date", {})["$lte"] = date_to
+    p2_expenses = await db.p2_expenses.find(p2q, {"_id": 0}).to_list(10000)
+    p2_commission_total = sum(e.get("amount", 0) for e in p2_expenses)
+
     # ── CHALLAN TOTAL (diagnostic only, NOT expense) ──
     cq = {"company_id": company_id}
     _apply_filters(cq, sites, "challan_date", date_from, date_to, checked)
