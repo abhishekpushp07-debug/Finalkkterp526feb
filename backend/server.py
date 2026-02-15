@@ -2015,6 +2015,44 @@ async def create_staff_advance(request: StaffAdvanceRequest, user: dict = Depend
     
     return {"message": "Advance created", "advance": serialize_doc(advance)}
 
+class SettlementRequest(BaseModel):
+    settlement_date: str
+    amount: float
+    remarks: Optional[str] = None
+
+@api_router.post("/staff-advances/{advance_id}/settle")
+async def settle_advance(advance_id: str, request: SettlementRequest, user: dict = Depends(require_permission("advance_create"))):
+    """Settle a staff advance"""
+    advance = await db.staff_advances.find_one({"id": advance_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not advance:
+        raise HTTPException(status_code=404, detail="Advance not found")
+    if advance["status"] == "settled":
+        raise HTTPException(status_code=400, detail="Advance already fully settled")
+    if request.amount <= 0:
+        raise HTTPException(status_code=400, detail="Settlement amount must be positive")
+
+    new_settled = advance.get("settled_amount", 0) + request.amount
+    remaining = advance["amount"] - new_settled
+    new_status = "settled" if remaining <= 0 else "partially_settled"
+
+    settlement = {
+        "date": request.settlement_date, "amount": request.amount,
+        "remarks": request.remarks, "settled_by": user["id"],
+        "settled_at": datetime.now(timezone.utc).isoformat()
+    }
+    existing_settlements = advance.get("settlements", [])
+    existing_settlements.append(settlement)
+
+    await db.staff_advances.update_one({"id": advance_id}, {"$set": {
+        "settled_amount": new_settled, "status": new_status,
+        "settlements": existing_settlements,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }})
+    await create_audit_log(user["company_id"], "staff_advance", advance_id, "settle", user["id"], user["name"],
+                          before_data={"settled_amount": advance.get("settled_amount", 0), "status": advance["status"]},
+                          after_data={"settled_amount": new_settled, "status": new_status})
+    return {"message": f"Advance {new_status}", "settled_amount": new_settled, "remaining": max(0, remaining), "status": new_status}
+
 # ==================== Audit Log Routes ====================
 
 @api_router.get("/audit-logs")
