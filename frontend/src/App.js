@@ -150,7 +150,8 @@ function AppRoutes() {
         <Route path="ledgers" element={<PermissionGate permission="ledger_view"><LedgersPage /></PermissionGate>} />
         
         {/* Reports */}
-        <Route path="reports" element={<PermissionGate permission="report_view"><ReportsCenterPage /></PermissionGate>} />
+        <Route path="reports" element={<PermissionGate permission="report_view"><SimpleReportsPage /></PermissionGate>} />
+        <Route path="reports/advanced" element={<PermissionGate permission="report_view"><ReportsCenterPage /></PermissionGate>} />
         <Route path="reports/old" element={<PermissionGate permission="report_view"><ReportsPage /></PermissionGate>} />
         
         {/* Loans & Advances */}
