@@ -107,6 +107,20 @@ const ReportSection = ({ title, data }) => {
   if (!data || (typeof data === 'object' && !Array.isArray(data) && Object.keys(data).length === 0)) return null;
   if (Array.isArray(data) && data.length === 0) return null;
 
+  // Check if all values are objects (nested structure like by_type)
+  const isNestedObject = (obj) => {
+    if (typeof obj !== 'object' || Array.isArray(obj)) return false;
+    return Object.values(obj).every(v => typeof v === 'object' && v !== null && !Array.isArray(v));
+  };
+
+  // Convert nested object to array for DataTable
+  const flattenNestedObject = (obj) => {
+    return Object.entries(obj).map(([key, value]) => ({
+      type: key.replace(/_/g, ' '),
+      ...value
+    }));
+  };
+
   return (
     <div className="mb-4" data-testid={`report-section-${title}`}>
       <button onClick={() => setOpen(!open)} className="flex items-center gap-2 w-full text-left py-2 px-1 hover:bg-slate-50 rounded">
@@ -120,11 +134,15 @@ const ReportSection = ({ title, data }) => {
               <ul className="space-y-1">{data.map((item, i) => <li key={i} className="text-sm text-slate-600 flex items-start gap-2"><span className="text-teal-600 mt-0.5">•</span>{item}</li>)}</ul>
             ) : <DataTable data={data} />
           ) : typeof data === 'object' ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {Object.entries(data).map(([k, v]) => (
-                <SummaryCard key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && (k.includes('amount') || k.includes('value') || k.includes('cost') || k.includes('paid') || k.includes('billed') || k.includes('outstanding') || k.includes('income') || k.includes('expense') || k.includes('profit') || k.includes('balance') || k.includes('flow') || k.includes('debit') || k.includes('credit') || k.includes('tax') || k.includes('retention') || k.includes('budget') || k.includes('actual') || k.includes('variance') || k.includes('revenue') || k.includes('receipt') || k.includes('total_') || k.includes('gross'))} />
-              ))}
-            </div>
+            isNestedObject(data) ? (
+              <DataTable data={flattenNestedObject(data)} />
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                {Object.entries(data).map(([k, v]) => (
+                  <SummaryCard key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && (k.includes('amount') || k.includes('value') || k.includes('cost') || k.includes('paid') || k.includes('billed') || k.includes('outstanding') || k.includes('income') || k.includes('expense') || k.includes('profit') || k.includes('balance') || k.includes('flow') || k.includes('debit') || k.includes('credit') || k.includes('tax') || k.includes('retention') || k.includes('budget') || k.includes('actual') || k.includes('variance') || k.includes('revenue') || k.includes('receipt') || k.includes('total_') || k.includes('gross'))} />
+                ))}
+              </div>
+            )
           ) : <p className="text-sm text-slate-600">{String(data)}</p>}
         </div>
       )}
