@@ -350,7 +350,9 @@ const DashboardPage = () => {
               </div>
             )}
           </div>
+          )}
         </div>
+        )}
       </div>
 
       {/* Side Filters Panel */}
