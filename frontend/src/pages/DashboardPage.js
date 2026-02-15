@@ -132,10 +132,15 @@ const DashboardPage = () => {
               Company-level overview &middot; {filters.site_ids.length === 0 ? 'All Sites' : `${filters.site_ids.length} site(s)`} &middot; Past {Math.round((new Date(filters.to_date) - new Date(filters.from_date)) / 86400000)} days
             </p>
           </div>
-          <Button variant={filtersOpen ? 'default' : 'outline'} onClick={() => setFiltersOpen(!filtersOpen)} className={filtersOpen ? 'bg-rose-500 hover:bg-rose-600 text-white' : ''} data-testid="toggle-filters-btn">
-            {filtersOpen ? <X className="w-4 h-4 mr-2" /> : <Filter className="w-4 h-4 mr-2" />}
-            {filtersOpen ? 'Close' : 'Filters'}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setWidgetSettingsOpen(!widgetSettingsOpen)} data-testid="widget-settings-btn">
+              <Settings className="w-4 h-4 mr-1" />Widgets
+            </Button>
+            <Button variant={filtersOpen ? 'default' : 'outline'} onClick={() => setFiltersOpen(!filtersOpen)} className={filtersOpen ? 'bg-rose-500 hover:bg-rose-600 text-white' : ''} data-testid="toggle-filters-btn">
+              {filtersOpen ? <X className="w-4 h-4 mr-2" /> : <Filter className="w-4 h-4 mr-2" />}
+              {filtersOpen ? 'Close' : 'Filters'}
+            </Button>
+          </div>
         </div>
 
         {/* KPI Cards */}
