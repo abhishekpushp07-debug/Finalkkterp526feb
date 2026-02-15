@@ -53,6 +53,7 @@ class PartyRequest(BaseModel):
     bank_ifsc: Optional[str] = None
     opening_balance: float = 0.0
     opening_balance_type: str = "cr"
+    assigned_site_id: Optional[str] = None  # For staff: site where salary expense posts
 
 class ItemRequest(BaseModel):
     name: str
