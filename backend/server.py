@@ -268,6 +268,12 @@ app.include_router(site_transfers_router)
 from routers.reports_site_transfer import router as reports_site_transfer_router
 app.include_router(reports_site_transfer_router)
 
+from routers.roznamcha import router as roznamcha_router
+app.include_router(roznamcha_router)
+
+from routers.roznamcha_reports import router as roznamcha_reports_router
+app.include_router(roznamcha_reports_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
