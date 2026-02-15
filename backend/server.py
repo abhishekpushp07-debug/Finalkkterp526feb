@@ -1900,6 +1900,8 @@ async def get_loans(
 @api_router.post("/loans")
 async def create_loan(request: LoanRequest, user: dict = Depends(require_permission("loan_manage"))):
     """Create new loan"""
+    if not request.lender_party_id:
+        raise HTTPException(status_code=400, detail="Lender party is required")
     loan_no = await get_next_number(user["company_id"], "loan", "LOAN")
     
     loan = {
