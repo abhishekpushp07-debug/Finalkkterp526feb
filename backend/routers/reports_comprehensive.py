@@ -11,6 +11,8 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from collections import defaultdict
 import os, io
 
+from profit_engine import calculate_profit, calculate_profit_by_site
+
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
 
 mongo_url = os.environ.get('MONGO_URL')
