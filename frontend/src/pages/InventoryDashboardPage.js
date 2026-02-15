@@ -100,7 +100,15 @@ const InventoryDashboardPage = () => {
                     <td className="font-medium text-slate-800">{s.site_name}</td>
                     <td className="text-right">{s.item_count}</td>
                     <td className="text-right font-medium text-emerald-600">{formatCurrency(s.total_value)}</td>
-                    <td className="text-right">{s.low_stock_count > 0 ? <span className="text-red-600 font-bold flex items-center justify-end gap-1"><AlertTriangle className="w-4 h-4" />{s.low_stock_count}</span> : <span className="text-slate-400">0</span>}</td>
+                    <td className="text-right">
+                      {s.low_stock_count > 0 ? (
+                        <div className="text-red-600 font-bold flex items-center justify-end gap-1">
+                          <AlertTriangle className="w-4 h-4" />{s.low_stock_count}
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">0</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
