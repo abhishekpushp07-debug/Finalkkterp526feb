@@ -242,7 +242,7 @@ class TestBankAccountsCRUD:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "bank_account" in data
+        assert "account" in data
         assert data["account"]["bank_name"] == bank_data["bank_name"]
         assert data["account"]["account_no"] == bank_data["account_no"]
         print(f"Created bank account: {data['bank_account']['bank_name']} with id {data['bank_account']['id']}")
