@@ -484,6 +484,11 @@ const ReportsPage = () => {
                 <Download className="w-4 h-4 mr-2" />Excel
               </Button>
             )}
+            {canExport && data && (
+              <Button onClick={handleExportPdf} variant="outline" className="text-red-600 border-red-200 hover:bg-red-50" data-testid="export-pdf-btn">
+                <Download className="w-4 h-4 mr-2" />PDF
+              </Button>
+            )}
           </div>
         </div>
       )}
