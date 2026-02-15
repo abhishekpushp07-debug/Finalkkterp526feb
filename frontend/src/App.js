@@ -98,27 +98,27 @@ function AppRoutes() {
         <Route path="dashboard" element={<DashboardPage />} />
         
         {/* Challans */}
-        <Route path="challans" element={<ChallansPage />} />
-        <Route path="challans/new" element={<ChallanFormPage />} />
-        <Route path="challans/:id" element={<ChallanDetailPage />} />
-        <Route path="challans/:id/edit" element={<ChallanFormPage />} />
+        <Route path="challans" element={<PermissionGate permission="challan_view"><ChallansPage /></PermissionGate>} />
+        <Route path="challans/new" element={<PermissionGate permission="challan_create"><ChallanFormPage /></PermissionGate>} />
+        <Route path="challans/:id" element={<PermissionGate permission="challan_view"><ChallanDetailPage /></PermissionGate>} />
+        <Route path="challans/:id/edit" element={<PermissionGate permission="challan_edit"><ChallanFormPage /></PermissionGate>} />
         
         {/* Bills */}
-        <Route path="bills" element={<BillsPage />} />
-        <Route path="bills/new" element={<BillFormPage />} />
-        <Route path="bills/:id" element={<BillDetailPage />} />
-        <Route path="bills/:id/edit" element={<BillFormPage />} />
+        <Route path="bills" element={<PermissionGate permission="bill_view"><BillsPage /></PermissionGate>} />
+        <Route path="bills/new" element={<PermissionGate permission="bill_create"><BillFormPage /></PermissionGate>} />
+        <Route path="bills/:id" element={<PermissionGate permission="bill_view"><BillDetailPage /></PermissionGate>} />
+        <Route path="bills/:id/edit" element={<PermissionGate permission="bill_edit"><BillFormPage /></PermissionGate>} />
         
         {/* Payments */}
-        <Route path="payments" element={<PaymentsPage />} />
-        <Route path="payments/new" element={<PaymentFormPage />} />
+        <Route path="payments" element={<PermissionGate permission="payment_view"><PaymentsPage /></PermissionGate>} />
+        <Route path="payments/new" element={<PermissionGate permission="payment_create"><PaymentFormPage /></PermissionGate>} />
         <Route path="payments/:id" element={<PaymentsPage />} />
-        <Route path="payments/:id/edit" element={<PaymentFormPage />} />
+        <Route path="payments/:id/edit" element={<PermissionGate permission="payment_edit"><PaymentFormPage /></PermissionGate>} />
         
         {/* Expenses */}
-        <Route path="expenses" element={<ExpensesPage />} />
-        <Route path="expenses/new" element={<ExpenseFormPage />} />
-        <Route path="expenses/:id/edit" element={<ExpenseFormPage />} />
+        <Route path="expenses" element={<PermissionGate permission="expense_view"><ExpensesPage /></PermissionGate>} />
+        <Route path="expenses/new" element={<PermissionGate permission="expense_create"><ExpenseFormPage /></PermissionGate>} />
+        <Route path="expenses/:id/edit" element={<PermissionGate permission="expense_create"><ExpenseFormPage /></PermissionGate>} />
         
         {/* Receipts */}
         <Route path="receipts" element={<ReceiptsPage />} />
