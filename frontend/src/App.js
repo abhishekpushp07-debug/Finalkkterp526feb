@@ -1,53 +1,160 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { SiteProvider } from './context/SiteContext';
+import { Toaster } from './components/ui/sonner';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Pages
+import LoginPage from './pages/LoginPage';
+import CompanySignupPage from './pages/CompanySignupPage';
+import EmployeeSignupPage from './pages/EmployeeSignupPage';
+import DashboardPage from './pages/DashboardPage';
+import ChallansPage from './pages/ChallansPage';
+import ChallanFormPage from './pages/ChallanFormPage';
+import BillsPage from './pages/BillsPage';
+import PaymentsPage from './pages/PaymentsPage';
+import CheckingPage from './pages/CheckingPage';
+import UsersPage from './pages/UsersPage';
+import PartiesPage from './pages/PartiesPage';
+import ProjectsSitesPage from './pages/ProjectsSitesPage';
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Layout
+import Layout from './components/Layout';
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-sky-50/30 to-pink-50/20">
+        <div className="text-center">
+          <div className="animate-spin w-12 h-12 border-4 border-sky-500 border-t-transparent rounded-full mx-auto mb-4" />
+          <p className="text-slate-500">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  return children;
 };
+
+// Public Route (redirect if authenticated)
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-sky-50/30 to-pink-50/20">
+        <div className="animate-spin w-12 h-12 border-4 border-sky-500 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+  
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  
+  return children;
+};
+
+// Placeholder pages for modules not fully implemented
+const PlaceholderPage = ({ title, description }) => (
+  <div className="glass-card p-8 text-center animate-slide-in">
+    <h1 className="text-2xl font-bold text-slate-800 mb-2">{title}</h1>
+    <p className="text-slate-500">{description}</p>
+  </div>
+);
+
+const ExpensesPage = () => <PlaceholderPage title="Expenses" description="Manage office and site expenses" />;
+const ReceiptsPage = () => <PlaceholderPage title="Government Receipts" description="Track government payments and deductions" />;
+const LedgersPage = () => <PlaceholderPage title="Ledgers" description="View party-wise ledgers and balances" />;
+const ReportsPage = () => <PlaceholderPage title="Reports" description="Generate and export 40+ reports" />;
+const ItemsPage = () => <PlaceholderPage title="Items Master" description="Manage materials and services" />;
+const BanksPage = () => <PlaceholderPage title="Bank Accounts" description="Manage company bank accounts" />;
+const DesignationsPage = () => <PlaceholderPage title="Designations" description="Manage roles and permissions" />;
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+      <Route path="/signup/company" element={<PublicRoute><CompanySignupPage /></PublicRoute>} />
+      <Route path="/signup/employee" element={<PublicRoute><EmployeeSignupPage /></PublicRoute>} />
+      
+      {/* Protected Routes */}
+      <Route path="/" element={<ProtectedRoute><SiteProvider><Layout /></SiteProvider></ProtectedRoute>}>
+        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
+        
+        {/* Challans */}
+        <Route path="challans" element={<ChallansPage />} />
+        <Route path="challans/new" element={<ChallanFormPage />} />
+        <Route path="challans/:id" element={<ChallansPage />} />
+        <Route path="challans/:id/edit" element={<ChallanFormPage />} />
+        
+        {/* Bills */}
+        <Route path="bills" element={<BillsPage />} />
+        <Route path="bills/new" element={<BillsPage />} />
+        <Route path="bills/:id" element={<BillsPage />} />
+        
+        {/* Payments */}
+        <Route path="payments" element={<PaymentsPage />} />
+        <Route path="payments/new" element={<PaymentsPage />} />
+        
+        {/* Expenses */}
+        <Route path="expenses" element={<ExpensesPage />} />
+        
+        {/* Receipts */}
+        <Route path="receipts" element={<ReceiptsPage />} />
+        
+        {/* Checking */}
+        <Route path="checking" element={<CheckingPage />} />
+        
+        {/* Ledgers */}
+        <Route path="ledgers" element={<LedgersPage />} />
+        
+        {/* Reports */}
+        <Route path="reports" element={<ReportsPage />} />
+        
+        {/* Settings */}
+        <Route path="settings/projects" element={<ProjectsSitesPage />} />
+        <Route path="settings/sites" element={<ProjectsSitesPage />} />
+        <Route path="settings/parties" element={<PartiesPage />} />
+        <Route path="settings/items" element={<ItemsPage />} />
+        <Route path="settings/banks" element={<BanksPage />} />
+        <Route path="settings/users" element={<UsersPage />} />
+        <Route path="settings/designations" element={<DesignationsPage />} />
+      </Route>
+      
+      {/* Catch all */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+        <Toaster 
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: 'white',
+              border: '1px solid #e2e8f0',
+              borderRadius: '16px',
+              padding: '16px',
+            },
+          }}
+        />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
