@@ -17,7 +17,7 @@ mongo_url = os.environ['MONGO_URL']
 db_name = os.environ['DB_NAME']
 
 # Password hash for "password123" using bcrypt
-PASSWORD_HASH = "$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.qxdLpMjmvPfKrS"
+PASSWORD_HASH = "$2b$12$Fk5St9uxn82O1ddA6VxWSuOoz6pHudYFlus7aRaPeA5E0z2octmgq"
 
 async def seed_data():
     client = AsyncIOMotorClient(mongo_url)
