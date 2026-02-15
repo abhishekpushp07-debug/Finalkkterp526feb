@@ -72,6 +72,7 @@ async def reconciliation_view(
             "non_supplier_payments_cash": result["expenses"]["non_supplier_payments"],
             "daily_kharch": result["expenses"]["daily_kharch"],
             "roznamcha_expenses": result["expenses"]["roznamcha_expenses"],
+            "p2_commission": result["expenses"]["p2_commission"],
             "total_expense_for_profit": result["expenses"]["total"],
         },
         "cost_breakdown": result["cost_breakdown"],
