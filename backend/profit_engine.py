@@ -100,10 +100,15 @@ async def calculate_profit(
     date_from: str = None,
     date_to: str = None,
     checked: str = "all",
+    include_internal_transfers: bool = False,
 ) -> dict:
     """
     THE master profit calculation function. All reports must call this.
     Returns a complete breakdown.
+    
+    include_internal_transfers:
+      False (default) = company-level: internal transfers eliminated (net zero)
+      True = include internal transfer income/expense (for site-level views)
     """
     settings = await get_profit_settings(company_id)
     pt_config = await get_payment_type_config(company_id)
