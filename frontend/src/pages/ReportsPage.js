@@ -363,6 +363,27 @@ const ReportsPage = () => {
   const needsDateFilter = !['checking-summary'].includes(activeReport);
   const needsSiteFilter = !['checking-summary', 'bank-book', 'party-outstanding'].includes(activeReport);
   const needsPartyTypeFilter = ['dues-summary', 'party-outstanding'].includes(activeReport);
+  const canExport = ['bill-register', 'payment-register', 'dues-summary'].includes(activeReport);
+
+  const handleExport = async () => {
+    try {
+      toast.info('Generating Excel...');
+      const params = { report_type: activeReport };
+      Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
+      const res = await reportsAPI.exportExcel(params);
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${activeReport}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('Report downloaded!');
+    } catch (e) {
+      toast.error('Failed to export report');
+    }
+  };
 
   return (
     <div className="space-y-6 animate-slide-in">
