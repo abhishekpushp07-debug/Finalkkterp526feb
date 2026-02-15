@@ -224,7 +224,7 @@ const DashboardPage = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Monthly Trend */}
-              {analytics.monthly_trend?.length > 0 && (
+              {isWidgetVisible('monthly_trend') && analytics.monthly_trend?.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-monthly">
                   <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Monthly Trend (12 months)</h3>
                   <ResponsiveContainer width="100%" height={280}>
@@ -248,7 +248,7 @@ const DashboardPage = () => {
               )}
 
               {/* Site Spending */}
-              {analytics.site_spending?.length > 0 && (
+              {isWidgetVisible('site_spending') && analytics.site_spending?.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-sites">
                   <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Site-wise Spending</h3>
                   <ResponsiveContainer width="100%" height={280}>
@@ -265,7 +265,7 @@ const DashboardPage = () => {
               )}
 
               {/* Party Distribution */}
-              {analytics.party_distribution?.length > 0 && (
+              {isWidgetVisible('party_distribution') && analytics.party_distribution?.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-party">
                   <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Bills by Party Type</h3>
                   <ResponsiveContainer width="100%" height={280}>
@@ -280,7 +280,7 @@ const DashboardPage = () => {
               )}
 
               {/* Expense Categories */}
-              {analytics.expense_categories?.length > 0 && (
+              {isWidgetVisible('expense_categories') && analytics.expense_categories?.length > 0 && (
                 <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-expense">
                   <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Expense Categories</h3>
                   <ResponsiveContainer width="100%" height={280}>
@@ -297,7 +297,7 @@ const DashboardPage = () => {
             </div>
 
             {/* Top Parties */}
-            {analytics.top_parties?.length > 0 && (
+            {isWidgetVisible('top_parties') && analytics.top_parties?.length > 0 && (
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="top-parties">
                 <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Top Parties by Billing</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
