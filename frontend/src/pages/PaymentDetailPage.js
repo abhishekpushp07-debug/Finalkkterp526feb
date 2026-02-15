@@ -1,0 +1,196 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { paymentAPI, formatCurrency, formatDate } from '../services/api';
+import { 
+  ArrowLeft, CreditCard, Edit, MapPin, User, Calendar, 
+  Landmark, Banknote, Loader2, FileText
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
+import AttachmentManager from '../components/AttachmentManager';
+
+const PaymentDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const [payment, setPayment] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => { loadPayment(); }, [id]);
+
+  const loadPayment = async () => {
+    try {
+      const res = await paymentAPI.getPayment(id);
+      setPayment(res.data.payment);
+    } catch { 
+      toast.error('Failed to load payment'); 
+      navigate('/payments'); 
+    }
+    finally { setLoading(false); }
+  };
+
+  const getPaymentTypeBadge = (type) => {
+    const labels = {
+      supplier_payment: { label: 'Supplier Payment', color: 'bg-blue-100 text-blue-700' },
+      subcontractor_payment: { label: 'Subcontractor', color: 'bg-purple-100 text-purple-700' },
+      labour_payment: { label: 'Labour Payment', color: 'bg-orange-100 text-orange-700' },
+      staff_salary: { label: 'Staff Salary', color: 'bg-emerald-100 text-emerald-700' },
+      staff_advance: { label: 'Staff Advance', color: 'bg-yellow-100 text-yellow-700' },
+      staff_reimbursement: { label: 'Reimbursement', color: 'bg-pink-100 text-pink-700' },
+      interest_payment: { label: 'Interest Payment', color: 'bg-red-100 text-red-700' },
+      loan_repayment: { label: 'Loan Repayment', color: 'bg-slate-100 text-slate-700' }
+    };
+    return labels[type] || { label: type, color: 'bg-slate-100 text-slate-700' };
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
+      </div>
+    );
+  }
+
+  if (!payment) return null;
+
+  const typeBadge = getPaymentTypeBadge(payment.payment_type);
+
+  return (
+    <div className="space-y-6 animate-slide-in max-w-4xl">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={() => navigate('/payments')} data-testid="back-btn">
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800" data-testid="payment-no">
+              {payment.payment_no}
+            </h1>
+            <div className="flex items-center gap-3 mt-1">
+              <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeBadge.color}`}>
+                {typeBadge.label}
+              </span>
+              <span className={payment.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
+                {payment.checked_status}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {hasPermission('payment_edit') && (
+            <Button variant="outline" onClick={() => navigate(`/payments/${id}/edit`)} data-testid="edit-payment-btn">
+              <Edit className="w-4 h-4 mr-2" />Edit
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Amount Hero */}
+      <div className="glass-card p-6 bg-gradient-to-r from-emerald-50 to-teal-50">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-slate-500 mb-1">Payment Amount</p>
+            <p className="text-4xl font-bold text-emerald-600" data-testid="payment-amount">
+              {formatCurrency(payment.amount)}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {payment.is_cash ? (
+              <div className="flex items-center gap-2 px-4 py-2 bg-amber-100 rounded-lg">
+                <Banknote className="w-5 h-5 text-amber-600" />
+                <span className="font-medium text-amber-700">Cash Payment</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 px-4 py-2 bg-sky-100 rounded-lg">
+                <Landmark className="w-5 h-5 text-sky-600" />
+                <span className="font-medium text-sky-700">Bank Transfer</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Info Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <Calendar className="w-4 h-4" />Date
+          </div>
+          <p className="font-semibold text-slate-800">{formatDate(payment.payment_date)}</p>
+        </div>
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <MapPin className="w-4 h-4" />Site
+          </div>
+          <p className="font-semibold text-slate-800">{payment.site_name || '-'}</p>
+        </div>
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+            <User className="w-4 h-4" />Party
+          </div>
+          <p className="font-semibold text-slate-800">{payment.party_name || '-'}</p>
+        </div>
+        {!payment.is_cash && (
+          <div className="glass-card p-4">
+            <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
+              <Landmark className="w-4 h-4" />Bank
+            </div>
+            <p className="font-semibold text-slate-800">{payment.bank_name || '-'}</p>
+            {payment.cheque_no && (
+              <p className="text-xs text-slate-500">Cheque: {payment.cheque_no}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Bill Reference */}
+      {payment.bill_id && (
+        <div className="glass-card p-4">
+          <div className="flex items-center gap-2 mb-2">
+            <FileText className="w-5 h-5 text-sky-500" />
+            <h3 className="font-semibold text-slate-800">Bill Reference</h3>
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium text-sky-600">{payment.bill_no || 'Bill Linked'}</p>
+              <p className="text-sm text-slate-500">Against Bill Amount: {formatCurrency(payment.bill_amount || 0)}</p>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => navigate(`/bills/${payment.bill_id}`)}
+            >
+              View Bill
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Remarks */}
+      {payment.remarks && (
+        <div className="glass-card p-6">
+          <h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3>
+          <p className="text-slate-700">{payment.remarks}</p>
+        </div>
+      )}
+
+      {/* Attachments */}
+      <AttachmentManager 
+        module="payments" 
+        entityId={id} 
+        attachments={payment.attachments || []} 
+        onUpdate={loadPayment} 
+      />
+
+      {/* Meta Info */}
+      <div className="glass-card p-4 text-sm text-slate-500">
+        <p>Created: {formatDate(payment.created_at)} {payment.created_by_name && `by ${payment.created_by_name}`}</p>
+        {payment.checked_by_name && <p>Checked by: {payment.checked_by_name} on {formatDate(payment.checked_at)}</p>}
+      </div>
+    </div>
+  );
+};
+
+export default PaymentDetailPage;
