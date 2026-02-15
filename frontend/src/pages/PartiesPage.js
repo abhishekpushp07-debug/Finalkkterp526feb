@@ -102,7 +102,8 @@ const PartiesPage = () => {
       bank_account_no: party.bank_account_no || '',
       bank_ifsc: party.bank_ifsc || '',
       opening_balance: party.opening_balance || 0,
-      opening_balance_type: party.opening_balance_type || 'cr'
+      opening_balance_type: party.opening_balance_type || 'cr',
+      assigned_site_id: party.assigned_site_id || null,
     });
     setShowDialog(true);
   };
