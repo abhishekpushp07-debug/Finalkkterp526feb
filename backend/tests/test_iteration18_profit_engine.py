@@ -27,7 +27,7 @@ class TestProfitEngineCorrectness:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200, f"Login failed: {login_resp.text}"
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")  # API returns "token" not "access_token"
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_reconciliation_challan_not_expense(self):
@@ -109,7 +109,7 @@ class TestGrossProfit:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_gross_profit_endpoint(self):
@@ -154,7 +154,7 @@ class TestNetProfit:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_net_profit_endpoint(self):
@@ -201,7 +201,7 @@ class TestFinancialSummary:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_financial_summary_endpoint(self):
@@ -251,7 +251,7 @@ class TestProfitability:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_profitability_endpoint(self):
@@ -298,7 +298,7 @@ class TestSitePerformance:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_site_performance_endpoint(self):
@@ -341,7 +341,7 @@ class TestProfitSettings:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_get_profit_settings_defaults(self):
@@ -397,7 +397,7 @@ class TestSiteProfit:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_site_profit_endpoint(self):
@@ -441,7 +441,7 @@ class TestPaymentTypesConfig:
             "phone": "9876543210"
         })
         assert login_resp.status_code == 200
-        self.token = login_resp.json().get("access_token")
+        self.token = login_resp.json().get("token")
         self.headers = {"Authorization": f"Bearer {self.token}"}
     
     def test_payment_types_profit_fields(self):
