@@ -109,14 +109,12 @@ async def signup_employee(request: EmployeeSignupRequest):
 async def login(request: LoginRequest):
     company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
     if not company:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="Invalid company code")
     user = await db.users.find_one({"company_id": company["id"], "phone": request.phone}, {"_id": 0})
     if not user:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    if not verify_password(request.password, user["password_hash"]):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="Phone number not found in this company")
     if user["status"] == "pending":
-        raise HTTPException(status_code=403, detail="Your account is pending approval")
+        raise HTTPException(status_code=403, detail="Your account is pending approval by admin")
     if user["status"] == "rejected":
         raise HTTPException(status_code=403, detail="Your account has been rejected")
     if user["status"] == "suspended":
