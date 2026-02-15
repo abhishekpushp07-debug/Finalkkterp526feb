@@ -2530,6 +2530,9 @@ app.include_router(masters_router)
 from routers.reports_comprehensive import router as reports_comprehensive_router
 app.include_router(reports_comprehensive_router)
 
+from routers.stock_count import router as stock_count_router
+app.include_router(stock_count_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
