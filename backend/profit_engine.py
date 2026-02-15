@@ -196,6 +196,28 @@ async def calculate_profit(
     p2_expenses = await db.p2_expenses.find(p2q, {"_id": 0}).to_list(10000)
     p2_commission_total = sum(e.get("amount", 0) for e in p2_expenses)
 
+    # ── BG CHARGES (site expenses) ──
+    bgq = {"company_id": company_id}
+    if sites:
+        bgq["site_id"] = {"$in": sites}
+    if date_from:
+        bgq["expense_date"] = {"$gte": date_from}
+    if date_to:
+        bgq.setdefault("expense_date", {})["$lte"] = date_to
+    bg_expenses = await db.bg_expenses.find(bgq, {"_id": 0}).to_list(10000)
+    bg_charges_total = sum(e.get("amount", 0) for e in bg_expenses)
+
+    # ── FD INTEREST INCOME ──
+    fiq = {"company_id": company_id}
+    if sites:
+        fiq["site_id"] = {"$in": sites}
+    if date_from:
+        fiq["income_date"] = {"$gte": date_from}
+    if date_to:
+        fiq.setdefault("income_date", {})["$lte"] = date_to
+    fd_incomes = await db.fd_income.find(fiq, {"_id": 0}).to_list(10000)
+    fd_interest_income = sum(e.get("amount", 0) for e in fd_incomes)
+
     # ── CHALLAN TOTAL (diagnostic only, NOT expense) ──
     cq = {"company_id": company_id}
     _apply_filters(cq, sites, "challan_date", date_from, date_to, checked)
