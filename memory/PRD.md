@@ -1,46 +1,48 @@
 # Construction ERP - Product Requirements Document
 
-## System Inventory (Discovered)
-- **64 frontend routes**, **90+ backend API endpoints**, **41 MongoDB collections**, **74 report endpoints**, **2125 total documents**
-- 8 report sections: Expense(10), Site Transfer(10), Roznamcha(5), Inventory(10), Detailed(6), Simple(12), Comprehensive(10), Legacy(9), Outstanding(2)
-
-## QA Results — 83/83 PASSED (Feb 15, 2026)
-
-### Test Coverage
-| Layer | Tests | Status |
-|-------|-------|--------|
-| All 74 Reports (default + dates + schema) | 4 | PASS |
-| Comprehensive Financial Reports (10) | included | PASS |
-| Simple Reports (12) | included | PASS |
-| Legacy Reports (9) | included | PASS |
-| Business Invariants (math, inventory, roznamcha) | 10 | PASS |
-| Security (auth, IDOR, SQLi, XSS, payload) | 7 | PASS |
-| Performance (login, dashboard, list, search, reports, create) | 6 | PASS |
-| Critical Flows (challan, payment, roznamcha, transfers, outstanding) | 5 | PASS |
-| Concurrency & Edge Cases | 7 | PASS |
-| Data Integrity (dupes, fields, exports, audit) | 6 | PASS |
-
-### SLA Results
-- Login: <2s ✅ | Dashboard: <2s ✅ | List APIs p95: <700ms ✅
-- Search p95: <300ms ✅ | Reports p95: <12s ✅ | Create transaction: <1200ms ✅
-- Zero crashes ✅ | Zero RBAC bypass ✅ | Zero data corruption ✅
-
-### Defects Found & Fixed (Previous Run)
-1. 44 duplicate document numbers — FIXED
-2. 1 negative inventory — FIXED
-3. 19 amount inconsistencies — FIXED
-4. Profit engine missing roznamcha field — FIXED
-5. 13 DB indexes added for performance
-
-## Core Rules (Immutable)
+## Core Accounting Rules (Immutable)
 - Supplier = Bill-based (accrual). Non-supplier = Payment-based (cash). Challans = NEVER expense.
-- Site-to-site: eliminated at company level. Roznamcha: only EXPENSE debits count.
-- Profit engine: `profit_engine.py` is single source of truth.
+- Site-to-site transfers: eliminated at company level by default.
+- Roznamcha: Only DEBIT-as-EXPENSE entries count. Wallet transfers ≠ expense.
+- P2 commission = Office Site expense → company P&L overhead.
+- FD principal = Asset (NOT expense). FD interest = Income (site or office).
+- BG charges = Site expense → site P&L + company P&L.
+- Staff salary site: assigned_site_id on party → salary posts to that site. Default = Office.
+
+## Modules
+1. **Challans/Bills/Payments** — Core transaction engine
+2. **Site Transfers** — Inter-site material movement with stock tracking
+3. **Outstanding Payables/Receivables** — Universal, includes P2 pending
+4. **Roznamcha** — Cash wallet management with double-entry transfers
+5. **P2** — GST bill commission tracking with partial receipts
+6. **FD** — Fixed Deposit asset tracking (NOT expense)
+7. **BG** — Bank Guarantee with charges as site expenses, FD linkage
+8. **Inventory** — Stock management with GRN, consumption, transfers
+9. **Reports** — 85+ reports across 9 sections
+
+## Report Sections (85+ total)
+- Quick/Simple (12), Comprehensive (10), Expense (10), Inventory (10)
+- Detailed (6), Site Transfer (10), Roznamcha (5), FD & BG (6), P2 (5)
+- Legacy (9), Outstanding (2)
+
+## DB Collections (45+)
+- Critical: bills, challans, payments, expenses, govt_receipts, inventory_stock
+- Roznamcha: roznamcha_wallets, roznamcha_entries, roznamcha_expenses
+- P2: p2_deals, p2_receipts, p2_expenses
+- FD/BG: fd_master, bg_master, bg_charges, bg_expenses, fd_income
+
+## QA Status
+- 83-test QA harness (v1+v2): ALL PASS
+- 40-test FD/BG module: ALL PASS
+- 26-test P2 module: ALL PASS
+- Unique compound indexes on bills/challans/payments
+- 25+ performance indexes across collections
 
 ## Auth
-Login: company_code + phone (passwordless). Account: 1234 / 9876543210
+Login: company_code + phone. Test: 1234 / 9876543210
 
 ## Future/Backlog
-- Unique DB constraints on document numbers
 - Mobile optimization
 - Saved Filters for reports
+- Salary module with site-split allocation
+- Load/soak testing with 500K-row dataset
