@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="26" failures="0" skipped="0" tests="26" time="0.502" timestamp="2026-02-15T22:43:14.731033+00:00" hostname="agent-env-d40a1843-4f1c-4219-87ff-6e1bc9f5571c"><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_01_create_office_wallet" time="0.222"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_02_create_staff_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_03_create_site_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_04_list_wallets" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_05_filter_wallets_by_type" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_10_transfer_office_to_staff" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_11_transfer_staff_to_site" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_12_transfer_validation_same_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_13_transfer_validation_negative" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_14_transfer_insufficient_balance" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_20_ledger_staff_wallet" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_21_ledger_pagination" time="0.001"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_30_create_expense" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_31_verify_expense_in_ledger" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_32_expense_categories" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_40_list_expenses" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_41_list_unchecked_expenses" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_42_check_expense" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_43_reject_expense" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_50_reports_catalog" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_51_wallet_balances_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_52_transfers_summary_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_53_site_expenses_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_54_staff_expenses_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_55_pending_expenses_report" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase><testcase classname="backend.tests.test_roznamcha_module.TestRoznamchaModule" name="test_60_profit_loss_includes_roznamcha" time="0.000"><error message="failed on setup with &quot;AssertionError: No token returned&#10;assert None&quot;">backend/tests/test_roznamcha_module.py:30: in auth_token
+    assert token, "No token returned"
+E   AssertionError: No token returned
+E   assert None</error></testcase></testsuite></testsuites>
