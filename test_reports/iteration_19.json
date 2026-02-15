@@ -1,0 +1,110 @@
+{
+  "summary": "Iteration 19 - ERP Reports Overhaul: ALL 30 TESTS PASSED (100%). Expense Reports now show TOTAL company expenses (supplier_bills + non_supplier_payments + daily_kharch). Outstanding Payables works for ALL party types. Outstanding Receivables uses expected-received=pending calculation.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration19_erp_reports.py",
+    "/app/test_reports/pytest/iteration19_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "EXPENSE REPORTS: Correctly combines supplier_bills_accrual (₹3,581,997) + non_supplier_payments_cash (₹5,722,343) + daily_kharch (₹66,600) = total_expense (₹9,370,940)",
+    "OUTSTANDING PAYABLES: Universal for all party types - Supplier (4 parties, ₹2.8M), Subcontractor (5 parties, ₹9.3M), Labour Contractor (2 parties, ₹2.6M)",
+    "OUTSTANDING RECEIVABLES: Shows pending = expected - received. Govt (₹87,500 pending) + Other (₹40,000 pending)",
+    "RECEIVABLE ENTRIES: CRUD working - can create and list entries with pending_amount calculated",
+    "DATE FILTERS: All 10 expense report endpoints accept date_from and date_to parameters",
+    "PROFIT ENGINE: Expense reports use profit_engine.py (challans NOT counted as expense)",
+    "Note explicitly states: 'Supplier expense = Bills (accrual). Others = Payments (cash). Daily Kharch = entries. Challans excluded.'"
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration19_erp_reports.py"],
+  "success_rate": {
+    "backend": "100% (30/30 tests passed)",
+    "frontend": "Not tested (backend only requested)"
+  },
+  "test_credentials": {
+    "company_code": "1234",
+    "phone": "9876543210"
+  },
+  "seed_data_creation": "Created 1 test receivable entry via API",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Iteration 19 verified ERP Reports Overhaul: 1) Expense Reports at /api/expense-reports/* now return ALL 3 expense sources (supplier bills accrual + non-supplier payments cash + daily kharch). 2) Outstanding Payables at /api/outstanding/payables returns ALL party types with by_type breakdown showing count & pending per type, oldest_pending_days field present. 3) Outstanding Receivables at /api/outstanding/receivables uses pending = expected - received calculation. 4) Receivable Entries CRUD at /api/outstanding/receivable-entries working. 5) Govt receipts have expected_amount and pending_amount fields. 6) All expense endpoints accept date_from/date_to filters.",
+  "features_verified": {
+    "expense_summary_all_sources": "VERIFIED - supplier_bills_accrual + non_supplier_payments_cash + daily_kharch = total_expense",
+    "expense_by_site_total": "VERIFIED - each site shows supplier_bills, non_supplier_payments, daily_kharch, total, pct",
+    "expense_date_filters_10_endpoints": "VERIFIED - all 10 endpoints accept date_from/date_to",
+    "expense_catalog_10_reports": "VERIFIED - total_reports=10, section_name='Expense Reports (Total Company Expenses)'",
+    "expense_note_challans_excluded": "VERIFIED - note explicitly mentions challans excluded",
+    "payables_all_party_types": "VERIFIED - Supplier, Subcontractor, Labour Contractor all present",
+    "payables_by_type_breakdown": "VERIFIED - by_type shows count and pending per party type",
+    "payables_oldest_pending_days": "VERIFIED - each party entry has oldest_pending_days field",
+    "payables_filters": "VERIFIED - site_ids, party_types, date_from, date_to, checked all work",
+    "receivables_pending_calculation": "VERIFIED - pending = expected - received",
+    "receivables_govt_type": "VERIFIED - Government type present in by_type",
+    "receivable_entries_create": "VERIFIED - POST creates entry with pending_amount calculated",
+    "receivable_entries_list": "VERIFIED - GET lists entries with pending_amount",
+    "govt_receipt_expected_amount": "VERIFIED - has expected_amount, gross_amount, net_amount, pending_amount",
+    "profit_engine_integration": "VERIFIED - expense reports use profit engine (challans excluded)"
+  },
+  "api_values_verified": {
+    "expense_summary": {
+      "supplier_bills_accrual": 3581997,
+      "non_supplier_payments_cash": 5722343,
+      "daily_kharch": 66600,
+      "total_expense": 9370940
+    },
+    "outstanding_payables": {
+      "total_parties": 11,
+      "total_pending": 14769036,
+      "by_type": [
+        {"type": "Subcontractor", "count": 5, "pending": 9298221},
+        {"type": "Labour Contractor", "count": 2, "pending": 2641284},
+        {"type": "Supplier", "count": 4, "pending": 2829531}
+      ]
+    },
+    "outstanding_receivables": {
+      "total_entries": 2,
+      "total_pending": 127500,
+      "by_type": [
+        {"type": "Government", "count": 1, "pending": 87500},
+        {"type": "Other", "count": 1, "pending": 40000}
+      ]
+    },
+    "govt_receipt_sample": {
+      "expected_amount": 100000,
+      "gross_amount": 100000,
+      "net_amount": 96500,
+      "pending_amount": 3500
+    }
+  },
+  "tests_passed": [
+    "test_expense_summary_returns_all_sources",
+    "test_expense_summary_has_by_site",
+    "test_expense_summary_note_mentions_challans_excluded",
+    "test_expense_by_site_returns_total_per_site",
+    "test_expense_endpoints_accept_date_params (10 endpoints)",
+    "test_catalog_has_10_reports",
+    "test_payables_returns_all_party_types",
+    "test_payables_shows_oldest_pending_days",
+    "test_payables_filter_by_party_type_supplier",
+    "test_payables_filter_by_site_ids",
+    "test_payables_filter_by_date_range",
+    "test_payables_filter_by_checked_status",
+    "test_receivables_returns_pending_calculation",
+    "test_receivables_includes_govt_type",
+    "test_receivables_filter_by_type",
+    "test_receivables_filter_by_date_range",
+    "test_create_receivable_entry",
+    "test_list_receivable_entries",
+    "test_govt_receipt_has_expected_amount",
+    "test_expense_reports_use_profit_engine",
+    "test_expense_catalog_section_name"
+  ]
+}
