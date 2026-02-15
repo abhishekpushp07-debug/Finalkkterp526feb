@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
-import { challanAPI, partyAPI, itemAPI } from '../services/api';
+import { challanAPI } from '../services/api';
 import { 
-  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle
+  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle, Star
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -18,14 +18,16 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
+import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 
 const ChallanFormPage = () => {
   const navigate = useNavigate();
   const { selectedSite } = useSite();
   const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [parties, setParties] = useState([]);
-  const [items, setItems] = useState([]);
   
   const [formData, setFormData] = useState({
     challan_date: new Date().toISOString().split('T')[0],
@@ -35,7 +37,7 @@ const ChallanFormPage = () => {
     vehicle_no: '',
     remarks: '',
     line_items: [
-      { item_id: '', item_name: '', unit: 'nos', quantity: 0, rate: 0, amount: 0, remarks: '' }
+      { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '' }
     ]
   });
 
@@ -43,19 +45,67 @@ const ChallanFormPage = () => {
     if (selectedSite) {
       setFormData(prev => ({ ...prev, site_id: selectedSite.id }));
     }
-    loadMasters();
   }, [selectedSite]);
 
-  const loadMasters = async () => {
-    try {
-      const [partiesRes, itemsRes] = await Promise.all([
-        partyAPI.getParties('supplier'),
-        itemAPI.getItems()
-      ]);
-      setParties(partiesRes.data.parties || []);
-      setItems(itemsRes.data.items || []);
-    } catch (error) {
-      console.error('Failed to load masters:', error);
+  // Handle item selection with smart auto-fill
+  const handleItemSelect = async (index, item) => {
+    const newLines = [...formData.line_items];
+    if (item) {
+      newLines[index].item_id = item.id;
+      newLines[index].item_name = item.name;
+      
+      // Auto-select primary unit
+      if (item.valid_units?.length > 0) {
+        const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
+        newLines[index].unit = primaryUnit.symbol;
+      }
+      
+      // Auto-fill rate if supplier is already selected
+      if (formData.party_id) {
+        try {
+          const rateRes = await axios.get(`${API}/smart/rate`, {
+            params: { item_id: item.id, supplier_id: formData.party_id }
+          });
+          if (rateRes.data.rate) {
+            newLines[index].rate = rateRes.data.rate;
+            newLines[index].amount = (parseFloat(newLines[index].quantity) || 0) * rateRes.data.rate;
+          }
+        } catch (err) {
+          console.log('No rate found');
+        }
+      } else if (item.last_rate) {
+        newLines[index].rate = item.last_rate;
+        newLines[index].amount = (parseFloat(newLines[index].quantity) || 0) * item.last_rate;
+      }
+    } else {
+      newLines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '' };
+    }
+    setFormData({ ...formData, line_items: newLines });
+  };
+
+  // Handle supplier selection - update rates for all items
+  const handleSupplierSelect = async (supplier) => {
+    if (supplier) {
+      setFormData(prev => ({ ...prev, party_id: supplier.id }));
+      
+      // Update rates for items that have this supplier's rate
+      const newLines = [...formData.line_items];
+      for (let i = 0; i < newLines.length; i++) {
+        if (newLines[i].item_id) {
+          try {
+            const rateRes = await axios.get(`${API}/smart/rate`, {
+              params: { item_id: newLines[i].item_id, supplier_id: supplier.id }
+            });
+            if (rateRes.data.rate) {
+              newLines[i].rate = rateRes.data.rate;
+              newLines[i].amount = (parseFloat(newLines[i].quantity) || 0) * rateRes.data.rate;
+            }
+          } catch (err) {}
+        }
+      }
+      setFormData(prev => ({ ...prev, party_id: supplier.id, line_items: newLines }));
+    } else {
+      setFormData(prev => ({ ...prev, party_id: '' }));
     }
   };
 
@@ -68,15 +118,6 @@ const ChallanFormPage = () => {
       newLines[index].amount = (parseFloat(newLines[index].quantity) || 0) * (parseFloat(newLines[index].rate) || 0);
     }
     
-    // If item selected, populate item details
-    if (field === 'item_id' && value) {
-      const item = items.find(i => i.id === value);
-      if (item) {
-        newLines[index].item_name = item.name;
-        newLines[index].unit = item.unit;
-      }
-    }
-    
     setFormData({ ...formData, line_items: newLines });
   };
 
@@ -85,7 +126,7 @@ const ChallanFormPage = () => {
       ...formData,
       line_items: [
         ...formData.line_items,
-        { item_id: '', item_name: '', unit: 'nos', quantity: 0, rate: 0, amount: 0, remarks: '' }
+        { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '' }
       ]
     });
   };
@@ -176,7 +217,6 @@ const ChallanFormPage = () => {
                 value={formData.party_type} 
                 onValueChange={(value) => {
                   setFormData({ ...formData, party_type: value, party_id: '' });
-                  partyAPI.getParties(value).then(res => setParties(res.data.parties || []));
                 }}
               >
                 <SelectTrigger data-testid="party-type">
@@ -191,31 +231,24 @@ const ChallanFormPage = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="party_id">Party</Label>
-              <Select 
-                value={formData.party_id} 
-                onValueChange={(value) => setFormData({ ...formData, party_id: value })}
-              >
-                <SelectTrigger data-testid="party-select">
-                  <SelectValue placeholder="Select party" />
-                </SelectTrigger>
-                <SelectContent>
-                  {parties.map(party => (
-                    <SelectItem key={party.id} value={party.id}>{party.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>Supplier / Party *</Label>
+              <SmartSupplierSelector
+                value={formData.party_id}
+                onChange={(id) => setFormData({ ...formData, party_id: id })}
+                onSupplierSelect={handleSupplierSelect}
+                siteId={selectedSite?.id}
+                placeholder="Search supplier..."
+                data-testid="party-select"
+              />
+              <p className="text-xs text-slate-400">Type to search, site-associated suppliers shown first</p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="vehicle_no">Vehicle No</Label>
-              <Input
-                id="vehicle_no"
-                type="text"
+              <SmartVehicleSelector
                 value={formData.vehicle_no}
-                onChange={(e) => setFormData({ ...formData, vehicle_no: e.target.value })}
-                className="input-glossy"
-                placeholder="e.g., MH12AB1234"
+                onChange={(val) => setFormData({ ...formData, vehicle_no: val })}
+                placeholder="Search or enter vehicle..."
                 data-testid="vehicle-no"
               />
             </div>
@@ -241,45 +274,34 @@ const ChallanFormPage = () => {
           <div className="space-y-4">
             {formData.line_items.map((line, index) => (
               <div key={index} className="p-4 bg-slate-50 rounded-xl space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-                  <div className="md:col-span-2 space-y-2">
-                    <Label>Item</Label>
-                    <Select 
-                      value={line.item_id} 
-                      onValueChange={(value) => handleLineChange(index, 'item_id', value)}
-                    >
-                      <SelectTrigger data-testid={`line-item-${index}`}>
-                        <SelectValue placeholder="Select item" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {items.map(item => (
-                          <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label>Or Enter Name</Label>
-                    <Input
-                      value={line.item_name}
-                      onChange={(e) => handleLineChange(index, 'item_name', e.target.value)}
-                      placeholder="Item name"
-                      data-testid={`line-name-${index}`}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  {/* Item Selector */}
+                  <div className="md:col-span-4 space-y-2">
+                    <Label>Item *</Label>
+                    <SmartItemSelector
+                      value={line.item_id}
+                      onChange={(id) => handleLineChange(index, 'item_id', id)}
+                      onItemSelect={(item) => handleItemSelect(index, item)}
+                      supplierId={formData.party_id}
+                      siteId={selectedSite?.id}
+                      placeholder="Search items..."
+                      data-testid={`line-item-${index}`}
                     />
                   </div>
 
-                  <div className="space-y-2">
+                  {/* Unit Selector */}
+                  <div className="md:col-span-2 space-y-2">
                     <Label>Unit</Label>
-                    <Input
+                    <SmartUnitSelector
                       value={line.unit}
-                      onChange={(e) => handleLineChange(index, 'unit', e.target.value)}
-                      placeholder="nos"
+                      onChange={(val) => handleLineChange(index, 'unit', val)}
+                      itemId={line.item_id}
                       data-testid={`line-unit-${index}`}
                     />
                   </div>
 
-                  <div className="space-y-2">
+                  {/* Quantity */}
+                  <div className="md:col-span-2 space-y-2">
                     <Label>Quantity</Label>
                     <Input
                       type="number"
@@ -290,15 +312,29 @@ const ChallanFormPage = () => {
                     />
                   </div>
 
-                  <div className="space-y-2">
+                  {/* Rate */}
+                  <div className="md:col-span-2 space-y-2">
                     <Label>Rate</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={line.rate}
-                      onChange={(e) => handleLineChange(index, 'rate', e.target.value)}
-                      data-testid={`line-rate-${index}`}
-                    />
+                    <div className="relative">
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={line.rate}
+                        onChange={(e) => handleLineChange(index, 'rate', e.target.value)}
+                        data-testid={`line-rate-${index}`}
+                      />
+                      {line.rate > 0 && formData.party_id && (
+                        <Star className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-400" title="Auto-filled from last rate" />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Amount */}
+                  <div className="md:col-span-2 space-y-2">
+                    <Label>Amount</Label>
+                    <div className="h-10 px-3 py-2 bg-slate-100 rounded-md font-medium text-slate-800">
+                      ₹{(line.amount || 0).toLocaleString('en-IN')}
+                    </div>
                   </div>
                 </div>
 
@@ -311,9 +347,6 @@ const ChallanFormPage = () => {
                     data-testid={`line-remarks-${index}`}
                   />
                   <div className="flex items-center gap-4">
-                    <span className="text-lg font-semibold text-slate-800">
-                      ₹{line.amount.toLocaleString('en-IN')}
-                    </span>
                     {formData.line_items.length > 1 && (
                       <Button 
                         type="button" 
@@ -335,7 +368,7 @@ const ChallanFormPage = () => {
           <div className="mt-6 pt-4 border-t border-slate-200 flex justify-end">
             <div className="text-right">
               <span className="text-slate-500">Total Amount</span>
-              <p className="text-2xl font-bold text-slate-800">
+              <p className="text-2xl font-bold text-slate-800" data-testid="total-amount">
                 ₹{calculateTotal().toLocaleString('en-IN')}
               </p>
             </div>
