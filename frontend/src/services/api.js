@@ -199,5 +199,7 @@ export default {
   advanceAPI,
   auditAPI,
   dashboardAPI,
-  uploadAPI
+  uploadAPI,
+  ledgerAPI,
+  reportsAPI
 };
