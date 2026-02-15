@@ -46,6 +46,7 @@ import ConsumptionFormPage from './pages/ConsumptionFormPage';
 import TransferFormPage from './pages/TransferFormPage';
 import AdjustmentFormPage from './pages/AdjustmentFormPage';
 import ReportsCenterPage from './pages/ReportsCenterPage';
+import StockCountPage from './pages/StockCountPage';
 
 // Layout & Components
 import Layout from './components/Layout';
