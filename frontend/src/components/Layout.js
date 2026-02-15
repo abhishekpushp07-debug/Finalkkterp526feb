@@ -1,0 +1,285 @@
+import React, { useState } from 'react';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useSite } from '../context/SiteContext';
+import {
+  LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
+  CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
+  Building2, Users, Package, Landmark, ChevronDown, MapPin
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '../components/ui/dropdown-menu';
+import { ScrollArea } from '../components/ui/scroll-area';
+
+const Layout = () => {
+  const { user, company, logout, hasPermission } = useAuth();
+  const { sites, selectedSite, selectSite, clearSite } = useSite();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const menuItems = [
+    { 
+      path: '/dashboard', 
+      label: 'Dashboard', 
+      icon: LayoutDashboard,
+      permission: null 
+    },
+    { 
+      path: '/challans', 
+      label: 'Challans', 
+      icon: FileText,
+      permission: 'challan_view' 
+    },
+    { 
+      path: '/bills', 
+      label: 'Bills', 
+      icon: Receipt,
+      permission: 'bill_view' 
+    },
+    { 
+      path: '/payments', 
+      label: 'Payments', 
+      icon: CreditCard,
+      permission: 'payment_view' 
+    },
+    { 
+      path: '/expenses', 
+      label: 'Expenses', 
+      icon: Wallet,
+      permission: 'expense_view' 
+    },
+    { 
+      path: '/receipts', 
+      label: 'Govt Receipts', 
+      icon: Landmark,
+      permission: 'receipt_view' 
+    },
+    { 
+      path: '/checking', 
+      label: 'Checking', 
+      icon: CheckCircle,
+      permission: 'checking_view' 
+    },
+    { 
+      path: '/ledgers', 
+      label: 'Ledgers', 
+      icon: BookOpen,
+      permission: 'ledger_view' 
+    },
+    { 
+      path: '/reports', 
+      label: 'Reports', 
+      icon: BarChart3,
+      permission: 'report_view' 
+    },
+  ];
+
+  const settingsItems = [
+    { path: '/settings/projects', label: 'Projects', icon: Building2, permission: 'master_project' },
+    { path: '/settings/sites', label: 'Sites', icon: MapPin, permission: 'master_site' },
+    { path: '/settings/parties', label: 'Parties', icon: Users, permission: 'master_party' },
+    { path: '/settings/items', label: 'Items', icon: Package, permission: 'master_item' },
+    { path: '/settings/banks', label: 'Bank Accounts', icon: Landmark, permission: 'master_bank' },
+    { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
+    { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
+  ];
+
+  const filteredMenuItems = menuItems.filter(
+    item => !item.permission || hasPermission(item.permission)
+  );
+
+  const filteredSettingsItems = settingsItems.filter(
+    item => !item.permission || hasPermission(item.permission)
+  );
+
+  const isActive = (path) => location.pathname.startsWith(path);
+
+  const NavItem = ({ item, onClick }) => (
+    <Link
+      to={item.path}
+      onClick={onClick}
+      className={`sidebar-item ${isActive(item.path) ? 'active' : ''}`}
+      data-testid={`nav-${item.path.replace('/', '')}`}
+    >
+      <item.icon className="w-5 h-5" />
+      <span>{item.label}</span>
+    </Link>
+  );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/30 to-pink-50/20">
+      {/* Mobile Header */}
+      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/60 px-4 py-3">
+        <div className="flex items-center justify-between">
+          <button 
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 hover:bg-slate-100 rounded-lg"
+            data-testid="mobile-menu-btn"
+          >
+            <Menu className="w-6 h-6 text-slate-600" />
+          </button>
+          <h1 className="font-bold text-lg text-slate-800">
+            {company?.name || 'ERP'}
+          </h1>
+          <div className="w-10" />
+        </div>
+      </header>
+
+      {/* Sidebar */}
+      <aside 
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-slate-50/95 to-white/95 backdrop-blur-xl border-r border-slate-200/60 transform transition-transform duration-300 lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Logo */}
+          <div className="p-6 border-b border-slate-200/60">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-xl font-bold text-slate-800 tracking-tight">
+                  {company?.name || 'Construct ERP'}
+                </h1>
+                <p className="text-sm text-slate-500 mt-0.5">Code: {company?.code}</p>
+              </div>
+              <button 
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden p-2 hover:bg-slate-100 rounded-lg"
+              >
+                <X className="w-5 h-5 text-slate-500" />
+              </button>
+            </div>
+          </div>
+
+          {/* Site Selector */}
+          <div className="p-4 border-b border-slate-200/60">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-between h-12 rounded-xl border-slate-200 hover:border-sky-400 hover:bg-sky-50/50"
+                  data-testid="site-selector"
+                >
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-sky-500" />
+                    <span className="truncate">
+                      {selectedSite ? selectedSite.name : 'Select Site'}
+                    </span>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                {sites.map((site) => (
+                  <DropdownMenuItem
+                    key={site.id}
+                    onClick={() => selectSite(site)}
+                    className={`cursor-pointer ${selectedSite?.id === site.id ? 'bg-sky-50 text-sky-700' : ''}`}
+                    data-testid={`site-option-${site.id}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      {site.is_office ? (
+                        <Building2 className="w-4 h-4 text-pink-500" />
+                      ) : (
+                        <MapPin className="w-4 h-4 text-sky-500" />
+                      )}
+                      <span>{site.name}</span>
+                    </div>
+                  </DropdownMenuItem>
+                ))}
+                {selectedSite && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={clearSite} className="text-slate-500">
+                      Clear Selection
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          {/* Navigation */}
+          <ScrollArea className="flex-1 p-4">
+            <nav className="space-y-1">
+              {filteredMenuItems.map((item) => (
+                <NavItem 
+                  key={item.path} 
+                  item={item} 
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+
+              {filteredSettingsItems.length > 0 && (
+                <>
+                  <div className="pt-6 pb-2">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
+                      Settings
+                    </span>
+                  </div>
+                  {filteredSettingsItems.map((item) => (
+                    <NavItem 
+                      key={item.path} 
+                      item={item}
+                      onClick={() => setSidebarOpen(false)}
+                    />
+                  ))}
+                </>
+              )}
+            </nav>
+          </ScrollArea>
+
+          {/* User Info */}
+          <div className="p-4 border-t border-slate-200/60">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-pink-500 flex items-center justify-center text-white font-bold">
+                {user?.name?.charAt(0) || 'U'}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-slate-800 truncate">{user?.name}</p>
+                <p className="text-xs text-slate-500 truncate">{user?.designation || 'User'}</p>
+              </div>
+            </div>
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start text-slate-600 hover:text-red-600 hover:bg-red-50"
+              onClick={handleLogout}
+              data-testid="logout-btn"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main Content */}
+      <main className="lg:ml-72 min-h-screen pt-16 lg:pt-0">
+        <div className="p-4 lg:p-8">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Layout;
