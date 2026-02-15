@@ -1,0 +1,528 @@
+"""
+Roznamcha (Daily Cash Register) — The WALLET + TRANSFER + EXPENSE engine.
+
+RULES:
+- Wallets hold cash for Staff/Site/Office
+- Transfers move cash between wallets (NOT expense)
+- Only DEBIT entries marked as EXPENSE count as company cost
+- Double-entry: every transfer creates matching CREDIT + DEBIT linked by transfer_id
+"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+from collections import defaultdict
+import uuid
+
+from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+
+router = APIRouter(prefix="/api/roznamcha", tags=["Roznamcha"])
+
+
+# ═══════════════════════════════════════
+# MODELS
+# ═══════════════════════════════════════
+
+class WalletCreate(BaseModel):
+    wallet_type: str  # STAFF | SITE | OFFICE
+    owner_id: str     # staff party_id, site_id, or "office"
+    name: str
+    opening_balance: float = 0
+
+
+class TransferRequest(BaseModel):
+    from_wallet_id: str
+    to_wallet_id: str
+    amount: float
+    entry_date: str
+    narration: Optional[str] = None
+    attachment: Optional[str] = None
+
+
+class ExpenseDebitRequest(BaseModel):
+    wallet_id: str
+    amount: float
+    entry_date: str
+    site_id: str  # expense MUST be allocated to a site
+    paid_to_name: str
+    linked_party_id: Optional[str] = None
+    linked_party_type: Optional[str] = None  # supplier/staff/labour/subcontractor/other
+    category: str  # from expense/payment categories
+    purpose: Optional[str] = None
+    bill_ref: Optional[str] = None
+    challan_ref: Optional[str] = None
+    payment_mode: str = "cash"
+    remarks: Optional[str] = None
+    attachment: Optional[str] = None
+
+
+class AdjustmentRequest(BaseModel):
+    wallet_id: str
+    entry_type: str  # CREDIT or DEBIT
+    amount: float
+    entry_date: str
+    reason: str
+
+
+# ═══════════════════════════════════════
+# WALLET CRUD
+# ═══════════════════════════════════════
+
+@router.post("/wallets")
+async def create_wallet(req: WalletCreate, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if req.wallet_type not in ("STAFF", "SITE", "OFFICE"):
+        raise HTTPException(status_code=400, detail="wallet_type must be STAFF, SITE, or OFFICE")
+
+    # Resolve owner name
+    owner_name = req.name
+    if req.wallet_type == "STAFF":
+        party = await db.parties.find_one({"id": req.owner_id, "company_id": cid}, {"_id": 0, "name": 1})
+        if party:
+            owner_name = party["name"]
+    elif req.wallet_type == "SITE":
+        site = await db.sites.find_one({"id": req.owner_id, "company_id": cid}, {"_id": 0, "name": 1})
+        if site:
+            owner_name = site["name"]
+
+    wallet = {
+        "id": str(uuid.uuid4()),
+        "company_id": cid,
+        "wallet_type": req.wallet_type,
+        "owner_id": req.owner_id,
+        "name": req.name or owner_name,
+        "owner_name": owner_name,
+        "currency": "INR",
+        "opening_balance": req.opening_balance,
+        "current_balance": req.opening_balance,
+        "active": True,
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.roznamcha_wallets.insert_one(wallet)
+    await create_audit_log(cid, "roznamcha_wallet", wallet["id"], "create", user["id"], user["name"],
+                           after_data={"name": wallet["name"], "type": req.wallet_type, "opening": req.opening_balance})
+    return {"message": "Wallet created", "wallet": serialize_doc(wallet)}
+
+
+@router.get("/wallets")
+async def list_wallets(wallet_type: Optional[str] = None, active: Optional[bool] = True,
+                       user: dict = Depends(get_current_user)):
+    q = {"company_id": user["company_id"]}
+    if wallet_type:
+        q["wallet_type"] = wallet_type
+    if active is not None:
+        q["active"] = active
+    wallets = await db.roznamcha_wallets.find(q, {"_id": 0}).sort("name", 1).to_list(500)
+    return {"wallets": wallets}
+
+
+@router.get("/wallets/{wallet_id}")
+async def get_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
+    w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not w:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+    return {"wallet": w}
+
+
+@router.put("/wallets/{wallet_id}")
+async def update_wallet(wallet_id: str, req: WalletCreate, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": cid}, {"_id": 0})
+    if not w:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+    await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {
+        "name": req.name, "wallet_type": req.wallet_type, "owner_id": req.owner_id,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }})
+    return {"message": "Wallet updated"}
+
+
+@router.put("/wallets/{wallet_id}/toggle")
+async def toggle_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
+    w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not w:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+    new_active = not w.get("active", True)
+    await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {"active": new_active, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Wallet {'activated' if new_active else 'deactivated'}"}
+
+
+# ═══════════════════════════════════════
+# HELPER: Recalculate wallet balance
+# ═══════════════════════════════════════
+
+async def _recalc_balance(wallet_id: str, company_id: str):
+    """Recalculate wallet balance from opening + all entries."""
+    w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": company_id}, {"_id": 0})
+    if not w:
+        return 0
+    opening = w.get("opening_balance", 0)
+    entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": company_id}, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(50000)
+    total_credit = sum(e["amount"] for e in entries if e["entry_type"] == "CREDIT")
+    total_debit = sum(e["amount"] for e in entries if e["entry_type"] == "DEBIT")
+    balance = opening + total_credit - total_debit
+    await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {"current_balance": balance}})
+    return balance
+
+
+# ═══════════════════════════════════════
+# WALLET TRANSFER (Double-Entry)
+# ═══════════════════════════════════════
+
+@router.post("/transfer")
+async def create_transfer(req: TransferRequest, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if req.amount <= 0:
+        raise HTTPException(status_code=400, detail="Amount must be positive")
+    if req.from_wallet_id == req.to_wallet_id:
+        raise HTTPException(status_code=400, detail="Cannot transfer to same wallet")
+
+    src = await db.roznamcha_wallets.find_one({"id": req.from_wallet_id, "company_id": cid}, {"_id": 0})
+    dst = await db.roznamcha_wallets.find_one({"id": req.to_wallet_id, "company_id": cid}, {"_id": 0})
+    if not src:
+        raise HTTPException(status_code=404, detail="Source wallet not found")
+    if not dst:
+        raise HTTPException(status_code=404, detail="Destination wallet not found")
+
+    # Balance check (no negative unless admin)
+    if src.get("current_balance", 0) < req.amount and not user.get("is_admin"):
+        raise HTTPException(status_code=400, detail=f"Insufficient balance. Available: {src['current_balance']}")
+
+    transfer_id = str(uuid.uuid4())
+    entry_no = await get_next_number(cid, "roznamcha", "RZ")
+    now = datetime.now(timezone.utc).isoformat()
+
+    # Determine sub_type based on wallet types
+    src_type = src["wallet_type"]
+    dst_type = dst["wallet_type"]
+    sub_type_map = {
+        ("OFFICE", "STAFF"): "OFFICE_TO_STAFF",
+        ("OFFICE", "SITE"): "OFFICE_TO_SITE",
+        ("STAFF", "SITE"): "STAFF_TO_SITE",
+        ("SITE", "STAFF"): "SITE_TO_STAFF",
+        ("SITE", "SITE"): "SITE_TO_SITE",
+        ("STAFF", "OFFICE"): "RETURN_TO_OFFICE",
+        ("SITE", "OFFICE"): "RETURN_TO_OFFICE",
+        ("STAFF", "STAFF"): "STAFF_TO_STAFF",
+    }
+    credit_sub = sub_type_map.get((src_type, dst_type), "WALLET_TRANSFER")
+
+    # DEBIT from source
+    debit_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_no": entry_no, "wallet_id": req.from_wallet_id,
+        "wallet_name": src["name"], "wallet_type": src_type,
+        "entry_type": "DEBIT", "sub_type": "WALLET_TRANSFER",
+        "amount": req.amount, "entry_date": req.entry_date,
+        "is_expense": False,  # transfers are NEVER expense
+        "transfer_id": transfer_id,
+        "counterparty_wallet_id": req.to_wallet_id,
+        "counterparty_wallet_name": dst["name"],
+        "narration": req.narration or f"Transfer to {dst['name']}",
+        "attachment": req.attachment,
+        "checked_status": "unchecked",
+        "created_by": user["id"], "created_by_name": user["name"],
+        "created_at": now, "updated_at": now,
+    }
+
+    # CREDIT to destination
+    credit_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_no": entry_no, "wallet_id": req.to_wallet_id,
+        "wallet_name": dst["name"], "wallet_type": dst_type,
+        "entry_type": "CREDIT", "sub_type": credit_sub,
+        "amount": req.amount, "entry_date": req.entry_date,
+        "is_expense": False,
+        "transfer_id": transfer_id,
+        "counterparty_wallet_id": req.from_wallet_id,
+        "counterparty_wallet_name": src["name"],
+        "narration": req.narration or f"Received from {src['name']}",
+        "attachment": req.attachment,
+        "checked_status": "unchecked",
+        "created_by": user["id"], "created_by_name": user["name"],
+        "created_at": now, "updated_at": now,
+    }
+
+    await db.roznamcha_entries.insert_one(debit_entry)
+    await db.roznamcha_entries.insert_one(credit_entry)
+
+    # Recalculate balances
+    src_bal = await _recalc_balance(req.from_wallet_id, cid)
+    dst_bal = await _recalc_balance(req.to_wallet_id, cid)
+
+    await create_audit_log(cid, "roznamcha_transfer", transfer_id, "create", user["id"], user["name"],
+                           after_data={"from": src["name"], "to": dst["name"], "amount": req.amount})
+
+    return {
+        "message": "Transfer successful",
+        "transfer_id": transfer_id,
+        "source_balance": src_bal,
+        "destination_balance": dst_bal,
+    }
+
+
+# ═══════════════════════════════════════
+# EXPENSE DEBIT (Creates company expense)
+# ═══════════════════════════════════════
+
+@router.post("/expense")
+async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if req.amount <= 0:
+        raise HTTPException(status_code=400, detail="Amount must be positive")
+
+    wallet = await db.roznamcha_wallets.find_one({"id": req.wallet_id, "company_id": cid}, {"_id": 0})
+    if not wallet:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+
+    # Balance check
+    if wallet.get("current_balance", 0) < req.amount and not user.get("is_admin"):
+        raise HTTPException(status_code=400, detail=f"Insufficient balance. Available: {wallet['current_balance']}")
+
+    # Validate site
+    site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
+    site_name = site["name"] if site else "Unknown"
+
+    entry_no = await get_next_number(cid, "roznamcha", "RZ")
+    expense_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+
+    # 1. Create Roznamcha DEBIT entry (marked as expense)
+    debit_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_no": entry_no, "wallet_id": req.wallet_id,
+        "wallet_name": wallet["name"], "wallet_type": wallet["wallet_type"],
+        "entry_type": "DEBIT", "sub_type": "EXPENSE",
+        "amount": req.amount, "entry_date": req.entry_date,
+        "is_expense": True,
+        "expense_id": expense_id,
+        "site_id": req.site_id, "site_name": site_name,
+        "paid_to_name": req.paid_to_name,
+        "linked_party_id": req.linked_party_id,
+        "linked_party_type": req.linked_party_type,
+        "category": req.category,
+        "purpose": req.purpose,
+        "payment_mode": req.payment_mode,
+        "bill_ref": req.bill_ref,
+        "challan_ref": req.challan_ref,
+        "narration": req.remarks or f"Expense: {req.category} - {req.paid_to_name}",
+        "attachment": req.attachment,
+        "checked_status": "unchecked",
+        "created_by": user["id"], "created_by_name": user["name"],
+        "created_at": now, "updated_at": now,
+    }
+    await db.roznamcha_entries.insert_one(debit_entry)
+
+    # 2. Create linked EXPENSE record (used by profit engine)
+    expense_record = {
+        "id": expense_id, "company_id": cid,
+        "source": "roznamcha",
+        "roznamcha_entry_id": debit_entry["id"],
+        "wallet_id": req.wallet_id, "wallet_name": wallet["name"],
+        "expense_date": req.entry_date,
+        "site_id": req.site_id, "site_name": site_name,
+        "amount": req.amount,
+        "paid_to": req.paid_to_name,
+        "party_id": req.linked_party_id,
+        "party_type": req.linked_party_type or "other",
+        "category": req.category,
+        "purpose": req.purpose,
+        "payment_mode": req.payment_mode,
+        "bill_ref": req.bill_ref,
+        "challan_ref": req.challan_ref,
+        "remarks": req.remarks,
+        "attachment": req.attachment,
+        "checked_status": "unchecked",
+        "created_by": user["id"], "created_by_name": user["name"],
+        "created_at": now, "updated_at": now,
+    }
+    await db.roznamcha_expenses.insert_one(expense_record)
+
+    # 3. Recalculate wallet balance
+    new_bal = await _recalc_balance(req.wallet_id, cid)
+
+    await create_audit_log(cid, "roznamcha_expense", expense_id, "create", user["id"], user["name"],
+                           after_data={"wallet": wallet["name"], "amount": req.amount, "category": req.category, "site": site_name})
+
+    return {
+        "message": "Expense recorded",
+        "expense_id": expense_id,
+        "wallet_balance": new_bal,
+    }
+
+
+# ═══════════════════════════════════════
+# ADJUSTMENT (Admin only)
+# ═══════════════════════════════════════
+
+@router.post("/adjustment")
+async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if not user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Only admin can create adjustments")
+    if req.amount <= 0:
+        raise HTTPException(status_code=400, detail="Amount must be positive")
+    if req.entry_type not in ("CREDIT", "DEBIT"):
+        raise HTTPException(status_code=400, detail="entry_type must be CREDIT or DEBIT")
+
+    wallet = await db.roznamcha_wallets.find_one({"id": req.wallet_id, "company_id": cid}, {"_id": 0})
+    if not wallet:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+
+    entry_no = await get_next_number(cid, "roznamcha", "RZ")
+    now = datetime.now(timezone.utc).isoformat()
+
+    entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_no": entry_no, "wallet_id": req.wallet_id,
+        "wallet_name": wallet["name"], "wallet_type": wallet["wallet_type"],
+        "entry_type": req.entry_type, "sub_type": "ADJUSTMENT",
+        "amount": req.amount, "entry_date": req.entry_date,
+        "is_expense": False,
+        "narration": f"Adjustment: {req.reason}",
+        "checked_status": "unchecked",
+        "created_by": user["id"], "created_by_name": user["name"],
+        "created_at": now, "updated_at": now,
+    }
+    await db.roznamcha_entries.insert_one(entry)
+    new_bal = await _recalc_balance(req.wallet_id, cid)
+
+    return {"message": "Adjustment recorded", "wallet_balance": new_bal}
+
+
+# ═══════════════════════════════════════
+# LEDGER (Entries for a wallet)
+# ═══════════════════════════════════════
+
+@router.get("/ledger/{wallet_id}")
+async def get_ledger(wallet_id: str, date_from: Optional[str] = None, date_to: Optional[str] = None,
+                     page: int = 1, limit: int = 100, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    wallet = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": cid}, {"_id": 0})
+    if not wallet:
+        raise HTTPException(status_code=404, detail="Wallet not found")
+
+    q = {"wallet_id": wallet_id, "company_id": cid}
+    if date_from:
+        q["entry_date"] = {"$gte": date_from}
+    if date_to:
+        q.setdefault("entry_date", {})["$lte"] = date_to
+
+    total = await db.roznamcha_entries.count_documents(q)
+    entries = await db.roznamcha_entries.find(q, {"_id": 0}).sort("entry_date", 1).skip((page - 1) * limit).limit(limit).to_list(limit)
+
+    # Calculate running balance
+    opening = wallet.get("opening_balance", 0)
+    # Get sum of entries BEFORE the current page window
+    if date_from:
+        pre_q = {"wallet_id": wallet_id, "company_id": cid, "entry_date": {"$lt": date_from}}
+    else:
+        pre_q = {"wallet_id": wallet_id, "company_id": cid, "entry_date": {"$lt": "1900-01-01"}}
+    pre_entries = await db.roznamcha_entries.find(pre_q, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(50000)
+    running = opening + sum(e["amount"] if e["entry_type"] == "CREDIT" else -e["amount"] for e in pre_entries)
+
+    # If paginated, also add entries before current page in current range
+    if page > 1 and not date_from:
+        skip_q = {"wallet_id": wallet_id, "company_id": cid}
+        skipped = await db.roznamcha_entries.find(skip_q, {"_id": 0, "entry_type": 1, "amount": 1}).sort("entry_date", 1).limit((page - 1) * limit).to_list((page - 1) * limit)
+        running += sum(e["amount"] if e["entry_type"] == "CREDIT" else -e["amount"] for e in skipped)
+
+    for e in entries:
+        if e["entry_type"] == "CREDIT":
+            running += e["amount"]
+        else:
+            running -= e["amount"]
+        e["running_balance"] = running
+
+    # Summary
+    all_entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": cid}, {"_id": 0, "entry_type": 1, "amount": 1, "is_expense": 1}).to_list(50000)
+    total_credit = sum(e["amount"] for e in all_entries if e["entry_type"] == "CREDIT")
+    total_debit = sum(e["amount"] for e in all_entries if e["entry_type"] == "DEBIT")
+    total_expenses = sum(e["amount"] for e in all_entries if e.get("is_expense"))
+
+    return {
+        "wallet": wallet,
+        "entries": entries,
+        "total": total,
+        "page": page,
+        "pages": (total + limit - 1) // limit,
+        "summary": {
+            "opening_balance": opening,
+            "total_credit": total_credit,
+            "total_debit": total_debit,
+            "total_expenses": total_expenses,
+            "current_balance": wallet.get("current_balance", opening + total_credit - total_debit),
+        }
+    }
+
+
+# ═══════════════════════════════════════
+# EXPENSE LIST (for review/checking)
+# ═══════════════════════════════════════
+
+@router.get("/expenses")
+async def list_expenses(
+    site_id: Optional[str] = None,
+    wallet_id: Optional[str] = None,
+    category: Optional[str] = None,
+    checked_status: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    page: int = 1, limit: int = 50,
+    user: dict = Depends(get_current_user)
+):
+    q = {"company_id": user["company_id"]}
+    if site_id:
+        q["site_id"] = site_id
+    if wallet_id:
+        q["wallet_id"] = wallet_id
+    if category:
+        q["category"] = category
+    if checked_status and checked_status != "all":
+        q["checked_status"] = checked_status
+    if date_from:
+        q["expense_date"] = {"$gte": date_from}
+    if date_to:
+        q.setdefault("expense_date", {})["$lte"] = date_to
+
+    total = await db.roznamcha_expenses.count_documents(q)
+    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).sort("expense_date", -1).skip((page - 1) * limit).limit(limit).to_list(limit)
+
+    return {"expenses": expenses, "total": total, "page": page, "pages": (total + limit - 1) // limit}
+
+
+@router.post("/expenses/{expense_id}/check")
+async def check_expense(expense_id: str, status: str = "checked", user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if status not in ("checked", "rejected"):
+        raise HTTPException(status_code=400, detail="Status must be 'checked' or 'rejected'")
+    r = await db.roznamcha_expenses.update_one(
+        {"id": expense_id, "company_id": cid},
+        {"$set": {"checked_status": status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    # Also update the linked roznamcha entry
+    await db.roznamcha_entries.update_one(
+        {"expense_id": expense_id, "company_id": cid},
+        {"$set": {"checked_status": status}}
+    )
+    if r.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Expense not found")
+    return {"message": f"Expense {status}"}
+
+
+# ═══════════════════════════════════════
+# EXPENSE CATEGORIES (for dropdown)
+# ═══════════════════════════════════════
+
+@router.get("/expense-categories")
+async def get_expense_categories(user: dict = Depends(get_current_user)):
+    return {
+        "categories": [
+            "Supplier Payment", "Labour Payment", "Staff Payment", "Transport",
+            "Food", "Fuel", "Tools", "Daily Expense", "Repair",
+            "Rent", "Equipment Hire", "Vehicle Hire", "Insurance",
+            "Govt Fee", "Miscellaneous", "Other"
+        ]
+    }
