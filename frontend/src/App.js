@@ -52,6 +52,12 @@ import InventoryReportsNewPage from './pages/InventoryReportsNewPage';
 import ReportsHubPage from './pages/ReportsHubPage';
 import DetailedReportsPage from './pages/DetailedReportsPage';
 import StockCountPage from './pages/StockCountPage';
+import SiteTransfersPage from './pages/SiteTransfersPage';
+import SiteTransferFormPage from './pages/SiteTransferFormPage';
+import SiteTransferDetailPage from './pages/SiteTransferDetailPage';
+import OutstandingPayablesPage from './pages/OutstandingPayablesPage';
+import OutstandingReceivablesPage from './pages/OutstandingReceivablesPage';
+import SiteTransferReportsPage from './pages/SiteTransferReportsPage';
 
 // Layout & Components
 import Layout from './components/Layout';
@@ -160,7 +166,17 @@ function AppRoutes() {
         <Route path="reports/expenses" element={<PermissionGate permission="report_view"><ExpenseReportsPage /></PermissionGate>} />
         <Route path="reports/inventory" element={<PermissionGate permission="report_view"><InventoryReportsNewPage /></PermissionGate>} />
         <Route path="reports/detailed" element={<PermissionGate permission="report_view"><DetailedReportsPage /></PermissionGate>} />
+        <Route path="reports/site-transfers" element={<PermissionGate permission="report_view"><SiteTransferReportsPage /></PermissionGate>} />
         <Route path="reports/old" element={<PermissionGate permission="report_view"><ReportsPage /></PermissionGate>} />
+        
+        {/* Site Transfers */}
+        <Route path="site-transfers" element={<SiteTransfersPage />} />
+        <Route path="site-transfers/new" element={<SiteTransferFormPage />} />
+        <Route path="site-transfers/:id" element={<SiteTransferDetailPage />} />
+        
+        {/* Outstanding */}
+        <Route path="outstanding/payables" element={<PermissionGate permission="report_view"><OutstandingPayablesPage /></PermissionGate>} />
+        <Route path="outstanding/receivables" element={<PermissionGate permission="report_view"><OutstandingReceivablesPage /></PermissionGate>} />
         
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
