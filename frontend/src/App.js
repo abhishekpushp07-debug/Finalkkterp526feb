@@ -202,6 +202,12 @@ function AppRoutes() {
         <Route path="p2/new" element={<P2DealFormPage />} />
         <Route path="p2/:dealId" element={<P2DealDetailPage />} />
         
+        {/* FD & BG */}
+        <Route path="fd" element={<FDPage />} />
+        <Route path="bg" element={<BGPage />} />
+        <Route path="reports/fd-bg" element={<PermissionGate permission="report_view"><FDBGReportsPage /></PermissionGate>} />
+        <Route path="reports/p2" element={<PermissionGate permission="report_view"><P2ReportsPage /></PermissionGate>} />
+        
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
         <Route path="advances" element={<PermissionGate permission="advance_create"><StaffAdvancesPage /></PermissionGate>} />
