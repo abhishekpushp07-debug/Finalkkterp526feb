@@ -32,6 +32,7 @@ import BanksPage from './pages/BanksPage';
 import DesignationsPage from './pages/DesignationsPage';
 import LoansPage from './pages/LoansPage';
 import StaffAdvancesPage from './pages/StaffAdvancesPage';
+import AuditTrailPage from './pages/AuditTrailPage';
 
 // Layout & Components
 import Layout from './components/Layout';
