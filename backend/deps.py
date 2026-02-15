@@ -6,7 +6,11 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from motor.motor_asyncio import AsyncIOMotorClient
 from datetime import datetime, timezone
 from pathlib import Path
+from dotenv import load_dotenv
 import os, uuid, logging
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
 
 from auth import decode_access_token, DEFAULT_PERMISSIONS
 
