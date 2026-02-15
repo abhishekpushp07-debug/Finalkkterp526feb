@@ -142,6 +142,18 @@ const ChallanFormPage = () => {
     return formData.line_items.reduce((sum, line) => sum + (parseFloat(line.amount) || 0), 0);
   };
 
+  const subtotal = calculateTotal();
+  const discountAmt = formData.discount_type === 'percent' ? subtotal * (parseFloat(formData.discount_value) || 0) / 100 : (parseFloat(formData.discount_value) || 0);
+  const afterDiscount = subtotal - discountAmt;
+  const charges = (parseFloat(formData.transport_charge) || 0) + (parseFloat(formData.labour_charge) || 0) + (parseFloat(formData.other_charge) || 0);
+  const gstAmt = afterDiscount * (parseFloat(formData.gst_percent) || 0) / 100;
+  const grandTotal = afterDiscount + charges + gstAmt;
+
+  // Keep formData in sync
+  const updatePricing = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     
