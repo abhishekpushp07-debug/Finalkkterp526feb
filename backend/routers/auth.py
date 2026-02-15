@@ -157,6 +157,27 @@ async def get_me(user: dict = Depends(get_current_user)):
         "company": serialize_doc(company) if company else None
     }
 
+
+# ── Dashboard Widget Settings ──
+
+class WidgetSettingsRequest(BaseModel):
+    visible_widgets: List[str] = []
+
+@router.get("/user/widget-settings")
+async def get_widget_settings(user: dict = Depends(get_current_user)):
+    settings = await db.user_settings.find_one({"user_id": user["id"], "company_id": user["company_id"]}, {"_id": 0})
+    default_widgets = ["kpi_cards", "monthly_trend", "site_spending", "party_distribution", "expense_categories", "top_parties", "quick_actions", "recent_activity"]
+    return {"widgets": settings.get("visible_widgets", default_widgets) if settings else default_widgets}
+
+@router.put("/user/widget-settings")
+async def update_widget_settings(request: WidgetSettingsRequest, user: dict = Depends(get_current_user)):
+    await db.user_settings.update_one(
+        {"user_id": user["id"], "company_id": user["company_id"]},
+        {"$set": {"visible_widgets": request.visible_widgets, "updated_at": datetime.now(timezone.utc).isoformat()}},
+        upsert=True
+    )
+    return {"message": "Widget settings updated"}
+
 # ── User Management ──
 
 @router.get("/users/pending")
