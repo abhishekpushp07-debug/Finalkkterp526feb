@@ -40,8 +40,8 @@ REPORT_SECTIONS = [
     {"base": "/expense-reports", "catalog": "/expense-reports/catalog"},
     {"base": "/site-transfer-reports", "catalog": "/site-transfer-reports/catalog"},
     {"base": "/roznamcha-reports", "catalog": "/roznamcha-reports/catalog"},
-    {"base": "/reports-inventory", "catalog": "/reports-inventory/catalog"},
-    {"base": "/reports-detailed", "catalog": "/reports-detailed/catalog"},
+    {"base": "/inventory-reports", "catalog": "/inventory-reports/catalog"},
+    {"base": "/detailed-reports", "catalog": "/detailed-reports/catalog"},
 ]
 
 class TestReportHarness:
@@ -104,16 +104,16 @@ class TestReportHarness:
     def test_comprehensive_financial_reports(self, client):
         """Test all comprehensive (financial) reports."""
         endpoints = [
-            "/reports-comprehensive/financial/summary",
-            "/reports-comprehensive/financial/bills-analysis",
-            "/reports-comprehensive/financial/payments-analysis",
-            "/reports-comprehensive/financial/receipts-analysis",
-            "/reports-comprehensive/financial/expenses-analysis",
-            "/reports-comprehensive/financial/cash-flow",
-            "/reports-comprehensive/financial/profitability",
-            "/reports-comprehensive/financial/budget-variance",
-            "/reports-comprehensive/financial/tax-summary",
-            "/reports-comprehensive/financial/bank-reconciliation",
+            "/reports/financial/summary",
+            "/reports/financial/bills-analysis",
+            "/reports/financial/payments-analysis",
+            "/reports/financial/receipts-analysis",
+            "/reports/financial/expenses-analysis",
+            "/reports/financial/cash-flow",
+            "/reports/financial/profitability",
+            "/reports/financial/budget-variance",
+            "/reports/financial/tax-summary",
+            "/reports/financial/bank-reconciliation",
         ]
         failures = []
         for ep in endpoints:
@@ -125,18 +125,18 @@ class TestReportHarness:
     def test_simple_report_endpoints(self, client):
         """Test all simple (quick) report endpoints."""
         endpoints = [
-            "/reports-simple/suppliers/due-summary",
-            "/reports-simple/suppliers/transactions",
-            "/reports-simple/suppliers/item-spend",
-            "/reports-simple/suppliers/rate-compare",
-            "/reports-simple/suppliers/unchecked",
-            "/reports-simple/sites/money-snapshot",
-            "/reports-simple/sites/cost-split",
-            "/reports-simple/sites/material-summary",
-            "/reports-simple/sites/due-snapshot",
-            "/reports-simple/sites/unchecked-control",
-            "/reports-simple/people/party-summary",
-            "/reports-simple/people/transactions",
+            "/simple-reports/suppliers/due-summary",
+            "/simple-reports/suppliers/transactions",
+            "/simple-reports/suppliers/item-spend",
+            "/simple-reports/suppliers/rate-compare",
+            "/simple-reports/suppliers/unchecked",
+            "/simple-reports/sites/money-snapshot",
+            "/simple-reports/sites/cost-split",
+            "/simple-reports/sites/material-summary",
+            "/simple-reports/sites/due-snapshot",
+            "/simple-reports/sites/unchecked-control",
+            "/simple-reports/people/party-summary",
+            "/simple-reports/people/transactions",
         ]
         failures = []
         for ep in endpoints:
@@ -477,7 +477,7 @@ class TestDataIntegrity:
 
     def test_profit_engine_consistency(self, client):
         """Profit engine returns consistent numbers."""
-        r = client.get("/reports-comprehensive/financial/profitability")
+        r = client.get("/reports/financial/profitability")
         assert r.status_code == 200
         data = r.json()
         # Check that total expense components add up
