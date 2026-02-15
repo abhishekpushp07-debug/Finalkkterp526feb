@@ -165,6 +165,28 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     total_amount = sum(line.amount for line in request.line_items)
     challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.challans.insert_one(challan)
+    # Update inventory: Challan = material received at site → increase stock
+    for line in request.line_items:
+        if line.item_name and line.quantity > 0:
+            await update_stock(
+                user["company_id"], request.site_id,
+                line.item_id or "", line.item_name, line.unit,
+                line.quantity, line.rate
+            )
+    # Create stock transaction record for traceability
+    if request.line_items:
+        stock_txn = {
+            "id": str(uuid.uuid4()), "company_id": user["company_id"],
+            "txn_no": challan_no, "txn_type": "grn_receive",
+            "txn_date": request.challan_date, "site_id": request.site_id,
+            "project_id": site.get("project_id"), "party_id": request.party_id,
+            "source_challan_id": challan["id"],
+            "items": [{"item_id": l.item_id or "", "item_name": l.item_name, "unit": l.unit, "quantity": l.quantity, "rate": l.rate, "amount": l.amount} for l in request.line_items if l.quantity > 0],
+            "total_amount": total_amount, "remarks": f"Auto from Challan {challan_no}",
+            "checked_status": "unchecked", "created_by": user["id"],
+            "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.stock_transactions.insert_one(stock_txn)
     await create_audit_log(user["company_id"], "challan", challan["id"], "create", user["id"], user["name"], after_data=challan)
     return {"message": "Challan created", "challan": serialize_doc(challan)}
 
