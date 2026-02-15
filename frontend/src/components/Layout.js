@@ -79,6 +79,12 @@ const Layout = () => {
       permission: 'ledger_view' 
     },
     { 
+      path: '/reports/hub', 
+      label: 'Reports Hub', 
+      icon: BarChart3,
+      permission: 'report_view' 
+    },
+    { 
       path: '/reports', 
       label: 'Quick Reports', 
       icon: BarChart3,
