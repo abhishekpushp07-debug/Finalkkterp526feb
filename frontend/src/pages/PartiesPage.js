@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { partyAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useSite } from '../context/SiteContext';
 import { 
-  Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search
+  Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search, MapPin
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
