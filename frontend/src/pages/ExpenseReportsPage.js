@@ -93,6 +93,8 @@ const Section = ({ title, data }) => {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {Object.entries(data).map(([k, v]) => <Tile key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && (k.includes('amount') || k.includes('value') || k.includes('cost') || k.includes('total') || k.includes('cash') || k.includes('bank'))} />)}
             </div>
+          ) : typeof data === 'number' ? (
+            <p className="text-lg font-bold text-slate-900">{title.toLowerCase().includes('count') || title.toLowerCase().includes('expenses') || title.toLowerCase().includes('days') ? data.toLocaleString('en-IN') : formatCurrency(data)}</p>
           ) : <p className="text-sm text-slate-600">{String(data)}</p>}
         </div>
       )}
