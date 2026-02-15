@@ -101,6 +101,7 @@ class GovtReceiptRequest(BaseModel):
     receipt_date: str
     site_id: str
     ra_bill_no: Optional[str] = None
+    expected_amount: Optional[float] = None
     gross_amount: float
     tds_deduction: float = 0.0
     gst_deduction: float = 0.0
