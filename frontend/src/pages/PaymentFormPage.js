@@ -69,12 +69,32 @@ const PaymentFormPage = () => {
   };
 
   const handleTypeChange = (type) => {
-    // Find the payment type from master to get applicable party types
+    if (type === '__new__') {
+      setNewTypeDialogOpen(true);
+      return;
+    }
     const pt = paymentTypes.find(p => p.code === type);
     const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff' };
     let targetPartyType = partyTypeMap[type] || (pt?.applicable_party_types?.[0]) || 'supplier';
     setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '' });
     partyAPI.getParties(targetPartyType).then(r => setParties(r.data.parties || []));
+  };
+
+  const handleCreateNewType = async () => {
+    if (!newTypeForm.name) { toast.error('Name required'); return; }
+    const code = newTypeForm.code || newTypeForm.name.toLowerCase().replace(/\s+/g, '_');
+    setSavingType(true);
+    try {
+      await axios.post(`${API}/api/payment-types`, { name: newTypeForm.name, code, applicable_party_types: [], is_active: true }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      toast.success(`Payment type "${newTypeForm.name}" created`);
+      setNewTypeDialogOpen(false);
+      setNewTypeForm({ name: '', code: '' });
+      // Reload payment types
+      const ptRes = await axios.get(`${API}/api/payment-types`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      setPaymentTypes(ptRes.data.payment_types || []);
+      setFormData(prev => ({ ...prev, payment_type: code }));
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to create'); }
+    finally { setSavingType(false); }
   };
 
   const handlePartyChange = async (partyId) => {
