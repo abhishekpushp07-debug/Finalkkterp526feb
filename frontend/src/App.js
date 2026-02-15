@@ -30,6 +30,8 @@ import ProjectsSitesPage from './pages/ProjectsSitesPage';
 import ItemsPage from './pages/ItemsPage';
 import BanksPage from './pages/BanksPage';
 import DesignationsPage from './pages/DesignationsPage';
+import LoansPage from './pages/LoansPage';
+import StaffAdvancesPage from './pages/StaffAdvancesPage';
 
 // Layout & Components
 import Layout from './components/Layout';
