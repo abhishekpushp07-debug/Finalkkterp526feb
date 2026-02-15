@@ -221,6 +221,12 @@ const SimpleReportsPage = () => {
             <div className={`p-2 rounded-lg bg-gradient-to-br ${COLORS[section.id]}`}><Icon className="w-5 h-5 text-white" /></div>
             <div><h1 className="text-lg font-bold text-slate-900">{report.name}</h1><p className="text-xs text-slate-500">{section.name}</p></div>
           </div>
+          {data && (
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => handleExport('excel')} data-testid="export-excel-btn"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
+              <Button size="sm" variant="outline" onClick={() => handleExport('pdf')} data-testid="export-pdf-btn"><FileText className="w-4 h-4 mr-1" />PDF</Button>
+            </div>
+          )}
         </div>
 
         {/* Section-specific filters */}
