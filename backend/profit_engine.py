@@ -172,6 +172,19 @@ async def calculate_profit(
     daily_kharch = await db.expenses.find(eq, {"_id": 0}).to_list(10000)
     daily_kharch_total = sum(e.get("amount", 0) for e in daily_kharch)
 
+    # ── ROZNAMCHA EXPENSES (cash-based, non-supplier) ──
+    rzq = {"company_id": company_id}
+    if sites:
+        rzq["site_id"] = {"$in": sites}
+    if date_from:
+        rzq["expense_date"] = {"$gte": date_from}
+    if date_to:
+        rzq.setdefault("expense_date", {})["$lte"] = date_to
+    if checked and checked not in ("all", ""):
+        rzq["checked_status"] = checked
+    roznamcha_expenses = await db.roznamcha_expenses.find(rzq, {"_id": 0}).to_list(10000)
+    roznamcha_expense_total = sum(e.get("amount", 0) for e in roznamcha_expenses)
+
     # ── CHALLAN TOTAL (diagnostic only, NOT expense) ──
     cq = {"company_id": company_id}
     _apply_filters(cq, sites, "challan_date", date_from, date_to, checked)
