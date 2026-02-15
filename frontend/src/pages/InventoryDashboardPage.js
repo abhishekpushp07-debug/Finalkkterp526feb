@@ -82,6 +82,7 @@ const InventoryDashboardPage = () => {
           <QuickAction title="Issue / Consume" icon={ArrowUpFromLine} color="hover:bg-red-50 hover:text-red-700 hover:border-red-200" onClick={() => navigate('/inventory/consumption/new')} testId="action-consume" />
           <QuickAction title="Transfer" icon={ArrowLeftRight} color="hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200" onClick={() => navigate('/inventory/transfer/new')} testId="action-transfer" />
           <QuickAction title="Adjustment" icon={ClipboardCheck} color="hover:bg-yellow-50 hover:text-yellow-700 hover:border-yellow-200" onClick={() => navigate('/inventory/adjustment/new')} testId="action-adjust" />
+          <QuickAction title="Physical Count" icon={ClipboardCheck} color="hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200" onClick={() => navigate('/inventory/stock-count')} testId="action-stock-count" />
           <QuickAction title="Stock Ledger" icon={Package} color="hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200" onClick={() => navigate('/inventory/ledger')} testId="action-ledger" />
           <QuickAction title="Reports" icon={BarChart3} color="hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200" onClick={() => navigate('/inventory/reports')} testId="action-reports" />
         </div>
