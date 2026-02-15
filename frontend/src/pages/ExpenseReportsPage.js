@@ -152,13 +152,21 @@ const ExpenseReportsPage = () => {
   if (activeReport) {
     return (
       <div className="space-y-4" data-testid="expense-report-detail">
-        <div className="flex items-center gap-3">
-          <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
-          <div className="p-2 rounded-lg bg-gradient-to-br from-amber-600 to-amber-800"><Wallet className="w-5 h-5 text-white" /></div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1>
-            <p className="text-xs text-slate-500">{activeReport.description}</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+            <div className="p-2 rounded-lg bg-gradient-to-br from-amber-600 to-amber-800"><Wallet className="w-5 h-5 text-white" /></div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1>
+              <p className="text-xs text-slate-500">{activeReport.description}</p>
+            </div>
           </div>
+          {reportData && (
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => handleExport('excel')} data-testid="export-excel-btn"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
+              <Button size="sm" variant="outline" onClick={() => handleExport('pdf')} data-testid="export-pdf-btn"><FileText className="w-4 h-4 mr-1" />PDF</Button>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3" data-testid="expense-filters">
