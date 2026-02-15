@@ -388,8 +388,8 @@ class TestPerformance:
     def test_report_generation_under_15s(self, client):
         """Key reports generate within 15s."""
         reports = [
-            "/reports-comprehensive/financial/summary",
-            "/reports-comprehensive/financial/profitability",
+            "/reports/financial/summary",
+            "/reports/financial/profitability",
             "/expense-reports/summary",
             "/outstanding/payables",
             "/outstanding/receivables",
