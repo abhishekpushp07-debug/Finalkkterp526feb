@@ -280,6 +280,7 @@ async def calculate_profit(
             "gross_receipts": gross_revenue,
             "net_receipts": net_revenue,
             "internal_transfer_income": internal_transfer_income,
+            "fd_interest_income": fd_interest_income,
             "total": revenue,
         },
         "expenses": {
