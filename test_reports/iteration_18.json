@@ -1,0 +1,79 @@
+{
+  "summary": "Iteration 18 - CRITICAL PROFIT FIX verified: Challans are NEVER treated as expense. All 12 backend tests passed (100%). Frontend verified: 'Daily Kharch' label shows correctly in sidebar.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration18_profit_engine.py",
+    "/app/test_reports/pytest/iteration18_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CRITICAL FIX VERIFIED: Challans (₹27,062,209) are explicitly excluded from expense calculations",
+    "Reconciliation endpoint shows 'diagnostic_CHALLAN_NOT_EXPENSE' with clear note",
+    "Supplier bills (₹3,581,997) counted as expense via accrual basis - CORRECT",
+    "Supplier payments (₹1,692,293) shown as 'cashflow_only_NOT_expense' - CORRECT",
+    "Non-supplier payments counted as expense via cash basis - CORRECT",
+    "Daily kharch counted as expense - CORRECT",
+    "All notes explicitly state 'Challans excluded'",
+    "profit_engine.py is the single source of truth for all profit calculations"
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration18_profit_engine.py"],
+  "success_rate": {
+    "backend": "100% (12/12 tests passed)",
+    "frontend": "100% (Daily Kharch label verified, all reports accessible)"
+  },
+  "test_credentials": {
+    "company_code": "1234",
+    "phone": "9876543210"
+  },
+  "seed_data_creation": "None - used existing data",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "CRITICAL FIX VERIFIED: profit_engine.py now correctly calculates expenses. Challans are NEVER expense. Supplier expense = Bill value (accrual). Non-supplier expense = Payment value (cash basis). Daily Kharch = expense. Supplier payments = cashflow only. All profit reports (gross, net, financial summary, profitability, site-performance) now use the corrected engine. Reconciliation endpoint at /api/profit-settings/reconciliation shows full breakdown with explicit challan exclusion note.",
+  "features_verified": {
+    "reconciliation_challan_not_expense": "VERIFIED - challan_total shown in diagnostic_CHALLAN_NOT_EXPENSE section",
+    "reconciliation_supplier_bills_expense": "VERIFIED - supplier_bills_accrual shown in expenses_for_profit",
+    "reconciliation_supplier_payments_cashflow_only": "VERIFIED - shown in cashflow_only_NOT_expense",
+    "reconciliation_non_supplier_payments_expense": "VERIFIED - non_supplier_payments_cash shown in expenses_for_profit",
+    "reconciliation_daily_kharch_expense": "VERIFIED - daily_kharch shown in expenses_for_profit",
+    "gross_profit_corrected": "VERIFIED - note states 'Challans excluded'",
+    "net_profit_corrected": "VERIFIED - note states 'Challans excluded'",
+    "financial_summary_corrected": "VERIFIED - challan_total_NOT_expense field present",
+    "profitability_corrected": "VERIFIED - challan_diagnostic section present",
+    "site_performance_corrected": "VERIFIED - note mentions challans excluded",
+    "profit_settings_get": "VERIFIED - returns default config",
+    "profit_settings_put": "VERIFIED - updates config",
+    "site_profit": "VERIFIED - returns per-site profit data",
+    "sidebar_daily_kharch_label": "VERIFIED - shows 'Daily Kharch' instead of 'Expenses'"
+  },
+  "api_values_verified": {
+    "challan_total_NOT_expense": 27062209,
+    "supplier_bills_expense": 3581997,
+    "supplier_payments_cashflow_only": 1692293,
+    "non_supplier_payments_expense": 5722343,
+    "daily_kharch_expense": 66600,
+    "total_expense_for_profit": 9370940,
+    "note": "Challans (₹27M) are NOT included in expense (₹9.37M) or profit calculations"
+  },
+  "tests_passed": [
+    "test_reconciliation_challan_not_expense",
+    "test_reconciliation_supplier_bills_vs_payments",
+    "test_reconciliation_expense_categories",
+    "test_gross_profit_endpoint",
+    "test_net_profit_endpoint",
+    "test_financial_summary_endpoint",
+    "test_profitability_endpoint",
+    "test_site_performance_endpoint",
+    "test_get_profit_settings_defaults",
+    "test_update_profit_settings",
+    "test_site_profit_endpoint",
+    "test_payment_types_profit_fields"
+  ]
+}
