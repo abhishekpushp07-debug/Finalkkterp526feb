@@ -379,20 +379,33 @@ const BillFormPage = () => {
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-200 flex justify-end">
-            <div className="w-64 space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-500">Subtotal</span>
-                <span className="font-medium">₹{totals.subtotal.toLocaleString('en-IN')}</span>
+          <div className="mt-6 pt-4 border-t border-slate-200">
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">Pricing Breakdown</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Discount</Label>
+                <div className="flex gap-1">
+                  <Select value={formData.discount_type || 'flat'} onValueChange={v => updatePricing('discount_type', v)}>
+                    <SelectTrigger className="w-16 h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="flat">Flat</SelectItem><SelectItem value="percent">%</SelectItem></SelectContent>
+                  </Select>
+                  <Input type="number" className="h-8 text-xs" value={formData.discount_value || ''} onChange={e => updatePricing('discount_value', e.target.value)} placeholder="0" data-testid="bill-discount-value" />
+                </div>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-500">Tax</span>
-                <span className="font-medium">₹{totals.tax.toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between text-lg font-bold pt-2 border-t">
-                <span>Total</span>
-                <span className="text-pink-600" data-testid="bill-total">₹{totals.total.toLocaleString('en-IN')}</span>
-              </div>
+              <div className="space-y-1"><Label className="text-xs">Transport</Label><Input type="number" className="h-8 text-xs" value={formData.transport_charge || ''} onChange={e => updatePricing('transport_charge', e.target.value)} placeholder="0" data-testid="bill-transport" /></div>
+              <div className="space-y-1"><Label className="text-xs">Labour Charge</Label><Input type="number" className="h-8 text-xs" value={formData.labour_charge || ''} onChange={e => updatePricing('labour_charge', e.target.value)} placeholder="0" data-testid="bill-labour" /></div>
+              <div className="space-y-1"><Label className="text-xs">Other Charge</Label><Input type="number" className="h-8 text-xs" value={formData.other_charge || ''} onChange={e => updatePricing('other_charge', e.target.value)} placeholder="0" data-testid="bill-other" /></div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+              <div className="space-y-1"><Label className="text-xs">GST %</Label><Input type="number" className="h-8 text-xs" value={formData.gst_percent || ''} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="bill-gst-percent" /></div>
+            </div>
+            <div className="text-right space-y-1 text-sm">
+              <div className="flex justify-end gap-8"><span className="text-slate-500">Subtotal</span><span className="font-medium">₹{subtotal.toLocaleString('en-IN')}</span></div>
+              {lineTax > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">Line Tax</span><span>+₹{lineTax.toLocaleString('en-IN')}</span></div>}
+              {discountAmt > 0 && <div className="flex justify-end gap-8"><span className="text-red-500">Discount</span><span className="text-red-600">-₹{discountAmt.toLocaleString('en-IN')}</span></div>}
+              {charges > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">Charges</span><span>+₹{charges.toLocaleString('en-IN')}</span></div>}
+              {gstAmt > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">GST</span><span>+₹{gstAmt.toLocaleString('en-IN')}</span></div>}
+              <div className="flex justify-end gap-8 pt-2 border-t"><span className="text-slate-700 font-semibold">Grand Total</span><span className="text-2xl font-bold text-pink-600" data-testid="bill-total">₹{grandTotal.toLocaleString('en-IN')}</span></div>
             </div>
           </div>
         </div>
