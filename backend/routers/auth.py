@@ -65,7 +65,7 @@ async def signup_company(request: CompanySignupRequest):
     super_admin = await db.designations.find_one({"company_id": company["id"], "name": "Super Admin"}, {"_id": 0})
     user = {
         "id": str(uuid.uuid4()), "company_id": company["id"], "phone": request.phone,
-        "password_hash": hash_password(request.password), "name": request.owner_name,
+        "password_hash": "", "name": request.owner_name,
         "designation_id": super_admin["id"] if super_admin else None,
         "assigned_site_ids": [], "status": "approved", "is_owner": True,
         "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
