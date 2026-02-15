@@ -80,7 +80,13 @@ const Layout = () => {
     },
     { 
       path: '/reports', 
-      label: 'Reports', 
+      label: 'Quick Reports', 
+      icon: BarChart3,
+      permission: 'report_view' 
+    },
+    { 
+      path: '/reports/advanced', 
+      label: 'Full Reports (60)', 
       icon: BarChart3,
       permission: 'report_view' 
     },
