@@ -1,82 +1,217 @@
-"""Dashboard router: Stats, Recent Activity, Analytics"""
-from fastapi import APIRouter, Depends
+"""Dashboard router: Stats, Recent Activity, Analytics - with optional filters"""
+from fastapi import APIRouter, Depends, Query
+from typing import Optional
 from datetime import datetime, timezone, timedelta
+from collections import defaultdict
 
 from deps import db, get_current_user
 
 router = APIRouter(prefix="/api", tags=["Dashboard"])
 
+
+def _date_1y_ago():
+    return (datetime.now(timezone.utc) - timedelta(days=365)).strftime("%Y-%m-%d")
+
+
+def _date_today():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _parse_multi(val):
+    if not val or val.strip() == "":
+        return []
+    return [v.strip() for v in val.split(",") if v.strip()]
+
+
 @router.get("/dashboard/stats")
-async def get_dashboard_stats(user: dict = Depends(get_current_user)):
-    company_id = user["company_id"]
-    total_challans = await db.challans.count_documents({"company_id": company_id})
-    pending_challans = await db.challans.count_documents({"company_id": company_id, "status": {"$nin": ["converted", "rejected"]}})
-    total_bills = await db.bills.count_documents({"company_id": company_id})
-    total_payments = await db.payments.count_documents({"company_id": company_id})
-    total_expenses = await db.expenses.count_documents({"company_id": company_id})
-    unchecked_challans = await db.challans.count_documents({"company_id": company_id, "checked_status": "unchecked"})
-    unchecked_bills = await db.bills.count_documents({"company_id": company_id, "checked_status": "unchecked"})
-    unchecked_payments = await db.payments.count_documents({"company_id": company_id, "checked_status": "unchecked"})
-    unchecked_expenses = await db.expenses.count_documents({"company_id": company_id, "checked_status": "unchecked"})
-    pending_users = await db.users.count_documents({"company_id": company_id, "status": "pending"})
-    bills_total = await db.bills.aggregate([{"$match": {"company_id": company_id}}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
-    payments_total = await db.payments.aggregate([{"$match": {"company_id": company_id}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-    receipts_total = await db.govt_receipts.aggregate([{"$match": {"company_id": company_id}}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
+async def get_dashboard_stats(
+    site_ids: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    cid = user["company_id"]
+    fd = from_date or _date_1y_ago()
+    td = to_date or _date_today()
+    sites = _parse_multi(site_ids)
+
+    def _q(date_field):
+        q = {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}
+        if sites:
+            q["site_id"] = {"$in": sites}
+        return q
+
+    # Challans
+    ch_q = _q("challan_date")
+    total_challans = await db.challans.count_documents(ch_q)
+    unchecked_challans = await db.challans.count_documents({**ch_q, "checked_status": "unchecked"})
+    ch_amt = await db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "total": {"$sum": "$grand_total"}}}]).to_list(1)
+
+    # Bills
+    bl_q = _q("bill_date")
+    total_bills = await db.bills.count_documents(bl_q)
+    unchecked_bills = await db.bills.count_documents({**bl_q, "checked_status": "unchecked"})
+    bl_amt = await db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
+
+    # Payments
+    py_q = _q("payment_date")
+    total_payments = await db.payments.count_documents(py_q)
+    unchecked_payments = await db.payments.count_documents({**py_q, "checked_status": "unchecked"})
+    py_amt = await db.payments.aggregate([{"$match": py_q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
+
+    # Expenses
+    ex_q = _q("expense_date")
+    total_expenses = await db.expenses.count_documents(ex_q)
+    unchecked_expenses = await db.expenses.count_documents({**ex_q, "checked_status": "unchecked"})
+    ex_amt = await db.expenses.aggregate([{"$match": ex_q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
+
+    # Receipts
+    rc_q = _q("receipt_date")
+    rc_amt = await db.govt_receipts.aggregate([{"$match": rc_q}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
+
+    pending_users = await db.users.count_documents({"company_id": cid, "status": "pending"})
+
     return {
-        "challans": {"total": total_challans, "pending": pending_challans, "unchecked": unchecked_challans},
-        "bills": {"total": total_bills, "unchecked": unchecked_bills, "total_amount": bills_total[0]["total"] if bills_total else 0},
-        "payments": {"total": total_payments, "unchecked": unchecked_payments, "total_amount": payments_total[0]["total"] if payments_total else 0},
-        "expenses": {"total": total_expenses, "unchecked": unchecked_expenses},
-        "receipts": {"total_amount": receipts_total[0]["total"] if receipts_total else 0},
+        "challans": {"total": total_challans, "unchecked": unchecked_challans, "total_amount": ch_amt[0]["total"] if ch_amt else 0},
+        "bills": {"total": total_bills, "unchecked": unchecked_bills, "total_amount": bl_amt[0]["total"] if bl_amt else 0},
+        "payments": {"total": total_payments, "unchecked": unchecked_payments, "total_amount": py_amt[0]["total"] if py_amt else 0},
+        "expenses": {"total": total_expenses, "unchecked": unchecked_expenses, "total_amount": ex_amt[0]["total"] if ex_amt else 0},
+        "receipts": {"total_amount": rc_amt[0]["total"] if rc_amt else 0},
         "pending_users": pending_users,
-        "total_unchecked": unchecked_challans + unchecked_bills + unchecked_payments + unchecked_expenses
+        "total_unchecked": unchecked_challans + unchecked_bills + unchecked_payments + unchecked_expenses,
+        "period": {"from": fd, "to": td}
     }
+
 
 @router.get("/dashboard/recent-activity")
 async def get_recent_activity(limit: int = 10, user: dict = Depends(get_current_user)):
-    company_id = user["company_id"]
+    cid = user["company_id"]
     activities = []
-    challans = await db.challans.find({"company_id": company_id}, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1}).sort("created_at", -1).limit(5).to_list(5)
+    challans = await db.challans.find({"company_id": cid}, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5)
     for c in challans:
-        activities.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c["status"], "created_at": c["created_at"]})
-    bills = await db.bills.find({"company_id": company_id}, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5)
+        activities.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c["status"], "amount": c.get("total_amount", 0), "created_at": c["created_at"]})
+    bills = await db.bills.find({"company_id": cid}, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5)
     for b in bills:
         activities.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": b["total_amount"], "created_at": b["created_at"]})
-    payments = await db.payments.find({"company_id": company_id}, {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5)
+    payments = await db.payments.find({"company_id": cid}, {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5)
     for p in payments:
         activities.append({"type": "payment", "id": p["id"], "title": f"Payment {p['payment_no']}", "amount": p["amount"], "created_at": p["created_at"]})
     activities.sort(key=lambda x: x["created_at"], reverse=True)
     return {"activities": activities[:limit]}
 
+
 @router.get("/dashboard/analytics")
-async def get_dashboard_analytics(user: dict = Depends(get_current_user)):
-    company_id = user["company_id"]
-    sites_list = await db.sites.find({"company_id": company_id}, {"_id": 0}).to_list(100)
+async def get_dashboard_analytics(
+    site_ids: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    party_types: Optional[str] = None,
+    bill_types: Optional[str] = None,
+    checked_status: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    cid = user["company_id"]
+    fd = from_date or _date_1y_ago()
+    td = to_date or _date_today()
+    sites_filter = _parse_multi(site_ids)
+    pt_filter = _parse_multi(party_types)
+    bt_filter = _parse_multi(bill_types)
+
+    def _base_q(date_field):
+        q = {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}
+        if sites_filter:
+            q["site_id"] = {"$in": sites_filter}
+        if checked_status and checked_status != "all":
+            q["checked_status"] = checked_status
+        return q
+
+    # Site spending
+    sites_list = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(200)
     site_spending = []
     for site in sites_list:
-        bills_total = await db.bills.aggregate([{"$match": {"company_id": company_id, "site_id": site["id"]}}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
-        expenses_total = await db.expenses.aggregate([{"$match": {"company_id": company_id, "site_id": site["id"]}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-        payments_total = await db.payments.aggregate([{"$match": {"company_id": company_id, "site_id": site["id"]}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-        b = bills_total[0]["total"] if bills_total else 0
-        e = expenses_total[0]["total"] if expenses_total else 0
-        p = payments_total[0]["total"] if payments_total else 0
+        if sites_filter and site["id"] not in sites_filter:
+            continue
+        bq = {"company_id": cid, "site_id": site["id"], "bill_date": {"$gte": fd, "$lte": td}}
+        if bt_filter:
+            bq["bill_type"] = {"$in": bt_filter}
+        bills_a = await db.bills.aggregate([{"$match": bq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
+        exp_a = await db.expenses.aggregate([{"$match": {"company_id": cid, "site_id": site["id"], "expense_date": {"$gte": fd, "$lte": td}}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
+        pay_a = await db.payments.aggregate([{"$match": {"company_id": cid, "site_id": site["id"], "payment_date": {"$gte": fd, "$lte": td}}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
+        b = bills_a[0]["total"] if bills_a else 0
+        e = exp_a[0]["total"] if exp_a else 0
+        p = pay_a[0]["total"] if pay_a else 0
         if b > 0 or e > 0 or p > 0:
-            site_spending.append({"name": site["name"][:15], "bills": b, "expenses": e, "payments": p})
+            site_spending.append({"name": site["name"][:20], "bills": b, "expenses": e, "payments": p})
     site_spending.sort(key=lambda x: x["bills"] + x["expenses"], reverse=True)
+
+    # Monthly trend (12 months)
     monthly_data = []
     now = datetime.now(timezone.utc)
-    for i in range(5, -1, -1):
-        month_start = (now.replace(day=1) - timedelta(days=30 * i)).replace(day=1)
-        if month_start.month == 12: month_end = month_start.replace(year=month_start.year + 1, month=1, day=1)
-        else: month_end = month_start.replace(month=month_start.month + 1, day=1)
+    for i in range(11, -1, -1):
+        d = now - timedelta(days=30 * i)
+        month_start = d.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        if month_start.month == 12:
+            month_end = month_start.replace(year=month_start.year + 1, month=1, day=1)
+        else:
+            month_end = month_start.replace(month=month_start.month + 1, day=1)
         ms, me = month_start.strftime("%Y-%m-%d"), month_end.strftime("%Y-%m-%d")
+        if ms < fd or ms > td:
+            continue
         label = month_start.strftime("%b %y")
-        bills_agg = await db.bills.aggregate([{"$match": {"company_id": company_id, "bill_date": {"$gte": ms, "$lt": me}}}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
-        payments_agg = await db.payments.aggregate([{"$match": {"company_id": company_id, "payment_date": {"$gte": ms, "$lt": me}}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-        receipts_agg = await db.govt_receipts.aggregate([{"$match": {"company_id": company_id, "receipt_date": {"$gte": ms, "$lt": me}}}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
-        monthly_data.append({"month": label, "bills": bills_agg[0]["total"] if bills_agg else 0, "payments": payments_agg[0]["total"] if payments_agg else 0, "receipts": receipts_agg[0]["total"] if receipts_agg else 0})
-    expense_cats = await db.expenses.aggregate([{"$match": {"company_id": company_id}}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}]).to_list(50)
+
+        bl_match = {"company_id": cid, "bill_date": {"$gte": ms, "$lt": me}}
+        py_match = {"company_id": cid, "payment_date": {"$gte": ms, "$lt": me}}
+        rc_match = {"company_id": cid, "receipt_date": {"$gte": ms, "$lt": me}}
+        ex_match = {"company_id": cid, "expense_date": {"$gte": ms, "$lt": me}}
+        if sites_filter:
+            bl_match["site_id"] = {"$in": sites_filter}
+            py_match["site_id"] = {"$in": sites_filter}
+            rc_match["site_id"] = {"$in": sites_filter}
+            ex_match["site_id"] = {"$in": sites_filter}
+
+        bills_a = await db.bills.aggregate([{"$match": bl_match}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
+        pay_a = await db.payments.aggregate([{"$match": py_match}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
+        rec_a = await db.govt_receipts.aggregate([{"$match": rc_match}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
+        exp_a = await db.expenses.aggregate([{"$match": ex_match}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
+        monthly_data.append({
+            "month": label,
+            "bills": bills_a[0]["total"] if bills_a else 0,
+            "payments": pay_a[0]["total"] if pay_a else 0,
+            "receipts": rec_a[0]["total"] if rec_a else 0,
+            "expenses": exp_a[0]["total"] if exp_a else 0,
+        })
+
+    # Expense categories
+    ex_q = _base_q("expense_date")
+    expense_cats = await db.expenses.aggregate([{"$match": ex_q}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}]).to_list(50)
     category_data = sorted([{"name": c["_id"] or "Other", "value": c["total"], "count": c["count"]} for c in expense_cats if c["total"] > 0], key=lambda x: x["value"], reverse=True)
-    party_dist = await db.bills.aggregate([{"$match": {"company_id": company_id}}, {"$group": {"_id": "$party_type", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}}]).to_list(10)
+
+    # Party distribution
+    bl_q = _base_q("bill_date")
+    if pt_filter:
+        bl_q["party_type"] = {"$in": pt_filter}
+    party_dist = await db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": "$party_type", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}}]).to_list(10)
     party_data = [{"name": (p["_id"] or "other").replace("_", " ").title(), "value": p["total"], "count": p["count"]} for p in party_dist]
-    return {"site_spending": site_spending, "monthly_trend": monthly_data, "expense_categories": category_data, "party_distribution": party_data}
+
+    # Top parties by amount
+    top_parties_agg = await db.bills.aggregate([
+        {"$match": _base_q("bill_date")},
+        {"$group": {"_id": "$party_id", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}},
+        {"$sort": {"total": -1}},
+        {"$limit": 8}
+    ]).to_list(8)
+    party_map = {}
+    for tp in top_parties_agg:
+        if tp["_id"]:
+            p = await db.parties.find_one({"id": tp["_id"]}, {"_id": 0, "name": 1})
+            party_map[tp["_id"]] = p["name"] if p else "Unknown"
+    top_parties = [{"name": party_map.get(tp["_id"], "Unknown")[:18], "amount": tp["total"], "bills": tp["count"]} for tp in top_parties_agg if tp["_id"]]
+
+    return {
+        "site_spending": site_spending,
+        "monthly_trend": monthly_data,
+        "expense_categories": category_data,
+        "party_distribution": party_data,
+        "top_parties": top_parties,
+        "period": {"from": fd, "to": td}
+    }
