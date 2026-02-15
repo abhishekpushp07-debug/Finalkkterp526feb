@@ -1,0 +1,121 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { billAPI, formatCurrency, formatDate } from '../services/api';
+import { 
+  ArrowLeft, Edit, Calendar, MapPin, User, FileText, Link2
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
+
+const BillDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const [bill, setBill] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => { loadBill(); }, [id]);
+
+  const loadBill = async () => {
+    try {
+      const res = await billAPI.getBill(id);
+      setBill(res.data.bill);
+    } catch { toast.error('Failed to load bill'); navigate('/bills'); }
+    finally { setLoading(false); }
+  };
+
+  const getTypeBadge = (t) => ({
+    supplier_bill: { style: 'bg-sky-100 text-sky-700', label: 'Supplier Bill' },
+    subcontractor_bill: { style: 'bg-pink-100 text-pink-700', label: 'Subcontractor Bill' },
+    labour_bill: { style: 'bg-emerald-100 text-emerald-700', label: 'Labour Bill' },
+    staff_claim: { style: 'bg-yellow-100 text-yellow-700', label: 'Staff Claim' },
+    office_expense: { style: 'bg-slate-100 text-slate-700', label: 'Office Expense' },
+  }[t] || { style: 'bg-slate-100 text-slate-700', label: t });
+
+  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
+  if (!bill) return null;
+
+  const typeInfo = getTypeBadge(bill.bill_type);
+
+  return (
+    <div className="space-y-6 animate-slide-in max-w-4xl">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800" data-testid="bill-no">{bill.bill_no}</h1>
+            <div className="flex items-center gap-3 mt-1">
+              <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeInfo.style}`}>{typeInfo.label}</span>
+              <span className={bill.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{bill.checked_status}</span>
+            </div>
+          </div>
+        </div>
+        {hasPermission('bill_edit') && (
+          <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
+        )}
+      </div>
+
+      {/* Info Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Bill Date</div><p className="font-semibold text-slate-800">{formatDate(bill.bill_date)}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><MapPin className="w-4 h-4" />Site</div><p className="font-semibold text-slate-800">{bill.site_name || '-'}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><User className="w-4 h-4" />Party</div><p className="font-semibold text-slate-800">{bill.party_name || '-'}</p><p className="text-xs text-slate-500 capitalize">{(bill.party_type || '').replace('_', ' ')}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Due Date</div><p className="font-semibold text-slate-800">{bill.due_date ? formatDate(bill.due_date) : 'Not set'}</p></div>
+      </div>
+
+      {bill.source_challan_id && (
+        <div className="glass-card p-4 border-l-4 border-sky-400 bg-sky-50/50">
+          <div className="flex items-center gap-3">
+            <Link2 className="w-5 h-5 text-sky-600" />
+            <div>
+              <p className="text-sm text-slate-500">Converted from Challan</p>
+              <button className="font-semibold text-sky-600 hover:underline" onClick={() => navigate(`/challans/${bill.source_challan_id}`)}>{bill.source_challan_no || bill.source_challan_id}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Line Items */}
+      <div className="glass-card overflow-hidden">
+        <div className="p-4 border-b border-slate-100"><h2 className="text-lg font-semibold text-slate-800">Line Items</h2></div>
+        <div className="overflow-x-auto">
+          <table className="w-full table-glossy">
+            <thead><tr><th>#</th><th>Item</th><th>Unit</th><th className="text-right">Qty</th><th className="text-right">Rate</th><th className="text-right">Amount</th><th className="text-right">Tax %</th><th className="text-right">Tax</th><th className="text-right">Total</th></tr></thead>
+            <tbody>
+              {(bill.line_items || []).map((item, i) => (
+                <tr key={i}>
+                  <td className="text-slate-500">{i + 1}</td>
+                  <td className="font-medium text-slate-800">{item.item_name}</td>
+                  <td>{item.unit || '-'}</td>
+                  <td className="text-right">{item.quantity}</td>
+                  <td className="text-right">{formatCurrency(item.rate)}</td>
+                  <td className="text-right">{formatCurrency(item.amount)}</td>
+                  <td className="text-right">{item.tax_percent || 0}%</td>
+                  <td className="text-right">{formatCurrency(item.tax_amount || 0)}</td>
+                  <td className="text-right font-medium">{formatCurrency(item.total_amount || item.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="p-4 bg-slate-50 border-t border-slate-100">
+          <div className="flex justify-end">
+            <div className="w-64 space-y-2">
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><span className="font-medium">{formatCurrency(bill.subtotal)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Tax</span><span className="font-medium">{formatCurrency(bill.tax_amount)}</span></div>
+              <div className="flex justify-between text-lg font-bold pt-2 border-t"><span>Total</span><span className="text-pink-600" data-testid="bill-total">{formatCurrency(bill.total_amount)}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {bill.remarks && (
+        <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700">{bill.remarks}</p></div>
+      )}
+      <div className="glass-card p-4 text-sm text-slate-500"><p>Created: {formatDate(bill.created_at)}</p></div>
+    </div>
+  );
+};
+
+export default BillDetailPage;

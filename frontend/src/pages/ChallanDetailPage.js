@@ -1,0 +1,138 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { challanAPI, formatCurrency, formatDate } from '../services/api';
+import { 
+  ArrowLeft, FileText, CheckCircle, ArrowRightCircle, Edit, 
+  MapPin, Truck, User, Calendar, AlertCircle, Loader2
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
+
+const ChallanDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const [challan, setChallan] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [converting, setConverting] = useState(false);
+  const [approving, setApproving] = useState(false);
+
+  useEffect(() => { loadChallan(); }, [id]);
+
+  const loadChallan = async () => {
+    try {
+      const res = await challanAPI.getChallan(id);
+      setChallan(res.data.challan);
+    } catch { toast.error('Failed to load challan'); navigate('/challans'); }
+    finally { setLoading(false); }
+  };
+
+  const handleApprove = async () => {
+    setApproving(true);
+    try {
+      await challanAPI.approveChallan(id);
+      toast.success('Challan approved');
+      loadChallan();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to approve'); }
+    finally { setApproving(false); }
+  };
+
+  const handleConvert = async () => {
+    setConverting(true);
+    try {
+      await challanAPI.convertToBill(id);
+      toast.success('Challan converted to bill!');
+      loadChallan();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to convert'); }
+    finally { setConverting(false); }
+  };
+
+  const getStatusStyle = (s) => ({
+    draft: 'bg-slate-100 text-slate-700', submitted: 'bg-yellow-100 text-yellow-700',
+    office_edited: 'bg-blue-100 text-blue-700', approved: 'bg-emerald-100 text-emerald-700',
+    converted: 'bg-sky-100 text-sky-700', rejected: 'bg-red-100 text-red-700'
+  }[s] || 'bg-slate-100 text-slate-700');
+
+  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
+  if (!challan) return null;
+
+  return (
+    <div className="space-y-6 animate-slide-in max-w-4xl">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={() => navigate('/challans')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800" data-testid="challan-no">{challan.challan_no}</h1>
+            <div className="flex items-center gap-3 mt-1">
+              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(challan.status)}`}>{challan.status}</span>
+              <span className={challan.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{challan.checked_status}</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {hasPermission('challan_edit') && challan.status !== 'converted' && (
+            <Button variant="outline" onClick={() => navigate(`/challans/${id}/edit`)} data-testid="edit-challan-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
+          )}
+          {hasPermission('challan_approve') && ['submitted', 'office_edited'].includes(challan.status) && (
+            <Button className="bg-emerald-500 hover:bg-emerald-600 text-white" onClick={handleApprove} disabled={approving} data-testid="approve-challan-btn">
+              {approving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CheckCircle className="w-4 h-4 mr-2" />Approve</>}
+            </Button>
+          )}
+          {hasPermission('challan_convert') && challan.status === 'approved' && (
+            <Button className="btn-glossy-primary" onClick={handleConvert} disabled={converting} data-testid="convert-challan-btn">
+              {converting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ArrowRightCircle className="w-4 h-4 mr-2" />Convert to Bill</>}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Info Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Date</div><p className="font-semibold text-slate-800">{formatDate(challan.challan_date)}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><MapPin className="w-4 h-4" />Site</div><p className="font-semibold text-slate-800">{challan.site_name || '-'}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><User className="w-4 h-4" />Party</div><p className="font-semibold text-slate-800">{challan.party_name || '-'}</p><p className="text-xs text-slate-500 capitalize">{(challan.party_type || '').replace('_', ' ')}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Truck className="w-4 h-4" />Vehicle</div><p className="font-semibold text-slate-800">{challan.vehicle_no || '-'}</p></div>
+      </div>
+
+      {/* Line Items */}
+      <div className="glass-card overflow-hidden">
+        <div className="p-4 border-b border-slate-100"><h2 className="text-lg font-semibold text-slate-800">Line Items</h2></div>
+        <div className="overflow-x-auto">
+          <table className="w-full table-glossy">
+            <thead><tr><th>#</th><th>Item</th><th>Unit</th><th className="text-right">Qty</th><th className="text-right">Rate</th><th className="text-right">Amount</th><th>Remarks</th></tr></thead>
+            <tbody>
+              {(challan.line_items || []).map((item, i) => (
+                <tr key={i}>
+                  <td className="text-slate-500">{i + 1}</td>
+                  <td className="font-medium text-slate-800">{item.item_name}</td>
+                  <td>{item.unit}</td>
+                  <td className="text-right">{item.quantity}</td>
+                  <td className="text-right">{formatCurrency(item.rate)}</td>
+                  <td className="text-right font-medium">{formatCurrency(item.amount)}</td>
+                  <td className="text-sm text-slate-500">{item.remarks || '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="bg-slate-50"><td colSpan="5" className="text-right font-bold text-slate-700">Total</td><td className="text-right text-xl font-bold text-pink-600" data-testid="challan-total">{formatCurrency(challan.total_amount)}</td><td></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      {/* Remarks & Meta */}
+      {challan.remarks && (
+        <div className="glass-card p-6">
+          <h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3>
+          <p className="text-slate-700">{challan.remarks}</p>
+        </div>
+      )}
+      <div className="glass-card p-4 text-sm text-slate-500">
+        <p>Created: {formatDate(challan.created_at)} {challan.project_name && `| Project: ${challan.project_name}`}</p>
+      </div>
+    </div>
+  );
+};
+
+export default ChallanDetailPage;
