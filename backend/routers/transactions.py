@@ -1,0 +1,446 @@
+"""Transactions router: Challans, Bills, Payments, Expenses, Govt Receipts, Checking, Ledgers"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+import uuid
+
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+
+router = APIRouter(prefix="/api", tags=["Transactions"])
+
+# ── Request Models ──
+
+class ChallanLineRequest(BaseModel):
+    item_id: Optional[str] = None
+    item_name: str
+    unit: str = "nos"
+    quantity: float = 0.0
+    rate: float = 0.0
+    amount: float = 0.0
+    remarks: Optional[str] = None
+
+class ChallanRequest(BaseModel):
+    challan_date: str
+    site_id: str
+    party_id: Optional[str] = None
+    party_type: str = "supplier"
+    vehicle_no: Optional[str] = None
+    line_items: List[ChallanLineRequest] = []
+    remarks: Optional[str] = None
+
+class BillLineRequest(BaseModel):
+    item_id: Optional[str] = None
+    item_name: str
+    description: Optional[str] = None
+    unit: str = "nos"
+    quantity: float = 0.0
+    rate: float = 0.0
+    amount: float = 0.0
+    tax_percent: float = 0.0
+    tax_amount: float = 0.0
+    total_amount: float = 0.0
+
+class BillRequest(BaseModel):
+    bill_date: str
+    bill_type: str
+    site_id: str
+    party_id: str
+    party_type: str
+    source_challan_id: Optional[str] = None
+    line_items: List[BillLineRequest] = []
+    subtotal: float = 0.0
+    tax_amount: float = 0.0
+    total_amount: float = 0.0
+    due_date: Optional[str] = None
+    remarks: Optional[str] = None
+
+class PaymentRequest(BaseModel):
+    payment_date: str
+    payment_type: str
+    site_id: str
+    party_id: str
+    party_type: str
+    bank_account_id: Optional[str] = None
+    is_cash: bool = False
+    amount: float
+    reference_no: Optional[str] = None
+    bill_references: List[str] = []
+    remarks: Optional[str] = None
+
+class ExpenseRequest(BaseModel):
+    expense_date: str
+    site_id: str
+    category: str
+    description: str
+    party_id: Optional[str] = None
+    bank_account_id: Optional[str] = None
+    is_cash: bool = True
+    amount: float
+    remarks: Optional[str] = None
+
+class GovtReceiptRequest(BaseModel):
+    receipt_date: str
+    site_id: str
+    ra_bill_no: Optional[str] = None
+    gross_amount: float
+    tds_deduction: float = 0.0
+    gst_deduction: float = 0.0
+    retention_deduction: float = 0.0
+    other_deduction: float = 0.0
+    net_amount: float
+    payment_mode: str = "cheque"
+    cheque_no: Optional[str] = None
+    bank_account_id: Optional[str] = None
+    remarks: Optional[str] = None
+
+class CheckRequest(BaseModel):
+    checked_status: str
+    comment: Optional[str] = None
+
+# ═══ CHALLANS ═══
+
+@router.get("/challans")
+async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = None, status: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("challan_view"))):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    elif not user.get("is_admin") and not user.get("is_owner") and user.get("assigned_site_ids"): query["site_id"] = {"$in": user["assigned_site_ids"]}
+    if party_id: query["party_id"] = party_id
+    if status: query["status"] = status
+    if checked_status: query["checked_status"] = checked_status
+    if from_date: query["challan_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("challan_date", {})["$lte"] = to_date
+    skip = (page - 1) * limit
+    total = await db.challans.count_documents(query)
+    challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).skip(skip).limit(limit).to_list(limit)
+    for challan in challans:
+        site = await db.sites.find_one({"id": challan["site_id"]}, {"_id": 0})
+        challan["site_name"] = site["name"] if site else None
+        if challan.get("party_id"):
+            party = await db.parties.find_one({"id": challan["party_id"]}, {"_id": 0})
+            challan["party_name"] = party["name"] if party else None
+    return {"challans": challans, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+
+@router.get("/challans/{challan_id}")
+async def get_challan(challan_id: str, user: dict = Depends(require_permission("challan_view"))):
+    challan = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not challan: raise HTTPException(status_code=404, detail="Challan not found")
+    site = await db.sites.find_one({"id": challan["site_id"]}, {"_id": 0})
+    challan["site_name"] = site["name"] if site else None
+    challan["project_name"] = None
+    if site:
+        project = await db.projects.find_one({"id": site["project_id"]}, {"_id": 0})
+        challan["project_name"] = project["name"] if project else None
+    if challan.get("party_id"):
+        party = await db.parties.find_one({"id": challan["party_id"]}, {"_id": 0})
+        challan["party_name"] = party["name"] if party else None
+    return {"challan": challan}
+
+@router.post("/challans")
+async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    if not user.get("is_admin") and not user.get("is_owner"):
+        if user.get("assigned_site_ids") and request.site_id not in user["assigned_site_ids"]:
+            raise HTTPException(status_code=403, detail="You don't have access to this site")
+    challan_no = await get_next_number(user["company_id"], "challan", "CH")
+    total_amount = sum(line.amount for line in request.line_items)
+    challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.challans.insert_one(challan)
+    await create_audit_log(user["company_id"], "challan", challan["id"], "create", user["id"], user["name"], after_data=challan)
+    return {"message": "Challan created", "challan": serialize_doc(challan)}
+
+@router.put("/challans/{challan_id}")
+async def update_challan(challan_id: str, request: ChallanRequest, user: dict = Depends(require_permission("challan_edit"))):
+    before = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(status_code=404, detail="Challan not found")
+    if before["status"] == "converted": raise HTTPException(status_code=400, detail="Cannot edit converted challan")
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    total_amount = sum(line.amount for line in request.line_items)
+    update_data = {"challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "remarks": request.remarks, "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.challans.update_one({"id": challan_id}, {"$set": update_data})
+    await create_audit_log(user["company_id"], "challan", challan_id, "update", user["id"], user["name"], before, {**before, **update_data})
+    return {"message": "Challan updated"}
+
+@router.post("/challans/{challan_id}/approve")
+async def approve_challan(challan_id: str, user: dict = Depends(require_permission("challan_approve"))):
+    challan = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not challan: raise HTTPException(status_code=404, detail="Challan not found")
+    if challan["status"] == "converted": raise HTTPException(status_code=400, detail="Challan already converted")
+    await db.challans.update_one({"id": challan_id}, {"$set": {"status": "approved", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": "Challan approved for billing"}
+
+@router.post("/challans/{challan_id}/convert-to-bill")
+async def convert_challan_to_bill(challan_id: str, user: dict = Depends(require_permission("challan_convert"))):
+    challan = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not challan: raise HTTPException(status_code=404, detail="Challan not found")
+    if challan["status"] == "converted": raise HTTPException(status_code=400, detail="Challan already converted")
+    if not challan.get("party_id"): raise HTTPException(status_code=400, detail="Party is required for conversion")
+    if not challan.get("line_items") or len(challan["line_items"]) == 0: raise HTTPException(status_code=400, detail="At least one line item is required")
+    bill_no = await get_next_number(user["company_id"], "bill", "BILL")
+    bill_lines = []
+    subtotal = 0
+    for line in challan["line_items"]:
+        bl = {"item_id": line.get("item_id"), "item_name": line["item_name"], "unit": line.get("unit", "nos"), "quantity": line.get("quantity", 0), "rate": line.get("rate", 0), "amount": line.get("amount", 0), "tax_percent": 0, "tax_amount": 0, "total_amount": line.get("amount", 0)}
+        bill_lines.append(bl)
+        subtotal += bl["amount"]
+    bill_type_map = {"supplier": "supplier_bill", "subcontractor": "subcontractor_bill", "labour_contractor": "labour_bill"}
+    bill_type = bill_type_map.get(challan.get("party_type", "supplier"), "supplier_bill")
+    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "bill_type": bill_type, "site_id": challan["site_id"], "project_id": challan["project_id"], "party_id": challan["party_id"], "party_type": challan.get("party_type", "supplier"), "source_challan_id": challan_id, "line_items": bill_lines, "subtotal": subtotal, "tax_amount": 0, "total_amount": subtotal, "remarks": f"Converted from Challan {challan['challan_no']}", "attachments": challan.get("attachments", []), "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.bills.insert_one(bill)
+    await db.challans.update_one({"id": challan_id}, {"$set": {"status": "converted", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "bill", bill["id"], "create", user["id"], user["name"], after_data=bill)
+    return {"message": "Challan converted to bill", "bill": serialize_doc(bill)}
+
+# ═══ BILLS ═══
+
+@router.get("/bills")
+async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = None, bill_type: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("bill_view"))):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if party_id: query["party_id"] = party_id
+    if bill_type: query["bill_type"] = bill_type
+    if checked_status: query["checked_status"] = checked_status
+    if from_date: query["bill_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
+    skip = (page - 1) * limit
+    total = await db.bills.count_documents(query)
+    bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).skip(skip).limit(limit).to_list(limit)
+    for bill in bills:
+        site = await db.sites.find_one({"id": bill["site_id"]}, {"_id": 0})
+        bill["site_name"] = site["name"] if site else None
+        party = await db.parties.find_one({"id": bill["party_id"]}, {"_id": 0})
+        bill["party_name"] = party["name"] if party else None
+    return {"bills": bills, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+
+@router.get("/bills/{bill_id}")
+async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_view"))):
+    bill = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not bill: raise HTTPException(status_code=404, detail="Bill not found")
+    site = await db.sites.find_one({"id": bill["site_id"]}, {"_id": 0})
+    bill["site_name"] = site["name"] if site else None
+    party = await db.parties.find_one({"id": bill["party_id"]}, {"_id": 0})
+    bill["party_name"] = party["name"] if party else None
+    if bill.get("source_challan_id"):
+        challan = await db.challans.find_one({"id": bill["source_challan_id"]}, {"_id": 0})
+        bill["source_challan_no"] = challan["challan_no"] if challan else None
+    return {"bill": bill}
+
+@router.post("/bills")
+async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not party: raise HTTPException(status_code=404, detail="Party not found")
+    bill_no = await get_next_number(user["company_id"], "bill", "BILL")
+    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "due_date": request.due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.bills.insert_one(bill)
+    await create_audit_log(user["company_id"], "bill", bill["id"], "create", user["id"], user["name"], after_data=bill)
+    return {"message": "Bill created", "bill": serialize_doc(bill)}
+
+@router.put("/bills/{bill_id}")
+async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(require_permission("bill_edit"))):
+    before = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(status_code=404, detail="Bill not found")
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "due_date": request.due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.bills.update_one({"id": bill_id}, {"$set": update_data})
+    return {"message": "Bill updated"}
+
+# ═══ PAYMENTS ═══
+
+@router.get("/payments")
+async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("payment_view"))):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if party_id: query["party_id"] = party_id
+    if payment_type: query["payment_type"] = payment_type
+    if bank_account_id: query["bank_account_id"] = bank_account_id
+    if checked_status: query["checked_status"] = checked_status
+    if from_date: query["payment_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
+    skip = (page - 1) * limit
+    total = await db.payments.count_documents(query)
+    payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).skip(skip).limit(limit).to_list(limit)
+    for payment in payments:
+        site = await db.sites.find_one({"id": payment["site_id"]}, {"_id": 0})
+        payment["site_name"] = site["name"] if site else None
+        party = await db.parties.find_one({"id": payment["party_id"]}, {"_id": 0})
+        payment["party_name"] = party["name"] if party else None
+        if payment.get("bank_account_id"):
+            bank = await db.bank_accounts.find_one({"id": payment["bank_account_id"]}, {"_id": 0})
+            payment["bank_name"] = bank["bank_name"] if bank else None
+    return {"payments": payments, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+
+@router.get("/payments/{payment_id}")
+async def get_payment(payment_id: str, user: dict = Depends(require_permission("payment_view"))):
+    payment = await db.payments.find_one({"id": payment_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not payment: raise HTTPException(status_code=404, detail="Payment not found")
+    site = await db.sites.find_one({"id": payment["site_id"]}, {"_id": 0})
+    payment["site_name"] = site["name"] if site else None
+    party = await db.parties.find_one({"id": payment["party_id"]}, {"_id": 0})
+    payment["party_name"] = party["name"] if party else None
+    return {"payment": payment}
+
+@router.post("/payments")
+async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not party: raise HTTPException(status_code=404, detail="Party not found")
+    if not request.is_cash and not request.bank_account_id: raise HTTPException(status_code=400, detail="Bank account is required for non-cash payment")
+    payment_no = await get_next_number(user["company_id"], "payment", "PAY")
+    payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.payments.insert_one(payment)
+    await create_audit_log(user["company_id"], "payment", payment["id"], "create", user["id"], user["name"], after_data=payment)
+    return {"message": "Payment created", "payment": serialize_doc(payment)}
+
+@router.put("/payments/{payment_id}")
+async def update_payment(payment_id: str, request: PaymentRequest, user: dict = Depends(require_permission("payment_edit"))):
+    before = await db.payments.find_one({"id": payment_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(status_code=404, detail="Payment not found")
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    update_data = {"payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.payments.update_one({"id": payment_id}, {"$set": update_data})
+    return {"message": "Payment updated"}
+
+# ═══ EXPENSES ═══
+
+@router.get("/expenses")
+async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("expense_view"))):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if category: query["category"] = category
+    if checked_status: query["checked_status"] = checked_status
+    if from_date: query["expense_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("expense_date", {})["$lte"] = to_date
+    skip = (page - 1) * limit
+    total = await db.expenses.count_documents(query)
+    expenses = await db.expenses.find(query, {"_id": 0}).sort("expense_date", -1).skip(skip).limit(limit).to_list(limit)
+    for expense in expenses:
+        site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
+        expense["site_name"] = site["name"] if site else None
+    return {"expenses": expenses, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+
+@router.post("/expenses")
+async def create_expense(request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    expense_no = await get_next_number(user["company_id"], "expense", "EXP")
+    expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.expenses.insert_one(expense)
+    await create_audit_log(user["company_id"], "expense", expense["id"], "create", user["id"], user["name"], after_data=expense)
+    return {"message": "Expense created", "expense": serialize_doc(expense)}
+
+@router.get("/expenses/{expense_id}")
+async def get_expense(expense_id: str, user: dict = Depends(require_permission("expense_view"))):
+    expense = await db.expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not expense: raise HTTPException(status_code=404, detail="Expense not found")
+    site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
+    expense["site_name"] = site["name"] if site else None
+    return {"expense": expense}
+
+@router.put("/expenses/{expense_id}")
+async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
+    before = await db.expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(status_code=404, detail="Expense not found")
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    update_data = {"expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.expenses.update_one({"id": expense_id}, {"$set": update_data})
+    return {"message": "Expense updated"}
+
+# ═══ GOVT RECEIPTS ═══
+
+@router.get("/govt-receipts")
+async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("receipt_view"))):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if checked_status: query["checked_status"] = checked_status
+    if from_date: query["receipt_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("receipt_date", {})["$lte"] = to_date
+    skip = (page - 1) * limit
+    total = await db.govt_receipts.count_documents(query)
+    receipts = await db.govt_receipts.find(query, {"_id": 0}).sort("receipt_date", -1).skip(skip).limit(limit).to_list(limit)
+    for receipt in receipts:
+        site = await db.sites.find_one({"id": receipt["site_id"]}, {"_id": 0})
+        receipt["site_name"] = site["name"] if site else None
+    return {"receipts": receipts, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+
+@router.post("/govt-receipts")
+async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(require_permission("receipt_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    receipt_no = await get_next_number(user["company_id"], "receipt", "REC")
+    receipt = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "receipt_no": receipt_no, "receipt_date": request.receipt_date, "site_id": request.site_id, "project_id": site["project_id"], "ra_bill_no": request.ra_bill_no, "gross_amount": request.gross_amount, "tds_deduction": request.tds_deduction, "gst_deduction": request.gst_deduction, "retention_deduction": request.retention_deduction, "other_deduction": request.other_deduction, "net_amount": request.net_amount, "payment_mode": request.payment_mode, "cheque_no": request.cheque_no, "bank_account_id": request.bank_account_id, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.govt_receipts.insert_one(receipt)
+    await create_audit_log(user["company_id"], "govt_receipt", receipt["id"], "create", user["id"], user["name"], after_data=receipt)
+    return {"message": "Receipt created", "receipt": serialize_doc(receipt)}
+
+# ═══ CHECKING / VERIFICATION ═══
+
+@router.get("/checking/pending")
+async def get_pending_entries(module: Optional[str] = None, user: dict = Depends(require_permission("checking_view"))):
+    company_id = user["company_id"]
+    entries = []
+    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts", "stock_transactions"]
+    if module: modules_to_check = [module]
+    for mod in modules_to_check:
+        collection = db[mod]
+        docs = await collection.find({"company_id": company_id, "checked_status": "unchecked"}, {"_id": 0}).to_list(100)
+        for doc in docs:
+            doc["_module"] = mod
+            if doc.get("site_id"):
+                site = await db.sites.find_one({"id": doc["site_id"]}, {"_id": 0})
+                doc["site_name"] = site["name"] if site else None
+            if doc.get("party_id"):
+                party = await db.parties.find_one({"id": doc["party_id"]}, {"_id": 0})
+                doc["party_name"] = party["name"] if party else None
+            entries.append(doc)
+    entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+    return {"entries": entries, "total": len(entries)}
+
+@router.post("/checking/{module}/{entry_id}/verify")
+async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: dict = Depends(require_permission("checking_verify"))):
+    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "loans": db.loans, "interest_entries": db.interest_entries, "staff_advances": db.staff_advances, "stock_transactions": db.stock_transactions, "stock_transfers": db.stock_transfers}
+    collection = module_map.get(module)
+    if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
+    entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not entry: raise HTTPException(status_code=404, detail="Entry not found")
+    await collection.update_one({"id": entry_id}, {"$set": {"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat(), "checker_comment": request.comment}})
+    return {"message": f"Entry marked as {request.checked_status}"}
+
+# ═══ LEDGERS ═══
+
+@router.get("/ledgers/{party_id}")
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not party: raise HTTPException(status_code=404, detail="Party not found")
+    entries = []
+    bill_query = {"company_id": user["company_id"], "party_id": party_id}
+    payment_query = {"company_id": user["company_id"], "party_id": party_id}
+    if from_date:
+        bill_query["bill_date"] = {"$gte": from_date}
+        payment_query["payment_date"] = {"$gte": from_date}
+    if to_date:
+        bill_query.setdefault("bill_date", {})["$lte"] = to_date
+        payment_query.setdefault("payment_date", {})["$lte"] = to_date
+    bills = await db.bills.find(bill_query, {"_id": 0}).to_list(1000)
+    for b in bills:
+        site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
+        entries.append({"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {site['name'] if site else 'N/A'}", "debit": b.get("total_amount", 0), "credit": 0, "site_name": site["name"] if site else None})
+    payments = await db.payments.find(payment_query, {"_id": 0}).to_list(1000)
+    for p in payments:
+        site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
+        entries.append({"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {site['name'] if site else 'N/A'}", "debit": 0, "credit": p.get("amount", 0), "site_name": site["name"] if site else None})
+    entries.sort(key=lambda x: x["date"])
+    opening = party.get("opening_balance", 0)
+    if party.get("opening_balance_type") == "dr": opening = -opening
+    running = opening
+    for e in entries:
+        running = running + e["debit"] - e["credit"]
+        e["balance"] = running
+    return {"party": {"id": party["id"], "name": party["name"], "party_type": party["party_type"], "opening_balance": party.get("opening_balance", 0), "opening_balance_type": party.get("opening_balance_type", "cr")}, "entries": entries, "summary": {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": running}}
