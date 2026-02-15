@@ -111,10 +111,19 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
         for key in set(list(before_data.keys()) + list(after_data.keys())):
             if before_data.get(key) != after_data.get(key):
                 changes[key] = {"before": before_data.get(key), "after": after_data.get(key)}
+    # Enrich with user designation
+    designation_name = ""
+    user_doc = await db.users.find_one({"id": user_id, "company_id": company_id}, {"_id": 0, "designation_id": 1, "phone": 1})
+    if user_doc and user_doc.get("designation_id"):
+        desig = await db.designations.find_one({"id": user_doc["designation_id"]}, {"_id": 0, "name": 1})
+        if desig:
+            designation_name = desig["name"]
     log = {
         "id": str(uuid.uuid4()), "company_id": company_id,
         "entity_type": entity_type, "entity_id": entity_id,
         "action": action, "user_id": user_id, "user_name": user_name,
+        "user_phone": user_doc.get("phone", "") if user_doc else "",
+        "user_designation": designation_name,
         "before_data": before_data, "after_data": after_data,
         "changes": changes, "created_at": datetime.now(timezone.utc).isoformat()
     }
