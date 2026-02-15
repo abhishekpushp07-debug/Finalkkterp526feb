@@ -118,6 +118,7 @@ export const reportsAPI = {
   getBankBook: (params) => axios.get(`${API}/reports/bank-book`, { params }),
   getCheckingSummary: () => axios.get(`${API}/reports/checking-summary`),
   getChallanRegister: (params) => axios.get(`${API}/reports/challan-register`, { params }),
+  exportExcel: (params) => axios.get(`${API}/reports/export/excel`, { params, responseType: 'blob' }),
 };
 
 // Checking API
@@ -147,6 +148,7 @@ export const auditAPI = {
 export const dashboardAPI = {
   getStats: () => axios.get(`${API}/dashboard/stats`),
   getRecentActivity: (limit) => axios.get(`${API}/dashboard/recent-activity`, { params: { limit } }),
+  getAnalytics: () => axios.get(`${API}/dashboard/analytics`),
 };
 
 // Upload API
