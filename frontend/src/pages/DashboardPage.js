@@ -143,7 +143,32 @@ const DashboardPage = () => {
           </div>
         </div>
 
+        {/* Widget Settings Panel */}
+        {widgetSettingsOpen && (
+          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm" data-testid="widget-settings-panel">
+            <h3 className="font-bold text-slate-800 text-sm mb-3">Toggle Dashboard Widgets</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { key: 'kpi_cards', label: 'KPI Cards' },
+                { key: 'monthly_trend', label: 'Monthly Trend' },
+                { key: 'site_spending', label: 'Site Spending' },
+                { key: 'party_distribution', label: 'Party Distribution' },
+                { key: 'expense_categories', label: 'Expense Categories' },
+                { key: 'top_parties', label: 'Top Parties' },
+                { key: 'quick_actions', label: 'Quick Actions' },
+                { key: 'recent_activity', label: 'Recent Activity' },
+              ].map(w => (
+                <label key={w.key} className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 cursor-pointer text-sm">
+                  <input type="checkbox" checked={isWidgetVisible(w.key)} onChange={() => toggleWidget(w.key)} className="rounded border-slate-300 text-rose-500" />
+                  <span className="font-medium text-slate-700">{w.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* KPI Cards */}
+        {isWidgetVisible('kpi_cards') && (
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4" data-testid="kpi-cards">
           <div onClick={() => navigate('/challans')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-blue-500/20" data-testid="kpi-challans">
             <FileText className="w-7 h-7 mb-2 opacity-80" />
