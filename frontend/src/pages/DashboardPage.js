@@ -32,6 +32,8 @@ const DashboardPage = () => {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibleWidgets, setVisibleWidgets] = useState(["kpi_cards", "monthly_trend", "site_spending", "party_distribution", "expense_categories", "top_parties", "quick_actions", "recent_activity"]);
+  const [widgetSettingsOpen, setWidgetSettingsOpen] = useState(false);
 
   // Filter state - defaults to 1 year
   const [filters, setFilters] = useState({
