@@ -91,6 +91,18 @@ const Layout = () => {
       permission: 'report_view' 
     },
     { 
+      path: '/reports/expenses', 
+      label: 'Expense Reports', 
+      icon: Wallet,
+      permission: 'report_view' 
+    },
+    { 
+      path: '/reports/inventory', 
+      label: 'Inventory Reports', 
+      icon: Package,
+      permission: 'report_view' 
+    },
+    { 
       path: '/loans', 
       label: 'Loans', 
       icon: Landmark,
