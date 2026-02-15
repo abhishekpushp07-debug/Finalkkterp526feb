@@ -204,7 +204,7 @@ const ReportsCenterPage = () => {
     try {
       const slug = activeReport.endpoint.split('/').pop();
       const res = await api.get(`/api/reports/export/${activeSection.id}/${slug}`, {
-        params: { format, period: filters.period, site_id: filters.site_id || undefined, from_date: filters.from_date || undefined, to_date: filters.to_date || undefined },
+        params: { format, period: filters.period, site_id: (filters.site_id && filters.site_id !== 'all') ? filters.site_id : undefined, from_date: filters.from_date || undefined, to_date: filters.to_date || undefined },
         responseType: 'blob'
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));
