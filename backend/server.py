@@ -2543,11 +2543,16 @@ async def health_check():
 # Include the router in the main app
 app.include_router(api_router)
 
-# Include masters router
+# Include modular routers
+from routers.auth import router as auth_router
+app.include_router(auth_router)
+
+from routers.inventory import router as inventory_router
+app.include_router(inventory_router)
+
 from routers.masters import router as masters_router
 app.include_router(masters_router)
 
-# Include comprehensive reports router
 from routers.reports_comprehensive import router as reports_comprehensive_router
 app.include_router(reports_comprehensive_router)
 
