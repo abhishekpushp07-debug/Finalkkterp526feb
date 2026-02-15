@@ -113,7 +113,7 @@ const WalletSetupPage = () => {
           {wallets.map(w => {
             const Icon = typeIcons[w.wallet_type] || Wallet;
             return (
-              <div key={w.id} className={`bg-white border rounded-xl p-5 ${!w.active ? 'opacity-50' : ''}`} data-testid={`wallet-card-${w.id}`}>
+              <div key={w.id} className={`bg-white border rounded-xl p-5 cursor-pointer hover:shadow-md transition-shadow ${!w.active ? 'opacity-50' : ''}`} onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)} data-testid={`wallet-card-${w.id}`}>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className={`p-1.5 rounded-lg ${typeColors[w.wallet_type]?.split(' ')[0] || 'bg-slate-100'}`}><Icon className="w-4 h-4" /></div>
