@@ -167,6 +167,7 @@ function AppRoutes() {
         <Route path="inventory/consumption/new" element={<ConsumptionFormPage />} />
         <Route path="inventory/transfer/new" element={<TransferFormPage />} />
         <Route path="inventory/adjustment/new" element={<AdjustmentFormPage />} />
+        <Route path="inventory/stock-count" element={<StockCountPage />} />
         
         {/* Settings */}
         <Route path="settings/projects" element={<PermissionGate permission="master_project"><ProjectsSitesPage /></PermissionGate>} />
