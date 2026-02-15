@@ -31,8 +31,9 @@ import ItemsPage from './pages/ItemsPage';
 import BanksPage from './pages/BanksPage';
 import DesignationsPage from './pages/DesignationsPage';
 
-// Layout
+// Layout & Components
 import Layout from './components/Layout';
+import { PermissionGate } from './components/PermissionGate';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
