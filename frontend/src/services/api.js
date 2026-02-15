@@ -121,6 +121,7 @@ export const reportsAPI = {
   getCheckingSummary: () => axios.get(`${API}/reports/checking-summary`),
   getChallanRegister: (params) => axios.get(`${API}/reports/challan-register`, { params }),
   exportExcel: (params) => axios.get(`${API}/reports/export/excel`, { params, responseType: 'blob' }),
+  exportPdf: (params) => axios.get(`${API}/reports/export/pdf`, { params, responseType: 'blob' }),
 };
 
 // Checking API
