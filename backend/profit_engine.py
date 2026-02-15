@@ -179,11 +179,46 @@ async def calculate_profit(
     challans = await db.challans.find(cq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(10000)
     challan_total = sum(c.get("grand_total", c.get("total_amount", 0)) for c in challans)
 
+    # ── INTERNAL TRANSFERS (site-to-site) ──
+    # Site-to-site bills: expense at destination, income at source
+    # At company-level: eliminated by default (include_internal_transfers=False)
+    internal_transfer_expense = 0  # destination site expense
+    internal_transfer_income = 0   # source site income
+    
+    # Transfer bills (expense for destination site)
+    stq = {"company_id": company_id, "document_type": "site_to_site"}
+    if date_from: stq["bill_date"] = {"$gte": date_from}
+    if date_to: stq.setdefault("bill_date", {})["$lte"] = date_to
+    
+    transfer_bills = await db.bills.find(stq, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1, "source_site_id": 1, "destination_site_id": 1}).to_list(10000)
+    
+    for tb in transfer_bills:
+        amt = tb.get("grand_total", tb.get("total_amount", 0))
+        dest_id = tb.get("destination_site_id") or tb.get("site_id")
+        src_id = tb.get("source_site_id")
+        
+        if sites:
+            # Site-level view: show transfer impact for selected sites
+            if dest_id in sites:
+                internal_transfer_expense += amt
+            if src_id in sites:
+                internal_transfer_income += amt
+        else:
+            # Company-level: track both sides
+            internal_transfer_expense += amt
+            internal_transfer_income += amt
+
     # ── COST CATEGORIZATION ──
     # Supplier bills → default to direct_cost
+    # EXCLUDE site_to_site bills from supplier_bill_expense (they're tracked separately)
     direct_cost = supplier_bill_expense + payment_by_category.get("direct_cost", 0)
     overhead = daily_kharch_total + payment_by_category.get("overhead", 0)
     interest = payment_by_category.get("interest", 0)
+
+    # Add internal transfer expense if enabled or if site-level view
+    if include_internal_transfers:
+        direct_cost += internal_transfer_expense
+        revenue += internal_transfer_income
 
     total_expense = direct_cost + overhead + interest
     gross_profit = revenue - direct_cost
@@ -194,12 +229,14 @@ async def calculate_profit(
             "basis": revenue_basis,
             "gross_receipts": gross_revenue,
             "net_receipts": net_revenue,
+            "internal_transfer_income": internal_transfer_income,
             "total": revenue,
         },
         "expenses": {
             "supplier_bills": supplier_bill_expense,
             "non_supplier_payments": non_supplier_payment_expense,
             "daily_kharch": daily_kharch_total,
+            "internal_transfer_expense": internal_transfer_expense,
             "total": total_expense,
         },
         "cost_breakdown": {
@@ -212,6 +249,12 @@ async def calculate_profit(
             "gross_margin_pct": round(gross_profit * 100 / revenue, 1) if revenue else 0,
             "net_profit": net_profit,
             "net_margin_pct": round(net_profit * 100 / revenue, 1) if revenue else 0,
+        },
+        "internal_transfers": {
+            "expense_at_destination": internal_transfer_expense,
+            "income_at_source": internal_transfer_income,
+            "net_impact_company": 0 if not include_internal_transfers else (internal_transfer_income - internal_transfer_expense),
+            "included_in_profit": include_internal_transfers,
         },
         "cashflow_only": {
             "supplier_payments": supplier_payments_total,
@@ -226,6 +269,7 @@ async def calculate_profit(
             "payments": len(all_payments),
             "daily_kharch": len(daily_kharch),
             "challans_excluded": len(challans),
+            "internal_transfers": len(transfer_bills),
         },
     }
 
