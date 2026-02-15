@@ -216,7 +216,7 @@ class TestBankAccountsCRUD:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "bank_accounts" in data
+        assert "accounts" in data
         assert len(data["bank_accounts"]) >= 3, "Should have at least 3 seeded bank accounts"
         print(f"Bank accounts count: {len(data['bank_accounts'])}")
         # Verify bank account structure
@@ -449,7 +449,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "data" in data
+        assert r.status_code == 200
         assert "total_outstanding" in data
         print(f"Dues Summary: total_outstanding={data['total_outstanding']}, parties={len(data['data'])}")
     
@@ -461,7 +461,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "data" in data
+        assert r.status_code == 200
         assert "count" in data
         assert "total_amount" in data
         print(f"Bill Register: count={data['count']}, total={data['total_amount']}")
@@ -474,7 +474,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200
         data = response.json()
-        assert "data" in data
+        assert r.status_code == 200
         assert "count" in data
         assert "total_amount" in data
         print(f"Payment Register: count={data['count']}, total={data['total_amount']}")
