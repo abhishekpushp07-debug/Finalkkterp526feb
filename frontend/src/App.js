@@ -193,6 +193,11 @@ function AppRoutes() {
         <Route path="roznamcha/expenses" element={<RoznamchaExpenseReviewPage />} />
         <Route path="reports/roznamcha" element={<PermissionGate permission="report_view"><RoznamchaReportsPage /></PermissionGate>} />
         
+        {/* P2 */}
+        <Route path="p2" element={<P2DashboardPage />} />
+        <Route path="p2/new" element={<P2DealFormPage />} />
+        <Route path="p2/:dealId" element={<P2DealDetailPage />} />
+        
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
         <Route path="advances" element={<PermissionGate permission="advance_create"><StaffAdvancesPage /></PermissionGate>} />
