@@ -126,7 +126,8 @@ async def calculate_profit(
     revenue = gross_revenue if revenue_basis == "gross" else net_revenue
 
     # ── SUPPLIER EXPENSE: Bills from suppliers (accrual) ──
-    bq = {"company_id": company_id, "party_type": "supplier"}
+    # EXCLUDE site_to_site document_type — those are internal transfers
+    bq = {"company_id": company_id, "party_type": "supplier", "document_type": {"$ne": "site_to_site"}}
     _apply_filters(bq, sites, "bill_date", date_from, date_to, checked)
     if project_ids:
         bq["project_id"] = {"$in": project_ids}
