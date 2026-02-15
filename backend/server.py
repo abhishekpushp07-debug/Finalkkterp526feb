@@ -262,6 +262,12 @@ app.include_router(profit_settings_router)
 from routers.outstanding import router as outstanding_router
 app.include_router(outstanding_router)
 
+from routers.site_transfers import router as site_transfers_router
+app.include_router(site_transfers_router)
+
+from routers.reports_site_transfer import router as reports_site_transfer_router
+app.include_router(reports_site_transfer_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
