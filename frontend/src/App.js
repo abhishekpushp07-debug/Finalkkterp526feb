@@ -124,7 +124,7 @@ function AppRoutes() {
         {/* Payments */}
         <Route path="payments" element={<PermissionGate permission="payment_view"><PaymentsPage /></PermissionGate>} />
         <Route path="payments/new" element={<PermissionGate permission="payment_create"><PaymentFormPage /></PermissionGate>} />
-        <Route path="payments/:id" element={<PaymentsPage />} />
+        <Route path="payments/:id" element={<PermissionGate permission="payment_view"><PaymentDetailPage /></PermissionGate>} />
         <Route path="payments/:id/edit" element={<PermissionGate permission="payment_edit"><PaymentFormPage /></PermissionGate>} />
         
         {/* Expenses */}
