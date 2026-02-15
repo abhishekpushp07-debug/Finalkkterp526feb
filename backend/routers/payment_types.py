@@ -1,0 +1,89 @@
+"""
+Payment Type Master + Configurable Payment Types router.
+Phase 3: Replace hardcoded 6 types with unlimited configurable types.
+"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+import uuid
+
+from deps import db, get_current_user, require_permission, serialize_doc
+
+router = APIRouter(prefix="/api/payment-types", tags=["Payment Types"])
+
+
+class PaymentTypeRequest(BaseModel):
+    name: str
+    code: str
+    description: Optional[str] = None
+    applicable_party_types: List[str] = []
+    is_active: bool = True
+
+
+@router.get("")
+async def list_payment_types(user: dict = Depends(get_current_user)):
+    types = await db.payment_types.find({"company_id": user["company_id"]}, {"_id": 0}).to_list(200)
+    return {"payment_types": types}
+
+
+@router.post("")
+async def create_payment_type(request: PaymentTypeRequest, user: dict = Depends(require_permission("master_item"))):
+    pt = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "name": request.name, "code": request.code,
+        "description": request.description,
+        "applicable_party_types": request.applicable_party_types,
+        "is_active": request.is_active,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.payment_types.insert_one(pt)
+    return {"message": "Payment type created", "payment_type": serialize_doc(pt)}
+
+
+@router.put("/{type_id}")
+async def update_payment_type(type_id: str, request: PaymentTypeRequest, user: dict = Depends(require_permission("master_item"))):
+    result = await db.payment_types.update_one(
+        {"id": type_id, "company_id": user["company_id"]},
+        {"$set": {"name": request.name, "code": request.code, "description": request.description, "applicable_party_types": request.applicable_party_types, "is_active": request.is_active, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Payment type not found")
+    return {"message": "Payment type updated"}
+
+
+@router.post("/seed")
+async def seed_payment_types(user: dict = Depends(require_permission("master_item"))):
+    """Seed default payment types if none exist"""
+    existing = await db.payment_types.count_documents({"company_id": user["company_id"]})
+    if existing > 0:
+        return {"message": f"Already have {existing} payment types", "seeded": 0}
+
+    defaults = [
+        {"name": "Supplier Payment", "code": "supplier_payment", "applicable_party_types": ["supplier"]},
+        {"name": "Subcontractor Payment", "code": "subcontractor_payment", "applicable_party_types": ["subcontractor"]},
+        {"name": "Labour Payment", "code": "labour_payment", "applicable_party_types": ["labour_contractor"]},
+        {"name": "Staff Salary", "code": "staff_salary", "applicable_party_types": ["staff"]},
+        {"name": "Staff Advance", "code": "staff_advance", "applicable_party_types": ["staff"]},
+        {"name": "Staff Reimbursement", "code": "staff_reimbursement", "applicable_party_types": ["staff"]},
+        {"name": "Loan Repayment", "code": "loan_repayment", "applicable_party_types": ["lender"]},
+        {"name": "Interest Payment", "code": "interest_payment", "applicable_party_types": ["lender"]},
+        {"name": "Rent Payment", "code": "rent_payment", "applicable_party_types": ["supplier", "other"]},
+        {"name": "Equipment Hire", "code": "equipment_hire", "applicable_party_types": ["supplier"]},
+        {"name": "Vehicle Hire", "code": "vehicle_hire", "applicable_party_types": ["supplier", "transporter"]},
+        {"name": "Petty Cash", "code": "petty_cash", "applicable_party_types": ["staff"]},
+        {"name": "Security Deposit", "code": "security_deposit", "applicable_party_types": ["supplier", "other"]},
+        {"name": "EMD / Tender Fee", "code": "emd_tender", "applicable_party_types": ["other"]},
+        {"name": "Insurance Premium", "code": "insurance", "applicable_party_types": ["other"]},
+        {"name": "Government Fee", "code": "govt_fee", "applicable_party_types": ["other"]},
+        {"name": "Miscellaneous", "code": "miscellaneous", "applicable_party_types": []},
+    ]
+    for d in defaults:
+        await db.payment_types.insert_one({
+            "id": str(uuid.uuid4()), "company_id": user["company_id"],
+            **d, "is_active": True,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        })
+    return {"message": f"Seeded {len(defaults)} payment types", "seeded": len(defaults)}
