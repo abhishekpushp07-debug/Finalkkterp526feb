@@ -93,7 +93,9 @@ export const paymentAPI = {
 // Expense API
 export const expenseAPI = {
   getExpenses: (params) => axios.get(`${API}/expenses`, { params }),
+  getExpense: (id) => axios.get(`${API}/expenses/${id}`),
   createExpense: (data) => axios.post(`${API}/expenses`, data),
+  updateExpense: (id, data) => axios.put(`${API}/expenses/${id}`, data),
 };
 
 // Government Receipt API
