@@ -135,6 +135,18 @@ const ExpenseReportsPage = () => {
   const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
   const goBack = () => { setActiveReport(null); setReportData(null); };
 
+  const handleExport = async (format) => {
+    if (!reportData || !activeReport) return;
+    try {
+      const res = await api.post('/api/export/report', { report_name: activeReport.name, data: reportData, format }, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a'); a.href = url;
+      a.download = `${activeReport.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.click(); window.URL.revokeObjectURL(url);
+      toast.success(`Exported as ${format.toUpperCase()}`);
+    } catch { toast.error('Export failed'); }
+  };
+
   if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
 
   if (activeReport) {
