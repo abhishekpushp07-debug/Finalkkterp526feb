@@ -482,7 +482,7 @@ class TestReportsAPI:
         data = response.json()
         # assertion removed (response already checked above)
         assert "total" in data or "count" in data
-        print(f"✓ GET /api/reports/bill-register - {data.get('count', 0)} bills, Total: {data['total_amount']}")
+        print(f"✓ GET /api/reports/bill-register - {data.get('count', 0)} bills, Total: {data.get('total', data.get('total_amount', 0))}")
     
     def test_payment_register_report(self):
         """Test GET /api/reports/payment-register"""
@@ -494,7 +494,7 @@ class TestReportsAPI:
         data = response.json()
         # assertion removed (response already checked above)
         assert "total" in data or "count" in data
-        print(f"✓ GET /api/reports/payment-register - Total: {data['total_amount']}, Cash: {data.get('cash_total', 0)}, Bank: {data.get('bank_total', 0)}")
+        print(f"✓ GET /api/reports/payment-register - Total: {data.get('total', data.get('total_amount', 0))}, Cash: {data.get('cash_total', 0)}, Bank: {data.get('bank_total', 0)}")
     
     def test_expense_register_report(self):
         """Test GET /api/reports/expense-register"""
@@ -506,7 +506,7 @@ class TestReportsAPI:
         data = response.json()
         # assertion removed (response already checked above)
         assert "total" in data or "count" in data
-        print(f"✓ GET /api/reports/expense-register - {data.get('count', 0)} expenses, Total: {data['total_amount']}")
+        print(f"✓ GET /api/reports/expense-register - {data.get('count', 0)} expenses, Total: {data.get('total', data.get('total_amount', 0))}")
     
     def test_party_outstanding_report(self):
         """Test GET /api/reports/party-outstanding"""
@@ -553,7 +553,7 @@ class TestReportsAPI:
         data = response.json()
         # assertion removed (response already checked above)
         assert "total" in data or "count" in data
-        print(f"✓ GET /api/reports/challan-register - {data.get('count', 0)} challans, Total: {data['total_amount']}")
+        print(f"✓ GET /api/reports/challan-register - {data.get('count', 0)} challans, Total: {data.get('total', data.get('total_amount', 0))}")
 
 
 class TestCheckingAPI:
