@@ -1,0 +1,90 @@
+{
+  "summary": "Iteration 17 - 5 NEW features tested: Convert-to-bill auto-check, Enhanced audit trail, Widget settings, Detailed reports, Payment types. All 16 backend tests passed (100%). All frontend features verified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/payment-types", "issue": "Duplicate test_custom_tax entries showing in list (from test data)", "priority": "LOW"}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "DetailedReportsPage", "issues": ["Minor React hydration warnings in console for table elements (<th> and <td> inside <span>) - cosmetic only, functionality works"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration17_features.py",
+    "/app/test_reports/pytest/iteration17_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Convert-to-bill auto-check: WORKING - checked challan → checked bill with auto-check comment",
+    "Audit trail: WORKING - create_audit_log enriches with user_designation and user_phone",
+    "Widget settings: WORKING - GET returns 8 default widgets, PUT saves custom list",
+    "Detailed reports: WORKING - catalog returns 6 reports, each endpoint returns enriched cards",
+    "Payment types: WORKING - POST creates new type, shows in dropdown with '+ Add New Type' option"
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration17_features.py"],
+  "success_rate": {
+    "backend": "100% (16/16 tests passed)",
+    "frontend": "100% (all 5 features verified)"
+  },
+  "test_credentials": {
+    "company_code": "1234",
+    "phone": "9876543210"
+  },
+  "seed_data_creation": "Test challans created for convert-to-bill testing, test payment type 'test_custom_tax' created",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "5 new features all working: 1) Convert-to-bill auto-check (POST /api/challans/{id}/verify with checked_status='checked' then POST /api/challans/{id}/convert-to-bill → bill.checked_status='checked'), 2) Audit logs have user_designation and user_phone fields, 3) Widget settings at GET/PUT /api/user/widget-settings, 4) Detailed reports at /api/detailed-reports/{challans|bills|payments|expenses|receipts|inventory-transactions}, 5) Payment types CRUD at /api/payment-types with inline '+ Add New Type' in payment form dropdown.",
+  "features_verified": {
+    "convert_to_bill_auto_check": "WORKING - Checked challan → checked bill with checker_comment 'Auto-checked: converted from verified challan'",
+    "convert_unchecked_challan": "WORKING - Unchecked challan → unchecked bill (no auto-check)",
+    "audit_trail_user_designation": "WORKING - Audit logs include user_designation field",
+    "audit_trail_user_phone": "WORKING - Audit logs include user_phone field",
+    "widget_settings_get_default_8": "WORKING - GET /api/user/widget-settings returns 8 default widgets",
+    "widget_settings_put_custom": "WORKING - PUT saves custom widget list",
+    "detailed_reports_catalog_6": "WORKING - GET /api/detailed-reports/catalog returns 6 reports",
+    "detailed_reports_challans": "WORKING - Returns cards with site_name, party_name enrichment",
+    "detailed_reports_bills": "WORKING - Returns cards",
+    "detailed_reports_payments": "WORKING - Returns cards with bank_display",
+    "detailed_reports_expenses": "WORKING - Returns cards",
+    "detailed_reports_receipts": "WORKING - Returns cards",
+    "detailed_reports_inventory": "WORKING - Returns cards",
+    "detailed_reports_filters": "WORKING - Supports sites, parties, checked, date_from, date_to",
+    "payment_types_create": "WORKING - POST /api/payment-types creates new type",
+    "payment_types_list": "WORKING - GET /api/payment-types returns list",
+    "frontend_dashboard_widgets_btn": "WORKING - 'Widgets' button opens toggle panel with 8 checkboxes",
+    "frontend_detailed_reports_page": "WORKING - Shows 6 report cards at /reports/detailed",
+    "frontend_detailed_reports_sidebar": "WORKING - 'Detailed Reports' link visible in sidebar",
+    "frontend_challan_details_cards": "WORKING - Transaction cards with expandable detail view",
+    "frontend_challan_details_filters": "WORKING - Filter panel with Site, Party, Status, Date range",
+    "frontend_payment_add_new_type": "WORKING - '+ Add New Type' option in payment type dropdown opens dialog"
+  },
+  "tests_passed": [
+    "Backend: GET /api/user/widget-settings returns default 8 widgets",
+    "Backend: PUT /api/user/widget-settings saves custom list",
+    "Backend: GET /api/detailed-reports/catalog returns 6 reports",
+    "Backend: GET /api/detailed-reports/challans returns enriched cards",
+    "Backend: GET /api/detailed-reports/bills returns cards",
+    "Backend: GET /api/detailed-reports/payments returns cards with bank_display",
+    "Backend: GET /api/detailed-reports/expenses returns cards",
+    "Backend: GET /api/detailed-reports/receipts returns cards",
+    "Backend: GET /api/detailed-reports/inventory-transactions returns cards",
+    "Backend: Detailed challans with filters works",
+    "Backend: POST /api/payment-types creates new type",
+    "Backend: GET /api/payment-types lists all types",
+    "Backend: Checked challan → checked bill (auto-check)",
+    "Backend: Unchecked challan → unchecked bill",
+    "Backend: Audit logs include user_designation and user_phone",
+    "Frontend: Dashboard Widgets button opens toggle panel",
+    "Frontend: Widget panel shows 8 checkboxes",
+    "Frontend: Detailed Reports page shows 6 cards",
+    "Frontend: Sidebar has Detailed Reports link",
+    "Frontend: Challan Details shows transaction cards",
+    "Frontend: Challan cards are expandable",
+    "Frontend: Payment form has '+ Add New Type' option",
+    "Frontend: Add New Type dialog opens with name/code fields"
+  ]
+}
