@@ -183,6 +183,12 @@ const Layout = () => {
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
   ];
 
+  const roznamchaItems = [
+    { path: '/roznamcha/wallets', label: 'Wallets', icon: Wallet, permission: null },
+    { path: '/roznamcha/transfer', label: 'Cash Transfer', icon: Send, permission: null },
+    { path: '/roznamcha/expenses', label: 'Expense Review', icon: ClipboardCheck, permission: null },
+  ];
+
   const filteredMenuItems = menuItems.filter(
     item => !item.permission || hasPermission(item.permission)
   );
