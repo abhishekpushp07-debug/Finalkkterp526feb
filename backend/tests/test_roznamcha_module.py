@@ -26,7 +26,7 @@ class TestRoznamchaModule:
             "phone": PHONE
         })
         assert response.status_code == 200, f"Login failed: {response.text}"
-        token = response.json().get("access_token")
+        token = response.json().get("token")
         assert token, "No token returned"
         return token
     
