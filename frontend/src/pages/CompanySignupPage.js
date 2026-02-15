@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Building2, Phone, Lock, User, ArrowRight, Loader2, Copy, CheckCircle } from 'lucide-react';
+import { Building2, Phone, User, ArrowRight, Loader2, Copy, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 const CompanySignupPage = () => {
@@ -14,37 +14,18 @@ const CompanySignupPage = () => {
   const [success, setSuccess] = useState(false);
   const [companyCode, setCompanyCode] = useState('');
   const [copied, setCopied] = useState(false);
-  const [formData, setFormData] = useState({
-    companyName: '',
-    ownerName: '',
-    phone: '',
-    password: '',
-    confirmPassword: ''
-  });
+  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (formData.password !== formData.confirmPassword) {
-      toast.error('Passwords do not match');
-      return;
-    }
-    
     setLoading(true);
-    
     try {
-      const result = await signupCompany(
-        formData.companyName,
-        formData.phone,
-        formData.password,
-        formData.ownerName
-      );
+      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName);
       setCompanyCode(result.company_code);
       setSuccess(true);
       toast.success('Company created successfully!');
     } catch (error) {
-      const message = error.response?.data?.detail || 'Signup failed';
-      toast.error(message);
+      toast.error(error.response?.data?.detail || 'Signup failed');
     } finally {
       setLoading(false);
     }
@@ -53,7 +34,7 @@ const CompanySignupPage = () => {
   const copyCode = () => {
     navigator.clipboard.writeText(companyCode);
     setCopied(true);
-    toast.success('Code copied to clipboard!');
+    toast.success('Code copied!');
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -66,33 +47,21 @@ const CompanySignupPage = () => {
               <CheckCircle className="w-10 h-10 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-slate-800 mb-2">Company Created!</h1>
-            <p className="text-slate-500 mb-6">Share this code with your employees</p>
+            <p className="text-slate-500 mb-6">Share this code with your employees to join</p>
             
             <div className="bg-slate-100 rounded-2xl p-6 mb-6">
               <p className="text-sm text-slate-500 mb-2">Your Company Code</p>
               <div className="flex items-center justify-center gap-3">
-                <span className="text-4xl font-bold text-slate-800 tracking-wider">{companyCode}</span>
-                <button 
-                  onClick={copyCode}
-                  className="p-2 hover:bg-slate-200 rounded-lg transition-colors"
-                  data-testid="copy-code-btn"
-                >
-                  {copied ? (
-                    <CheckCircle className="w-5 h-5 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-5 h-5 text-slate-500" />
-                  )}
+                <span className="text-5xl font-black text-slate-800 tracking-[0.3em]" data-testid="company-code-display">{companyCode}</span>
+                <button onClick={copyCode} className="p-2 hover:bg-slate-200 rounded-lg transition-colors" data-testid="copy-code-btn">
+                  {copied ? <CheckCircle className="w-5 h-5 text-emerald-600" /> : <Copy className="w-5 h-5 text-slate-500" />}
                 </button>
               </div>
+              <p className="text-xs text-slate-400 mt-3">Use this code + your phone number to sign in</p>
             </div>
 
-            <Button 
-              onClick={() => navigate('/dashboard')}
-              className="btn-glossy-primary w-full h-12"
-              data-testid="go-dashboard-btn"
-            >
-              Go to Dashboard
-              <ArrowRight className="w-5 h-5 ml-2" />
+            <Button onClick={() => navigate('/dashboard')} className="btn-glossy-primary w-full h-12" data-testid="go-dashboard-btn">
+              Go to Dashboard <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
           </div>
         </div>
@@ -117,33 +86,17 @@ const CompanySignupPage = () => {
               <Label htmlFor="companyName">Company Name</Label>
               <div className="relative">
                 <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <Input
-                  id="companyName"
-                  type="text"
-                  placeholder="Your company name"
-                  className="input-glossy pl-12"
-                  value={formData.companyName}
-                  onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                  required
-                  data-testid="signup-company-name"
-                />
+                <Input id="companyName" type="text" placeholder="Your company name" className="input-glossy pl-12"
+                  value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} required data-testid="signup-company-name" />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ownerName">Your Name</Label>
+              <Label htmlFor="ownerName">Admin / Owner Name</Label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <Input
-                  id="ownerName"
-                  type="text"
-                  placeholder="Owner/Admin name"
-                  className="input-glossy pl-12"
-                  value={formData.ownerName}
-                  onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                  required
-                  data-testid="signup-owner-name"
-                />
+                <Input id="ownerName" type="text" placeholder="Your name" className="input-glossy pl-12"
+                  value={formData.ownerName} onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })} required data-testid="signup-owner-name" />
               </div>
             </div>
 
@@ -151,78 +104,22 @@ const CompanySignupPage = () => {
               <Label htmlFor="phone">Phone Number</Label>
               <div className="relative">
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="Your phone number"
-                  className="input-glossy pl-12"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  required
-                  data-testid="signup-phone"
-                />
+                <Input id="phone" type="tel" placeholder="Your phone number" className="input-glossy pl-12"
+                  value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} required data-testid="signup-phone" />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Create password"
-                  className="input-glossy pl-12"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  required
-                  minLength={6}
-                  data-testid="signup-password"
-                />
-              </div>
+            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-sky-700">
+              A unique 4-digit company code will be generated. Use it with your phone to sign in.
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="Confirm password"
-                  className="input-glossy pl-12"
-                  value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  required
-                  data-testid="signup-confirm-password"
-                />
-              </div>
-            </div>
-
-            <Button 
-              type="submit" 
-              className="btn-glossy-primary w-full h-12 mt-6"
-              disabled={loading}
-              data-testid="signup-submit"
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  Create Company
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </>
-              )}
+            <Button type="submit" className="btn-glossy-primary w-full h-12 mt-2" disabled={loading} data-testid="signup-submit">
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Create Company<ArrowRight className="w-5 h-5 ml-2" /></>}
             </Button>
           </form>
 
           <div className="mt-6 text-center text-sm text-slate-500">
-            <p>
-              Already have an account?{' '}
-              <Link to="/login" className="text-sky-600 hover:text-sky-700 font-medium">
-                Sign In
-              </Link>
-            </p>
+            <p>Already have an account? <Link to="/login" className="text-sky-600 hover:text-sky-700 font-medium">Sign In</Link></p>
           </div>
         </div>
       </div>
