@@ -194,10 +194,9 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
     }
     await db.bg_master.insert_one(bg)
 
-    # Update FD linked_bg_ids properly
+    # Update FD linked_bg_ids
     if req.linked_fd_id:
         await db.fd_master.update_one({"id": req.linked_fd_id}, {
-            "$pull": {"linked_bg_ids": "placeholder"},
             "$addToSet": {"linked_bg_ids": bg["id"]},
         })
 
