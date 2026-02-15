@@ -218,7 +218,7 @@ class TestBankAccountsCRUD:
         data = response.json()
         assert "accounts" in data
         assert len(data["accounts"]) >= 3, "Should have at least 3 seeded bank accounts"
-        print(f"Bank accounts count: {len(data['bank_accounts'])}")
+        print(f"Bank accounts count: {len(data['accounts'])}")
         # Verify bank account structure
         for bank in data["accounts"]:
             assert "bank_name" in bank
