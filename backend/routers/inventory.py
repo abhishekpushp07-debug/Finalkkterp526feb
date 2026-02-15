@@ -1,0 +1,287 @@
+"""Inventory Management router: Dashboard, Stock, GRN, Consumption, Transfer, Adjustment, Reports"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime, timezone
+import uuid
+
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
+
+router = APIRouter(prefix="/api", tags=["Inventory"])
+
+# ── Request Models ──
+
+class GRNRequest(BaseModel):
+    grn_date: str
+    site_id: str
+    party_id: Optional[str] = None
+    source_challan_id: Optional[str] = None
+    items: List[dict]
+    vehicle_no: Optional[str] = None
+    remarks: Optional[str] = None
+
+class ConsumptionRequest(BaseModel):
+    consumption_date: str
+    site_id: str
+    items: List[dict]
+    issued_to: Optional[str] = None
+    work_description: Optional[str] = None
+    remarks: Optional[str] = None
+
+class TransferRequest(BaseModel):
+    transfer_date: str
+    from_site_id: str
+    to_site_id: str
+    items: List[dict]
+    remarks: Optional[str] = None
+
+class AdjustmentRequest(BaseModel):
+    adjustment_date: str
+    site_id: str
+    adjustment_type: str
+    items: List[dict]
+    remarks: Optional[str] = None
+
+# ── Inventory Dashboard ──
+
+@router.get("/inventory/dashboard")
+async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"]}
+    if site_id:
+        query["site_id"] = site_id
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    site_summary = {}
+    for s in stocks:
+        sid = s["site_id"]
+        if sid not in site_summary:
+            site_obj = await db.sites.find_one({"id": sid}, {"_id": 0})
+            site_summary[sid] = {"site_id": sid, "site_name": site_obj["name"] if site_obj else "?", "item_count": 0, "total_value": 0, "low_stock_count": 0}
+        site_summary[sid]["item_count"] += 1
+        site_summary[sid]["total_value"] += s.get("value", 0)
+        if s.get("quantity", 0) <= s.get("reorder_level", 0) and s.get("reorder_level", 0) > 0:
+            site_summary[sid]["low_stock_count"] += 1
+    total_items = len(set(s["item_id"] for s in stocks))
+    total_value = sum(s.get("value", 0) for s in stocks)
+    total_qty = sum(s.get("quantity", 0) for s in stocks)
+    recent_txns = await db.stock_transactions.find({"company_id": user["company_id"]}, {"_id": 0}).sort("created_at", -1).limit(10).to_list(10)
+    for t in recent_txns:
+        site_obj = await db.sites.find_one({"id": t.get("site_id")}, {"_id": 0})
+        t["site_name"] = site_obj["name"] if site_obj else None
+    return {"sites": list(site_summary.values()), "total_items": total_items, "total_value": total_value, "total_qty": total_qty, "recent_transactions": recent_txns}
+
+@router.get("/inventory/stock")
+async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[str] = None, category: Optional[str] = None, low_stock_only: bool = False, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if item_id: query["item_id"] = item_id
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    for s in stocks:
+        site = await db.sites.find_one({"id": s["site_id"]}, {"_id": 0})
+        s["site_name"] = site["name"] if site else None
+    if low_stock_only:
+        stocks = [s for s in stocks if s.get("quantity", 0) <= s.get("reorder_level", 0) and s.get("reorder_level", 0) > 0]
+    return {"stocks": stocks, "total": len(stocks)}
+
+@router.get("/inventory/stock-ledger/{item_id}")
+async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"], "items.item_id": item_id}
+    if site_id: query["site_id"] = site_id
+    if from_date: query["txn_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
+    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(5000)
+    item = await db.items.find_one({"id": item_id}, {"_id": 0})
+    entries = []
+    running_qty = 0
+    for t in txns:
+        site = await db.sites.find_one({"id": t.get("site_id")}, {"_id": 0})
+        for line in t.get("items", []):
+            if line.get("item_id") == item_id:
+                inbound = line.get("quantity", 0) if t["txn_type"] in ("grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in") else 0
+                outbound = line.get("quantity", 0) if t["txn_type"] in ("consumption", "transfer_out", "adjustment_minus", "return_out") else 0
+                running_qty += inbound - outbound
+                entries.append({"date": t["txn_date"], "txn_type": t["txn_type"], "txn_no": t.get("txn_no", ""), "site_name": site["name"] if site else None, "description": t.get("remarks", ""), "inbound": inbound, "outbound": outbound, "balance": running_qty, "rate": line.get("rate", 0), "checked_status": t.get("checked_status", "unchecked")})
+    return {"item": {"id": item_id, "name": item["name"] if item else "?", "unit": item["unit"] if item else "nos"}, "entries": entries, "closing_qty": running_qty}
+
+# ── GRN ──
+
+@router.post("/inventory/grn")
+async def create_grn(request: GRNRequest, user: dict = Depends(require_permission("challan_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    grn_no = await get_next_number(user["company_id"], "grn", "GRN")
+    total = sum(i.get("amount", i.get("quantity", 0) * i.get("rate", 0)) for i in request.items)
+    txn = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "txn_no": grn_no, "txn_type": "grn_receive", "txn_date": request.grn_date,
+        "site_id": request.site_id, "project_id": site.get("project_id"),
+        "party_id": request.party_id, "source_challan_id": request.source_challan_id,
+        "items": request.items, "total_amount": total,
+        "vehicle_no": request.vehicle_no, "remarks": request.remarks,
+        "checked_status": "unchecked", "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.stock_transactions.insert_one(txn)
+    for item in request.items:
+        await update_stock(user["company_id"], request.site_id, item.get("item_id", ""), item.get("item_name", ""), item.get("unit", "nos"), item.get("quantity", 0), item.get("rate", 0))
+    await create_audit_log(user["company_id"], "inventory_grn", txn["id"], "create", user["id"], user["name"], after_data={"txn_no": grn_no, "items": len(request.items), "total": total})
+    return {"message": "GRN created", "grn": serialize_doc(txn)}
+
+# ── Consumption ──
+
+@router.post("/inventory/consumption")
+async def create_consumption(request: ConsumptionRequest, user: dict = Depends(require_permission("challan_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    issue_no = await get_next_number(user["company_id"], "consumption", "ISS")
+    txn = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "txn_no": issue_no, "txn_type": "consumption", "txn_date": request.consumption_date,
+        "site_id": request.site_id, "project_id": site.get("project_id"),
+        "items": request.items, "issued_to": request.issued_to,
+        "work_description": request.work_description, "remarks": request.remarks,
+        "checked_status": "unchecked", "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.stock_transactions.insert_one(txn)
+    for item in request.items:
+        await update_stock(user["company_id"], request.site_id, item.get("item_id", ""), item.get("item_name", ""), item.get("unit", "nos"), -item.get("quantity", 0))
+    await create_audit_log(user["company_id"], "inventory_consumption", txn["id"], "create", user["id"], user["name"], after_data={"txn_no": issue_no, "items": len(request.items)})
+    return {"message": "Consumption recorded", "consumption": serialize_doc(txn)}
+
+# ── Transfer ──
+
+@router.post("/inventory/transfer")
+async def create_transfer(request: TransferRequest, user: dict = Depends(require_permission("challan_create"))):
+    from_site = await db.sites.find_one({"id": request.from_site_id, "company_id": user["company_id"]}, {"_id": 0})
+    to_site = await db.sites.find_one({"id": request.to_site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not from_site: raise HTTPException(status_code=404, detail="Source site not found")
+    if not to_site: raise HTTPException(status_code=404, detail="Destination site not found")
+    if request.from_site_id == request.to_site_id: raise HTTPException(status_code=400, detail="Cannot transfer to same site")
+    transfer_no = await get_next_number(user["company_id"], "transfer", "TRF")
+    transfer = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "transfer_no": transfer_no, "transfer_date": request.transfer_date,
+        "from_site_id": request.from_site_id, "to_site_id": request.to_site_id,
+        "from_site_name": from_site["name"], "to_site_name": to_site["name"],
+        "items": request.items, "status": "pending", "remarks": request.remarks,
+        "checked_status": "unchecked", "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.stock_transfers.insert_one(transfer)
+    await create_audit_log(user["company_id"], "stock_transfer", transfer["id"], "create", user["id"], user["name"], after_data={"transfer_no": transfer_no})
+    return {"message": "Transfer request created", "transfer": serialize_doc(transfer)}
+
+@router.get("/inventory/transfers")
+async def get_transfers(status: Optional[str] = None, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"]}
+    if status: query["status"] = status
+    transfers = await db.stock_transfers.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return {"transfers": transfers}
+
+@router.post("/inventory/transfer/{transfer_id}/approve")
+async def approve_transfer(transfer_id: str, user: dict = Depends(require_permission("challan_approve"))):
+    transfer = await db.stock_transfers.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not transfer: raise HTTPException(status_code=404, detail="Transfer not found")
+    if transfer["status"] != "pending": raise HTTPException(status_code=400, detail="Transfer already processed")
+    out_no = await get_next_number(user["company_id"], "transfer_out", "TRF-OUT")
+    out_txn = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "txn_no": out_no, "txn_type": "transfer_out", "txn_date": transfer["transfer_date"], "site_id": transfer["from_site_id"], "transfer_id": transfer_id, "items": transfer["items"], "remarks": f"Transfer to {transfer['to_site_name']}", "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.stock_transactions.insert_one(out_txn)
+    in_no = await get_next_number(user["company_id"], "transfer_in", "TRF-IN")
+    in_txn = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "txn_no": in_no, "txn_type": "transfer_in", "txn_date": transfer["transfer_date"], "site_id": transfer["to_site_id"], "transfer_id": transfer_id, "items": transfer["items"], "remarks": f"Transfer from {transfer['from_site_name']}", "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.stock_transactions.insert_one(in_txn)
+    for item in transfer["items"]:
+        await update_stock(user["company_id"], transfer["from_site_id"], item.get("item_id", ""), item.get("item_name", ""), item.get("unit", "nos"), -item.get("quantity", 0))
+        await update_stock(user["company_id"], transfer["to_site_id"], item.get("item_id", ""), item.get("item_name", ""), item.get("unit", "nos"), item.get("quantity", 0))
+    await db.stock_transfers.update_one({"id": transfer_id}, {"$set": {"status": "completed", "approved_by": user["id"], "approved_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "stock_transfer", transfer_id, "approve", user["id"], user["name"])
+    return {"message": "Transfer approved and completed"}
+
+# ── Adjustment ──
+
+@router.post("/inventory/adjustment")
+async def create_adjustment(request: AdjustmentRequest, user: dict = Depends(require_permission("bill_create"))):
+    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(status_code=404, detail="Site not found")
+    adj_no = await get_next_number(user["company_id"], "adjustment", "ADJ")
+    txn_type = "adjustment_plus" if request.adjustment_type == "increase" else "adjustment_minus"
+    txn = {
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "txn_no": adj_no, "txn_type": txn_type, "txn_date": request.adjustment_date,
+        "site_id": request.site_id, "project_id": site.get("project_id"),
+        "items": request.items, "remarks": request.remarks,
+        "checked_status": "unchecked", "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.stock_transactions.insert_one(txn)
+    multiplier = 1 if request.adjustment_type == "increase" else -1
+    for item in request.items:
+        await update_stock(user["company_id"], request.site_id, item.get("item_id", ""), item.get("item_name", ""), item.get("unit", "nos"), multiplier * item.get("quantity", 0))
+    await create_audit_log(user["company_id"], "stock_adjustment", txn["id"], "create", user["id"], user["name"], after_data={"txn_no": adj_no, "type": request.adjustment_type})
+    return {"message": "Adjustment recorded", "adjustment": serialize_doc(txn)}
+
+# ── Transactions List ──
+
+@router.get("/inventory/transactions")
+async def get_stock_transactions(site_id: Optional[str] = None, txn_type: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if txn_type: query["txn_type"] = txn_type
+    if checked_status: query["checked_status"] = checked_status
+    if from_date: query["txn_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
+    skip = (page - 1) * limit
+    total = await db.stock_transactions.count_documents(query)
+    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", -1).skip(skip).limit(limit).to_list(limit)
+    for t in txns:
+        site = await db.sites.find_one({"id": t.get("site_id")}, {"_id": 0})
+        t["site_name"] = site["name"] if site else None
+    return {"transactions": txns, "total": total, "page": page, "pages": (total + limit - 1) // limit}
+
+# ── Inventory Reports ──
+
+@router.get("/inventory/reports/valuation")
+async def inventory_valuation(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    for s in stocks:
+        site = await db.sites.find_one({"id": s["site_id"]}, {"_id": 0})
+        s["site_name"] = site["name"] if site else None
+    by_item = {}
+    for s in stocks:
+        iid = s["item_id"]
+        if iid not in by_item:
+            by_item[iid] = {"item_id": iid, "item_name": s["item_name"], "unit": s["unit"], "total_qty": 0, "total_value": 0, "sites": []}
+        by_item[iid]["total_qty"] += s.get("quantity", 0)
+        by_item[iid]["total_value"] += s.get("value", 0)
+        by_item[iid]["sites"].append({"site_name": s.get("site_name"), "quantity": s.get("quantity", 0), "value": s.get("value", 0), "avg_rate": s.get("avg_rate", 0)})
+    data = sorted(by_item.values(), key=lambda x: x["total_value"], reverse=True)
+    total_value = sum(d["total_value"] for d in data)
+    return {"data": data, "total_value": total_value}
+
+@router.get("/inventory/reports/movement")
+async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    query = {"company_id": user["company_id"]}
+    if site_id: query["site_id"] = site_id
+    if from_date: query["txn_date"] = {"$gte": from_date}
+    if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
+    txns = await db.stock_transactions.find(query, {"_id": 0}).to_list(5000)
+    inbound_types = {"grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
+    outbound_types = {"consumption", "transfer_out", "adjustment_minus", "return_out"}
+    summary = {"total_inbound": 0, "total_outbound": 0, "by_type": {}}
+    for t in txns:
+        ttype = t["txn_type"]
+        if ttype not in summary["by_type"]:
+            summary["by_type"][ttype] = {"count": 0, "total_qty": 0}
+        summary["by_type"][ttype]["count"] += 1
+        for item in t.get("items", []):
+            qty = item.get("quantity", 0)
+            summary["by_type"][ttype]["total_qty"] += qty
+            if ttype in inbound_types: summary["total_inbound"] += qty
+            elif ttype in outbound_types: summary["total_outbound"] += qty
+    return {"summary": summary}
+
+@router.put("/inventory/stock/{stock_id}/reorder")
+async def set_reorder_level(stock_id: str, min_stock: float = 0, reorder_level: float = 0, user: dict = Depends(get_current_user)):
+    await db.inventory_stock.update_one({"id": stock_id, "company_id": user["company_id"]}, {"$set": {"min_stock": min_stock, "reorder_level": reorder_level, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": "Reorder level updated"}
