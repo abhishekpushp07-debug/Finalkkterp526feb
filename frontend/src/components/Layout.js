@@ -96,6 +96,12 @@ const Layout = () => {
       icon: Wallet,
       permission: 'advance_create' 
     },
+    { 
+      path: '/audit-trail', 
+      label: 'Audit Trail', 
+      icon: History,
+      permission: 'audit_view' 
+    },
   ];
 
   const settingsItems = [
