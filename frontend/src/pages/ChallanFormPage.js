@@ -170,7 +170,8 @@ const ChallanFormPage = () => {
     
     setLoading(true);
     try {
-      await challanAPI.createChallan(formData);
+      const submitData = { ...formData, discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
+      await challanAPI.createChallan(submitData);
       toast.success('Challan created successfully!');
       navigate('/challans');
     } catch (error) {
