@@ -196,6 +196,29 @@ const PaymentFormPage = () => {
           </Button>
         </div>
       </form>
+
+      {/* New Payment Type Dialog */}
+      <Dialog open={newTypeDialogOpen} onOpenChange={setNewTypeDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Add New Payment Type</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Name *</Label>
+              <Input value={newTypeForm.name} onChange={e => setNewTypeForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Tax Payment" data-testid="new-type-name" />
+            </div>
+            <div className="space-y-2">
+              <Label>Code (auto-generated if blank)</Label>
+              <Input value={newTypeForm.code} onChange={e => setNewTypeForm(f => ({ ...f, code: e.target.value }))} placeholder="e.g. tax_payment" data-testid="new-type-code" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setNewTypeDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleCreateNewType} disabled={savingType} className="btn-glossy-primary" data-testid="save-new-type-btn">
+              {savingType ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" />Create</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
