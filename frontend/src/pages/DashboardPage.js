@@ -327,7 +327,9 @@ const DashboardPage = () => {
               {hasPermission('checking_view') && <button onClick={() => navigate('/checking')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-violet-50 text-left transition-colors" data-testid="qa-checking"><div className="w-9 h-9 rounded-lg bg-violet-500 flex items-center justify-center"><CheckCircle className="w-4 h-4 text-white" /></div><span className="font-medium text-slate-700 text-sm">Checking</span><ArrowRight className="w-4 h-4 ml-auto text-slate-400" /></button>}
             </div>
           </div>
+          )}
 
+          {isWidgetVisible('recent_activity') && (
           <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <h2 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Recent Activity</h2>
             {activities.length === 0 ? (
