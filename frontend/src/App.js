@@ -22,6 +22,8 @@ import ReceiptFormPage from './pages/ReceiptFormPage';
 import CheckingPage from './pages/CheckingPage';
 import LedgersPage from './pages/LedgersPage';
 import ReportsPage from './pages/ReportsPage';
+import ChallanDetailPage from './pages/ChallanDetailPage';
+import BillDetailPage from './pages/BillDetailPage';
 import UsersPage from './pages/UsersPage';
 import PartiesPage from './pages/PartiesPage';
 import ProjectsSitesPage from './pages/ProjectsSitesPage';
