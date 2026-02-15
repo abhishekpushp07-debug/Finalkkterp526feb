@@ -287,7 +287,7 @@ const ReportsCenterPage = () => {
             <Select value={filters.site_id} onValueChange={v => setFilters(f => ({ ...f, site_id: v }))}>
               <SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="All Sites" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Sites</SelectItem>
+                <SelectItem value="all">All Sites</SelectItem>
                 {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
               </SelectContent>
             </Select>
