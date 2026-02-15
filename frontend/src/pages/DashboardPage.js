@@ -1,286 +1,392 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
-import { dashboardAPI, formatCurrency } from '../services/api';
-import { 
-  FileText, Receipt, CreditCard, Wallet, AlertCircle, 
-  TrendingUp, ArrowRight, Plus, CheckCircle, Clock, BarChart3
+import { formatCurrency } from '../services/api';
+import {
+  FileText, Receipt, CreditCard, Wallet, AlertCircle, TrendingUp, ArrowRight,
+  Plus, CheckCircle, Clock, BarChart3, Filter, X, ChevronRight, Package
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
+import axios from 'axios';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, Area, AreaChart
+  PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts';
 
-const CHART_COLORS = ['#0ea5e9', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#f97316'];
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+const BOLD_COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#ef4444'];
 
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
-  const { selectedSite, sites } = useSite();
+  const { sites } = useSite();
   const [stats, setStats] = useState(null);
   const [activities, setActivities] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  useEffect(() => { loadDashboard(); }, []);
+  // Filter state - defaults to 1 year
+  const [filters, setFilters] = useState({
+    site_ids: [],
+    from_date: new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10),
+    to_date: new Date().toISOString().slice(0, 10),
+    party_types: [],
+    bill_types: [],
+    checked_status: 'all'
+  });
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
     try {
+      const params = {};
+      if (filters.site_ids.length) params.site_ids = filters.site_ids.join(',');
+      if (filters.from_date) params.from_date = filters.from_date;
+      if (filters.to_date) params.to_date = filters.to_date;
+      if (filters.party_types.length) params.party_types = filters.party_types.join(',');
+      if (filters.bill_types.length) params.bill_types = filters.bill_types.join(',');
+      if (filters.checked_status !== 'all') params.checked_status = filters.checked_status;
+
       const [statsRes, activityRes, analyticsRes] = await Promise.all([
-        dashboardAPI.getStats(),
-        dashboardAPI.getRecentActivity(10),
-        dashboardAPI.getAnalytics()
+        api.get('/api/dashboard/stats', { params }),
+        api.get('/api/dashboard/recent-activity'),
+        api.get('/api/dashboard/analytics', { params })
       ]);
       setStats(statsRes.data);
       setActivities(activityRes.data.activities || []);
       setAnalytics(analyticsRes.data);
-    } catch (error) {
-      console.error('Failed to load dashboard:', error);
-      toast.error('Failed to load dashboard data');
+    } catch {
+      toast.error('Failed to load dashboard');
     } finally {
       setLoading(false);
     }
+  }, [filters]);
+
+  useEffect(() => { loadDashboard(); }, [loadDashboard]);
+
+  const toggleSite = (id) => {
+    setFilters(f => ({
+      ...f,
+      site_ids: f.site_ids.includes(id) ? f.site_ids.filter(s => s !== id) : [...f.site_ids, id]
+    }));
   };
 
-  const StatCard = ({ title, value, subValue, icon: Icon, color, onClick }) => (
-    <div onClick={onClick} className={`glass-card p-6 cursor-pointer hover:-translate-y-1 transition-all duration-300`} data-testid={`stat-${title.toLowerCase().replace(/\s/g, '-')}`}>
-      <div className="flex items-start justify-between mb-4">
-        <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center`}>
-          <Icon className="w-6 h-6 text-white" />
-        </div>
-        {subValue !== undefined && subValue > 0 && (
-          <span className="unchecked-badge flex items-center gap-1">
-            <AlertCircle className="w-3 h-3" />{subValue} unchecked
-          </span>
-        )}
-      </div>
-      <h3 className="text-3xl font-bold text-slate-800">{value}</h3>
-      <p className="text-slate-500 mt-1">{title}</p>
-    </div>
-  );
+  const selectAllSites = () => setFilters(f => ({ ...f, site_ids: [] }));
 
-  const QuickAction = ({ title, icon: Icon, color, onClick }) => (
-    <button onClick={onClick} className={`flex items-center gap-3 p-4 rounded-xl border border-slate-200 hover:border-transparent hover:shadow-lg transition-all duration-300 ${color}`} data-testid={`quick-action-${title.toLowerCase().replace(/\s/g, '-')}`}>
-      <Icon className="w-5 h-5" /><span className="font-medium">{title}</span><ArrowRight className="w-4 h-4 ml-auto" />
-    </button>
-  );
-
-  const getActivityIcon = (type) => {
-    switch (type) { case 'challan': return FileText; case 'bill': return Receipt; case 'payment': return CreditCard; default: return Clock; }
+  const togglePartyType = (pt) => {
+    setFilters(f => ({
+      ...f,
+      party_types: f.party_types.includes(pt) ? f.party_types.filter(p => p !== pt) : [...f.party_types, pt]
+    }));
   };
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
     return (
-      <div className="bg-white/95 backdrop-blur-sm border border-slate-200 rounded-xl p-3 shadow-lg">
-        <p className="font-medium text-slate-800 mb-1">{label}</p>
+      <div className="bg-slate-900/95 border border-slate-700 rounded-xl p-3 shadow-xl">
+        <p className="font-semibold text-white mb-1 text-xs">{label}</p>
         {payload.map((entry, i) => (
-          <p key={i} className="text-sm" style={{ color: entry.color }}>
-            {entry.name}: {formatCurrency(entry.value)}
-          </p>
+          <p key={i} className="text-xs" style={{ color: entry.color }}>{entry.name}: {formatCurrency(entry.value)}</p>
         ))}
       </div>
     );
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-96">
-        <div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" />
-      </div>
-    );
+  if (loading && !stats) {
+    return <div className="flex items-center justify-center h-96"><div className="animate-spin w-10 h-10 border-4 border-rose-500 border-t-transparent rounded-full" /></div>;
   }
 
+  const partyTypeOpts = [
+    { value: 'supplier', label: 'Supplier', color: 'bg-blue-500' },
+    { value: 'subcontractor', label: 'Subcontractor', color: 'bg-violet-500' },
+    { value: 'labour_contractor', label: 'Labour', color: 'bg-amber-500' },
+  ];
+
   return (
-    <div className="space-y-8 animate-slide-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-800">Welcome, {user?.name}!</h1>
-          <p className="text-slate-500 mt-1">{selectedSite ? `Currently viewing: ${selectedSite.name}` : 'Select a site to get started'}</p>
+    <div className="flex gap-0">
+      {/* Main Dashboard */}
+      <div className={`flex-1 space-y-6 animate-slide-in transition-all ${filtersOpen ? 'mr-72' : ''}`}>
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-black text-slate-900">Welcome, {user?.name}!</h1>
+            <p className="text-slate-500 mt-1">
+              Company-level overview &middot; {filters.site_ids.length === 0 ? 'All Sites' : `${filters.site_ids.length} site(s)`} &middot; Past {Math.round((new Date(filters.to_date) - new Date(filters.from_date)) / 86400000)} days
+            </p>
+          </div>
+          <Button variant={filtersOpen ? 'default' : 'outline'} onClick={() => setFiltersOpen(!filtersOpen)} className={filtersOpen ? 'bg-rose-500 hover:bg-rose-600 text-white' : ''} data-testid="toggle-filters-btn">
+            {filtersOpen ? <X className="w-4 h-4 mr-2" /> : <Filter className="w-4 h-4 mr-2" />}
+            {filtersOpen ? 'Close' : 'Filters'}
+          </Button>
         </div>
-        {!selectedSite && sites.length > 0 && (
-          <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0" />
-            <p className="text-sm text-yellow-800">Please select a site from the sidebar to create entries</p>
+
+        {/* KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4" data-testid="kpi-cards">
+          <div onClick={() => navigate('/challans')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-blue-500/20" data-testid="kpi-challans">
+            <FileText className="w-7 h-7 mb-2 opacity-80" />
+            <p className="text-3xl font-black">{stats?.challans?.total || 0}</p>
+            <p className="text-blue-100 text-sm mt-1">Challans</p>
+            {(stats?.challans?.unchecked || 0) > 0 && <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">{stats.challans.unchecked} unchecked</span>}
+          </div>
+          <div onClick={() => navigate('/bills')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-rose-500/20" data-testid="kpi-bills">
+            <Receipt className="w-7 h-7 mb-2 opacity-80" />
+            <p className="text-3xl font-black">{formatCurrency(stats?.bills?.total_amount || 0)}</p>
+            <p className="text-rose-100 text-sm mt-1">Bills ({stats?.bills?.total || 0})</p>
+            {(stats?.bills?.unchecked || 0) > 0 && <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">{stats.bills.unchecked} unchecked</span>}
+          </div>
+          <div onClick={() => navigate('/payments')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-emerald-500/20" data-testid="kpi-payments">
+            <CreditCard className="w-7 h-7 mb-2 opacity-80" />
+            <p className="text-3xl font-black">{formatCurrency(stats?.payments?.total_amount || 0)}</p>
+            <p className="text-emerald-100 text-sm mt-1">Payments ({stats?.payments?.total || 0})</p>
+          </div>
+          <div onClick={() => navigate('/expenses')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-amber-500/20" data-testid="kpi-expenses">
+            <Wallet className="w-7 h-7 mb-2 opacity-80" />
+            <p className="text-3xl font-black">{formatCurrency(stats?.expenses?.total_amount || 0)}</p>
+            <p className="text-amber-100 text-sm mt-1">Expenses ({stats?.expenses?.total || 0})</p>
+          </div>
+          <div onClick={() => navigate('/receipts')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-violet-500 to-violet-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-violet-500/20" data-testid="kpi-receipts">
+            <TrendingUp className="w-7 h-7 mb-2 opacity-80" />
+            <p className="text-3xl font-black">{formatCurrency(stats?.receipts?.total_amount || 0)}</p>
+            <p className="text-violet-100 text-sm mt-1">Govt Receipts</p>
+          </div>
+        </div>
+
+        {/* Alert */}
+        {(stats?.total_unchecked > 0 || stats?.pending_users > 0) && (
+          <div className="rounded-xl p-4 border-l-4 border-red-500 bg-red-50" data-testid="alert-bar">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
+              <p className="text-sm text-red-800 flex-1">
+                {stats?.total_unchecked > 0 && <strong>{stats.total_unchecked} entries</strong>}{stats?.total_unchecked > 0 && ' pending verification. '}
+                {stats?.pending_users > 0 && <strong>{stats.pending_users} users</strong>}{stats?.pending_users > 0 && ' awaiting approval.'}
+              </p>
+              {hasPermission('checking_view') && <Button size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-100" onClick={() => navigate('/checking')} data-testid="view-unchecked-btn">View</Button>}
+            </div>
           </div>
         )}
-      </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Challans" value={stats?.challans?.total || 0} subValue={stats?.challans?.unchecked || 0} icon={FileText} color="bg-gradient-to-br from-sky-400 to-sky-600" onClick={() => navigate('/challans')} />
-        <StatCard title="Bills" value={formatCurrency(stats?.bills?.total_amount || 0)} subValue={stats?.bills?.unchecked || 0} icon={Receipt} color="bg-gradient-to-br from-pink-400 to-pink-600" onClick={() => navigate('/bills')} />
-        <StatCard title="Payments" value={formatCurrency(stats?.payments?.total_amount || 0)} subValue={stats?.payments?.unchecked || 0} icon={CreditCard} color="bg-gradient-to-br from-emerald-400 to-emerald-600" onClick={() => navigate('/payments')} />
-        <StatCard title="Receipts" value={formatCurrency(stats?.receipts?.total_amount || 0)} icon={TrendingUp} color="bg-gradient-to-br from-yellow-400 to-yellow-500" onClick={() => navigate('/receipts')} />
-      </div>
-
-      {/* Alert Bar */}
-      {(stats?.total_unchecked > 0 || stats?.pending_users > 0) && (
-        <div className="glass-card p-4 border-l-4 border-red-500 bg-red-50/50">
-          <div className="flex flex-wrap items-center gap-4">
-            <AlertCircle className="w-6 h-6 text-red-500" />
-            <div className="flex-1">
-              <p className="font-medium text-slate-800">Attention Required</p>
-              <p className="text-sm text-slate-600">
-                {stats?.total_unchecked > 0 && `${stats.total_unchecked} unchecked entries pending verification. `}
-                {stats?.pending_users > 0 && `${stats.pending_users} users awaiting approval.`}
-              </p>
+        {/* Charts */}
+        {analytics && (
+          <div className="space-y-6">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-violet-500 flex items-center justify-center"><BarChart3 className="w-4 h-4 text-white" /></div>
+              <h2 className="text-xl font-bold text-slate-900">Analytics</h2>
             </div>
-            <div className="flex gap-2">
-              {stats?.total_unchecked > 0 && hasPermission('checking_view') && (
-                <Button onClick={() => navigate('/checking')} variant="outline" className="text-red-600 border-red-200 hover:bg-red-50" data-testid="view-unchecked-btn">View Unchecked</Button>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Monthly Trend */}
+              {analytics.monthly_trend?.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-monthly">
+                  <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Monthly Trend (12 months)</h3>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <AreaChart data={analytics.monthly_trend}>
+                      <defs>
+                        <linearGradient id="gBills" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3}/><stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/></linearGradient>
+                        <linearGradient id="gPay" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/><stop offset="95%" stopColor="#10b981" stopOpacity={0}/></linearGradient>
+                        <linearGradient id="gRec" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/><stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/></linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(0)}L` : v >= 1000 ? `${(v/1000).toFixed(0)}K` : v} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Legend />
+                      <Area type="monotone" dataKey="bills" name="Bills" stroke="#f43f5e" fill="url(#gBills)" strokeWidth={2.5} />
+                      <Area type="monotone" dataKey="payments" name="Payments" stroke="#10b981" fill="url(#gPay)" strokeWidth={2.5} />
+                      <Area type="monotone" dataKey="receipts" name="Receipts" stroke="#8b5cf6" fill="url(#gRec)" strokeWidth={2.5} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {/* Site Spending */}
+              {analytics.site_spending?.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-sites">
+                  <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Site-wise Spending</h3>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={analytics.site_spending} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                      <XAxis type="number" tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={v => v >= 100000 ? `${(v/100000).toFixed(0)}L` : `${(v/1000).toFixed(0)}K`} />
+                      <YAxis dataKey="name" type="category" tick={{ fontSize: 10, fill: '#334155', fontWeight: 600 }} width={90} />
+                      <Tooltip content={<CustomTooltip />} />
+                      <Bar dataKey="bills" name="Bills" fill="#f43f5e" radius={[0, 6, 6, 0]} />
+                      <Bar dataKey="payments" name="Payments" fill="#10b981" radius={[0, 6, 6, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {/* Party Distribution */}
+              {analytics.party_distribution?.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-party">
+                  <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Bills by Party Type</h3>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <PieChart>
+                      <Pie data={analytics.party_distribution} cx="50%" cy="50%" innerRadius={65} outerRadius={105} paddingAngle={4} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={{ stroke: '#94a3b8' }}>
+                        {analytics.party_distribution.map((_, i) => <Cell key={i} fill={BOLD_COLORS[i % BOLD_COLORS.length]} />)}
+                      </Pie>
+                      <Tooltip formatter={v => formatCurrency(v)} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {/* Expense Categories */}
+              {analytics.expense_categories?.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="chart-expense">
+                  <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Expense Categories</h3>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <PieChart>
+                      <Pie data={analytics.expense_categories} cx="50%" cy="50%" outerRadius={105} paddingAngle={3} dataKey="value" label={({ name, percent }) => percent > 0.05 ? `${name}` : ''}>
+                        {analytics.expense_categories.map((_, i) => <Cell key={i} fill={BOLD_COLORS[i % BOLD_COLORS.length]} />)}
+                      </Pie>
+                      <Tooltip formatter={v => formatCurrency(v)} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* Analytics Charts */}
-      {analytics && (
-        <>
-          <div className="flex items-center gap-3">
-            <BarChart3 className="w-6 h-6 text-sky-600" />
-            <h2 className="text-xl font-bold text-slate-800">Analytics Overview</h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Monthly Trend - Area Chart */}
-            {analytics.monthly_trend?.length > 0 && (
-              <div className="glass-card p-6" data-testid="chart-monthly-trend">
-                <h3 className="text-base font-semibold text-slate-700 mb-4">Monthly Bills vs Payments</h3>
-                <ResponsiveContainer width="100%" height={280}>
-                  <AreaChart data={analytics.monthly_trend}>
-                    <defs>
-                      <linearGradient id="billGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#ec4899" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#ec4899" stopOpacity={0}/>
-                      </linearGradient>
-                      <linearGradient id="payGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#64748b' }} />
-                    <YAxis tick={{ fontSize: 12, fill: '#64748b' }} tickFormatter={(v) => `₹${(v/100000).toFixed(0)}L`} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend />
-                    <Area type="monotone" dataKey="bills" name="Bills" stroke="#ec4899" fill="url(#billGrad)" strokeWidth={2} />
-                    <Area type="monotone" dataKey="payments" name="Payments" stroke="#10b981" fill="url(#payGrad)" strokeWidth={2} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-
-            {/* Site-wise Spending - Bar Chart */}
-            {analytics.site_spending?.length > 0 && (
-              <div className="glass-card p-6" data-testid="chart-site-spending">
-                <h3 className="text-base font-semibold text-slate-700 mb-4">Site-wise Spending</h3>
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={analytics.site_spending} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(v) => `₹${(v/100000).toFixed(0)}L`} />
-                    <YAxis dataKey="name" type="category" tick={{ fontSize: 11, fill: '#64748b' }} width={100} />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Legend />
-                    <Bar dataKey="bills" name="Bills" fill="#ec4899" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="payments" name="Payments" fill="#10b981" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-
-            {/* Party Distribution - Pie Chart */}
-            {analytics.party_distribution?.length > 0 && (
-              <div className="glass-card p-6" data-testid="chart-party-dist">
-                <h3 className="text-base font-semibold text-slate-700 mb-4">Bills by Party Type</h3>
-                <ResponsiveContainer width="100%" height={280}>
-                  <PieChart>
-                    <Pie data={analytics.party_distribution} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={4} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                      {analytics.party_distribution.map((_, i) => (
-                        <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-
-            {/* Expense Categories - Pie Chart */}
-            {analytics.expense_categories?.length > 0 && (
-              <div className="glass-card p-6" data-testid="chart-expense-cats">
-                <h3 className="text-base font-semibold text-slate-700 mb-4">Expense Categories</h3>
-                <ResponsiveContainer width="100%" height={280}>
-                  <PieChart>
-                    <Pie data={analytics.expense_categories} cx="50%" cy="50%" outerRadius={100} paddingAngle={2} dataKey="value" label={({ name, percent }) => percent > 0.05 ? `${name} ${(percent * 100).toFixed(0)}%` : ''}>
-                      {analytics.expense_categories.map((_, i) => (
-                        <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                    <Legend />
-                  </PieChart>
-                </ResponsiveContainer>
+            {/* Top Parties */}
+            {analytics.top_parties?.length > 0 && (
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" data-testid="top-parties">
+                <h3 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Top Parties by Billing</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {analytics.top_parties.map((p, i) => (
+                    <div key={i} className="rounded-xl p-4" style={{ backgroundColor: `${BOLD_COLORS[i % BOLD_COLORS.length]}10`, borderLeft: `4px solid ${BOLD_COLORS[i % BOLD_COLORS.length]}` }}>
+                      <p className="font-bold text-slate-800 text-sm truncate">{p.name}</p>
+                      <p className="text-lg font-black text-slate-900 mt-1">{formatCurrency(p.amount)}</p>
+                      <p className="text-xs text-slate-500">{p.bills} bills</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
-        </>
-      )}
+        )}
 
-      {/* Quick Actions & Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="glass-card p-6">
-          <h2 className="text-lg font-bold text-slate-800 mb-4">Quick Actions</h2>
-          <div className="space-y-3">
-            {hasPermission('challan_create') && selectedSite && (
-              <QuickAction title="New Challan" icon={Plus} color="hover:bg-sky-50 hover:text-sky-700" onClick={() => navigate('/challans/new')} />
-            )}
-            {hasPermission('bill_create') && (
-              <QuickAction title="New Bill" icon={Receipt} color="hover:bg-pink-50 hover:text-pink-700" onClick={() => navigate('/bills/new')} />
-            )}
-            {hasPermission('payment_create') && (
-              <QuickAction title="New Payment" icon={CreditCard} color="hover:bg-emerald-50 hover:text-emerald-700" onClick={() => navigate('/payments/new')} />
-            )}
-            {hasPermission('expense_create') && (
-              <QuickAction title="New Expense" icon={Wallet} color="hover:bg-yellow-50 hover:text-yellow-700" onClick={() => navigate('/expenses/new')} />
-            )}
-            {hasPermission('checking_view') && (
-              <QuickAction title="Checking Dashboard" icon={CheckCircle} color="hover:bg-teal-50 hover:text-teal-700" onClick={() => navigate('/checking')} />
-            )}
-          </div>
-        </div>
-
-        <div className="lg:col-span-2 glass-card p-6">
-          <h2 className="text-lg font-bold text-slate-800 mb-4">Recent Activity</h2>
-          {activities.length === 0 ? (
-            <div className="text-center py-8 text-slate-500">
-              <Clock className="w-12 h-12 mx-auto mb-3 text-slate-300" /><p>No recent activity</p>
+        {/* Quick Actions & Activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h2 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Quick Actions</h2>
+            <div className="space-y-2">
+              {hasPermission('bill_create') && <button onClick={() => navigate('/bills/new')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-rose-50 text-left transition-colors" data-testid="qa-new-bill"><div className="w-9 h-9 rounded-lg bg-rose-500 flex items-center justify-center"><Receipt className="w-4 h-4 text-white" /></div><span className="font-medium text-slate-700 text-sm">New Bill</span><ArrowRight className="w-4 h-4 ml-auto text-slate-400" /></button>}
+              {hasPermission('payment_create') && <button onClick={() => navigate('/payments/new')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-emerald-50 text-left transition-colors" data-testid="qa-new-payment"><div className="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center"><CreditCard className="w-4 h-4 text-white" /></div><span className="font-medium text-slate-700 text-sm">New Payment</span><ArrowRight className="w-4 h-4 ml-auto text-slate-400" /></button>}
+              {hasPermission('expense_create') && <button onClick={() => navigate('/expenses/new')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-amber-50 text-left transition-colors" data-testid="qa-new-expense"><div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center"><Wallet className="w-4 h-4 text-white" /></div><span className="font-medium text-slate-700 text-sm">New Expense</span><ArrowRight className="w-4 h-4 ml-auto text-slate-400" /></button>}
+              {hasPermission('checking_view') && <button onClick={() => navigate('/checking')} className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-violet-50 text-left transition-colors" data-testid="qa-checking"><div className="w-9 h-9 rounded-lg bg-violet-500 flex items-center justify-center"><CheckCircle className="w-4 h-4 text-white" /></div><span className="font-medium text-slate-700 text-sm">Checking</span><ArrowRight className="w-4 h-4 ml-auto text-slate-400" /></button>}
             </div>
-          ) : (
-            <div className="space-y-3">
-              {activities.map((activity, index) => {
-                const Icon = getActivityIcon(activity.type);
-                return (
-                  <div key={index} className="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                      activity.type === 'challan' ? 'bg-sky-100 text-sky-600' : activity.type === 'bill' ? 'bg-pink-100 text-pink-600' : 'bg-emerald-100 text-emerald-600'
-                    }`}><Icon className="w-5 h-5" /></div>
+          </div>
+
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h2 className="text-sm font-bold text-slate-700 mb-4 uppercase tracking-wide">Recent Activity</h2>
+            {activities.length === 0 ? (
+              <div className="text-center py-8 text-slate-400"><Clock className="w-10 h-10 mx-auto mb-2 opacity-50" /><p>No recent activity</p></div>
+            ) : (
+              <div className="space-y-2">
+                {activities.map((a, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${a.type === 'challan' ? 'bg-blue-100 text-blue-600' : a.type === 'bill' ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'}`}>
+                      {a.type === 'challan' ? <FileText className="w-4 h-4" /> : a.type === 'bill' ? <Receipt className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
+                    </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-slate-800 truncate">{activity.title}</p>
-                      <p className="text-sm text-slate-500">{activity.amount ? formatCurrency(activity.amount) : activity.status}</p>
+                      <p className="font-medium text-slate-800 text-sm truncate">{a.title}</p>
+                      <p className="text-xs text-slate-500">{a.amount ? formatCurrency(a.amount) : a.status}</p>
                     </div>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Side Filters Panel */}
+      {filtersOpen && (
+        <div className="fixed right-0 top-0 bottom-0 w-72 bg-white border-l border-slate-200 shadow-2xl z-40 overflow-y-auto p-5 space-y-5" data-testid="filters-panel">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-slate-900">Filters</h3>
+            <button onClick={() => setFiltersOpen(false)} className="p-1 hover:bg-slate-100 rounded"><X className="w-5 h-5 text-slate-500" /></button>
+          </div>
+
+          {/* Time Frame */}
+          <div className="space-y-2">
+            <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Time Frame</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: '1M', days: 30 }, { label: '3M', days: 90 }, { label: '6M', days: 180 },
+                { label: '1Y', days: 365 }, { label: '2Y', days: 730 }, { label: 'All', days: 3650 }
+              ].map(p => {
+                const fd = new Date(Date.now() - p.days * 86400000).toISOString().slice(0, 10);
+                const active = filters.from_date === fd;
+                return (
+                  <button key={p.label} onClick={() => setFilters(f => ({ ...f, from_date: fd }))}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} data-testid={`filter-${p.label}`}>
+                    {p.label}
+                  </button>
                 );
               })}
             </div>
-          )}
+            <div className="grid grid-cols-2 gap-2 mt-2">
+              <div><label className="text-xs text-slate-500">From</label><Input type="date" className="h-8 text-xs" value={filters.from_date} onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))} /></div>
+              <div><label className="text-xs text-slate-500">To</label><Input type="date" className="h-8 text-xs" value={filters.to_date} onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))} /></div>
+            </div>
+          </div>
+
+          {/* Sites */}
+          <div className="space-y-2">
+            <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Sites</Label>
+            <button onClick={selectAllSites} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${filters.site_ids.length === 0 ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} data-testid="filter-all-sites">
+              All Sites
+            </button>
+            <div className="space-y-1 max-h-48 overflow-y-auto">
+              {(sites || []).map(s => (
+                <label key={s.id} className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs">
+                  <input type="checkbox" checked={filters.site_ids.includes(s.id)} onChange={() => toggleSite(s.id)} className="rounded border-slate-300 text-blue-500" />
+                  <span className="truncate font-medium text-slate-700">{s.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Party Types */}
+          <div className="space-y-2">
+            <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Party Types</Label>
+            <div className="space-y-1">
+              {partyTypeOpts.map(pt => (
+                <label key={pt.value} className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs">
+                  <input type="checkbox" checked={filters.party_types.includes(pt.value)} onChange={() => togglePartyType(pt.value)} className="rounded border-slate-300" />
+                  <span className="font-medium text-slate-700">{pt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Checked Status */}
+          <div className="space-y-2">
+            <Label className="text-xs font-bold text-slate-600 uppercase tracking-wide">Verification</Label>
+            <div className="flex flex-wrap gap-1.5">
+              {['all', 'checked', 'unchecked'].map(s => (
+                <button key={s} onClick={() => setFilters(f => ({ ...f, checked_status: s }))}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-colors ${filters.checked_status === s ? 'bg-violet-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Reset */}
+          <Button variant="outline" size="sm" className="w-full" onClick={() => setFilters({ site_ids: [], from_date: new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10), to_date: new Date().toISOString().slice(0, 10), party_types: [], bill_types: [], checked_status: 'all' })} data-testid="reset-filters-btn">
+            Reset to Default (1 Year)
+          </Button>
         </div>
-      </div>
+      )}
     </div>
   );
 };
