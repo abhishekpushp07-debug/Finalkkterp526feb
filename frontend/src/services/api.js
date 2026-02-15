@@ -156,6 +156,23 @@ export const attachmentAPI = {
   getFileUrl: (path) => `${API}/files${path.replace('/uploads', '')}`,
 };
 
+// Inventory API
+export const inventoryAPI = {
+  getDashboard: (siteId) => axios.get(`${API}/inventory/dashboard`, { params: { site_id: siteId } }),
+  getStock: (params) => axios.get(`${API}/inventory/stock`, { params }),
+  getStockLedger: (itemId, params) => axios.get(`${API}/inventory/stock-ledger/${itemId}`, { params }),
+  createGRN: (data) => axios.post(`${API}/inventory/grn`, data),
+  createConsumption: (data) => axios.post(`${API}/inventory/consumption`, data),
+  createTransfer: (data) => axios.post(`${API}/inventory/transfer`, data),
+  getTransfers: (status) => axios.get(`${API}/inventory/transfers`, { params: { status } }),
+  approveTransfer: (id) => axios.post(`${API}/inventory/transfer/${id}/approve`),
+  createAdjustment: (data) => axios.post(`${API}/inventory/adjustment`, data),
+  getTransactions: (params) => axios.get(`${API}/inventory/transactions`, { params }),
+  getValuationReport: (siteId) => axios.get(`${API}/inventory/reports/valuation`, { params: { site_id: siteId } }),
+  getMovementReport: (params) => axios.get(`${API}/inventory/reports/movement`, { params }),
+  setReorderLevel: (stockId, minStock, reorderLevel) => axios.put(`${API}/inventory/stock/${stockId}/reorder`, null, { params: { min_stock: minStock, reorder_level: reorderLevel } }),
+};
+
 // Audit API
 export const auditAPI = {
   getLogs: (params) => axios.get(`${API}/audit-logs`, { params }),
