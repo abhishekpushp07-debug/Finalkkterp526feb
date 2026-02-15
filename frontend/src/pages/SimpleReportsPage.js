@@ -4,7 +4,7 @@ import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
   Truck, Building2, Users, CreditCard, TrendingUp,
-  ArrowLeft, ChevronRight, Loader2, Filter, Download
+  ArrowLeft, ChevronRight, Loader2, Filter, FileSpreadsheet, FileText
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
