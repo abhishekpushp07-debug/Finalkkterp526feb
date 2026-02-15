@@ -15,19 +15,16 @@ router = APIRouter(prefix="/api", tags=["Auth"])
 class CompanySignupRequest(BaseModel):
     company_name: str
     phone: str
-    password: str
     owner_name: str
 
 class EmployeeSignupRequest(BaseModel):
     company_code: str
     phone: str
-    password: str
     name: str
 
 class LoginRequest(BaseModel):
     company_code: str
     phone: str
-    password: str
 
 class ApproveUserRequest(BaseModel):
     user_id: str
