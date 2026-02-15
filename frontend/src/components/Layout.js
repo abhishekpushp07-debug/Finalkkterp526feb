@@ -207,6 +207,7 @@ const Layout = () => {
     if (path === '/reports') return location.pathname === '/reports';
     if (path.startsWith('/outstanding/')) return location.pathname === path;
     if (path.startsWith('/roznamcha/')) return location.pathname === path || location.pathname.startsWith(path + '/');
+    if (path === '/p2') return location.pathname === '/p2' || location.pathname.startsWith('/p2/');
     return location.pathname.startsWith(path);
   };
 
