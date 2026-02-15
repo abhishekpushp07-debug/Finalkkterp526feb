@@ -225,6 +225,41 @@ export const mastersAPI = {
   getSmartRate: (itemId, supplierId) => axios.get(`${MASTERS_API}/smart/rate`, { params: { item_id: itemId, supplier_id: supplierId } }),
 };
 
+// Site Transfer API
+export const siteTransferAPI = {
+  list: (params) => axios.get(`${API}/site-transfers`, { params }),
+  get: (id) => axios.get(`${API}/site-transfers/${id}`),
+  create: (data) => axios.post(`${API}/site-transfers`, data),
+  approve: (id) => axios.post(`${API}/site-transfers/${id}/approve`),
+  dispatch: (id) => axios.post(`${API}/site-transfers/${id}/dispatch`),
+  receive: (id) => axios.post(`${API}/site-transfers/${id}/receive`),
+  close: (id) => axios.post(`${API}/site-transfers/${id}/close`),
+};
+
+// Site Transfer Reports API
+export const siteTransferReportsAPI = {
+  catalog: () => axios.get(`${API}/site-transfer-reports/catalog`),
+  summary: (params) => axios.get(`${API}/site-transfer-reports/summary`, { params }),
+  inTransit: (params) => axios.get(`${API}/site-transfer-reports/in-transit`, { params }),
+  bySource: (params) => axios.get(`${API}/site-transfer-reports/by-source`, { params }),
+  byDestination: (params) => axios.get(`${API}/site-transfer-reports/by-destination`, { params }),
+  byItem: (params) => axios.get(`${API}/site-transfer-reports/by-item`, { params }),
+  register: (params) => axios.get(`${API}/site-transfer-reports/register`, { params }),
+  valueImpact: (params) => axios.get(`${API}/site-transfer-reports/value-impact`, { params }),
+  warehouseMovement: (params) => axios.get(`${API}/site-transfer-reports/warehouse-movement`, { params }),
+  delayedReceipts: (params) => axios.get(`${API}/site-transfer-reports/delayed-receipts`, { params }),
+  exceptions: (params) => axios.get(`${API}/site-transfer-reports/exceptions`, { params }),
+};
+
+// Outstanding API
+export const outstandingAPI = {
+  payables: (params) => axios.get(`${API}/outstanding/payables`, { params }),
+  receivables: (params) => axios.get(`${API}/outstanding/receivables`, { params }),
+  receivableEntries: (params) => axios.get(`${API}/outstanding/receivable-entries`, { params }),
+  createReceivableEntry: (data) => axios.post(`${API}/outstanding/receivable-entries`, data),
+  updateReceivableEntry: (id, data) => axios.put(`${API}/outstanding/receivable-entries/${id}`, data),
+};
+
 // Helper function to format currency
 export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', {
