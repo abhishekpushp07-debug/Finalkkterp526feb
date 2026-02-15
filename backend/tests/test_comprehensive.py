@@ -5,7 +5,7 @@ import requests
 import os
 import pytest
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001').rstrip('/')
 
 def get_auth_headers():
     r = requests.post(f"{BASE_URL}/api/auth/login", json={"company_code": "1234", "phone": "9876543210", "password": "password123"})
