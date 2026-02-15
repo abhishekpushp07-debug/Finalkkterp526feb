@@ -5,7 +5,7 @@ from typing import List, Optional
 from datetime import datetime, timezone
 import uuid
 
-from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
 
