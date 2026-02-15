@@ -243,10 +243,10 @@ class TestBankAccountsCRUD:
         assert response.status_code == 200
         data = response.json()
         assert "bank_account" in data
-        assert data["bank_account"]["bank_name"] == bank_data["bank_name"]
-        assert data["bank_account"]["account_no"] == bank_data["account_no"]
+        assert data["account"]["bank_name"] == bank_data["bank_name"]
+        assert data["account"]["account_no"] == bank_data["account_no"]
         print(f"Created bank account: {data['bank_account']['bank_name']} with id {data['bank_account']['id']}")
-        return data["bank_account"]["id"]
+        return data["account"]["id"]
     
     def test_update_bank_account(self, auth_token):
         """Test update bank account"""
@@ -263,7 +263,7 @@ class TestBankAccountsCRUD:
             }
         )
         assert create_response.status_code == 200
-        account_id = create_response.json()["bank_account"]["id"]
+        account_id = create_response.json()["account"]["id"]
         
         # Update the bank account
         update_data = {
