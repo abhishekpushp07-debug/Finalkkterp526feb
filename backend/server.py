@@ -1,11 +1,11 @@
 """
 Main FastAPI Application for Construction ERP
+Refactored: Auth & Inventory extracted to routers/
 """
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Query, UploadFile, File, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
@@ -15,43 +15,21 @@ from datetime import datetime, timezone, timedelta
 import uuid
 import shutil
 
-from models import (
-    Company, User, UserStatus, Permission, Designation,
-    Project, Site, Party, PartyType, Item, BankAccount,
-    Challan, ChallanStatus, ChallanLineItem, CheckedStatus,
-    Bill, BillLineItem, VoucherType, Payment, PaymentType,
-    Expense, GovtReceipt, Loan, InterestEntry,
-    StaffAdvance, SiteCashAllocation, AuditLog, NumberSeries
+# Import shared deps (db, auth helpers, etc.)
+from deps import (
+    db, client, get_current_user, require_permission, serialize_doc,
+    get_next_number, get_financial_year, create_audit_log, update_stock,
+    UPLOAD_DIR, security, logger
 )
-from auth import (
-    hash_password, verify_password, create_access_token, decode_access_token,
-    DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS, check_permission
-)
+from auth import DEFAULT_PERMISSIONS
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
-
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
-
-# Create upload directory
-UPLOAD_DIR = ROOT_DIR / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
 
 # Create the main app
 app = FastAPI(title="Construction ERP API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
-
-# Security
-security = HTTPBearer(auto_error=False)
-
-# Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
 
 # ==================== Helper Functions ====================
 
