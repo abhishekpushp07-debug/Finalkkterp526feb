@@ -28,7 +28,7 @@ const WalletSetupPage = () => {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/api/roznamcha/wallets?active=');
+      const res = await api.get('/api/roznamcha/wallets');
       setWallets(res.data.wallets || []);
     } catch { toast.error('Failed to load wallets'); }
     finally { setLoading(false); }
