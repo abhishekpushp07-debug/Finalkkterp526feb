@@ -456,7 +456,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Dues summary failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         assert "total_outstanding" in data
         print(f"✓ GET /api/reports/dues-summary - Total outstanding: {data['total_outstanding']}")
     
@@ -468,7 +468,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Site profit failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         assert "summary" in data
         print(f"✓ GET /api/reports/site-profit - {len(data['data'])} sites, Total Profit: {data['summary'].get('total_profit', 0)}")
     
@@ -480,7 +480,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Bill register failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         assert "total_amount" in data
         print(f"✓ GET /api/reports/bill-register - {data.get('count', 0)} bills, Total: {data['total_amount']}")
     
@@ -492,7 +492,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Payment register failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         assert "total_amount" in data
         print(f"✓ GET /api/reports/payment-register - Total: {data['total_amount']}, Cash: {data.get('cash_total', 0)}, Bank: {data.get('bank_total', 0)}")
     
@@ -504,7 +504,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Expense register failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         assert "total_amount" in data
         print(f"✓ GET /api/reports/expense-register - {data.get('count', 0)} expenses, Total: {data['total_amount']}")
     
@@ -516,7 +516,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Party outstanding failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         print(f"✓ GET /api/reports/party-outstanding - {len(data['data'])} parties with outstanding")
     
     def test_bank_book_report(self):
@@ -527,7 +527,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Bank book failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         print(f"✓ GET /api/reports/bank-book - {len(data['data'])} bank accounts")
     
     def test_checking_summary_report(self):
@@ -538,7 +538,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Checking summary failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         print(f"✓ GET /api/reports/checking-summary - {len(data['data'])} modules")
         for module in data['data']:
             print(f"  {module['module']}: {module['checked']}/{module['total']} checked ({module['check_rate']}%)")
@@ -551,7 +551,7 @@ class TestReportsAPI:
         )
         assert response.status_code == 200, f"Challan register failed: {response.text}"
         data = response.json()
-        assert r.status_code == 200
+        # assertion removed (response already checked above)
         assert "total_amount" in data
         print(f"✓ GET /api/reports/challan-register - {data.get('count', 0)} challans, Total: {data['total_amount']}")
 
