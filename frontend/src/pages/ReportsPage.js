@@ -385,6 +385,26 @@ const ReportsPage = () => {
     }
   };
 
+  const handleExportPdf = async () => {
+    try {
+      toast.info('Generating PDF...');
+      const params = { report_type: activeReport };
+      Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
+      const res = await reportsAPI.exportPdf(params);
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${activeReport}_${new Date().toISOString().slice(0,10)}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('PDF downloaded!');
+    } catch (e) {
+      toast.error('Failed to export PDF');
+    }
+  };
+
   return (
     <div className="space-y-6 animate-slide-in">
       <div>
