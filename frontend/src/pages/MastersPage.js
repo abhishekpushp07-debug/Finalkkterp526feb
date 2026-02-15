@@ -1,0 +1,859 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { 
+  Plus, Edit, Search, X, Save, Loader2, Package, Scale, Truck, Users, 
+  Folder, Receipt, Wrench, Building2, FileText, RefreshCw
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '../components/ui/select';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from '../components/ui/dialog';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
+
+// API helpers
+const mastersAPI = {
+  // Units
+  getUnits: (unitType) => axios.get(`${API}/units`, { params: { unit_type: unitType } }),
+  createUnit: (data) => axios.post(`${API}/units`, data),
+  updateUnit: (id, data) => axios.put(`${API}/units/${id}`, data),
+  deleteUnit: (id) => axios.delete(`${API}/units/${id}`),
+  // Item Categories
+  getItemCategories: () => axios.get(`${API}/item-categories`),
+  createItemCategory: (data) => axios.post(`${API}/item-categories`, data),
+  updateItemCategory: (id, data) => axios.put(`${API}/item-categories/${id}`, data),
+  // Expense Categories
+  getExpenseCategories: () => axios.get(`${API}/expense-categories`),
+  createExpenseCategory: (data) => axios.post(`${API}/expense-categories`, data),
+  updateExpenseCategory: (id, data) => axios.put(`${API}/expense-categories/${id}`, data),
+  // Vehicles
+  getVehicles: (type) => axios.get(`${API}/vehicles`, { params: { vehicle_type: type } }),
+  createVehicle: (data) => axios.post(`${API}/vehicles`, data),
+  updateVehicle: (id, data) => axios.put(`${API}/vehicles/${id}`, data),
+  // Labour Categories
+  getLabourCategories: () => axios.get(`${API}/labour-categories`),
+  createLabourCategory: (data) => axios.post(`${API}/labour-categories`, data),
+  // Equipment
+  getEquipment: (type) => axios.get(`${API}/equipment`, { params: { equipment_type: type } }),
+  createEquipment: (data) => axios.post(`${API}/equipment`, data),
+  // HSN Codes
+  getHSNCodes: (search) => axios.get(`${API}/hsn-codes`, { params: { search } }),
+  createHSNCode: (data) => axios.post(`${API}/hsn-codes`, data),
+  // Departments
+  getDepartments: () => axios.get(`${API}/departments`),
+  createDepartment: (data) => axios.post(`${API}/departments`, data),
+  // Item-Unit Mappings
+  getItemUnitMappings: (itemId) => axios.get(`${API}/item-unit-mappings`, { params: { item_id: itemId } }),
+  createItemUnitMapping: (data) => axios.post(`${API}/item-unit-mappings`, data),
+  deleteItemUnitMapping: (id) => axios.delete(`${API}/item-unit-mappings/${id}`),
+  // Item-Supplier Mappings
+  getItemSupplierMappings: (itemId, supplierId) => axios.get(`${API}/item-supplier-mappings`, { params: { item_id: itemId, supplier_id: supplierId } }),
+  createItemSupplierMapping: (data) => axios.post(`${API}/item-supplier-mappings`, data),
+  updateItemSupplierMapping: (id, data) => axios.put(`${API}/item-supplier-mappings/${id}`, data),
+  // Site-Party Mappings
+  getSitePartyMappings: (siteId, partyId) => axios.get(`${API}/site-party-mappings`, { params: { site_id: siteId, party_id: partyId } }),
+  createSitePartyMapping: (data) => axios.post(`${API}/site-party-mappings`, data),
+  deleteSitePartyMapping: (id) => axios.delete(`${API}/site-party-mappings/${id}`),
+  // Rate Contracts
+  getRateContracts: (supplierId, itemId) => axios.get(`${API}/rate-contracts`, { params: { supplier_id: supplierId, item_id: itemId } }),
+  createRateContract: (data) => axios.post(`${API}/rate-contracts`, data),
+};
+
+const UNIT_TYPES = ['weight', 'volume', 'count', 'length', 'area', 'time', 'lumpsum'];
+const VEHICLE_TYPES = ['truck', 'tipper', 'jcb', 'mixer', 'crane', 'dumper', 'car', 'bike', 'auto'];
+const EQUIPMENT_TYPES = ['heavy', 'light', 'tools'];
+const OWNER_TYPES = ['own', 'hired'];
+
+// Units Tab Component
+const UnitsTab = ({ hasPermission }) => {
+  const [units, setUnits] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [form, setForm] = useState({ name: '', symbol: '', unit_type: 'count', conversion_factor: 1.0 });
+
+  const loadUnits = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getUnits(typeFilter || undefined);
+      setUnits(res.data.units || []);
+    } catch { toast.error('Failed to load units'); }
+    finally { setLoading(false); }
+  }, [typeFilter]);
+
+  useEffect(() => { loadUnits(); }, [loadUnits]);
+
+  const openCreate = () => {
+    setEditItem(null);
+    setForm({ name: '', symbol: '', unit_type: 'count', conversion_factor: 1.0 });
+    setDialogOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setForm({ name: item.name, symbol: item.symbol, unit_type: item.unit_type, conversion_factor: item.conversion_factor });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name || !form.symbol) { toast.error('Name and Symbol are required'); return; }
+    setSaving(true);
+    try {
+      if (editItem) {
+        await mastersAPI.updateUnit(editItem.id, form);
+        toast.success('Unit updated');
+      } else {
+        await mastersAPI.createUnit(form);
+        toast.success('Unit created');
+      }
+      setDialogOpen(false);
+      loadUnits();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  const filtered = units.filter(u => !search || u.name.toLowerCase().includes(search.toLowerCase()) || u.symbol.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="pl-10 w-48" data-testid="search-units" />
+          </div>
+          <Select value={typeFilter || "all"} onValueChange={(v) => setTypeFilter(v === "all" ? "" : v)}>
+            <SelectTrigger className="w-40"><SelectValue placeholder="All Types" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              {UNIT_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        {hasPermission('master_item') && (
+          <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-unit-btn">
+            <Plus className="w-4 h-4 mr-1" />Add Unit
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-12"><Scale className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No units found</p></div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          {filtered.map(unit => (
+            <div key={unit.id} className="bg-white rounded-lg border p-3 hover:shadow-md transition-shadow" data-testid={`unit-card-${unit.id}`}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-bold text-lg text-sky-600">{unit.symbol}</span>
+                  <p className="text-sm text-slate-600">{unit.name}</p>
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-500 capitalize">{unit.unit_type}</span>
+                </div>
+                {hasPermission('master_item') && (
+                  <Button size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Unit' : 'New Unit'}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Kilogram" data-testid="unit-name" /></div>
+              <div className="space-y-2"><Label>Symbol *</Label><Input value={form.symbol} onChange={(e) => setForm({ ...form, symbol: e.target.value })} placeholder="Kg" data-testid="unit-symbol" /></div>
+              <div className="space-y-2">
+                <Label>Type</Label>
+                <Select value={form.unit_type} onValueChange={(v) => setForm({ ...form, unit_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{UNIT_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2"><Label>Conversion Factor</Label><Input type="number" step="0.001" value={form.conversion_factor} onChange={(e) => setForm({ ...form, conversion_factor: parseFloat(e.target.value) || 1 })} /></div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-unit-btn">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Item Categories Tab Component
+const ItemCategoriesTab = ({ hasPermission }) => {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [form, setForm] = useState({ name: '', code: '', description: '' });
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getItemCategories();
+      setCategories(res.data.categories || []);
+    } catch { toast.error('Failed to load categories'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { loadCategories(); }, [loadCategories]);
+
+  const openCreate = () => {
+    setEditItem(null);
+    setForm({ name: '', code: '', description: '' });
+    setDialogOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setForm({ name: item.name, code: item.code || '', description: item.description || '' });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name) { toast.error('Name is required'); return; }
+    setSaving(true);
+    try {
+      if (editItem) {
+        await mastersAPI.updateItemCategory(editItem.id, form);
+        toast.success('Category updated');
+      } else {
+        await mastersAPI.createItemCategory(form);
+        toast.success('Category created');
+      }
+      setDialogOpen(false);
+      loadCategories();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">{categories.length} categories</p>
+        {hasPermission('master_item') && (
+          <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-item-category-btn">
+            <Plus className="w-4 h-4 mr-1" />Add Category
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : categories.length === 0 ? (
+        <div className="text-center py-12"><Folder className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No categories found</p></div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          {categories.map(cat => (
+            <div key={cat.id} className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg border border-amber-200 p-3 hover:shadow-md transition-shadow cursor-pointer" onClick={() => openEdit(cat)} data-testid={`category-card-${cat.id}`}>
+              <div className="flex items-center gap-2">
+                <Package className="w-5 h-5 text-amber-500" />
+                <div>
+                  <p className="font-medium text-slate-800">{cat.name}</p>
+                  {cat.code && <p className="text-xs text-slate-500">{cat.code}</p>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Category' : 'New Category'}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Category name" data-testid="category-name" /></div>
+            <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="CEM" data-testid="category-code" /></div>
+            <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Optional" /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-category-btn">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Expense Categories Tab
+const ExpenseCategoriesTab = ({ hasPermission }) => {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [form, setForm] = useState({ name: '', code: '', gl_code: '', is_reimbursable: false, requires_approval: false });
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getExpenseCategories();
+      setCategories(res.data.categories || []);
+    } catch { toast.error('Failed to load categories'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { loadCategories(); }, [loadCategories]);
+
+  const openCreate = () => {
+    setEditItem(null);
+    setForm({ name: '', code: '', gl_code: '', is_reimbursable: false, requires_approval: false });
+    setDialogOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setForm({ name: item.name, code: item.code || '', gl_code: item.gl_code || '', is_reimbursable: item.is_reimbursable || false, requires_approval: item.requires_approval || false });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.name) { toast.error('Name is required'); return; }
+    setSaving(true);
+    try {
+      if (editItem) {
+        await mastersAPI.updateExpenseCategory(editItem.id, form);
+        toast.success('Category updated');
+      } else {
+        await mastersAPI.createExpenseCategory(form);
+        toast.success('Category created');
+      }
+      setDialogOpen(false);
+      loadCategories();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">{categories.length} expense categories</p>
+        {hasPermission('master_item') && (
+          <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-expense-category-btn">
+            <Plus className="w-4 h-4 mr-1" />Add Category
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full table-glossy">
+            <thead><tr><th>Code</th><th>Name</th><th>GL Code</th><th>Flags</th><th>Actions</th></tr></thead>
+            <tbody>
+              {categories.map(cat => (
+                <tr key={cat.id}>
+                  <td className="font-medium text-slate-500">{cat.code || '-'}</td>
+                  <td className="font-medium text-slate-800">{cat.name}</td>
+                  <td className="text-sm text-slate-500">{cat.gl_code || '-'}</td>
+                  <td>
+                    {cat.is_reimbursable && <span className="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs mr-1">Reimb.</span>}
+                    {cat.requires_approval && <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-700 text-xs">Approval</span>}
+                  </td>
+                  <td>{hasPermission('master_item') && <Button size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Expense Category' : 'New Expense Category'}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Fuel & Diesel" /></div>
+              <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="FUEL" /></div>
+              <div className="space-y-2"><Label>GL Code</Label><Input value={form.gl_code} onChange={(e) => setForm({ ...form, gl_code: e.target.value })} placeholder="5001" /></div>
+            </div>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={form.is_reimbursable} onChange={(e) => setForm({ ...form, is_reimbursable: e.target.checked })} className="rounded" />
+                <span className="text-sm">Reimbursable</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={form.requires_approval} onChange={(e) => setForm({ ...form, requires_approval: e.target.checked })} className="rounded" />
+                <span className="text-sm">Requires Approval</span>
+              </label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Vehicles Tab
+const VehiclesTab = ({ hasPermission }) => {
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editItem, setEditItem] = useState(null);
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({ vehicle_no: '', vehicle_type: 'truck', owner_type: 'own', capacity: '' });
+
+  const loadVehicles = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getVehicles();
+      setVehicles(res.data.vehicles || []);
+    } catch { toast.error('Failed to load vehicles'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { loadVehicles(); }, [loadVehicles]);
+
+  const openCreate = () => {
+    setEditItem(null);
+    setForm({ vehicle_no: '', vehicle_type: 'truck', owner_type: 'own', capacity: '' });
+    setDialogOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setEditItem(item);
+    setForm({ vehicle_no: item.vehicle_no, vehicle_type: item.vehicle_type, owner_type: item.owner_type, capacity: item.capacity || '' });
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    if (!form.vehicle_no) { toast.error('Vehicle number is required'); return; }
+    setSaving(true);
+    try {
+      if (editItem) {
+        await mastersAPI.updateVehicle(editItem.id, form);
+        toast.success('Vehicle updated');
+      } else {
+        await mastersAPI.createVehicle(form);
+        toast.success('Vehicle created');
+      }
+      setDialogOpen(false);
+      loadVehicles();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  const filtered = vehicles.filter(v => !search || v.vehicle_no.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search vehicles..." className="pl-10 w-48" />
+        </div>
+        {hasPermission('master_item') && (
+          <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-vehicle-btn">
+            <Plus className="w-4 h-4 mr-1" />Add Vehicle
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-12"><Truck className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No vehicles found</p></div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filtered.map(v => (
+            <div key={v.id} className="bg-white rounded-lg border p-3 hover:shadow-md transition-shadow cursor-pointer" onClick={() => openEdit(v)}>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-100 to-blue-100 flex items-center justify-center">
+                  <Truck className="w-5 h-5 text-sky-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-bold text-slate-800">{v.vehicle_no}</p>
+                  <div className="flex gap-2 text-xs">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 capitalize">{v.vehicle_type}</span>
+                    <span className={`px-2 py-0.5 rounded ${v.owner_type === 'own' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{v.owner_type}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Vehicle' : 'New Vehicle'}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2"><Label>Vehicle Number *</Label><Input value={form.vehicle_no} onChange={(e) => setForm({ ...form, vehicle_no: e.target.value.toUpperCase() })} placeholder="GJ01AB1234" /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Vehicle Type</Label>
+                <Select value={form.vehicle_type} onValueChange={(v) => setForm({ ...form, vehicle_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{VEHICLE_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Owner Type</Label>
+                <Select value={form.owner_type} onValueChange={(v) => setForm({ ...form, owner_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{OWNER_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2"><Label>Capacity</Label><Input value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} placeholder="10 MT" /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Labour Categories Tab
+const LabourCategoriesTab = ({ hasPermission }) => {
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ name: '', code: '', daily_rate: 0, overtime_rate: 0 });
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getLabourCategories();
+      setCategories(res.data.categories || []);
+    } catch { toast.error('Failed to load categories'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { loadCategories(); }, [loadCategories]);
+
+  const handleSave = async () => {
+    if (!form.name) { toast.error('Name is required'); return; }
+    setSaving(true);
+    try {
+      await mastersAPI.createLabourCategory(form);
+      toast.success('Category created');
+      setDialogOpen(false);
+      loadCategories();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">{categories.length} labour categories</p>
+        {hasPermission('master_item') && (
+          <Button onClick={() => { setForm({ name: '', code: '', daily_rate: 0, overtime_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
+            <Plus className="w-4 h-4 mr-1" />Add Category
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full table-glossy">
+            <thead><tr><th>Code</th><th>Name</th><th className="text-right">Daily Rate</th><th className="text-right">OT Rate</th></tr></thead>
+            <tbody>
+              {categories.map(cat => (
+                <tr key={cat.id}>
+                  <td className="font-medium text-slate-500">{cat.code || '-'}</td>
+                  <td className="font-medium text-slate-800">{cat.name}</td>
+                  <td className="text-right">₹{cat.daily_rate?.toLocaleString('en-IN')}</td>
+                  <td className="text-right">₹{cat.overtime_rate?.toLocaleString('en-IN')}/hr</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>New Labour Category</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Mistry / Mason" /></div>
+              <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="MSTY" /></div>
+              <div className="space-y-2"><Label>Daily Rate (₹)</Label><Input type="number" value={form.daily_rate} onChange={(e) => setForm({ ...form, daily_rate: parseFloat(e.target.value) || 0 })} /></div>
+              <div className="col-span-2 space-y-2"><Label>Overtime Rate (₹/hr)</Label><Input type="number" value={form.overtime_rate} onChange={(e) => setForm({ ...form, overtime_rate: parseFloat(e.target.value) || 0 })} /></div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Equipment Tab
+const EquipmentTab = ({ hasPermission }) => {
+  const [equipment, setEquipment] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 });
+
+  const loadEquipment = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getEquipment();
+      setEquipment(res.data.equipment || []);
+    } catch { toast.error('Failed to load equipment'); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { loadEquipment(); }, [loadEquipment]);
+
+  const handleSave = async () => {
+    if (!form.name) { toast.error('Name is required'); return; }
+    setSaving(true);
+    try {
+      await mastersAPI.createEquipment(form);
+      toast.success('Equipment created');
+      setDialogOpen(false);
+      loadEquipment();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-500">{equipment.length} equipment items</p>
+        {hasPermission('master_item') && (
+          <Button onClick={() => { setForm({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
+            <Plus className="w-4 h-4 mr-1" />Add Equipment
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : equipment.length === 0 ? (
+        <div className="text-center py-12"><Wrench className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No equipment found</p></div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {equipment.map(eq => (
+            <div key={eq.id} className="bg-white rounded-lg border p-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
+                  <Wrench className="w-5 h-5 text-emerald-600" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-medium text-slate-800">{eq.name}</p>
+                  <div className="flex gap-2 text-xs">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 capitalize">{eq.equipment_type}</span>
+                    <span className={`px-2 py-0.5 rounded ${eq.owner_type === 'own' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{eq.owner_type}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">₹{eq.hourly_rate}/hr • ₹{eq.daily_rate}/day</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>New Equipment</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="JCB / Excavator" /></div>
+              <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="JCB1" /></div>
+              <div className="space-y-2">
+                <Label>Type</Label>
+                <Select value={form.equipment_type} onValueChange={(v) => setForm({ ...form, equipment_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{EQUIPMENT_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Owner Type</Label>
+                <Select value={form.owner_type} onValueChange={(v) => setForm({ ...form, owner_type: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{OWNER_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2"><Label>Hourly Rate (₹)</Label><Input type="number" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: parseFloat(e.target.value) || 0 })} /></div>
+              <div className="space-y-2"><Label>Daily Rate (₹)</Label><Input type="number" value={form.daily_rate} onChange={(e) => setForm({ ...form, daily_rate: parseFloat(e.target.value) || 0 })} /></div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// HSN Codes Tab
+const HSNCodesTab = ({ hasPermission }) => {
+  const [codes, setCodes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({ code: '', description: '', gst_rate: 18 });
+
+  const loadCodes = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await mastersAPI.getHSNCodes(search || undefined);
+      setCodes(res.data.hsn_codes || []);
+    } catch { toast.error('Failed to load HSN codes'); }
+    finally { setLoading(false); }
+  }, [search]);
+
+  useEffect(() => { const timeout = setTimeout(loadCodes, 300); return () => clearTimeout(timeout); }, [loadCodes]);
+
+  const handleSave = async () => {
+    if (!form.code || !form.description) { toast.error('Code and description are required'); return; }
+    setSaving(true);
+    try {
+      await mastersAPI.createHSNCode(form);
+      toast.success('HSN code created');
+      setDialogOpen(false);
+      loadCodes();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search HSN..." className="pl-10 w-48" />
+        </div>
+        {hasPermission('master_item') && (
+          <Button onClick={() => { setForm({ code: '', description: '', gst_rate: 18 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
+            <Plus className="w-4 h-4 mr-1" />Add HSN Code
+          </Button>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full table-glossy">
+            <thead><tr><th>HSN Code</th><th>Description</th><th className="text-right">GST Rate</th></tr></thead>
+            <tbody>
+              {codes.map(hsn => (
+                <tr key={hsn.id}>
+                  <td className="font-bold text-sky-600">{hsn.code}</td>
+                  <td className="text-slate-700">{hsn.description}</td>
+                  <td className="text-right"><span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700">{hsn.gst_rate}%</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>New HSN Code</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2"><Label>HSN Code *</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="2523" /></div>
+            <div className="space-y-2"><Label>Description *</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Portland cement" /></div>
+            <div className="space-y-2"><Label>GST Rate (%)</Label><Input type="number" value={form.gst_rate} onChange={(e) => setForm({ ...form, gst_rate: parseFloat(e.target.value) || 0 })} /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Main Masters Page Component
+const MastersPage = () => {
+  const { hasPermission } = useAuth();
+  const [activeTab, setActiveTab] = useState('units');
+
+  return (
+    <div className="space-y-6 animate-slide-in">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800" data-testid="masters-title">Data Masters</h1>
+          <p className="text-slate-500 mt-1">Manage all master data for smart selections</p>
+        </div>
+      </div>
+
+      <div className="glass-card p-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6 flex flex-wrap gap-1">
+            <TabsTrigger value="units" className="flex items-center gap-1"><Scale className="w-4 h-4" /><span className="hidden sm:inline">Units</span></TabsTrigger>
+            <TabsTrigger value="item-categories" className="flex items-center gap-1"><Folder className="w-4 h-4" /><span className="hidden sm:inline">Item Categories</span></TabsTrigger>
+            <TabsTrigger value="expense-categories" className="flex items-center gap-1"><Receipt className="w-4 h-4" /><span className="hidden sm:inline">Expense Categories</span></TabsTrigger>
+            <TabsTrigger value="vehicles" className="flex items-center gap-1"><Truck className="w-4 h-4" /><span className="hidden sm:inline">Vehicles</span></TabsTrigger>
+            <TabsTrigger value="labour" className="flex items-center gap-1"><Users className="w-4 h-4" /><span className="hidden sm:inline">Labour</span></TabsTrigger>
+            <TabsTrigger value="equipment" className="flex items-center gap-1"><Wrench className="w-4 h-4" /><span className="hidden sm:inline">Equipment</span></TabsTrigger>
+            <TabsTrigger value="hsn" className="flex items-center gap-1"><FileText className="w-4 h-4" /><span className="hidden sm:inline">HSN Codes</span></TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="units"><UnitsTab hasPermission={hasPermission} /></TabsContent>
+          <TabsContent value="item-categories"><ItemCategoriesTab hasPermission={hasPermission} /></TabsContent>
+          <TabsContent value="expense-categories"><ExpenseCategoriesTab hasPermission={hasPermission} /></TabsContent>
+          <TabsContent value="vehicles"><VehiclesTab hasPermission={hasPermission} /></TabsContent>
+          <TabsContent value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>
+          <TabsContent value="equipment"><EquipmentTab hasPermission={hasPermission} /></TabsContent>
+          <TabsContent value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default MastersPage;
