@@ -1,7 +1,7 @@
 # Construction ERP - Product Requirements Document
 
 ## Overview
-Production-ready ERP for Indian Government Contractor with multi-site inventory management, smart data entry, and comprehensive reports center.
+Production-ready ERP for Indian Government Contractor with multi-site inventory management, smart data entry, comprehensive reports center, and physical stock counting.
 
 ## Demo: Company Code 1234 | Phone 9876543210 | Password password123
 
@@ -14,88 +14,78 @@ Production-ready ERP for Indian Government Contractor with multi-site inventory 
 - Payments CRUD + edit + cash/bank toggle
 - Expenses CRUD + edit + 14 categories
 - Government Receipts + TDS/GST/Retention deductions
-- Checking Dashboard (verify/reject with comments, unchecked=RED)
+- Checking Dashboard (verify/reject with comments)
 - Dashboard Analytics (4 Recharts: monthly trend, site spending, party distribution, expense categories)
 
 ### Inventory Management
-- Inventory Dashboard: Stats, quick actions, site-wise summary, recent transactions
-- GRN, Consumption, Stock Transfer, Adjustment, Current Stock, Stock Ledger
-- Reports: Stock Valuation, Movement Report
-- Reorder Level: Min stock and reorder levels per item per site
+- Inventory Dashboard, GRN, Consumption, Stock Transfer, Adjustment
+- Current Stock, Stock Ledger, Reports (Valuation, Movement)
+- Reorder Levels
+- **Physical Stock Counting** (NEW Feb 2026): Create count sessions, auto-compare system vs physical qty, variance calculation, approve/reject with auto-adjustment
 
 ### Smart Masters & Data Entry
-- Data Masters Page (`/settings/masters`) with 7 tabs (Units, Categories, Vehicles, etc.)
-- Smart Selector Components (SmartSelectors.js) for typeahead data entry
-- Mapping Tables: Item-Unit, Item-Supplier, Site-Party, Rate Contracts
+- Data Masters Page with 7 tabs (Units, Categories, Vehicles, etc.)
+- Smart Selector Components for typeahead data entry
+- Mapping Tables: Item-Unit, Item-Supplier, Site-Party
 
-### Comprehensive Reports Center (NEW - Feb 2026)
-- **60 reports across 5 sections**, all querying real MongoDB data
-- **Section 1: Financial Reports (12)**: Financial Summary, Bills Analysis, Payments Analysis, Govt Receipts Analysis, Expenses Analysis, Cash Flow, Profitability, Budget vs Actual, Tax Summary, Bank Reconciliation, Outstanding Payables, Outstanding Receivables
-- **Section 2: Inventory Reports (12)**: Stock Summary, Movement Summary, GRN Register, Consumption Analysis, Transfer Register, Reorder Analysis, ABC Analysis, Dead Stock, Rate Variance, Supplier-wise Purchase, Site-wise Stock, Expiry Tracking
-- **Section 3: Project & Site Reports (12)**: Project Overview, Site Performance, Cost Analysis, Progress Tracking, Resource Utilization, Material vs Budget, Labour Analysis, Equipment Utilization, Subcontractor Performance, Daily/Weekly/Monthly Reviews
-- **Section 4: Party & Vendor Reports (12)**: Supplier Analysis, Party Ledger, Subcontractor Analysis, Labour Contractor Analysis, Outstanding Summary, Payment History, Credit Analysis, New/Inactive Parties, Rate Comparison, Compliance Status, Transaction Summary
-- **Section 5: Operations & Compliance (12)**: Challan Register, Checking Status, Approval Workflow, Audit Trail, User Activity, Data Quality, Document Aging, Exception Report, Compliance Checklist, KPI Dashboard, Challan-Bill Mismatch, Operations Summary
-- **Features**: Drill-down navigation (Home → Section → Report), Period/Site/Date filters, Excel/PDF export, Summary cards, Data tables, Charts (monthly trends)
-- **Backend**: `/app/backend/routers/reports_comprehensive.py` with 60+ endpoints
-- **Frontend**: `/app/frontend/src/pages/ReportsCenterPage.js`
+### Comprehensive Reports Center (60 Reports)
+- 5 sections × 12 reports each, all querying real MongoDB data
+- Financial, Inventory, Project & Site, Party & Vendor, Operations & Compliance
+- Drill-down navigation, Period/Site/Date filters, Excel/PDF export
 
 ### Financial Modules
 - Loans & Interest, Staff Advances
 
-### Ledgers & Reports
-- Party Ledger, Original 9 Report Types (old), Excel + PDF Export
-
-### Settings
-- Projects, Sites, Parties, Items, Banks, Designations, Users (all CRUD)
-- Data Masters, Mappings, Audit Trail
+### Settings & Admin
+- Projects, Sites, Parties, Items, Banks, Designations, Users
+- Audit Trail Viewer
 
 ## Technical Architecture
 
-### Backend (`/app/backend`)
-- `server.py` - Main FastAPI app (~3500 lines)
-- `routers/masters.py` - Smart Masters API router
-- `routers/reports_comprehensive.py` - 60 report endpoints
-- `models.py` - All Pydantic models
-- `seed_masters.py` - Seeds standard master data
-- `auth.py` - Authentication logic
+### Backend (`/app/backend`) - Modular Router Architecture
+- `deps.py` - Shared dependencies (db, auth helpers, utility functions)
+- `server.py` (~2,544 lines) - Settings, Transactions, Dashboard, Legacy Reports, Uploads
+- `routers/auth.py` (251 lines) - Auth, Users, Designations, Permissions
+- `routers/inventory.py` (287 lines) - Inventory Management
+- `routers/stock_count.py` - Physical Stock Counting
+- `routers/masters.py` - Smart Masters APIs
+- `routers/reports_comprehensive.py` - 60 Report endpoints
+- `auth.py` - JWT/bcrypt auth logic
+- `models.py` - Pydantic models
 
 ### Frontend (`/app/frontend/src`)
-- `pages/ReportsCenterPage.js` - Comprehensive Reports Center UI
-- `pages/MastersPage.js` - Master management UI
-- `components/SmartSelectors.js` - Reusable smart selectors
-- `services/api.js` - API service
+- `pages/ReportsCenterPage.js` - 60-report Reports Center
+- `pages/StockCountPage.js` - Physical Stock Count UI
+- `pages/MastersPage.js` - Master data management
+- `components/SmartSelectors.js` - Typeahead selectors
 
-### Database Collections (MongoDB)
-Core: `companies`, `users`, `projects`, `sites`, `parties`, `items`, `banks`
-Transactions: `challans`, `bills`, `payments`, `expenses`, `govt_receipts`
-Inventory: `inventory_stock`, `stock_transactions`, `stock_transfers`
-Financial: `loans`, `interest_entries`, `staff_advances`
-Masters: `units`, `item_categories`, `expense_categories`, `vehicles`, `labour_categories`, `equipment`, `hsn_codes`, `item_unit_mappings`, `item_supplier_mappings`, `site_party_mappings`
-System: `audit_logs`, `number_series`
+### Database (MongoDB)
+Core: companies, users, projects, sites, parties, items, bank_accounts
+Transactions: challans, bills, payments, expenses, govt_receipts
+Inventory: inventory_stock, stock_transactions, stock_transfers, **stock_counts**
+Financial: loans, interest_entries, staff_advances
+Masters: units, item_categories, expense_categories, vehicles, labour_categories, equipment, hsn_codes
+System: audit_logs, number_series
+
+## Testing
+- 176 pytest tests all passing
+- E2E testing via testing_agent: iterations 10, 11 (100% pass rates)
 
 ## Completed Backlog
-
-### P0 - All Complete
 - [x] Smart Selectors in all forms
-- [x] Attachment uploads on Payments/Expenses
-- [x] Comprehensive Reports Center (60 reports, 5 sections)
-
-### P1 - All Complete
-- [x] Item-Supplier/Unit Mapping UI
-- [x] Stock Ledger and Inventory Reports pages
-- [x] Backend refactoring started (masters.py + reports_comprehensive.py routers)
+- [x] Comprehensive Reports Center (60 reports)
+- [x] Backend refactoring (Auth + Inventory → routers)
+- [x] Fix pytest suite (BASE_URL fallback)
+- [x] Physical Stock Counting workflow
 
 ## Remaining Backlog
+### P1
+- [ ] Continue server.py refactoring (Transactions, Dashboard, Uploads → routers)
 
-### P1 - Medium Priority
-- [ ] Continue server.py refactoring (move inventory, auth, challan_bill to own routers)
-- [ ] Fix pytest/bcrypt test suite dependency issue
-
-### P2 - Future Enhancements
+### P2
 - [ ] Auto-GRN from Challan creation
 - [ ] Bill → cost finalization on GRN items
 - [ ] Mobile optimization
-- [ ] Physical stock counting workflow
 - [ ] Site-Party mapping management UI
 - [ ] Rate Contracts management UI
 - [ ] Full audit trail for all modules
