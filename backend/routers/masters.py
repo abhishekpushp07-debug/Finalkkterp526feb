@@ -1,0 +1,1179 @@
+"""
+Smart Masters Router - CRUD for all master data and smart selection endpoints
+"""
+from fastapi import APIRouter, HTTPException, Depends, Query
+from typing import List, Optional
+from datetime import datetime, timezone
+from pydantic import BaseModel
+import uuid
+
+router = APIRouter(prefix="/api/masters", tags=["Masters"])
+
+# Import will be done after we set up the dependency injection
+# These will be injected from server.py
+db = None
+get_current_user = None
+require_permission = None
+create_audit_log = None
+
+def init_router(database, auth_func, perm_func, audit_func):
+    """Initialize router with dependencies from main app"""
+    global db, get_current_user, require_permission, create_audit_log
+    db = database
+    get_current_user = auth_func
+    require_permission = perm_func
+    create_audit_log = audit_func
+
+# ==================== Request Models ====================
+
+class UnitRequest(BaseModel):
+    name: str
+    symbol: str
+    unit_type: str  # weight, volume, count, length, area
+    conversion_factor: float = 1.0
+    base_unit_id: Optional[str] = None
+
+class ItemCategoryRequest(BaseModel):
+    name: str
+    code: Optional[str] = None
+    parent_id: Optional[str] = None
+    description: Optional[str] = None
+
+class ItemUnitMappingRequest(BaseModel):
+    item_id: str
+    unit_id: str
+    is_primary: bool = False
+    conversion_factor: float = 1.0
+
+class ItemSupplierMappingRequest(BaseModel):
+    item_id: str
+    supplier_party_id: str
+    unit_id: Optional[str] = None
+    last_rate: float = 0.0
+    min_order_qty: float = 0.0
+    lead_time_days: int = 0
+    is_preferred: bool = False
+
+class RateContractRequest(BaseModel):
+    supplier_party_id: str
+    item_id: str
+    unit_id: str
+    rate: float
+    valid_from: str
+    valid_to: str
+    min_qty: float = 0.0
+    max_qty: Optional[float] = None
+    terms: Optional[str] = None
+
+class SitePartyMappingRequest(BaseModel):
+    site_id: str
+    party_id: str
+    relationship: str
+
+class ExpenseCategoryRequest(BaseModel):
+    name: str
+    code: Optional[str] = None
+    parent_id: Optional[str] = None
+    is_reimbursable: bool = False
+    requires_approval: bool = False
+    gl_code: Optional[str] = None
+
+class VehicleRequest(BaseModel):
+    vehicle_no: str
+    vehicle_type: str
+    owner_type: str
+    owner_party_id: Optional[str] = None
+    capacity: Optional[str] = None
+
+class LabourCategoryRequest(BaseModel):
+    name: str
+    code: Optional[str] = None
+    daily_rate: float = 0.0
+    overtime_rate: float = 0.0
+
+class EquipmentRequest(BaseModel):
+    name: str
+    code: Optional[str] = None
+    equipment_type: str
+    owner_type: str
+    owner_party_id: Optional[str] = None
+    hourly_rate: float = 0.0
+    daily_rate: float = 0.0
+    current_site_id: Optional[str] = None
+
+class CostCenterRequest(BaseModel):
+    name: str
+    code: str
+    site_id: Optional[str] = None
+    parent_id: Optional[str] = None
+    budget: float = 0.0
+
+class HSNCodeRequest(BaseModel):
+    code: str
+    description: str
+    gst_rate: float = 18.0
+
+class DepartmentRequest(BaseModel):
+    name: str
+    code: Optional[str] = None
+    head_user_id: Optional[str] = None
+
+# ==================== Unit of Measurement Routes ====================
+
+@router.get("/units")
+async def get_units(
+    unit_type: Optional[str] = None,
+    search: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get all units"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if unit_type:
+        query["unit_type"] = unit_type
+    
+    units = await db.units.find(query, {"_id": 0}).to_list(500)
+    
+    if search:
+        search_lower = search.lower()
+        units = [u for u in units if search_lower in u["name"].lower() or search_lower in u["symbol"].lower()]
+    
+    return {"units": units}
+
+@router.post("/units")
+async def create_unit(request: UnitRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create new unit"""
+    unit = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "symbol": request.symbol,
+        "unit_type": request.unit_type,
+        "conversion_factor": request.conversion_factor,
+        "base_unit_id": request.base_unit_id,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.units.insert_one(unit)
+    return {"message": "Unit created", "unit": {k: v for k, v in unit.items() if k != "_id"}}
+
+@router.put("/units/{unit_id}")
+async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Update unit"""
+    result = await db.units.update_one(
+        {"id": unit_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name,
+            "symbol": request.symbol,
+            "unit_type": request.unit_type,
+            "conversion_factor": request.conversion_factor,
+            "base_unit_id": request.base_unit_id,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Unit not found")
+    return {"message": "Unit updated"}
+
+@router.delete("/units/{unit_id}")
+async def delete_unit(unit_id: str, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Soft delete unit"""
+    result = await db.units.update_one(
+        {"id": unit_id, "company_id": user["company_id"]},
+        {"$set": {"status": "inactive", "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Unit not found")
+    return {"message": "Unit deleted"}
+
+# ==================== Item Category Routes ====================
+
+@router.get("/item-categories")
+async def get_item_categories(
+    parent_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get item categories"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if parent_id:
+        query["parent_id"] = parent_id
+    
+    categories = await db.item_categories.find(query, {"_id": 0}).to_list(500)
+    return {"categories": categories}
+
+@router.post("/item-categories")
+async def create_item_category(request: ItemCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create item category"""
+    category = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "code": request.code,
+        "parent_id": request.parent_id,
+        "description": request.description,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.item_categories.insert_one(category)
+    return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
+
+@router.put("/item-categories/{category_id}")
+async def update_item_category(category_id: str, request: ItemCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Update item category"""
+    result = await db.item_categories.update_one(
+        {"id": category_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name,
+            "code": request.code,
+            "parent_id": request.parent_id,
+            "description": request.description,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return {"message": "Category updated"}
+
+# ==================== Item-Unit Mapping Routes ====================
+
+@router.get("/item-unit-mappings")
+async def get_item_unit_mappings(
+    item_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get item-unit mappings"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if item_id:
+        query["item_id"] = item_id
+    
+    mappings = await db.item_unit_mappings.find(query, {"_id": 0}).to_list(1000)
+    
+    # Enrich with names
+    for m in mappings:
+        item = await db.items.find_one({"id": m["item_id"]}, {"_id": 0})
+        unit = await db.units.find_one({"id": m["unit_id"]}, {"_id": 0})
+        m["item_name"] = item["name"] if item else None
+        m["unit_name"] = unit["name"] if unit else None
+        m["unit_symbol"] = unit["symbol"] if unit else None
+    
+    return {"mappings": mappings}
+
+@router.post("/item-unit-mappings")
+async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create item-unit mapping"""
+    # Check if mapping exists
+    existing = await db.item_unit_mappings.find_one({
+        "company_id": user["company_id"],
+        "item_id": request.item_id,
+        "unit_id": request.unit_id,
+        "status": "active"
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Mapping already exists")
+    
+    # If primary, unset other primaries for this item
+    if request.is_primary:
+        await db.item_unit_mappings.update_many(
+            {"company_id": user["company_id"], "item_id": request.item_id},
+            {"$set": {"is_primary": False}}
+        )
+    
+    mapping = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "item_id": request.item_id,
+        "unit_id": request.unit_id,
+        "is_primary": request.is_primary,
+        "conversion_factor": request.conversion_factor,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.item_unit_mappings.insert_one(mapping)
+    return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
+
+@router.delete("/item-unit-mappings/{mapping_id}")
+async def delete_item_unit_mapping(mapping_id: str, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Delete item-unit mapping"""
+    result = await db.item_unit_mappings.update_one(
+        {"id": mapping_id, "company_id": user["company_id"]},
+        {"$set": {"status": "inactive"}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Mapping not found")
+    return {"message": "Mapping deleted"}
+
+# ==================== Item-Supplier Mapping Routes ====================
+
+@router.get("/item-supplier-mappings")
+async def get_item_supplier_mappings(
+    item_id: Optional[str] = None,
+    supplier_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get item-supplier mappings"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if item_id:
+        query["item_id"] = item_id
+    if supplier_id:
+        query["supplier_party_id"] = supplier_id
+    
+    mappings = await db.item_supplier_mappings.find(query, {"_id": 0}).to_list(1000)
+    
+    # Enrich with names
+    for m in mappings:
+        item = await db.items.find_one({"id": m["item_id"]}, {"_id": 0})
+        supplier = await db.parties.find_one({"id": m["supplier_party_id"]}, {"_id": 0})
+        m["item_name"] = item["name"] if item else None
+        m["supplier_name"] = supplier["name"] if supplier else None
+    
+    return {"mappings": mappings}
+
+@router.post("/item-supplier-mappings")
+async def create_item_supplier_mapping(request: ItemSupplierMappingRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create item-supplier mapping"""
+    mapping = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "item_id": request.item_id,
+        "supplier_party_id": request.supplier_party_id,
+        "unit_id": request.unit_id,
+        "last_rate": request.last_rate,
+        "min_order_qty": request.min_order_qty,
+        "lead_time_days": request.lead_time_days,
+        "is_preferred": request.is_preferred,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.item_supplier_mappings.insert_one(mapping)
+    return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
+
+@router.put("/item-supplier-mappings/{mapping_id}")
+async def update_item_supplier_mapping(mapping_id: str, request: ItemSupplierMappingRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Update item-supplier mapping"""
+    result = await db.item_supplier_mappings.update_one(
+        {"id": mapping_id, "company_id": user["company_id"]},
+        {"$set": {
+            "last_rate": request.last_rate,
+            "min_order_qty": request.min_order_qty,
+            "lead_time_days": request.lead_time_days,
+            "is_preferred": request.is_preferred,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Mapping not found")
+    return {"message": "Mapping updated"}
+
+# ==================== Site-Party Mapping Routes ====================
+
+@router.get("/site-party-mappings")
+async def get_site_party_mappings(
+    site_id: Optional[str] = None,
+    party_id: Optional[str] = None,
+    relationship: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get site-party mappings"""
+    query = {"company_id": user["company_id"], "is_active": True}
+    if site_id:
+        query["site_id"] = site_id
+    if party_id:
+        query["party_id"] = party_id
+    if relationship:
+        query["relationship"] = relationship
+    
+    mappings = await db.site_party_mappings.find(query, {"_id": 0}).to_list(1000)
+    
+    # Enrich with names
+    for m in mappings:
+        site = await db.sites.find_one({"id": m["site_id"]}, {"_id": 0})
+        party = await db.parties.find_one({"id": m["party_id"]}, {"_id": 0})
+        m["site_name"] = site["name"] if site else None
+        m["party_name"] = party["name"] if party else None
+    
+    return {"mappings": mappings}
+
+@router.post("/site-party-mappings")
+async def create_site_party_mapping(request: SitePartyMappingRequest, user: dict = Depends(lambda: require_permission("master_site"))):
+    """Create site-party mapping"""
+    # Check if exists
+    existing = await db.site_party_mappings.find_one({
+        "company_id": user["company_id"],
+        "site_id": request.site_id,
+        "party_id": request.party_id,
+        "is_active": True
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Mapping already exists")
+    
+    mapping = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "site_id": request.site_id,
+        "party_id": request.party_id,
+        "relationship": request.relationship,
+        "is_active": True,
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.site_party_mappings.insert_one(mapping)
+    return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
+
+@router.delete("/site-party-mappings/{mapping_id}")
+async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(lambda: require_permission("master_site"))):
+    """Delete site-party mapping"""
+    result = await db.site_party_mappings.update_one(
+        {"id": mapping_id, "company_id": user["company_id"]},
+        {"$set": {"is_active": False}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Mapping not found")
+    return {"message": "Mapping deleted"}
+
+# ==================== Expense Category Routes ====================
+
+@router.get("/expense-categories")
+async def get_expense_categories(user: dict = Depends(lambda: get_current_user)):
+    """Get expense categories"""
+    categories = await db.expense_categories.find(
+        {"company_id": user["company_id"], "status": "active"},
+        {"_id": 0}
+    ).to_list(500)
+    return {"categories": categories}
+
+@router.post("/expense-categories")
+async def create_expense_category(request: ExpenseCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create expense category"""
+    category = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "code": request.code,
+        "parent_id": request.parent_id,
+        "is_reimbursable": request.is_reimbursable,
+        "requires_approval": request.requires_approval,
+        "gl_code": request.gl_code,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.expense_categories.insert_one(category)
+    return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
+
+@router.put("/expense-categories/{category_id}")
+async def update_expense_category(category_id: str, request: ExpenseCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Update expense category"""
+    result = await db.expense_categories.update_one(
+        {"id": category_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name,
+            "code": request.code,
+            "parent_id": request.parent_id,
+            "is_reimbursable": request.is_reimbursable,
+            "requires_approval": request.requires_approval,
+            "gl_code": request.gl_code,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return {"message": "Category updated"}
+
+# ==================== Vehicle Routes ====================
+
+@router.get("/vehicles")
+async def get_vehicles(
+    vehicle_type: Optional[str] = None,
+    owner_type: Optional[str] = None,
+    search: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get vehicles"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if vehicle_type:
+        query["vehicle_type"] = vehicle_type
+    if owner_type:
+        query["owner_type"] = owner_type
+    
+    vehicles = await db.vehicles.find(query, {"_id": 0}).to_list(500)
+    
+    if search:
+        search_upper = search.upper()
+        vehicles = [v for v in vehicles if search_upper in v["vehicle_no"].upper()]
+    
+    # Enrich with owner name
+    for v in vehicles:
+        if v.get("owner_party_id"):
+            owner = await db.parties.find_one({"id": v["owner_party_id"]}, {"_id": 0})
+            v["owner_name"] = owner["name"] if owner else None
+    
+    return {"vehicles": vehicles}
+
+@router.post("/vehicles")
+async def create_vehicle(request: VehicleRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create vehicle"""
+    vehicle = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "vehicle_no": request.vehicle_no.upper(),
+        "vehicle_type": request.vehicle_type,
+        "owner_type": request.owner_type,
+        "owner_party_id": request.owner_party_id,
+        "capacity": request.capacity,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.vehicles.insert_one(vehicle)
+    return {"message": "Vehicle created", "vehicle": {k: v for k, v in vehicle.items() if k != "_id"}}
+
+@router.put("/vehicles/{vehicle_id}")
+async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Update vehicle"""
+    result = await db.vehicles.update_one(
+        {"id": vehicle_id, "company_id": user["company_id"]},
+        {"$set": {
+            "vehicle_no": request.vehicle_no.upper(),
+            "vehicle_type": request.vehicle_type,
+            "owner_type": request.owner_type,
+            "owner_party_id": request.owner_party_id,
+            "capacity": request.capacity,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Vehicle not found")
+    return {"message": "Vehicle updated"}
+
+# ==================== Labour Category Routes ====================
+
+@router.get("/labour-categories")
+async def get_labour_categories(user: dict = Depends(lambda: get_current_user)):
+    """Get labour categories"""
+    categories = await db.labour_categories.find(
+        {"company_id": user["company_id"], "status": "active"},
+        {"_id": 0}
+    ).to_list(500)
+    return {"categories": categories}
+
+@router.post("/labour-categories")
+async def create_labour_category(request: LabourCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create labour category"""
+    category = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "code": request.code,
+        "daily_rate": request.daily_rate,
+        "overtime_rate": request.overtime_rate,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.labour_categories.insert_one(category)
+    return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
+
+# ==================== Equipment Routes ====================
+
+@router.get("/equipment")
+async def get_equipment(
+    equipment_type: Optional[str] = None,
+    site_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get equipment"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if equipment_type:
+        query["equipment_type"] = equipment_type
+    if site_id:
+        query["current_site_id"] = site_id
+    
+    equipment = await db.equipment.find(query, {"_id": 0}).to_list(500)
+    
+    # Enrich with site name
+    for e in equipment:
+        if e.get("current_site_id"):
+            site = await db.sites.find_one({"id": e["current_site_id"]}, {"_id": 0})
+            e["current_site_name"] = site["name"] if site else None
+    
+    return {"equipment": equipment}
+
+@router.post("/equipment")
+async def create_equipment(request: EquipmentRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create equipment"""
+    equipment = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "code": request.code,
+        "equipment_type": request.equipment_type,
+        "owner_type": request.owner_type,
+        "owner_party_id": request.owner_party_id,
+        "hourly_rate": request.hourly_rate,
+        "daily_rate": request.daily_rate,
+        "current_site_id": request.current_site_id,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.equipment.insert_one(equipment)
+    return {"message": "Equipment created", "equipment": {k: v for k, v in equipment.items() if k != "_id"}}
+
+# ==================== Cost Center Routes ====================
+
+@router.get("/cost-centers")
+async def get_cost_centers(
+    site_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get cost centers"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if site_id:
+        query["site_id"] = site_id
+    
+    centers = await db.cost_centers.find(query, {"_id": 0}).to_list(500)
+    return {"cost_centers": centers}
+
+@router.post("/cost-centers")
+async def create_cost_center(request: CostCenterRequest, user: dict = Depends(lambda: require_permission("master_site"))):
+    """Create cost center"""
+    center = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "code": request.code,
+        "site_id": request.site_id,
+        "parent_id": request.parent_id,
+        "budget": request.budget,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.cost_centers.insert_one(center)
+    return {"message": "Cost center created", "cost_center": {k: v for k, v in center.items() if k != "_id"}}
+
+# ==================== HSN Code Routes ====================
+
+@router.get("/hsn-codes")
+async def get_hsn_codes(
+    search: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get HSN codes"""
+    codes = await db.hsn_codes.find(
+        {"company_id": user["company_id"], "status": "active"},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    if search:
+        codes = [c for c in codes if search in c["code"] or search.lower() in c["description"].lower()]
+    
+    return {"hsn_codes": codes}
+
+@router.post("/hsn-codes")
+async def create_hsn_code(request: HSNCodeRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create HSN code"""
+    hsn = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "code": request.code,
+        "description": request.description,
+        "gst_rate": request.gst_rate,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.hsn_codes.insert_one(hsn)
+    return {"message": "HSN code created", "hsn_code": {k: v for k, v in hsn.items() if k != "_id"}}
+
+# ==================== Department Routes ====================
+
+@router.get("/departments")
+async def get_departments(user: dict = Depends(lambda: get_current_user)):
+    """Get departments"""
+    departments = await db.departments.find(
+        {"company_id": user["company_id"], "status": "active"},
+        {"_id": 0}
+    ).to_list(100)
+    return {"departments": departments}
+
+@router.post("/departments")
+async def create_department(request: DepartmentRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create department"""
+    dept = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "name": request.name,
+        "code": request.code,
+        "head_user_id": request.head_user_id,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.departments.insert_one(dept)
+    return {"message": "Department created", "department": {k: v for k, v in dept.items() if k != "_id"}}
+
+# ==================== Rate Contract Routes ====================
+
+@router.get("/rate-contracts")
+async def get_rate_contracts(
+    supplier_id: Optional[str] = None,
+    item_id: Optional[str] = None,
+    active_only: bool = True,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get rate contracts"""
+    query = {"company_id": user["company_id"]}
+    if supplier_id:
+        query["supplier_party_id"] = supplier_id
+    if item_id:
+        query["item_id"] = item_id
+    if active_only:
+        query["status"] = "active"
+        now = datetime.now(timezone.utc).isoformat()
+        query["valid_from"] = {"$lte": now}
+        query["valid_to"] = {"$gte": now}
+    
+    contracts = await db.rate_contracts.find(query, {"_id": 0}).to_list(500)
+    
+    # Enrich with names
+    for c in contracts:
+        supplier = await db.parties.find_one({"id": c["supplier_party_id"]}, {"_id": 0})
+        item = await db.items.find_one({"id": c["item_id"]}, {"_id": 0})
+        c["supplier_name"] = supplier["name"] if supplier else None
+        c["item_name"] = item["name"] if item else None
+    
+    return {"contracts": contracts}
+
+@router.post("/rate-contracts")
+async def create_rate_contract(request: RateContractRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+    """Create rate contract"""
+    # Generate contract number
+    count = await db.rate_contracts.count_documents({"company_id": user["company_id"]})
+    contract_no = f"RC{count + 1:05d}"
+    
+    contract = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "contract_no": contract_no,
+        "supplier_party_id": request.supplier_party_id,
+        "item_id": request.item_id,
+        "unit_id": request.unit_id,
+        "rate": request.rate,
+        "valid_from": request.valid_from,
+        "valid_to": request.valid_to,
+        "min_qty": request.min_qty,
+        "max_qty": request.max_qty,
+        "terms": request.terms,
+        "status": "active",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.rate_contracts.insert_one(contract)
+    return {"message": "Rate contract created", "contract": {k: v for k, v in contract.items() if k != "_id"}}
+
+# ==================== SMART SELECTOR ENDPOINTS ====================
+
+@router.get("/smart/items")
+async def smart_item_search(
+    search: str = Query(..., min_length=1),
+    category_id: Optional[str] = None,
+    supplier_id: Optional[str] = None,
+    site_id: Optional[str] = None,
+    limit: int = 20,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """
+    Smart item search with relevance ranking.
+    - Searches by name, code, and category
+    - Filters by supplier if provided (only items they supply)
+    - Ranks by: exact match > starts with > contains
+    """
+    query = {"company_id": user["company_id"], "status": "active"}
+    if category_id:
+        query["category"] = category_id
+    
+    items = await db.items.find(query, {"_id": 0}).to_list(1000)
+    
+    # If supplier filter, get items this supplier provides
+    if supplier_id:
+        mappings = await db.item_supplier_mappings.find({
+            "company_id": user["company_id"],
+            "supplier_party_id": supplier_id,
+            "status": "active"
+        }, {"_id": 0}).to_list(1000)
+        supplier_item_ids = {m["item_id"] for m in mappings}
+        items = [i for i in items if i["id"] in supplier_item_ids]
+    
+    search_lower = search.lower()
+    
+    # Score and rank items
+    scored_items = []
+    for item in items:
+        name_lower = item["name"].lower()
+        code_lower = (item.get("code") or "").lower()
+        
+        score = 0
+        # Exact match = 100
+        if name_lower == search_lower or code_lower == search_lower:
+            score = 100
+        # Starts with = 50
+        elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
+            score = 50
+        # Contains = 10
+        elif search_lower in name_lower or search_lower in code_lower:
+            score = 10
+        
+        if score > 0:
+            # Get valid units for this item
+            unit_mappings = await db.item_unit_mappings.find({
+                "company_id": user["company_id"],
+                "item_id": item["id"],
+                "status": "active"
+            }, {"_id": 0}).to_list(10)
+            
+            valid_units = []
+            for m in unit_mappings:
+                unit = await db.units.find_one({"id": m["unit_id"]}, {"_id": 0})
+                if unit:
+                    valid_units.append({
+                        "id": unit["id"],
+                        "name": unit["name"],
+                        "symbol": unit["symbol"],
+                        "is_primary": m.get("is_primary", False)
+                    })
+            
+            # Get last rate if supplier provided
+            last_rate = None
+            if supplier_id:
+                mapping = await db.item_supplier_mappings.find_one({
+                    "company_id": user["company_id"],
+                    "item_id": item["id"],
+                    "supplier_party_id": supplier_id
+                }, {"_id": 0})
+                if mapping:
+                    last_rate = mapping.get("last_rate")
+            
+            item["valid_units"] = valid_units
+            item["last_rate"] = last_rate
+            item["score"] = score
+            scored_items.append(item)
+    
+    # Sort by score descending, then by name
+    scored_items.sort(key=lambda x: (-x["score"], x["name"]))
+    
+    return {"items": scored_items[:limit]}
+
+@router.get("/smart/suppliers")
+async def smart_supplier_search(
+    search: str = Query(..., min_length=1),
+    item_id: Optional[str] = None,
+    site_id: Optional[str] = None,
+    limit: int = 20,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """
+    Smart supplier search with relevance ranking.
+    - Filters by item if provided (only suppliers who provide this item)
+    - Filters by site if provided (only suppliers associated with site)
+    """
+    query = {"company_id": user["company_id"], "status": "active", "party_type": "supplier"}
+    
+    suppliers = await db.parties.find(query, {"_id": 0}).to_list(1000)
+    
+    # If item filter, get suppliers who provide this item
+    if item_id:
+        mappings = await db.item_supplier_mappings.find({
+            "company_id": user["company_id"],
+            "item_id": item_id,
+            "status": "active"
+        }, {"_id": 0}).to_list(1000)
+        supplier_ids = {m["supplier_party_id"] for m in mappings}
+        suppliers = [s for s in suppliers if s["id"] in supplier_ids]
+    
+    # If site filter
+    if site_id:
+        site_mappings = await db.site_party_mappings.find({
+            "company_id": user["company_id"],
+            "site_id": site_id,
+            "is_active": True
+        }, {"_id": 0}).to_list(1000)
+        site_party_ids = {m["party_id"] for m in site_mappings}
+        # Prefer site-associated suppliers but don't exclude others
+        for s in suppliers:
+            s["is_site_associated"] = s["id"] in site_party_ids
+    
+    search_lower = search.lower()
+    
+    # Score and rank
+    scored_suppliers = []
+    for supplier in suppliers:
+        name_lower = supplier["name"].lower()
+        code_lower = (supplier.get("code") or "").lower()
+        
+        score = 0
+        if name_lower == search_lower or code_lower == search_lower:
+            score = 100
+        elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
+            score = 50
+        elif search_lower in name_lower or search_lower in code_lower:
+            score = 10
+        
+        if score > 0:
+            # Boost site-associated suppliers
+            if supplier.get("is_site_associated"):
+                score += 20
+            
+            # Get rate for this item if provided
+            if item_id:
+                mapping = await db.item_supplier_mappings.find_one({
+                    "company_id": user["company_id"],
+                    "item_id": item_id,
+                    "supplier_party_id": supplier["id"]
+                }, {"_id": 0})
+                if mapping:
+                    supplier["last_rate"] = mapping.get("last_rate")
+                    supplier["is_preferred"] = mapping.get("is_preferred", False)
+                    if mapping.get("is_preferred"):
+                        score += 30
+            
+            supplier["score"] = score
+            scored_suppliers.append(supplier)
+    
+    scored_suppliers.sort(key=lambda x: (-x["score"], x["name"]))
+    
+    return {"suppliers": scored_suppliers[:limit]}
+
+@router.get("/smart/parties")
+async def smart_party_search(
+    search: str = Query(..., min_length=1),
+    party_type: Optional[str] = None,
+    site_id: Optional[str] = None,
+    limit: int = 20,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """
+    Smart party search for all party types.
+    """
+    query = {"company_id": user["company_id"], "status": "active"}
+    if party_type:
+        query["party_type"] = party_type
+    
+    parties = await db.parties.find(query, {"_id": 0}).to_list(1000)
+    
+    # Site association
+    if site_id:
+        site_mappings = await db.site_party_mappings.find({
+            "company_id": user["company_id"],
+            "site_id": site_id,
+            "is_active": True
+        }, {"_id": 0}).to_list(1000)
+        site_party_ids = {m["party_id"] for m in site_mappings}
+        for p in parties:
+            p["is_site_associated"] = p["id"] in site_party_ids
+    
+    search_lower = search.lower()
+    
+    scored_parties = []
+    for party in parties:
+        name_lower = party["name"].lower()
+        code_lower = (party.get("code") or "").lower()
+        
+        score = 0
+        if name_lower == search_lower or code_lower == search_lower:
+            score = 100
+        elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
+            score = 50
+        elif search_lower in name_lower or search_lower in code_lower:
+            score = 10
+        
+        if score > 0:
+            if party.get("is_site_associated"):
+                score += 20
+            party["score"] = score
+            scored_parties.append(party)
+    
+    scored_parties.sort(key=lambda x: (-x["score"], x["name"]))
+    
+    return {"parties": scored_parties[:limit]}
+
+@router.get("/smart/vehicles")
+async def smart_vehicle_search(
+    search: str = Query(..., min_length=1),
+    vehicle_type: Optional[str] = None,
+    limit: int = 20,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Smart vehicle number search"""
+    query = {"company_id": user["company_id"], "status": "active"}
+    if vehicle_type:
+        query["vehicle_type"] = vehicle_type
+    
+    vehicles = await db.vehicles.find(query, {"_id": 0}).to_list(500)
+    
+    search_upper = search.upper()
+    
+    scored = []
+    for v in vehicles:
+        vehicle_no = v["vehicle_no"].upper()
+        
+        score = 0
+        if vehicle_no == search_upper:
+            score = 100
+        elif vehicle_no.startswith(search_upper):
+            score = 50
+        elif search_upper in vehicle_no:
+            score = 10
+        
+        if score > 0:
+            v["score"] = score
+            scored.append(v)
+    
+    scored.sort(key=lambda x: (-x["score"], x["vehicle_no"]))
+    
+    return {"vehicles": scored[:limit]}
+
+@router.get("/smart/units-for-item/{item_id}")
+async def get_units_for_item(
+    item_id: str,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get valid units for a specific item"""
+    mappings = await db.item_unit_mappings.find({
+        "company_id": user["company_id"],
+        "item_id": item_id,
+        "status": "active"
+    }, {"_id": 0}).to_list(50)
+    
+    units = []
+    for m in mappings:
+        unit = await db.units.find_one({"id": m["unit_id"]}, {"_id": 0})
+        if unit:
+            units.append({
+                "id": unit["id"],
+                "name": unit["name"],
+                "symbol": unit["symbol"],
+                "is_primary": m.get("is_primary", False),
+                "conversion_factor": m.get("conversion_factor", 1.0)
+            })
+    
+    # Sort primary first
+    units.sort(key=lambda x: (not x["is_primary"], x["name"]))
+    
+    return {"units": units}
+
+@router.get("/smart/suppliers-for-item/{item_id}")
+async def get_suppliers_for_item(
+    item_id: str,
+    site_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get suppliers who provide a specific item"""
+    mappings = await db.item_supplier_mappings.find({
+        "company_id": user["company_id"],
+        "item_id": item_id,
+        "status": "active"
+    }, {"_id": 0}).to_list(100)
+    
+    suppliers = []
+    for m in mappings:
+        supplier = await db.parties.find_one({"id": m["supplier_party_id"], "status": "active"}, {"_id": 0})
+        if supplier:
+            supplier["last_rate"] = m.get("last_rate", 0)
+            supplier["is_preferred"] = m.get("is_preferred", False)
+            suppliers.append(supplier)
+    
+    # Check site association if site_id provided
+    if site_id:
+        site_mappings = await db.site_party_mappings.find({
+            "company_id": user["company_id"],
+            "site_id": site_id,
+            "is_active": True
+        }, {"_id": 0}).to_list(1000)
+        site_party_ids = {m["party_id"] for m in site_mappings}
+        for s in suppliers:
+            s["is_site_associated"] = s["id"] in site_party_ids
+    
+    # Sort: preferred first, then site-associated, then by name
+    suppliers.sort(key=lambda x: (
+        not x.get("is_preferred", False),
+        not x.get("is_site_associated", False),
+        x["name"]
+    ))
+    
+    return {"suppliers": suppliers}
+
+@router.get("/smart/rate")
+async def get_smart_rate(
+    item_id: str,
+    supplier_id: str,
+    unit_id: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get the best rate for item + supplier combination"""
+    # First check active rate contracts
+    now = datetime.now(timezone.utc).isoformat()
+    contract = await db.rate_contracts.find_one({
+        "company_id": user["company_id"],
+        "item_id": item_id,
+        "supplier_party_id": supplier_id,
+        "status": "active",
+        "valid_from": {"$lte": now},
+        "valid_to": {"$gte": now}
+    }, {"_id": 0})
+    
+    if contract:
+        return {
+            "rate": contract["rate"],
+            "source": "rate_contract",
+            "contract_no": contract["contract_no"],
+            "valid_to": contract["valid_to"]
+        }
+    
+    # Fall back to last rate from mapping
+    mapping = await db.item_supplier_mappings.find_one({
+        "company_id": user["company_id"],
+        "item_id": item_id,
+        "supplier_party_id": supplier_id
+    }, {"_id": 0})
+    
+    if mapping and mapping.get("last_rate"):
+        return {
+            "rate": mapping["last_rate"],
+            "source": "last_transaction",
+            "updated_at": mapping.get("updated_at")
+        }
+    
+    return {"rate": None, "source": None}
+
+@router.get("/smart/expense-categories")
+async def get_expense_categories_for_select(
+    search: Optional[str] = None,
+    user: dict = Depends(lambda: get_current_user)
+):
+    """Get expense categories for dropdown"""
+    categories = await db.expense_categories.find({
+        "company_id": user["company_id"],
+        "status": "active"
+    }, {"_id": 0}).to_list(500)
+    
+    if search:
+        search_lower = search.lower()
+        categories = [c for c in categories if search_lower in c["name"].lower()]
+    
+    categories.sort(key=lambda x: x["name"])
+    
+    return {"categories": categories}
