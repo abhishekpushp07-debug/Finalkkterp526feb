@@ -221,6 +221,31 @@ async def outstanding_receivables(
                 "age_days": age,
             })
 
+    # C) P2 Receivables (commission deals net receivable)
+    if not type_filter or "p2" in type_filter or not type_filter:
+        p2q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
+        if date_from: p2q["deal_date"] = {"$gte": date_from}
+        if date_to: p2q.setdefault("deal_date", {})["$lte"] = date_to
+        p2_deals = await db.p2_deals.find(p2q, {"_id": 0}).to_list(10000)
+        for d in p2_deals:
+            pending = d.get("pending_amount", 0)
+            if pending <= 0:
+                continue
+            age = 0
+            if d.get("deal_date"):
+                try: age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
+                except: pass
+            results.append({
+                "source": d.get("counterparty_name", "Unknown"),
+                "type": "P2",
+                "site": sm.get(d.get("office_site_id"), "Office"),
+                "expected": d.get("net_receivable_amount", 0),
+                "received": d.get("received_total", 0),
+                "pending": pending,
+                "deal_no": d.get("deal_no", ""),
+                "age_days": age,
+            })
+
     results.sort(key=lambda x: x["pending"], reverse=True)
     total_pending = sum(r["pending"] for r in results)
     by_type = defaultdict(lambda: {"count": 0, "pending": 0})
