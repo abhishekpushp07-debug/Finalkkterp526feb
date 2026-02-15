@@ -157,6 +157,9 @@ function AppRoutes() {
         {/* Inventory */}
         <Route path="inventory" element={<InventoryDashboardPage />} />
         <Route path="inventory/stock" element={<InventoryStockPage />} />
+        <Route path="inventory/ledger" element={<StockLedgerPage />} />
+        <Route path="inventory/ledger/:itemId" element={<StockLedgerPage />} />
+        <Route path="inventory/reports" element={<InventoryReportsPage />} />
         <Route path="inventory/grn/new" element={<GRNFormPage />} />
         <Route path="inventory/consumption/new" element={<ConsumptionFormPage />} />
         <Route path="inventory/transfer/new" element={<TransferFormPage />} />
@@ -171,6 +174,7 @@ function AppRoutes() {
         <Route path="settings/users" element={<PermissionGate permission="user_manage"><UsersPage /></PermissionGate>} />
         <Route path="settings/designations" element={<PermissionGate permission="designation_manage"><DesignationsPage /></PermissionGate>} />
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />
+        <Route path="settings/mappings" element={<PermissionGate permission="master_item"><MappingsPage /></PermissionGate>} />
       </Route>
       
       {/* Catch all */}
