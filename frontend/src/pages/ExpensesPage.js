@@ -131,6 +131,11 @@ const ExpensesPage = () => {
                           {exp.checked_status}
                         </span>
                       </td>
+                      <td>
+                        {hasPermission('expense_create') && (
+                          <Button size="sm" variant="ghost" onClick={() => navigate(`/expenses/${exp.id}/edit`)} data-testid={`edit-expense-${exp.id}`}><Edit className="w-4 h-4" /></Button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
