@@ -164,7 +164,7 @@ class DepartmentRequest(BaseModel):
 async def get_units(
     unit_type: Optional[str] = None,
     search: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get all units"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -180,7 +180,7 @@ async def get_units(
     return {"units": units}
 
 @router.post("/units")
-async def create_unit(request: UnitRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_unit(request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
     """Create new unit"""
     unit = {
         "id": str(uuid.uuid4()),
@@ -199,7 +199,7 @@ async def create_unit(request: UnitRequest, user: dict = Depends(lambda: require
     return {"message": "Unit created", "unit": {k: v for k, v in unit.items() if k != "_id"}}
 
 @router.put("/units/{unit_id}")
-async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
     """Update unit"""
     result = await db.units.update_one(
         {"id": unit_id, "company_id": user["company_id"]},
@@ -217,7 +217,7 @@ async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(l
     return {"message": "Unit updated"}
 
 @router.delete("/units/{unit_id}")
-async def delete_unit(unit_id: str, user: dict = Depends(lambda: require_permission("master_item"))):
+async def delete_unit(unit_id: str, user: dict = Depends(require_permission("master_item"))):
     """Soft delete unit"""
     result = await db.units.update_one(
         {"id": unit_id, "company_id": user["company_id"]},
@@ -232,7 +232,7 @@ async def delete_unit(unit_id: str, user: dict = Depends(lambda: require_permiss
 @router.get("/item-categories")
 async def get_item_categories(
     parent_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get item categories"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -243,7 +243,7 @@ async def get_item_categories(
     return {"categories": categories}
 
 @router.post("/item-categories")
-async def create_item_category(request: ItemCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_item_category(request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Create item category"""
     category = {
         "id": str(uuid.uuid4()),
@@ -261,7 +261,7 @@ async def create_item_category(request: ItemCategoryRequest, user: dict = Depend
     return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
 
 @router.put("/item-categories/{category_id}")
-async def update_item_category(category_id: str, request: ItemCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def update_item_category(category_id: str, request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Update item category"""
     result = await db.item_categories.update_one(
         {"id": category_id, "company_id": user["company_id"]},
@@ -282,7 +282,7 @@ async def update_item_category(category_id: str, request: ItemCategoryRequest, u
 @router.get("/item-unit-mappings")
 async def get_item_unit_mappings(
     item_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get item-unit mappings"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -302,7 +302,7 @@ async def get_item_unit_mappings(
     return {"mappings": mappings}
 
 @router.post("/item-unit-mappings")
-async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict = Depends(require_permission("master_item"))):
     """Create item-unit mapping"""
     # Check if mapping exists
     existing = await db.item_unit_mappings.find_one({
@@ -336,7 +336,7 @@ async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict =
     return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
 
 @router.delete("/item-unit-mappings/{mapping_id}")
-async def delete_item_unit_mapping(mapping_id: str, user: dict = Depends(lambda: require_permission("master_item"))):
+async def delete_item_unit_mapping(mapping_id: str, user: dict = Depends(require_permission("master_item"))):
     """Delete item-unit mapping"""
     result = await db.item_unit_mappings.update_one(
         {"id": mapping_id, "company_id": user["company_id"]},
@@ -352,7 +352,7 @@ async def delete_item_unit_mapping(mapping_id: str, user: dict = Depends(lambda:
 async def get_item_supplier_mappings(
     item_id: Optional[str] = None,
     supplier_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get item-supplier mappings"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -373,7 +373,7 @@ async def get_item_supplier_mappings(
     return {"mappings": mappings}
 
 @router.post("/item-supplier-mappings")
-async def create_item_supplier_mapping(request: ItemSupplierMappingRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_item_supplier_mapping(request: ItemSupplierMappingRequest, user: dict = Depends(require_permission("master_item"))):
     """Create item-supplier mapping"""
     mapping = {
         "id": str(uuid.uuid4()),
@@ -394,7 +394,7 @@ async def create_item_supplier_mapping(request: ItemSupplierMappingRequest, user
     return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
 
 @router.put("/item-supplier-mappings/{mapping_id}")
-async def update_item_supplier_mapping(mapping_id: str, request: ItemSupplierMappingRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def update_item_supplier_mapping(mapping_id: str, request: ItemSupplierMappingRequest, user: dict = Depends(require_permission("master_item"))):
     """Update item-supplier mapping"""
     result = await db.item_supplier_mappings.update_one(
         {"id": mapping_id, "company_id": user["company_id"]},
@@ -417,7 +417,7 @@ async def get_site_party_mappings(
     site_id: Optional[str] = None,
     party_id: Optional[str] = None,
     relationship: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get site-party mappings"""
     query = {"company_id": user["company_id"], "is_active": True}
@@ -440,7 +440,7 @@ async def get_site_party_mappings(
     return {"mappings": mappings}
 
 @router.post("/site-party-mappings")
-async def create_site_party_mapping(request: SitePartyMappingRequest, user: dict = Depends(lambda: require_permission("master_site"))):
+async def create_site_party_mapping(request: SitePartyMappingRequest, user: dict = Depends(require_permission("master_site"))):
     """Create site-party mapping"""
     # Check if exists
     existing = await db.site_party_mappings.find_one({
@@ -466,7 +466,7 @@ async def create_site_party_mapping(request: SitePartyMappingRequest, user: dict
     return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
 
 @router.delete("/site-party-mappings/{mapping_id}")
-async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(lambda: require_permission("master_site"))):
+async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(require_permission("master_site"))):
     """Delete site-party mapping"""
     result = await db.site_party_mappings.update_one(
         {"id": mapping_id, "company_id": user["company_id"]},
@@ -479,7 +479,7 @@ async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(lambda
 # ==================== Expense Category Routes ====================
 
 @router.get("/expense-categories")
-async def get_expense_categories(user: dict = Depends(lambda: get_current_user)):
+async def get_expense_categories(user: dict = Depends(get_current_user)):
     """Get expense categories"""
     categories = await db.expense_categories.find(
         {"company_id": user["company_id"], "status": "active"},
@@ -488,7 +488,7 @@ async def get_expense_categories(user: dict = Depends(lambda: get_current_user))
     return {"categories": categories}
 
 @router.post("/expense-categories")
-async def create_expense_category(request: ExpenseCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_expense_category(request: ExpenseCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Create expense category"""
     category = {
         "id": str(uuid.uuid4()),
@@ -508,7 +508,7 @@ async def create_expense_category(request: ExpenseCategoryRequest, user: dict = 
     return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
 
 @router.put("/expense-categories/{category_id}")
-async def update_expense_category(category_id: str, request: ExpenseCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def update_expense_category(category_id: str, request: ExpenseCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Update expense category"""
     result = await db.expense_categories.update_one(
         {"id": category_id, "company_id": user["company_id"]},
@@ -533,7 +533,7 @@ async def get_vehicles(
     vehicle_type: Optional[str] = None,
     owner_type: Optional[str] = None,
     search: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get vehicles"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -557,7 +557,7 @@ async def get_vehicles(
     return {"vehicles": vehicles}
 
 @router.post("/vehicles")
-async def create_vehicle(request: VehicleRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_vehicle(request: VehicleRequest, user: dict = Depends(require_permission("master_item"))):
     """Create vehicle"""
     vehicle = {
         "id": str(uuid.uuid4()),
@@ -576,7 +576,7 @@ async def create_vehicle(request: VehicleRequest, user: dict = Depends(lambda: r
     return {"message": "Vehicle created", "vehicle": {k: v for k, v in vehicle.items() if k != "_id"}}
 
 @router.put("/vehicles/{vehicle_id}")
-async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = Depends(require_permission("master_item"))):
     """Update vehicle"""
     result = await db.vehicles.update_one(
         {"id": vehicle_id, "company_id": user["company_id"]},
@@ -596,7 +596,7 @@ async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = 
 # ==================== Labour Category Routes ====================
 
 @router.get("/labour-categories")
-async def get_labour_categories(user: dict = Depends(lambda: get_current_user)):
+async def get_labour_categories(user: dict = Depends(get_current_user)):
     """Get labour categories"""
     categories = await db.labour_categories.find(
         {"company_id": user["company_id"], "status": "active"},
@@ -605,7 +605,7 @@ async def get_labour_categories(user: dict = Depends(lambda: get_current_user)):
     return {"categories": categories}
 
 @router.post("/labour-categories")
-async def create_labour_category(request: LabourCategoryRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_labour_category(request: LabourCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Create labour category"""
     category = {
         "id": str(uuid.uuid4()),
@@ -628,7 +628,7 @@ async def create_labour_category(request: LabourCategoryRequest, user: dict = De
 async def get_equipment(
     equipment_type: Optional[str] = None,
     site_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get equipment"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -648,7 +648,7 @@ async def get_equipment(
     return {"equipment": equipment}
 
 @router.post("/equipment")
-async def create_equipment(request: EquipmentRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_equipment(request: EquipmentRequest, user: dict = Depends(require_permission("master_item"))):
     """Create equipment"""
     equipment = {
         "id": str(uuid.uuid4()),
@@ -674,7 +674,7 @@ async def create_equipment(request: EquipmentRequest, user: dict = Depends(lambd
 @router.get("/cost-centers")
 async def get_cost_centers(
     site_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get cost centers"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -685,7 +685,7 @@ async def get_cost_centers(
     return {"cost_centers": centers}
 
 @router.post("/cost-centers")
-async def create_cost_center(request: CostCenterRequest, user: dict = Depends(lambda: require_permission("master_site"))):
+async def create_cost_center(request: CostCenterRequest, user: dict = Depends(require_permission("master_site"))):
     """Create cost center"""
     center = {
         "id": str(uuid.uuid4()),
@@ -708,7 +708,7 @@ async def create_cost_center(request: CostCenterRequest, user: dict = Depends(la
 @router.get("/hsn-codes")
 async def get_hsn_codes(
     search: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get HSN codes"""
     codes = await db.hsn_codes.find(
@@ -722,7 +722,7 @@ async def get_hsn_codes(
     return {"hsn_codes": codes}
 
 @router.post("/hsn-codes")
-async def create_hsn_code(request: HSNCodeRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_hsn_code(request: HSNCodeRequest, user: dict = Depends(require_permission("master_item"))):
     """Create HSN code"""
     hsn = {
         "id": str(uuid.uuid4()),
@@ -740,7 +740,7 @@ async def create_hsn_code(request: HSNCodeRequest, user: dict = Depends(lambda: 
 # ==================== Department Routes ====================
 
 @router.get("/departments")
-async def get_departments(user: dict = Depends(lambda: get_current_user)):
+async def get_departments(user: dict = Depends(get_current_user)):
     """Get departments"""
     departments = await db.departments.find(
         {"company_id": user["company_id"], "status": "active"},
@@ -749,7 +749,7 @@ async def get_departments(user: dict = Depends(lambda: get_current_user)):
     return {"departments": departments}
 
 @router.post("/departments")
-async def create_department(request: DepartmentRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_department(request: DepartmentRequest, user: dict = Depends(require_permission("master_item"))):
     """Create department"""
     dept = {
         "id": str(uuid.uuid4()),
@@ -772,7 +772,7 @@ async def get_rate_contracts(
     supplier_id: Optional[str] = None,
     item_id: Optional[str] = None,
     active_only: bool = True,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get rate contracts"""
     query = {"company_id": user["company_id"]}
@@ -798,7 +798,7 @@ async def get_rate_contracts(
     return {"contracts": contracts}
 
 @router.post("/rate-contracts")
-async def create_rate_contract(request: RateContractRequest, user: dict = Depends(lambda: require_permission("master_item"))):
+async def create_rate_contract(request: RateContractRequest, user: dict = Depends(require_permission("master_item"))):
     """Create rate contract"""
     # Generate contract number
     count = await db.rate_contracts.count_documents({"company_id": user["company_id"]})
@@ -834,7 +834,7 @@ async def smart_item_search(
     supplier_id: Optional[str] = None,
     site_id: Optional[str] = None,
     limit: int = 20,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """
     Smart item search with relevance ranking.
@@ -923,7 +923,7 @@ async def smart_supplier_search(
     item_id: Optional[str] = None,
     site_id: Optional[str] = None,
     limit: int = 20,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """
     Smart supplier search with relevance ranking.
@@ -1003,7 +1003,7 @@ async def smart_party_search(
     party_type: Optional[str] = None,
     site_id: Optional[str] = None,
     limit: int = 20,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """
     Smart party search for all party types.
@@ -1055,7 +1055,7 @@ async def smart_vehicle_search(
     search: str = Query(..., min_length=1),
     vehicle_type: Optional[str] = None,
     limit: int = 20,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Smart vehicle number search"""
     query = {"company_id": user["company_id"], "status": "active"}
@@ -1089,7 +1089,7 @@ async def smart_vehicle_search(
 @router.get("/smart/units-for-item/{item_id}")
 async def get_units_for_item(
     item_id: str,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get valid units for a specific item"""
     mappings = await db.item_unit_mappings.find({
@@ -1119,7 +1119,7 @@ async def get_units_for_item(
 async def get_suppliers_for_item(
     item_id: str,
     site_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get suppliers who provide a specific item"""
     mappings = await db.item_supplier_mappings.find({
@@ -1161,7 +1161,7 @@ async def get_smart_rate(
     item_id: str,
     supplier_id: str,
     unit_id: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get the best rate for item + supplier combination"""
     # First check active rate contracts
@@ -1202,7 +1202,7 @@ async def get_smart_rate(
 @router.get("/smart/expense-categories")
 async def get_expense_categories_for_select(
     search: Optional[str] = None,
-    user: dict = Depends(lambda: get_current_user)
+    user: dict = Depends(get_current_user)
 ):
     """Get expense categories for dropdown"""
     categories = await db.expense_categories.find({
