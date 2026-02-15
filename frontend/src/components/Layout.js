@@ -5,7 +5,7 @@ import { useSite } from '../context/SiteContext';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
-  Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale
+  Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
