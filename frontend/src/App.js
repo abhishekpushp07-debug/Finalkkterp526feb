@@ -130,6 +130,7 @@ function AppRoutes() {
         {/* Expenses */}
         <Route path="expenses" element={<PermissionGate permission="expense_view"><ExpensesPage /></PermissionGate>} />
         <Route path="expenses/new" element={<PermissionGate permission="expense_create"><ExpenseFormPage /></PermissionGate>} />
+        <Route path="expenses/:id" element={<PermissionGate permission="expense_view"><ExpenseDetailPage /></PermissionGate>} />
         <Route path="expenses/:id/edit" element={<PermissionGate permission="expense_create"><ExpenseFormPage /></PermissionGate>} />
         
         {/* Receipts */}
