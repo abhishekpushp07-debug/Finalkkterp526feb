@@ -152,6 +152,18 @@ const SimpleReportsPage = () => {
 
   const openReport = (sec, rpt) => { setSection(sec); setReport(rpt); setFilters(f => ({...f, site_ids: [], supplier_ids: [], party_ids: [], item_ids: [], party_type: [], payment_types: [], bank_ids: [], checked: 'all'})); setTimeout(() => loadReport(rpt), 0); };
 
+  const handleExport = async (format) => {
+    if (!data || !report) return;
+    try {
+      const res = await api.post('/api/export/report', { report_name: report.name, data, format }, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a'); a.href = url;
+      a.download = `${report.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.click(); window.URL.revokeObjectURL(url);
+      toast.success(`Exported as ${format.toUpperCase()}`);
+    } catch { toast.error('Export failed'); }
+  };
+
   useEffect(() => { if (report) loadReport(report); }, []);
 
   const siteOptions = (sites || []).map(s => ({ value: s.id, label: s.name }));
