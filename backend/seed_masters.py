@@ -8,8 +8,12 @@ from datetime import datetime, timezone
 import uuid
 import os
 
+from dotenv import load_dotenv
+from pathlib import Path
+load_dotenv(Path(__file__).parent / '.env')
+
 mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
-db_name = os.environ.get('DB_NAME', 'construction_erp')
+db_name = os.environ.get('DB_NAME', 'test_database')
 
 # Standard Units of Measurement
 STANDARD_UNITS = [
