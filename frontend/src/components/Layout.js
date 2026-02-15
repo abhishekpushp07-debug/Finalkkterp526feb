@@ -56,7 +56,7 @@ const Layout = () => {
     },
     { 
       path: '/expenses', 
-      label: 'Expenses', 
+      label: 'Daily Kharch', 
       icon: Wallet,
       permission: 'expense_view' 
     },
