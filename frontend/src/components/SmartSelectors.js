@@ -664,32 +664,28 @@ export const SmartUnitSelector = ({
 
   useEffect(() => {
     const loadUnits = async () => {
-      if (!itemId) {
-        // Load all units
-        try {
-          const res = await axios.get(`${API}/units`);
-          setUnits(res.data.units || []);
-        } catch (err) {
-          console.error('Failed to load units:', err);
-        }
-        return;
-      }
-      
       setLoading(true);
       try {
-        const res = await axios.get(`${API}/smart/units-for-item/${itemId}`);
-        const itemUnits = res.data.units || [];
-        setUnits(itemUnits);
-        
-        // Auto-select primary unit if none selected
-        if (!value && itemUnits.length > 0) {
-          const primary = itemUnits.find(u => u.is_primary);
-          if (primary) onChange(primary.symbol);
-          else onChange(itemUnits[0].symbol);
+        if (itemId) {
+          // Try loading item-specific units first
+          const res = await axios.get(`${API}/smart/units-for-item/${itemId}`);
+          const itemUnits = res.data.units || [];
+          if (itemUnits.length > 0) {
+            setUnits(itemUnits);
+            // Auto-select primary unit if none selected
+            if (!value) {
+              const primary = itemUnits.find(u => u.is_primary);
+              if (primary) onChange(primary.symbol);
+              else onChange(itemUnits[0].symbol);
+            }
+            return;
+          }
         }
+        // Fallback: Load all units (no item or no mappings found)
+        const res = await axios.get(`${API}/units`);
+        setUnits(res.data.units || []);
       } catch (err) {
-        console.error('Failed to load units for item:', err);
-        // Fallback to all units
+        console.error('Failed to load units:', err);
         try {
           const res = await axios.get(`${API}/units`);
           setUnits(res.data.units || []);
