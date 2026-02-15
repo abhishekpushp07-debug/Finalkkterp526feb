@@ -29,6 +29,12 @@ const BillFormPage = () => {
     party_type: 'supplier', 
     due_date: '', 
     remarks: '',
+    discount_type: 'flat',
+    discount_value: 0,
+    transport_charge: 0,
+    labour_charge: 0,
+    other_charge: 0,
+    gst_percent: 0,
     line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0 }]
   });
 
@@ -48,6 +54,12 @@ const BillFormPage = () => {
         party_type: b.party_type || 'supplier',
         due_date: b.due_date || '', 
         remarks: b.remarks || '',
+        discount_type: b.discount_type || 'flat',
+        discount_value: b.discount_value || 0,
+        transport_charge: b.transport_charge || 0,
+        labour_charge: b.labour_charge || 0,
+        other_charge: b.other_charge || 0,
+        gst_percent: b.gst_percent || 0,
         line_items: (b.line_items || []).map(l => ({
           item_id: l.item_id || '',
           item_name: l.item_name || '', 
@@ -168,11 +180,15 @@ const BillFormPage = () => {
     }
   };
 
-  const totals = {
-    subtotal: formData.line_items.reduce((s, l) => s + (parseFloat(l.amount) || 0), 0),
-    tax: formData.line_items.reduce((s, l) => s + (parseFloat(l.tax_amount) || 0), 0),
-    get total() { return this.subtotal + this.tax; }
-  };
+  const subtotal = formData.line_items.reduce((s, l) => s + (parseFloat(l.amount) || 0), 0);
+  const lineTax = formData.line_items.reduce((s, l) => s + (parseFloat(l.tax_amount) || 0), 0);
+  const discountAmt = formData.discount_type === 'percent' ? subtotal * (parseFloat(formData.discount_value) || 0) / 100 : (parseFloat(formData.discount_value) || 0);
+  const afterDiscount = subtotal - discountAmt;
+  const charges = (parseFloat(formData.transport_charge) || 0) + (parseFloat(formData.labour_charge) || 0) + (parseFloat(formData.other_charge) || 0);
+  const gstAmt = (afterDiscount + charges) * (parseFloat(formData.gst_percent) || 0) / 100;
+  const grandTotal = afterDiscount + charges + gstAmt + lineTax;
+
+  const updatePricing = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -180,7 +196,7 @@ const BillFormPage = () => {
     if (!formData.party_id) { toast.error('Select a party'); return; }
     setLoading(true);
     try {
-      const payload = { ...formData, subtotal: totals.subtotal, tax_amount: totals.tax, total_amount: totals.total };
+      const payload = { ...formData, subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: grandTotal, grand_total: grandTotal };
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
       else { await billAPI.createBill(payload); toast.success('Bill created!'); }
       navigate('/bills');
