@@ -1,0 +1,1021 @@
+"""
+Simple Reports: 5 sections x 5 reports = 25 total.
+Phase 5: Dynamic multi-select filtering. Phase 6: Simple UI reports.
+All labels in simple English. Unchecked items flagged.
+"""
+from fastapi import APIRouter, Depends, Query
+from typing import Optional, List
+from datetime import datetime, timezone, timedelta
+from collections import defaultdict
+
+from deps import db, get_current_user
+
+router = APIRouter(prefix="/api/simple-reports", tags=["Simple Reports"])
+
+
+# ── Reusable filter parser ──────────────────────────────────
+def parse_multi(val: Optional[str]) -> list:
+    """Parse comma-separated IDs into list. Empty/None = ALL."""
+    if not val or val.strip() == "":
+        return []
+    return [v.strip() for v in val.split(",") if v.strip()]
+
+
+def apply_multi(query: dict, field: str, values: list):
+    if values:
+        query[field] = {"$in": values}
+
+
+def apply_date_range(query: dict, field: str, date_from: Optional[str], date_to: Optional[str]):
+    if date_from:
+        query[field] = {"$gte": date_from}
+    if date_to:
+        query.setdefault(field, {})["$lte"] = date_to
+
+
+def apply_checked(query: dict, checked: Optional[str]):
+    if checked and checked.lower() not in ("all", ""):
+        query["checked_status"] = checked.lower()
+
+
+async def party_name_map(company_id):
+    parties = await db.parties.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000)
+    return {p["id"]: p for p in parties}
+
+
+async def site_name_map(company_id):
+    sites = await db.sites.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    return {s["id"]: s["name"] for s in sites}
+
+
+# ══════════════════════════════════════════════════════════════
+# SECTION A: SUPPLIERS (5 reports)
+# ══════════════════════════════════════════════════════════════
+
+@router.get("/suppliers/due-summary")
+async def a1_supplier_due_summary(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
+    item_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """A1: Supplier Due Summary - Who owes how much"""
+    cid = user["company_id"]
+    sites = parse_multi(site_ids)
+    suppliers = parse_multi(supplier_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    # Get all supplier parties
+    party_q = {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"}
+    if suppliers:
+        party_q["id"] = {"$in": suppliers}
+    all_parties = await db.parties.find(party_q, {"_id": 0}).to_list(5000)
+
+    results = []
+    total_due = 0
+    total_bills_amt = 0
+    total_paid_amt = 0
+    unchecked_amt = 0
+
+    for p in all_parties:
+        bq = {"company_id": cid, "party_id": p["id"]}
+        pq = {"company_id": cid, "party_id": p["id"]}
+        if sites: bq["site_id"] = {"$in": sites}; pq["site_id"] = {"$in": sites}
+        apply_date_range(bq, "bill_date", date_from, date_to)
+        apply_date_range(pq, "payment_date", date_from, date_to)
+        if checked and checked.lower() not in ("all", ""):
+            bq["checked_status"] = checked.lower()
+
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(10000)
+        payments = await db.payments.find(pq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(10000)
+
+        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+        paid = sum(x.get("amount", 0) for x in payments)
+        opening = p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
+        due = opening + billed - paid
+        unchecked = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
+
+        oldest_days = 0
+        if bills:
+            oldest_date = min(b.get("bill_date", "") for b in bills)
+            if oldest_date:
+                try:
+                    oldest_days = (datetime.now(timezone.utc) - datetime.fromisoformat(oldest_date.replace("Z", "+00:00"))).days
+                except Exception:
+                    pass
+        last_payment = max((x.get("payment_date", "") for x in payments), default="") if payments else ""
+
+        if billed > 0 or paid > 0 or abs(due) > 0:
+            results.append({"supplier": p["name"], "type": p.get("party_type", ""), "bills": billed, "paid": paid, "due": due, "oldest_due_days": oldest_days, "last_payment": last_payment, "unchecked": unchecked})
+            total_due += due
+            total_bills_amt += billed
+            total_paid_amt += paid
+            unchecked_amt += unchecked
+
+    results.sort(key=lambda x: abs(x["due"]), reverse=True)
+    return {
+        "tiles": {"total_due": total_due, "total_bills": total_bills_amt, "total_paid": total_paid_amt, "unchecked_amount": unchecked_amt},
+        "table": results
+    }
+
+
+@router.get("/suppliers/transactions")
+async def a2_supplier_transactions(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
+    checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """A2: Supplier Transactions (Simple)"""
+    cid = user["company_id"]
+    sites = parse_multi(site_ids)
+    suppliers = parse_multi(supplier_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    bq = {"company_id": cid}
+    pq = {"company_id": cid}
+    if suppliers: bq["party_id"] = {"$in": suppliers}; pq["party_id"] = {"$in": suppliers}
+    if sites: bq["site_id"] = {"$in": sites}; pq["site_id"] = {"$in": sites}
+    apply_date_range(bq, "bill_date", date_from, date_to)
+    apply_date_range(pq, "payment_date", date_from, date_to)
+    apply_checked(bq, checked)
+
+    bills = await db.bills.find(bq, {"_id": 0}).to_list(10000)
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(10000)
+
+    rows = []
+    running_due = defaultdict(float)
+    for b in bills:
+        pid = b.get("party_id", "")
+        amt = b.get("grand_total", b.get("total_amount", 0))
+        running_due[pid] += amt
+        rows.append({"date": b.get("bill_date"), "site": sm.get(b.get("site_id"), ""), "supplier": pm.get(pid, {}).get("name", ""), "bill": amt, "payment": 0, "due_after": running_due[pid], "checked": b.get("checked_status", "unchecked")})
+    for p in payments:
+        pid = p.get("party_id", "")
+        running_due[pid] -= p.get("amount", 0)
+        rows.append({"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "supplier": pm.get(pid, {}).get("name", ""), "bill": 0, "payment": p.get("amount", 0), "due_after": running_due[pid], "checked": p.get("checked_status", "checked")})
+
+    rows.sort(key=lambda x: x["date"] or "", reverse=True)
+    return {"table": rows[:500]}
+
+
+@router.get("/suppliers/item-spend")
+async def a3_supplier_item_spend(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
+    item_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """A3: Supplier Item Spend"""
+    cid = user["company_id"]
+    sites = parse_multi(site_ids)
+    suppliers = parse_multi(supplier_ids)
+    items = parse_multi(item_ids)
+    pm = await party_name_map(cid)
+
+    bq = {"company_id": cid}
+    if suppliers: bq["party_id"] = {"$in": suppliers}
+    if sites: bq["site_id"] = {"$in": sites}
+    apply_date_range(bq, "bill_date", date_from, date_to)
+
+    bills = await db.bills.find(bq, {"_id": 0}).to_list(10000)
+    challans = await db.challans.find({**{k: v for k, v in bq.items() if k != "bill_date"}, **({} if not date_from and not date_to else {"challan_date": bq.get("bill_date", {})})}, {"_id": 0}).to_list(10000)
+
+    spend = defaultdict(lambda: {"qty": 0, "amount": 0, "rates": [], "sites": set()})
+    for doc in bills + challans:
+        pid = doc.get("party_id", "")
+        sid = doc.get("site_id", "")
+        for li in doc.get("line_items", []):
+            iid = li.get("item_id") or li.get("item_name", "")
+            if items and iid not in items and li.get("item_name", "") not in items:
+                continue
+            key = f"{pid}||{li.get('item_name', iid)}"
+            spend[key]["supplier"] = pm.get(pid, {}).get("name", "")
+            spend[key]["item"] = li.get("item_name", "")
+            spend[key]["qty"] += li.get("quantity", 0)
+            spend[key]["amount"] += li.get("amount", 0)
+            if li.get("rate", 0) > 0:
+                spend[key]["rates"].append(li["rate"])
+            spend[key]["sites"].add(sid)
+
+    rows = [{"supplier": v["supplier"], "item": v["item"], "qty": v["qty"], "amount": v["amount"], "avg_rate": round(sum(v["rates"]) / len(v["rates"]), 2) if v["rates"] else 0, "sites_count": len(v["sites"])} for v in spend.values()]
+    rows.sort(key=lambda x: x["amount"], reverse=True)
+    return {"table": rows[:200]}
+
+
+@router.get("/suppliers/rate-compare")
+async def a4_supplier_rate_compare(
+    item_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """A4: Supplier Rate Compare"""
+    cid = user["company_id"]
+    items = parse_multi(item_ids)
+    suppliers = parse_multi(supplier_ids)
+    sites = parse_multi(site_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    cq = {"company_id": cid}
+    if suppliers: cq["party_id"] = {"$in": suppliers}
+    if sites: cq["site_id"] = {"$in": sites}
+    challans = await db.challans.find(cq, {"_id": 0}).to_list(10000)
+
+    rows = []
+    for c in challans:
+        for li in c.get("line_items", []):
+            if items and li.get("item_id") not in items and li.get("item_name") not in items:
+                continue
+            if li.get("rate", 0) > 0:
+                rows.append({"item": li.get("item_name", ""), "supplier": pm.get(c.get("party_id"), {}).get("name", ""), "rate": li["rate"], "unit": li.get("unit", ""), "site": sm.get(c.get("site_id"), ""), "date": c.get("challan_date", "")})
+
+    rows.sort(key=lambda x: (x["item"], x["rate"]))
+    return {"table": rows[:300]}
+
+
+@router.get("/suppliers/unchecked")
+async def a5_supplier_unchecked(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """A5: Supplier Unchecked List"""
+    cid = user["company_id"]
+    sites = parse_multi(site_ids)
+    suppliers = parse_multi(supplier_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    rows = []
+    for coll_name, date_field, type_label in [("challans", "challan_date", "Challan"), ("bills", "bill_date", "Bill"), ("payments", "payment_date", "Payment")]:
+        q = {"company_id": cid, "checked_status": {"$ne": "checked"}}
+        if suppliers: q["party_id"] = {"$in": suppliers}
+        if sites: q["site_id"] = {"$in": sites}
+        apply_date_range(q, date_field, date_from, date_to)
+        docs = await db[coll_name].find(q, {"_id": 0}).to_list(5000)
+        for d in docs:
+            rows.append({"date": d.get(date_field, ""), "site": sm.get(d.get("site_id"), ""), "supplier": pm.get(d.get("party_id"), {}).get("name", ""), "type": type_label, "amount": d.get("grand_total", d.get("total_amount", d.get("amount", 0))), "status": d.get("checked_status", "unchecked")})
+
+    rows.sort(key=lambda x: x["date"] or "", reverse=True)
+    return {"table": rows[:500]}
+
+
+# ══════════════════════════════════════════════════════════════
+# SECTION B: SITES / PROJECTS (5 reports)
+# ══════════════════════════════════════════════════════════════
+
+@router.get("/sites/money-snapshot")
+async def b1_site_money_snapshot(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """B1: Site Money Snapshot"""
+    cid = user["company_id"]
+    sites_filter = parse_multi(site_ids)
+    sm = await site_name_map(cid)
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+
+    total_received = 0; total_paid = 0; total_due = 0
+    rows = []
+    for site in all_sites:
+        if sites_filter and site["id"] not in sites_filter:
+            continue
+        rq = {"company_id": cid, "site_id": site["id"]}
+        bq = {"company_id": cid, "site_id": site["id"]}
+        pq = {"company_id": cid, "site_id": site["id"]}
+        apply_date_range(rq, "receipt_date", date_from, date_to)
+        apply_date_range(bq, "bill_date", date_from, date_to)
+        apply_date_range(pq, "payment_date", date_from, date_to)
+
+        receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(10000)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
+        payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(10000)
+
+        received = sum(r.get("net_amount", 0) for r in receipts)
+        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+        paid = sum(p.get("amount", 0) for p in payments)
+        due = billed - paid
+        unchecked = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
+
+        if received > 0 or billed > 0 or paid > 0:
+            rows.append({"site": site["name"], "received": received, "paid": paid, "due": due, "net": received - paid, "unchecked": unchecked})
+            total_received += received; total_paid += paid; total_due += due
+
+    return {
+        "tiles": {"received": total_received, "paid": total_paid, "due": total_due, "net": total_received - total_paid},
+        "table": sorted(rows, key=lambda x: x["net"], reverse=True)
+    }
+
+
+@router.get("/sites/cost-split")
+async def b2_site_cost_split(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """B2: Site Cost Split - Material/Labour/Subcontract/Other"""
+    cid = user["company_id"]
+    sites_filter = parse_multi(site_ids)
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+    t_mat = 0; t_lab = 0; t_sub = 0; t_other = 0
+    rows = []
+    for site in all_sites:
+        if sites_filter and site["id"] not in sites_filter: continue
+        bq = {"company_id": cid, "site_id": site["id"]}
+        apply_date_range(bq, "bill_date", date_from, date_to)
+        bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1, "transport_charge": 1, "labour_charge": 1, "other_charge": 1}).to_list(10000)
+        eq = {"company_id": cid, "site_id": site["id"]}
+        apply_date_range(eq, "expense_date", date_from, date_to)
+        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
+
+        mat = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "supplier_bill")
+        lab = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "labour_bill")
+        sub = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "subcontractor_bill")
+        other_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") not in ("supplier_bill", "labour_bill", "subcontractor_bill"))
+        exp_total = sum(e.get("amount", 0) for e in expenses)
+        other = other_bills + exp_total
+
+        if mat or lab or sub or other:
+            rows.append({"site": site["name"], "material": mat, "labour": lab, "subcontract": sub, "other": other, "total": mat + lab + sub + other})
+            t_mat += mat; t_lab += lab; t_sub += sub; t_other += other
+
+    return {
+        "tiles": {"material": t_mat, "labour": t_lab, "subcontract": t_sub, "other": t_other},
+        "table": sorted(rows, key=lambda x: x["total"], reverse=True)
+    }
+
+
+@router.get("/sites/material-summary")
+async def b3_site_material_summary(
+    site_ids: Optional[str] = None, item_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """B3: Site Material Summary"""
+    cid = user["company_id"]
+    sites_filter = parse_multi(site_ids)
+    items_filter = parse_multi(item_ids)
+    sm = await site_name_map(cid)
+
+    sq = {"company_id": cid}
+    if sites_filter: sq["site_id"] = {"$in": sites_filter}
+    if items_filter: sq["item_id"] = {"$in": items_filter}
+    stocks = await db.inventory_stock.find(sq, {"_id": 0}).to_list(10000)
+
+    total_in = 0; total_out = 0
+    rows = []
+    for s in stocks:
+        rows.append({"site": sm.get(s.get("site_id"), ""), "item": s.get("item_name", ""), "in_stock": s.get("quantity", 0), "avg_rate": s.get("avg_rate", 0), "value": s.get("value", 0)})
+
+    return {
+        "tiles": {"total_items": len(rows), "total_value": sum(r["value"] for r in rows), "low_stock": len([r for r in rows if r["in_stock"] <= 0])},
+        "table": sorted(rows, key=lambda x: x["value"], reverse=True)
+    }
+
+
+@router.get("/sites/due-snapshot")
+async def b4_site_due_snapshot(
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """B4: Site Due Snapshot"""
+    cid = user["company_id"]
+    sites_filter = parse_multi(site_ids)
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+
+    rows = []
+    for site in all_sites:
+        if sites_filter and site["id"] not in sites_filter: continue
+        bills = await db.bills.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(10000)
+        payments = await db.payments.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "amount": 1, "payment_type": 1}).to_list(10000)
+
+        billed_by_type = defaultdict(float)
+        for b in bills:
+            billed_by_type[b.get("bill_type", "other")] += b.get("grand_total", b.get("total_amount", 0))
+        paid_by_type = defaultdict(float)
+        for p in payments:
+            paid_by_type[p.get("payment_type", "other")] += p.get("amount", 0)
+
+        sup_due = billed_by_type.get("supplier_bill", 0) - paid_by_type.get("supplier_payment", 0)
+        lab_due = billed_by_type.get("labour_bill", 0) - paid_by_type.get("labour_payment", 0)
+        sub_due = billed_by_type.get("subcontractor_bill", 0) - paid_by_type.get("subcontractor_payment", 0)
+
+        if sup_due or lab_due or sub_due:
+            rows.append({"site": site["name"], "suppliers_due": sup_due, "labour_due": lab_due, "subcontract_due": sub_due, "total_due": sup_due + lab_due + sub_due})
+
+    return {"table": sorted(rows, key=lambda x: x["total_due"], reverse=True)}
+
+
+@router.get("/sites/unchecked-control")
+async def b5_site_unchecked_control(
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """B5: Site Unchecked Control"""
+    cid = user["company_id"]
+    sites_filter = parse_multi(site_ids)
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+
+    rows = []
+    for site in all_sites:
+        if sites_filter and site["id"] not in sites_filter: continue
+        sid = site["id"]
+        uc = lambda coll: db[coll].count_documents({"company_id": cid, "site_id": sid, "checked_status": {"$ne": "checked"}})
+        ch_c = await uc("challans")
+        bi_c = await uc("bills")
+        pa_c = await uc("payments")
+        st_c = await uc("stock_transactions")
+        rows.append({"site": site["name"], "challans": ch_c, "bills": bi_c, "payments": pa_c, "inventory": st_c, "total": ch_c + bi_c + pa_c + st_c})
+
+    return {"table": sorted(rows, key=lambda x: x["total"], reverse=True)}
+
+
+# ══════════════════════════════════════════════════════════════
+# SECTION C: PEOPLE / INDIVIDUALS (5 reports)
+# ══════════════════════════════════════════════════════════════
+
+@router.get("/people/party-summary")
+async def c1_party_summary(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    party_type: Optional[str] = None, party_ids: Optional[str] = None,
+    site_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """C1: Party Summary (Any type)"""
+    cid = user["company_id"]
+    p_filter = parse_multi(party_ids)
+    s_filter = parse_multi(site_ids)
+    pt_filter = parse_multi(party_type)
+
+    pq = {"company_id": cid, "status": "active"}
+    if p_filter: pq["id"] = {"$in": p_filter}
+    if pt_filter: pq["party_type"] = {"$in": pt_filter}
+    parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
+
+    total_bills = 0; total_paid = 0; total_due = 0; total_unc = 0
+    rows = []
+    for p in parties:
+        bq = {"company_id": cid, "party_id": p["id"]}
+        paq = {"company_id": cid, "party_id": p["id"]}
+        if s_filter: bq["site_id"] = {"$in": s_filter}; paq["site_id"] = {"$in": s_filter}
+        apply_date_range(bq, "bill_date", date_from, date_to)
+        apply_date_range(paq, "payment_date", date_from, date_to)
+
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "bill_date": 1}).to_list(5000)
+        pays = await db.payments.find(paq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(5000)
+
+        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+        paid = sum(x.get("amount", 0) for x in pays)
+        due = billed - paid + p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
+        unc = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
+        last = max([b.get("bill_date", "") for b in bills] + [x.get("payment_date", "") for x in pays], default="")
+
+        if billed or paid or abs(due) > 0:
+            rows.append({"party": p["name"], "type": p.get("party_type", ""), "bills": billed, "paid": paid, "due": due, "last_activity": last, "unchecked": unc})
+            total_bills += billed; total_paid += paid; total_due += due; total_unc += unc
+
+    rows.sort(key=lambda x: abs(x["due"]), reverse=True)
+    return {
+        "tiles": {"total_bills": total_bills, "total_paid": total_paid, "total_due": total_due, "unchecked": total_unc},
+        "table": rows
+    }
+
+
+@router.get("/people/transactions")
+async def c2_party_transactions(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    party_ids: Optional[str] = None, site_ids: Optional[str] = None,
+    checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """C2: Party Transactions"""
+    cid = user["company_id"]
+    p_filter = parse_multi(party_ids)
+    s_filter = parse_multi(site_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    bq = {"company_id": cid}
+    pq = {"company_id": cid}
+    if p_filter: bq["party_id"] = {"$in": p_filter}; pq["party_id"] = {"$in": p_filter}
+    if s_filter: bq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
+    apply_date_range(bq, "bill_date", date_from, date_to)
+    apply_date_range(pq, "payment_date", date_from, date_to)
+    apply_checked(bq, checked)
+
+    bills = await db.bills.find(bq, {"_id": 0}).to_list(5000)
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(5000)
+
+    rows = []
+    for b in bills:
+        rows.append({"date": b.get("bill_date"), "site": sm.get(b.get("site_id"), ""), "party": pm.get(b.get("party_id"), {}).get("name", ""), "bill": b.get("grand_total", b.get("total_amount", 0)), "payment": 0, "checked": b.get("checked_status", "unchecked")})
+    for p in payments:
+        rows.append({"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "party": pm.get(p.get("party_id"), {}).get("name", ""), "bill": 0, "payment": p.get("amount", 0), "checked": p.get("checked_status", "checked")})
+
+    rows.sort(key=lambda x: x["date"] or "", reverse=True)
+    return {"table": rows[:500]}
+
+
+@router.get("/people/staff-advance")
+async def c3_staff_advance(
+    site_ids: Optional[str] = None, party_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """C3: Staff Salary & Advance"""
+    cid = user["company_id"]
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+    s_filter = parse_multi(site_ids)
+    p_filter = parse_multi(party_ids)
+
+    aq = {"company_id": cid}
+    if p_filter: aq["staff_party_id"] = {"$in": p_filter}
+    advances = await db.staff_advances.find(aq, {"_id": 0}).to_list(5000)
+
+    pq = {"company_id": cid, "payment_type": {"$in": ["staff_salary", "staff_advance", "staff_reimbursement"]}}
+    if p_filter: pq["party_id"] = {"$in": p_filter}
+    if s_filter: pq["site_id"] = {"$in": s_filter}
+    salary_payments = await db.payments.find(pq, {"_id": 0}).to_list(5000)
+
+    staff_data = defaultdict(lambda: {"salary_paid": 0, "advance_given": 0, "advance_pending": 0, "last_payment": "", "site": ""})
+    for a in advances:
+        sid = a.get("staff_party_id", "")
+        staff_data[sid]["advance_given"] += a.get("amount", 0)
+        staff_data[sid]["advance_pending"] += a.get("amount", 0) - a.get("settled_amount", 0)
+    for p in salary_payments:
+        sid = p.get("party_id", "")
+        staff_data[sid]["salary_paid"] += p.get("amount", 0)
+        if p.get("payment_date", "") > staff_data[sid]["last_payment"]:
+            staff_data[sid]["last_payment"] = p["payment_date"]
+            staff_data[sid]["site"] = sm.get(p.get("site_id"), "")
+
+    rows = [{"staff": pm.get(k, {}).get("name", "Unknown"), "salary_paid": v["salary_paid"], "advance_given": v["advance_given"], "advance_pending": v["advance_pending"], "last_payment": v["last_payment"], "site": v["site"]} for k, v in staff_data.items()]
+    rows.sort(key=lambda x: x["salary_paid"] + x["advance_given"], reverse=True)
+    return {"table": rows}
+
+
+@router.get("/people/labour-subcontract")
+async def c4_labour_subcontract(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    party_ids: Optional[str] = None, site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """C4: Labour/Subcontract Summary"""
+    cid = user["company_id"]
+    p_filter = parse_multi(party_ids)
+    s_filter = parse_multi(site_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    pq = {"company_id": cid, "party_type": {"$in": ["labour_contractor", "subcontractor"]}, "status": "active"}
+    if p_filter: pq["id"] = {"$in": p_filter}
+    parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
+
+    rows = []
+    for p in parties:
+        bq = {"company_id": cid, "party_id": p["id"]}
+        paq = {"company_id": cid, "party_id": p["id"]}
+        if s_filter: bq["site_id"] = {"$in": s_filter}; paq["site_id"] = {"$in": s_filter}
+        apply_date_range(bq, "bill_date", date_from, date_to)
+        apply_date_range(paq, "payment_date", date_from, date_to)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "site_id": 1, "bill_date": 1}).to_list(5000)
+        pays = await db.payments.find(paq, {"_id": 0, "amount": 1}).to_list(5000)
+        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+        paid = sum(x.get("amount", 0) for x in pays)
+        last_bill = max((b.get("bill_date", "") for b in bills), default="")
+        site_set = set(b.get("site_id") for b in bills)
+        site_names = ", ".join(sm.get(s, "") for s in site_set if sm.get(s))
+        if billed or paid:
+            rows.append({"party": p["name"], "site": site_names, "bill": billed, "paid": paid, "due": billed - paid, "last_bill": last_bill})
+
+    rows.sort(key=lambda x: x["due"], reverse=True)
+    return {"table": rows}
+
+
+@router.get("/people/lender-interest")
+async def c5_lender_interest(user: dict = Depends(get_current_user)):
+    """C5: Lender & Interest"""
+    cid = user["company_id"]
+    pm = await party_name_map(cid)
+    loans = await db.loans.find({"company_id": cid}, {"_id": 0}).to_list(100)
+
+    rows = []
+    for loan in loans:
+        entries = await db.interest_entries.find({"company_id": cid, "loan_id": loan["id"]}, {"_id": 0}).to_list(500)
+        int_due = sum(e.get("interest_due", 0) for e in entries)
+        int_paid = sum(e.get("interest_paid", 0) for e in entries)
+        rows.append({"lender": pm.get(loan.get("lender_party_id"), {}).get("name", ""), "principal": loan.get("principal_amount", 0), "interest_due": int_due, "paid": int_paid, "due": int_due - int_paid, "status": loan.get("status", "")})
+
+    return {"table": rows}
+
+
+# ══════════════════════════════════════════════════════════════
+# SECTION D: COMPANY PROFIT & SUMMARY (5 reports)
+# ══════════════════════════════════════════════════════════════
+
+@router.get("/company/money-summary")
+async def d1_company_money_summary(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """D1: Company Money Summary"""
+    cid = user["company_id"]
+    s_filter = parse_multi(site_ids)
+
+    rq = {"company_id": cid}
+    pq = {"company_id": cid}
+    if s_filter: rq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
+    apply_date_range(rq, "receipt_date", date_from, date_to)
+    apply_date_range(pq, "payment_date", date_from, date_to)
+
+    receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(10000)
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find({"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
+    banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
+
+    t_received = sum(r.get("net_amount", 0) for r in receipts)
+    t_paid = sum(p.get("amount", 0) for p in payments)
+    t_billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+    t_due = t_billed - t_paid
+    bank_bal = sum(b.get("opening_balance", 0) for b in banks)
+    cash_paid = sum(p.get("amount", 0) for p in payments if p.get("is_cash"))
+    bank_paid = sum(p.get("amount", 0) for p in payments if not p.get("is_cash"))
+
+    sm = await site_name_map(cid)
+    site_rows = defaultdict(lambda: {"received": 0, "paid": 0, "due": 0, "net": 0, "unchecked": 0})
+    for r in receipts:
+        site_rows[r.get("site_id")]["received"] += r.get("net_amount", 0)
+    for p in payments:
+        site_rows[p.get("site_id")]["paid"] += p.get("amount", 0)
+    for b in bills:
+        site_rows[b.get("site_id")]["due"] += b.get("grand_total", b.get("total_amount", 0))
+        if b.get("checked_status") != "checked":
+            site_rows[b.get("site_id")]["unchecked"] += b.get("grand_total", b.get("total_amount", 0))
+
+    rows = [{"site": sm.get(k, "Unknown"), "received": v["received"], "paid": v["paid"], "due": v["due"] - v["paid"] + v["received"], "net": v["received"] - v["paid"], "unchecked": v["unchecked"]} for k, v in site_rows.items() if k]
+
+    return {
+        "tiles": {"total_received": t_received, "total_paid": t_paid, "total_due": t_due, "bank_balance": bank_bal, "cash_balance": 0},
+        "table": sorted(rows, key=lambda x: x["net"], reverse=True)
+    }
+
+
+@router.get("/company/gross-profit")
+async def d2_gross_profit(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """D2: Simple Gross Profit (Site-wise)"""
+    cid = user["company_id"]
+    s_filter = parse_multi(site_ids)
+    sm = await site_name_map(cid)
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+
+    t_rev = 0; t_cost = 0
+    rows = []
+    for site in all_sites:
+        if s_filter and site["id"] not in s_filter: continue
+        rq = {"company_id": cid, "site_id": site["id"]}
+        bq = {"company_id": cid, "site_id": site["id"]}
+        eq = {"company_id": cid, "site_id": site["id"]}
+        apply_date_range(rq, "receipt_date", date_from, date_to)
+        apply_date_range(bq, "bill_date", date_from, date_to)
+        apply_date_range(eq, "expense_date", date_from, date_to)
+
+        receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(10000)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
+        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(10000)
+
+        revenue = sum(r.get("gross_amount", 0) for r in receipts)
+        cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills) + sum(e.get("amount", 0) for e in expenses)
+        gp = revenue - cost
+        unc = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
+
+        if revenue or cost:
+            rows.append({"site": site["name"], "revenue": revenue, "direct_cost": cost, "gross_profit": gp, "gp_pct": round(gp * 100 / revenue, 1) if revenue else 0, "unchecked": unc})
+            t_rev += revenue; t_cost += cost
+
+    return {
+        "tiles": {"revenue": t_rev, "direct_cost": t_cost, "gross_profit": t_rev - t_cost},
+        "table": sorted(rows, key=lambda x: x["gross_profit"], reverse=True)
+    }
+
+
+@router.get("/company/net-profit")
+async def d3_net_profit(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """D3: Simple Net Profit (Company)"""
+    cid = user["company_id"]
+    rq = {"company_id": cid}
+    bq = {"company_id": cid}
+    eq = {"company_id": cid}
+    apply_date_range(rq, "receipt_date", date_from, date_to)
+    apply_date_range(bq, "bill_date", date_from, date_to)
+    apply_date_range(eq, "expense_date", date_from, date_to)
+
+    receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(10000)
+    bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(10000)
+    expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
+    interest = await db.interest_entries.find({"company_id": cid}, {"_id": 0, "interest_due": 1}).to_list(5000)
+
+    revenue = sum(r.get("gross_amount", 0) for r in receipts)
+    direct_cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+    gp = revenue - direct_cost
+    office_exp = sum(e.get("amount", 0) for e in expenses if "office" in (e.get("category") or "").lower() or "admin" in (e.get("category") or "").lower())
+    other_exp = sum(e.get("amount", 0) for e in expenses) - office_exp
+    int_cost = sum(i.get("interest_due", 0) for i in interest)
+    np = gp - office_exp - int_cost - other_exp
+
+    return {
+        "tiles": {"gross_profit": gp, "office_expense": office_exp, "interest": int_cost, "net_profit": np},
+        "table": [{"item": "Revenue", "amount": revenue}, {"item": "Direct Cost (Bills)", "amount": direct_cost}, {"item": "Gross Profit", "amount": gp}, {"item": "Office Expenses", "amount": office_exp}, {"item": "Other Expenses", "amount": other_exp}, {"item": "Interest", "amount": int_cost}, {"item": "Net Profit", "amount": np}]
+    }
+
+
+@router.get("/company/where-money-went")
+async def d4_where_money_went(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """D4: Where Money Went (Top Costs)"""
+    cid = user["company_id"]
+    s_filter = parse_multi(site_ids)
+
+    bq = {"company_id": cid}
+    eq = {"company_id": cid}
+    if s_filter: bq["site_id"] = {"$in": s_filter}; eq["site_id"] = {"$in": s_filter}
+    apply_date_range(bq, "bill_date", date_from, date_to)
+    apply_date_range(eq, "expense_date", date_from, date_to)
+
+    bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "total_amount": 1, "grand_total": 1, "site_id": 1, "checked_status": 1}).to_list(10000)
+    expenses = await db.expenses.find(eq, {"_id": 0, "category": 1, "amount": 1, "site_id": 1, "checked_status": 1}).to_list(10000)
+
+    costs = defaultdict(lambda: {"amount": 0, "sites": set(), "unchecked": 0})
+    type_labels = {"supplier_bill": "Material / Supplier", "labour_bill": "Labour", "subcontractor_bill": "Subcontractor"}
+    for b in bills:
+        label = type_labels.get(b.get("bill_type"), b.get("bill_type", "Other Bills"))
+        amt = b.get("grand_total", b.get("total_amount", 0))
+        costs[label]["amount"] += amt
+        costs[label]["sites"].add(b.get("site_id"))
+        if b.get("checked_status") != "checked": costs[label]["unchecked"] += amt
+    for e in expenses:
+        label = e.get("category", "Other Expense")
+        costs[label]["amount"] += e.get("amount", 0)
+        costs[label]["sites"].add(e.get("site_id"))
+        if e.get("checked_status") != "checked": costs[label]["unchecked"] += e.get("amount", 0)
+
+    rows = [{"cost_head": k, "amount": v["amount"], "sites_count": len(v["sites"]), "unchecked": v["unchecked"]} for k, v in costs.items()]
+    rows.sort(key=lambda x: x["amount"], reverse=True)
+    return {"table": rows}
+
+
+@router.get("/company/cashflow")
+async def d5_cashflow(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """D5: Cashflow Simple"""
+    cid = user["company_id"]
+    s_filter = parse_multi(site_ids)
+
+    rq = {"company_id": cid}
+    pq = {"company_id": cid}
+    if s_filter: rq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
+    apply_date_range(rq, "receipt_date", date_from, date_to)
+    apply_date_range(pq, "payment_date", date_from, date_to)
+
+    receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(10000)
+    payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(10000)
+    expenses = await db.expenses.find({"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}, {"_id": 0, "amount": 1}).to_list(10000)
+
+    money_in = sum(r.get("net_amount", 0) for r in receipts)
+    money_out = sum(p.get("amount", 0) for p in payments) + sum(e.get("amount", 0) for e in expenses)
+    net = money_in - money_out
+
+    return {
+        "tiles": {"money_in": money_in, "money_out": money_out, "net_cash": net},
+        "table": [{"item": "Govt Receipts", "amount": money_in}, {"item": "Payments Made", "amount": sum(p.get("amount", 0) for p in payments)}, {"item": "Expenses", "amount": sum(e.get("amount", 0) for e in expenses)}, {"item": "Net Cash", "amount": net}]
+    }
+
+
+# ══════════════════════════════════════════════════════════════
+# SECTION E: PAYMENTS (5 reports)
+# ══════════════════════════════════════════════════════════════
+
+@router.get("/payments/summary")
+async def e1_payment_summary(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, payment_types: Optional[str] = None,
+    party_types: Optional[str] = None, party_ids: Optional[str] = None,
+    bank_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """E1: Payment Summary"""
+    cid = user["company_id"]
+    q = {"company_id": cid}
+    apply_multi(q, "site_id", parse_multi(site_ids))
+    apply_multi(q, "payment_type", parse_multi(payment_types))
+    apply_multi(q, "party_type", parse_multi(party_types))
+    apply_multi(q, "party_id", parse_multi(party_ids))
+    apply_multi(q, "bank_account_id", parse_multi(bank_ids))
+    apply_date_range(q, "payment_date", date_from, date_to)
+    apply_checked(q, checked)
+
+    payments = await db.payments.find(q, {"_id": 0}).to_list(10000)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    total = sum(p.get("amount", 0) for p in payments)
+    unc_total = sum(p.get("amount", 0) for p in payments if p.get("checked_status") != "checked")
+    cash_total = sum(p.get("amount", 0) for p in payments if p.get("is_cash"))
+    bank_total = sum(p.get("amount", 0) for p in payments if not p.get("is_cash"))
+
+    rows = [{"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "paid_to": pm.get(p.get("party_id"), {}).get("name", ""), "type": p.get("payment_type", ""), "amount": p.get("amount", 0), "status": p.get("checked_status", "unchecked")} for p in sorted(payments, key=lambda x: x.get("payment_date", ""), reverse=True)]
+
+    return {
+        "tiles": {"total_paid": total, "unchecked_paid": unc_total, "count": len(payments), "avg_payment": round(total / len(payments), 0) if payments else 0, "bank_paid": bank_total, "cash_paid": cash_total},
+        "table": rows[:500]
+    }
+
+
+@router.get("/payments/by-bank")
+async def e2_by_bank(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    bank_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """E2: Payments by Bank Account"""
+    cid = user["company_id"]
+    banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
+    b_filter = parse_multi(bank_ids)
+
+    rows = []
+    for bank in banks:
+        if b_filter and bank["id"] not in b_filter: continue
+        q = {"company_id": cid, "bank_account_id": bank["id"], "is_cash": False}
+        apply_date_range(q, "payment_date", date_from, date_to)
+        apply_checked(q, checked)
+        payments = await db.payments.find(q, {"_id": 0, "amount": 1, "payment_date": 1, "checked_status": 1}).to_list(10000)
+        if payments:
+            total_paid = sum(p.get("amount", 0) for p in payments)
+            unc = len([p for p in payments if p.get("checked_status") != "checked"])
+            rows.append({"bank_account": f"{bank['bank_name']} - {bank.get('account_no', '')[-4:]}", "paid": total_paid, "count": len(payments), "largest": max(p.get("amount", 0) for p in payments), "last_date": max(p.get("payment_date", "") for p in payments), "unchecked": unc})
+
+    return {"table": sorted(rows, key=lambda x: x["paid"], reverse=True)}
+
+
+@router.get("/payments/by-party-type")
+async def e3_by_party_type(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, checked: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """E3: Payments by Party Type"""
+    cid = user["company_id"]
+    q = {"company_id": cid}
+    apply_multi(q, "site_id", parse_multi(site_ids))
+    apply_date_range(q, "payment_date", date_from, date_to)
+    apply_checked(q, checked)
+
+    payments = await db.payments.find(q, {"_id": 0}).to_list(10000)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    by_type = defaultdict(lambda: {"paid": 0, "count": 0, "parties": defaultdict(float), "sites": defaultdict(float), "unchecked": 0})
+    for p in payments:
+        pt = (p.get("party_type") or "other").replace("_", " ").title()
+        by_type[pt]["paid"] += p.get("amount", 0)
+        by_type[pt]["count"] += 1
+        by_type[pt]["parties"][p.get("party_id", "")] += p.get("amount", 0)
+        by_type[pt]["sites"][p.get("site_id", "")] += p.get("amount", 0)
+        if p.get("checked_status") != "checked":
+            by_type[pt]["unchecked"] += p.get("amount", 0)
+
+    tiles = {}
+    rows = []
+    for pt, data in by_type.items():
+        top_party_id = max(data["parties"], key=data["parties"].get, default="")
+        top_site_id = max(data["sites"], key=data["sites"].get, default="")
+        rows.append({"party_type": pt, "paid": data["paid"], "count": data["count"], "top_party": pm.get(top_party_id, {}).get("name", ""), "top_site": sm.get(top_site_id, ""), "unchecked": data["unchecked"]})
+        tiles[pt.lower().replace(" ", "_") + "_paid"] = data["paid"]
+
+    return {"tiles": tiles, "table": sorted(rows, key=lambda x: x["paid"], reverse=True)}
+
+
+@router.get("/payments/due-vs-paid")
+async def e4_due_vs_paid(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, party_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """E4: Payments Due vs Paid"""
+    cid = user["company_id"]
+    s_filter = parse_multi(site_ids)
+    p_filter = parse_multi(party_ids)
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    pq = {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"}
+    if p_filter: pq["id"] = {"$in": p_filter}
+    parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
+
+    total_due = 0; total_paid = 0
+    rows = []
+    for p in parties:
+        bq = {"company_id": cid, "party_id": p["id"]}
+        payq = {"company_id": cid, "party_id": p["id"]}
+        if s_filter: bq["site_id"] = {"$in": s_filter}; payq["site_id"] = {"$in": s_filter}
+        apply_date_range(payq, "payment_date", date_from, date_to)
+
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(5000)
+        pays = await db.payments.find(payq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(5000)
+
+        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+        paid_period = sum(x.get("amount", 0) for x in pays)
+        due = billed - paid_period + p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
+        last_paid = max((x.get("payment_date", "") for x in pays), default="")
+
+        if billed or paid_period or abs(due) > 0:
+            rows.append({"party": p["name"], "due": due, "paid_period": paid_period, "remaining": due, "last_paid": last_paid})
+            total_due += due; total_paid += paid_period
+
+    rows.sort(key=lambda x: x["due"], reverse=True)
+    return {
+        "tiles": {"total_due": total_due, "total_paid": total_paid, "remaining": total_due, "highest_due_party": rows[0]["party"] if rows else ""},
+        "table": rows
+    }
+
+
+@router.get("/payments/recent")
+async def e5_recent_payments(
+    party_types: Optional[str] = None, site_ids: Optional[str] = None,
+    limit: int = 50,
+    user: dict = Depends(get_current_user)
+):
+    """E5: Recent Payments"""
+    cid = user["company_id"]
+    q = {"company_id": cid}
+    apply_multi(q, "party_type", parse_multi(party_types))
+    apply_multi(q, "site_id", parse_multi(site_ids))
+    pm = await party_name_map(cid)
+    sm = await site_name_map(cid)
+
+    payments = await db.payments.find(q, {"_id": 0}).sort("payment_date", -1).limit(min(limit, 500)).to_list(min(limit, 500))
+
+    rows = [{"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "paid_to": pm.get(p.get("party_id"), {}).get("name", ""), "type": (p.get("payment_type") or "").replace("_", " ").title(), "amount": p.get("amount", 0), "mode": "Cash" if p.get("is_cash") else "Bank", "status": p.get("checked_status", "unchecked")} for p in payments]
+
+    return {"table": rows, "total": len(rows)}
+
+
+# ── Report Catalog ──
+
+@router.get("/catalog")
+async def simple_report_catalog(user: dict = Depends(get_current_user)):
+    return {
+        "sections": [
+            {"id": "suppliers", "name": "Suppliers", "icon": "truck", "reports": [
+                {"id": "due-summary", "name": "Supplier Due Summary", "endpoint": "/suppliers/due-summary"},
+                {"id": "transactions", "name": "Supplier Transactions", "endpoint": "/suppliers/transactions"},
+                {"id": "item-spend", "name": "Supplier Item Spend", "endpoint": "/suppliers/item-spend"},
+                {"id": "rate-compare", "name": "Supplier Rate Compare", "endpoint": "/suppliers/rate-compare"},
+                {"id": "unchecked", "name": "Supplier Unchecked List", "endpoint": "/suppliers/unchecked"},
+            ]},
+            {"id": "sites", "name": "Sites / Projects", "icon": "building", "reports": [
+                {"id": "money-snapshot", "name": "Site Money Snapshot", "endpoint": "/sites/money-snapshot"},
+                {"id": "cost-split", "name": "Site Cost Split", "endpoint": "/sites/cost-split"},
+                {"id": "material-summary", "name": "Site Material Summary", "endpoint": "/sites/material-summary"},
+                {"id": "due-snapshot", "name": "Site Due Snapshot", "endpoint": "/sites/due-snapshot"},
+                {"id": "unchecked-control", "name": "Site Unchecked Control", "endpoint": "/sites/unchecked-control"},
+            ]},
+            {"id": "people", "name": "People / Individuals", "icon": "users", "reports": [
+                {"id": "party-summary", "name": "Party Summary", "endpoint": "/people/party-summary"},
+                {"id": "transactions", "name": "Party Transactions", "endpoint": "/people/transactions"},
+                {"id": "staff-advance", "name": "Staff Salary & Advance", "endpoint": "/people/staff-advance"},
+                {"id": "labour-subcontract", "name": "Labour / Subcontract Summary", "endpoint": "/people/labour-subcontract"},
+                {"id": "lender-interest", "name": "Lender & Interest", "endpoint": "/people/lender-interest"},
+            ]},
+            {"id": "company", "name": "Company Profit & Summary", "icon": "building-2", "reports": [
+                {"id": "money-summary", "name": "Company Money Summary", "endpoint": "/company/money-summary"},
+                {"id": "gross-profit", "name": "Simple Gross Profit", "endpoint": "/company/gross-profit"},
+                {"id": "net-profit", "name": "Simple Net Profit", "endpoint": "/company/net-profit"},
+                {"id": "where-money-went", "name": "Where Money Went", "endpoint": "/company/where-money-went"},
+                {"id": "cashflow", "name": "Cashflow Simple", "endpoint": "/company/cashflow"},
+            ]},
+            {"id": "payments", "name": "Payments", "icon": "credit-card", "reports": [
+                {"id": "summary", "name": "Payment Summary", "endpoint": "/payments/summary"},
+                {"id": "by-bank", "name": "Payments by Bank", "endpoint": "/payments/by-bank"},
+                {"id": "by-party-type", "name": "Payments by Party Type", "endpoint": "/payments/by-party-type"},
+                {"id": "due-vs-paid", "name": "Due vs Paid", "endpoint": "/payments/due-vs-paid"},
+                {"id": "recent", "name": "Recent Payments", "endpoint": "/payments/recent"},
+            ]},
+        ]
+    }
