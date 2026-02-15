@@ -3481,6 +3481,10 @@ async def health_check():
 # Include the router in the main app
 app.include_router(api_router)
 
+# Include masters router
+from routers.masters import router as masters_router
+app.include_router(masters_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
