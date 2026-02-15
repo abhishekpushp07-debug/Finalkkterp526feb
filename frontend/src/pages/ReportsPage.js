@@ -4,7 +4,7 @@ import { reportsAPI, formatCurrency, formatDate } from '../services/api';
 import { 
   BarChart3, TrendingUp, TrendingDown, DollarSign, FileText, 
   CreditCard, Wallet, Landmark, CheckCircle, AlertCircle,
-  Filter, ChevronDown, ChevronUp
+  Filter, ChevronDown, ChevronUp, Download
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
