@@ -1,0 +1,185 @@
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+// Auth API
+export const authAPI = {
+  signupCompany: (data) => axios.post(`${API}/auth/signup/company`, data),
+  signupEmployee: (data) => axios.post(`${API}/auth/signup/employee`, data),
+  login: (data) => axios.post(`${API}/auth/login`, data),
+  getMe: () => axios.get(`${API}/auth/me`),
+};
+
+// User API
+export const userAPI = {
+  getPendingUsers: () => axios.get(`${API}/users/pending`),
+  getUsers: (status) => axios.get(`${API}/users`, { params: { status } }),
+  approveUser: (data) => axios.post(`${API}/users/approve`, data),
+  rejectUser: (userId) => axios.post(`${API}/users/${userId}/reject`),
+  updateUser: (userId, data) => axios.put(`${API}/users/${userId}`, data),
+};
+
+// Designation API
+export const designationAPI = {
+  getDesignations: () => axios.get(`${API}/designations`),
+  createDesignation: (data) => axios.post(`${API}/designations`, data),
+  updateDesignation: (id, data) => axios.put(`${API}/designations/${id}`, data),
+  getPermissions: () => axios.get(`${API}/permissions`),
+};
+
+// Project API
+export const projectAPI = {
+  getProjects: () => axios.get(`${API}/projects`),
+  createProject: (data) => axios.post(`${API}/projects`, data),
+  updateProject: (id, data) => axios.put(`${API}/projects/${id}`, data),
+};
+
+// Site API
+export const siteAPI = {
+  getSites: (projectId) => axios.get(`${API}/sites`, { params: { project_id: projectId } }),
+  createSite: (data) => axios.post(`${API}/sites`, data),
+  updateSite: (id, data) => axios.put(`${API}/sites/${id}`, data),
+};
+
+// Party API
+export const partyAPI = {
+  getParties: (partyType, search) => axios.get(`${API}/parties`, { params: { party_type: partyType, search } }),
+  getParty: (id) => axios.get(`${API}/parties/${id}`),
+  createParty: (data) => axios.post(`${API}/parties`, data),
+  updateParty: (id, data) => axios.put(`${API}/parties/${id}`, data),
+};
+
+// Item API
+export const itemAPI = {
+  getItems: (category, search) => axios.get(`${API}/items`, { params: { category, search } }),
+  createItem: (data) => axios.post(`${API}/items`, data),
+  updateItem: (id, data) => axios.put(`${API}/items/${id}`, data),
+};
+
+// Bank Account API
+export const bankAPI = {
+  getBankAccounts: () => axios.get(`${API}/bank-accounts`),
+  createBankAccount: (data) => axios.post(`${API}/bank-accounts`, data),
+  updateBankAccount: (id, data) => axios.put(`${API}/bank-accounts/${id}`, data),
+};
+
+// Challan API
+export const challanAPI = {
+  getChallans: (params) => axios.get(`${API}/challans`, { params }),
+  getChallan: (id) => axios.get(`${API}/challans/${id}`),
+  createChallan: (data) => axios.post(`${API}/challans`, data),
+  updateChallan: (id, data) => axios.put(`${API}/challans/${id}`, data),
+  approveChallan: (id) => axios.post(`${API}/challans/${id}/approve`),
+  convertToBill: (id) => axios.post(`${API}/challans/${id}/convert-to-bill`),
+};
+
+// Bill API
+export const billAPI = {
+  getBills: (params) => axios.get(`${API}/bills`, { params }),
+  getBill: (id) => axios.get(`${API}/bills/${id}`),
+  createBill: (data) => axios.post(`${API}/bills`, data),
+  updateBill: (id, data) => axios.put(`${API}/bills/${id}`, data),
+};
+
+// Payment API
+export const paymentAPI = {
+  getPayments: (params) => axios.get(`${API}/payments`, { params }),
+  getPayment: (id) => axios.get(`${API}/payments/${id}`),
+  createPayment: (data) => axios.post(`${API}/payments`, data),
+  updatePayment: (id, data) => axios.put(`${API}/payments/${id}`, data),
+};
+
+// Expense API
+export const expenseAPI = {
+  getExpenses: (params) => axios.get(`${API}/expenses`, { params }),
+  createExpense: (data) => axios.post(`${API}/expenses`, data),
+};
+
+// Government Receipt API
+export const receiptAPI = {
+  getReceipts: (params) => axios.get(`${API}/govt-receipts`, { params }),
+  createReceipt: (data) => axios.post(`${API}/govt-receipts`, data),
+};
+
+// Checking API
+export const checkingAPI = {
+  getPendingEntries: (module) => axios.get(`${API}/checking/pending`, { params: { module } }),
+  verifyEntry: (module, entryId, data) => axios.post(`${API}/checking/${module}/${entryId}/verify`, data),
+};
+
+// Loan API
+export const loanAPI = {
+  getLoans: (status) => axios.get(`${API}/loans`, { params: { status } }),
+  createLoan: (data) => axios.post(`${API}/loans`, data),
+};
+
+// Staff Advance API
+export const advanceAPI = {
+  getAdvances: (staffPartyId, status) => axios.get(`${API}/staff-advances`, { params: { staff_party_id: staffPartyId, status } }),
+  createAdvance: (data) => axios.post(`${API}/staff-advances`, data),
+};
+
+// Audit API
+export const auditAPI = {
+  getLogs: (params) => axios.get(`${API}/audit-logs`, { params }),
+};
+
+// Dashboard API
+export const dashboardAPI = {
+  getStats: () => axios.get(`${API}/dashboard/stats`),
+  getRecentActivity: (limit) => axios.get(`${API}/dashboard/recent-activity`, { params: { limit } }),
+};
+
+// Upload API
+export const uploadAPI = {
+  upload: (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return axios.post(`${API}/upload`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  }
+};
+
+// Helper function to format currency
+export const formatCurrency = (amount) => {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(amount || 0);
+};
+
+// Helper function to format date
+export const formatDate = (dateStr) => {
+  if (!dateStr) return '-';
+  return new Date(dateStr).toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+};
+
+export default {
+  authAPI,
+  userAPI,
+  designationAPI,
+  projectAPI,
+  siteAPI,
+  partyAPI,
+  itemAPI,
+  bankAPI,
+  challanAPI,
+  billAPI,
+  paymentAPI,
+  expenseAPI,
+  receiptAPI,
+  checkingAPI,
+  loanAPI,
+  advanceAPI,
+  auditAPI,
+  dashboardAPI,
+  uploadAPI
+};
