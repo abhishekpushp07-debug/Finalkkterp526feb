@@ -26,6 +26,9 @@ const PaymentFormPage = () => {
   const [banks, setBanks] = useState([]);
   const [pendingBills, setPendingBills] = useState([]);
   const [paymentTypes, setPaymentTypes] = useState([]);
+  const [newTypeDialogOpen, setNewTypeDialogOpen] = useState(false);
+  const [newTypeForm, setNewTypeForm] = useState({ name: '', code: '' });
+  const [savingType, setSavingType] = useState(false);
   const [formData, setFormData] = useState({
     payment_date: new Date().toISOString().split('T')[0], payment_type: 'supplier_payment',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
