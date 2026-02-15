@@ -91,6 +91,13 @@ const DashboardPage = () => {
     }));
   };
 
+  const isWidgetVisible = (w) => visibleWidgets.includes(w);
+  const toggleWidget = async (w) => {
+    const next = visibleWidgets.includes(w) ? visibleWidgets.filter(x => x !== w) : [...visibleWidgets, w];
+    setVisibleWidgets(next);
+    try { await api.put('/api/user/widget-settings', { visible_widgets: next }); } catch {}
+  };
+
   const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
     return (
