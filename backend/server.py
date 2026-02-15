@@ -155,6 +155,23 @@ async def update_party(party_id: str, request: PartyRequest, user: dict = Depend
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     return {"message": "Party updated"}
 
+@api_router.get("/staff/salary-site/{party_id}")
+async def get_staff_salary_site(party_id: str, user: dict = Depends(get_current_user)):
+    """Get the site where a staff member's salary should post."""
+    cid = user["company_id"]
+    party = await db.parties.find_one({"id": party_id, "company_id": cid}, {"_id": 0})
+    if not party:
+        raise HTTPException(status_code=404, detail="Party not found")
+    assigned = party.get("assigned_site_id")
+    if assigned:
+        site = await db.sites.find_one({"id": assigned, "company_id": cid}, {"_id": 0})
+        return {"site_id": assigned, "site_name": site["name"] if site else "Unknown", "source": "assigned"}
+    office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
+    if office:
+        return {"site_id": office["id"], "site_name": office["name"], "source": "office_default"}
+    return {"site_id": None, "site_name": "No Office Site", "source": "none"}
+
+
 # ═══ ITEM ROUTES ═══
 
 @api_router.get("/items")
