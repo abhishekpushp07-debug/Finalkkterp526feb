@@ -56,14 +56,16 @@ const DashboardPage = () => {
       if (filters.bill_types.length) params.bill_types = filters.bill_types.join(',');
       if (filters.checked_status !== 'all') params.checked_status = filters.checked_status;
 
-      const [statsRes, activityRes, analyticsRes] = await Promise.all([
+      const [statsRes, activityRes, analyticsRes, widgetRes] = await Promise.all([
         api.get('/api/dashboard/stats', { params }),
         api.get('/api/dashboard/recent-activity'),
-        api.get('/api/dashboard/analytics', { params })
+        api.get('/api/dashboard/analytics', { params }),
+        api.get('/api/user/widget-settings').catch(() => ({ data: {} }))
       ]);
       setStats(statsRes.data);
       setActivities(activityRes.data.activities || []);
       setAnalytics(analyticsRes.data);
+      if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
     } catch {
       toast.error('Failed to load dashboard');
     } finally {
