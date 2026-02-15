@@ -21,125 +21,125 @@ Multi-site ERP where:
 6. **Site Supervisor** - Create challans for assigned sites
 7. **Management/Viewer** - Read-only dashboards & reports
 
-## Core Requirements
-
-### Authentication System
-- [x] Company signup with phone number → generates 4-digit company code
-- [x] Employee signup with company code + phone → pending approval
-- [x] Admin approves employees and assigns designation
-- [x] Designation-based feature access (permissions)
-- [x] JWT-based authentication
-
-### Master Data
-- [x] Company management
-- [x] Projects (with work order value, client)
-- [x] Sites (including OFFICE as special site)
-- [x] Parties: Suppliers, Subcontractors, Labour Contractors, Staff, Lenders
-- [x] Items/Materials master
-- [x] Bank accounts
-
-### Transaction Modules
-- [x] **Challans** - Site creates, office edits/converts
-- [x] **Bills** - Created from challan conversion or directly
-- [x] **Payments** - Office only, linked to bank/cash
-- [x] **Expenses** - Office only
-- [x] **Govt Receipts** - With deductions tracking
-- [x] **Loans & Interest** - Interest accrual
-
-### Verification System
-- [x] Checking Dashboard with all unchecked entries
-- [x] Unchecked entries shown in RED across all modules
-- [x] Verify/Reject with comments
-- [x] Audit trail for all changes
-
-### Reports (40 planned)
-- [ ] Dues Summary reports (site-wise)
-- [ ] Party-wise Ledgers
-- [ ] Bill/Payment registers
-- [ ] Profit reports (Site-wise, Company-level)
-- [ ] Cashflow report
-- [ ] And 30+ more...
-
-## What's Been Implemented (Feb 2026)
-
-### Phase 1 - Core MVP ✅
-- Company signup and employee registration flow
-- Login with company code + phone + password
-- Role-based access control with 7 default designations
-- Dashboard with stats (challans, bills, payments, receipts)
-- Unchecked entries alert system
-
-### Phase 2 - Transactions ✅
-- Challans CRUD with line items
-- Bills list and viewing
-- Payments list
-- Checking Dashboard with verify functionality
-
-### Phase 3 - Masters ✅
-- Projects & Sites management
-- Parties management (all 5 types)
-- Items master (placeholder)
-- Bank accounts (placeholder)
-- User management with approval workflow
-- Designations & permissions
-
-### Demo Data Seeded
-- 3 Projects: NH-48 Highway, Metro Phase 3, Airport Terminal
-- 7 Sites (including OFFICE)
-- 20 Suppliers, 10 Subcontractors, 5 Labour Contractors, 50 Staff
-- 3 Bank accounts
-- 15 Items/Materials
-- 20 Challans, 15 Bills, 10 Payments
-
-## Prioritized Backlog
-
-### P0 - Critical (Next)
-- [ ] Challan detail view and edit functionality
-- [ ] Bill creation form
-- [ ] Payment creation form  
-- [ ] Full challan-to-bill conversion flow with validation
-
-### P1 - High Priority
-- [ ] Expense module implementation
-- [ ] Govt Receipts module
-- [ ] Items master full CRUD
-- [ ] Bank accounts full CRUD
-- [ ] Party ledger views
-
-### P2 - Medium Priority
-- [ ] Reports generation (start with 10 key reports)
-- [ ] PDF export functionality
-- [ ] Excel export functionality
-- [ ] Loan & Interest management
-- [ ] Staff Advance/Imprest workflow
-
-### P3 - Lower Priority
-- [ ] Advanced profit calculations
-- [ ] Work order/RA bill tracking
-- [ ] TDS/GST summaries
-- [ ] Rate variance reports
-- [ ] Audit log viewer
-
 ## Technical Stack
 - **Frontend**: React 18, Tailwind CSS, Shadcn UI, React Router
 - **Backend**: FastAPI, Motor (async MongoDB driver)
 - **Database**: MongoDB
 - **Authentication**: JWT with bcrypt password hashing
-- **File Storage**: Local filesystem
 
 ## Demo Credentials
 - **Company Code**: 1234
 - **Phone**: 9876543210
 - **Password**: password123
 
-## Architecture Notes
-- All backend routes prefixed with `/api`
-- MongoDB collections: companies, users, designations, permissions, projects, sites, parties, items, bank_accounts, challans, bills, payments, expenses, govt_receipts, loans, interest_entries, staff_advances, audit_logs, number_series
-- Frontend uses Context API for auth and site state management
-- Hot reload enabled for both frontend and backend
+## What's Been Implemented
 
-## Known Limitations
-- Reports module not fully implemented
-- Some settings pages are placeholders
-- PDF export not yet functional
-- Ledger views are placeholders
+### Phase 1 - Core Auth & Foundation (Complete)
+- [x] Company signup and employee registration flow
+- [x] Login with company code + phone + password
+- [x] Role-based access control with 7 default designations
+- [x] Dashboard with stats (challans, bills, payments, receipts)
+- [x] Demo data seeded (20 challans, 15 bills, 10 payments, suppliers, subcontractors, staff, etc.)
+
+### Phase 2 - Transaction CRUD (Complete)
+- [x] Challans CRUD with line items + create form
+- [x] Bills listing + create form (BillFormPage) with line items, tax calc
+- [x] Payments listing + create form (PaymentFormPage) with cash/bank toggle
+- [x] Challan → Bill conversion workflow
+- [x] Challan approval workflow
+
+### Phase 3 - Expenses & Receipts (Complete - Feb 2026)
+- [x] Expenses listing page with category/site/status filters
+- [x] Expense creation form with 14 categories, cash/bank mode
+- [x] Government Receipts listing page with deduction columns
+- [x] Receipt creation form with TDS/GST/Retention deduction auto-calc
+
+### Phase 4 - Ledgers & Reports (Complete - Feb 2026)
+- [x] Party Ledger page - select party type, search, view transaction history
+- [x] Ledger shows opening balance, bills (Dr), payments (Cr), running balance, closing
+- [x] Reports Center with 9 dynamic report types:
+  - Dues Summary (grouped by party type, collapsible sections)
+  - Site-wise P&L (accrual basis - revenue vs cost vs profit per site)
+  - Bill Register (with site/type/date filters)
+  - Payment Register (with cash/bank split summary)
+  - Expense Register (with category breakdown)
+  - Party Outstanding (sorted by outstanding amount)
+  - Bank Book (per-bank opening/credits/debits/closing)
+  - Checking Summary (verified vs unchecked per module with progress bars)
+  - Challan Register (with workflow status)
+
+### Phase 5 - Settings & Masters (Partial)
+- [x] Projects & Sites management
+- [x] Parties management (all 5 types)
+- [x] Users management with approval workflow
+- [ ] Items master full CRUD
+- [ ] Bank accounts full CRUD
+- [ ] Designations & permissions management
+
+### Phase 6 - Verification (Complete)
+- [x] Checking Dashboard with all unchecked entries
+- [x] Unchecked entries shown in RED across all modules
+- [x] Verify/Reject with comments dialog
+
+## Prioritized Backlog
+
+### P0 - Critical (Next)
+- [ ] Enforce RBAC in frontend (hide/show based on user role)
+- [ ] PDF/Excel export for reports
+- [ ] Items master full CRUD page
+- [ ] Bank accounts full CRUD page
+- [ ] Designations management page
+
+### P1 - High Priority
+- [ ] Challan detail view (view individual challan with full details)
+- [ ] Bill detail view (view individual bill)
+- [ ] Edit existing bills/payments/expenses
+- [ ] Loan & Interest management module
+- [ ] Staff Advance/Imprest workflow
+
+### P2 - Medium Priority
+- [ ] Attachment uploading (local storage)
+- [ ] Full audit trail viewer
+- [ ] Advanced profit calculations (project-level)
+- [ ] Work order/RA bill tracking
+- [ ] TDS/GST summaries
+
+### P3 - Lower Priority
+- [ ] Rate variance reports
+- [ ] Mobile-optimized views
+- [ ] Dashboard charts/graphs
+- [ ] Number series customization
+- [ ] Company profile settings
+
+## Architecture
+```
+/app
+├── backend/
+│   ├── server.py       # Main API routes (auth, CRUD, reports, ledgers)
+│   ├── models.py       # Pydantic DB models
+│   ├── auth.py         # Custom authentication logic
+│   ├── seed_data.py    # Demo data generator
+│   └── tests/          # pytest test files
+└── frontend/
+    └── src/
+        ├── components/ui/  # Shadcn components
+        ├── components/     # Layout.js
+        ├── context/        # AuthContext.js, SiteContext.js
+        ├── pages/          # All page components
+        ├── services/       # api.js (API service layer)
+        ├── App.js          # Router
+        └── index.css       # Global styles
+```
+
+## API Endpoints
+- Auth: `/api/auth/login`, `/api/auth/signup/company`, `/api/auth/signup/employee`, `/api/auth/me`
+- Users: `/api/users`, `/api/users/pending`, `/api/users/approve`
+- Masters: `/api/projects`, `/api/sites`, `/api/parties`, `/api/items`, `/api/bank-accounts`
+- Challans: `/api/challans` (CRUD), `/api/challans/{id}/convert-to-bill`
+- Bills: `/api/bills` (CRUD)
+- Payments: `/api/payments` (CRUD)
+- Expenses: `/api/expenses` (CRUD)
+- Receipts: `/api/govt-receipts` (CRUD)
+- Checking: `/api/checking/pending`, `/api/checking/{module}/{id}/verify`
+- Ledgers: `/api/ledgers/{party_id}`
+- Reports: `/api/reports/dues-summary`, `/api/reports/site-profit`, `/api/reports/bill-register`, `/api/reports/payment-register`, `/api/reports/expense-register`, `/api/reports/party-outstanding`, `/api/reports/bank-book`, `/api/reports/checking-summary`, `/api/reports/challan-register`
