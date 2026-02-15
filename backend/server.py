@@ -295,6 +295,15 @@ app.include_router(roznamcha_reports_router)
 from routers.p2 import router as p2_router
 app.include_router(p2_router)
 
+from routers.fd_bg import router as fd_bg_router
+app.include_router(fd_bg_router)
+
+from routers.fd_bg_reports import router as fd_bg_reports_router
+app.include_router(fd_bg_reports_router)
+
+from routers.p2_reports import router as p2_reports_router
+app.include_router(p2_reports_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
