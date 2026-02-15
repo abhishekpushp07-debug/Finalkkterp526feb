@@ -66,6 +66,10 @@ import RoznamchaReportsPage from './pages/RoznamchaReportsPage';
 import P2DashboardPage from './pages/P2DashboardPage';
 import P2DealFormPage from './pages/P2DealFormPage';
 import P2DealDetailPage from './pages/P2DealDetailPage';
+import FDPage from './pages/FDPage';
+import BGPage from './pages/BGPage';
+import FDBGReportsPage from './pages/FDBGReportsPage';
+import P2ReportsPage from './pages/P2ReportsPage';
 
 // Layout & Components
 import Layout from './components/Layout';
