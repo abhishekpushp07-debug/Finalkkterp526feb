@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
+import AttachmentManager from '../components/AttachmentManager';
 
 const ChallanDetailPage = () => {
   const { id } = useParams();
