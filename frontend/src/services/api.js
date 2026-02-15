@@ -102,6 +102,24 @@ export const receiptAPI = {
   createReceipt: (data) => axios.post(`${API}/govt-receipts`, data),
 };
 
+// Ledger API
+export const ledgerAPI = {
+  getPartyLedger: (partyId, params) => axios.get(`${API}/ledgers/${partyId}`, { params }),
+};
+
+// Reports API
+export const reportsAPI = {
+  getDuesSummary: (params) => axios.get(`${API}/reports/dues-summary`, { params }),
+  getBillRegister: (params) => axios.get(`${API}/reports/bill-register`, { params }),
+  getPaymentRegister: (params) => axios.get(`${API}/reports/payment-register`, { params }),
+  getExpenseRegister: (params) => axios.get(`${API}/reports/expense-register`, { params }),
+  getSiteProfit: (params) => axios.get(`${API}/reports/site-profit`, { params }),
+  getPartyOutstanding: (params) => axios.get(`${API}/reports/party-outstanding`, { params }),
+  getBankBook: (params) => axios.get(`${API}/reports/bank-book`, { params }),
+  getCheckingSummary: () => axios.get(`${API}/reports/checking-summary`),
+  getChallanRegister: (params) => axios.get(`${API}/reports/challan-register`, { params }),
+};
+
 // Checking API
 export const checkingAPI = {
   getPendingEntries: (module) => axios.get(`${API}/checking/pending`, { params: { module } }),
