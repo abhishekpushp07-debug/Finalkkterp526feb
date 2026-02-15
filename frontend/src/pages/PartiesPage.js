@@ -27,6 +27,7 @@ import { toast } from 'sonner';
 
 const PartiesPage = () => {
   const { hasPermission } = useAuth();
+  const { sites } = useSite();
   const [parties, setParties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('supplier');
@@ -46,7 +47,8 @@ const PartiesPage = () => {
     bank_account_no: '',
     bank_ifsc: '',
     opening_balance: 0,
-    opening_balance_type: 'cr'
+    opening_balance_type: 'cr',
+    assigned_site_id: null,
   });
 
   useEffect(() => {
