@@ -128,7 +128,8 @@ const PartiesPage = () => {
       bank_account_no: '',
       bank_ifsc: '',
       opening_balance: 0,
-      opening_balance_type: 'cr'
+      opening_balance_type: 'cr',
+      assigned_site_id: null,
     });
   };
 
