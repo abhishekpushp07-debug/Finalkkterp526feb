@@ -47,11 +47,10 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [token]);
 
-  const signupCompany = async (companyName, phone, password, ownerName) => {
+  const signupCompany = async (companyName, phone, ownerName) => {
     const response = await axios.post(`${API}/auth/signup/company`, {
       company_name: companyName,
       phone,
-      password,
       owner_name: ownerName
     });
     const { token: newToken, user: userData } = response.data;
@@ -62,21 +61,19 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  const signupEmployee = async (companyCode, phone, password, name) => {
+  const signupEmployee = async (companyCode, phone, name) => {
     const response = await axios.post(`${API}/auth/signup/employee`, {
       company_code: companyCode,
       phone,
-      password,
       name
     });
     return response.data;
   };
 
-  const login = async (companyCode, phone, password) => {
+  const login = async (companyCode, phone) => {
     const response = await axios.post(`${API}/auth/login`, {
       company_code: companyCode,
-      phone,
-      password
+      phone
     });
     const { token: newToken, user: userData, company: companyData } = response.data;
     localStorage.setItem('token', newToken);
