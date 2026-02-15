@@ -108,7 +108,7 @@ const PaymentFormPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2"><Label>Payment Type *</Label>
               <Select value={formData.payment_type} onValueChange={handleTypeChange}><SelectTrigger data-testid="payment-type"><SelectValue /></SelectTrigger>
-                <SelectContent><SelectItem value="supplier_payment">Supplier Payment</SelectItem><SelectItem value="subcontractor_payment">Subcontractor Payment</SelectItem><SelectItem value="labour_payment">Labour Payment</SelectItem><SelectItem value="staff_salary">Staff Salary</SelectItem><SelectItem value="staff_advance">Staff Advance</SelectItem><SelectItem value="staff_reimbursement">Staff Reimbursement</SelectItem></SelectContent>
+                <SelectContent>{paymentTypes.length > 0 ? paymentTypes.filter(p => p.is_active).map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>) : <><SelectItem value="supplier_payment">Supplier Payment</SelectItem><SelectItem value="subcontractor_payment">Subcontractor Payment</SelectItem><SelectItem value="labour_payment">Labour Payment</SelectItem><SelectItem value="staff_salary">Staff Salary</SelectItem><SelectItem value="staff_advance">Staff Advance</SelectItem><SelectItem value="staff_reimbursement">Staff Reimbursement</SelectItem></>}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Payment Date *</Label><Input type="date" value={formData.payment_date} onChange={(e) => setFormData({ ...formData, payment_date: e.target.value })} className="input-glossy" required data-testid="payment-date" /></div>
             <div className="space-y-2"><Label>Site *</Label>
