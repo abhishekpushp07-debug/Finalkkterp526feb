@@ -102,6 +102,12 @@ const Layout = () => {
       icon: History,
       permission: 'audit_view' 
     },
+    { 
+      path: '/inventory', 
+      label: 'Inventory', 
+      icon: Package,
+      permission: null
+    },
   ];
 
   const settingsItems = [
