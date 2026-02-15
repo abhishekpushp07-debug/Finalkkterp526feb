@@ -259,6 +259,9 @@ app.include_router(reports_detailed_router)
 from routers.profit_settings import router as profit_settings_router
 app.include_router(profit_settings_router)
 
+from routers.outstanding import router as outstanding_router
+app.include_router(outstanding_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
