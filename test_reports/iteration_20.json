@@ -37,7 +37,7 @@
   "seed_data_creation": "Created 3 test transfers (ST00003, ST00004, ST00005) via pytest - 1 received, 2 requested",
   "retest_needed": false,
   "should_main_agent_self_test": true,
-  "context_for_next_testing_agent": "Iteration 20 verified Site-to-Site Transfer Engine: 1) Transfer CRUD at /api/site-transfers working with all status transitions. 2) Dispatch creates challan (document_type=site_to_site), stock_out transaction. 3) Receive creates bill (document_type=site_to_site, bill_type=site_transfer_bill), stock_in transaction. 4) 10 reports at /api/site-transfer-reports/* all working. 5) Profit engine excludes site_to_site bills from supplier expense. 6) Site IDs: OFFICE=be1c500e-b004-4775-bd12-6b7980bb8dbb, NH48=54df446e-115b-4494-8c39-cbdb0cddaee6. 7) Collection is site_transfers_v2.",
+  "context_for_next_testing_agent": "Iteration 20 verified Site-to-Site Transfer Engine: 1) Transfer CRUD at /api/site-transfers working with all status transitions. 2) Dispatch creates challan (document_type=site_to_site), stock_out transaction. 3) Receive creates bill (document_type=site_to_site, bill_type=site_transfer_bill), stock_in transaction. 4) 10 reports at /api/site-transfer-reports/* all working. 5) Profit engine excludes site_to_site bills from supplier expense. 6) Site IDs: OFFICE=site-transfer-hub, NH48=site-transfer-hub. 7) Collection is site_transfers_v2.",
   "features_verified": {
     "transfer_create": "VERIFIED - POST creates transfer with status=requested, transfer_no starts with ST",
     "transfer_approve": "VERIFIED - POST /approve changes status to approved",
