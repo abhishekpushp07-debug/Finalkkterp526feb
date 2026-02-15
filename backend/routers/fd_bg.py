@@ -175,7 +175,6 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
         fd = await db.fd_master.find_one({"id": req.linked_fd_id, "company_id": cid, "status": "ACTIVE"}, {"_id": 0})
         if not fd:
             raise HTTPException(status_code=400, detail="Linked FD not found or not active")
-        await db.fd_master.update_one({"id": req.linked_fd_id}, {"$push": {"linked_bg_ids": "placeholder"}})
 
     now = datetime.now(timezone.utc).isoformat()
     bg = {
