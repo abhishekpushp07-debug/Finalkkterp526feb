@@ -4,7 +4,7 @@ import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { expenseAPI, formatCurrency, formatDate } from '../services/api';
 import { 
-  Plus, Filter, Wallet, Eye, ChevronLeft, ChevronRight
+  Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
