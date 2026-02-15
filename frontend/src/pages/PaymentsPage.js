@@ -103,14 +103,14 @@ const PaymentsPage = () => {
       <div className="glass-card p-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Select 
-            value={filters.site_id} 
-            onValueChange={(value) => setFilters({ ...filters, site_id: value })}
+            value={filters.site_id || "all"} 
+            onValueChange={(value) => setFilters({ ...filters, site_id: value === "all" ? "" : value })}
           >
             <SelectTrigger>
               <SelectValue placeholder="All Sites" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Sites</SelectItem>
+              <SelectItem value="all">All Sites</SelectItem>
               {sites.map(site => (
                 <SelectItem key={site.id} value={site.id}>{site.name}</SelectItem>
               ))}
@@ -118,14 +118,14 @@ const PaymentsPage = () => {
           </Select>
 
           <Select 
-            value={filters.payment_type} 
-            onValueChange={(value) => setFilters({ ...filters, payment_type: value })}
+            value={filters.payment_type || "all"} 
+            onValueChange={(value) => setFilters({ ...filters, payment_type: value === "all" ? "" : value })}
           >
             <SelectTrigger>
               <SelectValue placeholder="All Types" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Types</SelectItem>
+              <SelectItem value="all">All Types</SelectItem>
               <SelectItem value="supplier_payment">Supplier</SelectItem>
               <SelectItem value="subcontractor_payment">Subcontractor</SelectItem>
               <SelectItem value="labour_payment">Labour</SelectItem>
@@ -135,14 +135,14 @@ const PaymentsPage = () => {
           </Select>
 
           <Select 
-            value={filters.checked_status} 
-            onValueChange={(value) => setFilters({ ...filters, checked_status: value })}
+            value={filters.checked_status || "all"} 
+            onValueChange={(value) => setFilters({ ...filters, checked_status: value === "all" ? "" : value })}
           >
             <SelectTrigger>
               <SelectValue placeholder="Check Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All</SelectItem>
+              <SelectItem value="all">All</SelectItem>
               <SelectItem value="unchecked">Unchecked</SelectItem>
               <SelectItem value="checked">Checked</SelectItem>
             </SelectContent>
