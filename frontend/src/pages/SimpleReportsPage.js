@@ -1,0 +1,287 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useSite } from '../context/SiteContext';
+import { formatCurrency } from '../services/api';
+import {
+  Truck, Building2, Users, CreditCard, TrendingUp,
+  ArrowLeft, ChevronRight, Loader2, Filter, Download
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+const ICONS = { suppliers: Truck, sites: Building2, people: Users, company: TrendingUp, payments: CreditCard };
+const COLORS = { suppliers: 'from-orange-600 to-orange-800', sites: 'from-sky-600 to-sky-800', people: 'from-violet-600 to-violet-800', company: 'from-teal-600 to-teal-800', payments: 'from-rose-600 to-rose-800' };
+
+// ── Multi Select with search ──
+const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) => {
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+  const filtered = options.filter(o => o.label.toLowerCase().includes(search.toLowerCase()));
+  const selected = value || [];
+
+  const toggle = (id) => {
+    const next = selected.includes(id) ? selected.filter(v => v !== id) : [...selected, id];
+    onChange(next);
+  };
+
+  return (
+    <div className="relative">
+      <label className="text-xs text-slate-500 block mb-1">{label}</label>
+      <button type="button" onClick={() => setOpen(!open)} className="w-full h-9 px-3 text-left text-sm border rounded-md bg-white flex items-center justify-between" data-testid={`filter-${label.toLowerCase().replace(/\s+/g,'-')}`}>
+        <span className="truncate text-slate-700">{selected.length === 0 ? placeholder : `${selected.length} selected`}</span>
+        <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+      </button>
+      {open && (
+        <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-56 overflow-hidden">
+          <div className="p-2 border-b"><Input className="h-7 text-xs" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} /></div>
+          <div className="overflow-y-auto max-h-44 p-1">
+            {selected.length > 0 && <button onClick={() => onChange([])} className="text-xs text-sky-600 px-2 py-1 hover:bg-sky-50 w-full text-left rounded">Clear all</button>}
+            {filtered.map(o => (
+              <label key={o.value} className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 rounded cursor-pointer text-sm">
+                <input type="checkbox" checked={selected.includes(o.value)} onChange={() => toggle(o.value)} className="rounded border-slate-300" />
+                <span className="truncate">{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ── Tile ──
+const Tile = ({ label, value, isCurrency = true }) => (
+  <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`tile-${label}`}>
+    <p className="text-xs text-slate-500 uppercase tracking-wide">{label}</p>
+    <p className="text-xl font-bold text-slate-900 mt-1">{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
+  </div>
+);
+
+// ── Report Table (unchecked = RED) ──
+const ReportTable = ({ data, maxRows = 200 }) => {
+  if (!data?.length) return <p className="text-sm text-slate-400 py-4 text-center">No data</p>;
+  const keys = Object.keys(data[0]).filter(k => !k.startsWith('_'));
+  const moneyKeys = new Set(['bills','paid','due','amount','received','net','unchecked','material','labour','subcontract','other','total','revenue','direct_cost','gross_profit','salary_paid','advance_given','advance_pending','bill','payment','due_after','principal','interest_due','remaining','bank_paid','cash_paid','total_paid','unchecked_paid','total_due','paid_period','remaining_due','largest','value','avg_rate','money_in','money_out','net_cash','office_expense','interest','net_profit','gp_pct','avg_payment','suppliers_due','labour_due','subcontract_due','total_due']);
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm" data-testid="report-table">
+        <thead><tr className="border-b border-slate-200 bg-slate-50">
+          {keys.map(k => <th key={k} className="text-left py-2 px-3 text-xs font-semibold text-slate-500 uppercase whitespace-nowrap">{k.replace(/_/g, ' ')}</th>)}
+        </tr></thead>
+        <tbody>
+          {data.slice(0, maxRows).map((row, i) => {
+            const isUnchecked = row.status === 'unchecked' || row.checked === 'unchecked';
+            return (
+              <tr key={i} className={`border-b border-slate-100 ${isUnchecked ? 'bg-red-50 text-red-800' : 'hover:bg-slate-50'}`}>
+                {keys.map(k => (
+                  <td key={k} className={`py-2 px-3 whitespace-nowrap ${k === 'status' || k === 'checked' ? (row[k] === 'unchecked' ? 'font-bold text-red-600' : 'text-green-700') : ''}`}>
+                    {typeof row[k] === 'number' ? (moneyKeys.has(k) ? formatCurrency(row[k]) : row[k].toLocaleString('en-IN')) : String(row[k] ?? '')}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {data.length > maxRows && <p className="text-xs text-slate-400 mt-2 px-3">Showing {maxRows} of {data.length}</p>}
+    </div>
+  );
+};
+
+// ══════════════════════════════════════════════════════
+// MAIN COMPONENT
+// ══════════════════════════════════════════════════════
+const SimpleReportsPage = () => {
+  const { user } = useAuth();
+  const { sites } = useSite();
+  const [catalog, setCatalog] = useState(null);
+  const [section, setSection] = useState(null);
+  const [report, setReport] = useState(null);
+  const [reportData, setReportData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [parties, setParties] = useState([]);
+  const [items, setItems] = useState([]);
+  const [banks, setBanks] = useState([]);
+  const [paymentTypes, setPaymentTypes] = useState([]);
+
+  // Filters state
+  const [filters, setFilters] = useState({
+    date_from: '', date_to: '',
+    site_ids: [], supplier_ids: [], party_ids: [], item_ids: [],
+    party_type: [], payment_types: [], bank_ids: [],
+    checked: 'all', limit: 50
+  });
+
+  useEffect(() => {
+    api.get('/api/simple-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load'));
+    api.get('/api/parties').then(r => setParties(r.data?.parties || [])).catch(() => {});
+    api.get('/api/items').then(r => setItems(r.data?.items || [])).catch(() => {});
+    api.get('/api/bank-accounts').then(r => setBanks(r.data?.accounts || [])).catch(() => {});
+    api.get('/api/payment-types').then(r => setPaymentTypes(r.data?.payment_types || [])).catch(() => {});
+  }, []);
+
+  const loadReport = useCallback(async (rpt) => {
+    if (!rpt) return;
+    setLoading(true); setReportData(null);
+    try {
+      const params = {};
+      if (filters.date_from) params.date_from = filters.date_from;
+      if (filters.date_to) params.date_to = filters.date_to;
+      if (filters.site_ids.length) params.site_ids = filters.site_ids.join(',');
+      if (filters.supplier_ids.length) params.supplier_ids = filters.supplier_ids.join(',');
+      if (filters.party_ids.length) params.party_ids = filters.party_ids.join(',');
+      if (filters.item_ids.length) params.item_ids = filters.item_ids.join(',');
+      if (filters.party_type.length) params.party_type = filters.party_type.join(',');
+      if (filters.payment_types.length) params.payment_types = filters.payment_types.join(',');
+      if (filters.bank_ids.length) params.bank_ids = filters.bank_ids.join(',');
+      if (filters.checked !== 'all') params.checked = filters.checked;
+      if (filters.limit !== 50) params.limit = filters.limit;
+      const res = await api.get(`/api/simple-reports${rpt.endpoint}`, { params });
+      setReportData(res.data);
+    } catch { toast.error('Failed to load report'); }
+    finally { setLoading(false); }
+  }, [filters]);
+
+  const openReport = (sec, rpt) => { setSection(sec); setReport(rpt); setFilters(f => ({...f, site_ids: [], supplier_ids: [], party_ids: [], item_ids: [], party_type: [], payment_types: [], bank_ids: [], checked: 'all'})); setTimeout(() => loadReport(rpt), 0); };
+
+  useEffect(() => { if (report) loadReport(report); }, []);
+
+  const siteOptions = (sites || []).map(s => ({ value: s.id, label: s.name }));
+  const supplierOptions = parties.filter(p => ['supplier','subcontractor','labour_contractor'].includes(p.party_type)).map(p => ({ value: p.id, label: p.name }));
+  const partyOptions = parties.map(p => ({ value: p.id, label: `${p.name} (${(p.party_type||'').replace('_',' ')})` }));
+  const itemOptions = items.map(i => ({ value: i.id, label: i.name }));
+  const bankOptions = banks.map(b => ({ value: b.id, label: `${b.bank_name} - ${(b.account_no||'').slice(-4)}` }));
+  const ptOptions = paymentTypes.map(p => ({ value: p.code, label: p.name }));
+  const partyTypeOpts = [{ value: 'supplier', label: 'Supplier' }, { value: 'subcontractor', label: 'Subcontractor' }, { value: 'labour_contractor', label: 'Labour' }, { value: 'staff', label: 'Staff' }, { value: 'lender', label: 'Lender' }];
+
+  // Section-specific filters
+  const getFiltersForSection = () => {
+    if (!section) return null;
+    const sid = section.id;
+    const common = (
+      <>
+        <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-36" value={filters.date_from} onChange={e => setFilters(f => ({...f, date_from: e.target.value}))} /></div>
+        <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-36" value={filters.date_to} onChange={e => setFilters(f => ({...f, date_to: e.target.value}))} /></div>
+      </>
+    );
+    const siteFilter = <MultiSelect label="Sites" options={siteOptions} value={filters.site_ids} onChange={v => setFilters(f => ({...f, site_ids: v}))} />;
+    const checkedFilter = (
+      <div>
+        <label className="text-xs text-slate-500 block mb-1">Status</label>
+        <Select value={filters.checked} onValueChange={v => setFilters(f => ({...f, checked: v}))}>
+          <SelectTrigger className="h-9 w-32"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="checked">Checked</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem></SelectContent>
+        </Select>
+      </div>
+    );
+
+    if (sid === 'suppliers') return <>{common}{siteFilter}<MultiSelect label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} /><MultiSelect label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} />{checkedFilter}</>;
+    if (sid === 'sites') return <>{common}{siteFilter}<MultiSelect label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} />{checkedFilter}</>;
+    if (sid === 'people') return <>{common}<MultiSelect label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} /><MultiSelect label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} />{siteFilter}{checkedFilter}</>;
+    if (sid === 'company') return <>{common}{siteFilter}{checkedFilter}</>;
+    if (sid === 'payments') return <>{common}{siteFilter}<MultiSelect label="Payment Types" options={ptOptions} value={filters.payment_types} onChange={v => setFilters(f => ({...f, payment_types: v}))} /><MultiSelect label="Party Types" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} /><MultiSelect label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} /><MultiSelect label="Banks" options={bankOptions} value={filters.bank_ids} onChange={v => setFilters(f => ({...f, bank_ids: v}))} />{checkedFilter}{report?.id === 'recent' && (
+        <div><label className="text-xs text-slate-500 block mb-1">Show</label>
+          <Select value={String(filters.limit)} onValueChange={v => setFilters(f => ({...f, limit: parseInt(v)}))}>
+            <SelectTrigger className="h-9 w-24"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="50">50</SelectItem><SelectItem value="100">100</SelectItem><SelectItem value="200">200</SelectItem><SelectItem value="500">500</SelectItem></SelectContent>
+          </Select>
+        </div>
+      )}</>;
+    return common;
+  };
+
+  // ── Report Detail ──
+  if (report && section) {
+    const Icon = ICONS[section.id] || TrendingUp;
+    return (
+      <div className="space-y-4" data-testid="simple-report-detail">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button onClick={() => { setReport(null); setReportData(null); }} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+            <div className={`p-2 rounded-lg bg-gradient-to-br ${COLORS[section.id]}`}><Icon className="w-5 h-5 text-white" /></div>
+            <div><h1 className="text-lg font-bold text-slate-900">{report.name}</h1><p className="text-xs text-slate-500">{section.name}</p></div>
+          </div>
+        </div>
+
+        {/* Section-specific filters */}
+        <div className="flex flex-wrap gap-3 items-end bg-white border rounded-lg p-3" data-testid="report-filters">
+          {getFiltersForSection()}
+          <Button size="sm" className="h-9" onClick={() => loadReport(report)} data-testid="apply-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
+        </div>
+
+        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+         : reportData ? (
+          <div className="space-y-4">
+            {/* Tiles */}
+            {reportData.tiles && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {Object.entries(reportData.tiles).map(([k, v]) => <Tile key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && !k.includes('count') && !k.includes('days') && !k.includes('pct')} />)}
+              </div>
+            )}
+            {/* Table */}
+            {reportData.table && <div className="bg-white border rounded-lg overflow-hidden"><ReportTable data={reportData.table} /></div>}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // ── Section Detail ──
+  if (section) {
+    const Icon = ICONS[section.id] || TrendingUp;
+    return (
+      <div className="space-y-4" data-testid="simple-section-detail">
+        <div className="flex items-center gap-3">
+          <button onClick={() => setSection(null)} className="p-1.5 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+          <div className={`p-2.5 rounded-lg bg-gradient-to-br ${COLORS[section.id]}`}><Icon className="w-6 h-6 text-white" /></div>
+          <div><h1 className="text-xl font-bold text-slate-900">{section.name}</h1><p className="text-sm text-slate-500">{section.reports.length} reports</p></div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {section.reports.map(r => (
+            <button key={r.id} onClick={() => openReport(section, r)} className="text-left p-5 rounded-lg border bg-white hover:shadow-md transition-all group" data-testid={`report-${r.id}`}>
+              <h3 className="font-semibold text-slate-800">{r.name}</h3>
+              <div className="flex items-center justify-end mt-3 text-sm text-slate-500 group-hover:text-slate-900">View <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" /></div>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Home ──
+  if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
+
+  return (
+    <div className="space-y-6" data-testid="simple-reports-home">
+      <div><h1 className="text-2xl font-bold text-slate-900">Reports</h1><p className="text-sm text-slate-500">Simple reports for your business</p></div>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {catalog.sections.map(sec => {
+          const Icon = ICONS[sec.id] || TrendingUp;
+          return (
+            <button key={sec.id} onClick={() => setSection(sec)} className="text-left group rounded-xl overflow-hidden border bg-white hover:shadow-lg transition-all" data-testid={`section-${sec.id}`}>
+              <div className={`bg-gradient-to-r ${COLORS[sec.id]} p-5`}>
+                <div className="flex items-center justify-between"><Icon className="w-8 h-8 text-white/90" /><span className="text-2xl font-bold text-white/90">{sec.reports.length}</span></div>
+                <h2 className="text-lg font-bold text-white mt-3">{sec.name}</h2>
+              </div>
+              <div className="p-4">
+                {sec.reports.slice(0, 3).map(r => <p key={r.id} className="text-xs text-slate-600 truncate mb-1">{r.name}</p>)}
+                {sec.reports.length > 3 && <p className="text-xs text-slate-400">+{sec.reports.length - 3} more</p>}
+                <div className="flex items-center justify-end mt-3 text-sm font-medium text-slate-600 group-hover:text-slate-900">View All <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" /></div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default SimpleReportsPage;
