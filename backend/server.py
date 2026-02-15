@@ -244,6 +244,12 @@ app.include_router(payment_types_router)
 from routers.reports_simple import router as reports_simple_router
 app.include_router(reports_simple_router)
 
+from routers.reports_expense import router as reports_expense_router
+app.include_router(reports_expense_router)
+
+from routers.reports_inventory import router as reports_inventory_router
+app.include_router(reports_inventory_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
