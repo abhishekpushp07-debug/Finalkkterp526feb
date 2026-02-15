@@ -245,7 +245,7 @@ class TestBankAccountsCRUD:
         assert "account" in data
         assert data["account"]["bank_name"] == bank_data["bank_name"]
         assert data["account"]["account_no"] == bank_data["account_no"]
-        print(f"Created bank account: {data['bank_account']['bank_name']} with id {data['bank_account']['id']}")
+        print(f"Created bank account: {data['account']['bank_name']} with id {data['account']['id']}")
         return data["account"]["id"]
     
     def test_update_bank_account(self, auth_token):
