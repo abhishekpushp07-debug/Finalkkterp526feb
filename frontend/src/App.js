@@ -25,6 +25,9 @@ import ReportsPage from './pages/ReportsPage';
 import UsersPage from './pages/UsersPage';
 import PartiesPage from './pages/PartiesPage';
 import ProjectsSitesPage from './pages/ProjectsSitesPage';
+import ItemsPage from './pages/ItemsPage';
+import BanksPage from './pages/BanksPage';
+import DesignationsPage from './pages/DesignationsPage';
 
 // Layout
 import Layout from './components/Layout';
@@ -77,10 +80,6 @@ const PlaceholderPage = ({ title, description }) => (
     <p className="text-slate-500">{description}</p>
   </div>
 );
-
-const ItemsPage = () => <PlaceholderPage title="Items Master" description="Manage materials and services" />;
-const BanksPage = () => <PlaceholderPage title="Bank Accounts" description="Manage company bank accounts" />;
-const DesignationsPage = () => <PlaceholderPage title="Designations" description="Manage roles and permissions" />;
 
 function AppRoutes() {
   return (
