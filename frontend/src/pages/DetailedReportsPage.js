@@ -10,6 +10,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { AdvancedFilters } from '../components/AdvancedFilters';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -128,11 +129,10 @@ const DetailedReportsPage = () => {
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, total: 0, pages: 0 });
   const [filters, setFilters] = useState({ sites: '', parties: '', checked: 'all', date_from: '', date_to: '' });
-  const [parties, setParties] = useState([]);
+  const [parties, setParties] = useState([]); // kept for backward compat
 
   useEffect(() => {
     api.get('/api/detailed-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load'));
-    api.get('/api/parties').then(r => setParties(r.data?.parties || [])).catch(() => {});
   }, []);
 
   const loadCards = useCallback(async (rpt, page = 1) => {
@@ -182,10 +182,16 @@ const DetailedReportsPage = () => {
             </Select>
           </div>
           <div><Label className="text-xs">Party</Label>
-            <Select value={filters.parties || 'all'} onValueChange={v => setFilters(f => ({ ...f, parties: v === 'all' ? '' : v }))}>
-              <SelectTrigger className="h-9 w-44"><SelectValue placeholder="All Parties" /></SelectTrigger>
-              <SelectContent><SelectItem value="all">All Parties</SelectItem>{parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
-            </Select>
+            <ServerSelect
+              endpoint="/api/masters/smart/parties"
+              responseKey="parties"
+              subtitleKey="party_type"
+              value={filters.parties}
+              onValueChange={v => setFilters(f => ({ ...f, parties: v }))}
+              placeholder="All Parties"
+              testId="filter-party"
+              className="w-44"
+            />
           </div>
           <div><Label className="text-xs">Status</Label>
             <Select value={filters.checked} onValueChange={v => setFilters(f => ({ ...f, checked: v }))}>
