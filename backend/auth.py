@@ -107,6 +107,31 @@ DEFAULT_PERMISSIONS = [
     # Advance/Imprest
     {"code": "advance_create", "name": "Create Advance", "module": "advance", "description": "Can create staff advances"},
     {"code": "advance_view", "name": "View Advances", "module": "advance", "description": "Can view advances"},
+
+    # Salary
+    {"code": "salary_create", "name": "Create Salary", "module": "salary", "description": "Can create salary entries"},
+    {"code": "salary_view", "name": "View Salaries", "module": "salary", "description": "Can view salary entries"},
+
+    # FD & BG
+    {"code": "fd_manage", "name": "Manage FD", "module": "fd", "description": "Can create/close fixed deposits"},
+    {"code": "fd_view", "name": "View FD", "module": "fd", "description": "Can view fixed deposits"},
+    {"code": "bg_manage", "name": "Manage BG", "module": "bg", "description": "Can create/close bank guarantees"},
+    {"code": "bg_view", "name": "View BG", "module": "bg", "description": "Can view bank guarantees"},
+
+    # P2
+    {"code": "p2_manage", "name": "Manage P2", "module": "p2", "description": "Can create P2 deals"},
+    {"code": "p2_view", "name": "View P2", "module": "p2", "description": "Can view P2 deals"},
+
+    # Roznamcha
+    {"code": "roznamcha_manage", "name": "Manage Roznamcha", "module": "roznamcha", "description": "Can manage wallets and entries"},
+    {"code": "roznamcha_view", "name": "View Roznamcha", "module": "roznamcha", "description": "Can view roznamcha data"},
+
+    # Site Transfers
+    {"code": "site_transfer_create", "name": "Create Site Transfer", "module": "site_transfer", "description": "Can create transfers"},
+    {"code": "site_transfer_view", "name": "View Site Transfers", "module": "site_transfer", "description": "Can view transfers"},
+
+    # Export
+    {"code": "export_data", "name": "Export Data", "module": "export", "description": "Can export data to CSV/Excel/PDF"},
 ]
 
 # Default designations with their permissions
