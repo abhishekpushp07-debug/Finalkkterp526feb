@@ -1,391 +1,560 @@
-# CONSTRUCTION ERP — MOBILE APP DEVELOPMENT GUIDE
-# Everything needed to build a mobile app connected to this backend
-# Generated: 2026-02-16
+# CONSTRUCTION ERP — COMPLETE FEATURE-BY-FEATURE BLUEPRINT
+# Every screen, every field, every validation, every API call, every dropdown
+# Use this to build a pixel-perfect mobile app
 
-## CONNECTION
-```
-BASE_URL: https://erp-spacex-hardened.preview.emergentagent.com
-OpenAPI JSON: https://erp-spacex-hardened.preview.emergentagent.com/openapi.json
-Swagger UI: https://erp-spacex-hardened.preview.emergentagent.com/docs
-NOTE: /openapi.json is at ROOT, NOT /api/openapi.json
-```
+===============================================================================
+BASE URL: https://erp-spacex-hardened.preview.emergentagent.com
+AUTH: POST /api/auth/login {"company_code":"3345","phone":"9876543210"}
+ALL CALLS NEED: Authorization: Bearer <token>
+OpenAPI: GET /api/openapi-spec (returns JSON with all 359 endpoints)
+===============================================================================
 
-## AUTHENTICATION FLOW
-```
-Step 1: POST /api/auth/login
-  Body: {"company_code":"3345","phone":"9876543210"}
-  Response: {
-    "token": "eyJhbGciOiJIUzI1NiJ9...",
-    "user": {
-      "id": "uuid",
-      "name": "Rajesh Sharma",
-      "phone": "9876543210",
-      "is_owner": true,
-      "is_admin": true,
-      "permissions": ["bill_create","bill_view","payment_create",...54 total],
-      "assigned_site_ids": []
-    },
-    "company": {
-      "id": "uuid",
-      "name": "Sharma Construction Pvt Ltd",
-      "code": "3345"
-    }
-  }
+################################################################################
+FEATURE 1: LOGIN
+################################################################################
+Screen: Login
+API: POST /api/auth/login
+Fields:
+  - company_code: text, 4 digits, REQUIRED
+  - phone: text, phone number, REQUIRED
+Request:  {"company_code":"3345","phone":"9876543210"}
+Response: {"token":"eyJ...","user":{id,name,phone,is_owner,is_admin,permissions:[54 items],assigned_site_ids:[]},"company":{id,name,code}}
+After login: Store token, store user object, navigate to Dashboard
+Links: "Create Company" → Signup, "Join Company" → Employee Signup
 
-Step 2: Store token. Add to ALL subsequent requests:
-  Header: Authorization: Bearer <token>
+################################################################################
+FEATURE 2: COMPANY SIGNUP (Admin creates company)
+################################################################################
+Screen: Create Company
+API: POST /api/auth/signup/company
+Fields:
+  - company_name: text, REQUIRED (e.g. "Sharma Construction Pvt Ltd")
+  - owner_name: text, REQUIRED (e.g. "Rajesh Sharma")
+  - company_code: text, exactly 4 digits, REQUIRED, user CHOOSES this (e.g. "3345")
+  - phone: text, phone number, REQUIRED
+Validation: company_code must be unique (server returns error if taken)
+Request:  {"company_name":"...","owner_name":"...","phone":"...","company_code":"3345"}
+Response: {"message":"Company created","token":"...","company_code":"3345","user":{...}}
+After signup: Show company code prominently, tell user to share with employees
 
-Step 3: To check current user:
-  GET /api/auth/me → same user+company object
-```
+################################################################################
+FEATURE 3: EMPLOYEE SIGNUP (Employee joins company)
+################################################################################
+Screen: Join Company
+API: POST /api/auth/signup/employee
+Fields:
+  - company_code: text, 4 digits, REQUIRED (given by admin)
+  - phone: text, REQUIRED
+  - name: text, REQUIRED
+Request:  {"company_code":"3345","phone":"8888888888","name":"Suresh Kumar"}
+Response: {"message":"Registration successful. Waiting for admin approval."}
+After signup: Show "Pending Approval" message. User CANNOT login until approved.
 
-## RESPONSE KEY MAPPING (critical — use exact keys)
-```
-GET /api/bills              → response.bills[]         + total, page, limit, pages
-GET /api/challans           → response.challans[]       + total, page, limit, pages
-GET /api/payments           → response.payments[]       + total, page, limit, pages
-GET /api/expenses           → response.expenses[]       + total, page, limit, pages
-GET /api/govt-receipts      → response.receipts[]       + total, page, limit, pages
-GET /api/sites              → response.sites[]
-GET /api/parties            → response.parties[]
-GET /api/items              → response.items[]
-GET /api/bank-accounts      → response.accounts[]       (NOT bank_accounts!)
-GET /api/loans              → response.loans[]
-GET /api/staff-advances     → response.advances[]
-GET /api/users              → response.users[]
-GET /api/designations       → response.designations[]
-GET /api/permissions        → response.permissions[]
-GET /api/payment-types      → response.payment_types[]
-GET /api/projects           → response.projects[]
-GET /api/salary/entries     → response.entries[]         + total, page, pages
-GET /api/checking/pending   → response.entries[]         + total
-GET /api/roznamcha/wallets  → response.wallets[]
-GET /api/p2/deals           → response.deals[]           + total, page, pages
-GET /api/fd-bg/fd           → response.fds[]             + total
-GET /api/fd-bg/bg           → response.bgs[]             + total
-GET /api/site-transfers     → response.transfers[]       + total, page, pages
-GET /api/inventory/stock    → response.stocks[]          + total
-GET /api/admin/backups      → response.logs[] + files[] + config{}
-GET /api/saved-filters      → response.filters[]
-GET /api/masters/units            → response.units[]
-GET /api/masters/item-categories  → response.categories[]
-GET /api/masters/expense-categories → response.categories[]
-GET /api/masters/labour-categories  → response.categories[]
-GET /api/masters/hsn-codes        → response.hsn_codes[]
-GET /api/masters/departments      → response.departments[]
-GET /api/masters/vehicles         → response.vehicles[]
-GET /api/masters/equipment        → response.equipment[]
-GET /api/masters/cost-centers     → response.cost_centers[]
-GET /api/masters/rate-contracts   → response.contracts[]
-GET /api/masters/item-unit-mappings     → response.mappings[]
-GET /api/masters/item-supplier-mappings → response.mappings[]
-GET /api/masters/site-party-mappings    → response.mappings[]
+################################################################################
+FEATURE 4: DASHBOARD
+################################################################################
+Screen: Dashboard (main home screen after login)
+APIs:
+  GET /api/dashboard/stats → {challans:{total,unchecked,total_amount}, bills:{...}, payments:{...}, expenses:{...}, receipts:{total,total_gross,total_net}, total_unchecked, pending_users}
+  GET /api/dashboard/analytics?site_ids=&from_date=&to_date= → {site_spending:[{site_name,total}], monthly_trend:[{month,bills,payments,receipts}], expense_categories:[], party_distribution:[], top_parties:[]}
+  GET /api/dashboard/recent-activity?limit=10 → {activities:[{type,description,amount,date,user_name}]}
+Sections:
+  1. KPI Cards: Challans count, Bills total ₹, Payments total ₹, Expenses total ₹, Govt Receipts total ₹
+  2. Alert: "X entries pending verification" + "X users awaiting approval"
+  3. Charts: Monthly trend (line chart: bills vs payments vs receipts), Site spending (bar chart), Expense categories (pie)
+  4. Quick Actions: New Bill, New Payment, New Challan, New Expense
+  5. Recent Activity: list of recent transactions
+Filters: date range (from_date, to_date), site selector (site_ids comma-separated)
 
-Smart Search (typeahead):
-GET /api/masters/smart/parties?search=X&limit=20  → response.parties[]
-GET /api/masters/smart/items?search=X&limit=20    → response.items[]
-GET /api/masters/smart/suppliers?search=X&limit=20 → response.suppliers[]
-GET /api/masters/smart/vehicles?search=X&limit=20  → response.vehicles[]
+################################################################################
+FEATURE 5: BILLS (List + Create + Detail + Edit)
+################################################################################
+--- 5a: Bills List ---
+API: GET /api/bills?site_id=&party_id=&bill_type=&checked_status=&from_date=&to_date=&page=1&limit=50
+Response: {bills:[{id,bill_no,bill_date,bill_type,site_id,site_name,party_id,party_name,party_type,grand_total,checked_status,remarks,created_at}], total, page, limit, pages}
+Filters: site (dropdown), bill_type (dropdown: supplier_bill|subcontractor_bill|labour_bill), checked_status (unchecked|checked|rejected), date range
+Each row shows: bill_no, date, party name, site name, amount, status badge
+Actions per row: View detail, Edit
 
-Detail:
-GET /api/bills/{id}          → response.bill{}
-GET /api/challans/{id}       → response.challan{}
-GET /api/payments/{id}       → response.payment{}
-GET /api/expenses/{id}       → response.expense{}
+--- 5b: Create Bill ---
+API: POST /api/bills
+PREREQUISITE: Must have at least 1 site and 1 party(supplier) created first
+Fields:
+  - bill_date: date, REQUIRED, default today
+  - bill_type: dropdown REQUIRED (supplier_bill, subcontractor_bill, labour_bill, staff_claim, office_expense)
+  - site_id: dropdown of sites, REQUIRED (GET /api/sites → sites[])
+  - party_id: searchable dropdown, REQUIRED (GET /api/masters/smart/parties?party_type=supplier&search=X → parties[])
+  - party_type: auto-set based on bill_type (supplier_bill→supplier, subcontractor_bill→subcontractor, labour_bill→labour_contractor)
+  - line_items: array of rows, each row:
+      item_name: text or searchable dropdown (GET /api/masters/smart/items?search=X → items[])
+      quantity: number
+      rate: number
+      unit: text (nos, kg, mt, etc.)
+      amount: auto-calculated = quantity × rate
+  - subtotal: auto-sum of line_items amounts
+  - discount_type: flat or percent
+  - discount_value: number
+  - discount_amount: auto-calculated
+  - transport_charge: number, default 0
+  - labour_charge: number, default 0
+  - other_charge: number, default 0
+  - gst_percent: number, default 0
+  - gst_amount: auto-calculated
+  - grand_total: auto-calculated = subtotal - discount + charges + gst
+  - due_date: date, optional
+  - remarks: textarea, optional
+Request body: {"bill_date":"2026-02-16","bill_type":"supplier_bill","site_id":"uuid","party_id":"uuid","party_type":"supplier","line_items":[{"item_name":"Cement","quantity":100,"rate":350,"unit":"bag","amount":35000}],"subtotal":35000,"grand_total":35000}
+Response: {"message":"Bill created","bill":{...}}
 
-Create:
-POST /api/bills              → response.message + response.bill{}
-POST /api/payments           → response.message + response.payment{}
-```
+--- 5c: Bill Detail ---
+API: GET /api/bills/{bill_id}
+Response: {bill:{id,bill_no,bill_date,bill_type,site_id,site_name,party_id,party_name,line_items:[],subtotal,discount_amount,transport_charge,labour_charge,other_charge,gst_amount,grand_total,checked_status,remarks,created_by,created_at}}
+Shows: Full bill with line items table, charges breakdown, total, status, remarks
 
-## DASHBOARD RESPONSE STRUCTURE
-```
-GET /api/dashboard/stats → {
-  challans: {total: 0, unchecked: 0, total_amount: 0},
-  bills: {total: 0, unchecked: 0, total_amount: 0},
-  payments: {total: 0, unchecked: 0, total_amount: 0},
-  expenses: {total: 0, unchecked: 0, total_amount: 0},
-  receipts: {total: 0, total_gross: 0, total_net: 0},
-  total_unchecked: 0,
-  pending_users: 1
+--- 5d: Edit Bill ---
+API: PUT /api/bills/{bill_id}
+Same fields as create. Send full object.
+
+################################################################################
+FEATURE 6: CHALLANS (List + Create + Detail + Approve + Convert to Bill)
+################################################################################
+--- 6a: Challans List ---
+API: GET /api/challans?site_id=&party_id=&status=&checked_status=&from_date=&to_date=&page=1&limit=50
+Response: {challans:[{id,challan_no,challan_date,site_id,site_name,party_id,party_name,status,checked_status,grand_total}], total, page, limit, pages}
+Status values: submitted, approved, converted, office_edited
+
+--- 6b: Create Challan ---
+API: POST /api/challans
+Fields:
+  - challan_date: date, REQUIRED
+  - site_id: dropdown, REQUIRED
+  - party_id: searchable dropdown (suppliers)
+  - party_type: default "supplier"
+  - vehicle_no: text or searchable (GET /api/masters/smart/vehicles?search=X)
+  - line_items: [{item_name, quantity, rate, unit, amount, remarks}]
+  - charges: discount, transport, labour, other, gst (same as bill)
+  - grand_total: calculated
+  - remarks: optional
+
+--- 6c: Approve Challan ---
+API: POST /api/challans/{challan_id}/approve
+No body needed. Changes status to "approved".
+
+--- 6d: Convert Challan to Bill ---
+API: POST /api/challans/{challan_id}/convert-to-bill
+Creates a new bill from the challan data. Returns the new bill.
+
+################################################################################
+FEATURE 7: PAYMENTS (List + Create + Detail)
+################################################################################
+--- 7a: Payments List ---
+API: GET /api/payments?site_id=&party_id=&payment_type=&bank_account_id=&checked_status=&from_date=&to_date=&page=1&limit=50
+Response: {payments:[{id,payment_no,payment_date,payment_type,site_id,site_name,party_id,party_name,amount,is_cash,bank_name,reference_no,checked_status}], total, page, limit, pages}
+
+--- 7b: Create Payment ---
+API: POST /api/payments
+PREREQUISITE: Must have site + party + bank account
+Fields:
+  - payment_date: date, REQUIRED
+  - payment_type: dropdown, REQUIRED
+    Values: supplier_payment, subcontractor_payment, labour_payment, staff_salary, staff_advance, staff_reimbursement
+    NOTE: Dropdown data from GET /api/payment-types → payment_types[]
+  - site_id: dropdown, REQUIRED
+  - party_id: searchable dropdown, REQUIRED
+    NOTE: party_type changes based on payment_type:
+      supplier_payment → party_type="supplier"
+      subcontractor_payment → party_type="subcontractor"
+      labour_payment → party_type="labour_contractor"
+      staff_salary/advance → party_type="staff"
+  - party_type: auto-set from payment_type
+  - amount: number, REQUIRED
+  - is_cash: toggle/switch, default false
+  - bank_account_id: dropdown (GET /api/bank-accounts → accounts[]), REQUIRED if not cash
+  - reference_no: text, optional (cheque/NEFT ref)
+  - bill_references: array of bill IDs this payment is against (optional)
+  - remarks: textarea, optional
+Request: {"payment_date":"2026-02-16","payment_type":"supplier_payment","site_id":"uuid","party_id":"uuid","party_type":"supplier","amount":50000,"is_cash":false,"bank_account_id":"uuid","reference_no":"NEFT123"}
+
+################################################################################
+FEATURE 8: DAILY EXPENSES (Kharch) (List + Create)
+################################################################################
+--- 8a: Expenses List ---
+API: GET /api/expenses?site_id=&category=&checked_status=&from_date=&to_date=&page=1&limit=50
+Response: {expenses:[{id,expense_no,expense_date,site_id,site_name,category,description,amount,is_cash,checked_status}], total, page, limit, pages}
+
+--- 8b: Create Expense ---
+API: POST /api/expenses
+Fields:
+  - expense_date: date, REQUIRED
+  - site_id: dropdown, REQUIRED
+  - category: dropdown, REQUIRED
+    Hardcoded values: fuel, food, travel, material, labour, maintenance, office, miscellaneous, transport, utilities, repair
+  - description: text, REQUIRED
+  - amount: number, REQUIRED
+  - is_cash: toggle, default true
+  - party_id: optional (link to a party)
+  - bank_account_id: dropdown if not cash
+  - remarks: optional
+
+################################################################################
+FEATURE 9: GOVERNMENT RECEIPTS (List + Create)
+################################################################################
+--- 9a: Receipts List ---
+API: GET /api/govt-receipts?site_id=&checked_status=&from_date=&to_date=&page=1&limit=50
+Response: {receipts:[{id,receipt_no,receipt_date,site_id,site_name,ra_bill_no,gross_amount,tds_deduction,gst_deduction,retention_deduction,other_deduction,net_amount,payment_mode,cheque_no}], total, page, limit, pages}
+
+--- 9b: Create Receipt ---
+API: POST /api/govt-receipts
+Fields:
+  - receipt_date: date, REQUIRED
+  - site_id: dropdown, REQUIRED
+  - ra_bill_no: text (RA bill reference)
+  - gross_amount: number, REQUIRED (full amount from govt)
+  - tds_deduction: number, default 0
+  - gst_deduction: number, default 0
+  - retention_deduction: number, default 0
+  - other_deduction: number, default 0
+  - net_amount: number, REQUIRED = gross - all deductions (auto-calculate)
+  - payment_mode: dropdown (cheque, neft, rtgs, upi), default "cheque"
+  - cheque_no: text, optional
+  - bank_account_id: dropdown
+  - remarks: optional
+
+################################################################################
+FEATURE 10: PARTIES / SUPPLIERS (List + Create + Edit)
+################################################################################
+API List: GET /api/parties?party_type=supplier&status=active
+API Create: POST /api/parties
+API Detail: GET /api/parties/{id}
+API Edit: PUT /api/parties/{id}
+Fields:
+  - party_type: dropdown, REQUIRED (supplier, subcontractor, labour_contractor, staff, lender)
+  - name: text, REQUIRED
+  - code: text, optional (auto-generated like SUP001)
+  - phone: text
+  - email: text
+  - address: textarea
+  - gstin: text (GST number)
+  - pan: text
+  - bank_name: text
+  - bank_account_no: text
+  - bank_ifsc: text
+  - opening_balance: number, default 0
+  - opening_balance_type: dropdown (cr, dr), default "cr"
+  - assigned_site_id: dropdown (assign to a site)
+Tabs on list: Suppliers | Subcontractors | Labour | Staff | Lenders (filter by party_type)
+
+################################################################################
+FEATURE 11: SITES (List + Create)
+################################################################################
+API List: GET /api/sites → {sites:[{id,name,code,address,is_office,project_id,project_name}]}
+API Create: POST /api/sites
+PREREQUISITE: Must have at least 1 project
+Fields:
+  - project_id: dropdown, REQUIRED (GET /api/projects → projects[])
+  - name: text, REQUIRED
+  - code: text, REQUIRED
+  - address: text
+  - is_office: toggle, default false
+NOTE: One OFFICE site is auto-created per company. Additional sites are execution sites.
+
+################################################################################
+FEATURE 12: PROJECTS (List + Create)
+################################################################################
+API List: GET /api/projects → {projects:[{id,name,code,description,client_name,work_order_no,work_order_value}]}
+API Create: POST /api/projects
+Fields:
+  - name: text, REQUIRED
+  - code: text, REQUIRED
+  - description: text
+  - client_name: text
+  - work_order_no: text
+  - work_order_value: number
+
+################################################################################
+FEATURE 13: ITEMS (List + Create + Edit)
+################################################################################
+API List: GET /api/items?category= → {items:[{id,name,code,unit,hsn_code,category}]}
+API Create: POST /api/items
+API Edit: PUT /api/items/{id}
+Fields:
+  - name: text, REQUIRED
+  - code: text
+  - unit: text, REQUIRED (nos, kg, mt, ltr, sqm, sqft, bag, etc.)
+  - hsn_code: text
+  - category: text
+  - description: text
+
+################################################################################
+FEATURE 14: BANK ACCOUNTS (List + Create + Edit)
+################################################################################
+API List: GET /api/bank-accounts → {accounts:[{id,bank_name,account_name,account_no,ifsc_code,branch,opening_balance}]}
+  NOTE: Response key is "accounts" NOT "bank_accounts"
+API Create: POST /api/bank-accounts
+API Edit: PUT /api/bank-accounts/{id}
+Fields:
+  - bank_name: text, REQUIRED (e.g. "State Bank of India")
+  - account_name: text, REQUIRED (e.g. "Sharma Construction")
+  - account_no: text, REQUIRED
+  - ifsc_code: text, REQUIRED
+  - branch: text
+  - opening_balance: number, default 0
+
+################################################################################
+FEATURE 15: LEDGERS (View + Filter + Export)
+################################################################################
+API: GET /api/ledgers/{party_id}?from_date=&to_date=&site_ids=id1,id2
+Response: {
+  party: {id,name,party_type,opening_balance,opening_balance_type},
+  entries: [{date,type:"bill"|"payment",ref_no,site_name,description,remarks,debit,credit,balance}],
+  summary: {opening_balance,total_debit,total_credit,closing_balance},
+  filters_applied: {from_date,to_date,site_ids:[]}
 }
+Export Excel: GET /api/ledgers/{party_id}/export/excel?from_date=&to_date=&site_ids=
+Export PDF: GET /api/ledgers/{party_id}/export/pdf?from_date=&to_date=&site_ids=
+UI: Left panel = party list (select party_type, then pick party), Right panel = ledger table
+Filters: party type selector, date range, site multi-select ("All Sites" first)
+Table columns: Date | Type (Bill/Payment badge) | Ref No | Site | Description | Debit | Credit | Balance
+Summary cards: Opening Balance, Total Bills, Total Paid, Closing Balance
 
-GET /api/dashboard/analytics → {
-  site_spending: [{site_name, total}],
-  monthly_trend: [{month, bills, payments, receipts}],
-  expense_categories: [{category, amount}],
-  party_distribution: [{party_type, count, total_amount}],
-  top_parties: [{name, amount, bills}],
-  period: {from, to}
-}
+################################################################################
+FEATURE 16: CHECKING / VERIFICATION
+################################################################################
+API List: GET /api/checking/pending?module=bills → {entries:[], total}
+API Verify: POST /api/checking/{module}/{entry_id}/verify
+  Body: {"checked_status":"checked","comment":"Verified OK"}
+  module = "bills" | "challans" | "payments" | "expenses"
+UI: Tabs for each module → list of unchecked items → click to verify/reject
 
-GET /api/dashboard/recent-activity → {
-  activities: [{type, description, amount, date, user_name}]
-}
-```
+################################################################################
+FEATURE 17: SALARY ENTRY
+################################################################################
+API List: GET /api/salary/entries?salary_month=2026-02&staff_party_id=&site_id=&page=1&limit=50
+API Create: POST /api/salary/entries
+Fields:
+  - staff_party_id: searchable dropdown (GET /api/masters/smart/parties?party_type=staff), REQUIRED
+  - amount: number, REQUIRED
+  - salary_month: month picker "YYYY-MM", REQUIRED
+  - payment_date: date, REQUIRED
+  - payment_mode: dropdown (bank, cash), default "bank"
+  - bank_account_id: dropdown if bank mode
+  - is_cash: toggle
+  - remarks: text
+  - override_site_id: dropdown (optional, override auto-resolved site)
 
-## FILTER PATTERNS (common across all endpoints)
-```
-Date range:     from_date=2025-01-01&to_date=2026-12-31
-                (some use date_from/date_to instead)
-Site filter:    site_id=<uuid>  (single)
-                site_ids=<uuid1>,<uuid2>  (multi, comma-separated)
-Party filter:   party_id=<uuid>  or  party_ids=<uuid1>,<uuid2>
-Pagination:     page=1&limit=50  (default: page=1, limit=50)
-Check status:   checked_status=unchecked|checked|rejected
-Search:         search=<text>  (for smart dropdowns)
-All filters are OPTIONAL. Omit = return all.
-```
+################################################################################
+FEATURE 18: LOANS
+################################################################################
+API List: GET /api/loans?status= → {loans:[{id,lender_name,principal_amount,interest_rate,start_date,status}]}
+API Create: POST /api/loans
+Fields:
+  - lender_party_id: searchable dropdown (party_type=lender), REQUIRED
+  - principal_amount: number, REQUIRED
+  - interest_rate: number %, REQUIRED
+  - start_date: date, REQUIRED
+  - end_date: date
+  - repayment_terms: text
+  - bank_account_id: dropdown
+  - remarks: text
+Interest entries: GET /api/loans/{id}/interest-entries, POST /api/loans/{id}/interest-entries
 
-## ENUM VALUES
-```
-party_type:      supplier | subcontractor | labour_contractor | staff | lender
-bill_type:       supplier_bill | subcontractor_bill | labour_bill | staff_claim | office_expense | site_transfer_bill
-payment_type:    supplier_payment | subcontractor_payment | labour_payment | staff_salary | staff_advance | staff_reimbursement | interest_payment | loan_repayment
-checked_status:  unchecked | checked | rejected
-challan_status:  submitted | approved | converted | office_edited
-fd_status:       ACTIVE | MATURED | BROKEN | CLOSED
-bg_status:       ACTIVE | CLOSED | EXPIRED | CLAIMED
-loan_status:     active | closed
-advance_status:  outstanding | settled | partially_settled
-wallet_type:     STAFF | SITE | HQ
-unit_type:       weight | volume | count | length | area
-owner_type:      own | hired
-vehicle_type:    truck | tipper | tanker | jcb | crane | other
-period:          fy | q1 | q2 | q3 | q4 | ytd | last30 | last90 | custom
-commission_type: PERCENT | FLAT
-adjustment_type: increase | decrease
-roznamcha_entry: credit | debit
-payment_mode:    cash | cheque | bank | neft | rtgs | upi
-```
+################################################################################
+FEATURE 19: STAFF ADVANCES
+################################################################################
+API List: GET /api/staff-advances → {advances:[{id,staff_name,amount,advance_date,status}]}
+API Create: POST /api/staff-advances
+Fields:
+  - advance_date: date, REQUIRED
+  - staff_party_id: searchable dropdown (party_type=staff), REQUIRED
+  - amount: number, REQUIRED
+  - bank_account_id: dropdown
+  - is_cash: toggle, default true
+  - purpose: text
+  - remarks: text
 
-## BUSINESS WORKFLOW SEQUENCES
+################################################################################
+FEATURE 20: ROZNAMCHA (Daily Cash Book)
+################################################################################
+--- 20a: Wallets ---
+API: GET /api/roznamcha/wallets → {wallets:[{id,name,wallet_type,balance,is_active}]}
+API Create: POST /api/roznamcha/wallets {wallet_type:"STAFF"|"SITE"|"HQ", owner_id, name, opening_balance}
 
-### Workflow 1: Supplier Purchase
-```
-1. Create Site:     POST /api/sites {project_id, name, code}
-2. Create Supplier: POST /api/parties {party_type:"supplier", name, phone}
-3. Create Item:     POST /api/items {name, unit:"kg"}
-4. Create Challan:  POST /api/challans {challan_date, site_id, party_id, line_items:[{item_name,qty,rate}]}
-5. Convert to Bill: POST /api/challans/{id}/convert-to-bill
-   OR Create Bill:  POST /api/bills {bill_date, bill_type:"supplier_bill", site_id, party_id, party_type:"supplier", line_items, grand_total}
-6. Make Payment:    POST /api/payments {payment_date, payment_type:"supplier_payment", site_id, party_id, party_type:"supplier", amount}
-7. Check Ledger:    GET /api/ledgers/{party_id}
-```
+--- 20b: Wallet Ledger ---
+API: GET /api/roznamcha/ledger/{wallet_id}?date_from=&date_to=&page=1&limit=50
+Response: {entries:[], balance, total, page, pages}
 
-### Workflow 2: Government Receipt
-```
-1. Create Receipt:  POST /api/govt-receipts {receipt_date, site_id, gross_amount, tds_deduction, net_amount}
-2. View Reports:    GET /api/simple-reports/sites/money-snapshot
-```
+--- 20c: Transfer Between Wallets ---
+API: POST /api/roznamcha/transfer
+Fields: from_wallet_id, to_wallet_id, amount, entry_date, narration
 
-### Workflow 3: Employee Onboarding
-```
-1. Employee signs up:   POST /api/auth/signup/employee {company_code:"3345", phone, name}
-2. Admin sees pending:  GET /api/users/pending
-3. Admin approves:      POST /api/users/approve {user_id, designation_id, assigned_site_ids:[]}
-4. Employee can login:  POST /api/auth/login {company_code:"3345", phone}
-```
+--- 20d: Record Expense from Wallet ---
+API: POST /api/roznamcha/expense
+Fields: wallet_id, amount, entry_date, site_id, paid_to_name, category, purpose, payment_mode
 
-### Workflow 4: Daily Expense (Roznamcha)
-```
-1. Create Wallet:   POST /api/roznamcha/wallets {wallet_type:"SITE", owner_id:<site_id>, name, opening_balance}
-2. Transfer Money:  POST /api/roznamcha/transfer {from_wallet_id, to_wallet_id, amount, entry_date}
-3. Record Expense:  POST /api/roznamcha/expense {wallet_id, amount, entry_date, site_id, paid_to_name, category, purpose}
-4. View Ledger:     GET /api/roznamcha/ledger/{wallet_id}
-```
+--- 20e: Expense Review ---
+API: GET /api/roznamcha/expenses?site_id=&wallet_id=&category=&checked_status=&date_from=&date_to=&page=1&limit=50
+API Check: POST /api/roznamcha/expenses/{id}/check?status=checked
 
-### Workflow 5: Salary Payment
-```
-1. Create Staff:    POST /api/parties {party_type:"staff", name, phone}
-2. Pay Salary:      POST /api/salary/entries {staff_party_id, amount, salary_month:"2026-02", payment_date, payment_mode}
-```
+################################################################################
+FEATURE 21: P2 COMMISSION DEALS
+################################################################################
+--- 21a: Dashboard ---
+API: GET /api/p2/dashboard?date_from=&date_to=&party_id=
+API: GET /api/p2/supplier-summary
 
-### Workflow 6: P2 Commission Deal
-```
-1. Create Supplier: POST /api/parties {party_type:"supplier", name}
-2. Create Deal:     POST /api/p2/deals {deal_date, counterparty_party_id, bill_amount, commission_type:"PERCENT", commission_rate_or_amount:3}
-3. Record Receipt:  POST /api/p2/receipts {p2_deal_id, receipt_date, amount_received}
-```
+--- 21b: Create Deal ---
+API: POST /api/p2/deals
+Fields:
+  - deal_date: date, REQUIRED
+  - counterparty_party_id: searchable (suppliers only), REQUIRED
+  - bill_amount: number, REQUIRED
+  - commission_type: PERCENT or FLAT, default PERCENT
+  - commission_rate_or_amount: number, default 3
+  - notes: text
 
-### Workflow 7: Fixed Deposit & Bank Guarantee
-```
-1. Create FD:       POST /api/fd-bg/fd {site_id, bank_account_id, fd_number, principal_amount, start_date, maturity_date}
-2. Create BG:       POST /api/fd-bg/bg {site_id, bg_number, bank_account_id, bg_amount, issue_date, expiry_date, linked_fd_id}
-3. Add BG Charge:   POST /api/fd-bg/bg/{bg_id}/charges {charge_date, charge_type, amount}
-```
+--- 21c: Record Receipt ---
+API: POST /api/p2/receipts
+Fields: p2_deal_id, receipt_date, amount_received, mode (bank/cash), bank_account_id, reference_no
 
-### Workflow 8: Site-to-Site Transfer
-```
-1. Create Transfer: POST /api/site-transfers {transfer_date, source_site_id, destination_site_id, line_items, vehicle_no}
-2. Quick Complete:  POST /api/site-transfers/{id}/quick-complete
-```
+--- 21d: Cancel Deal ---
+API: POST /api/p2/deals/{id}/cancel
 
-### Workflow 9: Inventory
-```
-1. GRN:             POST /api/inventory/grn {grn_date, site_id, party_id, items:[{item_id, quantity, rate}]}
-2. Consumption:     POST /api/inventory/consumption {consumption_date, site_id, items:[{item_id, quantity}]}
-3. Transfer:        POST /api/inventory/transfer {transfer_date, from_site_id, to_site_id, items:[{item_id, quantity}]}
-4. Stock Check:     GET /api/inventory/stock?site_id=X
-5. Stock Ledger:    GET /api/inventory/stock-ledger/{item_id}?site_id=X
-```
+################################################################################
+FEATURE 22: FIXED DEPOSITS (FD)
+################################################################################
+API List: GET /api/fd-bg/fd?site_id=&status=&bank_account_id= → {fds:[], total}
+API Create: POST /api/fd-bg/fd
+Fields: site_id, bank_account_id, fd_number, principal_amount, start_date, maturity_date, interest_rate, maturity_amount, notes
+API Close: POST /api/fd-bg/fd/{id}/close {amount_received, interest_earned, close_date}
 
-### Workflow 10: Verification/Checking
-```
-1. View Pending:    GET /api/checking/pending?module=bills
-2. Verify Entry:    POST /api/checking/bills/{bill_id}/verify {checked_status:"checked", comment:"verified"}
-```
+################################################################################
+FEATURE 23: BANK GUARANTEES (BG)
+################################################################################
+API List: GET /api/fd-bg/bg?site_id=&status=&bank_account_id= → {bgs:[], total}
+API Create: POST /api/fd-bg/bg
+Fields: site_id, bg_number, bank_account_id, beneficiary_name, bg_amount, issue_date, expiry_date, linked_fd_id, notes
+API Add Charge: POST /api/fd-bg/bg/{id}/charges {charge_date, charge_type, amount, gst_amount, remarks}
+API Close: POST /api/fd-bg/bg/{id}/close
 
-## REPORT CATALOG STRUCTURE
-```
-GET /api/simple-reports/catalog → {sections: [
-  {id:"suppliers", name:"Suppliers", reports:[
-    {id:"due-summary", name:"Supplier Due Summary", endpoint:"/suppliers/due-summary"},
-    {id:"item-spend", name:"Supplier Item Spend", endpoint:"/suppliers/item-spend"},
-    ...
-  ]},
-  {id:"sites", name:"Sites", reports:[...]},
-  {id:"company", name:"Company Profit & Summary", reports:[
-    ...
-    {id:"detailed-analysis", name:"Company Detailed – 40 Point Analysis + Site Summary", endpoint:"/company/detailed-analysis"},
-  ]},
-  {id:"people", name:"People", reports:[...]},
-  {id:"payments", name:"Payments", reports:[...]},
-]}
+################################################################################
+FEATURE 24: SITE TRANSFERS
+################################################################################
+API List: GET /api/site-transfers?status=&source_site_id=&destination_site_id= → {transfers:[], total, page, pages}
+API Create: POST /api/site-transfers
+Fields: transfer_date, source_site_id, destination_site_id, line_items:[{item_name,unit,quantity,rate,amount}], remarks, vehicle_no
+API Quick Complete: POST /api/site-transfers/{id}/quick-complete
 
-GET /api/reports/catalog → {total_reports:60, sections: [
-  {id:"financial", name:"Financial Reports", reports:[
-    {id:"summary", name:"Financial Summary", endpoint:"/financial/summary"},
-    ...
-  ]},
-  {id:"parties", name:"Party Reports", reports:[...]},
-  {id:"projects", name:"Project Reports", reports:[...]},
-  {id:"inventory", name:"Inventory Reports", reports:[...]},
-  {id:"operations", name:"Operations Reports", reports:[...]},
-]}
+################################################################################
+FEATURE 25: INVENTORY
+################################################################################
+--- 25a: Dashboard ---
+API: GET /api/inventory/dashboard?site_id=
 
-To fetch a report:
-  Simple:       GET /api/simple-reports{endpoint}
-  Comprehensive: GET /api/reports{endpoint}
-  Expense:      GET /api/expense-reports{endpoint}
-  Inventory:    GET /api/inventory-reports{endpoint}
-  Detailed:     GET /api/detailed-reports{endpoint}
-  Roznamcha:    GET /api/roznamcha-reports{endpoint}
-  P2:           GET /api/p2-reports{endpoint}
-  FD/BG:        GET /api/fd-bg-reports{endpoint}
-  Site Transfer: GET /api/site-transfer-reports{endpoint} (if exists)
-```
+--- 25b: Stock ---
+API: GET /api/inventory/stock?site_id=&item_id=&category=&low_stock_only=false → {stocks:[], total}
 
-## LEDGER SYSTEM
-```
-GET /api/ledgers/{party_id}
-  Optional: ?from_date=X&to_date=X&site_ids=id1,id2
-  Response: {
-    party: {id, name, party_type, opening_balance, opening_balance_type},
-    entries: [{date, type:"bill"|"payment", ref_no, site_name, description, remarks, debit, credit, balance}],
-    summary: {opening_balance, total_debit, total_credit, closing_balance},
-    filters_applied: {from_date, to_date, site_ids:[]}
-  }
+--- 25c: GRN (Goods Receipt) ---
+API: POST /api/inventory/grn
+Fields: grn_date, site_id, party_id, source_challan_id, items:[{item_id,item_name,quantity,rate,unit}], vehicle_no, remarks
 
-Export:
-  GET /api/ledgers/{party_id}/export/excel?from_date=X&to_date=X&site_ids=X → .xlsx file
-  GET /api/ledgers/{party_id}/export/pdf?from_date=X&to_date=X&site_ids=X → .pdf file
-```
+--- 25d: Consumption ---
+API: POST /api/inventory/consumption
+Fields: consumption_date, site_id, items:[{item_id,quantity}], issued_to, work_description
 
-## DATA MODEL RELATIONSHIPS
-```
-Company (1) ──has──► Sites (many)
-Company (1) ──has──► Users (many)
-Company (1) ──has──► Parties (many: suppliers, staff, subcontractors, lenders)
-Company (1) ──has──► Items (many)
-Company (1) ──has──► Bank Accounts (many)
-Company (1) ──has──► Projects (many)
+--- 25e: Transfer ---
+API: POST /api/inventory/transfer
+Fields: transfer_date, from_site_id, to_site_id, items:[{item_id,quantity}]
 
-Project (1) ──has──► Sites (many)
-Site (1) ──has──► Bills (many)
-Site (1) ──has──► Challans (many)
-Site (1) ──has──► Payments (many)
-Site (1) ──has──► Expenses (many)
-Site (1) ──has──► Govt Receipts (many)
+--- 25f: Stock Ledger ---
+API: GET /api/inventory/stock-ledger/{item_id}?site_id=&from_date=&to_date=
 
-Party (1) ──has──► Bills (many, as supplier)
-Party (1) ──has──► Payments (many, as recipient)
-Party (1) ──has──► Ledger Entries (derived from bills + payments)
+################################################################################
+FEATURE 26: OUTSTANDING PAYABLES & RECEIVABLES
+################################################################################
+Payables: GET /api/outstanding/payables?site_ids=&party_types=&date_from=&date_to=
+Response: {report_name, summary:{total_billed,total_paid,total_outstanding}, by_type:[{type,billed,paid,outstanding}], data:[{party_name,party_type,billed,paid,outstanding}]}
 
-Bill has: line_items[], charges (transport, labour, other, GST), grand_total
-Challan can convert to Bill
-Payment references Bills (bill_references[])
+Receivables: GET /api/outstanding/receivables?site_ids=&receivable_types=&date_from=&date_to=
+Receivable Entries: GET /api/outstanding/receivable-entries?site_id=
+Create Entry: POST /api/outstanding/receivable-entries {party_id,site_id,expected_amount,due_date,category,description}
 
-Roznamcha: Wallet → Ledger Entries (transfers, expenses, adjustments)
-P2: Deal → Receipts
-FD: Fixed Deposit → Linked BG
-BG: Bank Guarantee → Charges
-Loan: Loan → Interest Entries
-Salary: Staff Party → Salary Entries
-Inventory: Item + Site → Stock (GRN increases, Consumption decreases, Transfer moves)
-```
+################################################################################
+FEATURE 27: USERS & APPROVALS (Admin only)
+################################################################################
+Users List: GET /api/users → {users:[{id,name,phone,status,designation_name,is_owner,is_admin,assigned_site_ids}]}
+Pending: GET /api/users/pending → {users:[...]}
+Approve: POST /api/users/approve {user_id, designation_id, assigned_site_ids:[]}
+Reject: POST /api/users/reject {user_id, reason}
+Designations: GET /api/designations, POST /api/designations {name, permissions:[], is_admin}
+Permissions: GET /api/permissions → {permissions:[{id,label,category}]}
 
-## PERMISSIONS LIST (54 permissions)
-```
-The user object contains permissions[]. Check these before showing features:
+################################################################################
+FEATURE 28: REPORTS (160+ reports across 9 catalogs)
+################################################################################
+Each catalog: GET /api/{catalog}/catalog → {sections:[{id,name,reports:[{id,name,endpoint}]}]}
 
-bill_create, bill_view, bill_edit, bill_delete, bill_check
-challan_create, challan_view, challan_edit, challan_delete, challan_check, challan_approve
-payment_create, payment_view, payment_edit, payment_delete, payment_check
-expense_create, expense_view, expense_edit, expense_delete, expense_check
-receipt_create, receipt_view, receipt_edit, receipt_delete
-master_party, master_item, master_site, master_bank
-report_view, report_export
-checking_verify
-user_manage, user_approve
-designation_manage
-salary_create, salary_view
-loan_manage
-advance_manage
-roznamcha_manage, roznamcha_view
-p2_manage, p2_view
-inventory_manage, inventory_view
-fd_bg_manage, fd_bg_view
-site_transfer_manage, site_transfer_view
-profit_settings
-backup_manage
-```
+Catalogs:
+  /api/simple-reports/catalog     → 26 reports (use: GET /api/simple-reports{endpoint})
+  /api/reports/catalog            → 60 reports (use: GET /api/reports{endpoint})
+  /api/detailed-reports/catalog   → reports   (use: GET /api/detailed-reports{endpoint})
+  /api/expense-reports/catalog    → reports   (use: GET /api/expense-reports{endpoint})
+  /api/inventory-reports/catalog  → reports   (use: GET /api/inventory-reports{endpoint})
+  /api/roznamcha-reports/catalog  → reports   (use: GET /api/roznamcha-reports{endpoint})
+  /api/p2-reports/catalog         → reports   (use: GET /api/p2-reports{endpoint})
+  /api/fd-bg-reports/catalog      → reports   (use: GET /api/fd-bg-reports{endpoint})
+  /api/site-transfer-reports/catalog (if exists)
 
-## MOBILE APP SCREEN SUGGESTIONS
-```
-1. Login Screen (company_code + phone)
-2. Dashboard (stats + charts from /api/dashboard/*)
-3. Bills List + Create + Detail
-4. Challans List + Create + Detail + Approve + Convert
-5. Payments List + Create + Detail
-6. Expenses (Daily Kharch) List + Create
-7. Govt Receipts List + Create
-8. Site Transfers List + Create + Quick Complete
-9. Ledgers (select party → view transactions)
-10. Reports Hub (catalogs → report views)
-11. Checking/Verification (pending items → verify)
-12. Salary Entry
-13. Party Management (CRUD)
-14. Site Management (CRUD)
-15. Settings (Banks, Users, Designations, Backup)
-16. Roznamcha (Wallets, Transfers, Expenses)
-17. P2 Deals (if used)
-18. FD/BG Management (if used)
-19. Inventory (Stock, GRN, Consumption, Transfers)
-```
+Report response: Usually {tiles:{kpi1:val,...}, table:[{row data}]} or {report_name, data:[]}
+Export: POST /api/export/report {report_name, data, format:"excel"|"pdf"} → file download
 
-## IMPORTANT NOTES FOR APP DEVELOPER
-```
-1. ALL dates are strings in "YYYY-MM-DD" format
-2. ALL amounts are numbers (not strings)
-3. ALL IDs are UUID strings
-4. Pagination: page starts at 1, default limit=50
-5. company_id is auto-injected from JWT — never send it in requests
-6. site_id is REQUIRED for most transaction creates
-7. party_type must match the party's actual type
-8. line_items is an array of objects for bills/challans
-9. The token expires — handle 401 by re-logging
-10. Empty lists return [] not null
-11. bank-accounts response key is "accounts" NOT "bank_accounts"
-12. Multi-value filters use comma: site_ids=id1,id2,id3
-```
+Special: Company 40-Point Analysis:
+  GET /api/simple-reports/company/detailed-analysis?date_from=&date_to=&site_ids=&include_office=true
+  Returns: {kpis:[40 items], site_table:[{sl_no,site_name,total_bill_value,non_supplier_cost,total_cost,gross_received,cheque_received,difference,status_value,status}], grand_totals:{}}
+
+################################################################################
+FEATURE 29: BACKUP & RESTORE (Admin only)
+################################################################################
+List: GET /api/admin/backups → {logs:[],files:[],config:{}}
+Run Now: POST /api/admin/backups/run {"confirm":true}
+Restore: POST /api/admin/backups/restore {"backup_name":"...","confirmation_text":"RESTORE ERP TO 2026-02-16"}
+Cleanup: POST /api/admin/backups/cleanup
+Wipe: POST /api/admin/backups/wipe {"confirmation_text":"WIPE ALL DATA","dry_run":true|false}
+
+################################################################################
+FEATURE 30: MASTERS (Units, Categories, Vehicles, Equipment, etc.)
+################################################################################
+Units: GET/POST /api/masters/units, PUT /api/masters/units/{id}
+  Fields: name, symbol, unit_type (weight|volume|count|length|area), conversion_factor
+Item Categories: GET/POST /api/masters/item-categories, PUT /api/masters/item-categories/{id}
+  Fields: name, code, parent_id, description
+Expense Categories: GET/POST /api/masters/expense-categories
+  Fields: name, code, is_reimbursable, requires_approval
+Labour Categories: GET/POST /api/masters/labour-categories
+  Fields: name, code, daily_rate, overtime_rate
+HSN Codes: GET/POST /api/masters/hsn-codes
+  Fields: code, description, gst_rate (default 18)
+Departments: GET/POST /api/masters/departments
+  Fields: name, code
+Vehicles: GET/POST /api/masters/vehicles, PUT /api/masters/vehicles/{id}
+  Fields: vehicle_no, vehicle_type (truck|tipper|tanker|jcb|crane|other), owner_type (own|hired), owner_party_id, capacity
+Equipment: GET/POST /api/masters/equipment
+  Fields: name, code, equipment_type, owner_type, hourly_rate, daily_rate, current_site_id
+Cost Centers: GET/POST /api/masters/cost-centers
+  Fields: name, code, site_id, budget
+Rate Contracts: GET/POST /api/masters/rate-contracts
+  Fields: supplier_party_id, item_id, unit_id, rate, valid_from, valid_to
+Mappings:
+  Item-Unit: GET/POST /api/masters/item-unit-mappings {item_id, unit_id, is_primary, conversion_factor}
+  Item-Supplier: GET/POST /api/masters/item-supplier-mappings {item_id, supplier_party_id, last_rate, is_preferred}
+  Site-Party: GET/POST /api/masters/site-party-mappings {site_id, party_id, relationship}
+
+################################################################################
+SETUP ORDER (what must be created first)
+################################################################################
+1. Company signup (creates company + admin + OFFICE site + default project)
+2. Create Bank Account (needed for payments, salary)
+3. Create additional Sites (needs project — default project exists)
+4. Create Parties (suppliers, staff, subcontractors, lenders)
+5. Create Items (for bills, challans, inventory)
+6. NOW you can: create challans, bills, payments, expenses, receipts, salary, etc.
+################################################################################
