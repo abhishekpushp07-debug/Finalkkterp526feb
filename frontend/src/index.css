@@ -229,4 +229,27 @@
   .filter-bar > button {
     flex: 0 0 auto;
   }
+
+  /* KPI cards: scale down bold numbers */
+  [data-testid="kpi-cards"] .text-3xl {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+  }
+  [data-testid="kpi-cards"] p {
+    padding: 0;
+  }
+  [data-testid="kpi-cards"] > div {
+    padding: 0.75rem;
+  }
+
+  /* Form card padding: tighter on mobile */
+  .glass-card.p-6 {
+    padding: 1rem !important;
+  }
+
+  /* Detail page title: scale */
+  .space-y-6 > .page-header h1 {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+  }
 }
