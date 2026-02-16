@@ -1,0 +1,11 @@
+{
+  "timestamp": 1771241817.8795567,
+  "party_id": "a4b89a54-caf3-4612-bdb9-862a42e3ada3",
+  "endpoints": {
+    "/api/ledgers/a4b89a54-caf3-4612-bdb9-862a42e3ada3": 216,
+    "/api/simple-reports/company/money-summary": 473,
+    "/api/simple-reports/company/gross-profit": 1399,
+    "/api/dashboard/stats": 367,
+    "/api/bills?limit=50": 199
+  }
+}
