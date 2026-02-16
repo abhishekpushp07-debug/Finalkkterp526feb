@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { ledgerAPI, formatCurrency, formatDate } from '../services/api';
 import { 
-  BookOpen, Search, ArrowUpRight, ArrowDownRight, Filter, Loader2
+  BookOpen, Search, ArrowUpRight, ArrowDownRight, Filter, Loader2,
+  Download, FileSpreadsheet, FileText
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -18,6 +19,7 @@ const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const LedgersPage = () => {
+  const { sites } = useSite();
   const [parties, setParties] = useState([]);
   const [partyType, setPartyType] = useState('supplier');
   const [selectedPartyId, setSelectedPartyId] = useState('');
@@ -25,7 +27,9 @@ const LedgersPage = () => {
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(false);
   const [partyLoading, setPartyLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
+  const [selectedSiteIds, setSelectedSiteIds] = useState([]);
 
   // Server-side party search
   const searchParties = useCallback(async (query, type) => {
@@ -47,21 +51,51 @@ const LedgersPage = () => {
     return () => clearTimeout(t);
   }, [search, partyType]);
 
+  const getFilterParams = useCallback(() => {
+    const params = {};
+    if (dateRange.from) params.from_date = dateRange.from;
+    if (dateRange.to) params.to_date = dateRange.to;
+    if (selectedSiteIds.length > 0) params.site_ids = selectedSiteIds.join(',');
+    return params;
+  }, [dateRange, selectedSiteIds]);
+
   const loadLedger = async (partyId) => {
     if (!partyId) return;
     setLoading(true);
     setSelectedPartyId(partyId);
     try {
-      const params = {};
-      if (dateRange.from) params.from_date = dateRange.from;
-      if (dateRange.to) params.to_date = dateRange.to;
-      const res = await ledgerAPI.getPartyLedger(partyId, params);
+      const res = await ledgerAPI.getPartyLedger(partyId, getFilterParams());
       setLedger(res.data);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load ledger');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleExport = async (fmt) => {
+    if (!selectedPartyId) return;
+    setExporting(true);
+    try {
+      const params = getFilterParams();
+      const res = fmt === 'excel'
+        ? await ledgerAPI.exportExcel(selectedPartyId, params)
+        : await ledgerAPI.exportPdf(selectedPartyId, params);
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Ledger_${ledger?.party?.name?.replace(/\s+/g, '_') || 'export'}.${fmt === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+      toast.success(`Exported as ${fmt.toUpperCase()}`);
+    } catch { toast.error('Export failed'); }
+    finally { setExporting(false); }
+  };
+
+  const toggleSite = (siteId) => {
+    setSelectedSiteIds(prev =>
+      prev.includes(siteId) ? prev.filter(s => s !== siteId) : [...prev, siteId]
+    );
   };
 
   return (
@@ -89,6 +123,33 @@ const LedgersPage = () => {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search party..." className="pl-10" data-testid="ledger-search" />
+            </div>
+
+            {/* Site Multi-Select Filter */}
+            <div>
+              <p className="text-xs font-medium text-slate-500 mb-2">Filter by Site</p>
+              <div className="max-h-32 overflow-y-auto space-y-1 border border-slate-200 rounded-lg p-2" data-testid="site-filter">
+                <button
+                  onClick={() => setSelectedSiteIds([])}
+                  className={`w-full text-left px-2 py-1.5 rounded text-xs font-medium transition-colors ${selectedSiteIds.length === 0 ? 'bg-sky-100 text-sky-700' : 'hover:bg-slate-50 text-slate-600'}`}
+                  data-testid="site-filter-all"
+                >
+                  All Sites
+                </button>
+                {(sites || []).map(s => (
+                  <button
+                    key={s.id}
+                    onClick={() => toggleSite(s.id)}
+                    className={`w-full text-left px-2 py-1.5 rounded text-xs transition-colors ${selectedSiteIds.includes(s.id) ? 'bg-sky-100 text-sky-700 font-medium' : 'hover:bg-slate-50 text-slate-600'}`}
+                    data-testid={`site-filter-${s.id}`}
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </div>
+              {selectedSiteIds.length > 0 && (
+                <p className="text-xs text-sky-600 mt-1">{selectedSiteIds.length} site(s) selected</p>
+              )}
             </div>
 
             <div className="space-y-1 max-h-96 overflow-y-auto">
@@ -134,17 +195,27 @@ const LedgersPage = () => {
 
           {ledger && !loading && (
             <div className="space-y-4">
-              {/* Party Header */}
+              {/* Party Header + Filters + Export */}
               <div className="glass-card p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div>
                     <h2 className="text-xl font-bold text-slate-800" data-testid="ledger-party-name">{ledger.party.name}</h2>
                     <span className="text-sm text-slate-500 capitalize">{ledger.party.party_type.replace('_', ' ')}</span>
+                    {selectedSiteIds.length > 0 && (
+                      <p className="text-xs text-sky-600 mt-1">{selectedSiteIds.length} site(s) filtered</p>
+                    )}
                   </div>
-                  <div className="flex items-center gap-4">
-                    <Input type="date" value={dateRange.from} onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))} className="w-40" placeholder="From" />
-                    <Input type="date" value={dateRange.to} onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))} className="w-40" placeholder="To" />
-                    <Button variant="outline" size="sm" onClick={() => loadLedger(selectedPartyId)}><Filter className="w-4 h-4" /></Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input type="date" value={dateRange.from} onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))} className="w-36 h-9" placeholder="From" data-testid="ledger-date-from" />
+                    <Input type="date" value={dateRange.to} onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))} className="w-36 h-9" placeholder="To" data-testid="ledger-date-to" />
+                    <Button variant="outline" size="sm" onClick={() => loadLedger(selectedPartyId)} data-testid="apply-ledger-filter"><Filter className="w-4 h-4" /></Button>
+                    <div className="h-6 w-px bg-slate-200" />
+                    <Button variant="outline" size="sm" onClick={() => handleExport('excel')} disabled={exporting} data-testid="export-excel-btn">
+                      <FileSpreadsheet className="w-4 h-4 mr-1" />Excel
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => handleExport('pdf')} disabled={exporting} data-testid="export-pdf-btn">
+                      <FileText className="w-4 h-4 mr-1" />PDF
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -197,6 +268,7 @@ const LedgersPage = () => {
                           <th>Date</th>
                           <th>Type</th>
                           <th>Ref No</th>
+                          <th>Site</th>
                           <th>Description</th>
                           <th className="text-right">Debit (Bills)</th>
                           <th className="text-right">Credit (Payments)</th>
@@ -205,7 +277,7 @@ const LedgersPage = () => {
                       </thead>
                       <tbody>
                         <tr className="bg-slate-50">
-                          <td colSpan="4" className="font-medium text-slate-600">Opening Balance</td>
+                          <td colSpan="5" className="font-medium text-slate-600">Opening Balance</td>
                           <td className="text-right">{ledger.summary.opening_balance >= 0 ? formatCurrency(ledger.summary.opening_balance) : '-'}</td>
                           <td className="text-right">{ledger.summary.opening_balance < 0 ? formatCurrency(Math.abs(ledger.summary.opening_balance)) : '-'}</td>
                           <td className="text-right font-medium">{formatCurrency(Math.abs(ledger.summary.opening_balance))}</td>
@@ -222,6 +294,7 @@ const LedgersPage = () => {
                               </span>
                             </td>
                             <td className="font-medium text-slate-800">{entry.ref_no}</td>
+                            <td className="text-xs text-slate-500">{entry.site_name || '-'}</td>
                             <td className="text-sm text-slate-600 max-w-48 truncate">
                               {entry.description}
                               {entry.remarks && <p className="text-xs text-slate-400 italic mt-0.5 truncate">{entry.remarks}</p>}
@@ -232,7 +305,7 @@ const LedgersPage = () => {
                           </tr>
                         ))}
                         <tr className="bg-slate-100 font-bold">
-                          <td colSpan="4">Closing Balance</td>
+                          <td colSpan="5">Closing Balance</td>
                           <td className="text-right text-red-600">{formatCurrency(ledger.summary.total_debit)}</td>
                           <td className="text-right text-emerald-600">{formatCurrency(ledger.summary.total_credit)}</td>
                           <td className="text-right text-sky-700">{formatCurrency(Math.abs(ledger.summary.closing_balance))}</td>
