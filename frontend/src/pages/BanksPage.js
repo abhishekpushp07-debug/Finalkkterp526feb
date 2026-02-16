@@ -25,7 +25,7 @@ const BanksPage = () => {
 
   const loadBanks = async () => {
     setLoading(true);
-    try { const res = await bankAPI.getBankAccounts(); setBanks(res.data.bank_accounts || []); }
+    try { const res = await bankAPI.getBankAccounts(); setBanks(res.data.accounts || res.data.bank_accounts || []); }
     catch { toast.error('Failed to load bank accounts'); }
     finally { setLoading(false); }
   };
