@@ -90,6 +90,11 @@ async def report_expense_register(site_id: Optional[str] = None, category: Optio
 @router.get("/reports/site-profit")
 async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
     company_id = user["company_id"]
+    # Cache (120s TTL for profit report)
+    ck = cache_key("rpt:site-profit", company_id, fd=from_date, td=to_date)
+    cached = await report_cache.get(ck)
+    if cached:
+        return cached
     sites = await db.sites.find({"company_id": company_id, "status": "active"}, {"_id": 0}).to_list(100)
     results = []
     for site in sites:
