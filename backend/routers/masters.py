@@ -291,13 +291,16 @@ async def get_item_unit_mappings(
     
     mappings = await db.item_unit_mappings.find(query, {"_id": 0}).to_list(1000)
     
-    # Enrich with names
+    # Enrich with names (bulk prefetch)
+    _iids = {m.get("item_id") for m in mappings if m.get("item_id")}
+    _uids = {m.get("unit_id") for m in mappings if m.get("unit_id")}
+    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _iids else {}
+    _um = {u["id"]: u for u in await db.units.find({"id": {"$in": list(_uids)}}, {"_id": 0, "id": 1, "name": 1, "symbol": 1}).to_list(500)} if _uids else {}
     for m in mappings:
-        item = await db.items.find_one({"id": m["item_id"]}, {"_id": 0})
-        unit = await db.units.find_one({"id": m["unit_id"]}, {"_id": 0})
-        m["item_name"] = item["name"] if item else None
-        m["unit_name"] = unit["name"] if unit else None
-        m["unit_symbol"] = unit["symbol"] if unit else None
+        m["item_name"] = _im.get(m.get("item_id"))
+        _u = _um.get(m.get("unit_id"))
+        m["unit_name"] = _u["name"] if _u else None
+        m["unit_symbol"] = _u["symbol"] if _u else None
     
     return {"mappings": mappings}
 
