@@ -50,12 +50,13 @@ async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depend
     if site_id:
         query["site_id"] = site_id
     stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    _all_sids = list({s.get("site_id") for s in stocks if s.get("site_id")})
+    _site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": _all_sids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _all_sids else {}
     site_summary = {}
     for s in stocks:
         sid = s["site_id"]
         if sid not in site_summary:
-            site_obj = await db.sites.find_one({"id": sid}, {"_id": 0})
-            site_summary[sid] = {"site_id": sid, "site_name": site_obj["name"] if site_obj else "?", "item_count": 0, "total_value": 0, "low_stock_count": 0}
+            site_summary[sid] = {"site_id": sid, "site_name": _site_map.get(sid, "?"), "item_count": 0, "total_value": 0, "low_stock_count": 0}
         site_summary[sid]["item_count"] += 1
         site_summary[sid]["total_value"] += s.get("value", 0)
         if s.get("quantity", 0) <= s.get("reorder_level", 0) and s.get("reorder_level", 0) > 0:
