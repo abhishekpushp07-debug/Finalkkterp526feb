@@ -1148,19 +1148,21 @@ async def company_detailed_analysis(
         # Col 8: Difference (auto-derived)
         difference = gross_received - cheque_received
 
-        # Col 9: Status
+        # Col 9: Status = cheque_received - (total_bill_value + non_supplier_cost)
+        #   Positive = surplus (healthy), Negative = deficit (attention needed)
+        status_value = cheque_received - (total_bill_value + non_supplier_cost)
         if gross_received == 0 and total_cost == 0:
             status = "neutral"
             status_label = "No Activity"
-        elif cheque_received >= total_cost * 0.8 and unchecked_bills < 5:
+        elif status_value >= 0:
             status = "green"
-            status_label = "Healthy"
-        elif cheque_received >= total_cost * 0.5:
+            status_label = "Surplus"
+        elif status_value >= -total_cost * 0.2 if total_cost else True:
             status = "yellow"
-            status_label = "Pending"
+            status_label = "Deficit"
         else:
             status = "red"
-            status_label = "Attention Needed"
+            status_label = "High Deficit"
 
         site_rows.append({
             "sl_no": idx + 1,
