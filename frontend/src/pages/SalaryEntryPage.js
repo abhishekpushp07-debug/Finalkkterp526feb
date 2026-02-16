@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
-import { partyAPI, salaryAPI, formatCurrency, formatDate } from '../services/api';
+import { salaryAPI, formatCurrency, formatDate } from '../services/api';
 import {
   DollarSign, Loader2, Plus, X, MapPin, User, Calendar, Building2,
   Filter, Search, ChevronDown, Download
@@ -9,6 +9,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -48,8 +49,7 @@ const SalaryEntryPage = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [staffRes, bankRes, entriesRes] = await Promise.all([
-        partyAPI.getParties('staff'),
+      const [bankRes, entriesRes] = await Promise.all([
         api.get('/api/bank-accounts'),
         salaryAPI.getEntries({
           salary_month: filters.salary_month || undefined,
@@ -57,7 +57,6 @@ const SalaryEntryPage = () => {
           staff_party_id: filters.staff_party_id || undefined,
         }),
       ]);
-      setStaffList(staffRes.data?.parties?.filter(p => p.status === 'active') || []);
       setBanks(bankRes.data?.accounts || []);
       setEntries(entriesRes.data?.entries || []);
       setTotalEntries(entriesRes.data?.total || 0);
@@ -169,21 +168,15 @@ const SalaryEntryPage = () => {
               {/* Staff Selection */}
               <div>
                 <label className="text-sm font-medium text-slate-700 block mb-1.5">Staff Member *</label>
-                <Select value={form.staff_party_id} onValueChange={handleStaffChange}>
-                  <SelectTrigger className="h-10" data-testid="select-staff">
-                    <SelectValue placeholder="Select staff member" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {staffList.map(s => (
-                      <SelectItem key={s.id} value={s.id}>
-                        <span className="flex items-center gap-2">
-                          <User className="w-3.5 h-3.5 text-slate-400" />
-                          {s.name}
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <ServerSelect
+                  endpoint="/api/masters/smart/parties"
+                  params={{ party_type: 'staff' }}
+                  responseKey="parties"
+                  value={form.staff_party_id}
+                  onValueChange={handleStaffChange}
+                  placeholder="Search staff..."
+                  testId="select-staff"
+                />
               </div>
 
               {/* Site Resolution Display */}
@@ -302,13 +295,15 @@ const SalaryEntryPage = () => {
         </div>
         <div>
           <label className="text-xs text-slate-500 block mb-1">Staff</label>
-          <Select value={filters.staff_party_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, staff_party_id: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-full sm:w-[180px] h-9" data-testid="filter-staff"><SelectValue placeholder="All Staff" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Staff</SelectItem>
-              {staffList.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <ServerSelect
+            endpoint="/api/masters/smart/parties"
+            params={{ party_type: 'staff' }}
+            responseKey="parties"
+            value={filters.staff_party_id}
+            onValueChange={v => setFilters(f => ({ ...f, staff_party_id: v }))}
+            placeholder="All Staff"
+            testId="filter-staff"
+          />
         </div>
         <Button size="sm" className="h-9" onClick={loadData} data-testid="apply-salary-filters">
           <Filter className="w-4 h-4 mr-1" /> Apply
