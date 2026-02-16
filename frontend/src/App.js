@@ -71,6 +71,7 @@ import BGPage from './pages/BGPage';
 import FDBGReportsPage from './pages/FDBGReportsPage';
 import P2ReportsPage from './pages/P2ReportsPage';
 import SalaryEntryPage from './pages/SalaryEntryPage';
+import BackupPage from './pages/BackupPage';
 
 // Layout & Components
 import Layout from './components/Layout';
