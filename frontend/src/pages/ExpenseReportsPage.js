@@ -177,6 +177,8 @@ const ExpenseReportsPage = () => {
           <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
           <Button size="sm" className="h-9" onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn"><Filter className="w-4 h-4 mr-1" /> Apply</Button>
         </div>
+        <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
+          config={[{key:'checked_status',label:'Check Status',type:'select',options:[{value:'checked',label:'Checked'},{value:'unchecked',label:'Unchecked'}]},{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />
 
         {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : reportData ? (
           <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-4" data-testid="report-content">
