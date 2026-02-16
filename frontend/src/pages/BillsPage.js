@@ -7,6 +7,7 @@ import { Plus, Filter, Receipt, Eye, Edit, ChevronLeft, ChevronRight, Download }
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
 const BillsPage = () => {
