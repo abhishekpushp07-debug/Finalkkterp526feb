@@ -84,7 +84,9 @@ def _group_by(items, key, amount_key="total_amount"):
     for item in items:
         k = item.get(key, "unknown")
         groups[k]["count"] += 1
-        groups[k]["amount"] += item.get(amount_key, 0)
+        val = item.get(amount_key, 0)
+        if isinstance(val, (int, float)):
+            groups[k]["amount"] += val
     return dict(groups)
 
 
