@@ -270,7 +270,7 @@ async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[
     outbound_types = {"consumption", "transfer_out", "adjustment_minus", "return_out"}
     summary = {"total_inbound": 0, "total_outbound": 0, "by_type": {}}
     for t in txns:
-        ttype = t["txn_type"]
+        ttype = t.get("txn_type") or t.get("transaction_type", "unknown")
         if ttype not in summary["by_type"]:
             summary["by_type"][ttype] = {"count": 0, "total_qty": 0}
         summary["by_type"][ttype]["count"] += 1
