@@ -251,9 +251,10 @@ async def inventory_valuation(site_id: Optional[str] = None, user: dict = Depend
     query = {"company_id": user["company_id"]}
     if site_id: query["site_id"] = site_id
     stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    _val_sids = {s.get("site_id") for s in stocks if s.get("site_id")}
+    _val_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_val_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _val_sids else {}
     for s in stocks:
-        site = await db.sites.find_one({"id": s["site_id"]}, {"_id": 0})
-        s["site_name"] = site["name"] if site else None
+        s["site_name"] = _val_sm.get(s.get("site_id"))
     by_item = {}
     for s in stocks:
         iid = s["item_id"]
