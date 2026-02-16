@@ -116,9 +116,21 @@ const ChallanDetailPage = () => {
               ))}
             </tbody>
             <tfoot>
-              <tr className="bg-slate-50"><td colSpan="5" className="text-right font-bold text-slate-700">Total</td><td className="text-right text-xl font-bold text-pink-600" data-testid="challan-total">{formatCurrency(challan.total_amount)}</td><td></td></tr>
+              <tr className="bg-slate-50"><td colSpan="5" className="text-right font-bold text-slate-700">Subtotal</td><td className="text-right font-bold text-slate-700">{formatCurrency(challan.total_amount)}</td><td></td></tr>
             </tfoot>
           </table>
+        </div>
+        <div className="p-4 bg-slate-50 border-t border-slate-100">
+          <div className="flex justify-end">
+            <div className="w-72 space-y-1.5">
+              {challan.discount_amount > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Discount {challan.discount_type === 'percent' ? `(${challan.discount_value}%)` : '(Flat)'}</span><span className="font-medium text-red-600">-{formatCurrency(challan.discount_amount)}</span></div>}
+              {challan.transport_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Transport/Freight</span><span className="font-medium">+{formatCurrency(challan.transport_charge)}</span></div>}
+              {challan.labour_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Labour Charges</span><span className="font-medium">+{formatCurrency(challan.labour_charge)}</span></div>}
+              {challan.other_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Other Charges</span><span className="font-medium">+{formatCurrency(challan.other_charge)}</span></div>}
+              {(challan.gst_amount > 0) && <div className="flex justify-between text-sm"><span className="text-slate-500">GST {challan.gst_percent ? `(${challan.gst_percent}%)` : ''}</span><span className="font-medium">+{formatCurrency(challan.gst_amount)}</span></div>}
+              <div className="flex justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="challan-total">{formatCurrency(challan.grand_total || challan.total_amount)}</span></div>
+            </div>
+          </div>
         </div>
       </div>
 
