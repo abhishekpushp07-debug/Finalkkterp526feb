@@ -121,6 +121,55 @@ async def outstanding_payables(
             "oldest_pending_days": age_days,
         })
 
+    # ── BG CHARGES (unpaid bank guarantee charges) ──
+    bgq = {"company_id": cid}
+    if sites: bgq["site_id"] = {"$in": sites}
+    if date_from: bgq["charge_date"] = {"$gte": date_from}
+    if date_to: bgq.setdefault("charge_date", {})["$lte"] = date_to
+    bg_charges = await db.bg_charges.find(bgq, {"_id": 0}).to_list(10000)
+
+    # Group BG charges by BG (bg_id) - each BG is like a "party" for payables
+    bg_charge_by_bg = defaultdict(lambda: {"total": 0, "charges": [], "site_id": "", "site_name": "", "bg_number": ""})
+    for ch in bg_charges:
+        bg_id = ch.get("bg_id", "")
+        bg_charge_by_bg[bg_id]["total"] += ch.get("total_amount", 0)
+        bg_charge_by_bg[bg_id]["site_id"] = ch.get("site_id", "")
+        bg_charge_by_bg[bg_id]["site_name"] = ch.get("site_name", "")
+        bg_charge_by_bg[bg_id]["bg_number"] = ch.get("bg_number", "")
+        if not bg_charge_by_bg[bg_id].get("oldest") or ch.get("charge_date", "") < bg_charge_by_bg[bg_id]["oldest"]:
+            bg_charge_by_bg[bg_id]["oldest"] = ch.get("charge_date", "")
+
+    # Check which BG charges have been paid via payment_reference
+    # BG charges without payment_reference are considered unpaid
+    for bg_id, bg_data in bg_charge_by_bg.items():
+        unpaid_charges = await db.bg_charges.find({
+            "bg_id": bg_id, "company_id": cid,
+            "$or": [{"payment_reference": None}, {"payment_reference": ""}, {"payment_reference": {"$exists": False}}]
+        }, {"_id": 0, "total_amount": 1, "charge_date": 1}).to_list(500)
+        unpaid_total = sum(c.get("total_amount", 0) for c in unpaid_charges)
+        if unpaid_total <= 0:
+            continue
+        # Only include if not filtered by party_types or if 'bg_charge' is in filter
+        if pt_filter and "bg_charge" not in pt_filter:
+            continue
+        age = 0
+        if bg_data.get("oldest"):
+            try:
+                age = (datetime.now() - datetime.strptime(bg_data["oldest"][:10], "%Y-%m-%d")).days
+            except: pass
+        results.append({
+            "party_id": f"bg_{bg_id}",
+            "party_name": f"BG Charges - {bg_data['bg_number']}",
+            "party_type": "BG Charge",
+            "phone": "",
+            "sites": bg_data["site_name"],
+            "total_billed": bg_data["total"],
+            "total_paid": bg_data["total"] - unpaid_total,
+            "pending": unpaid_total,
+            "oldest_pending_days": age,
+            "source": "bg_charge",
+        })
+
     results.sort(key=lambda x: x["pending"], reverse=True)
     total_pending = sum(r["pending"] for r in results)
     by_type = defaultdict(lambda: {"count": 0, "pending": 0})
