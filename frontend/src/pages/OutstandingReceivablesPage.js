@@ -24,7 +24,6 @@ const OutstandingReceivablesPage = () => {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({ site_ids: '', receivable_types: '', date_from: '', date_to: '' });
   const [showForm, setShowForm] = useState(false);
-  const [parties, setParties] = useState([]);
   const [entries, setEntries] = useState([]);
   const [entryForm, setEntryForm] = useState({
     party_id: '', party_type: 'other', site_id: '', expected_amount: '', received_amount: '0',

@@ -15,7 +15,6 @@ const LoansPage = () => {
   const { hasPermission } = useAuth();
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [parties, setParties] = useState([]);
   const [banks, setBanks] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [interestDialog, setInterestDialog] = useState(false);

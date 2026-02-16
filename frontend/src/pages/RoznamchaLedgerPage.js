@@ -36,7 +36,6 @@ const RoznamchaLedgerPage = () => {
   const [pagination, setPagination] = useState({ page: 1, total: 0, pages: 0 });
   const [filters, setFilters] = useState({ date_from: '', date_to: '' });
   const [wallets, setWallets] = useState([]);
-  const [parties, setParties] = useState([]);
 
   // Modal state
   const [showTransfer, setShowTransfer] = useState(false);
