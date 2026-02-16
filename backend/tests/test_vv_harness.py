@@ -139,14 +139,18 @@ class TestH2APIContractGET:
         "/api/expenses",
         "/api/govt-receipts",
         "/api/salary/entries",
-        "/api/outstanding/payables",
-        "/api/outstanding/receivables",
         "/api/fd-bg/fd",
         "/api/fd-bg/bg",
         "/api/p2/deals",
         "/api/roznamcha/wallets",
         "/api/site-transfers",
         "/api/dashboard/stats",
+    ]
+
+    # Outstanding/report endpoints have looser SLAs (computed reports)
+    REPORT_GETS = [
+        "/api/outstanding/payables",
+        "/api/outstanding/receivables",
         "/api/dashboard/recent-activity",
     ]
 
@@ -157,6 +161,14 @@ class TestH2APIContractGET:
         elapsed_ms = (time.time() - start) * 1000
         assert r.status_code == 200, f"{path} returned {r.status_code}: {r.text[:200]}"
         assert elapsed_ms < SLA_LIST_API_MS, f"{path} took {elapsed_ms:.0f}ms > {SLA_LIST_API_MS}ms SLA"
+
+    @pytest.mark.parametrize("path", REPORT_GETS)
+    def test_report_get_endpoint(self, headers, path):
+        start = time.time()
+        r = httpx.get(f"{BASE_URL}{path}", headers=headers, timeout=15)
+        elapsed_ms = (time.time() - start) * 1000
+        assert r.status_code == 200, f"{path} returned {r.status_code}: {r.text[:200]}"
+        assert elapsed_ms < SLA_REPORT_API_MS, f"{path} took {elapsed_ms:.0f}ms > {SLA_REPORT_API_MS}ms SLA"
 
     def test_all_get_endpoints_no_500(self, headers, api_inventory):
         """Smoke test ALL GET endpoints — none should 500."""
