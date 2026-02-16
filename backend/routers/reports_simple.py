@@ -1177,6 +1177,7 @@ async def company_detailed_analysis(
             "difference": round(difference, 2),
             "status": status,
             "status_label": status_label,
+            "status_value": round(status_value, 2),
         })
 
     # Sort: execution sites first, office last
