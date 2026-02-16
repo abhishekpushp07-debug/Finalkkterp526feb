@@ -127,7 +127,11 @@ async def signup_employee(request: EmployeeSignupRequest):
 
 
 @router.post("/auth/login")
-async def login(request: LoginRequest):
+async def login(request: LoginRequest, req: Request):
+    # Rate limit check
+    client_ip = req.client.host if req.client else "unknown"
+    _check_rate_limit(client_ip)
+
     company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
     if not company:
         raise HTTPException(status_code=401, detail="Invalid company code")
