@@ -240,6 +240,7 @@ function AppRoutes() {
         <Route path="settings/designations" element={<PermissionGate permission="designation_manage"><DesignationsPage /></PermissionGate>} />
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />
         <Route path="settings/mappings" element={<PermissionGate permission="master_item"><MappingsPage /></PermissionGate>} />
+        <Route path="settings/backups" element={<BackupPage />} />
       </Route>
       
       {/* Catch all */}
