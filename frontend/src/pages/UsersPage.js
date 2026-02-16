@@ -34,10 +34,6 @@ const UsersPage = () => {
   const [selectedDesignation, setSelectedDesignation] = useState('');
   const [selectedSites, setSelectedSites] = useState([]);
 
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
@@ -58,6 +54,10 @@ const UsersPage = () => {
       setLoading(false);
     }
   }, [hasPermission]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const openApproveDialog = (user) => {
     setSelectedUser(user);
