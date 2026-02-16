@@ -1,26 +1,33 @@
 # Construction ERP - Product Requirements Document
 
-## System: 358 APIs, 67 pages, 52 collections, 160+ reports, 266 V&V+FRR tests, 375K+ rows
+## System: 358 APIs, 67 pages, 52 collections, 160+ reports
+## Status: PRODUCTION READY — Clean system, multi-company
 
-## FRR Status: GO FOR LAUNCH (Feb 2026)
-- 266/266 tests PASS (218 V&V + 48 FRR campaign)
-- 0 crash, 0 data violations, 0 security bypasses
-- All p95 within SLA, dropdown search < 180ms
+## Auth Flow (Production - Feb 2026)
+- **Admin Signup**: Company Name + Owner Name + Choose 4-Digit Code + Phone → Company created, admin is ACTIVE
+- **Employee Signup**: Company Code + Phone + Name → PENDING until admin approves
+- **Login**: Company Code + Phone → JWT with company_id scope
+- Company code: unique, 4 digits, chosen by admin (not auto-generated)
+- Phone: unique per company
+- Employee approval: admin approves from Users page → ACTIVE
+- Multi-tenant: strict company_id isolation on all APIs
 
-## Block B: Ledger Site Filter + Export (Feb 2026)
-- `/api/ledgers/{party_id}` — `site_ids` param (comma-separated, backward compatible)
-- `/api/ledgers/{party_id}/export/excel` + `/export/pdf` with same filters
-- Frontend: Multi-select site filter + Excel/PDF buttons
+## Production Data Wipe (Feb 2026)
+- `/api/admin/backups/wipe` — dry_run mode + confirmed wipe
+- Takes backup before wipe automatically
+- 375,960 documents wiped, backup preserved
+- System clean for real companies
 
-## Block C: 40-Point Analysis + Site Summary (Feb 2026)  
-- `/api/simple-reports/company/detailed-analysis` — 40 KPIs + 9-column site table
-- Status = Cheque Amount - (Bill Value + Payment), color-coded
-- Office as site, execution sites first
+## Previous Features (All Intact)
+- Ledger site filter + Excel/PDF export
+- 40-Point Company Analysis + Site Summary
+- Backup & Restore (dual-write, 90-day retention, daily scheduler)
+- Searchable dropdowns (280+ client-side, 13 server-side)
+- AdvancedFilters on 9 report pages
+- Mobile optimization
+- CI Pipeline (218+ tests when seeded)
+- ResponsiveTable on all list pages
 
-## Block A: Backup & Restore (Feb 2026)
-- mongodump + gzip → dual-write local + server → SHA256 checksums
-- 90-day retention, daily scheduler 2AM UTC
-- Admin UI at `/settings/backups`
-
-## Previous: Searchable Dropdowns, AdvancedFilters, Mobile Optimization, CI Pipeline
-## Auth: company_code + phone | Test: 1234 / 9876543210
+## Test Credentials (Production)
+- Company: Sharma Construction Pvt Ltd, Code: 3345, Phone: 9876543210
+- Company: Kumar Builders, Code: 7777, Phone: 7777777777
