@@ -26,6 +26,7 @@ const EXPENSE_CATEGORIES = [
 const RoznamchaLedgerPage = () => {
   const { walletId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { sites } = useSite();
   const [wallet, setWallet] = useState(null);
   const [entries, setEntries] = useState([]);
