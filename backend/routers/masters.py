@@ -549,10 +549,11 @@ async def get_vehicles(
         vehicles = [v for v in vehicles if search_upper in v["vehicle_no"].upper()]
     
     # Enrich with owner name
+    _v_pids = {v.get("owner_party_id") for v in vehicles if v.get("owner_party_id")}
+    _v_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_v_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _v_pids else {}
     for v in vehicles:
         if v.get("owner_party_id"):
-            owner = await db.parties.find_one({"id": v["owner_party_id"]}, {"_id": 0})
-            v["owner_name"] = owner["name"] if owner else None
+            v["owner_name"] = _v_pm.get(v["owner_party_id"])
     
     return {"vehicles": vehicles}
 
@@ -640,10 +641,11 @@ async def get_equipment(
     equipment = await db.equipment.find(query, {"_id": 0}).to_list(500)
     
     # Enrich with site name
+    _eq_sids = {e.get("current_site_id") for e in equipment if e.get("current_site_id")}
+    _eq_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_eq_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _eq_sids else {}
     for e in equipment:
         if e.get("current_site_id"):
-            site = await db.sites.find_one({"id": e["current_site_id"]}, {"_id": 0})
-            e["current_site_name"] = site["name"] if site else None
+            e["current_site_name"] = _eq_sm.get(e["current_site_id"])
     
     return {"equipment": equipment}
 
