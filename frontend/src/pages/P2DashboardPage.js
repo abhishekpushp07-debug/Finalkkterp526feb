@@ -123,56 +123,31 @@ const P2DashboardPage = () => {
 
       {/* Table */}
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-rose-500" /></div>
+        <SkeletonTable rows={6} cols={5} />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="p2-deals-table">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Deal #</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Party</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Bill Amt</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Commission</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Net Recv</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Received</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Pending</th>
-                  <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
-                  <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredDeals.length === 0 ? (
-                  <tr><td colSpan={10} className="py-8 text-center text-slate-400">No P2 deals found</td></tr>
-                ) : filteredDeals.map((d, i) => (
-                  <tr key={d.id} className="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/p2/${d.id}`)} data-testid={`deal-row-${i}`}>
-                    <td className="py-3 px-4 font-mono text-rose-700 font-medium">{d.deal_no}</td>
-                    <td className="py-3 px-4 text-slate-600">{formatDate(d.deal_date)}</td>
-                    <td className="py-3 px-4 font-medium text-slate-800">{d.party}</td>
-                    <td className="py-3 px-4 text-right text-slate-700">{formatCurrency(d.bill_amount)}</td>
-                    <td className="py-3 px-4 text-right text-rose-600">{formatCurrency(d.commission)}</td>
-                    <td className="py-3 px-4 text-right text-blue-700">{formatCurrency(d.net_receivable)}</td>
-                    <td className="py-3 px-4 text-right text-emerald-700">{formatCurrency(d.received)}</td>
-                    <td className="py-3 px-4 text-right font-bold text-amber-700">{formatCurrency(d.pending)}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[d.status] || 'bg-slate-100 text-slate-600'}`}>{d.status}</span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/p2/${d.id}`); }}><Eye className="w-4 h-4" /></Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {filteredDeals.length > 0 && (
-            <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-between text-sm">
+        <ResponsiveTable
+          columns={[
+            { key: 'deal_no', label: 'Deal #', priority: 1, render: d => <span className="font-mono text-rose-700 font-medium">{d.deal_no}</span> },
+            { key: 'pending', label: 'Pending', priority: 1, align: 'right', render: d => <span className="font-bold text-amber-700">{formatCurrency(d.pending)}</span> },
+            { key: 'deal_date', label: 'Date', priority: 2, render: d => <span className="text-slate-600 text-xs">{formatDate(d.deal_date)}</span> },
+            { key: 'party', label: 'Party', priority: 1, render: d => <span className="font-medium text-slate-800">{d.party}</span> },
+            { key: 'bill_amount', label: 'Bill Amt', priority: 2, align: 'right', render: d => <span className="text-slate-700">{formatCurrency(d.bill_amount)}</span> },
+            { key: 'commission', label: 'Commission', priority: 2, align: 'right', render: d => <span className="text-rose-600">{formatCurrency(d.commission)}</span> },
+            { key: 'received', label: 'Received', priority: 3, align: 'right', render: d => <span className="text-emerald-700">{formatCurrency(d.received)}</span> },
+            { key: 'status', label: 'Status', priority: 1, render: d => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[d.status] || 'bg-slate-100 text-slate-600'}`}>{d.status}</span> },
+            { key: 'action', label: '', priority: 1, render: d => <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/p2/${d.id}`); }}><Eye className="w-4 h-4" /></Button> },
+          ]}
+          data={filteredDeals}
+          testIdPrefix="p2-deals"
+          emptyMessage="No P2 deals found"
+          onRowClick={d => navigate(`/p2/${d.id}`)}
+          footer={filteredDeals.length > 0 && (
+            <div className="flex justify-between text-sm">
               <span className="text-slate-600">{filteredDeals.length} deals</span>
               <span className="font-bold text-amber-700">Total Pending: {formatCurrency(filteredDeals.reduce((s, d) => s + (d.pending || 0), 0))}</span>
             </div>
           )}
-        </div>
+        />
       )}
     </div>
   );
