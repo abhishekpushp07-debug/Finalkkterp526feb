@@ -57,7 +57,7 @@ const UsersPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [hasPermission]);
 
   const openApproveDialog = (user) => {
     setSelectedUser(user);
