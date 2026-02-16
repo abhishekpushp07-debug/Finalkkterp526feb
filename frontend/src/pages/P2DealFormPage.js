@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { partyAPI, formatCurrency } from '../services/api';
+import { formatCurrency } from '../services/api';
 import {
   ArrowLeft, FileText, Save, Loader2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -16,7 +17,6 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const P2DealFormPage = () => {
   const navigate = useNavigate();
-  const [parties, setParties] = useState([]);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     deal_date: new Date().toISOString().slice(0, 10),
@@ -27,7 +27,7 @@ const P2DealFormPage = () => {
     notes: '',
   });
 
-  useEffect(() => { partyAPI.getParties('supplier').then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
+  useEffect(() => {}, []);
 
   const billAmt = parseFloat(form.bill_amount) || 0;
   const commRate = parseFloat(form.commission_rate_or_amount) || 0;
@@ -71,10 +71,16 @@ const P2DealFormPage = () => {
             </div>
             <div>
               <label className="text-xs text-slate-500 block mb-1">Counterparty *</label>
-              <Select value={form.counterparty_party_id} onValueChange={v => setForm(f => ({ ...f, counterparty_party_id: v }))}>
-                <SelectTrigger data-testid="party-select"><SelectValue placeholder="Select party..." /></SelectTrigger>
-                <SelectContent>{parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.party_type})</SelectItem>)}</SelectContent>
-              </Select>
+              <ServerSelect
+                endpoint="/api/masters/smart/parties"
+                params={{ party_type: 'supplier' }}
+                responseKey="parties"
+                subtitleKey="party_type"
+                value={form.counterparty_party_id}
+                onValueChange={v => setForm(f => ({ ...f, counterparty_party_id: v }))}
+                placeholder="Search supplier..."
+                testId="party-select"
+              />
             </div>
           </div>
 
