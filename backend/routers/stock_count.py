@@ -65,15 +65,18 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
 
     count_no = await get_next_number(user["company_id"], "stock_count", "SC")
 
-    # Build items with system qty and variance
+    # Build items with system qty and variance (bulk prefetch)
+    _sc_item_ids = [ri.item_id for ri in request.items]
+    _sc_stocks = await db.inventory_stock.find(
+        {"company_id": user["company_id"], "site_id": request.site_id, "item_id": {"$in": _sc_item_ids}},
+        {"_id": 0}
+    ).to_list(5000)
+    _sc_stock_map = {s["item_id"]: s for s in _sc_stocks}
+
     items = []
     total_variance_value = 0
     for req_item in request.items:
-        # Get current system stock for this item at this site
-        stock = await db.inventory_stock.find_one(
-            {"company_id": user["company_id"], "site_id": request.site_id, "item_id": req_item.item_id},
-            {"_id": 0}
-        )
+        stock = _sc_stock_map.get(req_item.item_id)
         system_qty = stock.get("quantity", 0) if stock else 0
         avg_rate = stock.get("avg_rate", 0) if stock else 0
         variance_qty = req_item.physical_qty - system_qty
