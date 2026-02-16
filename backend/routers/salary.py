@@ -10,7 +10,7 @@ from typing import Optional
 from datetime import datetime, timezone
 import uuid
 
-from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 
 router = APIRouter(prefix="/api/salary", tags=["Salary"])
 
@@ -47,7 +47,7 @@ async def _resolve_salary_site(company_id: str, staff_party_id: str, override_si
 
 
 @router.post("/entries")
-async def create_salary_entry(req: SalaryEntry, user: dict = Depends(get_current_user)):
+async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_permission("salary_create"))):
     cid = user["company_id"]
     if req.amount <= 0:
         raise HTTPException(status_code=400, detail="Amount must be positive")
