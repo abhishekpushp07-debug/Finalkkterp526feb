@@ -32,7 +32,6 @@ const P2ReportsPage = () => {
   const [active, setActive] = useState(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [parties, setParties] = useState([]);
   const [filters, setFilters] = useState({ date_from: '', date_to: '', party_ids: '', party_id: '' });
 
   useEffect(() => { api.get('/api/p2-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed')); }, []);
