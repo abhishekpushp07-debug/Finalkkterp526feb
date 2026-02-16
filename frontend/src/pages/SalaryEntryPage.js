@@ -127,21 +127,32 @@ const SalaryEntryPage = () => {
   };
 
   return (
-    <div className="space-y-6" data-testid="salary-entry-page">
+    <div className="space-y-4 sm:space-y-6" data-testid="salary-entry-page">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-            <DollarSign className="w-6 h-6 text-white" />
+          <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
+            <DollarSign className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900" data-testid="salary-page-title">Salary Entry</h1>
-            <p className="text-sm text-slate-500">Record staff salary payments with auto site resolution</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900" data-testid="salary-page-title">Salary Entry</h1>
+            <p className="text-xs sm:text-sm text-slate-500">Record staff salary payments with auto site resolution</p>
           </div>
         </div>
-        <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="new-salary-btn">
-          <Plus className="w-4 h-4 mr-1" /> New Salary
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => {
+            if (!filteredEntries.length) return;
+            const rows = [['Salary No','Staff','Month','Amount','Site','Resolution','Mode','Date']];
+            filteredEntries.forEach(e => rows.push([e.salary_no, e.staff_name, e.salary_month, e.amount, e.site_name, e.site_resolution, e.payment_mode, e.payment_date]));
+            const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `salary_${filters.salary_month || 'all'}.csv`; a.click();
+            toast.success('CSV exported');
+          }} disabled={!filteredEntries.length} data-testid="export-csv-btn"><Download className="w-4 h-4 mr-1" />CSV</Button>
+          <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="new-salary-btn">
+            <Plus className="w-4 h-4 mr-1" /> New Salary
+          </Button>
+        </div>
       </div>
 
       {/* New Salary Form Modal */}
