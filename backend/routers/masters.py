@@ -435,12 +435,14 @@ async def get_site_party_mappings(
     
     mappings = await db.site_party_mappings.find(query, {"_id": 0}).to_list(1000)
     
-    # Enrich with names
+    # Enrich with names (bulk prefetch)
+    _sids = {m.get("site_id") for m in mappings if m.get("site_id")}
+    _pids = {m.get("party_id") for m in mappings if m.get("party_id")}
+    _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
     for m in mappings:
-        site = await db.sites.find_one({"id": m["site_id"]}, {"_id": 0})
-        party = await db.parties.find_one({"id": m["party_id"]}, {"_id": 0})
-        m["site_name"] = site["name"] if site else None
-        m["party_name"] = party["name"] if party else None
+        m["site_name"] = _sm.get(m.get("site_id"))
+        m["party_name"] = _pm.get(m.get("party_id"))
     
     return {"mappings": mappings}
 
