@@ -1,0 +1,3340 @@
+{
+  "POST /api/auth/login": {
+    "_request": {
+      "company_code": "3345",
+      "phone": "9876543210"
+    },
+    "_response": {
+      "user": {
+        "id": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "name": "Rajesh Sharma",
+        "phone": "9876543210",
+        "is_owner": true,
+        "is_admin": true,
+        "designation": "Super Admin",
+        "permissions": [
+          "challan_create",
+          "challan_view",
+          "challan_edit",
+          "challan_delete",
+          "challan_approve",
+          "challan_convert",
+          "bill_create",
+          "bill_view",
+          "bill_edit",
+          "bill_delete",
+          "bill_approve",
+          "payment_create",
+          "payment_view",
+          "payment_edit",
+          "payment_delete",
+          "payment_approve",
+          "expense_create",
+          "expense_view",
+          "expense_edit",
+          "expense_delete",
+          "receipt_create",
+          "receipt_view",
+          "receipt_edit",
+          "checking_verify",
+          "checking_view",
+          "master_site",
+          "master_project",
+          "master_party",
+          "master_item",
+          "master_bank",
+          "user_manage",
+          "user_approve",
+          "designation_manage",
+          "report_view",
+          "report_export",
+          "ledger_view",
+          "audit_view",
+          "loan_manage",
+          "loan_view",
+          "advance_create",
+          "advance_view",
+          "salary_create",
+          "salary_view",
+          "fd_manage",
+          "fd_view",
+          "bg_manage",
+          "bg_view",
+          "p2_manage",
+          "p2_view",
+          "roznamcha_manage",
+          "roznamcha_view",
+          "site_transfer_create",
+          "site_transfer_view",
+          "export_data"
+        ],
+        "assigned_site_ids": []
+      },
+      "company": {
+        "id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Sharma Construction Pvt Ltd",
+        "code": "3345",
+        "phone": "9876543210",
+        "created_at": "2026-02-16T12:43:19.570987+00:00",
+        "updated_at": "2026-02-16T12:43:19.570997+00:00"
+      }
+    }
+  },
+  "GET /api/bills": {
+    "bills": [],
+    "total": 0,
+    "page": 1,
+    "limit": 2,
+    "pages": 0
+  },
+  "GET /api/challans": {
+    "challans": [
+      {
+        "id": "27783f35-5f79-4a1c-91fd-8a2ac71ed1e8",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "challan_no": "CH00001/2025-26",
+        "challan_date": "2026-02-16",
+        "site_id": "a0b96f84-1d8e-43fd-8904-a8e49abc3680",
+        "project_id": "9e16fa94-be97-434d-b928-5c14c949046a",
+        "party_id": "test",
+        "party_type": "supplier",
+        "vehicle_no": null,
+        "line_items": [],
+        "total_amount": 0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "grand_total": 0,
+        "remarks": null,
+        "attachments": [],
+        "status": "submitted",
+        "checked_status": "unchecked",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T18:08:43.355696+00:00",
+        "updated_at": "2026-02-16T18:08:43.355707+00:00",
+        "site_name": "OFFICE",
+        "party_name": null
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "limit": 2,
+    "pages": 1
+  },
+  "GET /api/payments": {
+    "payments": [],
+    "total": 0,
+    "page": 1,
+    "limit": 2,
+    "pages": 0
+  },
+  "GET /api/expenses": {
+    "expenses": [],
+    "total": 0,
+    "page": 1,
+    "limit": 2,
+    "pages": 0
+  },
+  "GET /api/govt-receipts": {
+    "receipts": [
+      {
+        "id": "18b8a491-01f5-4f18-9f8d-5fb1866cf104",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "receipt_no": "REC00001/2025-26",
+        "receipt_date": "2026-02-16",
+        "site_id": "a0b96f84-1d8e-43fd-8904-a8e49abc3680",
+        "project_id": "9e16fa94-be97-434d-b928-5c14c949046a",
+        "ra_bill_no": null,
+        "expected_amount": 100000.0,
+        "gross_amount": 100000.0,
+        "tds_deduction": 0.0,
+        "gst_deduction": 0.0,
+        "retention_deduction": 0.0,
+        "other_deduction": 0.0,
+        "net_amount": 95000.0,
+        "pending_amount": 5000.0,
+        "payment_mode": "cheque",
+        "cheque_no": null,
+        "bank_account_id": null,
+        "remarks": null,
+        "attachments": [],
+        "checked_status": "unchecked",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T18:08:43.504847+00:00",
+        "updated_at": "2026-02-16T18:08:43.504857+00:00",
+        "site_name": "OFFICE"
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "limit": 2,
+    "pages": 1
+  },
+  "GET /api/sites": {
+    "sites": [
+      {
+        "id": "a0b96f84-1d8e-43fd-8904-a8e49abc3680",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "project_id": "9e16fa94-be97-434d-b928-5c14c949046a",
+        "name": "OFFICE",
+        "code": "OFFICE",
+        "is_office": true,
+        "status": "active",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T12:43:19.583393+00:00",
+        "updated_at": "2026-02-16T12:43:19.583395+00:00",
+        "project_name": "Head Office"
+      }
+    ]
+  },
+  "GET /api/parties": {
+    "parties": []
+  },
+  "GET /api/items": {
+    "items": []
+  },
+  "GET /api/bank-accounts": {
+    "accounts": [
+      {
+        "id": "359eb192-48dd-4016-940f-6d480d8bf2a3",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "bank_name": "State Bank of India",
+        "account_name": "Sharma Construction",
+        "account_no": "12345678901234",
+        "ifsc_code": "SBIN0001234",
+        "branch": "Main Branch",
+        "opening_balance": 0.0,
+        "status": "active",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T14:49:06.731851+00:00",
+        "updated_at": "2026-02-16T14:49:06.731860+00:00"
+      }
+    ]
+  },
+  "GET /api/loans": {
+    "loans": []
+  },
+  "GET /api/staff-advances": {
+    "advances": []
+  },
+  "GET /api/salary/entries": {
+    "entries": [],
+    "total": 0,
+    "page": 1,
+    "pages": 0
+  },
+  "GET /api/checking/pending": {
+    "entries": [
+      {
+        "id": "18b8a491-01f5-4f18-9f8d-5fb1866cf104",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "receipt_no": "REC00001/2025-26",
+        "receipt_date": "2026-02-16",
+        "site_id": "a0b96f84-1d8e-43fd-8904-a8e49abc3680",
+        "project_id": "9e16fa94-be97-434d-b928-5c14c949046a",
+        "ra_bill_no": null,
+        "expected_amount": 100000.0,
+        "gross_amount": 100000.0,
+        "tds_deduction": 0.0,
+        "gst_deduction": 0.0,
+        "retention_deduction": 0.0,
+        "other_deduction": 0.0,
+        "net_amount": 95000.0,
+        "pending_amount": 5000.0,
+        "payment_mode": "cheque",
+        "cheque_no": null,
+        "bank_account_id": null,
+        "remarks": null,
+        "attachments": [],
+        "checked_status": "unchecked",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T18:08:43.504847+00:00",
+        "updated_at": "2026-02-16T18:08:43.504857+00:00",
+        "_module": "govt_receipts",
+        "site_name": "OFFICE"
+      },
+      {
+        "id": "27783f35-5f79-4a1c-91fd-8a2ac71ed1e8",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "challan_no": "CH00001/2025-26",
+        "challan_date": "2026-02-16",
+        "site_id": "a0b96f84-1d8e-43fd-8904-a8e49abc3680",
+        "project_id": "9e16fa94-be97-434d-b928-5c14c949046a",
+        "party_id": "test",
+        "party_type": "supplier",
+        "vehicle_no": null,
+        "line_items": [],
+        "total_amount": 0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "grand_total": 0,
+        "remarks": null,
+        "attachments": [],
+        "status": "submitted",
+        "checked_status": "unchecked",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T18:08:43.355696+00:00",
+        "updated_at": "2026-02-16T18:08:43.355707+00:00",
+        "_module": "challans",
+        "site_name": "OFFICE",
+        "party_name": null
+      }
+    ],
+    "total": 2
+  },
+  "GET /api/users": {
+    "users": [
+      {
+        "id": "c8431421-2201-4e4a-a0a2-0b6e35a91517",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "phone": "2222222222",
+        "name": "App Employee",
+        "designation_id": null,
+        "assigned_site_ids": [],
+        "status": "pending",
+        "is_owner": false,
+        "created_at": "2026-02-16T18:26:22.919707+00:00",
+        "updated_at": "2026-02-16T18:26:22.919719+00:00"
+      },
+      {
+        "id": "7ad7ae28-9ecd-4110-ade8-84693576ed37",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "phone": "8888888888",
+        "name": "Suresh Kumar",
+        "designation_id": null,
+        "assigned_site_ids": [],
+        "status": "pending",
+        "is_owner": false,
+        "created_at": "2026-02-16T12:43:19.908153+00:00",
+        "updated_at": "2026-02-16T12:43:19.908164+00:00"
+      },
+      {
+        "id": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "phone": "9876543210",
+        "name": "Rajesh Sharma",
+        "designation_id": "4a736659-cca8-4361-a62d-aceb88ba6982",
+        "assigned_site_ids": [],
+        "status": "approved",
+        "is_owner": true,
+        "created_at": "2026-02-16T12:43:19.582930+00:00",
+        "updated_at": "2026-02-16T12:43:19.582933+00:00",
+        "designation_name": "Super Admin"
+      }
+    ]
+  },
+  "GET /api/designations": {
+    "designations": [
+      {
+        "id": "4a736659-cca8-4361-a62d-aceb88ba6982",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Super Admin",
+        "description": "Full system access",
+        "is_admin": true,
+        "permissions": [
+          "challan_create",
+          "challan_view",
+          "challan_edit",
+          "challan_delete",
+          "challan_approve",
+          "challan_convert",
+          "bill_create",
+          "bill_view",
+          "bill_edit",
+          "bill_delete",
+          "bill_approve",
+          "payment_create",
+          "payment_view",
+          "payment_edit",
+          "payment_delete",
+          "payment_approve",
+          "expense_create",
+          "expense_view",
+          "expense_edit",
+          "expense_delete",
+          "receipt_create",
+          "receipt_view",
+          "receipt_edit",
+          "checking_verify",
+          "checking_view",
+          "master_site",
+          "master_project",
+          "master_party",
+          "master_item",
+          "master_bank",
+          "user_manage",
+          "user_approve",
+          "designation_manage",
+          "report_view",
+          "report_export",
+          "ledger_view",
+          "audit_view",
+          "loan_manage",
+          "loan_view",
+          "advance_create",
+          "advance_view",
+          "salary_create",
+          "salary_view",
+          "fd_manage",
+          "fd_view",
+          "bg_manage",
+          "bg_view",
+          "p2_manage",
+          "p2_view",
+          "roznamcha_manage",
+          "roznamcha_view",
+          "site_transfer_create",
+          "site_transfer_view",
+          "export_data"
+        ],
+        "created_at": "2026-02-16T12:43:19.581413+00:00",
+        "updated_at": "2026-02-16T12:43:19.581420+00:00"
+      },
+      {
+        "id": "d8531223-677a-4f6f-be27-60867813c73f",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Central Office Admin",
+        "description": "Full office access",
+        "is_admin": true,
+        "permissions": [
+          "challan_create",
+          "challan_view",
+          "challan_edit",
+          "challan_delete",
+          "challan_approve",
+          "challan_convert",
+          "bill_create",
+          "bill_view",
+          "bill_edit",
+          "bill_delete",
+          "bill_approve",
+          "payment_create",
+          "payment_view",
+          "payment_edit",
+          "payment_delete",
+          "payment_approve",
+          "expense_create",
+          "expense_view",
+          "expense_edit",
+          "expense_delete",
+          "receipt_create",
+          "receipt_view",
+          "receipt_edit",
+          "checking_verify",
+          "checking_view",
+          "master_site",
+          "master_project",
+          "master_party",
+          "master_item",
+          "master_bank",
+          "user_manage",
+          "user_approve",
+          "designation_manage",
+          "report_view",
+          "report_export",
+          "ledger_view",
+          "audit_view",
+          "loan_manage",
+          "loan_view",
+          "advance_create",
+          "advance_view",
+          "salary_create",
+          "salary_view",
+          "fd_manage",
+          "fd_view",
+          "bg_manage",
+          "bg_view",
+          "p2_manage",
+          "p2_view",
+          "roznamcha_manage",
+          "roznamcha_view",
+          "site_transfer_create",
+          "site_transfer_view",
+          "export_data"
+        ],
+        "created_at": "2026-02-16T12:43:19.581616+00:00",
+        "updated_at": "2026-02-16T12:43:19.581618+00:00"
+      },
+      {
+        "id": "44e6d8a4-d6b4-4d1a-94a9-3abec444afb0",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Accounts Manager",
+        "description": "Create/approve bills, payments, expenses, reports",
+        "is_admin": false,
+        "permissions": [
+          "challan_view",
+          "challan_edit",
+          "challan_approve",
+          "challan_convert",
+          "bill_create",
+          "bill_view",
+          "bill_edit",
+          "bill_approve",
+          "payment_create",
+          "payment_view",
+          "payment_edit",
+          "payment_approve",
+          "expense_create",
+          "expense_view",
+          "expense_edit",
+          "receipt_create",
+          "receipt_view",
+          "receipt_edit",
+          "checking_view",
+          "report_view",
+          "report_export",
+          "ledger_view",
+          "loan_manage",
+          "loan_view",
+          "advance_create",
+          "advance_view"
+        ],
+        "created_at": "2026-02-16T12:43:19.581788+00:00",
+        "updated_at": "2026-02-16T12:43:19.581790+00:00"
+      },
+      {
+        "id": "5f6d9928-9949-4ba0-8ad7-5aa769692115",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Challan Section",
+        "description": "Edit challans, convert to bills, cannot make payments",
+        "is_admin": false,
+        "permissions": [
+          "challan_view",
+          "challan_edit",
+          "challan_approve",
+          "challan_convert",
+          "bill_create",
+          "bill_view",
+          "bill_edit",
+          "checking_view",
+          "ledger_view"
+        ],
+        "created_at": "2026-02-16T12:43:19.581965+00:00",
+        "updated_at": "2026-02-16T12:43:19.581967+00:00"
+      },
+      {
+        "id": "5ecc2265-679c-485e-9a4f-d9fc24028f70",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Checker/Verifier",
+        "description": "Can mark checked/unchecked + comment",
+        "is_admin": false,
+        "permissions": [
+          "challan_view",
+          "bill_view",
+          "payment_view",
+          "expense_view",
+          "receipt_view",
+          "checking_verify",
+          "checking_view",
+          "ledger_view"
+        ],
+        "created_at": "2026-02-16T12:43:19.582132+00:00",
+        "updated_at": "2026-02-16T12:43:19.582134+00:00"
+      },
+      {
+        "id": "f2f333d1-c69f-481b-9074-77cc781707ec",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Site Supervisor",
+        "description": "Can create challan only for their site; view own site ledgers",
+        "is_admin": false,
+        "permissions": [
+          "challan_create",
+          "challan_view",
+          "ledger_view"
+        ],
+        "created_at": "2026-02-16T12:43:19.582298+00:00",
+        "updated_at": "2026-02-16T12:43:19.582300+00:00"
+      },
+      {
+        "id": "3af4a2a5-0daf-4277-927a-619f25782c3e",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Management/Viewer",
+        "description": "Read-only dashboards & reports",
+        "is_admin": false,
+        "permissions": [
+          "challan_view",
+          "bill_view",
+          "payment_view",
+          "expense_view",
+          "receipt_view",
+          "checking_view",
+          "report_view",
+          "ledger_view",
+          "loan_view",
+          "advance_view"
+        ],
+        "created_at": "2026-02-16T12:43:19.582462+00:00",
+        "updated_at": "2026-02-16T12:43:19.582464+00:00"
+      }
+    ]
+  },
+  "GET /api/permissions": {
+    "permissions": [
+      {
+        "id": "7996275d-4e77-439b-9ca9-4fbe224d0803",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "challan_create",
+        "name": "Create Challan",
+        "module": "challan",
+        "description": "Can create new challans"
+      },
+      {
+        "id": "31426562-3610-498d-9053-f3b6ee0c69f3",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "challan_view",
+        "name": "View Challans",
+        "module": "challan",
+        "description": "Can view challans"
+      },
+      {
+        "id": "a1c7bf3b-dda9-4474-ab69-fc61965f7320",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "challan_edit",
+        "name": "Edit Challan",
+        "module": "challan",
+        "description": "Can edit challans"
+      },
+      {
+        "id": "ca707e43-2af2-451c-bb09-279bca786401",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "challan_delete",
+        "name": "Delete Challan",
+        "module": "challan",
+        "description": "Can delete challans"
+      },
+      {
+        "id": "828408ec-4fb4-49b7-8b15-535a5b50cbc7",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "challan_approve",
+        "name": "Approve Challan",
+        "module": "challan",
+        "description": "Can approve challans"
+      },
+      {
+        "id": "675c6a71-ca5b-4737-a191-b3580dd3705b",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "challan_convert",
+        "name": "Convert to Bill",
+        "module": "challan",
+        "description": "Can convert challans to bills"
+      },
+      {
+        "id": "abea2495-15ae-41ce-abce-62ac4326af8e",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bill_create",
+        "name": "Create Bill",
+        "module": "bill",
+        "description": "Can create bills"
+      },
+      {
+        "id": "f91efb77-d2e4-4b67-8f2b-8eae194b582d",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bill_view",
+        "name": "View Bills",
+        "module": "bill",
+        "description": "Can view bills"
+      },
+      {
+        "id": "3bc53145-04dc-4a67-9269-c8df04316bc1",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bill_edit",
+        "name": "Edit Bill",
+        "module": "bill",
+        "description": "Can edit bills"
+      },
+      {
+        "id": "2a8becd7-cf89-4dd3-bec7-9fa54b4ae9a8",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bill_delete",
+        "name": "Delete Bill",
+        "module": "bill",
+        "description": "Can delete bills"
+      },
+      {
+        "id": "72c9b5e2-adaf-46b1-b01f-f4310c033793",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bill_approve",
+        "name": "Approve Bill",
+        "module": "bill",
+        "description": "Can approve bills"
+      },
+      {
+        "id": "ab134d82-0f4a-486a-a7d4-64307e772bd6",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "payment_create",
+        "name": "Create Payment",
+        "module": "payment",
+        "description": "Can create payments"
+      },
+      {
+        "id": "3898faec-27b4-4b9b-aad5-cb4d84ee93dd",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "payment_view",
+        "name": "View Payments",
+        "module": "payment",
+        "description": "Can view payments"
+      },
+      {
+        "id": "b5cf326a-c7a5-40bc-957f-d41ca79dcca5",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "payment_edit",
+        "name": "Edit Payment",
+        "module": "payment",
+        "description": "Can edit payments"
+      },
+      {
+        "id": "2547b031-b824-4f3b-bfd5-7bdf047ee0f9",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "payment_delete",
+        "name": "Delete Payment",
+        "module": "payment",
+        "description": "Can delete payments"
+      },
+      {
+        "id": "e579bd06-7915-4355-a0c1-9b7c9566c0a7",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "payment_approve",
+        "name": "Approve Payment",
+        "module": "payment",
+        "description": "Can approve payments"
+      },
+      {
+        "id": "2d93624b-d729-4e76-8d85-e378dbb7f94a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "expense_create",
+        "name": "Create Expense",
+        "module": "expense",
+        "description": "Can create expenses"
+      },
+      {
+        "id": "3213ca25-fbdd-4e2e-b60b-be5a254ab0b1",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "expense_view",
+        "name": "View Expenses",
+        "module": "expense",
+        "description": "Can view expenses"
+      },
+      {
+        "id": "2cd86d6d-be84-4871-935f-d13a5cfed356",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "expense_edit",
+        "name": "Edit Expense",
+        "module": "expense",
+        "description": "Can edit expenses"
+      },
+      {
+        "id": "41dd49d5-bc02-4d85-ab0c-e1e395ca48fb",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "expense_delete",
+        "name": "Delete Expense",
+        "module": "expense",
+        "description": "Can delete expenses"
+      },
+      {
+        "id": "b17ea3de-a2c3-4150-94d4-41b105c7429f",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "receipt_create",
+        "name": "Create Receipt",
+        "module": "receipt",
+        "description": "Can create govt receipts"
+      },
+      {
+        "id": "349f584f-2c7a-4bf7-8b13-2f387d5fb918",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "receipt_view",
+        "name": "View Receipts",
+        "module": "receipt",
+        "description": "Can view receipts"
+      },
+      {
+        "id": "56c7e995-5f4a-49db-8ff1-2bf9854b9fba",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "receipt_edit",
+        "name": "Edit Receipt",
+        "module": "receipt",
+        "description": "Can edit receipts"
+      },
+      {
+        "id": "6bce9927-2bed-4583-ac1a-e8acb010265c",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "checking_verify",
+        "name": "Verify Entries",
+        "module": "checking",
+        "description": "Can verify/check entries"
+      },
+      {
+        "id": "9165f89c-0cee-4e6b-a15c-b25e28ebfcb8",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "checking_view",
+        "name": "View Checking Dashboard",
+        "module": "checking",
+        "description": "Can view checking dashboard"
+      },
+      {
+        "id": "f0aeb4c9-7724-458c-aef0-b320d9d809ee",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "master_site",
+        "name": "Manage Sites",
+        "module": "master",
+        "description": "Can manage sites"
+      },
+      {
+        "id": "fdc31307-15a9-4589-a0e9-f9f48074ac1a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "master_project",
+        "name": "Manage Projects",
+        "module": "master",
+        "description": "Can manage projects"
+      },
+      {
+        "id": "962a9642-04ff-4a5d-a66d-0a1958094ca6",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "master_party",
+        "name": "Manage Parties",
+        "module": "master",
+        "description": "Can manage parties"
+      },
+      {
+        "id": "3ec3e526-7a00-4080-8c23-15add074b67b",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "master_item",
+        "name": "Manage Items",
+        "module": "master",
+        "description": "Can manage items"
+      },
+      {
+        "id": "a290c7d5-84ab-4d46-a790-aed2b5672484",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "master_bank",
+        "name": "Manage Banks",
+        "module": "master",
+        "description": "Can manage bank accounts"
+      },
+      {
+        "id": "abaf500b-a79e-4593-bcae-5318329e5fbb",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "user_manage",
+        "name": "Manage Users",
+        "module": "user",
+        "description": "Can manage users"
+      },
+      {
+        "id": "e749ab5c-8e5e-4b5e-92fe-278294717e71",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "user_approve",
+        "name": "Approve Users",
+        "module": "user",
+        "description": "Can approve new users"
+      },
+      {
+        "id": "d257f9df-ee5f-49b6-9c54-c885b8bf5054",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "designation_manage",
+        "name": "Manage Designations",
+        "module": "user",
+        "description": "Can manage designations"
+      },
+      {
+        "id": "aa09bf96-391a-4348-9635-ca8754a0079a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "report_view",
+        "name": "View Reports",
+        "module": "report",
+        "description": "Can view reports"
+      },
+      {
+        "id": "28540c61-79db-4d1f-8a68-ab1bb2b45bbf",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "report_export",
+        "name": "Export Reports",
+        "module": "report",
+        "description": "Can export reports"
+      },
+      {
+        "id": "5d7b7a2f-18a9-4a89-a460-f86fce5dc1a5",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "ledger_view",
+        "name": "View Ledgers",
+        "module": "ledger",
+        "description": "Can view ledgers"
+      },
+      {
+        "id": "95a54df2-6d41-4965-b114-82c12ee61858",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "audit_view",
+        "name": "View Audit Log",
+        "module": "audit",
+        "description": "Can view audit logs"
+      },
+      {
+        "id": "d523dbc5-26d9-48ed-ab1b-ccc0af4fdf48",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "loan_manage",
+        "name": "Manage Loans",
+        "module": "loan",
+        "description": "Can manage loans"
+      },
+      {
+        "id": "df1ad5cf-4743-4427-ba9b-8ae92a162ff0",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "loan_view",
+        "name": "View Loans",
+        "module": "loan",
+        "description": "Can view loans"
+      },
+      {
+        "id": "9246c992-0c47-42ab-98ee-20da45d57aec",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "advance_create",
+        "name": "Create Advance",
+        "module": "advance",
+        "description": "Can create staff advances"
+      },
+      {
+        "id": "e7df868b-b9a9-4c67-b109-251ae6f7791e",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "advance_view",
+        "name": "View Advances",
+        "module": "advance",
+        "description": "Can view advances"
+      },
+      {
+        "id": "60d13fbc-cd5c-4080-b3a9-2470f2fe3152",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "salary_create",
+        "name": "Create Salary",
+        "module": "salary",
+        "description": "Can create salary entries"
+      },
+      {
+        "id": "4f180259-733b-48dd-9d7a-b618f3d9728a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "salary_view",
+        "name": "View Salaries",
+        "module": "salary",
+        "description": "Can view salary entries"
+      },
+      {
+        "id": "e6900796-6178-4b3e-b0c6-c82ce74a47af",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "fd_manage",
+        "name": "Manage FD",
+        "module": "fd",
+        "description": "Can create/close fixed deposits"
+      },
+      {
+        "id": "3b11b62a-84ed-4b0b-9691-74d4ac9db564",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "fd_view",
+        "name": "View FD",
+        "module": "fd",
+        "description": "Can view fixed deposits"
+      },
+      {
+        "id": "2c68e309-c746-4454-bade-f1b1830113d9",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bg_manage",
+        "name": "Manage BG",
+        "module": "bg",
+        "description": "Can create/close bank guarantees"
+      },
+      {
+        "id": "43f8a362-fc8a-4ffd-8f05-eeeb9567b665",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "bg_view",
+        "name": "View BG",
+        "module": "bg",
+        "description": "Can view bank guarantees"
+      },
+      {
+        "id": "4caef089-efae-4b3b-ae61-b2b8f0eb9333",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "p2_manage",
+        "name": "Manage P2",
+        "module": "p2",
+        "description": "Can create P2 deals"
+      },
+      {
+        "id": "b4d2ad03-7107-44d7-9818-b0c2896c45a6",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "p2_view",
+        "name": "View P2",
+        "module": "p2",
+        "description": "Can view P2 deals"
+      },
+      {
+        "id": "c83d4da2-7451-4bff-9a3b-36beeeae844d",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "roznamcha_manage",
+        "name": "Manage Roznamcha",
+        "module": "roznamcha",
+        "description": "Can manage wallets and entries"
+      },
+      {
+        "id": "a525fbab-3556-4e31-91b9-91cc1a424f0a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "roznamcha_view",
+        "name": "View Roznamcha",
+        "module": "roznamcha",
+        "description": "Can view roznamcha data"
+      },
+      {
+        "id": "73366d98-485b-446c-b868-af769cacd448",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "site_transfer_create",
+        "name": "Create Site Transfer",
+        "module": "site_transfer",
+        "description": "Can create transfers"
+      },
+      {
+        "id": "f86d1a4d-d9dd-48da-b29c-0d12607179dc",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "site_transfer_view",
+        "name": "View Site Transfers",
+        "module": "site_transfer",
+        "description": "Can view transfers"
+      },
+      {
+        "id": "691f01f0-72e8-4b3f-88a6-dd34f9ece529",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "code": "export_data",
+        "name": "Export Data",
+        "module": "export",
+        "description": "Can export data to CSV/Excel/PDF"
+      }
+    ]
+  },
+  "GET /api/payment-types": {
+    "payment_types": []
+  },
+  "GET /api/projects": {
+    "projects": [
+      {
+        "id": "9e16fa94-be97-434d-b928-5c14c949046a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "name": "Head Office",
+        "code": "HO",
+        "description": "Central Office",
+        "status": "active",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-16T12:43:19.583196+00:00",
+        "updated_at": "2026-02-16T12:43:19.583198+00:00"
+      }
+    ]
+  },
+  "GET /api/roznamcha/wallets": {
+    "wallets": []
+  },
+  "GET /api/p2/deals": {
+    "deals": [],
+    "total": 0,
+    "page": 1,
+    "pages": 0
+  },
+  "GET /api/fd-bg/fd": {
+    "fds": [],
+    "total": 0
+  },
+  "GET /api/fd-bg/bg": {
+    "bgs": [],
+    "total": 0
+  },
+  "GET /api/site-transfers": {
+    "transfers": [],
+    "total": 0,
+    "page": 1,
+    "pages": 0
+  },
+  "GET /api/inventory/stock": {
+    "stocks": [],
+    "total": 0
+  },
+  "GET /api/dashboard/stats": {
+    "challans": {
+      "total": 1,
+      "unchecked": 1,
+      "total_amount": 0
+    },
+    "bills": {
+      "total": 0,
+      "unchecked": 0,
+      "total_amount": 0
+    },
+    "payments": {
+      "total": 0,
+      "unchecked": 0,
+      "total_amount": 0
+    },
+    "expenses": {
+      "total": 0,
+      "unchecked": 0,
+      "total_amount": 0
+    },
+    "receipts": {
+      "total_amount": 95000.0
+    },
+    "pending_users": 2,
+    "total_unchecked": 1,
+    "period": {
+      "from": "2025-02-16",
+      "to": "2026-02-16"
+    }
+  },
+  "GET /api/dashboard/analytics": {
+    "site_spending": [],
+    "monthly_trend": [
+      {
+        "month": "Mar 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Apr 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "May 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Jun 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Jul 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Aug 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Sep 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Oct 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Nov 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Dec 25",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Jan 26",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 0,
+        "expenses": 0
+      },
+      {
+        "month": "Feb 26",
+        "bills": 0,
+        "payments": 0,
+        "receipts": 95000.0,
+        "expenses": 0
+      }
+    ],
+    "expense_categories": [],
+    "party_distribution": [],
+    "top_parties": [],
+    "period": {
+      "from": "2025-02-16",
+      "to": "2026-02-16"
+    }
+  },
+  "GET /api/dashboard/recent-activity": {
+    "activities": [
+      {
+        "type": "challan",
+        "id": "27783f35-5f79-4a1c-91fd-8a2ac71ed1e8",
+        "title": "Challan CH00001/2025-26",
+        "status": "submitted",
+        "amount": 0,
+        "created_at": "2026-02-16T18:08:43.355696+00:00"
+      }
+    ]
+  },
+  "GET /api/outstanding/payables": {
+    "report_name": "Outstanding Payables (Universal)",
+    "summary": {
+      "total_parties": 0,
+      "total_pending": 0
+    },
+    "by_type": [],
+    "data": []
+  },
+  "GET /api/outstanding/receivables": {
+    "report_name": "Outstanding Receivables (Universal)",
+    "summary": {
+      "total_entries": 1,
+      "total_pending": 5000.0
+    },
+    "by_type": [
+      {
+        "type": "Government",
+        "count": 1,
+        "pending": 5000.0
+      }
+    ],
+    "data": [
+      {
+        "source": "Govt - OFFICE",
+        "type": "Government",
+        "site": "OFFICE",
+        "expected": 100000.0,
+        "received": 95000.0,
+        "pending": 5000.0,
+        "entries": 1,
+        "age_days": 0
+      }
+    ],
+    "note": "Pending = Expected - Received. Govt receivables from receipt records. Party receivables from receivable entries."
+  },
+  "GET /api/simple-reports/catalog": {
+    "sections": [
+      {
+        "id": "suppliers",
+        "name": "Suppliers",
+        "icon": "truck",
+        "reports": [
+          {
+            "id": "due-summary",
+            "name": "Supplier Due Summary",
+            "endpoint": "/suppliers/due-summary"
+          },
+          {
+            "id": "transactions",
+            "name": "Supplier Transactions",
+            "endpoint": "/suppliers/transactions"
+          },
+          {
+            "id": "item-spend",
+            "name": "Supplier Item Spend",
+            "endpoint": "/suppliers/item-spend"
+          },
+          {
+            "id": "rate-compare",
+            "name": "Supplier Rate Compare",
+            "endpoint": "/suppliers/rate-compare"
+          },
+          {
+            "id": "unchecked",
+            "name": "Supplier Unchecked List",
+            "endpoint": "/suppliers/unchecked"
+          }
+        ]
+      },
+      {
+        "id": "sites",
+        "name": "Sites / Projects",
+        "icon": "building",
+        "reports": [
+          {
+            "id": "money-snapshot",
+            "name": "Site Money Snapshot",
+            "endpoint": "/sites/money-snapshot"
+          },
+          {
+            "id": "cost-split",
+            "name": "Site Cost Split",
+            "endpoint": "/sites/cost-split"
+          },
+          {
+            "id": "material-summary",
+            "name": "Site Material Summary",
+            "endpoint": "/sites/material-summary"
+          },
+          {
+            "id": "due-snapshot",
+            "name": "Site Due Snapshot",
+            "endpoint": "/sites/due-snapshot"
+          },
+          {
+            "id": "unchecked-control",
+            "name": "Site Unchecked Control",
+            "endpoint": "/sites/unchecked-control"
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "name": "People / Individuals",
+        "icon": "users",
+        "reports": [
+          {
+            "id": "party-summary",
+            "name": "Party Summary",
+            "endpoint": "/people/party-summary"
+          },
+          {
+            "id": "transactions",
+            "name": "Party Transactions",
+            "endpoint": "/people/transactions"
+          },
+          {
+            "id": "staff-advance",
+            "name": "Staff Salary & Advance",
+            "endpoint": "/people/staff-advance"
+          },
+          {
+            "id": "labour-subcontract",
+            "name": "Labour / Subcontract Summary",
+            "endpoint": "/people/labour-subcontract"
+          },
+          {
+            "id": "lender-interest",
+            "name": "Lender & Interest",
+            "endpoint": "/people/lender-interest"
+          }
+        ]
+      },
+      {
+        "id": "company",
+        "name": "Company Profit & Summary",
+        "icon": "building-2",
+        "reports": [
+          {
+            "id": "money-summary",
+            "name": "Company Money Summary",
+            "endpoint": "/company/money-summary"
+          },
+          {
+            "id": "gross-profit",
+            "name": "Simple Gross Profit",
+            "endpoint": "/company/gross-profit"
+          },
+          {
+            "id": "net-profit",
+            "name": "Simple Net Profit",
+            "endpoint": "/company/net-profit"
+          },
+          {
+            "id": "where-money-went",
+            "name": "Where Money Went",
+            "endpoint": "/company/where-money-went"
+          },
+          {
+            "id": "cashflow",
+            "name": "Cashflow Simple",
+            "endpoint": "/company/cashflow"
+          },
+          {
+            "id": "detailed-analysis",
+            "name": "Company Detailed \u2013 40 Point Analysis + Site Summary",
+            "endpoint": "/company/detailed-analysis"
+          }
+        ]
+      },
+      {
+        "id": "payments",
+        "name": "Payments",
+        "icon": "credit-card",
+        "reports": [
+          {
+            "id": "summary",
+            "name": "Payment Summary",
+            "endpoint": "/payments/summary"
+          },
+          {
+            "id": "by-bank",
+            "name": "Payments by Bank",
+            "endpoint": "/payments/by-bank"
+          },
+          {
+            "id": "by-party-type",
+            "name": "Payments by Party Type",
+            "endpoint": "/payments/by-party-type"
+          },
+          {
+            "id": "due-vs-paid",
+            "name": "Due vs Paid",
+            "endpoint": "/payments/due-vs-paid"
+          },
+          {
+            "id": "recent",
+            "name": "Recent Payments",
+            "endpoint": "/payments/recent"
+          }
+        ]
+      }
+    ]
+  },
+  "GET /api/reports/catalog": {
+    "total_reports": 60,
+    "sections": [
+      {
+        "id": "financial",
+        "name": "Financial Reports",
+        "icon": "indian-rupee",
+        "description": "Revenue, expenses, cash flow, profitability and financial analysis",
+        "reports": [
+          {
+            "id": 1,
+            "name": "Financial Summary Dashboard",
+            "endpoint": "/financial/summary",
+            "description": "Complete financial overview with P&L, cash flow, and key ratios"
+          },
+          {
+            "id": 2,
+            "name": "Bills Analysis",
+            "endpoint": "/financial/bills-analysis",
+            "description": "Detailed analysis of all bills by type, party, and payment status"
+          },
+          {
+            "id": 3,
+            "name": "Payments Analysis",
+            "endpoint": "/financial/payments-analysis",
+            "description": "Payment trends, modes, and party-wise breakdown"
+          },
+          {
+            "id": 4,
+            "name": "Govt Receipts Analysis",
+            "endpoint": "/financial/receipts-analysis",
+            "description": "Receipt tracking with TDS, GST TDS, and retention analysis"
+          },
+          {
+            "id": 5,
+            "name": "Expenses Analysis",
+            "endpoint": "/financial/expenses-analysis",
+            "description": "Category-wise expense breakdown and trends"
+          },
+          {
+            "id": 6,
+            "name": "Cash Flow Statement",
+            "endpoint": "/financial/cash-flow",
+            "description": "Inflows, outflows, and net cash position"
+          },
+          {
+            "id": 7,
+            "name": "Profitability Analysis",
+            "endpoint": "/financial/profitability",
+            "description": "Profit margins by site, project, and period"
+          },
+          {
+            "id": 8,
+            "name": "Budget vs Actual",
+            "endpoint": "/financial/budget-variance",
+            "description": "Budget comparison and variance analysis"
+          },
+          {
+            "id": 9,
+            "name": "Tax Summary",
+            "endpoint": "/financial/tax-summary",
+            "description": "GST and TDS summary"
+          },
+          {
+            "id": 10,
+            "name": "Bank Reconciliation",
+            "endpoint": "/financial/bank-reconciliation",
+            "description": "Bank-wise transaction reconciliation"
+          },
+          {
+            "id": 11,
+            "name": "Outstanding Payables",
+            "endpoint": "/financial/outstanding-payables",
+            "description": "Pending payments with aging analysis"
+          },
+          {
+            "id": 12,
+            "name": "Outstanding Receivables",
+            "endpoint": "/financial/outstanding-receivables",
+            "description": "Pending receipts and retention money"
+          }
+        ]
+      },
+      {
+        "id": "inventory",
+        "name": "Inventory Reports",
+        "icon": "package",
+        "description": "Stock management, movement tracking, and inventory optimization",
+        "reports": [
+          {
+            "id": 13,
+            "name": "Stock Summary",
+            "endpoint": "/inventory/stock-summary",
+            "description": "Current stock levels and values"
+          },
+          {
+            "id": 14,
+            "name": "Stock Movement",
+            "endpoint": "/inventory/movement-summary",
+            "description": "Inward and outward movement analysis"
+          },
+          {
+            "id": 15,
+            "name": "GRN Register",
+            "endpoint": "/inventory/grn-register",
+            "description": "Goods received notes register"
+          },
+          {
+            "id": 16,
+            "name": "Consumption Analysis",
+            "endpoint": "/inventory/consumption-analysis",
+            "description": "Material consumption patterns"
+          },
+          {
+            "id": 17,
+            "name": "Transfer Register",
+            "endpoint": "/inventory/transfer-register",
+            "description": "Inter-site transfer tracking"
+          },
+          {
+            "id": 18,
+            "name": "Reorder Analysis",
+            "endpoint": "/inventory/reorder-analysis",
+            "description": "Items requiring reorder"
+          },
+          {
+            "id": 19,
+            "name": "ABC Analysis",
+            "endpoint": "/inventory/abc-analysis",
+            "description": "Inventory categorization by value"
+          },
+          {
+            "id": 20,
+            "name": "Dead Stock",
+            "endpoint": "/inventory/dead-stock",
+            "description": "Non-moving inventory identification"
+          },
+          {
+            "id": 21,
+            "name": "Rate Variance",
+            "endpoint": "/inventory/rate-variance",
+            "description": "Purchase rate fluctuations"
+          },
+          {
+            "id": 22,
+            "name": "Supplier-wise Purchase",
+            "endpoint": "/inventory/supplier-wise-purchase",
+            "description": "Purchase breakdown by supplier"
+          },
+          {
+            "id": 23,
+            "name": "Site-wise Stock",
+            "endpoint": "/inventory/site-wise-stock",
+            "description": "Stock distribution across sites"
+          },
+          {
+            "id": 24,
+            "name": "Expiry Tracking",
+            "endpoint": "/inventory/expiry-tracking",
+            "description": "Expiring material alerts"
+          }
+        ]
+      },
+      {
+        "id": "projects",
+        "name": "Project & Site Reports",
+        "icon": "building-2",
+        "description": "Project progress, site performance, and resource tracking",
+        "reports": [
+          {
+            "id": 25,
+            "name": "Project Overview",
+            "endpoint": "/projects/overview",
+            "description": "All projects with budgets and status"
+          },
+          {
+            "id": 26,
+            "name": "Site Performance",
+            "endpoint": "/projects/site-performance",
+            "description": "Site-wise KPIs and metrics"
+          },
+          {
+            "id": 27,
+            "name": "Cost Analysis",
+            "endpoint": "/projects/cost-analysis",
+            "description": "Cost breakdown by project"
+          },
+          {
+            "id": 28,
+            "name": "Progress Tracking",
+            "endpoint": "/projects/progress-tracking",
+            "description": "Milestone and completion tracking"
+          },
+          {
+            "id": 29,
+            "name": "Resource Utilization",
+            "endpoint": "/projects/resource-utilization",
+            "description": "Manpower and equipment utilization"
+          },
+          {
+            "id": 30,
+            "name": "Material vs Budget",
+            "endpoint": "/projects/material-consumption-vs-budget",
+            "description": "Material consumption against budget"
+          },
+          {
+            "id": 31,
+            "name": "Labour Analysis",
+            "endpoint": "/projects/labour-analysis",
+            "description": "Labour costs and productivity"
+          },
+          {
+            "id": 32,
+            "name": "Equipment Utilization",
+            "endpoint": "/projects/equipment-utilization",
+            "description": "Equipment usage tracking"
+          },
+          {
+            "id": 33,
+            "name": "Subcontractor Performance",
+            "endpoint": "/projects/subcontractor-performance",
+            "description": "Subcontractor ratings and payments"
+          },
+          {
+            "id": 34,
+            "name": "Daily Progress",
+            "endpoint": "/projects/daily-progress",
+            "description": "Day-wise work progress"
+          },
+          {
+            "id": 35,
+            "name": "Weekly Summary",
+            "endpoint": "/projects/weekly-summary",
+            "description": "Weekly achievements"
+          },
+          {
+            "id": 36,
+            "name": "Monthly Review",
+            "endpoint": "/projects/monthly-review",
+            "description": "Monthly performance review"
+          }
+        ]
+      },
+      {
+        "id": "parties",
+        "name": "Party & Vendor Reports",
+        "icon": "users",
+        "description": "Supplier analysis, ledgers, and vendor management",
+        "reports": [
+          {
+            "id": 37,
+            "name": "Supplier Analysis",
+            "endpoint": "/parties/supplier-analysis",
+            "description": "Supplier performance and purchase analysis"
+          },
+          {
+            "id": 38,
+            "name": "Party Ledger",
+            "endpoint": "/parties/ledger/{party_id}",
+            "description": "Party-wise transaction history",
+            "requires_party": true
+          },
+          {
+            "id": 39,
+            "name": "Subcontractor Analysis",
+            "endpoint": "/parties/subcontractor-analysis",
+            "description": "Subcontractor work and payments"
+          },
+          {
+            "id": 40,
+            "name": "Labour Contractor Analysis",
+            "endpoint": "/parties/labour-contractor-analysis",
+            "description": "Labour contractor performance"
+          },
+          {
+            "id": 41,
+            "name": "Outstanding Summary",
+            "endpoint": "/parties/outstanding-summary",
+            "description": "All outstanding balances"
+          },
+          {
+            "id": 42,
+            "name": "Payment History",
+            "endpoint": "/parties/payment-history",
+            "description": "Historical payment patterns"
+          },
+          {
+            "id": 43,
+            "name": "Credit Analysis",
+            "endpoint": "/parties/credit-analysis",
+            "description": "Credit exposure and risk"
+          },
+          {
+            "id": 44,
+            "name": "New Parties",
+            "endpoint": "/parties/new-parties",
+            "description": "Recently added parties"
+          },
+          {
+            "id": 45,
+            "name": "Inactive Parties",
+            "endpoint": "/parties/inactive-parties",
+            "description": "Parties with no recent transactions"
+          },
+          {
+            "id": 46,
+            "name": "Rate Comparison",
+            "endpoint": "/parties/rate-comparison",
+            "description": "Compare rates across suppliers"
+          },
+          {
+            "id": 47,
+            "name": "Compliance Status",
+            "endpoint": "/parties/compliance-status",
+            "description": "Party compliance verification"
+          },
+          {
+            "id": 48,
+            "name": "Transaction Summary",
+            "endpoint": "/parties/transaction-summary",
+            "description": "Party transaction overview",
+            "requires_party": true
+          }
+        ]
+      },
+      {
+        "id": "operations",
+        "name": "Operations & Compliance",
+        "icon": "clipboard-check",
+        "description": "Workflow tracking, audit trails, and compliance monitoring",
+        "reports": [
+          {
+            "id": 49,
+            "name": "Challan Register",
+            "endpoint": "/operations/challan-register",
+            "description": "Complete challan register"
+          },
+          {
+            "id": 50,
+            "name": "Checking Status",
+            "endpoint": "/operations/checking-status",
+            "description": "Document verification status"
+          },
+          {
+            "id": 51,
+            "name": "Approval Workflow",
+            "endpoint": "/operations/approval-workflow",
+            "description": "Pending approvals"
+          },
+          {
+            "id": 52,
+            "name": "Audit Trail",
+            "endpoint": "/operations/audit-trail",
+            "description": "System activity log"
+          },
+          {
+            "id": 53,
+            "name": "User Activity",
+            "endpoint": "/operations/user-activity",
+            "description": "User-wise activity"
+          },
+          {
+            "id": 54,
+            "name": "Data Quality",
+            "endpoint": "/operations/data-quality",
+            "description": "Data completeness check"
+          },
+          {
+            "id": 55,
+            "name": "Document Aging",
+            "endpoint": "/operations/document-aging",
+            "description": "Age analysis of documents"
+          },
+          {
+            "id": 56,
+            "name": "Exception Report",
+            "endpoint": "/operations/exception-report",
+            "description": "Unusual transactions"
+          },
+          {
+            "id": 57,
+            "name": "Compliance Checklist",
+            "endpoint": "/operations/compliance-checklist",
+            "description": "Regulatory compliance"
+          },
+          {
+            "id": 58,
+            "name": "KPI Dashboard",
+            "endpoint": "/operations/kpi-dashboard",
+            "description": "Key performance indicators"
+          },
+          {
+            "id": 59,
+            "name": "Challan-Bill Mismatch",
+            "endpoint": "/operations/mismatch-report",
+            "description": "Discrepancy identification"
+          },
+          {
+            "id": 60,
+            "name": "Operations Summary",
+            "endpoint": "/operations/summary-dashboard",
+            "description": "Overall operations overview"
+          }
+        ]
+      }
+    ]
+  },
+  "GET /api/detailed-reports/catalog": {
+    "total_reports": 6,
+    "section_name": "Detailed Transaction Reports",
+    "reports": [
+      {
+        "id": "challans",
+        "name": "Challan Details",
+        "endpoint": "/challans",
+        "description": "Every challan with full line items, pricing, vehicle, party details"
+      },
+      {
+        "id": "bills",
+        "name": "Bill Details",
+        "endpoint": "/bills",
+        "description": "Every bill with line items, tax, discount, GST breakdown"
+      },
+      {
+        "id": "payments",
+        "name": "Payment Details",
+        "endpoint": "/payments",
+        "description": "Every payment with party, bank, reference, mode details"
+      },
+      {
+        "id": "expenses",
+        "name": "Expense Details",
+        "endpoint": "/expenses",
+        "description": "Every expense with category, description, party, mode"
+      },
+      {
+        "id": "receipts",
+        "name": "Receipt Details",
+        "endpoint": "/receipts",
+        "description": "Every govt receipt with deductions, RA bill, bank details"
+      },
+      {
+        "id": "inventory-transactions",
+        "name": "Inventory Transaction Details",
+        "endpoint": "/inventory-transactions",
+        "description": "Every stock transaction with items, quantities, rates"
+      }
+    ]
+  },
+  "GET /api/expense-reports/catalog": {
+    "total_reports": 10,
+    "section_name": "Expense Reports (Total Company Expenses)",
+    "reports": [
+      {
+        "id": 1,
+        "name": "Total Expense Summary",
+        "endpoint": "/summary",
+        "description": "All expenses: Supplier Bills + Non-supplier Payments + Daily Kharch"
+      },
+      {
+        "id": 2,
+        "name": "Site-wise Comparison",
+        "endpoint": "/by-site",
+        "description": "Total expense per site across all sources"
+      },
+      {
+        "id": 3,
+        "name": "Category Breakdown",
+        "endpoint": "/by-category",
+        "description": "Direct Cost vs Overhead vs Interest split"
+      },
+      {
+        "id": 4,
+        "name": "Monthly Trend",
+        "endpoint": "/monthly-trend",
+        "description": "Month-over-month expense trend (all sources)"
+      },
+      {
+        "id": 5,
+        "name": "Cash vs Accrual Split",
+        "endpoint": "/cash-vs-accrual",
+        "description": "Supplier bills (accrual) vs Payments (cash) vs Daily Kharch"
+      },
+      {
+        "id": 6,
+        "name": "Top Expenses",
+        "endpoint": "/top-expenses",
+        "description": "Largest expenses across all sources"
+      },
+      {
+        "id": 7,
+        "name": "Party-wise Expense",
+        "endpoint": "/by-party",
+        "description": "Expenses grouped by party (suppliers + others)"
+      },
+      {
+        "id": 8,
+        "name": "Verification Status",
+        "endpoint": "/checking-status",
+        "description": "Checked vs unchecked expense transactions"
+      },
+      {
+        "id": 9,
+        "name": "Daily Report",
+        "endpoint": "/daily",
+        "description": "Day-by-day expense register (all sources)"
+      },
+      {
+        "id": 10,
+        "name": "Budget vs Actual",
+        "endpoint": "/budget-vs-actual",
+        "description": "Expense against project work order values"
+      }
+    ]
+  },
+  "GET /api/inventory-reports/catalog": {
+    "total_reports": 10,
+    "section_name": "Inventory Reports",
+    "reports": [
+      {
+        "id": 1,
+        "name": "Stock Valuation",
+        "endpoint": "/valuation",
+        "description": "Current stock value across all sites and items"
+      },
+      {
+        "id": 2,
+        "name": "Stock Movement",
+        "endpoint": "/movement",
+        "description": "Inbound/outbound transaction register"
+      },
+      {
+        "id": 3,
+        "name": "Low Stock Alert",
+        "endpoint": "/low-stock",
+        "description": "Items below reorder level or out of stock"
+      },
+      {
+        "id": 4,
+        "name": "Item-wise Summary",
+        "endpoint": "/by-item",
+        "description": "Stock distribution by item across sites"
+      },
+      {
+        "id": 5,
+        "name": "Site-wise Distribution",
+        "endpoint": "/by-site",
+        "description": "Stock value and item count per site"
+      },
+      {
+        "id": 6,
+        "name": "Rate History",
+        "endpoint": "/rate-history",
+        "description": "Purchase rate fluctuations and variance"
+      },
+      {
+        "id": 7,
+        "name": "Supplier Purchase",
+        "endpoint": "/supplier-purchase",
+        "description": "Purchase breakdown by supplier"
+      },
+      {
+        "id": 8,
+        "name": "Consumption Analysis",
+        "endpoint": "/consumption",
+        "description": "Material consumption patterns"
+      },
+      {
+        "id": 9,
+        "name": "Dead Stock",
+        "endpoint": "/dead-stock",
+        "description": "Non-moving inventory identification"
+      },
+      {
+        "id": 10,
+        "name": "Transfer Summary",
+        "endpoint": "/transfers",
+        "description": "Inter-site stock transfer overview"
+      }
+    ]
+  },
+  "GET /api/roznamcha-reports/catalog": {
+    "total_reports": 5,
+    "section_name": "Roznamcha",
+    "reports": [
+      {
+        "id": 1,
+        "name": "Wallet Balances",
+        "endpoint": "/wallet-balances",
+        "description": "Current balance of all staff/site/office wallets"
+      },
+      {
+        "id": 2,
+        "name": "Transfers Summary",
+        "endpoint": "/transfers-summary",
+        "description": "Cash movement routes and volumes"
+      },
+      {
+        "id": 3,
+        "name": "Site Cash Spent",
+        "endpoint": "/site-expenses",
+        "description": "Expenses by site from roznamcha"
+      },
+      {
+        "id": 4,
+        "name": "Staff Cash Spent",
+        "endpoint": "/staff-expenses",
+        "description": "Expenses by staff wallet"
+      },
+      {
+        "id": 5,
+        "name": "Pending Unchecked",
+        "endpoint": "/pending-expenses",
+        "description": "Expense entries awaiting verification"
+      }
+    ]
+  },
+  "GET /api/p2-reports/catalog": {
+    "total_reports": 5,
+    "section_name": "P2",
+    "reports": [
+      {
+        "id": 1,
+        "name": "P2 Deal Summary",
+        "endpoint": "/deal-summary",
+        "description": "All deals with bill, commission, pending"
+      },
+      {
+        "id": 2,
+        "name": "P2 Pending (Outstanding)",
+        "endpoint": "/pending",
+        "description": "Open deals with aging"
+      },
+      {
+        "id": 3,
+        "name": "P2 Receipts Register",
+        "endpoint": "/receipts",
+        "description": "All receipts received"
+      },
+      {
+        "id": 4,
+        "name": "P2 Commission Cost",
+        "endpoint": "/commission-cost",
+        "description": "Commission as expense, YTD and rates"
+      },
+      {
+        "id": 5,
+        "name": "P2 Party Statement",
+        "endpoint": "/party-statement",
+        "description": "Single party deal + receipt statement"
+      }
+    ]
+  },
+  "GET /api/fd-bg-reports/catalog": {
+    "total_reports": 6,
+    "section_name": "FD & BG",
+    "reports": [
+      {
+        "id": 1,
+        "name": "FD Summary",
+        "endpoint": "/fd-summary",
+        "description": "Active FDs, principal, maturity overview"
+      },
+      {
+        "id": 2,
+        "name": "FD Maturity Calendar",
+        "endpoint": "/fd-maturity",
+        "description": "Upcoming FD maturities by days"
+      },
+      {
+        "id": 3,
+        "name": "FD Ledger (In/Out)",
+        "endpoint": "/fd-ledger",
+        "description": "Money blocked and released (not expense)"
+      },
+      {
+        "id": 4,
+        "name": "BG Summary",
+        "endpoint": "/bg-summary",
+        "description": "Active BGs, amounts, charges"
+      },
+      {
+        "id": 5,
+        "name": "BG Charges Register",
+        "endpoint": "/bg-charges",
+        "description": "Commission, GST, other charges by BG"
+      },
+      {
+        "id": 6,
+        "name": "FD Linked to BG",
+        "endpoint": "/fd-bg-linked",
+        "description": "FD-BG linkage overview"
+      }
+    ]
+  },
+  "GET /api/site-transfer-reports/catalog": {
+    "total_reports": 10,
+    "section_name": "Site to Site",
+    "reports": [
+      {
+        "id": 1,
+        "name": "Transfer Summary",
+        "endpoint": "/summary",
+        "description": "Total qty + value by period and status"
+      },
+      {
+        "id": 2,
+        "name": "In Transit",
+        "endpoint": "/in-transit",
+        "description": "Aging + pending receipt transfers"
+      },
+      {
+        "id": 3,
+        "name": "By Source Site",
+        "endpoint": "/by-source",
+        "description": "Transfers grouped by sending site"
+      },
+      {
+        "id": 4,
+        "name": "By Destination Site",
+        "endpoint": "/by-destination",
+        "description": "Transfers grouped by receiving site"
+      },
+      {
+        "id": 5,
+        "name": "Item-wise Transfers",
+        "endpoint": "/by-item",
+        "description": "Top items moved between sites"
+      },
+      {
+        "id": 6,
+        "name": "Transfer Register",
+        "endpoint": "/register",
+        "description": "Complete transfer list with status"
+      },
+      {
+        "id": 7,
+        "name": "Value Impact",
+        "endpoint": "/value-impact",
+        "description": "Source income vs destination expense"
+      },
+      {
+        "id": 8,
+        "name": "Warehouse Movement",
+        "endpoint": "/warehouse-movement",
+        "description": "Transfer routes and volumes"
+      },
+      {
+        "id": 9,
+        "name": "Delayed Receipts",
+        "endpoint": "/delayed-receipts",
+        "description": "In transit beyond threshold days"
+      },
+      {
+        "id": 10,
+        "name": "Exceptions",
+        "endpoint": "/exceptions",
+        "description": "Zero value, same-site, missing items"
+      }
+    ]
+  },
+  "GET /api/admin/backups": {
+    "logs": [
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1353",
+        "started_at": "2026-02-16T13:53:32.824583+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1353.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1353.tar.gz",
+        "checksum": "6bb97a208b252890873a28a06e1e4fc1be1c8447fe58434dd6886f4a8642deba",
+        "size_mb": 0.02,
+        "duration_seconds": 0.1,
+        "error": null,
+        "ended_at": "2026-02-16T13:53:32.920707+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1353",
+          "created_at": "2026-02-16T13:53:32.824583+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 0,
+            "sites": 2,
+            "parties": 0,
+            "staff_advances": 0,
+            "p2_deals": 0,
+            "backup_logs": 10,
+            "interest_entries": 0,
+            "hsn_codes": 0,
+            "number_series": 0,
+            "site_transfers_v2": 0,
+            "stock_transfers": 0,
+            "roznamcha_entries": 0,
+            "designations": 14,
+            "site_party_mappings": 0,
+            "roznamcha_wallets": 0,
+            "permissions": 108,
+            "equipment": 0,
+            "stock_transactions": 0,
+            "bg_expenses": 0,
+            "fd_master": 0,
+            "item_supplier_mappings": 0,
+            "bills": 0,
+            "receivable_entries": 0,
+            "saved_filters": 0,
+            "vehicles": 0,
+            "stock_counts": 0,
+            "companies": 2,
+            "units": 0,
+            "items": 0,
+            "expense_categories": 0,
+            "projects": 2,
+            "fd_income": 0,
+            "bg_charges": 0,
+            "govt_receipts": 0,
+            "expenses": 0,
+            "p2_expenses": 0,
+            "inventory_stock": 0,
+            "item_categories": 0,
+            "labour_categories": 0,
+            "bg_master": 0,
+            "users": 3,
+            "roznamcha_expenses": 0,
+            "payments": 0,
+            "challans": 0,
+            "profit_settings": 0,
+            "loans": 0,
+            "audit_logs": 16,
+            "user_settings": 0,
+            "salary_entries": 0,
+            "p2_receipts": 0,
+            "payment_types": 0,
+            "item_unit_mappings": 0
+          },
+          "total_docs": 157,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1332",
+        "started_at": "2026-02-16T13:32:19.329623+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1332.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1332.tar.gz",
+        "checksum": "c8ddbba9bf415bd9d800884030e8ef15056e4f5aeb5724a379e89ea689161e2f",
+        "size_mb": 0.02,
+        "duration_seconds": 0.1,
+        "error": null,
+        "ended_at": "2026-02-16T13:32:19.426129+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1332",
+          "created_at": "2026-02-16T13:32:19.329623+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 0,
+            "sites": 2,
+            "parties": 0,
+            "staff_advances": 0,
+            "p2_deals": 0,
+            "backup_logs": 9,
+            "interest_entries": 0,
+            "hsn_codes": 0,
+            "number_series": 0,
+            "site_transfers_v2": 0,
+            "stock_transfers": 0,
+            "roznamcha_entries": 0,
+            "designations": 14,
+            "site_party_mappings": 0,
+            "roznamcha_wallets": 0,
+            "permissions": 108,
+            "equipment": 0,
+            "stock_transactions": 0,
+            "bg_expenses": 0,
+            "fd_master": 0,
+            "item_supplier_mappings": 0,
+            "bills": 0,
+            "receivable_entries": 0,
+            "saved_filters": 0,
+            "vehicles": 0,
+            "stock_counts": 0,
+            "companies": 2,
+            "units": 0,
+            "items": 0,
+            "expense_categories": 0,
+            "projects": 2,
+            "fd_income": 0,
+            "bg_charges": 0,
+            "govt_receipts": 0,
+            "expenses": 0,
+            "p2_expenses": 0,
+            "inventory_stock": 0,
+            "item_categories": 0,
+            "labour_categories": 0,
+            "bg_master": 0,
+            "users": 3,
+            "roznamcha_expenses": 0,
+            "payments": 0,
+            "challans": 0,
+            "profit_settings": 0,
+            "loans": 0,
+            "audit_logs": 13,
+            "user_settings": 0,
+            "salary_entries": 0,
+            "p2_receipts": 0,
+            "payment_types": 0,
+            "item_unit_mappings": 0
+          },
+          "total_docs": 153,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1331",
+        "started_at": "2026-02-16T13:31:33.825275+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1331.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1331.tar.gz",
+        "checksum": "a4a31e53e87579f0fea43a5707f8c26b8b7c94685de3a233e586a1468da88a44",
+        "size_mb": 0.02,
+        "duration_seconds": 0.1,
+        "error": null,
+        "ended_at": "2026-02-16T13:31:33.958520+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1331",
+          "created_at": "2026-02-16T13:31:33.825275+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 0,
+            "sites": 2,
+            "parties": 0,
+            "staff_advances": 0,
+            "p2_deals": 0,
+            "backup_logs": 8,
+            "interest_entries": 0,
+            "hsn_codes": 0,
+            "number_series": 0,
+            "site_transfers_v2": 0,
+            "stock_transfers": 0,
+            "roznamcha_entries": 0,
+            "designations": 14,
+            "site_party_mappings": 0,
+            "roznamcha_wallets": 0,
+            "permissions": 108,
+            "equipment": 0,
+            "stock_transactions": 0,
+            "bg_expenses": 0,
+            "fd_master": 0,
+            "item_supplier_mappings": 0,
+            "bills": 0,
+            "receivable_entries": 0,
+            "saved_filters": 0,
+            "vehicles": 0,
+            "stock_counts": 0,
+            "companies": 2,
+            "units": 0,
+            "items": 0,
+            "expense_categories": 0,
+            "projects": 2,
+            "fd_income": 0,
+            "bg_charges": 0,
+            "govt_receipts": 0,
+            "expenses": 0,
+            "p2_expenses": 0,
+            "inventory_stock": 0,
+            "item_categories": 0,
+            "labour_categories": 0,
+            "bg_master": 0,
+            "users": 3,
+            "roznamcha_expenses": 0,
+            "payments": 0,
+            "challans": 0,
+            "profit_settings": 0,
+            "loans": 0,
+            "audit_logs": 12,
+            "user_settings": 0,
+            "salary_entries": 0,
+            "p2_receipts": 0,
+            "payment_types": 0,
+            "item_unit_mappings": 0
+          },
+          "total_docs": 151,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "PRODUCTION_WIPE",
+        "started_at": "2026-02-16T12:42:53.149038+00:00",
+        "status": "SUCCESS",
+        "metadata": {
+          "wiped": [
+            {
+              "collection": "audit_logs",
+              "deleted": 100933
+            },
+            {
+              "collection": "bank_accounts",
+              "deleted": 59
+            },
+            {
+              "collection": "bg_charges",
+              "deleted": 5007
+            },
+            {
+              "collection": "bg_expenses",
+              "deleted": 7
+            },
+            {
+              "collection": "bg_master",
+              "deleted": 806
+            },
+            {
+              "collection": "bills",
+              "deleted": 50067
+            },
+            {
+              "collection": "challans",
+              "deleted": 40066
+            },
+            {
+              "collection": "companies",
+              "deleted": 3
+            },
+            {
+              "collection": "designations",
+              "deleted": 80
+            },
+            {
+              "collection": "equipment",
+              "deleted": 35
+            },
+            {
+              "collection": "expense_categories",
+              "deleted": 39
+            },
+            {
+              "collection": "expenses",
+              "deleted": 30056
+            },
+            {
+              "collection": "fd_income",
+              "deleted": 1
+            },
+            {
+              "collection": "fd_master",
+              "deleted": 503
+            },
+            {
+              "collection": "govt_receipts",
+              "deleted": 10027
+            },
+            {
+              "collection": "hsn_codes",
+              "deleted": 38
+            },
+            {
+              "collection": "interest_entries",
+              "deleted": 89
+            },
+            {
+              "collection": "inventory_stock",
+              "deleted": 8
+            },
+            {
+              "collection": "item_categories",
+              "deleted": 39
+            },
+            {
+              "collection": "item_supplier_mappings",
+              "deleted": 6
+            },
+            {
+              "collection": "item_unit_mappings",
+              "deleted": 29
+            },
+            {
+              "collection": "items",
+              "deleted": 432
+            },
+            {
+              "collection": "labour_categories",
+              "deleted": 35
+            },
+            {
+              "collection": "loans",
+              "deleted": 2
+            },
+            {
+              "collection": "number_series",
+              "deleted": 31
+            },
+            {
+              "collection": "p2_deals",
+              "deleted": 2014
+            },
+            {
+              "collection": "p2_expenses",
+              "deleted": 12
+            },
+            {
+              "collection": "p2_receipts",
+              "deleted": 11
+            },
+            {
+              "collection": "parties",
+              "deleted": 1092
+            },
+            {
+              "collection": "payment_types",
+              "deleted": 19
+            },
+            {
+              "collection": "payments",
+              "deleted": 60059
+            },
+            {
+              "collection": "permissions",
+              "deleted": 203
+            },
+            {
+              "collection": "profit_settings",
+              "deleted": 1
+            },
+            {
+              "collection": "projects",
+              "deleted": 6
+            },
+            {
+              "collection": "receivable_entries",
+              "deleted": 9
+            },
+            {
+              "collection": "roznamcha_entries",
+              "deleted": 20075
+            },
+            {
+              "collection": "roznamcha_expenses",
+              "deleted": 15
+            },
+            {
+              "collection": "roznamcha_wallets",
+              "deleted": 35
+            },
+            {
+              "collection": "salary_entries",
+              "deleted": 3513
+            },
+            {
+              "collection": "site_party_mappings",
+              "deleted": 19
+            },
+            {
+              "collection": "site_transfers_v2",
+              "deleted": 15
+            },
+            {
+              "collection": "sites",
+              "deleted": 54
+            },
+            {
+              "collection": "staff_advances",
+              "deleted": 29
+            },
+            {
+              "collection": "stock_counts",
+              "deleted": 58
+            },
+            {
+              "collection": "stock_transactions",
+              "deleted": 50198
+            },
+            {
+              "collection": "stock_transfers",
+              "deleted": 44
+            },
+            {
+              "collection": "units",
+              "deleted": 54
+            },
+            {
+              "collection": "user_settings",
+              "deleted": 1
+            },
+            {
+              "collection": "users",
+              "deleted": 3
+            },
+            {
+              "collection": "vehicles",
+              "deleted": 23
+            }
+          ],
+          "backup": "ERP_BACKUP_production_2026-02-16_1242",
+          "remaining_docs": 0
+        },
+        "error": null
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1242",
+        "started_at": "2026-02-16T12:42:45.889021+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1242.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1242.tar.gz",
+        "checksum": "071858552e1ac0aac988c0c32835744b8ac74712067ef4ad390a8a1b47fde9cb",
+        "size_mb": 28.21,
+        "duration_seconds": 2.3,
+        "error": null,
+        "ended_at": "2026-02-16T12:42:48.209353+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1242",
+          "created_at": "2026-02-16T12:42:45.889021+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 54,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "backup_logs": 6,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 80,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 203,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 3,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 6,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 3,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100933,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375966,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1240",
+        "started_at": "2026-02-16T12:40:07.320422+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1240.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1240.tar.gz",
+        "checksum": "b797b4917ac29a2fd23f42c24d580e5ead38284a0f8fc1e94e7741bac224eacc",
+        "size_mb": 28.21,
+        "duration_seconds": 2.4,
+        "error": null,
+        "ended_at": "2026-02-16T12:40:09.704269+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1240",
+          "created_at": "2026-02-16T12:40:07.320422+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 53,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "backup_logs": 5,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 73,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 149,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 2,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 5,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 2,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100930,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375897,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1225",
+        "started_at": "2026-02-16T12:25:04.513584+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1225.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1225.tar.gz",
+        "checksum": "9a7c519267fe3bfdec36f95c77e36f3f1b1083d7633c2f219b0f082a8eb1cf6c",
+        "size_mb": 28.21,
+        "duration_seconds": 2.3,
+        "error": null,
+        "ended_at": "2026-02-16T12:25:06.812211+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1225",
+          "created_at": "2026-02-16T12:25:04.513584+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 53,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "backup_logs": 4,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 73,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 149,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 2,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 5,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 2,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100927,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375893,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1219",
+        "started_at": "2026-02-16T12:19:02.757247+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1219.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1219.tar.gz",
+        "checksum": "c8b6c60f3d6a3f98eb66f0cac690ae53d25710c3da16c6a274cbb72bfb629296",
+        "size_mb": 28.21,
+        "duration_seconds": 2.4,
+        "error": null,
+        "ended_at": "2026-02-16T12:19:05.167991+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1219",
+          "created_at": "2026-02-16T12:19:02.757247+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 53,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "backup_logs": 3,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 73,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 149,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 2,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 5,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 2,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100922,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375887,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1156",
+        "started_at": "2026-02-16T11:56:29.763707+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1156.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1156.tar.gz",
+        "checksum": "bf81599ea24a4cdf734ac2259df883af20513cd05357926bdd2c6bcab3e81664",
+        "size_mb": 28.21,
+        "duration_seconds": 2.5,
+        "error": null,
+        "ended_at": "2026-02-16T11:56:32.217694+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1156",
+          "created_at": "2026-02-16T11:56:29.763707+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 53,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "backup_logs": 2,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 73,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 149,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 2,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 5,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 2,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100907,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375871,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1156",
+        "started_at": "2026-02-16T11:56:01.906067+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1156.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1156.tar.gz",
+        "checksum": "124cfc2d074c669eb681ade013566c57153b2d1a36eae0646ffccf15cafe0b9a",
+        "size_mb": 28.21,
+        "duration_seconds": 2.3,
+        "error": null,
+        "ended_at": "2026-02-16T11:56:04.211093+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1156",
+          "created_at": "2026-02-16T11:56:01.906067+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 52,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 53,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "backup_logs": 1,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 73,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 149,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 2,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 5,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 2,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100906,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375869,
+          "mongo_version": "7.0"
+        }
+      },
+      {
+        "backup_name": "ERP_BACKUP_production_2026-02-16_1155",
+        "started_at": "2026-02-16T11:55:51.563521+00:00",
+        "status": "SUCCESS",
+        "local_path": "/app/backups/local/ERP_BACKUP_production_2026-02-16_1155.tar.gz",
+        "server_path": "/app/backups/server/ERP_BACKUP_production_2026-02-16_1155.tar.gz",
+        "checksum": "88d78d17fe75646a7a6216c05b558bda1b940fb985db7f1078c3a5e99d9b9d14",
+        "size_mb": 28.21,
+        "duration_seconds": 2.4,
+        "error": null,
+        "ended_at": "2026-02-16T11:55:53.947858+00:00",
+        "metadata": {
+          "backup_name": "ERP_BACKUP_production_2026-02-16_1155",
+          "created_at": "2026-02-16T11:55:51.563521+00:00",
+          "db_name": "test_database",
+          "env": "production",
+          "collections": 51,
+          "doc_counts": {
+            "bank_accounts": 59,
+            "sites": 53,
+            "parties": 1092,
+            "staff_advances": 29,
+            "p2_deals": 2014,
+            "interest_entries": 89,
+            "hsn_codes": 38,
+            "number_series": 31,
+            "site_transfers_v2": 15,
+            "stock_transfers": 44,
+            "roznamcha_entries": 20075,
+            "designations": 73,
+            "site_party_mappings": 19,
+            "roznamcha_wallets": 35,
+            "permissions": 149,
+            "equipment": 35,
+            "stock_transactions": 50198,
+            "bg_expenses": 7,
+            "fd_master": 503,
+            "item_supplier_mappings": 6,
+            "bills": 50067,
+            "receivable_entries": 9,
+            "saved_filters": 0,
+            "vehicles": 23,
+            "stock_counts": 58,
+            "companies": 2,
+            "units": 54,
+            "items": 432,
+            "expense_categories": 39,
+            "projects": 5,
+            "fd_income": 1,
+            "bg_charges": 5007,
+            "govt_receipts": 10027,
+            "expenses": 30056,
+            "p2_expenses": 12,
+            "inventory_stock": 8,
+            "item_categories": 39,
+            "labour_categories": 35,
+            "bg_master": 806,
+            "users": 2,
+            "roznamcha_expenses": 15,
+            "payments": 60059,
+            "challans": 40066,
+            "profit_settings": 1,
+            "loans": 2,
+            "audit_logs": 100905,
+            "user_settings": 1,
+            "salary_entries": 3513,
+            "p2_receipts": 11,
+            "payment_types": 19,
+            "item_unit_mappings": 29
+          },
+          "total_docs": 375867,
+          "mongo_version": "7.0"
+        }
+      }
+    ],
+    "files": [
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1353.tar.gz",
+        "location": "local",
+        "size_mb": 0.02,
+        "modified": "2026-02-16T13:53:32.917338+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1332.tar.gz",
+        "location": "local",
+        "size_mb": 0.02,
+        "modified": "2026-02-16T13:32:19.423327+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1331.tar.gz",
+        "location": "local",
+        "size_mb": 0.02,
+        "modified": "2026-02-16T13:31:33.955327+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1242.tar.gz",
+        "location": "local",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:42:48.106303+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1240.tar.gz",
+        "location": "local",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:40:09.575302+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1225.tar.gz",
+        "location": "local",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:25:06.716295+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1219.tar.gz",
+        "location": "local",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:19:04.956292+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1156.tar.gz",
+        "location": "local",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T11:56:31.936281+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1155.tar.gz",
+        "location": "local",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T11:55:53.847281+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1353.tar.gz",
+        "location": "server",
+        "size_mb": 0.02,
+        "modified": "2026-02-16T13:53:32.917338+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1332.tar.gz",
+        "location": "server",
+        "size_mb": 0.02,
+        "modified": "2026-02-16T13:32:19.423327+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1331.tar.gz",
+        "location": "server",
+        "size_mb": 0.02,
+        "modified": "2026-02-16T13:31:33.955327+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1242.tar.gz",
+        "location": "server",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:42:48.106303+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1240.tar.gz",
+        "location": "server",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:40:09.575302+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1225.tar.gz",
+        "location": "server",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:25:06.716295+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1219.tar.gz",
+        "location": "server",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T12:19:04.956292+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1156.tar.gz",
+        "location": "server",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T11:56:31.936281+00:00"
+      },
+      {
+        "filename": "ERP_BACKUP_production_2026-02-16_1155.tar.gz",
+        "location": "server",
+        "size_mb": 28.21,
+        "modified": "2026-02-16T11:55:53.847281+00:00"
+      }
+    ],
+    "config": {
+      "local_path": "/app/backups/local",
+      "server_path": "/app/backups/server",
+      "retention_days": 90,
+      "db_name": "test_database"
+    }
+  },
+  "GET /api/masters/smart/parties": {
+    "parties": []
+  },
+  "GET /api/masters/smart/items": {
+    "items": []
+  },
+  "GET /api/profit-settings": {
+    "settings": {
+      "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+      "revenue_basis": "gross",
+      "party_type_rules": {
+        "supplier": "bill_based",
+        "subcontractor": "payment_based",
+        "labour_contractor": "payment_based",
+        "staff": "payment_based",
+        "lender": "payment_based",
+        "other": "payment_based"
+      },
+      "cost_categories": {
+        "supplier_bill": "direct_cost",
+        "labour_payment": "direct_cost",
+        "subcontractor_payment": "direct_cost",
+        "staff_salary": "overhead",
+        "staff_advance": "overhead",
+        "staff_reimbursement": "overhead",
+        "interest_payment": "interest",
+        "loan_repayment": "exclude",
+        "rent_payment": "overhead",
+        "equipment_hire": "direct_cost",
+        "vehicle_hire": "direct_cost",
+        "petty_cash": "overhead",
+        "security_deposit": "exclude",
+        "emd_tender": "exclude",
+        "insurance": "overhead",
+        "govt_fee": "overhead",
+        "miscellaneous": "overhead",
+        "tax_payment": "overhead"
+      },
+      "daily_kharch_category": "overhead"
+    }
+  },
+  "GET /api/cache/stats": {
+    "type": "in-memory",
+    "entries": 1,
+    "total_stored": 1,
+    "hits": 0,
+    "misses": 1,
+    "hit_rate": 0.0
+  },
+  "GET /api/masters/units": {
+    "units": []
+  },
+  "GET /api/masters/item-categories": {
+    "categories": []
+  },
+  "GET /api/masters/expense-categories": {
+    "categories": []
+  },
+  "GET /api/masters/labour-categories": {
+    "categories": []
+  },
+  "GET /api/masters/hsn-codes": {
+    "hsn_codes": []
+  },
+  "GET /api/masters/departments": {
+    "departments": []
+  },
+  "GET /api/masters/vehicles": {
+    "vehicles": []
+  },
+  "GET /api/masters/equipment": {
+    "equipment": []
+  },
+  "GET /api/masters/cost-centers": {
+    "cost_centers": []
+  },
+  "GET /api/masters/rate-contracts": {
+    "contracts": []
+  },
+  "GET /api/masters/item-unit-mappings": {
+    "mappings": []
+  },
+  "GET /api/masters/item-supplier-mappings": {
+    "mappings": []
+  },
+  "GET /api/masters/site-party-mappings": {
+    "mappings": []
+  },
+  "GET /api/saved-filters": {
+    "filters": []
+  }
+}
