@@ -12,6 +12,7 @@ from collections import defaultdict
 import os, io
 
 from profit_engine import calculate_profit, calculate_profit_by_site
+from cache import report_cache, cache_key
 
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
 
