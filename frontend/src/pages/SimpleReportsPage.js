@@ -153,9 +153,9 @@ const SimpleReportsPage = () => {
   const openReport = (sec, rpt) => { setSection(sec); setReport(rpt); setFilters(f => ({...f, site_ids: [], supplier_ids: [], party_ids: [], item_ids: [], party_type: [], payment_types: [], bank_ids: [], checked: 'all'})); setTimeout(() => loadReport(rpt), 0); };
 
   const handleExport = async (format) => {
-    if (!data || !report) return;
+    if (!reportData || !report) return;
     try {
-      const res = await api.post('/api/export/report', { report_name: report.name, data, format }, { responseType: 'blob' });
+      const res = await api.post('/api/export/report', { report_name: report.name, data: reportData, format }, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a'); a.href = url;
       a.download = `${report.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
