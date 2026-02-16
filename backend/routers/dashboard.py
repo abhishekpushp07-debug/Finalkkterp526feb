@@ -36,6 +36,12 @@ async def get_dashboard_stats(
     td = to_date or _date_today()
     sites = _parse_multi(site_ids)
 
+    # Check cache (60s TTL for dashboard)
+    ck = cache_key("dash:stats", cid, sites=sites, fd=fd, td=td)
+    cached = await report_cache.get(ck)
+    if cached:
+        return cached
+
     def _q(date_field):
         q = {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}
         if sites:
