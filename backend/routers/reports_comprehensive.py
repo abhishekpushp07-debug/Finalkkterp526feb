@@ -138,7 +138,7 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
     site_pnl = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
     site_pnl_data = [{"site_name": s["site_name"], "income": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_expense": s["total_expense"], "profit": s["net_profit"]} for s in site_pnl if s["revenue"] or s["total_expense"]]
 
-    return {
+    result = {
         "report_name": "Financial Summary Dashboard",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
