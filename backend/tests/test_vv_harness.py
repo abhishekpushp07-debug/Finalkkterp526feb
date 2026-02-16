@@ -576,10 +576,9 @@ class TestH4Reports:
         r = httpx.get(f"{BASE_URL}{path}", headers=headers, timeout=15)
         assert r.status_code == 200, f"{path}: {r.status_code} {r.text[:200]}"
 
-    # Party reports
+    # Party reports (transaction-summary requires party_id param, tested separately)
     PARTY_REPORTS = [
         "/api/reports/parties/supplier-analysis",
-        "/api/reports/parties/transaction-summary",
         "/api/reports/parties/outstanding-summary",
         "/api/reports/parties/payment-history",
         "/api/reports/parties/credit-analysis",
@@ -590,6 +589,14 @@ class TestH4Reports:
         "/api/reports/parties/subcontractor-analysis",
         "/api/reports/parties/labour-contractor-analysis",
     ]
+
+    def test_party_transaction_summary_with_param(self, headers, parties):
+        """Transaction summary requires party_id."""
+        if not parties:
+            pytest.skip("No parties")
+        pid = parties[0]["id"]
+        r = httpx.get(f"{BASE_URL}/api/reports/parties/transaction-summary", headers=headers, params={"party_id": pid}, timeout=15)
+        assert r.status_code == 200, f"Transaction summary: {r.status_code} {r.text[:200]}"
 
     @pytest.mark.parametrize("path", PARTY_REPORTS)
     def test_party_report(self, headers, path):
@@ -898,8 +905,8 @@ class TestH10Modules:
         r = httpx.get(f"{BASE_URL}/api/roznamcha/wallets", headers=headers)
         assert r.status_code == 200
 
-    def test_roznamcha_entries(self, headers):
-        r = httpx.get(f"{BASE_URL}/api/roznamcha/entries", headers=headers)
+    def test_roznamcha_expenses(self, headers):
+        r = httpx.get(f"{BASE_URL}/api/roznamcha/expenses", headers=headers)
         assert r.status_code == 200
 
     def test_p2_deals(self, headers):
