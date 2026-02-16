@@ -492,9 +492,18 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
-async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Party ledger with optional site filter. site_ids = comma-separated site IDs."""
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
+
+    # Parse site filter
+    site_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else []
+
+    # Build site name map (batch lookup)
+    all_sites = await db.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    site_map = {s["id"]: s["name"] for s in all_sites}
+
     entries = []
     bill_query = {"company_id": user["company_id"], "party_id": party_id}
     payment_query = {"company_id": user["company_id"], "party_id": party_id}
@@ -504,14 +513,20 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     if to_date:
         bill_query.setdefault("bill_date", {})["$lte"] = to_date
         payment_query.setdefault("payment_date", {})["$lte"] = to_date
-    bills = await db.bills.find(bill_query, {"_id": 0}).to_list(1000)
+    if site_filter:
+        bill_query["site_id"] = {"$in": site_filter}
+        payment_query["site_id"] = {"$in": site_filter}
+
+    bills = await db.bills.find(bill_query, {"_id": 0}).to_list(5000)
     for b in bills:
-        site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
-        entries.append({"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {site['name'] if site else 'N/A'}", "remarks": b.get("remarks", ""), "debit": b.get("total_amount", 0), "credit": 0, "site_name": site["name"] if site else None})
-    payments = await db.payments.find(payment_query, {"_id": 0}).to_list(1000)
+        sname = site_map.get(b.get("site_id"), "N/A")
+        entries.append({"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {sname}", "remarks": b.get("remarks", ""), "debit": b.get("grand_total", b.get("total_amount", 0)), "credit": 0, "site_id": b.get("site_id"), "site_name": sname})
+
+    payments = await db.payments.find(payment_query, {"_id": 0}).to_list(5000)
     for p in payments:
-        site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
-        entries.append({"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {site['name'] if site else 'N/A'}", "remarks": p.get("remarks", ""), "debit": 0, "credit": p.get("amount", 0), "site_name": site["name"] if site else None})
+        sname = site_map.get(p.get("site_id"), "N/A")
+        entries.append({"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {sname}", "remarks": p.get("remarks", ""), "debit": 0, "credit": p.get("amount", 0), "site_id": p.get("site_id"), "site_name": sname})
+
     entries.sort(key=lambda x: x["date"])
     opening = party.get("opening_balance", 0)
     if party.get("opening_balance_type") == "dr": opening = -opening
@@ -519,4 +534,124 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     for e in entries:
         running = running + e["debit"] - e["credit"]
         e["balance"] = running
-    return {"party": {"id": party["id"], "name": party["name"], "party_type": party["party_type"], "opening_balance": party.get("opening_balance", 0), "opening_balance_type": party.get("opening_balance_type", "cr")}, "entries": entries, "summary": {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": running}}
+    return {"party": {"id": party["id"], "name": party["name"], "party_type": party["party_type"], "opening_balance": party.get("opening_balance", 0), "opening_balance_type": party.get("opening_balance_type", "cr")}, "entries": entries, "summary": {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": running}, "filters_applied": {"from_date": from_date, "to_date": to_date, "site_ids": site_filter}}
+
+
+@router.get("/ledgers/{party_id}/export/{fmt}")
+async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Export ledger as Excel or PDF with same filters as screen."""
+    from fastapi.responses import StreamingResponse
+    import io
+
+    # Reuse the ledger data
+    ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, user)
+    party = ledger_data["party"]
+    entries = ledger_data["entries"]
+    summary = ledger_data["summary"]
+    date_label = ""
+    if from_date and to_date: date_label = f"_{from_date}_to_{to_date}"
+    elif from_date: date_label = f"_from_{from_date}"
+    elif to_date: date_label = f"_to_{to_date}"
+    safe_name = party["name"].replace(" ", "_")[:30]
+
+    if fmt == "excel":
+        import xlsxwriter
+        output = io.BytesIO()
+        wb = xlsxwriter.Workbook(output, {"in_memory": True})
+        ws = wb.add_worksheet("Ledger")
+        title_f = wb.add_format({"bold": True, "font_size": 14, "font_color": "#1a365d"})
+        sub_f = wb.add_format({"font_size": 10, "font_color": "#64748b"})
+        hdr_f = wb.add_format({"bold": True, "bg_color": "#1e293b", "font_color": "white", "border": 1})
+        cell_f = wb.add_format({"border": 1})
+        money_f = wb.add_format({"border": 1, "num_format": "₹#,##0.00"})
+        bold_f = wb.add_format({"bold": True, "border": 1})
+        boldm_f = wb.add_format({"bold": True, "border": 1, "num_format": "₹#,##0.00"})
+
+        r = 0
+        ws.write(r, 0, f"Ledger: {party['name']}", title_f); r += 1
+        ws.write(r, 0, f"Type: {party['party_type'].replace('_',' ').title()}", sub_f); r += 1
+        if from_date or to_date:
+            ws.write(r, 0, f"Period: {from_date or 'Start'} to {to_date or 'End'}", sub_f); r += 1
+        site_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else []
+        if site_filter:
+            ws.write(r, 0, f"Sites: {len(site_filter)} selected", sub_f); r += 1
+        r += 1
+
+        cols = ["Date", "Type", "Ref No", "Site", "Description", "Debit", "Credit", "Balance"]
+        for ci, c in enumerate(cols):
+            ws.write(r, ci, c, hdr_f)
+            ws.set_column(ci, ci, 15 if ci < 5 else 14)
+        r += 1
+
+        # Opening balance row
+        ws.write(r, 0, "Opening Balance", bold_f)
+        for ci in range(1, 5): ws.write(r, ci, "", cell_f)
+        ws.write(r, 5, summary["opening_balance"] if summary["opening_balance"] >= 0 else 0, money_f)
+        ws.write(r, 6, abs(summary["opening_balance"]) if summary["opening_balance"] < 0 else 0, money_f)
+        ws.write(r, 7, abs(summary["opening_balance"]), money_f)
+        r += 1
+
+        for e in entries:
+            ws.write(r, 0, e["date"], cell_f)
+            ws.write(r, 1, e["type"].title(), cell_f)
+            ws.write(r, 2, e["ref_no"], cell_f)
+            ws.write(r, 3, e.get("site_name", ""), cell_f)
+            ws.write(r, 4, e.get("description", ""), cell_f)
+            ws.write(r, 5, e["debit"], money_f)
+            ws.write(r, 6, e["credit"], money_f)
+            ws.write(r, 7, abs(e["balance"]), money_f)
+            r += 1
+
+        # Totals
+        ws.write(r, 0, "Closing Balance", bold_f)
+        for ci in range(1, 5): ws.write(r, ci, "", bold_f)
+        ws.write(r, 5, summary["total_debit"], boldm_f)
+        ws.write(r, 6, summary["total_credit"], boldm_f)
+        ws.write(r, 7, abs(summary["closing_balance"]), boldm_f)
+
+        wb.close(); output.seek(0)
+        fname = f"Ledger_{safe_name}{date_label}.xlsx"
+        return StreamingResponse(output, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f'attachment; filename="{fname}"'})
+
+    elif fmt == "pdf":
+        from reportlab.lib.pagesizes import A4, landscape
+        from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.lib import colors
+        from reportlab.lib.units import mm
+
+        output = io.BytesIO()
+        doc = SimpleDocTemplate(output, pagesize=landscape(A4), leftMargin=10*mm, rightMargin=10*mm, topMargin=10*mm, bottomMargin=10*mm)
+        styles = getSampleStyleSheet()
+        ts = ParagraphStyle("T", parent=styles["Title"], fontSize=14, textColor=colors.HexColor("#1e293b"))
+        ss = ParagraphStyle("S", parent=styles["Normal"], fontSize=8, textColor=colors.HexColor("#64748b"))
+        cs = ParagraphStyle("C", parent=styles["Normal"], fontSize=7, leading=9)
+
+        elements = [Paragraph(f"Ledger: {party['name']}", ts)]
+        elements.append(Paragraph(f"Type: {party['party_type'].replace('_',' ').title()} | Period: {from_date or 'Start'} to {to_date or 'End'}", ss))
+        elements.append(Spacer(1, 8))
+
+        fmt_v = lambda v: f"₹{v:,.2f}" if isinstance(v, (int, float)) else str(v)
+        header = ["Date", "Type", "Ref No", "Site", "Description", "Debit", "Credit", "Balance"]
+        data = [header]
+        data.append(["Opening", "", "", "", "", fmt_v(summary["opening_balance"]) if summary["opening_balance"] >= 0 else "-", fmt_v(abs(summary["opening_balance"])) if summary["opening_balance"] < 0 else "-", fmt_v(abs(summary["opening_balance"]))])
+        for e in entries[:200]:
+            data.append([e["date"][:10], e["type"].title(), e["ref_no"], e.get("site_name","")[:15], e.get("description","")[:30], fmt_v(e["debit"]) if e["debit"] else "-", fmt_v(e["credit"]) if e["credit"] else "-", fmt_v(abs(e["balance"]))])
+        data.append(["Closing", "", "", "", "", fmt_v(summary["total_debit"]), fmt_v(summary["total_credit"]), fmt_v(abs(summary["closing_balance"]))])
+
+        cw = [55, 40, 60, 70, 120, 70, 70, 70]
+        t = Table(data, colWidths=cw)
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e293b")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, 0), 7), ("FONTSIZE", (0, 1), (-1, -1), 6.5), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, colors.HexColor("#f8fafc")]),
+            ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#f1f5f9")), ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ]))
+        elements.append(t)
+        if len(entries) > 200: elements.append(Paragraph(f"Showing 200 of {len(entries)} entries", ss))
+        doc.build(elements); output.seek(0)
+        fname = f"Ledger_{safe_name}{date_label}.pdf"
+        return StreamingResponse(output, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{fname}"'})
+    else:
+        raise HTTPException(status_code=400, detail="Format must be 'excel' or 'pdf'")
