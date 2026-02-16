@@ -41,6 +41,11 @@ async def expense_summary(
     sites: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None,
     checked: Optional[str] = None, user: dict = Depends(get_current_user)
 ):
+    cid = user["company_id"]
+    ck = cache_key("rpt:exp-summary", cid, sites=sites, df=date_from, dt=date_to, chk=checked)
+    cached = await report_cache.get(ck)
+    if cached:
+        return cached
     s = _parse(sites)
     p = await calculate_profit(user["company_id"], site_ids=s or None, date_from=date_from, date_to=date_to, checked=checked or "all")
     site_data = await calculate_profit_by_site(user["company_id"], date_from=date_from, date_to=date_to, checked=checked or "all")
