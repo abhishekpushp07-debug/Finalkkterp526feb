@@ -3,24 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { expenseAPI, formatCurrency, formatDate } from '../services/api';
-import { 
-  Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight
-} from 'lucide-react';
+import { Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
-const EXPENSE_CATEGORIES = [
-  'Fuel & Transport', 'Site Consumables', 'Office Supplies', 'Repairs & Maintenance',
-  'Food & Refreshments', 'Utilities', 'Travel', 'Miscellaneous', 'Labour Charges',
-  'Equipment Hire', 'Safety Equipment', 'Water Supply', 'Communication', 'Legal & Professional'
-];
+const EXPENSE_CATEGORIES = ['Fuel & Transport','Site Consumables','Office Supplies','Repairs & Maintenance','Food & Refreshments','Utilities','Travel','Miscellaneous','Labour Charges','Equipment Hire','Safety Equipment'];
 
 const ExpensesPage = () => {
   const navigate = useNavigate();
@@ -41,122 +31,74 @@ const ExpensesPage = () => {
       const response = await expenseAPI.getExpenses(params);
       setExpenses(response.data.expenses || []);
       setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
-    } catch (error) {
-      toast.error('Failed to load expenses');
-    } finally {
-      setLoading(false);
-    }
+    } catch { toast.error('Failed to load expenses'); }
+    finally { setLoading(false); }
   };
 
+  const handleCSV = () => {
+    if (!expenses.length) return;
+    const rows = [['Expense No','Date','Category','Site','Description','Mode','Amount','Status']];
+    expenses.forEach(e => rows.push([e.expense_no, e.expense_date, e.category, e.site_name, e.description, e.is_cash?'Cash':'Bank', e.amount, e.checked_status]));
+    const csv = rows.map(r => r.map(v => `"${v||''}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `expenses_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    toast.success('CSV exported');
+  };
+
+  const columns = [
+    { key: 'expense_no', label: 'Expense No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.expense_no}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-slate-900">{formatCurrency(r.amount)}</span> },
+    { key: 'expense_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.expense_date)}</span> },
+    { key: 'category', label: 'Category', priority: 2, render: r => <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">{r.category}</span> },
+    { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.site_name || '-'}</span> },
+    { key: 'description', label: 'Description', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.description}</span> },
+    { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
+    { key: 'actions', label: '', priority: 1, render: r => (
+      <div className="flex gap-1">
+        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/expenses/${r.id}`); }}><Eye className="w-4 h-4" /></Button>
+        {hasPermission('expense_create') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/expenses/${r.id}/edit`); }} data-testid={`edit-expense-${r.id}`}><Edit className="w-4 h-4" /></Button>}
+      </div>
+    )},
+  ];
+
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-4 sm:space-y-6 animate-slide-in" data-testid="expenses-page">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800" data-testid="expenses-title">Expenses</h1>
-          <p className="text-slate-500 mt-1">Manage office and site expenses</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800" data-testid="expenses-title">Daily Kharch</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">Manage office and site expenses</p>
         </div>
-        {hasPermission('expense_create') && (
-          <Button onClick={() => navigate('/expenses/new')} className="btn-glossy-accent" data-testid="new-expense-btn">
-            <Plus className="w-5 h-5 mr-2" />New Expense
-          </Button>
-        )}
-      </div>
-
-      <div className="glass-card p-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Select value={filters.site_id || "all"} onValueChange={(v) => setFilters({ ...filters, site_id: v === "all" ? "" : v })}>
-            <SelectTrigger data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sites</SelectItem>
-              {sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={filters.category || "all"} onValueChange={(v) => setFilters({ ...filters, category: v === "all" ? "" : v })}>
-            <SelectTrigger data-testid="filter-category"><SelectValue placeholder="All Categories" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {EXPENSE_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={filters.checked_status || "all"} onValueChange={(v) => setFilters({ ...filters, checked_status: v === "all" ? "" : v })}>
-            <SelectTrigger data-testid="filter-checked"><SelectValue placeholder="Check Status" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="unchecked">Unchecked</SelectItem>
-              <SelectItem value="checked">Checked</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button variant="outline" onClick={loadExpenses}><Filter className="w-4 h-4 mr-2" />Apply</Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={handleCSV} disabled={!expenses.length} data-testid="export-csv-btn"><Download className="w-4 h-4 mr-1" />CSV</Button>
+          {hasPermission('expense_create') && <Button onClick={() => navigate('/expenses/new')} className="btn-glossy-accent" data-testid="new-expense-btn"><Plus className="w-4 h-4 mr-1" />New Expense</Button>}
         </div>
       </div>
 
-      <div className="glass-card overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" />
-          </div>
-        ) : expenses.length === 0 ? (
-          <div className="text-center py-16">
-            <Wallet className="w-16 h-16 mx-auto text-slate-300 mb-4" />
-            <p className="text-slate-500">No expenses found</p>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full table-glossy">
-                <thead>
-                  <tr>
-                    <th>Expense No</th>
-                    <th>Date</th>
-                    <th>Category</th>
-                    <th>Site</th>
-                    <th>Description</th>
-                    <th>Mode</th>
-                    <th>Amount</th>
-                    <th>Check</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {expenses.map(exp => (
-                    <tr key={exp.id} className={exp.checked_status === 'unchecked' ? 'unchecked-entry' : ''} data-testid={`expense-row-${exp.id}`}>
-                      <td className="font-medium text-slate-800">{exp.expense_no}</td>
-                      <td>{formatDate(exp.expense_date)}</td>
-                      <td><span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">{exp.category}</span></td>
-                      <td>{exp.site_name || '-'}</td>
-                      <td className="max-w-48 truncate">{exp.description}</td>
-                      <td>{exp.is_cash ? 'Cash' : 'Bank'}</td>
-                      <td className="font-medium currency">{formatCurrency(exp.amount)}</td>
-                      <td>
-                        <span className={exp.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
-                          {exp.checked_status}
-                        </span>
-                      </td>
-                      <td>
-                        {hasPermission('expense_create') && (
-                          <Button size="sm" variant="ghost" onClick={() => navigate(`/expenses/${exp.id}/edit`)} data-testid={`edit-expense-${exp.id}`}><Edit className="w-4 h-4" /></Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {pagination.pages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
-                <p className="text-sm text-slate-500">
-                  Showing {(pagination.page - 1) * pagination.limit + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
-                </p>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" disabled={pagination.page === 1} onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}><ChevronLeft className="w-4 h-4" /></Button>
-                  <span className="text-sm text-slate-600">Page {pagination.page} of {pagination.pages}</span>
-                  <Button size="sm" variant="outline" disabled={pagination.page === pagination.pages} onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}><ChevronRight className="w-4 h-4" /></Button>
-                </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
+        <Select value={filters.site_id || "all"} onValueChange={v => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger><SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select>
+        <Select value={filters.category || "all"} onValueChange={v => setFilters(f => ({ ...f, category: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-category"><SelectValue placeholder="All Categories" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem>{EXPENSE_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+        <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-checked"><SelectValue placeholder="Status" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent></Select>
+        <div className="flex gap-1">
+          <Button variant="outline" className="h-9 flex-1" onClick={loadExpenses}><Filter className="w-4 h-4 mr-1" />Apply</Button>
+          <SavedFilters page="expenses" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page:1})); }} />
+        </div>
+      </div>
+
+      {loading ? <SkeletonTable rows={8} cols={6} /> : (
+        <ResponsiveTable columns={columns} data={expenses} testIdPrefix="expenses" emptyMessage="No expenses found"
+          onRowClick={r => navigate(`/expenses/${r.id}`)}
+          footer={pagination.total > 0 && (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-slate-500">Showing {(pagination.page-1)*pagination.limit+1}-{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
+                <span className="text-slate-600 text-xs">Page {pagination.page}/{pagination.pages}</span>
+                <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
               </div>
-            )}
-          </>
-        )}
-      </div>
+            </div>
+          )}
+        />
+      )}
     </div>
   );
 };
