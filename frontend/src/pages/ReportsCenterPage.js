@@ -335,6 +335,20 @@ const ReportsCenterPage = () => {
           </Button>
         </div>
 
+        {/* Advanced Optional Filters */}
+        <AdvancedFilters
+          filters={filters}
+          onChange={(k, v) => setFilters(f => ({ ...f, [k]: v }))}
+          onApply={() => loadReport(activeReport)}
+          config={[
+            { key: 'checked_status', label: 'Check Status', type: 'select', options: [{value:'checked',label:'Checked'},{value:'unchecked',label:'Unchecked'}] },
+            { key: 'amount_min', label: 'Amount Min', type: 'number', placeholder: 'Min' },
+            { key: 'amount_max', label: 'Amount Max', type: 'number', placeholder: 'Max' },
+            { key: 'keyword', label: 'Keyword / Ref', type: 'text', placeholder: 'Search remarks, ref #...' },
+            { key: 'payment_mode', label: 'Payment Mode', type: 'select', options: [{value:'cash',label:'Cash'},{value:'bank',label:'Bank'},{value:'upi',label:'UPI'}] },
+          ]}
+        />
+
         {/* Report Content */}
         {loading ? (
           <div className="flex items-center justify-center h-48"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
