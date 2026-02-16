@@ -63,9 +63,13 @@ class DesignationRequest(BaseModel):
 
 @router.post("/auth/signup/company")
 async def signup_company(request: CompanySignupRequest):
-    code = str(random.randint(1000, 9999))
-    while await db.companies.find_one({"code": code}):
-        code = str(random.randint(1000, 9999))
+    # Validate company_code format: exactly 4 digits
+    code = request.company_code.strip()
+    if not code.isdigit() or len(code) != 4:
+        raise HTTPException(status_code=400, detail="Company code must be exactly 4 digits (0000-9999)")
+    # Check uniqueness
+    if await db.companies.find_one({"code": code}):
+        raise HTTPException(status_code=400, detail=f"Company code {code} is already taken. Please choose another.")
     existing = await db.users.find_one({"phone": request.phone})
     if existing:
         raise HTTPException(status_code=400, detail="Phone number already registered")
