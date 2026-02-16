@@ -366,12 +366,14 @@ async def get_item_supplier_mappings(
     
     mappings = await db.item_supplier_mappings.find(query, {"_id": 0}).to_list(1000)
     
-    # Enrich with names
+    # Enrich with names (bulk prefetch)
+    _iids = {m.get("item_id") for m in mappings if m.get("item_id")}
+    _pids = {m.get("supplier_party_id") for m in mappings if m.get("supplier_party_id")}
+    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _iids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
     for m in mappings:
-        item = await db.items.find_one({"id": m["item_id"]}, {"_id": 0})
-        supplier = await db.parties.find_one({"id": m["supplier_party_id"]}, {"_id": 0})
-        m["item_name"] = item["name"] if item else None
-        m["supplier_name"] = supplier["name"] if supplier else None
+        m["item_name"] = _im.get(m.get("item_id"))
+        m["supplier_name"] = _pm.get(m.get("supplier_party_id"))
     
     return {"mappings": mappings}
 
