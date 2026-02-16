@@ -1,22 +1,21 @@
 # Construction ERP - Product Requirements Document
 
-## System Scale
-- 343 API endpoints, 66 pages, 50 DB collections, 119 indexes
-- 161 report endpoints, 218 automated V&V tests
-- 375K+ rows (50 sites, 1K+ parties, 50K bills, 60K payments)
+## System: 343 APIs, 66 pages, 50 collections, 161 reports, 218 V&V tests, 375K+ rows
 
-## V&V Status (Feb 2026)
-- 218/218 V&V tests PASS
-- 226/226 GET endpoints return 200 (0 server errors)
-- 15/15 key pages render without React Error Overlay
-- Console "hydration errors" = Emergent Platform dev instrumentation (not our code)
-- All 4 cached reports: 92-99% speedup on warm hits
+## Critical Fixes (Feb 2026)
+- [x] Bill/Challan detail: Shows grand_total (not total_amount), displays discount/freight/labour/other/GST breakdown
+- [x] P2 supplier-only: Server rejects non-supplier party_type with clear error
+- [x] P2 supplier summary: GET /api/p2/supplier-summary (aggregation per supplier)
+- [x] 30s verification cooldown (server + UI countdown)
+- [x] Roznamcha quick-actions on wallet cards
+- [x] Remarks in tables + ledger + checking page
+- [x] Report caching (4 hot endpoints, 92-99% speedup)
+- [x] ResponsiveTable on 10 pages, SavedFilters, CSV export, token refresh, RBAC
 
-## Key Features
-- 10 modules: Bills, Challans, Payments, Expenses, Receipts, Salary, FD, BG, P2, Roznamcha
-- ResponsiveTable on 10 pages (mobile card view)
-- Report caching (4 hot endpoints)
-- 30s verification cooldown (server + UI countdown)
-- Saved Filters, CSV export, token refresh, RBAC
+## Upcoming
+- Searchable dropdowns (SearchableSelect component)
+- Advanced report filters (collapsible section)
+- Site-to-site transfer as bill in bill list
+- 2-step site transfer workflow
 
 ## Auth: company_code + phone | Test: 1234 / 9876543210
