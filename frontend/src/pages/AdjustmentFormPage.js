@@ -1,26 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { inventoryAPI, itemAPI } from '../services/api';
+import { inventoryAPI } from '../services/api';
 import { ArrowLeft, ClipboardCheck, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 
 const AdjustmentFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
-  const [masterItems, setMasterItems] = useState([]);
   const [form, setForm] = useState({
     adjustment_date: new Date().toISOString().split('T')[0], site_id: '', adjustment_type: 'increase', remarks: '',
     items: [{ item_id: '', item_name: '', unit: 'nos', quantity: 0, reason: '' }]
   });
 
-  useEffect(() => { itemAPI.getItems().then(r => setMasterItems(r.data.items || [])); }, []);
+  useEffect(() => {}, []);
 
   const handleLineChange = (i, field, value) => {
     const lines = [...form.items];
@@ -68,10 +68,14 @@ const AdjustmentFormPage = () => {
             {form.items.map((line, i) => (
               <div key={i} className="p-4 bg-slate-50 rounded-xl grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
                 <div className="md:col-span-2 space-y-2"><Label>Item</Label>
-                  <Select value={line.item_id || "custom"} onValueChange={(v) => handleLineChange(i, 'item_id', v === "custom" ? "" : v)}>
-                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                    <SelectContent><SelectItem value="custom">-- Custom --</SelectItem>{masterItems.map(it => <SelectItem key={it.id} value={it.id}>{it.name}</SelectItem>)}</SelectContent>
-                  </Select>
+                  <ServerSelect
+                    endpoint="/api/masters/smart/items"
+                    responseKey="items"
+                    value={line.item_id}
+                    onValueChange={(v) => handleLineChange(i, 'item_id', v)}
+                    placeholder="Search item..."
+                    testId={`adj-item-${i}`}
+                  />
                   {!line.item_id && <Input value={line.item_name} onChange={(e) => handleLineChange(i, 'item_name', e.target.value)} placeholder="Name" className="mt-1" />}
                 </div>
                 <div className="space-y-2"><Label>Qty *</Label><Input type="number" step="0.01" value={line.quantity} onChange={(e) => handleLineChange(i, 'quantity', e.target.value)} /></div>
