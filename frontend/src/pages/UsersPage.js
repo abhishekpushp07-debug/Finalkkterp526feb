@@ -36,9 +36,9 @@ const UsersPage = () => {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [usersRes, pendingRes, desigRes, sitesRes] = await Promise.all([
