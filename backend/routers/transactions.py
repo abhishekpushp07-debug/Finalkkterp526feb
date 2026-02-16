@@ -466,6 +466,26 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
     entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not entry: raise HTTPException(status_code=404, detail="Entry not found")
+
+    # 30-second verification cooldown
+    created_at = entry.get("created_at", "")
+    if created_at:
+        try:
+            if created_at.endswith("Z"):
+                created_at = created_at[:-1] + "+00:00"
+            created_dt = datetime.fromisoformat(created_at)
+            if created_dt.tzinfo is None:
+                created_dt = created_dt.replace(tzinfo=timezone.utc)
+            now = datetime.now(timezone.utc)
+            elapsed = (now - created_dt).total_seconds()
+            if elapsed < 30:
+                remaining = int(30 - elapsed)
+                raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds")
+        except HTTPException:
+            raise
+        except Exception:
+            pass  # If date parsing fails, allow verification (legacy data)
+
     await collection.update_one({"id": entry_id}, {"$set": {"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat(), "checker_comment": request.comment}})
     return {"message": f"Entry marked as {request.checked_status}"}
 
