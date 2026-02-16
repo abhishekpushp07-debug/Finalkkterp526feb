@@ -48,9 +48,11 @@ async def get_loans(status: Optional[str] = None, user: dict = Depends(require_p
     query = {"company_id": user["company_id"]}
     if status: query["status"] = status
     loans = await db.loans.find(query, {"_id": 0}).to_list(100)
+    # Bulk prefetch lender parties (eliminates N+1)
+    lender_ids = {l.get("lender_party_id") for l in loans if l.get("lender_party_id")}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(lender_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if lender_ids else {}
     for loan in loans:
-        party = await db.parties.find_one({"id": loan["lender_party_id"]}, {"_id": 0})
-        loan["lender_name"] = party["name"] if party else None
+        loan["lender_name"] = party_map.get(loan.get("lender_party_id"))
     return {"loans": loans}
 
 @router.post("/loans")
@@ -90,9 +92,11 @@ async def get_staff_advances(staff_party_id: Optional[str] = None, status: Optio
     if staff_party_id: query["staff_party_id"] = staff_party_id
     if status: query["status"] = status
     advances = await db.staff_advances.find(query, {"_id": 0}).to_list(500)
+    # Bulk prefetch staff parties (eliminates N+1)
+    staff_ids = {a.get("staff_party_id") for a in advances if a.get("staff_party_id")}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(staff_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if staff_ids else {}
     for advance in advances:
-        party = await db.parties.find_one({"id": advance["staff_party_id"]}, {"_id": 0})
-        advance["staff_name"] = party["name"] if party else None
+        advance["staff_name"] = party_map.get(advance.get("staff_party_id"))
     return {"advances": advances}
 
 @router.post("/staff-advances")
