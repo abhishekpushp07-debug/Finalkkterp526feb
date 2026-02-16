@@ -33,8 +33,8 @@ const BillsPage = () => {
     finally { setLoading(false); }
   };
 
-  const typeLabels = { supplier_bill: 'Supplier', subcontractor_bill: 'Subcontractor', labour_bill: 'Labour', staff_claim: 'Staff Claim', office_expense: 'Office' };
-  const typeStyles = { supplier_bill: 'bg-sky-100 text-sky-700', subcontractor_bill: 'bg-pink-100 text-pink-700', labour_bill: 'bg-emerald-100 text-emerald-700', staff_claim: 'bg-yellow-100 text-yellow-700', office_expense: 'bg-slate-100 text-slate-700' };
+  const typeLabels = { supplier_bill: 'Supplier', subcontractor_bill: 'Subcontractor', labour_bill: 'Labour', staff_claim: 'Staff Claim', office_expense: 'Office', site_transfer_bill: 'Site Transfer' };
+  const typeStyles = { supplier_bill: 'bg-sky-100 text-sky-700', subcontractor_bill: 'bg-pink-100 text-pink-700', labour_bill: 'bg-emerald-100 text-emerald-700', staff_claim: 'bg-yellow-100 text-yellow-700', office_expense: 'bg-slate-100 text-slate-700', site_transfer_bill: 'bg-orange-100 text-orange-700' };
 
   const handleCSV = () => {
     if (!bills.length) return;
