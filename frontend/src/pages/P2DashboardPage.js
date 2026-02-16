@@ -29,7 +29,6 @@ const P2DashboardPage = () => {
   const [supplierData, setSupplierData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ date_from: '', date_to: '', party_id: '' });
-  const [parties, setParties] = useState([]);
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState('deals'); // 'deals' | 'suppliers'
 
