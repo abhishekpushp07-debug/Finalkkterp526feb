@@ -1,0 +1,76 @@
+{
+  "results": [
+    {
+      "path": "/api/health",
+      "p95": 20.7
+    },
+    {
+      "path": "/api/sites",
+      "p95": 40.5
+    },
+    {
+      "path": "/api/parties",
+      "p95": 50.9
+    },
+    {
+      "path": "/api/bills",
+      "p95": 81.5
+    },
+    {
+      "path": "/api/challans",
+      "p95": 99.1
+    },
+    {
+      "path": "/api/payments",
+      "p95": 101.0
+    },
+    {
+      "path": "/api/expenses",
+      "p95": 49.7
+    },
+    {
+      "path": "/api/salary/entries",
+      "p95": 36.0
+    },
+    {
+      "path": "/api/outstanding/payables",
+      "p95": 353.4
+    },
+    {
+      "path": "/api/dashboard/stats",
+      "p95": 261.4
+    },
+    {
+      "path": "/api/reports/site-profit",
+      "p95": 349.8
+    },
+    {
+      "path": "/api/reports/financial/summary",
+      "p95": 940.6
+    },
+    {
+      "path": "/api/expense-reports/summary",
+      "p95": 1680.0
+    },
+    {
+      "path": "/api/checking/pending",
+      "p95": 378.2
+    },
+    {
+      "path": "/api/p2/deals",
+      "p95": 27.1
+    },
+    {
+      "path": "/api/p2/supplier-summary",
+      "p95": 48.1
+    },
+    {
+      "path": "/api/roznamcha/wallets",
+      "p95": 29.2
+    },
+    {
+      "path": "/api/site-transfers",
+      "p95": 23.9
+    }
+  ]
+}
