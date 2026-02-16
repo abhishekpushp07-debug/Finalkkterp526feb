@@ -1,42 +1,26 @@
 # Construction ERP - Product Requirements Document
 
-## System: 351+ APIs, 67 pages, 52 collections, 161 reports, 218 V&V tests, 375K+ rows
+## System: 358 APIs, 67 pages, 52 collections, 160+ reports, 266 V&V+FRR tests, 375K+ rows
 
-## Recent: Block B+C+A Implementation (Feb 2026)
+## FRR Status: GO FOR LAUNCH (Feb 2026)
+- 266/266 tests PASS (218 V&V + 48 FRR campaign)
+- 0 crash, 0 data violations, 0 security bypasses
+- All p95 within SLA, dropdown search < 180ms
 
-### Block B: Ledger Site Filter + Export
-- `/api/ledgers/{party_id}` — added `site_ids` param (comma-separated, optional)
-- `/api/ledgers/{party_id}/export/excel` — Export with same filters as screen
-- `/api/ledgers/{party_id}/export/pdf` — Export with same filters as screen  
-- Frontend: LedgersPage with multi-select site filter, Excel/PDF buttons, Site column in table
-- Backward compatible: existing calls without site_ids work unchanged
+## Block B: Ledger Site Filter + Export (Feb 2026)
+- `/api/ledgers/{party_id}` — `site_ids` param (comma-separated, backward compatible)
+- `/api/ledgers/{party_id}/export/excel` + `/export/pdf` with same filters
+- Frontend: Multi-select site filter + Excel/PDF buttons
 
-### Block C: Company Detailed 40-Point Analysis + Site Summary
-- New endpoint: `/api/simple-reports/company/detailed-analysis`
-- Part A: 40 KPIs (revenue, expenses, profit, counts, cash position, outstanding, FD/BG/Loans)
-- Part B: 9-Column Site Summary Table (Bill Value, Non-Supplier Cost, Total Cost, Gross/Cheque Received, Difference, Status)
-- Office treated as site, execution sites first
-- Filters: date range, site_ids, include/exclude office
-- Export via existing universal export system
-- Added to Simple Reports catalog under "Company Profit & Summary"
+## Block C: 40-Point Analysis + Site Summary (Feb 2026)  
+- `/api/simple-reports/company/detailed-analysis` — 40 KPIs + 9-column site table
+- Status = Cheque Amount - (Bill Value + Payment), color-coded
+- Office as site, execution sites first
 
-### Block A: Backup & Restore System
-- Backend: `/app/backend/routers/backup.py` — full BackupService
-- mongodump + gzip archive → dual-write to local + server paths
-- SHA256 checksums with integrity validation
-- 90-day retention with safe cleanup (never deletes last 2 days)
-- Daily scheduler at 2 AM UTC (background thread)
-- Admin APIs: list, run-now, restore, cleanup, restore-yesterday
-- Frontend: `/settings/backups` — BackupPage with history table, Run Now, Restore dialog
-- Restore requires typed confirmation: "RESTORE ERP TO <DATE>"
-- backup_logs collection tracks all operations
+## Block A: Backup & Restore (Feb 2026)
+- mongodump + gzip → dual-write local + server → SHA256 checksums
+- 90-day retention, daily scheduler 2AM UTC
+- Admin UI at `/settings/backups`
 
-## Previous Features
-### Searchable Dropdowns (ALL 280+)
-- Client-side patch on Shadcn Select + ServerSelect for large datasets
-### AdvancedFilters (9 report pages + Ledger)
-### Mobile Optimization (CSS utilities)
-### CI Pipeline (ci_pipeline.sh — 218 tests)
-
+## Previous: Searchable Dropdowns, AdvancedFilters, Mobile Optimization, CI Pipeline
 ## Auth: company_code + phone | Test: 1234 / 9876543210
-## V&V: 218/218 PASS, 0 regressions
