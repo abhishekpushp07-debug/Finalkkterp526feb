@@ -7,6 +7,7 @@ import { Plus, Filter, FileText, Eye, Edit, CheckCircle, ArrowRightCircle, Chevr
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
 const ChallansPage = () => {
@@ -93,6 +94,7 @@ const ChallansPage = () => {
           <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent>
         </Select>
         <Button variant="outline" className="h-9" onClick={loadChallans}><Filter className="w-4 h-4 mr-1" />Apply</Button>
+        <SavedFilters page="challans" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
       </div>
 
       {loading ? <SkeletonTable rows={8} cols={6} /> : (
