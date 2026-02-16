@@ -1610,6 +1610,17 @@ async def audit_trail(period: str = "month", from_date: str = None, to_date: str
     by_action = _group_by(logs, "action", "id")
     by_module = _group_by(logs, "module", "id")
 
+    # Sanitize logs for JSON serialization (remove any embedded ObjectIds)
+    def sanitize(doc):
+        clean = {}
+        for k, v in doc.items():
+            if k in ("before_data", "after_data"):
+                continue  # Skip nested data that may contain ObjectIds
+            clean[k] = str(v) if hasattr(v, '__str__') and not isinstance(v, (str, int, float, bool, list, dict, type(None))) else v
+        return clean
+
+    safe_recent = [sanitize(l) for l in logs[:30]]
+
     return {
         "report_name": "Audit Trail Report",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
@@ -1617,7 +1628,7 @@ async def audit_trail(period: str = "month", from_date: str = None, to_date: str
             "summary": {"total_actions": len(logs)},
             "by_action": [{"action": k, "count": v["count"]} for k, v in by_action.items()],
             "by_module": [{"module": k, "count": v["count"]} for k, v in by_module.items()],
-            "recent": logs[:30],
+            "recent": safe_recent,
             "insights": [f"{len(logs)} audit entries in period"]
         }
     }
