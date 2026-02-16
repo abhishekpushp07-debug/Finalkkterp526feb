@@ -78,7 +78,7 @@ async def get_dashboard_stats(
 
     pending_users = await db.users.count_documents({"company_id": cid, "status": "pending"})
 
-    return {
+    result = {
         "challans": {"total": total_challans, "unchecked": unchecked_challans, "total_amount": ch_amt[0]["total"] if ch_amt else 0},
         "bills": {"total": total_bills, "unchecked": unchecked_bills, "total_amount": bl_amt[0]["total"] if bl_amt else 0},
         "payments": {"total": total_payments, "unchecked": unchecked_payments, "total_amount": py_amt[0]["total"] if py_amt else 0},
@@ -88,6 +88,8 @@ async def get_dashboard_stats(
         "total_unchecked": unchecked_challans + unchecked_bills + unchecked_payments + unchecked_expenses,
         "period": {"from": fd, "to": td}
     }
+    await report_cache.set(ck, result, ttl=60)
+    return result
 
 
 @router.get("/dashboard/recent-activity")
