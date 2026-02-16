@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatCurrency, formatDate, partyAPI } from '../services/api';
+import { formatCurrency, formatDate } from '../services/api';
 import {
   Plus, Loader2, FileText, Eye, Filter, Search,
   ChevronLeft, ChevronRight, DollarSign, TrendingDown, TrendingUp, Clock, Download
@@ -9,6 +9,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -49,7 +50,7 @@ const P2DashboardPage = () => {
     finally { setLoading(false); }
   };
 
-  useEffect(() => { load(); partyAPI.getParties('supplier').then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
+  useEffect(() => { load(); }, []);
 
   const filteredDeals = (data?.deals || []).filter(d =>
     !search || d.party?.toLowerCase().includes(search.toLowerCase()) || d.deal_no?.toLowerCase().includes(search.toLowerCase())
@@ -108,13 +109,16 @@ const P2DashboardPage = () => {
       <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-4" data-testid="p2-filters">
         <div>
           <label className="text-xs text-slate-500 block mb-1">Party</label>
-          <Select value={filters.party_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, party_id: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[180px] h-9" data-testid="filter-party"><SelectValue placeholder="All Parties" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Parties</SelectItem>
-              {parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <ServerSelect
+            endpoint="/api/masters/smart/parties"
+            params={{ party_type: 'supplier' }}
+            responseKey="parties"
+            value={filters.party_id}
+            onValueChange={v => setFilters(f => ({ ...f, party_id: v }))}
+            placeholder="All Parties"
+            testId="filter-party"
+            className="w-[180px]"
+          />
         </div>
         <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
