@@ -211,7 +211,7 @@ class TestH5_AllReports:
     @pytest.fixture(scope="class")
     def report_base_urls(self):
         return {
-            "Comprehensive": "/api/reports/comprehensive",
+            "Comprehensive": "/api/reports",
             "Simple": "/api/simple-reports",
             "Expense": "/api/reports/expense",
             "Inventory": "/api/reports/inventory",
