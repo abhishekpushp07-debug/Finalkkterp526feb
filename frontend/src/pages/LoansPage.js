@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { loanAPI, partyAPI, bankAPI, formatCurrency, formatDate } from '../services/api';
+import { loanAPI, bankAPI, formatCurrency, formatDate } from '../services/api';
 import { Plus, Landmark, Save, Loader2, ChevronDown, ChevronUp, DollarSign } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -8,6 +8,7 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 
 const LoansPage = () => {
@@ -30,8 +31,8 @@ const LoansPage = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [loansRes, partiesRes, banksRes] = await Promise.all([loanAPI.getLoans(), partyAPI.getParties('lender'), bankAPI.getBankAccounts()]);
-      setLoans(loansRes.data.loans || []); setParties(partiesRes.data.parties || []); setBanks(banksRes.data.bank_accounts || []);
+      const [loansRes, banksRes] = await Promise.all([loanAPI.getLoans(), bankAPI.getBankAccounts()]);
+      setLoans(loansRes.data.loans || []); setBanks(banksRes.data.bank_accounts || []);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
   };
@@ -156,7 +157,7 @@ const LoansPage = () => {
         <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>New Loan</DialogTitle></DialogHeader>
           <div className="space-y-4"><div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-2"><Label>Lender *</Label><Select value={form.lender_party_id} onValueChange={(v) => setForm({ ...form, lender_party_id: v })}><SelectTrigger data-testid="loan-lender"><SelectValue placeholder="Select lender" /></SelectTrigger><SelectContent>{parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select>{parties.length === 0 && <p className="text-xs text-yellow-600">Add lender parties first</p>}</div>
+            <div className="col-span-2 space-y-2"><Label>Lender *</Label><ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'lender' }} responseKey="parties" value={form.lender_party_id} onValueChange={(v) => setForm({ ...form, lender_party_id: v })} placeholder="Search lender..." testId="loan-lender" /></div>
             <div className="space-y-2"><Label>Principal *</Label><Input type="number" step="0.01" value={form.principal_amount} onChange={(e) => setForm({ ...form, principal_amount: parseFloat(e.target.value) || 0 })} data-testid="loan-principal" /></div>
             <div className="space-y-2"><Label>Rate (% p.a.) *</Label><Input type="number" step="0.01" value={form.interest_rate} onChange={(e) => setForm({ ...form, interest_rate: parseFloat(e.target.value) || 0 })} data-testid="loan-rate" /></div>
             <div className="space-y-2"><Label>Start Date *</Label><Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="input-glossy" required /></div>
