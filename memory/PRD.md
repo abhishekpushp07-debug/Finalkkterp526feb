@@ -2,19 +2,20 @@
 
 ## System: 343+ APIs, 66 pages, 50 collections, 161 reports, 218 V&V tests, 375K+ rows
 
-## All Fixes Completed (Feb 2026)
-- [x] Bill/Challan detail: grand_total with discount/freight/labour/other/GST breakdown
-- [x] P2 supplier-only validation (server-side)
-- [x] P2 supplier summary endpoint + Dashboard toggle (Deals ↔ Supplier Summary)
-- [x] P2 deal form filters to suppliers only
-- [x] Site-to-site transfers shown in Bills list with "Site Transfer" badge
-- [x] Bill detail shows source/dest site for site_to_site document_type
-- [x] 2-step site transfer: POST /api/site-transfers/{id}/quick-complete (atomic)
-- [x] SearchableSelect component (debounced, keyboard search, large dataset support)
-- [x] 30s verification cooldown (server + UI countdown)
-- [x] Roznamcha quick-actions on wallet cards
-- [x] Remarks in tables + ledger + checking
-- [x] Report caching (4 hot endpoints, 92-99% speedup)
-- [x] ResponsiveTable on 10 pages, SavedFilters, CSV export, token refresh, RBAC
+## Searchable Dropdowns
+- Patched Shadcn Select component globally: all 280+ dropdowns across 51 pages now have built-in search
+- Auto-activates when >5 options, type-to-filter, keyboard navigation, "No matches" state
+- Zero page-level code changes — single component patch
+
+## Advanced Filters
+- AdvancedFilters component on: ReportsCenterPage (60 reports), DetailedReportsPage, LedgersPage
+- Collapsible section with: amount min/max, keyword search, payment mode, check status
+- Active filter count badge, Clear All button
+
+## Quick-Complete (2-Step Transfer)
+- SiteTransferDetailPage: "Quick Complete (2-Step)" button for requested/approved transfers
+- Atomic: stock OUT + stock IN + bill creation + close in one operation
+- Confirmation dialog before execution
 
 ## Auth: company_code + phone | Test: 1234 / 9876543210
+## V&V: 218/218 PASS, 0/17 performance regressions
