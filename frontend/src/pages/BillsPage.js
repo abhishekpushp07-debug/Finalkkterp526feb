@@ -89,6 +89,7 @@ const BillsPage = () => {
           <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent>
         </Select>
         <Button variant="outline" className="h-9" onClick={loadBills}><Filter className="w-4 h-4 mr-1" />Apply</Button>
+        <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
       </div>
 
       {loading ? <SkeletonTable rows={8} cols={6} /> : (
