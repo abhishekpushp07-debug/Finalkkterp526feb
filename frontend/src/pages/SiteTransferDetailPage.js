@@ -86,12 +86,20 @@ const SiteTransferDetailPage = () => {
             <p className="text-sm text-slate-500">{formatDate(transfer.transfer_date)}</p>
           </div>
         </div>
-        {nextAction && (
-          <Button onClick={() => doAction(nextAction.action, nextAction.label)} disabled={acting} className={nextAction.color} data-testid="next-action-btn">
-            {acting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-            {nextAction.label}
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {(transfer.status === 'requested' || transfer.status === 'approved') && (
+            <Button onClick={doQuickComplete} disabled={acting} className="bg-teal-600 hover:bg-teal-700" data-testid="quick-complete-btn">
+              {acting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-1" />}
+              Quick Complete (2-Step)
+            </Button>
+          )}
+          {nextAction && (
+            <Button onClick={() => doAction(nextAction.action, nextAction.label)} disabled={acting} className={nextAction.color} data-testid="next-action-btn">
+              {acting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : null}
+              {nextAction.label}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Status Timeline */}
