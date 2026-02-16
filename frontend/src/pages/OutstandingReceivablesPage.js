@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
-import { outstandingAPI, partyAPI, formatCurrency, formatDate } from '../services/api';
+import { outstandingAPI, formatCurrency, formatDate } from '../services/api';
 import {
   Loader2, Filter, TrendingUp, Plus, X, Search, Phone
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 
 const receivableTypes = [
@@ -46,7 +47,6 @@ const OutstandingReceivablesPage = () => {
 
   useEffect(() => {
     load();
-    partyAPI.getParties().then(r => setParties(r.data?.parties || [])).catch(() => {});
     outstandingAPI.receivableEntries({}).then(r => setEntries(r.data?.entries || [])).catch(() => {});
   }, []);
 
@@ -220,13 +220,15 @@ const OutstandingReceivablesPage = () => {
                 </div>
                 <div>
                   <label className="text-xs text-slate-500 block mb-1">Party</label>
-                  <Select value={entryForm.party_id || 'none'} onValueChange={v => setEntryForm(f => ({ ...f, party_id: v === 'none' ? '' : v }))}>
-                    <SelectTrigger data-testid="entry-party"><SelectValue placeholder="Select party..." /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
-                      {parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <ServerSelect
+                    endpoint="/api/masters/smart/parties"
+                    responseKey="parties"
+                    subtitleKey="party_type"
+                    value={entryForm.party_id}
+                    onValueChange={v => setEntryForm(f => ({ ...f, party_id: v }))}
+                    placeholder="Search party..."
+                    testId="entry-party"
+                  />
                 </div>
                 <div>
                   <label className="text-xs text-slate-500 block mb-1">Site</label>
