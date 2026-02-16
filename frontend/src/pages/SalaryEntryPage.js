@@ -340,59 +340,29 @@ const SalaryEntryPage = () => {
 
       {/* Table */}
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>
+        <SkeletonTable rows={6} cols={5} />
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="salary-table">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Salary No</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Staff</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Month</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Amount</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Site</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Resolution</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Payment</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredEntries.length === 0 ? (
-                  <tr><td colSpan={8} className="py-12 text-center text-slate-400">No salary entries found</td></tr>
-                ) : filteredEntries.map((e, i) => (
-                  <tr key={e.id || i} className="border-b border-slate-100 hover:bg-slate-50" data-testid={`salary-row-${i}`}>
-                    <td className="py-3 px-4 font-mono text-xs text-indigo-600">{e.salary_no}</td>
-                    <td className="py-3 px-4">
-                      <p className="font-medium text-slate-800">{e.staff_name}</p>
-                    </td>
-                    <td className="py-3 px-4 text-slate-600">{e.salary_month}</td>
-                    <td className="py-3 px-4 text-right font-bold text-slate-900">{formatCurrency(e.amount)}</td>
-                    <td className="py-3 px-4">
-                      <span className="flex items-center gap-1 text-slate-600">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                        {e.site_name}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${resolutionColor[e.site_resolution] || 'bg-slate-100 text-slate-600'}`}>
-                        {e.site_resolution?.replace('_', ' ')}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-slate-600 capitalize">{e.payment_mode}</td>
-                    <td className="py-3 px-4 text-slate-500 text-xs">{formatDate(e.payment_date)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {filteredEntries.length > 0 && (
-            <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-between">
-              <span className="text-sm text-slate-600">{filteredEntries.length} entries</span>
-              <span className="text-sm font-bold text-indigo-700">Total: {formatCurrency(monthTotal)}</span>
+        <ResponsiveTable
+          columns={[
+            { key: 'staff_name', label: 'Staff', priority: 1, render: e => <p className="font-medium text-slate-800">{e.staff_name}</p> },
+            { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: e => <span className="font-bold text-slate-900">{formatCurrency(e.amount)}</span> },
+            { key: 'salary_no', label: 'Salary No', priority: 2, render: e => <span className="font-mono text-xs text-indigo-600">{e.salary_no}</span> },
+            { key: 'salary_month', label: 'Month', priority: 2, render: e => <span className="text-slate-600">{e.salary_month}</span> },
+            { key: 'site_name', label: 'Site', priority: 2, render: e => <span className="flex items-center gap-1 text-slate-600 text-xs"><MapPin className="w-3.5 h-3.5 text-slate-400" />{e.site_name}</span> },
+            { key: 'site_resolution', label: 'Resolution', priority: 3, render: e => <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${resolutionColor[e.site_resolution] || 'bg-slate-100 text-slate-600'}`}>{e.site_resolution?.replace('_', ' ')}</span> },
+            { key: 'payment_mode', label: 'Mode', priority: 3, render: e => <span className="text-slate-600 capitalize text-xs">{e.payment_mode}</span> },
+            { key: 'payment_date', label: 'Date', priority: 3, render: e => <span className="text-slate-500 text-xs">{formatDate(e.payment_date)}</span> },
+          ]}
+          data={filteredEntries}
+          testIdPrefix="salary"
+          emptyMessage="No salary entries found"
+          footer={filteredEntries.length > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-600">{filteredEntries.length} entries</span>
+              <span className="font-bold text-indigo-700">Total: {formatCurrency(monthTotal)}</span>
             </div>
           )}
-        </div>
+        />
       )}
     </div>
   );
