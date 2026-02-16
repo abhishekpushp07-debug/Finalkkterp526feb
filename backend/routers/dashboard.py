@@ -209,12 +209,9 @@ async def get_dashboard_analytics(
         {"$sort": {"total": -1}},
         {"$limit": 8}
     ]).to_list(8)
-    party_map = {}
-    for tp in top_parties_agg:
-        if tp["_id"]:
-            p = await db.parties.find_one({"id": tp["_id"]}, {"_id": 0, "name": 1})
-            party_map[tp["_id"]] = p["name"] if p else "Unknown"
-    top_parties = [{"name": party_map.get(tp["_id"], "Unknown")[:18], "amount": tp["total"], "bills": tp["count"]} for tp in top_parties_agg if tp["_id"]]
+    _tp_ids = [tp["_id"] for tp in top_parties_agg if tp["_id"]]
+    _tp_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": _tp_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _tp_ids else {}
+    top_parties = [{"name": _tp_pm.get(tp["_id"], "Unknown")[:18], "amount": tp["total"], "bills": tp["count"]} for tp in top_parties_agg if tp["_id"]]
 
     return {
         "site_spending": site_spending,
