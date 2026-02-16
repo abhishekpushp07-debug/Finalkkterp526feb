@@ -198,6 +198,19 @@ const DetailedReportsPage = () => {
           <Button size="sm" className="h-9" onClick={() => loadCards(activeReport)} data-testid="apply-filters-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
         </div>
 
+        {/* Advanced Filters */}
+        <AdvancedFilters
+          filters={filters}
+          onChange={(k, v) => setFilters(f => ({ ...f, [k]: v }))}
+          onApply={() => loadCards(activeReport)}
+          config={[
+            { key: 'amount_min', label: 'Amount Min', type: 'number', placeholder: 'Min' },
+            { key: 'amount_max', label: 'Amount Max', type: 'number', placeholder: 'Max' },
+            { key: 'keyword', label: 'Keyword / Ref', type: 'text', placeholder: 'Search remarks, ref...' },
+            { key: 'payment_mode', label: 'Payment Mode', type: 'select', options: [{value:'cash',label:'Cash'},{value:'bank',label:'Bank'},{value:'upi',label:'UPI'}] },
+          ]}
+        />
+
         {/* Cards */}
         {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : (
           <div className="space-y-3">
