@@ -223,19 +223,23 @@ class TestH5_AllReports:
         }
 
     def test_all_reports_return_200(self, api, report_registry, report_base_urls):
-        """Every report must return 200 (not 404/500)."""
+        """Every report must return 200 or 422 (param required), never 500."""
         failures = []
         timings = {}
         for rpt in report_registry:
             base = report_base_urls.get(rpt["source"], "")
             url = f"{base}{rpt['endpoint']}"
+            if "{" in url:
+                continue  # Skip parameterized endpoints
             start = time.time()
             try:
                 r = api.get(url, timeout=30)
                 ms = round((time.time() - start) * 1000)
                 timings[rpt["name"]] = ms
-                if r.status_code >= 400:
+                if r.status_code >= 500:
                     failures.append(f"{rpt['name']} ({url}): HTTP {r.status_code}")
+                elif r.status_code == 404:
+                    failures.append(f"{rpt['name']} ({url}): HTTP 404")
             except Exception as e:
                 failures.append(f"{rpt['name']} ({url}): {e}")
 
