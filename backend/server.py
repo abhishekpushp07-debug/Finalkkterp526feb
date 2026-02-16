@@ -224,6 +224,11 @@ async def root():
 async def health_check():
     return {"status": "healthy"}
 
+@api_router.get("/openapi-spec")
+async def get_openapi_spec():
+    """Serve OpenAPI spec under /api/ prefix for external access."""
+    return app.openapi()
+
 @api_router.get("/cache/stats")
 async def cache_stats(user: dict = Depends(get_current_user)):
     from cache import report_cache
