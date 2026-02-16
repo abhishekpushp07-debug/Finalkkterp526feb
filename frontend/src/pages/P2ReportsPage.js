@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { formatCurrency, partyAPI } from '../services/api';
+import { formatCurrency } from '../services/api';
 import { FileText, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
