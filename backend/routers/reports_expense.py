@@ -52,7 +52,7 @@ async def expense_summary(
     if s:
         site_data = [sd for sd in site_data if sd["site_id"] in s]
 
-    return {
+    result = {
         "report_name": "Total Expense Summary",
         "summary": {
             "supplier_bills_accrual": p["expenses"]["supplier_bills"],
@@ -66,6 +66,8 @@ async def expense_summary(
         "by_site": [{"site": sd["site_name"], "supplier_bills": sd["supplier_bills"], "non_supplier_payments": sd["non_supplier_payments"], "daily_kharch": sd["daily_kharch"], "total": sd["total_expense"]} for sd in site_data if sd["total_expense"] > 0],
         "note": "Supplier expense = Bills (accrual). Others = Payments (cash). Daily Kharch = entries. Challans excluded."
     }
+    await report_cache.set(ck, result, ttl=90)
+    return result
 
 
 # ── 2. Site-wise Expense Comparison ──
