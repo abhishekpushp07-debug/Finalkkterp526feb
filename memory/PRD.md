@@ -1,21 +1,20 @@
 # Construction ERP - Product Requirements Document
 
-## System: 343 APIs, 66 pages, 50 collections, 161 reports, 218 V&V tests, 375K+ rows
+## System: 343+ APIs, 66 pages, 50 collections, 161 reports, 218 V&V tests, 375K+ rows
 
-## Critical Fixes (Feb 2026)
-- [x] Bill/Challan detail: Shows grand_total (not total_amount), displays discount/freight/labour/other/GST breakdown
-- [x] P2 supplier-only: Server rejects non-supplier party_type with clear error
-- [x] P2 supplier summary: GET /api/p2/supplier-summary (aggregation per supplier)
+## All Fixes Completed (Feb 2026)
+- [x] Bill/Challan detail: grand_total with discount/freight/labour/other/GST breakdown
+- [x] P2 supplier-only validation (server-side)
+- [x] P2 supplier summary endpoint + Dashboard toggle (Deals ↔ Supplier Summary)
+- [x] P2 deal form filters to suppliers only
+- [x] Site-to-site transfers shown in Bills list with "Site Transfer" badge
+- [x] Bill detail shows source/dest site for site_to_site document_type
+- [x] 2-step site transfer: POST /api/site-transfers/{id}/quick-complete (atomic)
+- [x] SearchableSelect component (debounced, keyboard search, large dataset support)
 - [x] 30s verification cooldown (server + UI countdown)
 - [x] Roznamcha quick-actions on wallet cards
-- [x] Remarks in tables + ledger + checking page
+- [x] Remarks in tables + ledger + checking
 - [x] Report caching (4 hot endpoints, 92-99% speedup)
 - [x] ResponsiveTable on 10 pages, SavedFilters, CSV export, token refresh, RBAC
-
-## Upcoming
-- Searchable dropdowns (SearchableSelect component)
-- Advanced report filters (collapsible section)
-- Site-to-site transfer as bill in bill list
-- 2-step site transfer workflow
 
 ## Auth: company_code + phone | Test: 1234 / 9876543210
