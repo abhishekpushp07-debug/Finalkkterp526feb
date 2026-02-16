@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-02-16T11:19:44.062233",
+  "mode": "--smoke",
+  "discovery": {
+    "api_endpoints": 351,
+    "db_collections": 51,
+    "report_endpoints": 161
+  },
+  "test_results": {
+    "passed": 66,
+    "failed": 0,
+    "errors": 0,
+    "duration": "70.50s"
+  },
+  "invariants": "PASS: All invariants hold",
+  "go_no_go": "GO",
+  "reason": "All tests pass, invariants hold, SLAs met"
+}
