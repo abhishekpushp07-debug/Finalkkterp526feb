@@ -94,10 +94,12 @@ async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_dat
     if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
     txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(5000)
     item = await db.items.find_one({"id": item_id}, {"_id": 0})
+    _txn_sids = {t.get("site_id") for t in txns if t.get("site_id")}
+    _txn_sm = {s["id"]: s for s in await db.sites.find({"id": {"$in": list(_txn_sids)}}, {"_id": 0}).to_list(500)} if _txn_sids else {}
     entries = []
     running_qty = 0
     for t in txns:
-        site = await db.sites.find_one({"id": t.get("site_id")}, {"_id": 0})
+        site = _txn_sm.get(t.get("site_id"))
         for line in t.get("items", []):
             if line.get("item_id") == item_id:
                 inbound = line.get("quantity", 0) if t["txn_type"] in ("grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in") else 0
