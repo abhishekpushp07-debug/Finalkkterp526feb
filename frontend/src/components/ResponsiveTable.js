@@ -23,6 +23,7 @@ export const ResponsiveTable = ({
   testIdPrefix = 'table',
   onRowClick,
   footer,
+  remarkKey = null,
 }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
 
