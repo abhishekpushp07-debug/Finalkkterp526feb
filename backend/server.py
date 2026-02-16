@@ -222,6 +222,19 @@ async def root():
 async def health_check():
     return {"status": "healthy"}
 
+@api_router.get("/cache/stats")
+async def cache_stats(user: dict = Depends(get_current_user)):
+    from cache import report_cache
+    return await report_cache.stats()
+
+@api_router.post("/cache/flush")
+async def cache_flush(user: dict = Depends(get_current_user)):
+    if not user.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin only")
+    from cache import report_cache
+    await report_cache.flush()
+    return {"message": "Cache flushed"}
+
 # ═══ INCLUDE ROUTERS ═══
 
 app.include_router(api_router)
