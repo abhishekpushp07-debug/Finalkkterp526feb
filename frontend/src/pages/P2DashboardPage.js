@@ -187,7 +187,7 @@ const P2DashboardPage = () => {
             </div>
           )}
         />
-      )}
+      ))}
     </div>
   );
 };
