@@ -135,12 +135,15 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
     skip = (page - 1) * limit
     total = await db.audit_logs.count_documents(query)
     logs = await db.audit_logs.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
+    # Bulk prefetch user data
+    _log_uids = {log.get("user_id") for log in logs if log.get("user_id")}
+    _log_um = {u["id"]: u for u in await db.users.find({"id": {"$in": list(_log_uids)}}, {"_id": 0, "id": 1, "name": 1, "phone": 1}).to_list(500)} if _log_uids else {}
     for log in logs:
         for field in ["before_data", "after_data", "changes"]:
             if log.get(field):
                 try: log[field] = json.loads(json.dumps(log[field], default=str))
                 except Exception: log[field] = None
         if log.get("user_id"):
-            u = await db.users.find_one({"id": log["user_id"]}, {"_id": 0, "name": 1, "phone": 1})
-            log["user_phone"] = u["phone"] if u else None
+            _u = _log_um.get(log["user_id"])
+            log["user_phone"] = _u["phone"] if _u else None
     return {"logs": logs, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
