@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, formatDate, partyAPI } from '../services/api';
+import { formatCurrency, formatDate } from '../services/api';
 import {
   ArrowLeft, Loader2, ArrowDownLeft, ArrowUpRight, Send, DollarSign,
   ChevronLeft, ChevronRight, Filter, Wallet
@@ -9,6 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -66,7 +67,6 @@ const RoznamchaLedgerPage = () => {
 
   useEffect(() => {
     api.get('/api/roznamcha/wallets').then(r => setWallets(r.data.wallets || [])).catch(() => {});
-    partyAPI.getParties().then(r => setParties(r.data?.parties || [])).catch(() => {});
   }, []);
 
   // Auto-open modal from query params (quick actions from wallet page)
@@ -281,13 +281,15 @@ const RoznamchaLedgerPage = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-slate-500 block mb-1">Linked Party</label>
-                  <Select value={expenseForm.linked_party_id || 'none'} onValueChange={v => { const p = parties.find(pp => pp.id === v); setExpenseForm(f => ({ ...f, linked_party_id: v === 'none' ? '' : v, linked_party_type: p?.party_type || '' })); }}>
-                    <SelectTrigger data-testid="expense-party"><SelectValue placeholder="Optional..." /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
-                      {parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name} ({p.party_type})</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <ServerSelect
+                    endpoint="/api/masters/smart/parties"
+                    responseKey="parties"
+                    subtitleKey="party_type"
+                    value={expenseForm.linked_party_id}
+                    onValueChange={v => setExpenseForm(f => ({ ...f, linked_party_id: v, linked_party_type: '' }))}
+                    placeholder="Optional..."
+                    testId="expense-party"
+                  />
                 </div>
                 <div>
                   <label className="text-xs text-slate-500 block mb-1">Payment Mode</label>
