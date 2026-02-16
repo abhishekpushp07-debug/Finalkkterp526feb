@@ -79,7 +79,7 @@ async def fd_maturity(site_ids: Optional[str] = None, date_from: Optional[str] =
         md = f.get("maturity_date", "9999-12-31")
         try:
             days_left = (datetime.strptime(md[:10], "%Y-%m-%d") - today).days
-        except:
+        except Exception:
             days_left = 9999
         data.append({"fd_no": f["fd_number"], "site": f.get("site_name", ""), "bank": f.get("bank_name", ""), "principal": f.get("principal_amount", 0), "maturity_date": md, "days_left": max(0, days_left)})
 

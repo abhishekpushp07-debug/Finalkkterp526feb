@@ -56,14 +56,14 @@ async def pending_deals(party_ids: Optional[str] = None, date_from: Optional[str
         try:
             age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
             oldest = max(oldest, age)
-        except:
+        except Exception:
             pass
 
     data = []
     for d in open_deals:
         try:
             age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
-        except:
+        except Exception:
             age = 0
         data.append({"party": d.get("counterparty_name", ""), "deal_date": d["deal_date"], "net_receivable": d["net_receivable_amount"], "received": d.get("received_total", 0), "pending": d.get("pending_amount", 0), "age_days": age})
     data.sort(key=lambda x: x["pending"], reverse=True)

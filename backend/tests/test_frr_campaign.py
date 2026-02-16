@@ -261,7 +261,7 @@ class TestH5_AllReports:
                 ms = round((time.time() - start) * 1000)
                 if ms > 7000:
                     slow.append(f"{rpt['name']}: {ms}ms")
-            except:
+            except Exception:
                 pass
         assert len(slow) < 5, f"{len(slow)} reports over 7s SLA:\n" + "\n".join(slow[:10])
 

@@ -216,7 +216,7 @@ async def run_backup_job() -> dict:
                 meta_dest = os.path.join(dest_dir, f"{backup_name}_metadata.json")
                 with open(meta_dest, "w") as f:
                     json.dump({**metadata, "checksum": checksum, "size_mb": size_mb}, f, indent=2)
-            except:
+            except Exception:
                 pass
 
     end_time = datetime.now(timezone.utc)
@@ -258,7 +258,7 @@ async def run_retention_cleanup():
                 # Reconstruct: the date is at position 3 (YYYY-MM-DD)
                 # Format: ERP_BACKUP_production_2026-02-16_1130.tar.gz
                 date_str = parts[3] if len(parts) >= 4 else ""
-            except:
+            except Exception:
                 continue
 
             # Protect recent backups
@@ -274,7 +274,7 @@ async def run_retention_cleanup():
                     meta_f = fpath.replace(".tar.gz", "_metadata.json")
                     if os.path.exists(meta_f):
                         os.remove(meta_f)
-                except:
+                except Exception:
                     pass
 
     if deleted:

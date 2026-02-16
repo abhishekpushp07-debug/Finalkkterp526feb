@@ -84,7 +84,7 @@ class TestReportHarness:
                 else:
                     try:
                         r.json()
-                    except:
+                    except Exception:
                         failures.append(f"BAD JSON {endpoint}")
         assert len(failures) == 0, f"Report failures ({len(failures)}/{total}):\n" + "\n".join(failures)
 

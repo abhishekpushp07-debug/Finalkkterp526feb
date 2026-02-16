@@ -102,7 +102,7 @@ async def outstanding_payables(
             try:
                 od = datetime.strptime(oldest[:10], "%Y-%m-%d")
                 age_days = (datetime.now() - od).days
-            except: pass
+            except Exception: pass
         results.append({
             "party_id": pid,
             "party_name": party_info.get("name", "Unknown"),
@@ -149,7 +149,7 @@ async def outstanding_payables(
             if bg.get("oldest"):
                 try:
                     age = (datetime.now() - datetime.strptime(bg["oldest"][:10], "%Y-%m-%d")).days
-                except: pass
+                except Exception: pass
             results.append({
                 "party_id": f"bg_{bg['_id']}",
                 "party_name": f"BG Charges - {bg['bg_number']}",
@@ -221,7 +221,7 @@ async def outstanding_receivables(
                 age = 0
                 if data["oldest"]:
                     try: age = (datetime.now() - datetime.strptime(data["oldest"][:10], "%Y-%m-%d")).days
-                    except: pass
+                    except Exception: pass
                 results.append({
                     "source": f"Govt - {sm.get(sid, 'Unknown')}",
                     "type": "Government",
@@ -250,7 +250,7 @@ async def outstanding_receivables(
             age = 0
             if e.get("due_date"):
                 try: age = (datetime.now() - datetime.strptime(e["due_date"][:10], "%Y-%m-%d")).days
-                except: pass
+                except Exception: pass
             results.append({
                 "source": party_info.get("name", e.get("description", "Unknown")),
                 "type": ptype,
@@ -276,7 +276,7 @@ async def outstanding_receivables(
             age = 0
             if d.get("deal_date"):
                 try: age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
-                except: pass
+                except Exception: pass
             results.append({
                 "source": d.get("counterparty_name", "Unknown"),
                 "type": "P2",
