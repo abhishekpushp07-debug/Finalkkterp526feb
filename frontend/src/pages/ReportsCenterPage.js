@@ -12,6 +12,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { AdvancedFilters } from '../components/AdvancedFilters';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 import {
@@ -187,11 +188,9 @@ const ReportsCenterPage = () => {
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [filters, setFilters] = useState({ period: 'fy', site_id: '', from_date: '', to_date: '' });
   const [partyId, setPartyId] = useState('');
-  const [parties, setParties] = useState([]);
 
   useEffect(() => {
     api.get('/api/reports/catalog').then(r => { setCatalog(r.data); setLoadingCatalog(false); }).catch(() => { toast.error('Failed to load reports catalog'); setLoadingCatalog(false); });
-    api.get('/api/parties').then(r => setParties(r.data?.parties || r.data || [])).catch(() => {});
   }, []);
 
   const loadReport = useCallback(async (report) => {
@@ -322,12 +321,16 @@ const ReportsCenterPage = () => {
           {activeReport.requires_party && (
             <div>
               <label className="text-xs text-slate-500 block mb-1">Party</label>
-              <Select value={partyId} onValueChange={setPartyId}>
-                <SelectTrigger className="w-[180px] h-9"><SelectValue placeholder="Select party" /></SelectTrigger>
-                <SelectContent>
-                  {parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <ServerSelect
+                endpoint="/api/masters/smart/parties"
+                responseKey="parties"
+                subtitleKey="party_type"
+                value={partyId}
+                onValueChange={setPartyId}
+                placeholder="Search party..."
+                testId="filter-party"
+                className="w-[180px]"
+              />
             </div>
           )}
           <Button size="sm" className="h-9" onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn">
