@@ -3,56 +3,46 @@
 ## Core Accounting Rules (Immutable)
 - Supplier = Bill-based (accrual). Non-supplier = Payment-based (cash). Challans = NEVER expense.
 - Site-to-site transfers: eliminated at company level by default.
-- Roznamcha: Only DEBIT-as-EXPENSE entries count. Wallet transfers != expense.
-- P2 commission = Office Site expense -> company P&L overhead.
-- FD principal = Asset (NOT expense). FD interest = Income (site or office).
-- BG charges = Site expense -> site P&L + company P&L. Unpaid BG charges appear in Outstanding Payables.
-- Staff salary site: assigned_site_id on party -> salary posts to that site. Default = Office.
+- P2 commission = Office Site expense. FD = Asset. BG charges = Site expense.
+- Staff salary: assigned_site_id -> posts to that site, else Office.
 
 ## System Scale
-- 343 API endpoints across 28 modules
-- 66 frontend pages
-- 50 DB collections, 119 indexes
-- 161 report endpoints across 13 sections
-- 218 automated V&V tests
+- 343 API endpoints, 66 pages, 50 DB collections, 119 indexes
+- 161 report endpoints, 218 automated V&V tests
 - Tested at 375K+ rows (50 sites, 1K+ parties, 50K bills, 60K payments)
 
-## Security
-- JWT auth with 24h token expiry
-- Rate limiting: 10 attempts/60s per IP, 5min lockout
-- Login audit logging (module=auth, action=login)
-- RBAC: 55+ permissions across 14 modules
-- New permissions: salary, FD, BG, P2, roznamcha, site_transfer, export
-
-## Mobile
-- ResponsiveTable component: Desktop table + Mobile card view (md: breakpoint)
-- Mobile sidebar collapse with hamburger menu
-- Grid-based filter layouts
-- Skeleton loading states
-
-## Export
-- Excel, PDF, and CSV export support
-- CSV export on Outstanding Payables page (client-side)
-- Server-side CSV via POST /api/export/report format=csv
-- Filter-respecting exports
+## Key Components
+- **ResponsiveTable**: Desktop table + mobile card view (md: breakpoint), used on Bills, Payments, Challans, Salary, Outstanding Payables
+- **SavedFilters**: Reusable filter preset component (max 10 per page per user), used on Bills, Payments, Challans
+- **SkeletonTable**: Loading state for all table pages
+- **Token Refresh**: Auto-refresh every 20h via AuthContext, POST /api/auth/refresh
+- **Rate Limiting**: 10 attempts/60s per IP, 5-min lockout on login
+- **CSV Export**: Client-side on list pages + server-side POST /api/export/report format=csv
+- **RBAC**: 55+ permissions across 14 modules
 
 ## Auth
-Login: company_code + phone. Test: 1234 / 9876543210
+Login: company_code + phone. Test: 1234 / 9876543210. JWT 24h expiry with auto-refresh.
+
+## QA Status
+- 218/218 V&V tests pass at 375K+ scale
+- Zero performance regressions across all endpoints
+- All SLAs met (List <500ms, Reports <7s)
+- All DB invariants pass
 
 ## Completed (Feb 2026)
-- [x] Salary Entry Module with auto site resolution
-- [x] BG unpaid charges in Outstanding Payables
-- [x] Nightly CI pipeline with 218-test harness
-- [x] Load testing at 375K+ rows — all SLAs pass
-- [x] Mobile responsive tables (ResponsiveTable component)
-- [x] RBAC: 13 new permissions for newer modules + migration
-- [x] Auth: Rate limiting (10/60s, 5min lockout) + login audit
-- [x] CSV export support (server + client-side)
-- [x] Zero performance regressions verified
+- [x] Core ERP: Bills, Challans, Payments, Expenses, Receipts
+- [x] Modules: Roznamcha, P2, FD, BG, Site Transfers, Inventory, Salary
+- [x] 161 report endpoints across 13 sections
+- [x] ResponsiveTable on 5 key pages (mobile card view)
+- [x] Saved Filters system (CRUD + frontend component)
+- [x] Token refresh + auto-refresh
+- [x] Rate limiting on login + audit logging
+- [x] CSV export on all list pages + server-side
+- [x] RBAC: 55+ permissions, newer modules covered
+- [x] Load tested at 375K+ rows, zero regressions
 
 ## Upcoming/Future
-- Mobile optimization for remaining pages
-- Saved Filters/Views for reports
-- Enhanced audit trail with detailed logging
-- Scale to 1M+ rows with sharding strategy
-- Token refresh + session rotation
+- Apply ResponsiveTable to remaining pages (Expenses, Receipts, FD, BG, P2)
+- Enhanced audit trail with IP logging
+- Scale to 1M+ rows with MongoDB sharding
+- Redis caching for hot paths
