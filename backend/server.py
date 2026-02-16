@@ -320,6 +320,10 @@ app.include_router(p2_reports_router)
 from routers.salary import router as salary_router
 app.include_router(salary_router)
 
+from routers.backup import router as backup_router
+app.include_router(backup_router)
+
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
