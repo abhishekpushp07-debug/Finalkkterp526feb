@@ -461,14 +461,17 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     for mod in modules_to_check:
         collection = db[mod]
         docs = await collection.find({"company_id": company_id, "checked_status": "unchecked"}, {"_id": 0}).to_list(100)
+        # Bulk prefetch sites + parties for this batch
+        _sids = {d.get("site_id") for d in docs if d.get("site_id")}
+        _pids = {d.get("party_id") for d in docs if d.get("party_id")}
+        _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
+        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
         for doc in docs:
             doc["_module"] = mod
             if doc.get("site_id"):
-                site = await db.sites.find_one({"id": doc["site_id"]}, {"_id": 0})
-                doc["site_name"] = site["name"] if site else None
+                doc["site_name"] = _sm.get(doc["site_id"])
             if doc.get("party_id"):
-                party = await db.parties.find_one({"id": doc["party_id"]}, {"_id": 0})
-                doc["party_name"] = party["name"] if party else None
+                doc["party_name"] = _pm.get(doc["party_id"])
             entries.append(doc)
     entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     return {"entries": entries, "total": len(entries)}
