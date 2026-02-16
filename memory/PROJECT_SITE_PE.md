@@ -41,6 +41,172 @@ site across all your customers, sitting from your office.
 Key Rule: ERP WRITES data. Site Pe only READS data. Never writes to ERP collections.
 ```
 
+---
+
+## 2B. THREE ARCHITECTURAL OPTIONS (CHOOSE BASED ON SCALE)
+
+### OPTION A: Shared Database (Direct Read)
+```
+Site Pe Backend ──READ-ONLY──► Same MongoDB ◄──READ/WRITE── ERP Backend
+```
+
+**How it works:**
+- Site Pe connects directly to the same MongoDB instance
+- Runs aggregation queries on ERP collections (bills, payments, etc.)
+- Has its own collections for platform_admins, access_logs, cache
+- Uses a MongoDB user with READ-ONLY permissions on ERP collections
+
+**Pros:**
+- Simplest to build and deploy
+- Real-time data (zero sync lag)
+- No additional infrastructure needed
+- Perfect for 1-50 companies
+
+**Cons:**
+- Heavy Site Pe queries could slow down ERP (if not careful)
+- Must never accidentally write to ERP collections
+- No query isolation — a bad aggregation pipeline can block ERP reads
+- Harder to scale independently
+
+**Mitigation:**
+- Use MongoDB read preference `secondaryPreferred` (when you add replica set)
+- Cache heavy aggregations in `platform_cache` collection (refresh hourly)
+- Add query timeouts (maxTimeMS) to prevent runaway queries
+
+**When to use:** 0-50 companies, early stage, single server
+
+---
+
+### OPTION B: API Gateway (ERP Exposes Platform Endpoints)
+```
+Site Pe Frontend ──► Site Pe Backend ──► ERP Backend /api/platform/* ──► MongoDB
+```
+
+**How it works:**
+- ERP backend adds a new set of read-only endpoints under `/api/platform/*`
+- These endpoints are protected by a special "platform API key" (not user JWT)
+- Site Pe backend calls these endpoints to get data
+- ERP controls exactly what data is exposed and how
+
+**Pros:**
+- Clean separation — Site Pe never touches the database directly
+- ERP team controls data exposure (can add rate limits, field filtering)
+- Easier to secure (API key + IP whitelist)
+- ERP can optimize/cache platform queries independently
+- Works across different servers/networks
+
+**Cons:**
+- Need to build and maintain platform API endpoints in ERP
+- Slight latency (HTTP call overhead vs direct DB query)
+- Need to keep platform API in sync with ERP schema changes
+- More code to maintain in two places
+
+**ERP Platform Endpoints to Build:**
+```
+GET /api/platform/companies                    → list all companies + stats
+GET /api/platform/companies/{id}/summary       → bills/payments/receipts totals
+GET /api/platform/companies/{id}/suppliers     → supplier list with totals
+GET /api/platform/companies/{id}/sites         → site-wise breakdown
+GET /api/platform/companies/{id}/financial     → P&L using profit engine
+GET /api/platform/companies/{id}/users         → user list + activity
+GET /api/platform/companies/{id}/receipts      → govt receipt summary
+GET /api/platform/metrics                      → platform-wide GMV, counts
+```
+
+**Authentication for Platform API:**
+- NOT JWT (that's for ERP users)
+- Use a static API key stored in environment variable: `PLATFORM_API_KEY`
+- ERP validates: `X-Platform-Key` header matches env variable
+- Plus IP whitelist for extra security
+
+**When to use:** 50-500 companies, multi-server deployment, team growing
+
+---
+
+### OPTION C: Data Pipeline (ETL to Separate Analytics DB)
+```
+MongoDB (ERP) ──ETL (nightly)──► Analytics MongoDB/PostgreSQL ◄── Site Pe Backend
+```
+
+**How it works:**
+- A scheduled ETL (Extract-Transform-Load) job runs nightly (or hourly)
+- Reads from ERP MongoDB, transforms into analytics-friendly schema
+- Writes to a SEPARATE database (could be MongoDB or PostgreSQL)
+- Site Pe reads ONLY from the analytics database
+- ERP database is never directly accessed by Site Pe
+
+**Pros:**
+- Complete isolation — ERP performance is ZERO affected
+- Analytics DB can have different schema optimized for reporting
+- Can use PostgreSQL for analytics (better for complex joins/aggregations)
+- Can keep historical snapshots (daily snapshots of company metrics)
+- Scales independently — can add heavy analytics without touching ERP
+- Data warehouse pattern — industry standard for SaaS analytics
+
+**Cons:**
+- Data is not real-time (lag = ETL frequency, typically 1-24 hours)
+- Additional infrastructure (second database, ETL process)
+- More complex deployment and monitoring
+- Need to maintain ETL scripts when ERP schema changes
+- Overkill for <100 companies
+
+**ETL Job Design:**
+```python
+# Runs nightly at 3 AM (after ERP backup at 2 AM)
+# For each company in ERP MongoDB:
+#   1. Aggregate: total bills, payments, receipts, expenses
+#   2. Aggregate: per-site breakdown
+#   3. Aggregate: per-month trends
+#   4. Count: users, suppliers, items, sites
+#   5. Calculate: last_active, health_score
+#   6. Write to analytics_db.company_snapshots (one doc per company per day)
+```
+
+**Analytics DB Schema (if PostgreSQL):**
+```sql
+company_snapshots (
+    company_id, snapshot_date, company_name, company_code,
+    total_bills, total_bill_value, total_payments, total_payment_value,
+    total_receipts_gross, total_receipts_net, total_expenses,
+    site_count, user_count, supplier_count, last_active_at,
+    health_score, -- computed
+    created_at
+)
+
+company_monthly_metrics (
+    company_id, month, bills_count, bills_value, payments_value,
+    receipts_value, new_users, new_sites
+)
+```
+
+**When to use:** 500+ companies, investor reporting needs, dedicated data team
+
+---
+
+### DECISION MATRIX
+
+| Factor | Option A (Shared DB) | Option B (API Gateway) | Option C (ETL Pipeline) |
+|--------|---------------------|----------------------|------------------------|
+| Build effort | 1 week | 2 weeks | 3-4 weeks |
+| Data freshness | Real-time | Real-time | 1-24h lag |
+| ERP performance impact | Low-Medium | None | None |
+| Infrastructure | Same server | Same/different server | Separate DB server |
+| Scale ceiling | ~50 companies | ~500 companies | Unlimited |
+| Maintenance | Low | Medium | High |
+| Best for stage | Pre-seed / Seed | Series A | Series B+ |
+
+### RECOMMENDED PATH
+```
+NOW (0-50 companies):     Option A — Shared Database
+GROWTH (50-500):          Migrate to Option B — API Gateway
+SCALE (500+):             Migrate to Option C — Data Pipeline
+```
+
+Each migration is additive (not rewrite). Option A code becomes the basis for Option B endpoints.
+Option B data contracts become the ETL source for Option C.
+
+---
+
 ### Deployment
 - Separate Git repo (or monorepo with /erp and /site-pe folders)
 - Separate frontend build, separate backend process
