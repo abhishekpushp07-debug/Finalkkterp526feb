@@ -263,9 +263,12 @@ async def inventory_valuation(site_id: Optional[str] = None, user: dict = Depend
 async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
     query = {"company_id": user["company_id"]}
     if site_id: query["site_id"] = site_id
-    if from_date: query["txn_date"] = {"$gte": from_date}
-    if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
-    txns = await db.stock_transactions.find(query, {"_id": 0}).to_list(5000)
+    date_filter = {}
+    if from_date: date_filter["$gte"] = from_date
+    if to_date: date_filter["$lte"] = to_date
+    if date_filter:
+        query["$or"] = [{"txn_date": date_filter}, {"transaction_date": date_filter}]
+    txns = await db.stock_transactions.find(query, {"_id": 0}).limit(5000).to_list(5000)
     inbound_types = {"grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
     outbound_types = {"consumption", "transfer_out", "adjustment_minus", "return_out"}
     summary = {"total_inbound": 0, "total_outbound": 0, "by_type": {}}
