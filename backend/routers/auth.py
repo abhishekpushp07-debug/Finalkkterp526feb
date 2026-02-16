@@ -192,6 +192,65 @@ async def get_me(user: dict = Depends(get_current_user)):
     }
 
 
+@router.post("/auth/refresh")
+async def refresh_token(user: dict = Depends(get_current_user)):
+    """Issue a new token with extended expiry. Old token remains valid until expiry."""
+    new_token = create_access_token({"user_id": user["id"], "company_id": user["company_id"]})
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "module": "auth", "entity_id": user["id"], "action": "token_refresh",
+        "user_id": user["id"], "user_name": user["name"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"token": new_token}
+
+
+# ── Saved Filters ──
+
+class SavedFilterRequest(BaseModel):
+    name: str
+    page: str  # e.g. "bills", "payments", "outstanding-payables"
+    filters: dict
+
+
+@router.get("/saved-filters")
+async def list_saved_filters(page: Optional[str] = None, user: dict = Depends(get_current_user)):
+    q = {"user_id": user["id"], "company_id": user["company_id"]}
+    if page:
+        q["page"] = page
+    filters = await db.saved_filters.find(q, {"_id": 0}).sort("created_at", -1).to_list(50)
+    return {"filters": filters}
+
+
+@router.post("/saved-filters")
+async def create_saved_filter(request: SavedFilterRequest, user: dict = Depends(get_current_user)):
+    # Max 10 saved filters per user per page
+    count = await db.saved_filters.count_documents({
+        "user_id": user["id"], "company_id": user["company_id"], "page": request.page
+    })
+    if count >= 10:
+        raise HTTPException(status_code=400, detail="Maximum 10 saved filters per page")
+    sf = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"], "company_id": user["company_id"],
+        "name": request.name, "page": request.page,
+        "filters": request.filters,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.saved_filters.insert_one(sf)
+    return {"message": "Filter saved", "filter": serialize_doc(sf)}
+
+
+@router.delete("/saved-filters/{filter_id}")
+async def delete_saved_filter(filter_id: str, user: dict = Depends(get_current_user)):
+    r = await db.saved_filters.delete_one({
+        "id": filter_id, "user_id": user["id"], "company_id": user["company_id"]
+    })
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Filter not found")
+    return {"message": "Filter deleted"}
+
+
 # ── Dashboard Widget Settings ──
 
 class WidgetSettingsRequest(BaseModel):
