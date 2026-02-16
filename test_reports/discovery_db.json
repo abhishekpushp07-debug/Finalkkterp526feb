@@ -1,0 +1,1373 @@
+[
+  {
+    "collection": "audit_logs",
+    "documents": 100915,
+    "indexes": 2,
+    "index_details": [
+      {
+        "name": "company_id_1_created_at_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_module_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "module",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "audit_log"
+  },
+  {
+    "collection": "backup_logs",
+    "documents": 3,
+    "indexes": 0,
+    "index_details": [],
+    "category": "audit_log"
+  },
+  {
+    "collection": "bank_accounts",
+    "documents": 59,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "bg_charges",
+    "documents": 5007,
+    "indexes": 4,
+    "index_details": [
+      {
+        "name": "company_id_1_bg_id_1_charge_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "bg_id",
+            1
+          ],
+          [
+            "charge_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_charge_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "charge_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_bg_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "bg_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "bg_id_1_company_id_1_payment_reference_1",
+        "keys": [
+          [
+            "bg_id",
+            1
+          ],
+          [
+            "company_id",
+            1
+          ],
+          [
+            "payment_reference",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "bg_expenses",
+    "documents": 7,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_expense_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "expense_date",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "bg_master",
+    "documents": 806,
+    "indexes": 2,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_linked_fd_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "linked_fd_id",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "bills",
+    "documents": 50067,
+    "indexes": 8,
+    "index_details": [
+      {
+        "name": "company_id_1_bill_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "bill_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_party_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "party_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_party_type_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "party_type",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_bill_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "bill_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_document_type_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "document_type",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_bill_no_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "bill_no",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_bill_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "bill_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_created_at_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "challans",
+    "documents": 40066,
+    "indexes": 6,
+    "index_details": [
+      {
+        "name": "company_id_1_challan_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "challan_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_document_type_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "document_type",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_challan_no_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "challan_no",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_challan_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "challan_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_created_at_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "companies",
+    "documents": 2,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "designations",
+    "documents": 73,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "equipment",
+    "documents": 35,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "expense_categories",
+    "documents": 39,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "expenses",
+    "documents": 30056,
+    "indexes": 4,
+    "index_details": [
+      {
+        "name": "company_id_1_expense_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "expense_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_expense_no_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "expense_no",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_expense_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "expense_date",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "fd_income",
+    "documents": 1,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_income_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "income_date",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "fd_master",
+    "documents": 503,
+    "indexes": 3,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_maturity_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "maturity_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "govt_receipts",
+    "documents": 10027,
+    "indexes": 3,
+    "index_details": [
+      {
+        "name": "company_id_1_receipt_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "receipt_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_receipt_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "receipt_date",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "hsn_codes",
+    "documents": 38,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "interest_entries",
+    "documents": 89,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "inventory_stock",
+    "documents": 8,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_item_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "item_id",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "derived"
+  },
+  {
+    "collection": "item_categories",
+    "documents": 39,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "item_supplier_mappings",
+    "documents": 6,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "item_unit_mappings",
+    "documents": 29,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "items",
+    "documents": 432,
+    "indexes": 2,
+    "index_details": [
+      {
+        "name": "company_id_1_name_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "name",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_category_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "category",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "master"
+  },
+  {
+    "collection": "labour_categories",
+    "documents": 35,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "loans",
+    "documents": 2,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "number_series",
+    "documents": 31,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_series_type_1_financial_year_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "series_type",
+            1
+          ],
+          [
+            "financial_year",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "audit_log"
+  },
+  {
+    "collection": "p2_deals",
+    "documents": 2014,
+    "indexes": 3,
+    "index_details": [
+      {
+        "name": "company_id_1_status_1_deal_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "status",
+            1
+          ],
+          [
+            "deal_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_counterparty_party_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "counterparty_party_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "p2_expenses",
+    "documents": 12,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_expense_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "expense_date",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "p2_receipts",
+    "documents": 11,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_p2_deal_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "p2_deal_id",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "parties",
+    "documents": 1092,
+    "indexes": 3,
+    "index_details": [
+      {
+        "name": "company_id_1_party_type_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "party_type",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_name_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "name",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_party_type_1_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "party_type",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "master"
+  },
+  {
+    "collection": "payment_types",
+    "documents": 19,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "payments",
+    "documents": 60059,
+    "indexes": 6,
+    "index_details": [
+      {
+        "name": "company_id_1_payment_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "payment_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_party_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "party_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_payment_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "payment_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_payment_no_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "payment_no",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_site_id_1_payment_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "payment_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_created_at_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "permissions",
+    "documents": 149,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "profit_settings",
+    "documents": 1,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "projects",
+    "documents": 5,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "receivable_entries",
+    "documents": 9,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "roznamcha_entries",
+    "documents": 20075,
+    "indexes": 3,
+    "index_details": [
+      {
+        "name": "company_id_1_wallet_id_1_entry_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "wallet_id",
+            1
+          ],
+          [
+            "entry_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "transfer_id_1",
+        "keys": [
+          [
+            "transfer_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_wallet_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "wallet_id",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "roznamcha_expenses",
+    "documents": 15,
+    "indexes": 2,
+    "index_details": [
+      {
+        "name": "company_id_1_site_id_1_expense_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ],
+          [
+            "expense_date",
+            -1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_checked_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "checked_status",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "roznamcha_wallets",
+    "documents": 35,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_wallet_type_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "wallet_type",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "salary_entries",
+    "documents": 3513,
+    "indexes": 2,
+    "index_details": [
+      {
+        "name": "company_id_1_salary_month_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "salary_month",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_staff_party_id_1_salary_month_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "staff_party_id",
+            1
+          ],
+          [
+            "salary_month",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "saved_filters",
+    "documents": 0,
+    "indexes": 0,
+    "index_details": [],
+    "category": "audit_log"
+  },
+  {
+    "collection": "site_party_mappings",
+    "documents": 19,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "site_transfers_v2",
+    "documents": 15,
+    "indexes": 4,
+    "index_details": [
+      {
+        "name": "company_id_1_transfer_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "transfer_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_status_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "status",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_source_site_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "source_site_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_destination_site_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "destination_site_id",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "sites",
+    "documents": 53,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "master"
+  },
+  {
+    "collection": "staff_advances",
+    "documents": 29,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "stock_counts",
+    "documents": 58,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "stock_transactions",
+    "documents": 50198,
+    "indexes": 3,
+    "index_details": [
+      {
+        "name": "company_id_1_txn_date_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "txn_date",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_item_id_1_site_id_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "item_id",
+            1
+          ],
+          [
+            "site_id",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "company_id_1_transaction_date_-1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "transaction_date",
+            -1
+          ]
+        ]
+      }
+    ],
+    "category": "transaction"
+  },
+  {
+    "collection": "stock_transfers",
+    "documents": 44,
+    "indexes": 0,
+    "index_details": [],
+    "category": "transaction"
+  },
+  {
+    "collection": "units",
+    "documents": 54,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "user_settings",
+    "documents": 1,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  },
+  {
+    "collection": "users",
+    "documents": 2,
+    "indexes": 1,
+    "index_details": [
+      {
+        "name": "company_id_1_phone_1",
+        "keys": [
+          [
+            "company_id",
+            1
+          ],
+          [
+            "phone",
+            1
+          ]
+        ]
+      }
+    ],
+    "category": "master"
+  },
+  {
+    "collection": "vehicles",
+    "documents": 23,
+    "indexes": 0,
+    "index_details": [],
+    "category": "master"
+  }
+]

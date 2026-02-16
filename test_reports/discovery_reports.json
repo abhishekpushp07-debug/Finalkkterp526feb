@@ -1,0 +1,604 @@
+[
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 1,
+    "name": "Financial Summary Dashboard",
+    "endpoint": "/financial/summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 2,
+    "name": "Bills Analysis",
+    "endpoint": "/financial/bills-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 3,
+    "name": "Payments Analysis",
+    "endpoint": "/financial/payments-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 4,
+    "name": "Govt Receipts Analysis",
+    "endpoint": "/financial/receipts-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 5,
+    "name": "Expenses Analysis",
+    "endpoint": "/financial/expenses-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 6,
+    "name": "Cash Flow Statement",
+    "endpoint": "/financial/cash-flow"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 7,
+    "name": "Profitability Analysis",
+    "endpoint": "/financial/profitability"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 8,
+    "name": "Budget vs Actual",
+    "endpoint": "/financial/budget-variance"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 9,
+    "name": "Tax Summary",
+    "endpoint": "/financial/tax-summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 10,
+    "name": "Bank Reconciliation",
+    "endpoint": "/financial/bank-reconciliation"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 11,
+    "name": "Outstanding Payables",
+    "endpoint": "/financial/outstanding-payables"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Financial Reports",
+    "report_id": 12,
+    "name": "Outstanding Receivables",
+    "endpoint": "/financial/outstanding-receivables"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 13,
+    "name": "Stock Summary",
+    "endpoint": "/inventory/stock-summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 14,
+    "name": "Stock Movement",
+    "endpoint": "/inventory/movement-summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 15,
+    "name": "GRN Register",
+    "endpoint": "/inventory/grn-register"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 16,
+    "name": "Consumption Analysis",
+    "endpoint": "/inventory/consumption-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 17,
+    "name": "Transfer Register",
+    "endpoint": "/inventory/transfer-register"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 18,
+    "name": "Reorder Analysis",
+    "endpoint": "/inventory/reorder-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 19,
+    "name": "ABC Analysis",
+    "endpoint": "/inventory/abc-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 20,
+    "name": "Dead Stock",
+    "endpoint": "/inventory/dead-stock"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 21,
+    "name": "Rate Variance",
+    "endpoint": "/inventory/rate-variance"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 22,
+    "name": "Supplier-wise Purchase",
+    "endpoint": "/inventory/supplier-wise-purchase"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 23,
+    "name": "Site-wise Stock",
+    "endpoint": "/inventory/site-wise-stock"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Inventory Reports",
+    "report_id": 24,
+    "name": "Expiry Tracking",
+    "endpoint": "/inventory/expiry-tracking"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 25,
+    "name": "Project Overview",
+    "endpoint": "/projects/overview"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 26,
+    "name": "Site Performance",
+    "endpoint": "/projects/site-performance"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 27,
+    "name": "Cost Analysis",
+    "endpoint": "/projects/cost-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 28,
+    "name": "Progress Tracking",
+    "endpoint": "/projects/progress-tracking"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 29,
+    "name": "Resource Utilization",
+    "endpoint": "/projects/resource-utilization"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 30,
+    "name": "Material vs Budget",
+    "endpoint": "/projects/material-consumption-vs-budget"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 31,
+    "name": "Labour Analysis",
+    "endpoint": "/projects/labour-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 32,
+    "name": "Equipment Utilization",
+    "endpoint": "/projects/equipment-utilization"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 33,
+    "name": "Subcontractor Performance",
+    "endpoint": "/projects/subcontractor-performance"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 34,
+    "name": "Daily Progress",
+    "endpoint": "/projects/daily-progress"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 35,
+    "name": "Weekly Summary",
+    "endpoint": "/projects/weekly-summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Project & Site Reports",
+    "report_id": 36,
+    "name": "Monthly Review",
+    "endpoint": "/projects/monthly-review"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 37,
+    "name": "Supplier Analysis",
+    "endpoint": "/parties/supplier-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 38,
+    "name": "Party Ledger",
+    "endpoint": "/parties/ledger/{party_id}"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 39,
+    "name": "Subcontractor Analysis",
+    "endpoint": "/parties/subcontractor-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 40,
+    "name": "Labour Contractor Analysis",
+    "endpoint": "/parties/labour-contractor-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 41,
+    "name": "Outstanding Summary",
+    "endpoint": "/parties/outstanding-summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 42,
+    "name": "Payment History",
+    "endpoint": "/parties/payment-history"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 43,
+    "name": "Credit Analysis",
+    "endpoint": "/parties/credit-analysis"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 44,
+    "name": "New Parties",
+    "endpoint": "/parties/new-parties"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 45,
+    "name": "Inactive Parties",
+    "endpoint": "/parties/inactive-parties"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 46,
+    "name": "Rate Comparison",
+    "endpoint": "/parties/rate-comparison"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 47,
+    "name": "Compliance Status",
+    "endpoint": "/parties/compliance-status"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Party & Vendor Reports",
+    "report_id": 48,
+    "name": "Transaction Summary",
+    "endpoint": "/parties/transaction-summary"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 49,
+    "name": "Challan Register",
+    "endpoint": "/operations/challan-register"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 50,
+    "name": "Checking Status",
+    "endpoint": "/operations/checking-status"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 51,
+    "name": "Approval Workflow",
+    "endpoint": "/operations/approval-workflow"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 52,
+    "name": "Audit Trail",
+    "endpoint": "/operations/audit-trail"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 53,
+    "name": "User Activity",
+    "endpoint": "/operations/user-activity"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 54,
+    "name": "Data Quality",
+    "endpoint": "/operations/data-quality"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 55,
+    "name": "Document Aging",
+    "endpoint": "/operations/document-aging"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 56,
+    "name": "Exception Report",
+    "endpoint": "/operations/exception-report"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 57,
+    "name": "Compliance Checklist",
+    "endpoint": "/operations/compliance-checklist"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 58,
+    "name": "KPI Dashboard",
+    "endpoint": "/operations/kpi-dashboard"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 59,
+    "name": "Challan-Bill Mismatch",
+    "endpoint": "/operations/mismatch-report"
+  },
+  {
+    "source": "Comprehensive",
+    "section": "Operations & Compliance",
+    "report_id": 60,
+    "name": "Operations Summary",
+    "endpoint": "/operations/summary-dashboard"
+  },
+  {
+    "source": "Simple",
+    "section": "Suppliers",
+    "report_id": "due-summary",
+    "name": "Supplier Due Summary",
+    "endpoint": "/suppliers/due-summary"
+  },
+  {
+    "source": "Simple",
+    "section": "Suppliers",
+    "report_id": "transactions",
+    "name": "Supplier Transactions",
+    "endpoint": "/suppliers/transactions"
+  },
+  {
+    "source": "Simple",
+    "section": "Suppliers",
+    "report_id": "item-spend",
+    "name": "Supplier Item Spend",
+    "endpoint": "/suppliers/item-spend"
+  },
+  {
+    "source": "Simple",
+    "section": "Suppliers",
+    "report_id": "rate-compare",
+    "name": "Supplier Rate Compare",
+    "endpoint": "/suppliers/rate-compare"
+  },
+  {
+    "source": "Simple",
+    "section": "Suppliers",
+    "report_id": "unchecked",
+    "name": "Supplier Unchecked List",
+    "endpoint": "/suppliers/unchecked"
+  },
+  {
+    "source": "Simple",
+    "section": "Sites / Projects",
+    "report_id": "money-snapshot",
+    "name": "Site Money Snapshot",
+    "endpoint": "/sites/money-snapshot"
+  },
+  {
+    "source": "Simple",
+    "section": "Sites / Projects",
+    "report_id": "cost-split",
+    "name": "Site Cost Split",
+    "endpoint": "/sites/cost-split"
+  },
+  {
+    "source": "Simple",
+    "section": "Sites / Projects",
+    "report_id": "material-summary",
+    "name": "Site Material Summary",
+    "endpoint": "/sites/material-summary"
+  },
+  {
+    "source": "Simple",
+    "section": "Sites / Projects",
+    "report_id": "due-snapshot",
+    "name": "Site Due Snapshot",
+    "endpoint": "/sites/due-snapshot"
+  },
+  {
+    "source": "Simple",
+    "section": "Sites / Projects",
+    "report_id": "unchecked-control",
+    "name": "Site Unchecked Control",
+    "endpoint": "/sites/unchecked-control"
+  },
+  {
+    "source": "Simple",
+    "section": "People / Individuals",
+    "report_id": "party-summary",
+    "name": "Party Summary",
+    "endpoint": "/people/party-summary"
+  },
+  {
+    "source": "Simple",
+    "section": "People / Individuals",
+    "report_id": "transactions",
+    "name": "Party Transactions",
+    "endpoint": "/people/transactions"
+  },
+  {
+    "source": "Simple",
+    "section": "People / Individuals",
+    "report_id": "staff-advance",
+    "name": "Staff Salary & Advance",
+    "endpoint": "/people/staff-advance"
+  },
+  {
+    "source": "Simple",
+    "section": "People / Individuals",
+    "report_id": "labour-subcontract",
+    "name": "Labour / Subcontract Summary",
+    "endpoint": "/people/labour-subcontract"
+  },
+  {
+    "source": "Simple",
+    "section": "People / Individuals",
+    "report_id": "lender-interest",
+    "name": "Lender & Interest",
+    "endpoint": "/people/lender-interest"
+  },
+  {
+    "source": "Simple",
+    "section": "Company Profit & Summary",
+    "report_id": "money-summary",
+    "name": "Company Money Summary",
+    "endpoint": "/company/money-summary"
+  },
+  {
+    "source": "Simple",
+    "section": "Company Profit & Summary",
+    "report_id": "gross-profit",
+    "name": "Simple Gross Profit",
+    "endpoint": "/company/gross-profit"
+  },
+  {
+    "source": "Simple",
+    "section": "Company Profit & Summary",
+    "report_id": "net-profit",
+    "name": "Simple Net Profit",
+    "endpoint": "/company/net-profit"
+  },
+  {
+    "source": "Simple",
+    "section": "Company Profit & Summary",
+    "report_id": "where-money-went",
+    "name": "Where Money Went",
+    "endpoint": "/company/where-money-went"
+  },
+  {
+    "source": "Simple",
+    "section": "Company Profit & Summary",
+    "report_id": "cashflow",
+    "name": "Cashflow Simple",
+    "endpoint": "/company/cashflow"
+  },
+  {
+    "source": "Simple",
+    "section": "Company Profit & Summary",
+    "report_id": "detailed-analysis",
+    "name": "Company Detailed \u2013 40 Point Analysis + Site Summary",
+    "endpoint": "/company/detailed-analysis"
+  },
+  {
+    "source": "Simple",
+    "section": "Payments",
+    "report_id": "summary",
+    "name": "Payment Summary",
+    "endpoint": "/payments/summary"
+  },
+  {
+    "source": "Simple",
+    "section": "Payments",
+    "report_id": "by-bank",
+    "name": "Payments by Bank",
+    "endpoint": "/payments/by-bank"
+  },
+  {
+    "source": "Simple",
+    "section": "Payments",
+    "report_id": "by-party-type",
+    "name": "Payments by Party Type",
+    "endpoint": "/payments/by-party-type"
+  },
+  {
+    "source": "Simple",
+    "section": "Payments",
+    "report_id": "due-vs-paid",
+    "name": "Due vs Paid",
+    "endpoint": "/payments/due-vs-paid"
+  },
+  {
+    "source": "Simple",
+    "section": "Payments",
+    "report_id": "recent",
+    "name": "Recent Payments",
+    "endpoint": "/payments/recent"
+  }
+]
