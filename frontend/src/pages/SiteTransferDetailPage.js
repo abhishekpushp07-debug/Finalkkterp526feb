@@ -45,6 +45,19 @@ const SiteTransferDetailPage = () => {
     finally { setActing(false); }
   };
 
+  const doQuickComplete = async () => {
+    if (!window.confirm('Quick-Complete will dispatch, receive, create bill, and close this transfer in one step. Continue?')) return;
+    setActing(true);
+    try {
+      const res = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/site-transfers/${id}/quick-complete`, {}, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
+      toast.success(res.data.message || 'Transfer completed!');
+      load();
+    } catch (err) { toast.error(err.response?.data?.detail || 'Quick-complete failed'); }
+    finally { setActing(false); }
+  };
+
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
   if (!transfer) return null;
 
