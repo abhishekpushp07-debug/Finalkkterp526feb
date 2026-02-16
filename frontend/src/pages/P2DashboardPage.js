@@ -121,14 +121,47 @@ const P2DashboardPage = () => {
         <Button size="sm" className="h-9" onClick={load} data-testid="apply-filters-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
       </div>
 
+      {/* View Toggle */}
+      <div className="flex items-center gap-2" data-testid="p2-view-toggle">
+        <button className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${viewMode === 'deals' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+          onClick={() => setViewMode('deals')}>Deals</button>
+        <button className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${viewMode === 'suppliers' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+          onClick={() => setViewMode('suppliers')}>Supplier Summary</button>
+      </div>
+
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <Input className="pl-10" placeholder="Search deal no or party..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-deals" />
+        <Input className="pl-10" placeholder={viewMode === 'deals' ? "Search deal no or party..." : "Search supplier..."} value={search} onChange={e => setSearch(e.target.value)} data-testid="search-deals" />
       </div>
 
-      {/* Table */}
-      {loading ? (
+      {/* Supplier Summary View */}
+      {viewMode === 'suppliers' && !loading && supplierData && (
+        <ResponsiveTable
+          columns={[
+            { key: 'supplier_name', label: 'Supplier', priority: 1, render: s => <span className="font-medium text-slate-800">{s.supplier_name}</span> },
+            { key: 'total_pending', label: 'Pending', priority: 1, align: 'right', render: s => <span className="font-bold text-amber-700">{formatCurrency(s.total_pending)}</span> },
+            { key: 'total_deals', label: 'Deals', priority: 2, render: s => <span className="text-slate-600">{s.total_deals} ({s.open_deals} open)</span> },
+            { key: 'total_bill_amount', label: 'Bill Amount', priority: 2, align: 'right', render: s => <span className="text-slate-700">{formatCurrency(s.total_bill_amount)}</span> },
+            { key: 'total_commission', label: 'Commission', priority: 2, align: 'right', render: s => <span className="text-rose-600">{formatCurrency(s.total_commission)}</span> },
+            { key: 'total_received', label: 'Received', priority: 3, align: 'right', render: s => <span className="text-emerald-700">{formatCurrency(s.total_received)}</span> },
+            { key: 'last_deal_date', label: 'Last Deal', priority: 3, render: s => <span className="text-slate-500 text-xs">{formatDate(s.last_deal_date)}</span> },
+          ]}
+          data={(supplierData.suppliers || []).filter(s => !search || s.supplier_name?.toLowerCase().includes(search.toLowerCase()))}
+          testIdPrefix="p2-suppliers"
+          emptyMessage="No supplier data"
+          onRowClick={s => { setFilters(f => ({ ...f, party_id: s.supplier_id })); setViewMode('deals'); load(); }}
+          footer={(supplierData.summary && (
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-600">{supplierData.summary.suppliers} suppliers</span>
+              <span className="font-bold text-amber-700">Total Pending: {formatCurrency(supplierData.summary.total_pending)}</span>
+            </div>
+          ))}
+        />
+      )}
+
+      {/* Deals View (existing) */}
+      {viewMode === 'deals' && (loading ? (
         <SkeletonTable rows={6} cols={5} />
       ) : (
         <ResponsiveTable
