@@ -69,6 +69,8 @@ const P2ReportsPage = () => {
         <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
         <Button size="sm" className="h-9" onClick={() => loadReport(active)}><Filter className="w-4 h-4 mr-1" />Apply</Button>
       </div>
+      {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
+        config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : data ? <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-4">{Object.entries(data).filter(([k]) => k !== 'report_name' && k !== 'note').map(([k, v]) => <Section key={k} title={k} data={v} />)}{data.note && <p className="text-xs text-slate-400 italic">{data.note}</p>}</div> : null}
     </div>
   );
