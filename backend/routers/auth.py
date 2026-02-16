@@ -37,6 +37,7 @@ class CompanySignupRequest(BaseModel):
     company_name: str
     phone: str
     owner_name: str
+    company_code: str  # Admin chooses their own 4-digit code
 
 class EmployeeSignupRequest(BaseModel):
     company_code: str
