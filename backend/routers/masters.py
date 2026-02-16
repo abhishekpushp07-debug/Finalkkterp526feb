@@ -829,7 +829,7 @@ async def create_rate_contract(request: RateContractRequest, user: dict = Depend
 
 @router.get("/smart/items")
 async def smart_item_search(
-    search: str = Query(..., min_length=1),
+    search: Optional[str] = Query(None),
     category_id: Optional[str] = None,
     supplier_id: Optional[str] = None,
     site_id: Optional[str] = None,
@@ -838,253 +838,244 @@ async def smart_item_search(
 ):
     """
     Smart item search with relevance ranking.
-    - Searches by name, code, and category
-    - Filters by supplier if provided (only items they supply)
-    - Ranks by: exact match > starts with > contains
+    Uses MongoDB regex for scalable search. Returns top N when no search query.
     """
-    query = {"company_id": user["company_id"], "status": "active"}
+    cid = user["company_id"]
+    base_query = {"company_id": cid, "status": "active"}
     if category_id:
-        query["category"] = category_id
-    
-    items = await db.items.find(query, {"_id": 0}).to_list(1000)
-    
-    # If supplier filter, get items this supplier provides
+        base_query["category"] = category_id
+
+    # If supplier filter, get item IDs this supplier provides
+    supplier_item_ids = None
     if supplier_id:
-        mappings = await db.item_supplier_mappings.find({
-            "company_id": user["company_id"],
-            "supplier_party_id": supplier_id,
-            "status": "active"
-        }, {"_id": 0}).to_list(1000)
+        mappings = await db.item_supplier_mappings.find(
+            {"company_id": cid, "supplier_party_id": supplier_id, "status": "active"},
+            {"_id": 0, "item_id": 1}
+        ).to_list(1000)
         supplier_item_ids = {m["item_id"] for m in mappings}
-        items = [i for i in items if i["id"] in supplier_item_ids]
-    
-    search_lower = search.lower()
-    
-    # Score and rank items
-    scored_items = []
-    for item in items:
-        name_lower = item["name"].lower()
-        code_lower = (item.get("code") or "").lower()
-        
-        score = 0
-        # Exact match = 100
-        if name_lower == search_lower or code_lower == search_lower:
-            score = 100
-        # Starts with = 50
-        elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
-            score = 50
-        # Contains = 10
-        elif search_lower in name_lower or search_lower in code_lower:
-            score = 10
-        
-        if score > 0:
-            # Get valid units for this item
-            unit_mappings = await db.item_unit_mappings.find({
-                "company_id": user["company_id"],
-                "item_id": item["id"],
-                "status": "active"
-            }, {"_id": 0}).to_list(10)
-            
-            valid_units = []
-            for m in unit_mappings:
-                unit = await db.units.find_one({"id": m["unit_id"]}, {"_id": 0})
-                if unit:
-                    valid_units.append({
-                        "id": unit["id"],
-                        "name": unit["name"],
-                        "symbol": unit["symbol"],
-                        "is_primary": m.get("is_primary", False)
-                    })
-            
-            # Get last rate if supplier provided
-            last_rate = None
-            if supplier_id:
-                mapping = await db.item_supplier_mappings.find_one({
-                    "company_id": user["company_id"],
-                    "item_id": item["id"],
-                    "supplier_party_id": supplier_id
-                }, {"_id": 0})
-                if mapping:
-                    last_rate = mapping.get("last_rate")
-            
-            item["valid_units"] = valid_units
-            item["last_rate"] = last_rate
-            item["score"] = score
-            scored_items.append(item)
-    
-    # Sort by score descending, then by name
-    scored_items.sort(key=lambda x: (-x["score"], x["name"]))
-    
-    return {"items": scored_items[:limit]}
+        if supplier_item_ids:
+            base_query["id"] = {"$in": list(supplier_item_ids)}
+        else:
+            return {"items": []}
+
+    search_str = (search or "").strip()
+    if not search_str:
+        # No search: return top N sorted by name
+        items = await db.items.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
+    else:
+        # MongoDB regex search on name and code
+        import re
+        escaped = re.escape(search_str)
+        regex = {"$regex": escaped, "$options": "i"}
+        base_query["$or"] = [{"name": regex}, {"code": regex}]
+        items = await db.items.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
+
+        # Score and rank
+        search_lower = search_str.lower()
+        for item in items:
+            name_lower = item["name"].lower()
+            code_lower = (item.get("code") or "").lower()
+            if name_lower == search_lower or code_lower == search_lower:
+                item["score"] = 100
+            elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
+                item["score"] = 50
+            else:
+                item["score"] = 10
+        items.sort(key=lambda x: (-x.get("score", 0), x["name"]))
+        items = items[:limit]
+
+    # Enrich with unit mappings (batch for efficiency)
+    item_ids = [i["id"] for i in items]
+    if item_ids:
+        all_unit_mappings = await db.item_unit_mappings.find(
+            {"company_id": cid, "item_id": {"$in": item_ids}, "status": "active"},
+            {"_id": 0}
+        ).to_list(500)
+        all_unit_ids = list({m["unit_id"] for m in all_unit_mappings})
+        all_units = {u["id"]: u for u in await db.units.find({"id": {"$in": all_unit_ids}}, {"_id": 0}).to_list(500)} if all_unit_ids else {}
+
+        for item in items:
+            mappings = [m for m in all_unit_mappings if m["item_id"] == item["id"]]
+            item["valid_units"] = [
+                {"id": all_units[m["unit_id"]]["id"], "name": all_units[m["unit_id"]]["name"],
+                 "symbol": all_units[m["unit_id"]]["symbol"], "is_primary": m.get("is_primary", False)}
+                for m in mappings if m["unit_id"] in all_units
+            ]
+            item["last_rate"] = None
+
+        if supplier_id and item_ids:
+            rate_mappings = await db.item_supplier_mappings.find(
+                {"company_id": cid, "item_id": {"$in": item_ids}, "supplier_party_id": supplier_id},
+                {"_id": 0}
+            ).to_list(500)
+            rate_map = {m["item_id"]: m.get("last_rate") for m in rate_mappings}
+            for item in items:
+                item["last_rate"] = rate_map.get(item["id"])
+
+    return {"items": items}
 
 @router.get("/smart/suppliers")
 async def smart_supplier_search(
-    search: str = Query(..., min_length=1),
+    search: Optional[str] = Query(None),
     item_id: Optional[str] = None,
     site_id: Optional[str] = None,
     limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
     """
-    Smart supplier search with relevance ranking.
-    - Filters by item if provided (only suppliers who provide this item)
-    - Filters by site if provided (only suppliers associated with site)
+    Smart supplier search with MongoDB regex. Returns top N when no search query.
     """
-    query = {"company_id": user["company_id"], "status": "active", "party_type": "supplier"}
-    
-    suppliers = await db.parties.find(query, {"_id": 0}).to_list(1000)
-    
-    # If item filter, get suppliers who provide this item
+    import re as re_mod
+    cid = user["company_id"]
+    base_query = {"company_id": cid, "status": "active", "party_type": "supplier"}
+
+    # If item filter, restrict to suppliers who provide this item
     if item_id:
-        mappings = await db.item_supplier_mappings.find({
-            "company_id": user["company_id"],
-            "item_id": item_id,
-            "status": "active"
-        }, {"_id": 0}).to_list(1000)
-        supplier_ids = {m["supplier_party_id"] for m in mappings}
-        suppliers = [s for s in suppliers if s["id"] in supplier_ids]
-    
-    # If site filter
+        mappings = await db.item_supplier_mappings.find(
+            {"company_id": cid, "item_id": item_id, "status": "active"},
+            {"_id": 0, "supplier_party_id": 1}
+        ).to_list(1000)
+        supplier_ids = [m["supplier_party_id"] for m in mappings]
+        if supplier_ids:
+            base_query["id"] = {"$in": supplier_ids}
+        else:
+            return {"suppliers": []}
+
+    search_str = (search or "").strip()
+    if not search_str:
+        suppliers = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
+    else:
+        escaped = re_mod.escape(search_str)
+        regex = {"$regex": escaped, "$options": "i"}
+        base_query["$or"] = [{"name": regex}, {"code": regex}]
+        suppliers = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
+
+        search_lower = search_str.lower()
+        for s in suppliers:
+            name_lower = s["name"].lower()
+            code_lower = (s.get("code") or "").lower()
+            if name_lower == search_lower or code_lower == search_lower:
+                s["score"] = 100
+            elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
+                s["score"] = 50
+            else:
+                s["score"] = 10
+        suppliers.sort(key=lambda x: (-x.get("score", 0), x["name"]))
+        suppliers = suppliers[:limit]
+
+    # Enrich with site association
     if site_id:
-        site_mappings = await db.site_party_mappings.find({
-            "company_id": user["company_id"],
-            "site_id": site_id,
-            "is_active": True
-        }, {"_id": 0}).to_list(1000)
+        site_mappings = await db.site_party_mappings.find(
+            {"company_id": cid, "site_id": site_id, "is_active": True},
+            {"_id": 0, "party_id": 1}
+        ).to_list(1000)
         site_party_ids = {m["party_id"] for m in site_mappings}
-        # Prefer site-associated suppliers but don't exclude others
         for s in suppliers:
             s["is_site_associated"] = s["id"] in site_party_ids
-    
-    search_lower = search.lower()
-    
-    # Score and rank
-    scored_suppliers = []
-    for supplier in suppliers:
-        name_lower = supplier["name"].lower()
-        code_lower = (supplier.get("code") or "").lower()
-        
-        score = 0
-        if name_lower == search_lower or code_lower == search_lower:
-            score = 100
-        elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
-            score = 50
-        elif search_lower in name_lower or search_lower in code_lower:
-            score = 10
-        
-        if score > 0:
-            # Boost site-associated suppliers
-            if supplier.get("is_site_associated"):
-                score += 20
-            
-            # Get rate for this item if provided
-            if item_id:
-                mapping = await db.item_supplier_mappings.find_one({
-                    "company_id": user["company_id"],
-                    "item_id": item_id,
-                    "supplier_party_id": supplier["id"]
-                }, {"_id": 0})
-                if mapping:
-                    supplier["last_rate"] = mapping.get("last_rate")
-                    supplier["is_preferred"] = mapping.get("is_preferred", False)
-                    if mapping.get("is_preferred"):
-                        score += 30
-            
-            supplier["score"] = score
-            scored_suppliers.append(supplier)
-    
-    scored_suppliers.sort(key=lambda x: (-x["score"], x["name"]))
-    
-    return {"suppliers": scored_suppliers[:limit]}
+
+    # Enrich with item rates if item_id
+    if item_id:
+        s_ids = [s["id"] for s in suppliers]
+        rate_mappings = await db.item_supplier_mappings.find(
+            {"company_id": cid, "item_id": item_id, "supplier_party_id": {"$in": s_ids}},
+            {"_id": 0}
+        ).to_list(500)
+        rate_map = {m["supplier_party_id"]: m for m in rate_mappings}
+        for s in suppliers:
+            m = rate_map.get(s["id"])
+            if m:
+                s["last_rate"] = m.get("last_rate")
+                s["is_preferred"] = m.get("is_preferred", False)
+
+    return {"suppliers": suppliers}
 
 @router.get("/smart/parties")
 async def smart_party_search(
-    search: str = Query(..., min_length=1),
+    search: Optional[str] = Query(None),
     party_type: Optional[str] = None,
     site_id: Optional[str] = None,
     limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
     """
-    Smart party search for all party types.
+    Smart party search. Uses MongoDB regex for scalable search.
+    Returns top N alphabetically when no search query provided.
     """
-    query = {"company_id": user["company_id"], "status": "active"}
+    import re as re_mod
+    cid = user["company_id"]
+    base_query = {"company_id": cid, "status": "active"}
     if party_type:
-        query["party_type"] = party_type
-    
-    parties = await db.parties.find(query, {"_id": 0}).to_list(1000)
-    
-    # Site association
+        base_query["party_type"] = party_type
+
+    search_str = (search or "").strip()
+    if not search_str:
+        parties = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
+    else:
+        escaped = re_mod.escape(search_str)
+        regex = {"$regex": escaped, "$options": "i"}
+        base_query["$or"] = [{"name": regex}, {"code": regex}]
+        parties = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
+
+        search_lower = search_str.lower()
+        for p in parties:
+            name_lower = p["name"].lower()
+            code_lower = (p.get("code") or "").lower()
+            if name_lower == search_lower or code_lower == search_lower:
+                p["score"] = 100
+            elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
+                p["score"] = 50
+            else:
+                p["score"] = 10
+        parties.sort(key=lambda x: (-x.get("score", 0), x["name"]))
+        parties = parties[:limit]
+
+    # Site association enrichment
     if site_id:
-        site_mappings = await db.site_party_mappings.find({
-            "company_id": user["company_id"],
-            "site_id": site_id,
-            "is_active": True
-        }, {"_id": 0}).to_list(1000)
+        site_mappings = await db.site_party_mappings.find(
+            {"company_id": cid, "site_id": site_id, "is_active": True},
+            {"_id": 0, "party_id": 1}
+        ).to_list(1000)
         site_party_ids = {m["party_id"] for m in site_mappings}
         for p in parties:
             p["is_site_associated"] = p["id"] in site_party_ids
-    
-    search_lower = search.lower()
-    
-    scored_parties = []
-    for party in parties:
-        name_lower = party["name"].lower()
-        code_lower = (party.get("code") or "").lower()
-        
-        score = 0
-        if name_lower == search_lower or code_lower == search_lower:
-            score = 100
-        elif name_lower.startswith(search_lower) or code_lower.startswith(search_lower):
-            score = 50
-        elif search_lower in name_lower or search_lower in code_lower:
-            score = 10
-        
-        if score > 0:
-            if party.get("is_site_associated"):
-                score += 20
-            party["score"] = score
-            scored_parties.append(party)
-    
-    scored_parties.sort(key=lambda x: (-x["score"], x["name"]))
-    
-    return {"parties": scored_parties[:limit]}
+
+    return {"parties": parties}
 
 @router.get("/smart/vehicles")
 async def smart_vehicle_search(
-    search: str = Query(..., min_length=1),
+    search: Optional[str] = Query(None),
     vehicle_type: Optional[str] = None,
     limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
-    """Smart vehicle number search"""
+    """Smart vehicle number search. Uses MongoDB regex for scalable search."""
+    import re as re_mod
     query = {"company_id": user["company_id"], "status": "active"}
     if vehicle_type:
         query["vehicle_type"] = vehicle_type
-    
-    vehicles = await db.vehicles.find(query, {"_id": 0}).to_list(500)
-    
-    search_upper = search.upper()
-    
-    scored = []
-    for v in vehicles:
-        vehicle_no = v["vehicle_no"].upper()
-        
-        score = 0
-        if vehicle_no == search_upper:
-            score = 100
-        elif vehicle_no.startswith(search_upper):
-            score = 50
-        elif search_upper in vehicle_no:
-            score = 10
-        
-        if score > 0:
-            v["score"] = score
-            scored.append(v)
-    
-    scored.sort(key=lambda x: (-x["score"], x["vehicle_no"]))
-    
-    return {"vehicles": scored[:limit]}
+
+    search_str = (search or "").strip()
+    if not search_str:
+        vehicles = await db.vehicles.find(query, {"_id": 0}).sort("vehicle_no", 1).limit(limit).to_list(limit)
+    else:
+        escaped = re_mod.escape(search_str)
+        regex = {"$regex": escaped, "$options": "i"}
+        query["vehicle_no"] = regex
+        vehicles = await db.vehicles.find(query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
+
+        search_upper = search_str.upper()
+        for v in vehicles:
+            vno = v["vehicle_no"].upper()
+            if vno == search_upper:
+                v["score"] = 100
+            elif vno.startswith(search_upper):
+                v["score"] = 50
+            else:
+                v["score"] = 10
+        vehicles.sort(key=lambda x: (-x.get("score", 0), x["vehicle_no"]))
+        vehicles = vehicles[:limit]
+
+    return {"vehicles": vehicles}
 
 @router.get("/smart/units-for-item/{item_id}")
 async def get_units_for_item(
