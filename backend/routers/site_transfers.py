@@ -270,6 +270,85 @@ async def close_transfer(transfer_id: str, user: dict = Depends(get_current_user
     return {"message": "Transfer closed"}
 
 
+@router.post("/{transfer_id}/quick-complete")
+async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
+    """2-Step workflow: Atomically dispatch + receive + bill + close in one action.
+    Called from Checking Dashboard after verification."""
+    cid = user["company_id"]
+    t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": cid}, {"_id": 0})
+    if not t:
+        raise HTTPException(status_code=404, detail="Transfer not found")
+    if t["status"] not in ("requested", "approved"):
+        raise HTTPException(status_code=400, detail=f"Cannot quick-complete in '{t['status']}' status. Must be 'requested' or 'approved'.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    src_site = await db.sites.find_one({"id": t["source_site_id"]}, {"_id": 0})
+
+    # Step 1: Stock OUT from source
+    for li in t.get("line_items", []):
+        if li.get("item_name") and li.get("quantity", 0) > 0:
+            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"])
+
+    out_no = await get_next_number(cid, "transfer_out", "ST-OUT")
+    await db.stock_transactions.insert_one({
+        "id": str(uuid.uuid4()), "company_id": cid, "txn_no": out_no, "txn_type": "transfer_out",
+        "txn_date": t["transfer_date"], "site_id": t["source_site_id"], "transfer_id": transfer_id,
+        "items": t["line_items"], "total_amount": t["total_amount"],
+        "remarks": f"Quick transfer to {t['destination_site_name']}",
+        "checked_status": "checked", "created_by": user["id"], "created_at": now, "updated_at": now,
+    })
+
+    # Step 2: Stock IN to destination
+    for li in t.get("line_items", []):
+        if li.get("item_name") and li.get("quantity", 0) > 0:
+            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0))
+
+    in_no = await get_next_number(cid, "transfer_in", "ST-IN")
+    await db.stock_transactions.insert_one({
+        "id": str(uuid.uuid4()), "company_id": cid, "txn_no": in_no, "txn_type": "transfer_in",
+        "txn_date": t["transfer_date"], "site_id": t["destination_site_id"], "transfer_id": transfer_id,
+        "items": t["line_items"], "total_amount": t["total_amount"],
+        "remarks": f"Quick transfer from {t['source_site_name']}",
+        "checked_status": "checked", "created_by": user["id"], "created_at": now, "updated_at": now,
+    })
+
+    # Step 3: Create Bill (site_to_site)
+    bill_no = await get_next_number(cid, "bill", "BILL")
+    bill_lines = [{"item_id": li.get("item_id"), "item_name": li["item_name"], "unit": li.get("unit", "nos"),
+                    "quantity": li.get("quantity", 0), "rate": li.get("rate", 0), "amount": li.get("amount", 0),
+                    "tax_percent": 0, "tax_amount": 0, "total_amount": li.get("amount", 0)} for li in t["line_items"]]
+    bill = {
+        "id": str(uuid.uuid4()), "company_id": cid, "bill_no": bill_no,
+        "bill_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "document_type": "site_to_site", "bill_type": "site_transfer_bill",
+        "site_id": t["destination_site_id"], "project_id": None,
+        "source_site_id": t["source_site_id"], "destination_site_id": t["destination_site_id"],
+        "party_id": None, "party_type": "internal", "transfer_id": transfer_id,
+        "line_items": bill_lines, "subtotal": t["total_amount"],
+        "discount_type": "flat", "discount_value": 0, "discount_amount": 0,
+        "transport_charge": 0, "labour_charge": 0, "other_charge": 0,
+        "gst_percent": 0, "gst_amount": 0, "tax_amount": 0,
+        "total_amount": t["total_amount"], "grand_total": t["total_amount"],
+        "remarks": f"Site transfer from {t['source_site_name']} | Quick-complete #{t['transfer_no']}",
+        "attachments": [], "checked_status": "checked",
+        "created_by": user["id"], "created_at": now, "updated_at": now,
+    }
+    await db.bills.insert_one(bill)
+
+    # Step 4: Update transfer status to closed
+    await db.site_transfers_v2.update_one({"id": transfer_id}, {"$set": {
+        "status": "closed", "bill_id": bill["id"],
+        "dispatched_at": now, "dispatched_by": user["id"],
+        "received_at": now, "received_by": user["id"],
+        "closed_at": now,
+        "updated_at": now,
+    }})
+
+    await create_audit_log(cid, "site_transfer", transfer_id, "quick_complete", user["id"], user["name"],
+                           after_data={"bill_no": bill_no, "method": "2-step"})
+    return {"message": "Transfer completed (2-step): stock moved, bill created, closed", "bill_no": bill_no}
+
+
 # ── LIST / GET ──
 
 @router.get("")
