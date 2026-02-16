@@ -19,7 +19,6 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const SalaryEntryPage = () => {
   const { sites } = useSite();
-  const [staffList, setStaffList] = useState([]);
   const [banks, setBanks] = useState([]);
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
