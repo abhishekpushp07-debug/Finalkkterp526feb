@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { advanceAPI, partyAPI, bankAPI, formatCurrency, formatDate } from '../services/api';
+import { advanceAPI, bankAPI, formatCurrency, formatDate } from '../services/api';
 import { Plus, Wallet, Save, Loader2, ArrowDownRight } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -9,13 +9,13 @@ import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 
 const StaffAdvancesPage = () => {
   const { hasPermission } = useAuth();
   const [advances, setAdvances] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [staffParties, setStaffParties] = useState([]);
   const [banks, setBanks] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [settleDialog, setSettleDialog] = useState(false);
@@ -29,8 +29,8 @@ const StaffAdvancesPage = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [advRes, staffRes, bankRes] = await Promise.all([advanceAPI.getAdvances(), partyAPI.getParties('staff'), bankAPI.getBankAccounts()]);
-      setAdvances(advRes.data.advances || []); setStaffParties(staffRes.data.parties || []); setBanks(bankRes.data.bank_accounts || []);
+      const [advRes, bankRes] = await Promise.all([advanceAPI.getAdvances(), bankAPI.getBankAccounts()]);
+      setAdvances(advRes.data.advances || []); setBanks(bankRes.data.bank_accounts || []);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
   };
@@ -116,7 +116,7 @@ const StaffAdvancesPage = () => {
           <DialogHeader><DialogTitle>New Staff Advance</DialogTitle></DialogHeader>
           <div className="space-y-4"><div className="grid grid-cols-2 gap-4">
             <div className="space-y-2"><Label>Date *</Label><Input type="date" value={form.advance_date} onChange={(e) => setForm({ ...form, advance_date: e.target.value })} className="input-glossy" required data-testid="advance-date" /></div>
-            <div className="space-y-2"><Label>Staff *</Label><Select value={form.staff_party_id} onValueChange={(v) => setForm({ ...form, staff_party_id: v })}><SelectTrigger data-testid="advance-staff"><SelectValue placeholder="Select staff" /></SelectTrigger><SelectContent>{staffParties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-2"><Label>Staff *</Label><ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'staff' }} responseKey="parties" value={form.staff_party_id} onValueChange={(v) => setForm({ ...form, staff_party_id: v })} placeholder="Search staff..." testId="advance-staff" /></div>
             <div className="space-y-2"><Label>Amount *</Label><Input type="number" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: parseFloat(e.target.value) || 0 })} data-testid="advance-amount" /></div>
             <div className="space-y-2 flex items-end gap-3"><div><Label>Cash</Label><Switch checked={form.is_cash} onCheckedChange={(v) => setForm({ ...form, is_cash: v })} /></div></div>
             <div className="col-span-2 space-y-2"><Label>Purpose</Label><Input value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} placeholder="Purpose of advance" data-testid="advance-purpose" /></div>
