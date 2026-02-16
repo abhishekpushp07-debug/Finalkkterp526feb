@@ -107,7 +107,7 @@ const BGPage = () => {
         <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500 uppercase font-medium">Total BGs</p><p className="text-2xl font-bold text-slate-900">{bgs.length}</p></div>
       </div>
 
-      <div className="flex gap-3 items-end bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex gap-3 items-end bg-white border border-slate-200 rounded-xl p-4 filter-bar">
         <div><label className="text-xs text-slate-500 block mb-1">Site</label><Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}><SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
         <div><label className="text-xs text-slate-500 block mb-1">Status</label><Select value={filters.status || 'all'} onValueChange={v => setFilters(f => ({ ...f, status: v === 'all' ? '' : v }))}><SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="CLOSED">Closed</SelectItem></SelectContent></Select></div>
         <Button size="sm" className="h-9" onClick={load}><Filter className="w-4 h-4 mr-1" />Apply</Button>

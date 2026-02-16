@@ -80,7 +80,7 @@ const FDPage = () => {
         <div className="bg-white border border-emerald-200 rounded-lg p-4"><p className="text-xs text-emerald-600 uppercase font-medium">Interest Earned</p><p className="text-xl font-bold text-emerald-700">{formatCurrency(fds.reduce((s, f) => s + (f.interest_earned || 0), 0))}</p></div>
       </div>
 
-      <div className="flex gap-3 items-end bg-white border border-slate-200 rounded-xl p-4">
+      <div className="flex gap-3 items-end bg-white border border-slate-200 rounded-xl p-4 filter-bar">
         <div><label className="text-xs text-slate-500 block mb-1">Site</label>
           <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}><SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
         <div><label className="text-xs text-slate-500 block mb-1">Status</label>
