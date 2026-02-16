@@ -115,7 +115,9 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
         if total_bills > 0 or total_expenses > 0 or total_receipts > 0:
             results.append({"site_id": site["id"], "site_name": site["name"], "project_id": site.get("project_id"), "total_bills": total_bills, "total_expenses": total_expenses, "total_cost": total_cost, "gross_receipts": gross_receipts, "net_receipts": total_receipts, "profit": profit, "margin": (profit / total_receipts * 100) if total_receipts > 0 else 0})
     results.sort(key=lambda x: x["profit"], reverse=True)
-    return {"sites": results, "total_cost": sum(r["total_cost"] for r in results), "total_receipts": sum(r["net_receipts"] for r in results), "total_profit": sum(r["profit"] for r in results)}
+    result = {"sites": results, "total_cost": sum(r["total_cost"] for r in results), "total_receipts": sum(r["net_receipts"] for r in results), "total_profit": sum(r["profit"] for r in results)}
+    await report_cache.set(ck, result, ttl=120)
+    return result
 
 @router.get("/reports/party-outstanding")
 async def report_party_outstanding(party_type: Optional[str] = None, user: dict = Depends(get_current_user)):
