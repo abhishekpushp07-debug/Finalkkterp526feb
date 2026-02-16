@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { partyAPI, siteAPI, formatCurrency } from '../services/api';
 import {
-  Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin
+  Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
