@@ -1102,8 +1102,10 @@ async def get_units_for_item(
     }, {"_id": 0}).to_list(50)
     
     units = []
+    _mu_ids = [m["unit_id"] for m in mappings]
+    _mu_map = {u["id"]: u for u in await db.units.find({"id": {"$in": _mu_ids}}, {"_id": 0}).to_list(500)} if _mu_ids else {}
     for m in mappings:
-        unit = await db.units.find_one({"id": m["unit_id"]}, {"_id": 0})
+        unit = _mu_map.get(m["unit_id"])
         if unit:
             units.append({
                 "id": unit["id"],
