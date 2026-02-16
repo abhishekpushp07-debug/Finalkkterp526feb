@@ -267,6 +267,16 @@ export const salaryAPI = {
   getSiteResolution: (staffPartyId) => axios.get(`${API}/salary/site-resolution/${staffPartyId}`),
 };
 
+// Saved Filters API
+export const savedFiltersAPI = {
+  list: (page) => axios.get(`${API}/saved-filters`, { params: { page } }),
+  create: (data) => axios.post(`${API}/saved-filters`, data),
+  remove: (id) => axios.delete(`${API}/saved-filters/${id}`),
+};
+
+// Token Refresh
+export const refreshToken = () => axios.post(`${API}/auth/refresh`);
+
 // Helper function to format currency
 export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', {
