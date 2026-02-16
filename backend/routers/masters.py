@@ -797,11 +797,14 @@ async def get_rate_contracts(
     
     contracts = await db.rate_contracts.find(query, {"_id": 0}).to_list(500)
     
-    # Enrich with names
+    # Enrich with names (bulk prefetch)
+    _rc_pids = {c.get("supplier_party_id") for c in contracts if c.get("supplier_party_id")}
+    _rc_iids = {c.get("item_id") for c in contracts if c.get("item_id")}
+    _rc_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_rc_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _rc_pids else {}
+    _rc_im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_rc_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _rc_iids else {}
     for c in contracts:
-        supplier = await db.parties.find_one({"id": c["supplier_party_id"]}, {"_id": 0})
-        item = await db.items.find_one({"id": c["item_id"]}, {"_id": 0})
-        c["supplier_name"] = supplier["name"] if supplier else None
+        c["supplier_name"] = _rc_pm.get(c.get("supplier_party_id"))
+        c["item_name"] = _rc_im.get(c.get("item_id"))
         c["item_name"] = item["name"] if item else None
     
     return {"contracts": contracts}
