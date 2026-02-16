@@ -981,6 +981,7 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
                 {"id": "net-profit", "name": "Simple Net Profit", "endpoint": "/company/net-profit"},
                 {"id": "where-money-went", "name": "Where Money Went", "endpoint": "/company/where-money-went"},
                 {"id": "cashflow", "name": "Cashflow Simple", "endpoint": "/company/cashflow"},
+                {"id": "detailed-analysis", "name": "Company Detailed \u2013 40 Point Analysis + Site Summary", "endpoint": "/company/detailed-analysis"},
             ]},
             {"id": "payments", "name": "Payments", "icon": "credit-card", "reports": [
                 {"id": "summary", "name": "Payment Summary", "endpoint": "/payments/summary"},
