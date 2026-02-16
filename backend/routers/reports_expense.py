@@ -10,6 +10,7 @@ from collections import defaultdict
 
 from deps import db, get_current_user
 from profit_engine import calculate_profit, calculate_profit_by_site, get_payment_type_config
+from cache import report_cache, cache_key
 
 router = APIRouter(prefix="/api/expense-reports", tags=["Expense Reports"])
 
