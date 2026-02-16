@@ -1134,9 +1134,12 @@ async def get_suppliers_for_item(
     }, {"_id": 0}).to_list(100)
     
     suppliers = []
+    _ms_ids = [m["supplier_party_id"] for m in mappings]
+    _ms_map = {p["id"]: p for p in await db.parties.find({"id": {"$in": _ms_ids}, "status": "active"}, {"_id": 0}).to_list(5000)} if _ms_ids else {}
     for m in mappings:
-        supplier = await db.parties.find_one({"id": m["supplier_party_id"], "status": "active"}, {"_id": 0})
+        supplier = _ms_map.get(m["supplier_party_id"])
         if supplier:
+            supplier = dict(supplier)  # copy to avoid mutation
             supplier["last_rate"] = m.get("last_rate", 0)
             supplier["is_preferred"] = m.get("is_preferred", False)
             suppliers.append(supplier)
