@@ -1,0 +1,155 @@
+{
+  "timestamp": "2026-02-16T07:47:23",
+  "results": [
+    {
+      "path": "/api/health",
+      "p95": 19.1,
+      "http": 200
+    },
+    {
+      "path": "/api/sites",
+      "p95": 43.0,
+      "http": 200
+    },
+    {
+      "path": "/api/parties",
+      "p95": 49.7,
+      "http": 200
+    },
+    {
+      "path": "/api/items",
+      "p95": 32.1,
+      "http": 200
+    },
+    {
+      "path": "/api/bills",
+      "p95": 81.8,
+      "http": 200
+    },
+    {
+      "path": "/api/challans",
+      "p95": 82.3,
+      "http": 200
+    },
+    {
+      "path": "/api/payments",
+      "p95": 107.2,
+      "http": 200
+    },
+    {
+      "path": "/api/expenses",
+      "p95": 51.1,
+      "http": 200
+    },
+    {
+      "path": "/api/govt-receipts",
+      "p95": 45.5,
+      "http": 200
+    },
+    {
+      "path": "/api/salary/entries",
+      "p95": 30.0,
+      "http": 200
+    },
+    {
+      "path": "/api/fd-bg/fd",
+      "p95": 45.4,
+      "http": 200
+    },
+    {
+      "path": "/api/fd-bg/bg",
+      "p95": 41.5,
+      "http": 200
+    },
+    {
+      "path": "/api/p2/deals",
+      "p95": 27.0,
+      "http": 200
+    },
+    {
+      "path": "/api/roznamcha/wallets",
+      "p95": 23.3,
+      "http": 200
+    },
+    {
+      "path": "/api/site-transfers",
+      "p95": 30.0,
+      "http": 200
+    },
+    {
+      "path": "/api/dashboard/stats",
+      "p95": 265.7,
+      "http": 200
+    },
+    {
+      "path": "/api/dashboard/recent-activity",
+      "p95": 22.4,
+      "http": 200
+    },
+    {
+      "path": "/api/outstanding/payables",
+      "p95": 355.1,
+      "http": 200
+    },
+    {
+      "path": "/api/outstanding/receivables",
+      "p95": 104.0,
+      "http": 200
+    },
+    {
+      "path": "/api/reports/site-profit",
+      "p95": 335.0,
+      "http": 200
+    },
+    {
+      "path": "/api/simple-reports/company/money-summary",
+      "p95": 274.9,
+      "http": 200
+    },
+    {
+      "path": "/api/simple-reports/company/gross-profit",
+      "p95": 1299.9,
+      "http": 200
+    },
+    {
+      "path": "/api/reports/financial/summary",
+      "p95": 963.4,
+      "http": 200
+    },
+    {
+      "path": "/api/expense-reports/summary",
+      "p95": 1747.0,
+      "http": 200
+    },
+    {
+      "path": "/api/checking/pending",
+      "p95": 414.7,
+      "http": 200
+    },
+    {
+      "path": "/api/audit-logs",
+      "p95": 83.2,
+      "http": 200
+    },
+    {
+      "path": "/api/bank-accounts",
+      "p95": 23.0,
+      "http": 200
+    },
+    {
+      "path": "/api/projects",
+      "p95": 29.6,
+      "http": 200
+    },
+    {
+      "path": "/api/reports/operations/summary-dashboard",
+      "p95": 44.9,
+      "http": 200
+    },
+    {
+      "path": "/api/inventory-reports/by-site",
+      "p95": 23.7,
+      "http": 200
+    }
+  ]
+}
