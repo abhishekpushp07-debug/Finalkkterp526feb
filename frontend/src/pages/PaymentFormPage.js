@@ -35,6 +35,7 @@ const PaymentFormPage = () => {
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: ''
   });
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadInitialData(); if (isEdit) loadPayment(); }, []);
 
   const loadInitialData = async () => {

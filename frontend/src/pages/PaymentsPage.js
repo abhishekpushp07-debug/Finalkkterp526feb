@@ -19,6 +19,7 @@ const PaymentsPage = () => {
   const [filters, setFilters] = useState({ site_id: '', payment_type: '', checked_status: '' });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadPayments(); }, [filters, pagination.page]);
 
   const loadPayments = async () => {

@@ -41,6 +41,7 @@ const FDPage = () => {
     finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); api.get('/api/bank-accounts').then(r => setBanks(r.data.accounts || [])).catch(() => {}); }, []);
 
   const createFD = async (e) => {

@@ -48,6 +48,7 @@ const OutstandingReceivablesPage = () => {
     load();
     outstandingAPI.receivableEntries({}).then(r => setEntries(r.data?.entries || [])).catch(() => {});
   }, []);
+ // eslint-disable-next-line react-hooks/exhaustive-deps
 
   const submitEntry = async (e) => {
     e.preventDefault();

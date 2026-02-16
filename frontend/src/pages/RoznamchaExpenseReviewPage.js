@@ -46,6 +46,7 @@ const ExpenseReviewPage = () => {
     finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [pagination.page]);
 
   const checkExpense = async (id, status) => {

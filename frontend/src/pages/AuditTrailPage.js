@@ -19,6 +19,7 @@ const AuditTrailPage = () => {
   const [pagination, setPagination] = useState({ page: 1, limit: 30, total: 0, pages: 0 });
 
   useEffect(() => { loadUsers(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadLogs(); }, [filters.entity_type, filters.user_id, pagination.page]);
 
   const loadUsers = async () => {

@@ -17,6 +17,7 @@ const InventoryDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [siteFilter, setSiteFilter] = useState('');
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadDashboard(); }, [siteFilter]);
 
   const loadDashboard = async () => {

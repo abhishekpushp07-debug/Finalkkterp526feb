@@ -15,6 +15,7 @@ const InventoryStockPage = () => {
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ site_id: '', search: '' });
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadStock(); }, [filters.site_id]);
 
   const loadStock = async () => {

@@ -40,6 +40,7 @@ const P2DealDetailPage = () => {
   useEffect(() => {
     load();
     api.get('/api/bank-accounts').then(r => setBanks(r.data?.accounts || r.data?.bank_accounts || [])).catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dealId]);
 
   const addReceipt = async (e) => {

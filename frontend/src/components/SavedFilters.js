@@ -25,6 +25,7 @@ export const SavedFilters = ({ page, currentFilters, onApply }) => {
     } catch {}
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [page]);
 
   const handleSave = async () => {

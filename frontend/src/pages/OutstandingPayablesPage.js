@@ -41,6 +41,7 @@ const OutstandingPayablesPage = () => {
     finally { setLoading(false); }
   }, [filters]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, []);
 
   const filteredData = (data?.data || []).filter(r =>

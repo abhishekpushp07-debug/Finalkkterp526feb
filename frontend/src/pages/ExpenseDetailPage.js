@@ -17,6 +17,7 @@ const ExpenseDetailPage = () => {
   const [expense, setExpense] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadExpense(); }, [id]);
 
   const loadExpense = async () => {

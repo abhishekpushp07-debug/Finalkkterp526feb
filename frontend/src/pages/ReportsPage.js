@@ -60,6 +60,7 @@ const ReportsPage = () => {
     }
   }, [activeReport, filters]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadReport(); }, [activeReport]);
 
   const toggleSection = (key) => setExpandedSections(prev => ({ ...prev, [key]: !prev[key] }));

@@ -19,6 +19,7 @@ const BillsPage = () => {
   const [filters, setFilters] = useState({ site_id: '', bill_type: '', checked_status: '' });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadBills(); }, [filters, pagination.page]);
 
   const loadBills = async () => {

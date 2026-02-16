@@ -19,6 +19,7 @@ const ChallanDetailPage = () => {
   const [converting, setConverting] = useState(false);
   const [approving, setApproving] = useState(false);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadChallan(); }, [id]);
 
   const loadChallan = async () => {

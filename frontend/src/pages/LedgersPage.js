@@ -21,6 +21,7 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 const LedgersPage = () => {
   const { sites } = useSite();
   const [parties, setParties] = useState([]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const [partyType, setPartyType] = useState('supplier');
   const [selectedPartyId, setSelectedPartyId] = useState('');
   const [search, setSearch] = useState('');

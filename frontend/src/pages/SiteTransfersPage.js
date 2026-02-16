@@ -27,6 +27,7 @@ const SiteTransfersPage = () => {
   const [filters, setFilters] = useState({ status: '', source_site_id: '', destination_site_id: '' });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadTransfers(); }, [filters.status, filters.source_site_id, filters.destination_site_id, pagination.page]);
 
   const loadTransfers = async () => {

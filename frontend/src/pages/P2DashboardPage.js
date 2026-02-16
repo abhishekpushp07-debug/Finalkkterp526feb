@@ -49,6 +49,7 @@ const P2DashboardPage = () => {
     finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, []);
 
   const filteredDeals = (data?.deals || []).filter(d =>

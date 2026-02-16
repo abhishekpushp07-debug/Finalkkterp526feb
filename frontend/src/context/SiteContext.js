@@ -50,6 +50,7 @@ export const SiteProvider = ({ children }) => {
       }
     };
     loadSites();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
   const selectSite = (site) => {

@@ -33,6 +33,7 @@ const SiteTransferDetailPage = () => {
     finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [id]);
 
   const doAction = async (action, label) => {

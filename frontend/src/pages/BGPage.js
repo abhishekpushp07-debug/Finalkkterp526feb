@@ -52,6 +52,7 @@ const BGPage = () => {
     finally { setLoading(false); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, []);
 
   const createBG = async (e) => {

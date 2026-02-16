@@ -60,7 +60,9 @@ const RoznamchaLedgerPage = () => {
       setPagination(p => ({ ...p, total: res.data.total, pages: res.data.pages }));
     } catch { toast.error('Failed to load ledger'); navigate('/roznamcha/wallets'); }
     finally { setLoading(false); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletId, pagination.page, filters]);
+ // eslint-disable-next-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
 

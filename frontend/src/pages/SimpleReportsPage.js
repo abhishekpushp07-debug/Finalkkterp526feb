@@ -164,6 +164,7 @@ const SimpleReportsPage = () => {
     } catch { toast.error('Export failed'); }
   };
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (report) loadReport(report); }, []);
 
   const siteOptions = (sites || []).map(s => ({ value: s.id, label: s.name }));

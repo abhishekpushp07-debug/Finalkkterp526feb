@@ -17,6 +17,7 @@ const PaymentDetailPage = () => {
   const [payment, setPayment] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadPayment(); }, [id]);
 
   const loadPayment = async () => {

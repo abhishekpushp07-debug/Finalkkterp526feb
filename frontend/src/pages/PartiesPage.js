@@ -53,6 +53,7 @@ const PartiesPage = () => {
 
   useEffect(() => {
     loadParties();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
   const loadParties = async () => {

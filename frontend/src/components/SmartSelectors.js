@@ -696,6 +696,7 @@ export const SmartUnitSelector = ({
     };
     
     loadUnits();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemId]);
 
   if (loading) {

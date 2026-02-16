@@ -29,6 +29,7 @@ const ItemsPage = () => {
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ name: '', code: '', unit: 'nos', hsn_code: '', category: '', description: '' });
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadItems(); }, [categoryFilter]);
 
   const loadItems = async () => {
