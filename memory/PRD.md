@@ -22,19 +22,28 @@
 10. **Reports** - 161 report endpoints across 13 sections
 
 ## System Scale
-- 343 API endpoints
+- 343 API endpoints across 28 modules
 - 66 frontend pages
 - 50 DB collections
 - 161 report endpoints
 - 218 automated V&V tests
+- Tested at 375K+ rows (50 sites, 1K parties, 50K bills, 60K payments)
 
 ## QA Status (Feb 2026)
-- **V&V Harness**: 218/218 PASS (14.21s)
+- **V&V Harness**: 218/218 PASS at 375K+ scale (130.6s)
 - **CI Pipeline**: `/app/backend/ci_pipeline.sh` (smoke + full modes)
-- **SLA**: All endpoints within limits (max 67ms on dashboard)
+- **Performance**: All SLAs met — List APIs <500ms, Reports <7s
 - **Invariants**: All 7 pass (atomicity, amounts, dues, inventory, idempotency, referential, RBAC)
 - **Security**: Auth, XSS, secrets leak tests all pass
 - **Report Coverage**: 161/161 endpoints tested
+- **Unique Indexes**: salary_entries(company_id+staff_party_id+salary_month)
+
+## Performance at Scale
+| Category | Max p95 | SLA |
+|----------|---------|-----|
+| List APIs | 268ms | 500ms |
+| Report APIs | 1779ms | 7000ms |
+| Outstanding Payables | 351ms | 7000ms |
 
 ## Auth
 Login: company_code + phone. Test: 1234 / 9876543210
@@ -43,11 +52,13 @@ Login: company_code + phone. Test: 1234 / 9876543210
 - [x] Salary Entry Module with auto site resolution
 - [x] BG unpaid charges in Outstanding Payables
 - [x] Nightly CI pipeline with 218-test harness
-- [x] Fixed audit-trail report 500 error (_group_by + ObjectId serialization)
-- [x] Flight Readiness Report issued: GO FOR LAUNCH
+- [x] Load testing at 375K+ rows — all SLAs pass
+- [x] Performance optimizations (aggregation pipelines, indexes)
+- [x] Fixed: audit-trail 500, inventory movement 500, duplicate salary
+- [x] Flight Readiness Report: GO FOR LAUNCH
 
 ## Upcoming/Future
 - Mobile optimization for full app
 - Saved Filters/Views for reports
 - Enhanced audit trail with detailed logging
-- Load/soak testing with 500K-row dataset
+- Scale to 1M+ rows with sharding strategy
