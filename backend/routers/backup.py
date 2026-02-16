@@ -481,6 +481,88 @@ async def run_cleanup(user: dict = Depends(get_current_user)):
     return {"message": f"Cleaned up {len(deleted)} old backups", "deleted": [os.path.basename(f) for f in deleted]}
 
 
+
+# ═══ PRODUCTION WIPE ═══
+
+class WipeRequest(BaseModel):
+    confirmation_text: str  # Must be "WIPE ALL DATA"
+    dry_run: bool = True
+
+
+@router.post("/wipe")
+async def production_wipe(req: WipeRequest, user: dict = Depends(get_current_user)):
+    """Wipe all business data for production clean start. Requires admin + typed confirmation."""
+    _require_admin(user)
+
+    all_collections = await db.list_collection_names()
+
+    # Classify: what to wipe vs keep
+    keep_schema = {"backup_logs"}  # Keep backup history
+    wipe_list = sorted([c for c in all_collections if c not in keep_schema])
+
+    # Dry run: show what would be deleted
+    dry_report = []
+    total_docs = 0
+    for col in wipe_list:
+        count = await db[col].count_documents({})
+        dry_report.append({"collection": col, "documents": count})
+        total_docs += count
+
+    if req.dry_run:
+        return {
+            "mode": "DRY_RUN",
+            "collections_to_wipe": len(wipe_list),
+            "total_documents": total_docs,
+            "details": dry_report,
+            "kept": list(keep_schema),
+            "message": "Set dry_run=false and confirmation_text='WIPE ALL DATA' to execute"
+        }
+
+    # Validate confirmation
+    if req.confirmation_text != "WIPE ALL DATA":
+        raise HTTPException(status_code=400, detail="Confirmation must be exactly 'WIPE ALL DATA'")
+
+    # Take backup first
+    backup_result = await run_backup_job()
+    if backup_result.get("status") != "SUCCESS":
+        raise HTTPException(status_code=500, detail=f"Pre-wipe backup failed: {backup_result.get('error')}")
+
+    # Execute wipe
+    wiped = []
+    for col in wipe_list:
+        count = await db[col].count_documents({})
+        if count > 0:
+            await db[col].delete_many({})
+            wiped.append({"collection": col, "deleted": count})
+
+    # Verify empty
+    post_counts = {}
+    for col in wipe_list:
+        c = await db[col].count_documents({})
+        post_counts[col] = c
+
+    remaining = sum(post_counts.values())
+
+    # Log the wipe
+    await _log_backup({
+        "backup_name": "PRODUCTION_WIPE",
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "status": "SUCCESS" if remaining == 0 else "PARTIAL",
+        "metadata": {"wiped": wiped, "backup": backup_result.get("backup_name"), "remaining_docs": remaining},
+        "error": None if remaining == 0 else f"{remaining} documents still remain",
+    })
+
+    return {
+        "mode": "EXECUTED",
+        "status": "SUCCESS" if remaining == 0 else "PARTIAL",
+        "backup_taken": backup_result.get("backup_name"),
+        "collections_wiped": len(wiped),
+        "total_deleted": sum(w["deleted"] for w in wiped),
+        "remaining_documents": remaining,
+        "details": wiped,
+        "message": "System is now empty. Create a new company to get started."
+    }
+
 # ═══ Daily Scheduler ═══
 def _start_daily_scheduler():
     """Background thread that runs backup daily at 2 AM UTC."""
