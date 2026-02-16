@@ -119,6 +119,12 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
     sd, ed = get_date_range(period, from_date, to_date)
     sites_list = [site_id] if site_id else None
 
+    # Cache (90s TTL)
+    ck = cache_key("rpt:fin-summary", cid, period=period, fd=from_date, td=to_date, sid=site_id)
+    cached = await report_cache.get(ck)
+    if cached:
+        return cached
+
     # Use profit engine for correct P&L
     profit = await calculate_profit(cid, site_ids=sites_list, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
 
