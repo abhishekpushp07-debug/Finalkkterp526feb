@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 
 from deps import db, get_current_user
+from cache import report_cache, cache_key
 
 router = APIRouter(prefix="/api", tags=["Dashboard"])
 
