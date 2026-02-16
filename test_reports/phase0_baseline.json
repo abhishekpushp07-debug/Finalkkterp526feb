@@ -1,0 +1,105 @@
+{
+  "timestamp": 1771237878.5699992,
+  "endpoints": {
+    "/api/dashboard/stats": {
+      "p95_ms": 141,
+      "avg_ms": 108,
+      "samples": 3
+    },
+    "/api/bills?limit=50": {
+      "p95_ms": 195,
+      "avg_ms": 167,
+      "samples": 3
+    },
+    "/api/challans?limit=50": {
+      "p95_ms": 137,
+      "avg_ms": 136,
+      "samples": 3
+    },
+    "/api/payments?limit=50": {
+      "p95_ms": 168,
+      "avg_ms": 166,
+      "samples": 3
+    },
+    "/api/expenses?limit=50": {
+      "p95_ms": 117,
+      "avg_ms": 115,
+      "samples": 3
+    },
+    "/api/receipts?limit=50": {
+      "p95_ms": 100,
+      "avg_ms": 94,
+      "samples": 3
+    },
+    "/api/masters/parties?limit=100": {
+      "p95_ms": 134,
+      "avg_ms": 108,
+      "samples": 3
+    },
+    "/api/masters/items?limit=100": {
+      "p95_ms": 91,
+      "avg_ms": 89,
+      "samples": 3
+    },
+    "/api/masters/sites": {
+      "p95_ms": 99,
+      "avg_ms": 93,
+      "samples": 3
+    },
+    "/api/reports/comprehensive/catalog": {
+      "p95_ms": 123,
+      "avg_ms": 100,
+      "samples": 3
+    },
+    "/api/reports/simple/catalog": {
+      "p95_ms": 610,
+      "avg_ms": 277,
+      "samples": 3
+    },
+    "/api/reports/detailed/catalog": {
+      "p95_ms": 123,
+      "avg_ms": 111,
+      "samples": 3
+    },
+    "/api/reports/expense/catalog": {
+      "p95_ms": 91,
+      "avg_ms": 89,
+      "samples": 3
+    },
+    "/api/reports/roznamcha/catalog": {
+      "p95_ms": 92,
+      "avg_ms": 89,
+      "samples": 3
+    },
+    "/api/reports/p2/catalog": {
+      "p95_ms": 126,
+      "avg_ms": 102,
+      "samples": 3
+    },
+    "/api/fd-bg/catalog": {
+      "p95_ms": 364,
+      "avg_ms": 179,
+      "samples": 3
+    },
+    "/api/reports/site-transfer/catalog": {
+      "p95_ms": 234,
+      "avg_ms": 138,
+      "samples": 3
+    },
+    "/api/reports/inventory/catalog": {
+      "p95_ms": 97,
+      "avg_ms": 89,
+      "samples": 3
+    },
+    "/api/checking/pending?limit=50": {
+      "p95_ms": 483,
+      "avg_ms": 479,
+      "samples": 3
+    },
+    "/api/roznamcha/wallets": {
+      "p95_ms": 623,
+      "avg_ms": 299,
+      "samples": 3
+    }
+  }
+}
