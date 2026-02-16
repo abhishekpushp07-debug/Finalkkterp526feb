@@ -107,6 +107,8 @@ export const receiptAPI = {
 // Ledger API
 export const ledgerAPI = {
   getPartyLedger: (partyId, params) => axios.get(`${API}/ledgers/${partyId}`, { params }),
+  exportExcel: (partyId, params) => axios.get(`${API}/ledgers/${partyId}/export/excel`, { params, responseType: 'blob' }),
+  exportPdf: (partyId, params) => axios.get(`${API}/ledgers/${partyId}/export/pdf`, { params, responseType: 'blob' }),
 };
 
 // Reports API
