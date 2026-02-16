@@ -62,7 +62,7 @@ def _extract_summary(data: dict) -> dict:
 
 @router.post("/report")
 async def export_report(request: ExportRequest, user: dict = Depends(get_current_user)):
-    """Universal export: accept report JSON data, return Excel or PDF."""
+    """Universal export: accept report JSON data, return Excel, PDF, or CSV."""
     report_name = request.report_name or "Report"
     data = request.data
     fmt = request.format
@@ -74,6 +74,34 @@ async def export_report(request: ExportRequest, user: dict = Depends(get_current
     summary = _extract_summary(data)
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")
     safe_name = report_name.replace(" ", "_").replace("/", "_")[:40]
+
+    # CSV export
+    if fmt == "csv":
+        import csv
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow([report_name])
+        writer.writerow([f"Generated: {now_str}"])
+        writer.writerow([])
+        if summary:
+            writer.writerow(["Summary"])
+            for k, v in summary.items():
+                writer.writerow([k.replace("_", " ").title(), v])
+            writer.writerow([])
+        for table in tables:
+            writer.writerow([table["title"]])
+            if table["rows"]:
+                headers = list(table["rows"][0].keys())
+                writer.writerow([h.replace("_", " ").title() for h in headers])
+                for row in table["rows"]:
+                    writer.writerow([_flatten_value(row.get(h)) for h in headers])
+            writer.writerow([])
+        csv_bytes = output.getvalue().encode("utf-8-sig")
+        return StreamingResponse(
+            io.BytesIO(csv_bytes),
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{safe_name}.csv"'}
+        )
 
     if fmt == "excel":
         import xlsxwriter
