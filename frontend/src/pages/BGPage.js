@@ -113,37 +113,28 @@ const BGPage = () => {
         <Button size="sm" className="h-9" onClick={load}><Filter className="w-4 h-4 mr-1" />Apply</Button>
       </div>
 
-      {loading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-violet-500" /></div> : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <table className="w-full text-sm" data-testid="bg-table">
-            <thead><tr className="border-b bg-slate-50">
-              <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">BG No</th>
-              <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">Site</th>
-              <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">Bank</th>
-              <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500">BG Amount</th>
-              <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500">Charges</th>
-              <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">Expiry</th>
-              <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500">FD</th>
-              <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500">Status</th>
-              <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500">Actions</th>
-            </tr></thead>
-            <tbody>{bgs.length === 0 ? <tr><td colSpan={9} className="py-8 text-center text-slate-400">No BGs</td></tr> : bgs.map((b, i) => (
-              <tr key={b.id} className="border-b border-slate-100 hover:bg-slate-50" data-testid={`bg-row-${i}`}>
-                <td className="py-3 px-3 font-mono text-violet-700 font-medium">{b.bg_number}</td>
-                <td className="py-3 px-3 text-slate-700">{b.site_name}</td>
-                <td className="py-3 px-3 text-slate-600">{b.bank_name}</td>
-                <td className="py-3 px-3 text-right font-semibold">{formatCurrency(b.bg_amount)}</td>
-                <td className="py-3 px-3 text-right text-red-600">{formatCurrency(b.total_charges)}</td>
-                <td className="py-3 px-3 text-slate-600">{formatDate(b.expiry_date)}</td>
-                <td className="py-3 px-3 text-center">{b.linked_fd_id ? <Link2 className="w-4 h-4 text-cyan-500 mx-auto" /> : '-'}</td>
-                <td className="py-3 px-3 text-center"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span></td>
-                <td className="py-3 px-3 text-center flex gap-1 justify-center">
-                  <Button size="sm" variant="ghost" onClick={() => loadDetail(b.id)}><Eye className="w-4 h-4" /></Button>
-                  {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={() => setShowCharge(b.id)} data-testid={`add-charge-${i}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
-                </td>
-              </tr>))}</tbody>
-          </table>
-        </div>
+      {loading ? <SkeletonTable rows={6} cols={5} /> : (
+        <ResponsiveTable
+          columns={[
+            { key: 'bg_number', label: 'BG No', priority: 1, render: b => <span className="font-mono text-violet-700 font-medium">{b.bg_number}</span> },
+            { key: 'bg_amount', label: 'BG Amount', priority: 1, align: 'right', render: b => <span className="font-semibold">{formatCurrency(b.bg_amount)}</span> },
+            { key: 'site_name', label: 'Site', priority: 2, render: b => <span className="text-slate-700">{b.site_name}</span> },
+            { key: 'bank_name', label: 'Bank', priority: 3, render: b => <span className="text-slate-600 text-xs">{b.bank_name}</span> },
+            { key: 'total_charges', label: 'Charges', priority: 2, align: 'right', render: b => <span className="text-red-600">{formatCurrency(b.total_charges)}</span> },
+            { key: 'expiry_date', label: 'Expiry', priority: 3, render: b => <span className="text-slate-600 text-xs">{formatDate(b.expiry_date)}</span> },
+            { key: 'linked', label: 'FD', priority: 3, render: b => b.linked_fd_id ? <Link2 className="w-4 h-4 text-cyan-500" /> : <span className="text-slate-400">-</span> },
+            { key: 'status', label: 'Status', priority: 1, render: b => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> },
+            { key: 'actions', label: '', priority: 1, render: b => (
+              <div className="flex gap-1">
+                <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }}><Eye className="w-4 h-4" /></Button>
+                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowCharge(b.id); }} data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
+              </div>
+            )},
+          ]}
+          data={bgs}
+          testIdPrefix="bg"
+          emptyMessage="No Bank Guarantees"
+        />
       )}
 
       {/* Create BG Modal */}
