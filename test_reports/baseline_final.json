@@ -1,0 +1,68 @@
+{
+  "results": [
+    {
+      "path": "/api/health",
+      "p95": 20.7
+    },
+    {
+      "path": "/api/sites",
+      "p95": 39.8
+    },
+    {
+      "path": "/api/parties",
+      "p95": 49.8
+    },
+    {
+      "path": "/api/bills",
+      "p95": 97.7
+    },
+    {
+      "path": "/api/challans",
+      "p95": 74.7
+    },
+    {
+      "path": "/api/payments",
+      "p95": 103.0
+    },
+    {
+      "path": "/api/expenses",
+      "p95": 49.3
+    },
+    {
+      "path": "/api/govt-receipts",
+      "p95": 49.5
+    },
+    {
+      "path": "/api/salary/entries",
+      "p95": 29.2
+    },
+    {
+      "path": "/api/outstanding/payables",
+      "p95": 373.5
+    },
+    {
+      "path": "/api/dashboard/stats",
+      "p95": 275.6
+    },
+    {
+      "path": "/api/reports/site-profit",
+      "p95": 362.5
+    },
+    {
+      "path": "/api/reports/financial/summary",
+      "p95": 948.1
+    },
+    {
+      "path": "/api/expense-reports/summary",
+      "p95": 1783.4
+    },
+    {
+      "path": "/api/checking/pending",
+      "p95": 418.9
+    },
+    {
+      "path": "/api/roznamcha/wallets",
+      "p95": 23.7
+    }
+  ]
+}
