@@ -304,6 +304,9 @@ app.include_router(fd_bg_reports_router)
 from routers.p2_reports import router as p2_reports_router
 app.include_router(p2_reports_router)
 
+from routers.salary import router as salary_router
+app.include_router(salary_router)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
