@@ -283,17 +283,17 @@ const SalaryEntryPage = () => {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-4" data-testid="salary-filters">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 items-end bg-white border border-slate-200 rounded-xl p-3 sm:p-4" data-testid="salary-filters">
         <div>
           <label className="text-xs text-slate-500 block mb-1">Salary Month</label>
-          <Input type="month" className="h-9 w-[160px]" value={filters.salary_month}
+          <Input type="month" className="h-9" value={filters.salary_month}
             onChange={e => setFilters(f => ({ ...f, salary_month: e.target.value }))}
             data-testid="filter-month" />
         </div>
         <div>
           <label className="text-xs text-slate-500 block mb-1">Site</label>
           <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[180px] h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[180px] h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Sites</SelectItem>
               {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
@@ -303,7 +303,7 @@ const SalaryEntryPage = () => {
         <div>
           <label className="text-xs text-slate-500 block mb-1">Staff</label>
           <Select value={filters.staff_party_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, staff_party_id: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[180px] h-9" data-testid="filter-staff"><SelectValue placeholder="All Staff" /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[180px] h-9" data-testid="filter-staff"><SelectValue placeholder="All Staff" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Staff</SelectItem>
               {staffList.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
