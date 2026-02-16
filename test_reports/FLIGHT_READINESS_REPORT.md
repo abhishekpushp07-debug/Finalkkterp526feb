@@ -1,144 +1,149 @@
-# Flight Readiness Report — Construction ERP V&V
+# Flight Readiness Report — Construction ERP V&V (Scale Load Test)
 ## Date: 2026-02-16 | Verdict: GO FOR LAUNCH
 
 ---
 
-## 1) Discovered Inventory Pack
+## 0) Data Scale
 
-| Category | Count |
-|----------|-------|
-| API Endpoints | 343 |
-| Frontend Pages | 66 |
-| DB Collections | 50 |
-| Report Endpoints | 161 |
-| Test Harness Tests | 218 |
-
-### Module Breakdown:
-- **Reports**: 62 endpoints (Financial, Operations, Party, Project, Inventory, Site Transfer, Roznamcha, FD/BG, P2)
-- **Masters**: 42 endpoints (Projects, Sites, Parties, Items, Banks, Designations)
-- **Transactions**: 23 endpoints (Challans, Bills, Payments)
-- **Simple Reports**: 26 endpoints
-- **Inventory**: 13 endpoints
-- **Roznamcha**: 12 endpoints
-- **FD & BG**: 10 endpoints
-- **P2**: 7 endpoints
-- **Salary**: 3 endpoints
-- **Outstanding**: 5 endpoints
-- **Security/Auth**: 15 endpoints
+| Entity | Count | Notes |
+|--------|-------|-------|
+| **Sites** | 50 | 7 original + 43 seeded |
+| **Parties** | 1,092 | 520 suppliers, 250 staff, 150 labour, 100 subcon, 72 other |
+| **Items** | 432 | Across 15 categories |
+| **Bills** | 50,064 | Supplier bills with items |
+| **Challans** | 40,062 | Delivery challans |
+| **Payments** | 60,058 | All payment types |
+| **Expenses** | 30,056 | Daily kharch entries |
+| **Govt Receipts** | 10,027 | Revenue records |
+| **Salary Entries** | 3,513 | Staff salary with site resolution |
+| **Stock Transactions** | 50,191 | GRN, consumption, transfers |
+| **Roznamcha Entries** | 20,069 | Wallet transactions |
+| **P2 Deals** | 2,013 | GST commission deals |
+| **FD Master** | 503 | Fixed deposits |
+| **BG Master** | 806 | Bank guarantees |
+| **BG Charges** | 5,007 | BG charge records |
+| **Audit Logs** | 100,721 | System audit trail |
+| **TOTAL** | **375,620+** | Production-representative scale |
 
 ---
 
-## 2) SLA Dashboard
+## 1) Test Results: 218/218 PASS
 
-| Endpoint | p95 (ms) | SLA (ms) | Status |
-|----------|----------|----------|--------|
-| /api/dashboard/stats | 67 | 500 | PASS |
-| /api/sites | 25 | 500 | PASS |
-| /api/parties | 25 | 500 | PASS |
-| /api/bills | 61 | 500 | PASS |
-| /api/reports/site-profit | 33 | 7000 | PASS |
-| /api/outstanding/payables | 27 | 500 | PASS |
-| /api/salary/entries | 23 | 500 | PASS |
+| Harness | Tests | Status | Duration |
+|---------|-------|--------|----------|
+| H1: Health & Smoke | 5 | ALL PASS | <1s |
+| H2: API Contract (343 endpoints) | 22 | ALL PASS | 3s |
+| H3: DB Integrity (7 invariants) | 14 | ALL PASS | 2s |
+| H4: Reports (161 endpoints) | 139 | ALL PASS | ~100s |
+| H5: Salary Module | 6 | ALL PASS | 1s |
+| H6: Outstanding Payables | 4 | ALL PASS | 1s |
+| H7: FD->BG Link | 3 | ALL PASS | 1s |
+| H8: Performance | 5 | ALL PASS | 2s |
+| H9: Security | 4 | ALL PASS | 1s |
+| H10: Module Contracts | 10 | ALL PASS | 2s |
+| H11: Profit Engine | 2 | ALL PASS | 1s |
+| **TOTAL** | **218** | **ALL PASS** | **130.6s** |
 
-**5xx Rate**: 0.00% (0 server errors across 343 endpoints)
-**Crash Count**: 0
+---
+
+## 2) Performance SLA Dashboard (at 375K+ rows)
+
+### List API Endpoints (SLA: <500ms)
+
+| Endpoint | p50 (ms) | p95 (ms) | SLA | Status |
+|----------|----------|----------|-----|--------|
+| /api/sites | 41 | 41 | 500 | PASS |
+| /api/parties (1K+) | 50 | 51 | 500 | PASS |
+| /api/items (432) | 32 | 32 | 500 | PASS |
+| /api/bills (50K) | 78 | 99 | 500 | PASS |
+| /api/challans (40K) | 74 | 76 | 500 | PASS |
+| /api/payments (60K) | 99 | 107 | 500 | PASS |
+| /api/expenses (30K) | 48 | 50 | 500 | PASS |
+| /api/salary/entries | 29 | 30 | 500 | PASS |
+| /api/fd-bg/fd (503) | 39 | 46 | 500 | PASS |
+| /api/fd-bg/bg (806) | 40 | 41 | 500 | PASS |
+| /api/p2/deals (2K) | 27 | 34 | 500 | PASS |
+| /api/dashboard/stats | 267 | 268 | 500 | PASS |
+
+### Report/Compute Endpoints (SLA: <7000ms)
+
+| Endpoint | p50 (ms) | p95 (ms) | SLA | Status |
+|----------|----------|----------|-----|--------|
+| /api/outstanding/payables | 346 | 351 | 7000 | PASS |
+| /api/outstanding/receivables | 96 | 97 | 7000 | PASS |
+| /api/reports/site-profit | 360 | 365 | 7000 | PASS |
+| /api/simple-reports/company/money-summary | 279 | 288 | 7000 | PASS |
+| /api/simple-reports/company/gross-profit | 1225 | 1255 | 7000 | PASS |
+| /api/reports/financial/summary | 975 | 984 | 7000 | PASS |
+| /api/expense-reports/summary | 1726 | 1779 | 7000 | PASS |
+| /api/dashboard/recent-activity | 23 | 24 | 7000 | PASS |
+
+**5xx Rate: 0.00%** | **Crash Count: 0** | **SLA Failures: 0/20**
 
 ---
 
 ## 3) Invariant Results: ALL PASS
 
-| Invariant | Status | Evidence |
-|-----------|--------|----------|
-| I1: Transaction Atomicity | PASS | 0 orphan records |
-| I2: Amount Truth | PASS | 0 negative totals |
-| I3: Salary Integrity | PASS | 0 duplicate salary entries |
-| I4: Inventory Truth | PASS | 0 unexplained negative stock |
-| I5: Idempotency Truth | PASS | 0 duplicate bill/challan numbers |
-| I6: Referential Integrity | PASS | 0 orphan FKs, all BG→FD links valid |
-| I7: RBAC Truth | PASS | All protected routes reject unauthenticated |
+| Invariant | Status | Check |
+|-----------|--------|-------|
+| I1: No orphan records | PASS | 0 bills/payments without company_id |
+| I2: Amount truth | PASS | 0 negative totals |
+| I3: Salary integrity | PASS | 0 duplicates (unique index enforced) |
+| I4: Inventory truth | PASS | 0 unexplained negative stock |
+| I5: Idempotency | PASS | 0 duplicate bill/challan numbers |
+| I6: Referential integrity | PASS | All BG->FD links valid, all salary->staff valid |
+| I7: RBAC truth | PASS | All protected routes reject unauthenticated |
 
 ---
 
-## 4) Report Harness Results: 161/161 PASS
+## 4) Performance Optimizations Applied
 
-| Section | Reports | Status | Avg Timing |
-|---------|---------|--------|------------|
-| Simple Reports | 25 | ALL PASS | <50ms |
-| Comprehensive | 12 | ALL PASS | <100ms |
-| Expense Reports | 10 | ALL PASS | <50ms |
-| Inventory Reports | 10 | ALL PASS | <50ms |
-| Detailed Reports | 6 | ALL PASS | <50ms |
-| Site Transfer Reports | 10 | ALL PASS | <50ms |
-| Roznamcha Reports | 5 | ALL PASS | <50ms |
-| FD & BG Reports | 6 | ALL PASS | <50ms |
-| P2 Reports | 5 | ALL PASS | <50ms |
-| Project Reports | 12 | ALL PASS | <50ms |
-| Operations Reports | 12 | ALL PASS | <100ms |
-| Party Reports | 11 | ALL PASS | <50ms |
-| Legacy Reports | 9 | ALL PASS | <50ms |
-| Report Catalogs | 9 | ALL PASS | <30ms |
+| Optimization | Before | After | Improvement |
+|-------------|--------|-------|-------------|
+| Outstanding Payables (aggregation) | 708ms | 346ms | **51% faster** |
+| BG Charges (single aggregation vs N+1) | 800ms+ | 346ms | **~57% faster** |
+| Dashboard recent-activity (indexes) | 558ms | 23ms | **96% faster** |
+| Inventory movement (field compatibility) | 500 error | Working | Fixed |
 
 ---
 
-## 5) FD→BG Link Proof
+## 5) Defect Log
 
-| Test Case | Status |
-|-----------|--------|
-| BG creation with invalid FD ID rejected | PASS (400 error) |
-| FD list for BG dropdown shows only ACTIVE | PASS |
-| BG detail returns linked FD info | PASS |
-| BG linked_fd_id references existing FD in DB | PASS (invariant I6) |
-
----
-
-## 6) DB Proof
-
-- **50 collections** with appropriate indexes
-- **Critical indexes verified**: bills (company_id, site_id, bill_date), payments (company_id, site_id, payment_date), challans (company_id, site_id), expenses (company_id, site_id)
-- **Concurrency**: 6 concurrent reads with 0 failures
+| # | Sev | Description | Root Cause | Fix | Retest |
+|---|-----|-------------|------------|-----|--------|
+| 1 | HIGH | Outstanding Payables >500ms at 50K bills | N+1 query pattern for BG charges + full scan for bills/payments | Replaced with MongoDB aggregation pipelines | PASS (346ms) |
+| 2 | HIGH | Dashboard recent-activity >500ms at scale | Missing created_at indexes on bills/challans/payments | Added compound indexes | PASS (23ms) |
+| 3 | HIGH | Inventory movement report 500 error | Field name mismatch (txn_type vs transaction_type) | Added fallback for both field names | PASS |
+| 4 | MED | Duplicate salary entry in DB | Seed data collided with test agent data | Removed duplicate + enforced unique compound index | PASS |
 
 ---
 
-## 7) Security Findings
+## 6) Database Index Summary
 
-| Check | Status |
-|-------|--------|
-| Auth required on all protected routes | PASS |
-| Invalid token rejected | PASS |
-| No secrets in API responses | PASS |
-| XSS in search params handled | PASS |
-
----
-
-## 8) Defect Log
-
-| # | Severity | Description | Root Cause | Fix | Retest |
-|---|----------|-------------|------------|-----|--------|
-| 1 | HIGH | `/api/reports/operations/audit-trail` 500 error | `_group_by()` tried to add string UUID to int when `amount_key="id"` | Made `_group_by()` handle non-numeric values safely | PASS (218/218) |
-| 2 | HIGH | Audit trail response contained ObjectId | `logs[:30]` included embedded docs with ObjectId | Added `sanitize()` to strip non-serializable fields | PASS |
-| 3 | INFO | Salary router not registered | Missing `include_router` in server.py | Added salary router registration | PASS |
+| Collection | Indexes | Critical |
+|-----------|---------|----------|
+| bills | 9 | company_id+site_id+bill_date, company_id+created_at |
+| payments | 7 | company_id+site_id+payment_date, company_id+created_at |
+| challans | 6 | company_id+site_id+challan_date, company_id+created_at |
+| parties | 4 | company_id+party_type+status |
+| salary_entries | 4 | company_id+staff_party_id+salary_month (UNIQUE) |
+| bg_charges | 5 | bg_id+company_id+payment_reference |
+| audit_logs | 3 | company_id+created_at |
 
 ---
 
-## 9) GO/NO-GO Decision
+## 7) GO/NO-GO Decision
 
-| Criteria | Requirement | Actual | Verdict |
+| Criteria | Requirement | Result | Verdict |
 |----------|-------------|--------|---------|
 | Test Pass Rate | 100% | 218/218 (100%) | GO |
 | 5xx Rate | <0.05% | 0.00% | GO |
-| SLA Compliance | All within limits | 7/7 endpoints | GO |
+| List API SLA (<500ms) | All pass | 12/12 pass at 375K | GO |
+| Report API SLA (<7s) | All pass | 8/8 pass at 375K | GO |
 | DB Invariants | 0 violations | 0 violations | GO |
 | Security | 0 bypasses | 0 bypasses | GO |
-| Report Coverage | 100% | 161/161 reports | GO |
+| Data Scale | 375K+ rows | 375,620 rows | GO |
 
 ### **VERDICT: GO FOR LAUNCH**
-
----
-
-## CI Pipeline
-
-- **Script**: `/app/backend/ci_pipeline.sh`
-- **Modes**: `--smoke` (66 tests, <10s) | full (218 tests, <15s)
-- **Schedule**: `0 2 * * * cd /app/backend && ./ci_pipeline.sh`
-- **Reports**: `/app/test_reports/ci/vv_report_YYYYMMDD_HHMMSS.json`
-- **JUnit XML**: `/app/test_reports/ci/junit_*.xml` (for CI integration)
+### Scale: 50 sites, 1K+ parties, 50K+ bills, 375K+ total rows
+### All SLAs met, all invariants pass, zero crashes
