@@ -15,6 +15,7 @@ const partyTypes = [
   { value: 'sub_contractor', label: 'Subcontractor' },
   { value: 'staff', label: 'Staff' },
   { value: 'transporter', label: 'Transporter' },
+  { value: 'bg_charge', label: 'BG Charges' },
   { value: 'other', label: 'Other' },
 ];
 
