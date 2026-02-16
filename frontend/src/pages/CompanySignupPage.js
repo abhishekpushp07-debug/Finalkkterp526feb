@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Building2, Phone, User, ArrowRight, Loader2, Copy, CheckCircle } from 'lucide-react';
+import { Building2, Phone, User, ArrowRight, Loader2, Copy, CheckCircle, Hash } from 'lucide-react';
 import { toast } from 'sonner';
 
 const CompanySignupPage = () => {
@@ -14,13 +14,17 @@ const CompanySignupPage = () => {
   const [success, setSuccess] = useState(false);
   const [companyCode, setCompanyCode] = useState('');
   const [copied, setCopied] = useState(false);
-  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '' });
+  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '', companyCode: '' });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.companyCode || formData.companyCode.length !== 4 || !/^\d{4}$/.test(formData.companyCode)) {
+      toast.error('Company code must be exactly 4 digits');
+      return;
+    }
     setLoading(true);
     try {
-      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName);
+      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName, formData.companyCode);
       setCompanyCode(result.company_code);
       setSuccess(true);
       toast.success('Company created successfully!');
@@ -101,6 +105,19 @@ const CompanySignupPage = () => {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="companyCode">Choose Company Code (4 digits)</Label>
+              <div className="relative">
+                <Hash className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Input id="companyCode" type="text" placeholder="e.g. 3345" className="input-glossy pl-12 text-xl tracking-[0.3em] font-bold"
+                  value={formData.companyCode} onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    setFormData({ ...formData, companyCode: v });
+                  }} required maxLength={4} inputMode="numeric" data-testid="signup-company-code" />
+              </div>
+              <p className="text-xs text-slate-400">You'll share this code with employees to join your company</p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="phone">Phone Number</Label>
               <div className="relative">
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
@@ -110,7 +127,7 @@ const CompanySignupPage = () => {
             </div>
 
             <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-sky-700">
-              A unique 4-digit company code will be generated. Use it with your phone to sign in.
+              Sign in using your company code + phone number. Give the code to employees so they can join.
             </div>
 
             <Button type="submit" className="btn-glossy-primary w-full h-12 mt-2" disabled={loading} data-testid="signup-submit">
