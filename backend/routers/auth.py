@@ -153,6 +153,15 @@ async def login(request: LoginRequest, req: Request):
     if user.get("is_owner"):
         permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
     token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
+
+    # Audit: login event
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()), "company_id": company["id"],
+        "module": "auth", "entity_id": user["id"], "action": "login",
+        "user_id": user["id"], "user_name": user["name"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+
     return {
         "token": token,
         "user": {
