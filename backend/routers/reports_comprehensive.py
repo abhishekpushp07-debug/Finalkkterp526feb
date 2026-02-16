@@ -171,6 +171,8 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
             ]
         }
     }
+    await report_cache.set(ck, result, ttl=90)
+    return result
 
 
 @router.get("/financial/bills-analysis")
