@@ -134,6 +134,18 @@ const LedgersPage = () => {
                 </div>
               </div>
 
+              {/* Advanced Filters for Ledger */}
+              <AdvancedFilters
+                filters={dateRange}
+                onChange={(k, v) => setDateRange(prev => ({ ...prev, [k]: v }))}
+                onApply={() => loadLedger(selectedPartyId)}
+                config={[
+                  { key: 'amount_min', label: 'Amount Min', type: 'number', placeholder: 'Min' },
+                  { key: 'amount_max', label: 'Amount Max', type: 'number', placeholder: 'Max' },
+                  { key: 'type_filter', label: 'Type', type: 'select', options: [{value:'bill',label:'Bills Only'},{value:'payment',label:'Payments Only'}] },
+                ]}
+              />
+
               {/* Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="glass-card p-4 text-center">
