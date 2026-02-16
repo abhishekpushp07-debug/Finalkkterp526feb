@@ -195,3 +195,38 @@
     @apply rounded-xl;
   }
 }
+
+/* ═══ MOBILE OPTIMIZATION ═══ */
+@media (max-width: 639px) {
+  /* Page headers: stack title row + action buttons */
+  .page-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Hero amounts: scale down */
+  .hero-amount {
+    font-size: 1.75rem !important;
+    line-height: 2rem !important;
+  }
+
+  /* Hero section: stack */
+  .hero-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 1rem !important;
+  }
+
+  /* Filter bars: wrap on mobile */
+  .filter-bar {
+    flex-wrap: wrap !important;
+  }
+  .filter-bar > * {
+    min-width: 0;
+    flex: 1 1 140px;
+  }
+  .filter-bar > button {
+    flex: 0 0 auto;
+  }
+}
