@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
-import { partyAPI, ledgerAPI, formatCurrency, formatDate } from '../services/api';
+import { ledgerAPI, formatCurrency, formatDate } from '../services/api';
 import { 
-  BookOpen, Search, ArrowUpRight, ArrowDownRight, Filter
+  BookOpen, Search, ArrowUpRight, ArrowDownRight, Filter, Loader2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -11,6 +11,11 @@ import {
 } from '../components/ui/select';
 import { AdvancedFilters } from '../components/AdvancedFilters';
 import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const LedgersPage = () => {
   const [parties, setParties] = useState([]);
@@ -19,16 +24,28 @@ const LedgersPage = () => {
   const [search, setSearch] = useState('');
   const [ledger, setLedger] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [partyLoading, setPartyLoading] = useState(false);
   const [dateRange, setDateRange] = useState({ from: '', to: '' });
 
-  useEffect(() => { loadParties(); }, [partyType]);
-
-  const loadParties = async () => {
+  // Server-side party search
+  const searchParties = useCallback(async (query, type) => {
+    setPartyLoading(true);
     try {
-      const res = await partyAPI.getParties(partyType);
-      setParties(res.data.parties || []);
-    } catch (e) { toast.error('Failed to load parties'); }
-  };
+      const params = { party_type: type, limit: 50 };
+      if (query) params.search = query;
+      const res = await api.get('/api/masters/smart/parties', { params });
+      setParties(res.data?.parties || []);
+    } catch { toast.error('Failed to load parties'); }
+    finally { setPartyLoading(false); }
+  }, []);
+
+  useEffect(() => { searchParties('', partyType); }, [partyType]);
+
+  // Debounced search
+  useEffect(() => {
+    const t = setTimeout(() => searchParties(search, partyType), 200);
+    return () => clearTimeout(t);
+  }, [search, partyType]);
 
   const loadLedger = async (partyId) => {
     if (!partyId) return;
@@ -46,10 +63,6 @@ const LedgersPage = () => {
       setLoading(false);
     }
   };
-
-  const filteredParties = parties.filter(p => 
-    !search || p.name.toLowerCase().includes(search.toLowerCase())
-  );
 
   return (
     <div className="space-y-6 animate-slide-in">
@@ -79,7 +92,9 @@ const LedgersPage = () => {
             </div>
 
             <div className="space-y-1 max-h-96 overflow-y-auto">
-              {filteredParties.map(p => (
+              {partyLoading ? (
+                <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>
+              ) : parties.map(p => (
                 <button
                   key={p.id}
                   onClick={() => loadLedger(p.id)}
@@ -94,7 +109,7 @@ const LedgersPage = () => {
                   {p.code && <span className="text-xs text-slate-400 ml-2">{p.code}</span>}
                 </button>
               ))}
-              {filteredParties.length === 0 && (
+              {!partyLoading && parties.length === 0 && (
                 <p className="text-center text-sm text-slate-400 py-4">No parties found</p>
               )}
             </div>
