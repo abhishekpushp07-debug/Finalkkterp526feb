@@ -40,7 +40,7 @@ async def outstanding_payables(
     checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Universal Outstanding Payables — Bills minus Payments, per party."""
+    """Universal Outstanding Payables — Bills minus Payments, per party. Optimized with aggregation."""
     cid = user["company_id"]
     sites = _parse(site_ids)
     pt_filter = _parse(party_types)
@@ -48,65 +48,59 @@ async def outstanding_payables(
     pm = await _party_map(cid)
     sm = await _site_map(cid)
 
-    # Get ALL bills
-    bq = {"company_id": cid}
-    if sites: bq["site_id"] = {"$in": sites}
-    if pt_filter: bq["party_type"] = {"$in": pt_filter}
-    if p_filter: bq["party_id"] = {"$in": p_filter}
-    if date_from: bq["bill_date"] = {"$gte": date_from}
-    if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
-    if checked and checked != "all": bq["checked_status"] = checked
-    bills = await db.bills.find(bq, {"_id": 0, "party_id": 1, "party_type": 1, "site_id": 1, "grand_total": 1, "total_amount": 1, "bill_date": 1, "bill_no": 1}).to_list(10000)
+    # Aggregate bills by party using pipeline
+    bill_match = {"company_id": cid}
+    if sites: bill_match["site_id"] = {"$in": sites}
+    if pt_filter: bill_match["party_type"] = {"$in": pt_filter}
+    if p_filter: bill_match["party_id"] = {"$in": p_filter}
+    if date_from: bill_match["bill_date"] = {"$gte": date_from}
+    if date_to: bill_match.setdefault("bill_date", {})["$lte"] = date_to
+    if checked and checked != "all": bill_match["checked_status"] = checked
 
-    # Get ALL payments
-    pq = {"company_id": cid}
-    if sites: pq["site_id"] = {"$in": sites}
-    if p_filter: pq["party_id"] = {"$in": p_filter}
-    if date_from: pq["payment_date"] = {"$gte": date_from}
-    if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
-    if checked and checked != "all": pq["checked_status"] = checked
-    payments = await db.payments.find(pq, {"_id": 0, "party_id": 1, "amount": 1, "party_type": 1}).to_list(10000)
+    bill_agg = await db.bills.aggregate([
+        {"$match": bill_match},
+        {"$group": {
+            "_id": "$party_id",
+            "total_billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
+            "sites": {"$addToSet": "$site_id"},
+            "oldest_date": {"$min": "$bill_date"},
+        }}
+    ]).to_list(5000)
 
-    # Aggregate per party
-    billed = defaultdict(float)
-    paid = defaultdict(float)
-    party_sites = defaultdict(set)
-    oldest_bill_date = {}
+    billed = {b["_id"]: b for b in bill_agg if b["_id"]}
 
-    for b in bills:
-        pid = b.get("party_id", "")
-        if not pid: continue
-        amt = b.get("grand_total", b.get("total_amount", 0))
-        billed[pid] += amt
-        if b.get("site_id"): party_sites[pid].add(b["site_id"])
-        bd = b.get("bill_date", "")
-        if bd and (pid not in oldest_bill_date or bd < oldest_bill_date[pid]):
-            oldest_bill_date[pid] = bd
+    # Aggregate payments by party
+    pay_match = {"company_id": cid}
+    if sites: pay_match["site_id"] = {"$in": sites}
+    if p_filter: pay_match["party_id"] = {"$in": p_filter}
+    if date_from: pay_match["payment_date"] = {"$gte": date_from}
+    if date_to: pay_match.setdefault("payment_date", {})["$lte"] = date_to
+    if checked and checked != "all": pay_match["checked_status"] = checked
 
-    for p in payments:
-        pid = p.get("party_id", "")
-        if not pid: continue
-        # Filter by party_type if requested
-        party_info = pm.get(pid, {})
-        if pt_filter and party_info.get("party_type") not in pt_filter: continue
-        paid[pid] += p.get("amount", 0)
+    pay_agg = await db.payments.aggregate([
+        {"$match": pay_match},
+        {"$group": {"_id": "$party_id", "total_paid": {"$sum": "$amount"}}}
+    ]).to_list(5000)
+
+    paid = {p["_id"]: p["total_paid"] for p in pay_agg if p["_id"]}
 
     # Build results
     all_pids = set(list(billed.keys()) + list(paid.keys()))
     results = []
     for pid in all_pids:
-        b = billed.get(pid, 0)
+        b_data = billed.get(pid, {})
+        b = b_data.get("total_billed", 0)
         p = paid.get(pid, 0)
         pending = b - p
         if pending <= 0: continue
         party_info = pm.get(pid, {})
         ptype = party_info.get("party_type", "unknown")
         if pt_filter and ptype not in pt_filter: continue
-        # Calculate age
         age_days = 0
-        if pid in oldest_bill_date:
+        oldest = b_data.get("oldest_date", "")
+        if oldest:
             try:
-                od = datetime.strptime(oldest_bill_date[pid][:10], "%Y-%m-%d")
+                od = datetime.strptime(oldest[:10], "%Y-%m-%d")
                 age_days = (datetime.now() - od).days
             except: pass
         results.append({
@@ -114,7 +108,7 @@ async def outstanding_payables(
             "party_name": party_info.get("name", "Unknown"),
             "party_type": ptype.replace("_", " ").title(),
             "phone": party_info.get("phone", ""),
-            "sites": ", ".join(sm.get(s, s[:8]) for s in party_sites.get(pid, set())),
+            "sites": ", ".join(sm.get(s, s[:8]) for s in b_data.get("sites", [])),
             "total_billed": b,
             "total_paid": p,
             "pending": pending,
