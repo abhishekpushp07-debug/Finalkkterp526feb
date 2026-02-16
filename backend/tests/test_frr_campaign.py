@@ -310,7 +310,10 @@ class TestLedgerFeatures:
     @pytest.fixture(scope="class")
     def supplier_id(self, api):
         r = api.get("/api/masters/smart/parties?party_type=supplier&limit=1", timeout=10)
-        return r.json()["parties"][0]["id"]
+        parties = r.json().get("parties", [])
+        if not parties:
+            pytest.skip("No suppliers on clean system")
+        return parties[0]["id"]
 
     @pytest.fixture(scope="class")
     def site_id(self, api):
