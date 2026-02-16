@@ -5,35 +5,44 @@
 - 161 report endpoints, 218 automated V&V tests
 - Tested at 375K+ rows (50 sites, 1K+ parties, 50K bills, 60K payments)
 
-## Caching Layer (4 hot reports)
-- Dashboard stats: 60s TTL (265ms→22ms, 92%)
-- Site profit: 120s TTL (335ms→28ms, 92%)
-- Expense summary: 90s TTL (1747ms→14ms, 99%)
-- Financial summary: 90s TTL (963ms→15ms, 98%)
+## Verification Cooldown (30s)
+- Server-enforced: HTTP 429 if `now < created_at + 30s`
+- UI countdown timer on CheckingPage: shows "Xs" badge + disables verify button
+- Countdown in verify dialog: amber warning with live seconds
+- Both Approve and Reject disabled during cooldown
 
-## Verification Cooldown
-- 30-second server-side cooldown on all verify/check actions
-- Cannot be bypassed from UI — server enforces created_at + 30s
-
-## Roznamcha Quick Actions
-- Wallet cards have Transfer/Spend buttons directly
-- Empty state has "Create First Wallet" CTA
-- Query params auto-open modals (?action=transfer/expense)
+## Roznamcha Entry Visibility
+- Wallet cards: Transfer + Spend quick-action buttons visible directly
+- Empty state: "Create First Wallet" CTA button
+- Quick actions: `?action=transfer/expense` auto-open modals on ledger
+- Ledger page: Transfer + Spend (Expense) buttons in header
 
 ## Remarks
-- Already in all transaction types (challan, bill, payment, expense, receipt, salary)
-- Displayed as grey italic subtext below first column in ResponsiveTable
-- Included in CSV exports
+- Stored in all transaction types (challan, bill, payment, expense, receipt, salary)
+- Forms: textarea input already present in all create/edit forms
+- Tables: grey italic subtext via ResponsiveTable `remarkKey` prop (Bills, Payments, Challans, Expenses)
+- Checking page: remarks shown below entry number
+- Ledger view: remarks shown below description in grey italic
+- CSV exports: included in all exports
+
+## Report Caching (4 hot endpoints)
+- Dashboard stats: 60s TTL (92% speedup)
+- Site profit: 120s TTL (92% speedup)
+- Expense summary: 90s TTL (99% speedup)
+- Financial summary: 90s TTL (98% speedup)
 
 ## Auth
 Login: company_code + phone | Test: 1234 / 9876543210
+JWT 24h expiry + auto-refresh (20h) + rate limiting (10/60s, 5min lockout)
 
 ## Completed (Feb 2026)
 - [x] Full ERP: 10 modules, 161 reports, 10 responsive table pages
-- [x] Report caching (4 hot endpoints, 92-99% speedup)
-- [x] 30s verification cooldown (server-enforced)
-- [x] Roznamcha entry visibility (wallet quick actions + empty CTA)
-- [x] Remarks in tables as grey subtext + CSV exports
+- [x] 30s verification cooldown (server + UI countdown timer)
+- [x] Roznamcha wallet quick actions (Transfer/Spend on cards)
+- [x] Remarks in all forms + tables + ledger + checking + exports
+- [x] Report caching layer (4 endpoints, 92-99% speedup)
+- [x] SavedFilters on Bills, Payments, Challans, Expenses
+- [x] Token refresh + RBAC (55+ permissions)
 - [x] 218/218 V&V tests pass, zero regressions
 
 ## Upcoming
