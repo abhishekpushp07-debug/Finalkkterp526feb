@@ -6,6 +6,7 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
+import { ServerSelect } from '../components/ServerSelect';
 import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -34,7 +35,7 @@ const P2ReportsPage = () => {
   const [parties, setParties] = useState([]);
   const [filters, setFilters] = useState({ date_from: '', date_to: '', party_ids: '', party_id: '' });
 
-  useEffect(() => { api.get('/api/p2-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed')); partyAPI.getParties().then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
+  useEffect(() => { api.get('/api/p2-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed')); }, []);
 
   const loadReport = useCallback(async (rpt) => {
     setLoading(true); setData(null);
@@ -64,7 +65,7 @@ const P2ReportsPage = () => {
         {data && <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => handleExport('excel')}><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button><Button size="sm" variant="outline" onClick={() => handleExport('pdf')}><FileText className="w-4 h-4 mr-1" />PDF</Button></div>}
       </div>
       <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3">
-        <div><label className="text-xs text-slate-500 block mb-1">Party</label><Select value={filters.party_id || filters.party_ids || 'all'} onValueChange={v => setFilters(f => ({ ...f, party_ids: v === 'all' ? '' : v, party_id: v === 'all' ? '' : v }))}><SelectTrigger className="w-[180px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All Parties</SelectItem>{parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
+        <div><label className="text-xs text-slate-500 block mb-1">Party</label><ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'supplier' }} responseKey="parties" subtitleKey="party_type" value={filters.party_id || filters.party_ids || ''} onValueChange={v => setFilters(f => ({ ...f, party_ids: v, party_id: v }))} placeholder="All Parties" testId="filter-party" className="w-[180px]" /></div>
         <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
         <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
         <Button size="sm" className="h-9" onClick={() => loadReport(active)}><Filter className="w-4 h-4 mr-1" />Apply</Button>
