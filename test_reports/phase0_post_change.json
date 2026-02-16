@@ -1,0 +1,97 @@
+{
+  "timestamp": 1771238792.18266,
+  "endpoints": {
+    "/api/dashboard/stats": {
+      "base_p95": 141,
+      "new_p95": 132
+    },
+    "/api/bills?limit=50": {
+      "base_p95": 195,
+      "new_p95": 187
+    },
+    "/api/challans?limit=50": {
+      "base_p95": 137,
+      "new_p95": 156
+    },
+    "/api/payments?limit=50": {
+      "base_p95": 168,
+      "new_p95": 247
+    },
+    "/api/expenses?limit=50": {
+      "base_p95": 117,
+      "new_p95": 279
+    },
+    "/api/receipts?limit=50": {
+      "base_p95": 100,
+      "new_p95": 110
+    },
+    "/api/masters/parties?limit=100": {
+      "base_p95": 134,
+      "new_p95": 112
+    },
+    "/api/masters/items?limit=100": {
+      "base_p95": 91,
+      "new_p95": 713
+    },
+    "/api/masters/sites": {
+      "base_p95": 99,
+      "new_p95": 116
+    },
+    "/api/reports/comprehensive/catalog": {
+      "base_p95": 123,
+      "new_p95": 143
+    },
+    "/api/reports/simple/catalog": {
+      "base_p95": 610,
+      "new_p95": 120
+    },
+    "/api/reports/detailed/catalog": {
+      "base_p95": 123,
+      "new_p95": 122
+    },
+    "/api/reports/expense/catalog": {
+      "base_p95": 91,
+      "new_p95": 134
+    },
+    "/api/reports/roznamcha/catalog": {
+      "base_p95": 92,
+      "new_p95": 138
+    },
+    "/api/reports/p2/catalog": {
+      "base_p95": 126,
+      "new_p95": 113
+    },
+    "/api/fd-bg/catalog": {
+      "base_p95": 364,
+      "new_p95": 156
+    },
+    "/api/reports/site-transfer/catalog": {
+      "base_p95": 234,
+      "new_p95": 107
+    },
+    "/api/reports/inventory/catalog": {
+      "base_p95": 97,
+      "new_p95": 108
+    },
+    "/api/checking/pending?limit=50": {
+      "base_p95": 483,
+      "new_p95": 576
+    },
+    "/api/roznamcha/wallets": {
+      "base_p95": 623,
+      "new_p95": 138
+    }
+  },
+  "regressions": [
+    "  REGRESS: /api/challans?limit=50: 137ms -> 156ms (+14%)",
+    "  REGRESS: /api/payments?limit=50: 168ms -> 247ms (+47%)",
+    "  REGRESS: /api/expenses?limit=50: 117ms -> 279ms (+138%)",
+    "  REGRESS: /api/masters/items?limit=100: 91ms -> 713ms (+684%)",
+    "  REGRESS: /api/masters/sites: 99ms -> 116ms (+17%)",
+    "  REGRESS: /api/reports/comprehensive/catalog: 123ms -> 143ms (+16%)",
+    "  REGRESS: /api/reports/expense/catalog: 91ms -> 134ms (+47%)",
+    "  REGRESS: /api/reports/roznamcha/catalog: 92ms -> 138ms (+50%)",
+    "  REGRESS: /api/reports/inventory/catalog: 97ms -> 108ms (+11%)",
+    "  REGRESS: /api/checking/pending?limit=50: 483ms -> 576ms (+19%)"
+  ]
+}
