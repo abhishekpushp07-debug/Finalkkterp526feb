@@ -92,7 +92,7 @@ const PaymentDetailPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-slate-500 mb-1">Payment Amount</p>
-            <p className="text-4xl font-bold text-emerald-600" data-testid="payment-amount">
+            <p className="text-4xl font-bold text-emerald-600 hero-amount" data-testid="payment-amount">
               {formatCurrency(payment.amount)}
             </p>
           </div>
