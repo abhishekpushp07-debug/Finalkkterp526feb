@@ -10,6 +10,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -22,7 +23,6 @@ const PaymentFormPage = () => {
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
-  const [parties, setParties] = useState([]);
   const [banks, setBanks] = useState([]);
   const [pendingBills, setPendingBills] = useState([]);
   const [paymentTypes, setPaymentTypes] = useState([]);
@@ -39,12 +39,10 @@ const PaymentFormPage = () => {
 
   const loadInitialData = async () => {
     try {
-      const [pRes, bRes, ptRes] = await Promise.all([
-        partyAPI.getParties('supplier'),
+      const [bRes, ptRes] = await Promise.all([
         bankAPI.getBankAccounts(),
         axios.get(`${API}/api/payment-types`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
       ]);
-      setParties(pRes.data.parties || []);
       setBanks(bRes.data.bank_accounts || bRes.data.accounts || []);
       setPaymentTypes(ptRes.data.payment_types || []);
     } catch {}
@@ -55,8 +53,6 @@ const PaymentFormPage = () => {
       const res = await paymentAPI.getPayment(id);
       const p = res.data.payment;
       const pt = p.party_type || 'supplier';
-      const pRes = await partyAPI.getParties(pt);
-      setParties(pRes.data.parties || []);
       setFormData({
         payment_date: p.payment_date || '', payment_type: p.payment_type || 'supplier_payment',
         site_id: p.site_id || '', party_id: p.party_id || '', party_type: pt,
@@ -77,7 +73,6 @@ const PaymentFormPage = () => {
     const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff' };
     let targetPartyType = partyTypeMap[type] || (pt?.applicable_party_types?.[0]) || 'supplier';
     setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '' });
-    partyAPI.getParties(targetPartyType).then(r => setParties(r.data.parties || []));
   };
 
   const handleCreateNewType = async () => {
@@ -144,9 +139,15 @@ const PaymentFormPage = () => {
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Party *</Label>
-              <Select value={formData.party_id} onValueChange={handlePartyChange}><SelectTrigger data-testid="payment-party"><SelectValue placeholder="Select party" /></SelectTrigger>
-                <SelectContent>{parties.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
-              </Select></div>
+              <ServerSelect
+                endpoint="/api/masters/smart/parties"
+                params={{ party_type: formData.party_type || 'supplier' }}
+                responseKey="parties"
+                value={formData.party_id}
+                onValueChange={handlePartyChange}
+                placeholder="Search party..."
+                testId="payment-party"
+              /></div>
           </div>
         </div>
 
