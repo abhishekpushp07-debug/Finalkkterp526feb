@@ -25,10 +25,12 @@ const statusColors = {
 const P2DashboardPage = () => {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
+  const [supplierData, setSupplierData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ date_from: '', date_to: '', party_id: '' });
   const [parties, setParties] = useState([]);
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('deals'); // 'deals' | 'suppliers'
 
   const load = async () => {
     setLoading(true);
@@ -37,13 +39,17 @@ const P2DashboardPage = () => {
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
       if (filters.party_id) params.party_id = filters.party_id;
-      const res = await api.get('/api/p2/dashboard', { params });
-      setData(res.data);
+      const [dashRes, supRes] = await Promise.all([
+        api.get('/api/p2/dashboard', { params }),
+        api.get('/api/p2/supplier-summary', { params: { date_from: filters.date_from || undefined, date_to: filters.date_to || undefined } }),
+      ]);
+      setData(dashRes.data);
+      setSupplierData(supRes.data);
     } catch { toast.error('Failed to load P2 dashboard'); }
     finally { setLoading(false); }
   };
 
-  useEffect(() => { load(); partyAPI.getParties().then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
+  useEffect(() => { load(); partyAPI.getParties('supplier').then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
 
   const filteredDeals = (data?.deals || []).filter(d =>
     !search || d.party?.toLowerCase().includes(search.toLowerCase()) || d.deal_no?.toLowerCase().includes(search.toLowerCase())
