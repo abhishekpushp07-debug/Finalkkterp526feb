@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/export", tags=["Export"])
 class ExportRequest(BaseModel):
     report_name: str
     data: Any
-    format: str = "excel"  # "excel" or "pdf"
+    format: str = "excel"  # "excel", "pdf", or "csv"
 
 
 def _flatten_value(val):
