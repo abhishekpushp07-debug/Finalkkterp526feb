@@ -95,6 +95,7 @@ const BillsPage = () => {
       {loading ? <SkeletonTable rows={8} cols={6} /> : (
         <>
           <ResponsiveTable columns={columns} data={bills} testIdPrefix="bills" emptyMessage="No bills found"
+            remarkKey="remarks"
             onRowClick={r => navigate(`/bills/${r.id}`)}
             footer={pagination.total > 0 && (
               <div className="flex items-center justify-between text-sm">
