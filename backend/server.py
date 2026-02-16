@@ -102,9 +102,11 @@ async def get_sites(project_id: Optional[str] = None, status: Optional[str] = No
     if project_id: query["project_id"] = project_id
     if status: query["status"] = status
     sites = await db.sites.find(query, {"_id": 0}).to_list(500)
+    # Bulk prefetch projects (eliminates N+1)
+    proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
+    proj_map = {p["id"]: p["name"] for p in await db.projects.find({"id": {"$in": list(proj_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if proj_ids else {}
     for site in sites:
-        project = await db.projects.find_one({"id": site.get("project_id")}, {"_id": 0})
-        site["project_name"] = project["name"] if project else None
+        site["project_name"] = proj_map.get(site.get("project_id"))
     return {"sites": sites}
 
 @api_router.post("/sites")

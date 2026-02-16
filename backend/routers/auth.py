@@ -289,10 +289,12 @@ async def get_users(status: Optional[str] = None, user: dict = Depends(require_p
     if status:
         query["status"] = status
     users = await db.users.find(query, {"_id": 0, "password_hash": 0}).to_list(500)
+    # Bulk prefetch designations (eliminates N+1)
+    desig_ids = {u.get("designation_id") for u in users if u.get("designation_id")}
+    desig_map = {d["id"]: d["name"] for d in await db.designations.find({"id": {"$in": list(desig_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if desig_ids else {}
     for u in users:
         if u.get("designation_id"):
-            desig = await db.designations.find_one({"id": u["designation_id"]}, {"_id": 0})
-            u["designation_name"] = desig["name"] if desig else None
+            u["designation_name"] = desig_map.get(u["designation_id"])
     return {"users": users}
 
 @router.post("/users/approve")
