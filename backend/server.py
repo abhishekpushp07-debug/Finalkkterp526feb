@@ -229,6 +229,26 @@ async def get_openapi_spec():
     """Serve OpenAPI spec under /api/ prefix for external access."""
     return app.openapi()
 
+@api_router.get("/docs/app-guide")
+async def get_app_guide():
+    """Serve the complete app development guide as plain text."""
+    from fastapi.responses import PlainTextResponse
+    try:
+        with open("/app/memory/APP_DEVELOPMENT_GUIDE.md") as f:
+            return PlainTextResponse(f.read(), media_type="text/plain")
+    except Exception:
+        return PlainTextResponse("File not found", status_code=404)
+
+@api_router.get("/docs/api-reference")
+async def get_api_reference():
+    """Serve the complete API reference as plain text."""
+    from fastapi.responses import PlainTextResponse
+    try:
+        with open("/app/memory/COMPLETE_API_REFERENCE.md") as f:
+            return PlainTextResponse(f.read(), media_type="text/plain")
+    except Exception:
+        return PlainTextResponse("File not found", status_code=404)
+
 @api_router.get("/cache/stats")
 async def cache_stats(user: dict = Depends(get_current_user)):
     from cache import report_cache
