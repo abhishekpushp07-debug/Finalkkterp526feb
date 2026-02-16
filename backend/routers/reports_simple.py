@@ -948,6 +948,260 @@ async def e5_recent_payments(
     return {"table": rows, "total": len(rows)}
 
 
+# ═══════════════════════════════════════════════════════════════
+# COMPANY DETAILED — 40-POINT ANALYSIS + SITE SUMMARY TABLE
+# ═══════════════════════════════════════════════════════════════
+
+@router.get("/company/detailed-analysis")
+async def company_detailed_analysis(
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    include_office: str = "true",
+    user: dict = Depends(get_current_user),
+):
+    """40-Point Company Analysis + 9-Column Site Summary Table."""
+    cid = user["company_id"]
+    now = datetime.now(timezone.utc)
+    # Default: current FY (April-March)
+    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
+    df = date_from or fy_start
+    dt = date_to or now.strftime("%Y-%m-%d")
+    sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
+    show_office = include_office.lower() != "false"
+
+    # ── Fetch all sites ──
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+    site_map = {s["id"]: s for s in all_sites}
+    sm = {s["id"]: s["name"] for s in all_sites}
+
+    # Filter sites if requested
+    target_sites = all_sites
+    if sites_filter:
+        target_sites = [s for s in all_sites if s["id"] in sites_filter]
+    if not show_office:
+        target_sites = [s for s in target_sites if not s.get("is_office")]
+
+    # ── PART A: Company-level profit via engine ──
+    profit = await calculate_profit(cid, site_ids=sites_filter, date_from=df, date_to=dt)
+
+    # Extra company-level aggregations
+    pm = await party_name_map(cid)
+
+    # Counts
+    bill_q = {"company_id": cid, "bill_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: bill_q["site_id"] = {"$in": sites_filter}
+    total_bills = await db.bills.count_documents(bill_q)
+    unchecked_bills = await db.bills.count_documents({**bill_q, "checked_status": "unchecked"})
+
+    pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: pay_q["site_id"] = {"$in": sites_filter}
+    total_payments = await db.payments.count_documents(pay_q)
+    unchecked_payments = await db.payments.count_documents({**pay_q, "checked_status": "unchecked"})
+
+    exp_q = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: exp_q["site_id"] = {"$in": sites_filter}
+    total_expenses = await db.expenses.count_documents(exp_q)
+
+    chal_q = {"company_id": cid, "challan_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: chal_q["site_id"] = {"$in": sites_filter}
+    total_challans = await db.challans.count_documents(chal_q)
+    unchecked_challans = await db.challans.count_documents({**chal_q, "checked_status": "unchecked"})
+
+    rec_q = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: rec_q["site_id"] = {"$in": sites_filter}
+    total_receipts_count = await db.govt_receipts.count_documents(rec_q)
+
+    # Outstanding dues
+    supplier_outstanding_pipeline = [
+        {"$match": {"company_id": cid, "party_type": "supplier", "status": "active"}},
+        {"$lookup": {"from": "bills", "let": {"pid": "$id"}, "pipeline": [
+            {"$match": {"$expr": {"$and": [{"$eq": ["$party_id", "$$pid"]}, {"$eq": ["$company_id", cid]}]}}},
+            {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+        ], "as": "bill_total"}},
+        {"$lookup": {"from": "payments", "let": {"pid": "$id"}, "pipeline": [
+            {"$match": {"$expr": {"$and": [{"$eq": ["$party_id", "$$pid"]}, {"$eq": ["$company_id", cid]}]}}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ], "as": "pay_total"}},
+        {"$project": {"_id": 0, "name": 1, "billed": {"$ifNull": [{"$arrayElemAt": ["$bill_total.total", 0]}, 0]}, "paid": {"$ifNull": [{"$arrayElemAt": ["$pay_total.total", 0]}, 0]}}},
+        {"$addFields": {"outstanding": {"$subtract": ["$billed", "$paid"]}}},
+        {"$match": {"outstanding": {"$gt": 0}}},
+        {"$group": {"_id": None, "total_outstanding": {"$sum": "$outstanding"}, "count": {"$sum": 1}}}
+    ]
+    outstanding_res = await db.parties.aggregate(supplier_outstanding_pipeline).to_list(1)
+    supplier_outstanding = outstanding_res[0]["total_outstanding"] if outstanding_res else 0
+    suppliers_with_dues = outstanding_res[0]["count"] if outstanding_res else 0
+
+    # Salary data
+    sal_q = {"company_id": cid, "salary_month": {"$gte": df[:7], "$lte": dt[:7]}}
+    salary_entries = await db.salary_entries.find(sal_q, {"_id": 0, "amount": 1}).to_list(10000)
+    total_salary = sum(s.get("amount", 0) for s in salary_entries)
+
+    # FD/BG counts
+    active_fds = await db.fd_master.count_documents({"company_id": cid, "status": "ACTIVE"})
+    active_bgs = await db.bg_master.count_documents({"company_id": cid, "status": "ACTIVE"})
+    fd_total_principal = 0
+    fds = await db.fd_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "principal_amount": 1}).to_list(500)
+    fd_total_principal = sum(f.get("principal_amount", 0) for f in fds)
+
+    # Loan data
+    active_loans = await db.loans.count_documents({"company_id": cid, "status": {"$ne": "closed"}})
+
+    # Active site count
+    active_sites = len([s for s in all_sites if not s.get("is_office")])
+    office_site = next((s for s in all_sites if s.get("is_office")), None)
+
+    rev = profit["revenue"]
+    exp = profit["expenses"]
+    pft = profit["profit"]
+    cf = profit["cashflow_only"]
+
+    # ── 40 KPIs ──
+    kpis = [
+        {"no": 1, "label": "Total Revenue (Govt Receipts)", "value": rev["total"], "type": "currency"},
+        {"no": 2, "label": "Gross Govt Receipts", "value": rev["gross_receipts"], "type": "currency"},
+        {"no": 3, "label": "Net Govt Receipts (After Deductions)", "value": rev["net_receipts"], "type": "currency"},
+        {"no": 4, "label": "Revenue Deductions (TDS/Retention/GST)", "value": rev["gross_receipts"] - rev["net_receipts"], "type": "currency"},
+        {"no": 5, "label": "FD Interest Income", "value": rev.get("fd_interest_income", 0), "type": "currency"},
+        {"no": 6, "label": "Total Supplier Bill Value", "value": exp["supplier_bills"], "type": "currency"},
+        {"no": 7, "label": "Non-Supplier Payments (Labour/Staff/Sub)", "value": exp["non_supplier_payments"], "type": "currency"},
+        {"no": 8, "label": "Daily Expenses (Kharch)", "value": exp["daily_kharch"], "type": "currency"},
+        {"no": 9, "label": "Roznamcha Expenses", "value": exp["roznamcha_expenses"], "type": "currency"},
+        {"no": 10, "label": "P2 Commission Expense", "value": exp["p2_commission"], "type": "currency"},
+        {"no": 11, "label": "BG Charges", "value": exp["bg_charges"], "type": "currency"},
+        {"no": 12, "label": "Total Expenses", "value": exp["total"], "type": "currency"},
+        {"no": 13, "label": "Gross Profit", "value": pft["gross_profit"], "type": "currency"},
+        {"no": 14, "label": "Gross Margin %", "value": pft["gross_margin_pct"], "type": "percent"},
+        {"no": 15, "label": "Net Profit", "value": pft["net_profit"], "type": "currency"},
+        {"no": 16, "label": "Net Margin %", "value": pft["net_margin_pct"], "type": "percent"},
+        {"no": 17, "label": "Supplier Payments Made (Cash Outflow)", "value": cf["supplier_payments"], "type": "currency"},
+        {"no": 18, "label": "Supplier Outstanding Dues", "value": supplier_outstanding, "type": "currency"},
+        {"no": 19, "label": "Suppliers with Pending Dues", "value": suppliers_with_dues, "type": "number"},
+        {"no": 20, "label": "Total Salary Paid", "value": total_salary, "type": "currency"},
+        {"no": 21, "label": "Total Bills Created", "value": total_bills, "type": "number"},
+        {"no": 22, "label": "Unchecked Bills", "value": unchecked_bills, "type": "number"},
+        {"no": 23, "label": "Total Payments Made", "value": total_payments, "type": "number"},
+        {"no": 24, "label": "Unchecked Payments", "value": unchecked_payments, "type": "number"},
+        {"no": 25, "label": "Total Challans", "value": total_challans, "type": "number"},
+        {"no": 26, "label": "Unchecked Challans", "value": unchecked_challans, "type": "number"},
+        {"no": 27, "label": "Total Daily Expenses (Count)", "value": total_expenses, "type": "number"},
+        {"no": 28, "label": "Govt Receipts Count", "value": total_receipts_count, "type": "number"},
+        {"no": 29, "label": "Bill vs Receipt Gap", "value": exp["supplier_bills"] - rev["gross_receipts"], "type": "currency"},
+        {"no": 30, "label": "Active Execution Sites", "value": active_sites, "type": "number"},
+        {"no": 31, "label": "Office Site", "value": office_site["name"] if office_site else "Not Set", "type": "text"},
+        {"no": 32, "label": "Active Fixed Deposits", "value": active_fds, "type": "number"},
+        {"no": 33, "label": "FD Principal Locked", "value": fd_total_principal, "type": "currency"},
+        {"no": 34, "label": "Active Bank Guarantees", "value": active_bgs, "type": "number"},
+        {"no": 35, "label": "Active Loans", "value": active_loans, "type": "number"},
+        {"no": 36, "label": "Interest Expense", "value": profit["cost_breakdown"]["interest"], "type": "currency"},
+        {"no": 37, "label": "Direct Cost", "value": profit["cost_breakdown"]["direct_cost"], "type": "currency"},
+        {"no": 38, "label": "Overhead Cost", "value": profit["cost_breakdown"]["overhead"], "type": "currency"},
+        {"no": 39, "label": "Cash Position (Receipts - Payments)", "value": rev["net_receipts"] - cf["supplier_payments"] - exp["non_supplier_payments"], "type": "currency"},
+        {"no": 40, "label": "Overall Verification Pending", "value": unchecked_bills + unchecked_payments + unchecked_challans, "type": "number"},
+    ]
+
+    # ── PART B: Site Summary Table (9 columns) ──
+    site_rows = []
+    for idx, site in enumerate(target_sites):
+        sid = site["id"]
+        is_office = site.get("is_office", False)
+
+        # Col 3: Total Bill Value (supplier bills + site-to-site where this site is receiver)
+        sbq = {"company_id": cid, "site_id": sid, "bill_date": {"$gte": df, "$lte": dt}}
+        if not is_office:
+            sbq["$or"] = [
+                {"party_type": "supplier", "document_type": {"$ne": "site_to_site"}},
+                {"document_type": "site_to_site"},
+            ]
+        else:
+            sbq["party_type"] = "supplier"
+            sbq["document_type"] = {"$ne": "site_to_site"}
+        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(5000)
+        total_bill_value = sum(b.get("grand_total", b.get("total_amount", 0)) for b in site_bills)
+
+        # Col 4: Non-Supplier Expenses (payments excluding supplier_payment, + daily kharch, salary, roznamcha, p2, bg)
+        site_profit = await calculate_profit(cid, site_ids=[sid], date_from=df, date_to=dt, include_internal_transfers=True)
+        non_supplier_cost = (
+            site_profit["expenses"]["non_supplier_payments"]
+            + site_profit["expenses"]["daily_kharch"]
+            + site_profit["expenses"]["roznamcha_expenses"]
+            + site_profit["expenses"]["p2_commission"]
+            + site_profit["expenses"]["bg_charges"]
+            + site_profit["cost_breakdown"]["interest"]
+        )
+
+        # Add salary for this site
+        sal_site_q = {"company_id": cid, "resolved_site_id": sid, "salary_month": {"$gte": df[:7], "$lte": dt[:7]}}
+        site_salaries = await db.salary_entries.find(sal_site_q, {"_id": 0, "amount": 1}).to_list(5000)
+        site_salary = sum(s.get("amount", 0) for s in site_salaries)
+        non_supplier_cost += site_salary
+
+        # Col 5: Total Cost
+        total_cost = total_bill_value + non_supplier_cost
+
+        # Col 6 & 7: Govt Receipts (Gross & Cheque/Net)
+        rq = {"company_id": cid, "site_id": sid, "receipt_date": {"$gte": df, "$lte": dt}}
+        site_receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1}).to_list(5000)
+        gross_received = sum(r.get("gross_amount", 0) for r in site_receipts)
+        cheque_received = sum(r.get("net_amount", 0) for r in site_receipts)
+
+        # Col 8: Difference (auto-derived)
+        difference = gross_received - cheque_received
+
+        # Col 9: Status
+        if gross_received == 0 and total_cost == 0:
+            status = "neutral"
+            status_label = "No Activity"
+        elif cheque_received >= total_cost * 0.8 and unchecked_bills < 5:
+            status = "green"
+            status_label = "Healthy"
+        elif cheque_received >= total_cost * 0.5:
+            status = "yellow"
+            status_label = "Pending"
+        else:
+            status = "red"
+            status_label = "Attention Needed"
+
+        site_rows.append({
+            "sl_no": idx + 1,
+            "site_id": sid,
+            "site_name": site["name"],
+            "is_office": is_office,
+            "total_bill_value": round(total_bill_value, 2),
+            "non_supplier_cost": round(non_supplier_cost, 2),
+            "total_cost": round(total_cost, 2),
+            "gross_received": round(gross_received, 2),
+            "cheque_received": round(cheque_received, 2),
+            "difference": round(difference, 2),
+            "status": status,
+            "status_label": status_label,
+        })
+
+    # Sort: execution sites first, office last
+    site_rows.sort(key=lambda x: (1 if x["is_office"] else 0, x["site_name"]))
+    for i, r in enumerate(site_rows):
+        r["sl_no"] = i + 1
+
+    # Grand totals
+    grand = {
+        "total_bill_value": sum(r["total_bill_value"] for r in site_rows),
+        "non_supplier_cost": sum(r["non_supplier_cost"] for r in site_rows),
+        "total_cost": sum(r["total_cost"] for r in site_rows),
+        "gross_received": sum(r["gross_received"] for r in site_rows),
+        "cheque_received": sum(r["cheque_received"] for r in site_rows),
+        "difference": sum(r["difference"] for r in site_rows),
+    }
+
+    return {
+        "report_name": "Company Detailed \u2013 40 Point Analysis + Site Summary",
+        "period": {"from": df, "to": dt},
+        "site_count": len(site_rows),
+        "kpis": kpis,
+        "site_table": site_rows,
+        "grand_totals": grand,
+    }
+
+
 # ── Report Catalog ──
 
 @router.get("/catalog")
