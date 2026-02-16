@@ -61,9 +61,11 @@ def _file_size_mb(filepath: str) -> float:
 
 async def _log_backup(entry: dict):
     """Write to backup_logs collection."""
-    entry["_id"] = None  # prevent ObjectId issues
+    # Insert a copy to avoid ObjectId mutation
+    doc = {k: v for k, v in entry.items() if k != "_id"}
+    await db.backup_logs.insert_one(doc)
+    # Remove the _id that MongoDB adds to the dict
     entry.pop("_id", None)
-    await db.backup_logs.insert_one(entry)
 
 
 def _run_mongodump(output_dir: str) -> tuple:
