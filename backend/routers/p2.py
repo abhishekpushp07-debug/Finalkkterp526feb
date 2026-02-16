@@ -95,10 +95,12 @@ async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user))
     if req.bill_amount <= 0:
         raise HTTPException(status_code=400, detail="Bill amount must be positive")
 
-    # Get counterparty
+    # Get counterparty — MUST be supplier
     party = await db.parties.find_one({"id": req.counterparty_party_id, "company_id": cid}, {"_id": 0})
     if not party:
         raise HTTPException(status_code=404, detail="Counterparty not found")
+    if party.get("party_type") != "supplier":
+        raise HTTPException(status_code=400, detail="P2 deals can only be created with suppliers")
 
     # Get office site
     office = await _get_office_site(cid)
