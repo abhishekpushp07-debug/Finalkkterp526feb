@@ -2,2149 +2,1796 @@
   {
     "method": "GET",
     "path": "/api/",
-    "tag": "untagged",
-    "summary": "Root"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/admin/backups",
-    "tag": "Backup & Restore",
-    "summary": "List Backups"
+    "tag": "Backup & Restore"
   },
   {
     "method": "POST",
     "path": "/api/admin/backups/cleanup",
-    "tag": "Backup & Restore",
-    "summary": "Run Cleanup"
+    "tag": "Backup & Restore"
   },
   {
     "method": "POST",
     "path": "/api/admin/backups/restore",
-    "tag": "Backup & Restore",
-    "summary": "Restore Backup"
+    "tag": "Backup & Restore"
   },
   {
     "method": "POST",
     "path": "/api/admin/backups/restore-yesterday",
-    "tag": "Backup & Restore",
-    "summary": "Restore Yesterday"
+    "tag": "Backup & Restore"
   },
   {
     "method": "POST",
     "path": "/api/admin/backups/run",
-    "tag": "Backup & Restore",
-    "summary": "Run Backup Now"
+    "tag": "Backup & Restore"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/wipe",
+    "tag": "Backup & Restore"
   },
   {
     "method": "GET",
     "path": "/api/audit-logs",
-    "tag": "Finance",
-    "summary": "Get Audit Logs"
+    "tag": "Finance"
   },
   {
     "method": "POST",
     "path": "/api/auth/login",
-    "tag": "Auth",
-    "summary": "Login"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/auth/me",
-    "tag": "Auth",
-    "summary": "Get Me"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/auth/refresh",
-    "tag": "Auth",
-    "summary": "Refresh Token"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/auth/signup/company",
-    "tag": "Auth",
-    "summary": "Signup Company"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/auth/signup/employee",
-    "tag": "Auth",
-    "summary": "Signup Employee"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/bank-accounts",
-    "tag": "untagged",
-    "summary": "Get Bank Accounts"
+    "tag": "?"
   },
   {
     "method": "POST",
     "path": "/api/bank-accounts",
-    "tag": "untagged",
-    "summary": "Create Bank Account"
+    "tag": "?"
   },
   {
     "method": "PUT",
     "path": "/api/bank-accounts/{account_id}",
-    "tag": "untagged",
-    "summary": "Update Bank Account"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/bills",
-    "tag": "Transactions",
-    "summary": "Get Bills"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/bills",
-    "tag": "Transactions",
-    "summary": "Create Bill"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/bills/{bill_id}",
-    "tag": "Transactions",
-    "summary": "Get Bill"
+    "tag": "Transactions"
   },
   {
     "method": "PUT",
     "path": "/api/bills/{bill_id}",
-    "tag": "Transactions",
-    "summary": "Update Bill"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/cache/flush",
-    "tag": "untagged",
-    "summary": "Cache Flush"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/cache/stats",
-    "tag": "untagged",
-    "summary": "Cache Stats"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/challans",
-    "tag": "Transactions",
-    "summary": "Get Challans"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/challans",
-    "tag": "Transactions",
-    "summary": "Create Challan"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/challans/{challan_id}",
-    "tag": "Transactions",
-    "summary": "Get Challan"
+    "tag": "Transactions"
   },
   {
     "method": "PUT",
     "path": "/api/challans/{challan_id}",
-    "tag": "Transactions",
-    "summary": "Update Challan"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/challans/{challan_id}/approve",
-    "tag": "Transactions",
-    "summary": "Approve Challan"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/challans/{challan_id}/convert-to-bill",
-    "tag": "Transactions",
-    "summary": "Convert Challan To Bill"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/checking/pending",
-    "tag": "Transactions",
-    "summary": "Get Pending Entries"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/checking/{module}/{entry_id}/verify",
-    "tag": "Transactions",
-    "summary": "Verify Entry"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/dashboard/analytics",
-    "tag": "Dashboard",
-    "summary": "Get Dashboard Analytics"
+    "tag": "Dashboard"
   },
   {
     "method": "GET",
     "path": "/api/dashboard/recent-activity",
-    "tag": "Dashboard",
-    "summary": "Get Recent Activity"
+    "tag": "Dashboard"
   },
   {
     "method": "GET",
     "path": "/api/dashboard/stats",
-    "tag": "Dashboard",
-    "summary": "Get Dashboard Stats"
+    "tag": "Dashboard"
   },
   {
     "method": "GET",
     "path": "/api/designations",
-    "tag": "Auth",
-    "summary": "Get Designations"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/designations",
-    "tag": "Auth",
-    "summary": "Create Designation"
+    "tag": "Auth"
   },
   {
     "method": "PUT",
     "path": "/api/designations/{designation_id}",
-    "tag": "Auth",
-    "summary": "Update Designation"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/bills",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Bills"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/catalog",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Catalog"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/challans",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Challans"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/expenses",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Expenses"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/inventory-transactions",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Inventory Txns"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/payments",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Payments"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/detailed-reports/receipts",
-    "tag": "Detailed Reports",
-    "summary": "Detailed Receipts"
+    "tag": "Detailed Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/budget-vs-actual",
-    "tag": "Expense Reports",
-    "summary": "Expense Budget"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/by-category",
-    "tag": "Expense Reports",
-    "summary": "Expense By Category"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/by-party",
-    "tag": "Expense Reports",
-    "summary": "Expense By Party"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/by-site",
-    "tag": "Expense Reports",
-    "summary": "Expense By Site"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/cash-vs-accrual",
-    "tag": "Expense Reports",
-    "summary": "Expense Cash Vs Accrual"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/catalog",
-    "tag": "Expense Reports",
-    "summary": "Expense Report Catalog"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/checking-status",
-    "tag": "Expense Reports",
-    "summary": "Expense Checking"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/daily",
-    "tag": "Expense Reports",
-    "summary": "Expense Daily"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/monthly-trend",
-    "tag": "Expense Reports",
-    "summary": "Expense Monthly Trend"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/summary",
-    "tag": "Expense Reports",
-    "summary": "Expense Summary"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expense-reports/top-expenses",
-    "tag": "Expense Reports",
-    "summary": "Top Expenses"
+    "tag": "Expense Reports"
   },
   {
     "method": "GET",
     "path": "/api/expenses",
-    "tag": "Transactions",
-    "summary": "Get Expenses"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/expenses",
-    "tag": "Transactions",
-    "summary": "Create Expense"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/expenses/{expense_id}",
-    "tag": "Transactions",
-    "summary": "Get Expense"
+    "tag": "Transactions"
   },
   {
     "method": "PUT",
     "path": "/api/expenses/{expense_id}",
-    "tag": "Transactions",
-    "summary": "Update Expense"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/export/report",
-    "tag": "Export",
-    "summary": "Export Report"
+    "tag": "Export"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/bg-charges",
-    "tag": "FD & BG Reports",
-    "summary": "Bg Charges Register"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/bg-summary",
-    "tag": "FD & BG Reports",
-    "summary": "Bg Summary"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/catalog",
-    "tag": "FD & BG Reports",
-    "summary": "Fd Bg Catalog"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/fd-bg-linked",
-    "tag": "FD & BG Reports",
-    "summary": "Fd Bg Linked"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/fd-ledger",
-    "tag": "FD & BG Reports",
-    "summary": "Fd Ledger"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/fd-maturity",
-    "tag": "FD & BG Reports",
-    "summary": "Fd Maturity"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg-reports/fd-summary",
-    "tag": "FD & BG Reports",
-    "summary": "Fd Summary"
+    "tag": "FD & BG Reports"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg/bg",
-    "tag": "FD & BG",
-    "summary": "List Bgs"
+    "tag": "FD & BG"
   },
   {
     "method": "POST",
     "path": "/api/fd-bg/bg",
-    "tag": "FD & BG",
-    "summary": "Create Bg"
+    "tag": "FD & BG"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg/bg/{bg_id}",
-    "tag": "FD & BG",
-    "summary": "Get Bg"
+    "tag": "FD & BG"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg/bg/{bg_id}/charges",
-    "tag": "FD & BG",
-    "summary": "List Bg Charges"
+    "tag": "FD & BG"
   },
   {
     "method": "POST",
     "path": "/api/fd-bg/bg/{bg_id}/charges",
-    "tag": "FD & BG",
-    "summary": "Add Bg Charge"
+    "tag": "FD & BG"
   },
   {
     "method": "POST",
     "path": "/api/fd-bg/bg/{bg_id}/close",
-    "tag": "FD & BG",
-    "summary": "Close Bg"
+    "tag": "FD & BG"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg/fd",
-    "tag": "FD & BG",
-    "summary": "List Fds"
+    "tag": "FD & BG"
   },
   {
     "method": "POST",
     "path": "/api/fd-bg/fd",
-    "tag": "FD & BG",
-    "summary": "Create Fd"
+    "tag": "FD & BG"
   },
   {
     "method": "GET",
     "path": "/api/fd-bg/fd/{fd_id}",
-    "tag": "FD & BG",
-    "summary": "Get Fd"
+    "tag": "FD & BG"
   },
   {
     "method": "POST",
     "path": "/api/fd-bg/fd/{fd_id}/close",
-    "tag": "FD & BG",
-    "summary": "Close Fd"
+    "tag": "FD & BG"
   },
   {
     "method": "GET",
     "path": "/api/files/{company_id}/{filename}",
-    "tag": "Uploads",
-    "summary": "Serve File"
+    "tag": "Uploads"
   },
   {
     "method": "GET",
     "path": "/api/govt-receipts",
-    "tag": "Transactions",
-    "summary": "Get Govt Receipts"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/govt-receipts",
-    "tag": "Transactions",
-    "summary": "Create Govt Receipt"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/health",
-    "tag": "untagged",
-    "summary": "Health Check"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/by-item",
-    "tag": "Inventory Reports",
-    "summary": "Stock By Item"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/by-site",
-    "tag": "Inventory Reports",
-    "summary": "Stock By Site"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/catalog",
-    "tag": "Inventory Reports",
-    "summary": "Inventory Report Catalog"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/consumption",
-    "tag": "Inventory Reports",
-    "summary": "Consumption Analysis"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/dead-stock",
-    "tag": "Inventory Reports",
-    "summary": "Dead Stock"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/low-stock",
-    "tag": "Inventory Reports",
-    "summary": "Low Stock Alert"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/movement",
-    "tag": "Inventory Reports",
-    "summary": "Stock Movement"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/rate-history",
-    "tag": "Inventory Reports",
-    "summary": "Rate History"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/supplier-purchase",
-    "tag": "Inventory Reports",
-    "summary": "Supplier Purchase"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/transfers",
-    "tag": "Inventory Reports",
-    "summary": "Transfer Summary"
+    "tag": "Inventory Reports"
   },
   {
     "method": "GET",
     "path": "/api/inventory-reports/valuation",
-    "tag": "Inventory Reports",
-    "summary": "Stock Valuation"
+    "tag": "Inventory Reports"
   },
   {
     "method": "POST",
     "path": "/api/inventory/adjustment",
-    "tag": "Inventory",
-    "summary": "Create Adjustment"
+    "tag": "Inventory"
   },
   {
     "method": "POST",
     "path": "/api/inventory/consumption",
-    "tag": "Inventory",
-    "summary": "Create Consumption"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/dashboard",
-    "tag": "Inventory",
-    "summary": "Inventory Dashboard"
+    "tag": "Inventory"
   },
   {
     "method": "POST",
     "path": "/api/inventory/grn",
-    "tag": "Inventory",
-    "summary": "Create Grn"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/reports/movement",
-    "tag": "Inventory",
-    "summary": "Inventory Movement"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/reports/valuation",
-    "tag": "Inventory",
-    "summary": "Inventory Valuation"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/stock",
-    "tag": "Inventory",
-    "summary": "Get Inventory Stock"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/stock-ledger/{item_id}",
-    "tag": "Inventory",
-    "summary": "Get Stock Ledger"
+    "tag": "Inventory"
   },
   {
     "method": "PUT",
     "path": "/api/inventory/stock/{stock_id}/reorder",
-    "tag": "Inventory",
-    "summary": "Set Reorder Level"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/transactions",
-    "tag": "Inventory",
-    "summary": "Get Stock Transactions"
+    "tag": "Inventory"
   },
   {
     "method": "POST",
     "path": "/api/inventory/transfer",
-    "tag": "Inventory",
-    "summary": "Create Transfer"
+    "tag": "Inventory"
   },
   {
     "method": "POST",
     "path": "/api/inventory/transfer/{transfer_id}/approve",
-    "tag": "Inventory",
-    "summary": "Approve Transfer"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/inventory/transfers",
-    "tag": "Inventory",
-    "summary": "Get Transfers"
+    "tag": "Inventory"
   },
   {
     "method": "GET",
     "path": "/api/items",
-    "tag": "untagged",
-    "summary": "Get Items"
+    "tag": "?"
   },
   {
     "method": "POST",
     "path": "/api/items",
-    "tag": "untagged",
-    "summary": "Create Item"
+    "tag": "?"
   },
   {
     "method": "PUT",
     "path": "/api/items/{item_id}",
-    "tag": "untagged",
-    "summary": "Update Item"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/ledgers/{party_id}",
-    "tag": "Transactions",
-    "summary": "Get Party Ledger"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/ledgers/{party_id}/export/{fmt}",
-    "tag": "Transactions",
-    "summary": "Export Party Ledger"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/loans",
-    "tag": "Finance",
-    "summary": "Get Loans"
+    "tag": "Finance"
   },
   {
     "method": "POST",
     "path": "/api/loans",
-    "tag": "Finance",
-    "summary": "Create Loan"
+    "tag": "Finance"
   },
   {
     "method": "GET",
     "path": "/api/loans/{loan_id}/interest-entries",
-    "tag": "Finance",
-    "summary": "Get Interest Entries"
+    "tag": "Finance"
   },
   {
     "method": "POST",
     "path": "/api/loans/{loan_id}/interest-entries",
-    "tag": "Finance",
-    "summary": "Create Interest Entry"
+    "tag": "Finance"
   },
   {
     "method": "GET",
     "path": "/api/masters/cost-centers",
-    "tag": "Masters",
-    "summary": "Get Cost Centers"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/cost-centers",
-    "tag": "Masters",
-    "summary": "Create Cost Center"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/departments",
-    "tag": "Masters",
-    "summary": "Get Departments"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/departments",
-    "tag": "Masters",
-    "summary": "Create Department"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/equipment",
-    "tag": "Masters",
-    "summary": "Get Equipment"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/equipment",
-    "tag": "Masters",
-    "summary": "Create Equipment"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/expense-categories",
-    "tag": "Masters",
-    "summary": "Get Expense Categories"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/expense-categories",
-    "tag": "Masters",
-    "summary": "Create Expense Category"
+    "tag": "Masters"
   },
   {
     "method": "PUT",
     "path": "/api/masters/expense-categories/{category_id}",
-    "tag": "Masters",
-    "summary": "Update Expense Category"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/hsn-codes",
-    "tag": "Masters",
-    "summary": "Get Hsn Codes"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/hsn-codes",
-    "tag": "Masters",
-    "summary": "Create Hsn Code"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/item-categories",
-    "tag": "Masters",
-    "summary": "Get Item Categories"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/item-categories",
-    "tag": "Masters",
-    "summary": "Create Item Category"
+    "tag": "Masters"
   },
   {
     "method": "PUT",
     "path": "/api/masters/item-categories/{category_id}",
-    "tag": "Masters",
-    "summary": "Update Item Category"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/item-supplier-mappings",
-    "tag": "Masters",
-    "summary": "Get Item Supplier Mappings"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/item-supplier-mappings",
-    "tag": "Masters",
-    "summary": "Create Item Supplier Mapping"
+    "tag": "Masters"
   },
   {
     "method": "PUT",
     "path": "/api/masters/item-supplier-mappings/{mapping_id}",
-    "tag": "Masters",
-    "summary": "Update Item Supplier Mapping"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/item-unit-mappings",
-    "tag": "Masters",
-    "summary": "Get Item Unit Mappings"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/item-unit-mappings",
-    "tag": "Masters",
-    "summary": "Create Item Unit Mapping"
+    "tag": "Masters"
   },
   {
     "method": "DELETE",
     "path": "/api/masters/item-unit-mappings/{mapping_id}",
-    "tag": "Masters",
-    "summary": "Delete Item Unit Mapping"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/labour-categories",
-    "tag": "Masters",
-    "summary": "Get Labour Categories"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/labour-categories",
-    "tag": "Masters",
-    "summary": "Create Labour Category"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/rate-contracts",
-    "tag": "Masters",
-    "summary": "Get Rate Contracts"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/rate-contracts",
-    "tag": "Masters",
-    "summary": "Create Rate Contract"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/site-party-mappings",
-    "tag": "Masters",
-    "summary": "Get Site Party Mappings"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/site-party-mappings",
-    "tag": "Masters",
-    "summary": "Create Site Party Mapping"
+    "tag": "Masters"
   },
   {
     "method": "DELETE",
     "path": "/api/masters/site-party-mappings/{mapping_id}",
-    "tag": "Masters",
-    "summary": "Delete Site Party Mapping"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/expense-categories",
-    "tag": "Masters",
-    "summary": "Get Expense Categories For Select"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/items",
-    "tag": "Masters",
-    "summary": "Smart Item Search"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/parties",
-    "tag": "Masters",
-    "summary": "Smart Party Search"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/rate",
-    "tag": "Masters",
-    "summary": "Get Smart Rate"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/suppliers",
-    "tag": "Masters",
-    "summary": "Smart Supplier Search"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/suppliers-for-item/{item_id}",
-    "tag": "Masters",
-    "summary": "Get Suppliers For Item"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/units-for-item/{item_id}",
-    "tag": "Masters",
-    "summary": "Get Units For Item"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/smart/vehicles",
-    "tag": "Masters",
-    "summary": "Smart Vehicle Search"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/units",
-    "tag": "Masters",
-    "summary": "Get Units"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/units",
-    "tag": "Masters",
-    "summary": "Create Unit"
+    "tag": "Masters"
   },
   {
     "method": "DELETE",
     "path": "/api/masters/units/{unit_id}",
-    "tag": "Masters",
-    "summary": "Delete Unit"
+    "tag": "Masters"
   },
   {
     "method": "PUT",
     "path": "/api/masters/units/{unit_id}",
-    "tag": "Masters",
-    "summary": "Update Unit"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/masters/vehicles",
-    "tag": "Masters",
-    "summary": "Get Vehicles"
+    "tag": "Masters"
   },
   {
     "method": "POST",
     "path": "/api/masters/vehicles",
-    "tag": "Masters",
-    "summary": "Create Vehicle"
+    "tag": "Masters"
   },
   {
     "method": "PUT",
     "path": "/api/masters/vehicles/{vehicle_id}",
-    "tag": "Masters",
-    "summary": "Update Vehicle"
+    "tag": "Masters"
   },
   {
     "method": "GET",
     "path": "/api/outstanding/payables",
-    "tag": "Outstanding",
-    "summary": "Outstanding Payables"
+    "tag": "Outstanding"
   },
   {
     "method": "GET",
     "path": "/api/outstanding/receivable-entries",
-    "tag": "Outstanding",
-    "summary": "List Receivable Entries"
+    "tag": "Outstanding"
   },
   {
     "method": "POST",
     "path": "/api/outstanding/receivable-entries",
-    "tag": "Outstanding",
-    "summary": "Create Receivable Entry"
+    "tag": "Outstanding"
   },
   {
     "method": "PUT",
     "path": "/api/outstanding/receivable-entries/{entry_id}",
-    "tag": "Outstanding",
-    "summary": "Update Receivable Entry"
+    "tag": "Outstanding"
   },
   {
     "method": "GET",
     "path": "/api/outstanding/receivables",
-    "tag": "Outstanding",
-    "summary": "Outstanding Receivables"
+    "tag": "Outstanding"
   },
   {
     "method": "GET",
     "path": "/api/p2-reports/catalog",
-    "tag": "P2 Reports",
-    "summary": "P2 Report Catalog"
+    "tag": "P2 Reports"
   },
   {
     "method": "GET",
     "path": "/api/p2-reports/commission-cost",
-    "tag": "P2 Reports",
-    "summary": "Commission Cost"
+    "tag": "P2 Reports"
   },
   {
     "method": "GET",
     "path": "/api/p2-reports/deal-summary",
-    "tag": "P2 Reports",
-    "summary": "Deal Summary"
+    "tag": "P2 Reports"
   },
   {
     "method": "GET",
     "path": "/api/p2-reports/party-statement",
-    "tag": "P2 Reports",
-    "summary": "Party Statement"
+    "tag": "P2 Reports"
   },
   {
     "method": "GET",
     "path": "/api/p2-reports/pending",
-    "tag": "P2 Reports",
-    "summary": "Pending Deals"
+    "tag": "P2 Reports"
   },
   {
     "method": "GET",
     "path": "/api/p2-reports/receipts",
-    "tag": "P2 Reports",
-    "summary": "Receipts Register"
+    "tag": "P2 Reports"
   },
   {
     "method": "GET",
     "path": "/api/p2/dashboard",
-    "tag": "P2",
-    "summary": "P2 Dashboard"
+    "tag": "P2"
   },
   {
     "method": "GET",
     "path": "/api/p2/deals",
-    "tag": "P2",
-    "summary": "List Deals"
+    "tag": "P2"
   },
   {
     "method": "POST",
     "path": "/api/p2/deals",
-    "tag": "P2",
-    "summary": "Create Deal"
+    "tag": "P2"
   },
   {
     "method": "GET",
     "path": "/api/p2/deals/{deal_id}",
-    "tag": "P2",
-    "summary": "Get Deal"
+    "tag": "P2"
   },
   {
     "method": "POST",
     "path": "/api/p2/deals/{deal_id}/cancel",
-    "tag": "P2",
-    "summary": "Cancel Deal"
+    "tag": "P2"
   },
   {
     "method": "GET",
     "path": "/api/p2/receipts",
-    "tag": "P2",
-    "summary": "List Receipts"
+    "tag": "P2"
   },
   {
     "method": "POST",
     "path": "/api/p2/receipts",
-    "tag": "P2",
-    "summary": "Create Receipt"
+    "tag": "P2"
   },
   {
     "method": "GET",
     "path": "/api/p2/supplier-summary",
-    "tag": "P2",
-    "summary": "P2 Supplier Summary"
+    "tag": "P2"
   },
   {
     "method": "GET",
     "path": "/api/parties",
-    "tag": "untagged",
-    "summary": "Get Parties"
+    "tag": "?"
   },
   {
     "method": "POST",
     "path": "/api/parties",
-    "tag": "untagged",
-    "summary": "Create Party"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/parties/{party_id}",
-    "tag": "untagged",
-    "summary": "Get Party"
+    "tag": "?"
   },
   {
     "method": "PUT",
     "path": "/api/parties/{party_id}",
-    "tag": "untagged",
-    "summary": "Update Party"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/payment-types",
-    "tag": "Payment Types",
-    "summary": "List Payment Types"
+    "tag": "Payment Types"
   },
   {
     "method": "POST",
     "path": "/api/payment-types",
-    "tag": "Payment Types",
-    "summary": "Create Payment Type"
+    "tag": "Payment Types"
   },
   {
     "method": "POST",
     "path": "/api/payment-types/seed",
-    "tag": "Payment Types",
-    "summary": "Seed Payment Types"
+    "tag": "Payment Types"
   },
   {
     "method": "PUT",
     "path": "/api/payment-types/{type_id}",
-    "tag": "Payment Types",
-    "summary": "Update Payment Type"
+    "tag": "Payment Types"
   },
   {
     "method": "GET",
     "path": "/api/payments",
-    "tag": "Transactions",
-    "summary": "Get Payments"
+    "tag": "Transactions"
   },
   {
     "method": "POST",
     "path": "/api/payments",
-    "tag": "Transactions",
-    "summary": "Create Payment"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/payments/{payment_id}",
-    "tag": "Transactions",
-    "summary": "Get Payment"
+    "tag": "Transactions"
   },
   {
     "method": "PUT",
     "path": "/api/payments/{payment_id}",
-    "tag": "Transactions",
-    "summary": "Update Payment"
+    "tag": "Transactions"
   },
   {
     "method": "GET",
     "path": "/api/permissions",
-    "tag": "Auth",
-    "summary": "Get Permissions"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/profit-settings",
-    "tag": "Profit Settings",
-    "summary": "Get Settings"
+    "tag": "Profit Settings"
   },
   {
     "method": "PUT",
     "path": "/api/profit-settings",
-    "tag": "Profit Settings",
-    "summary": "Update Settings"
+    "tag": "Profit Settings"
   },
   {
     "method": "GET",
     "path": "/api/profit-settings/reconciliation",
-    "tag": "Profit Settings",
-    "summary": "Reconciliation View"
+    "tag": "Profit Settings"
   },
   {
     "method": "GET",
     "path": "/api/profit-settings/site-profit",
-    "tag": "Profit Settings",
-    "summary": "Site Wise Profit"
+    "tag": "Profit Settings"
   },
   {
     "method": "GET",
     "path": "/api/projects",
-    "tag": "untagged",
-    "summary": "Get Projects"
+    "tag": "?"
   },
   {
     "method": "POST",
     "path": "/api/projects",
-    "tag": "untagged",
-    "summary": "Create Project"
+    "tag": "?"
   },
   {
     "method": "PUT",
     "path": "/api/projects/{project_id}",
-    "tag": "untagged",
-    "summary": "Update Project"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/reports/bank-book",
-    "tag": "Reports Legacy",
-    "summary": "Report Bank Book"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/bill-register",
-    "tag": "Reports Legacy",
-    "summary": "Report Bill Register"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/catalog",
-    "tag": "Reports",
-    "summary": "Get Report Catalog"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/challan-register",
-    "tag": "Reports Legacy",
-    "summary": "Report Challan Register"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/checking-summary",
-    "tag": "Reports Legacy",
-    "summary": "Report Checking Summary"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/dues-summary",
-    "tag": "Reports Legacy",
-    "summary": "Report Dues Summary"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/expense-register",
-    "tag": "Reports Legacy",
-    "summary": "Report Expense Register"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/export/excel",
-    "tag": "Reports Legacy",
-    "summary": "Export Report Excel"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/export/pdf",
-    "tag": "Reports Legacy",
-    "summary": "Export Report Pdf"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/export/{section}/{report_slug}",
-    "tag": "Reports",
-    "summary": "Export Report"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/bank-reconciliation",
-    "tag": "Reports",
-    "summary": "Bank Reconciliation"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/bills-analysis",
-    "tag": "Reports",
-    "summary": "Bills Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/budget-variance",
-    "tag": "Reports",
-    "summary": "Budget Variance"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/cash-flow",
-    "tag": "Reports",
-    "summary": "Cash Flow"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/expenses-analysis",
-    "tag": "Reports",
-    "summary": "Expenses Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/outstanding-payables",
-    "tag": "Reports",
-    "summary": "Outstanding Payables"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/outstanding-receivables",
-    "tag": "Reports",
-    "summary": "Outstanding Receivables"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/payments-analysis",
-    "tag": "Reports",
-    "summary": "Payments Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/profitability",
-    "tag": "Reports",
-    "summary": "Profitability"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/receipts-analysis",
-    "tag": "Reports",
-    "summary": "Receipts Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/summary",
-    "tag": "Reports",
-    "summary": "Financial Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/financial/tax-summary",
-    "tag": "Reports",
-    "summary": "Tax Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/abc-analysis",
-    "tag": "Reports",
-    "summary": "Abc Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/consumption-analysis",
-    "tag": "Reports",
-    "summary": "Consumption Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/dead-stock",
-    "tag": "Reports",
-    "summary": "Dead Stock"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/expiry-tracking",
-    "tag": "Reports",
-    "summary": "Expiry Tracking"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/grn-register",
-    "tag": "Reports",
-    "summary": "Grn Register"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/movement-summary",
-    "tag": "Reports",
-    "summary": "Movement Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/rate-variance",
-    "tag": "Reports",
-    "summary": "Rate Variance"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/reorder-analysis",
-    "tag": "Reports",
-    "summary": "Reorder Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/site-wise-stock",
-    "tag": "Reports",
-    "summary": "Site Wise Stock"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/stock-summary",
-    "tag": "Reports",
-    "summary": "Stock Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/supplier-wise-purchase",
-    "tag": "Reports",
-    "summary": "Supplier Purchase"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/inventory/transfer-register",
-    "tag": "Reports",
-    "summary": "Transfer Register"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/approval-workflow",
-    "tag": "Reports",
-    "summary": "Approval Workflow"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/audit-trail",
-    "tag": "Reports",
-    "summary": "Audit Trail"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/challan-register",
-    "tag": "Reports",
-    "summary": "Challan Register"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/checking-status",
-    "tag": "Reports",
-    "summary": "Checking Status"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/compliance-checklist",
-    "tag": "Reports",
-    "summary": "Compliance Checklist"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/data-quality",
-    "tag": "Reports",
-    "summary": "Data Quality"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/document-aging",
-    "tag": "Reports",
-    "summary": "Document Aging"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/exception-report",
-    "tag": "Reports",
-    "summary": "Exception Report"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/kpi-dashboard",
-    "tag": "Reports",
-    "summary": "Kpi Dashboard"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/mismatch-report",
-    "tag": "Reports",
-    "summary": "Mismatch Report"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/summary-dashboard",
-    "tag": "Reports",
-    "summary": "Operations Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/operations/user-activity",
-    "tag": "Reports",
-    "summary": "User Activity"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/compliance-status",
-    "tag": "Reports",
-    "summary": "Compliance Status"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/credit-analysis",
-    "tag": "Reports",
-    "summary": "Credit Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/inactive-parties",
-    "tag": "Reports",
-    "summary": "Inactive Parties"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/labour-contractor-analysis",
-    "tag": "Reports",
-    "summary": "Labour Contractor Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/ledger/{party_id}",
-    "tag": "Reports",
-    "summary": "Party Ledger"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/new-parties",
-    "tag": "Reports",
-    "summary": "New Parties"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/outstanding-summary",
-    "tag": "Reports",
-    "summary": "Outstanding Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/payment-history",
-    "tag": "Reports",
-    "summary": "Payment History"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/rate-comparison",
-    "tag": "Reports",
-    "summary": "Rate Comparison"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/subcontractor-analysis",
-    "tag": "Reports",
-    "summary": "Subcontractor Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/supplier-analysis",
-    "tag": "Reports",
-    "summary": "Supplier Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/parties/transaction-summary",
-    "tag": "Reports",
-    "summary": "Transaction Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/party-outstanding",
-    "tag": "Reports Legacy",
-    "summary": "Report Party Outstanding"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/payment-register",
-    "tag": "Reports Legacy",
-    "summary": "Report Payment Register"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/cost-analysis",
-    "tag": "Reports",
-    "summary": "Project Cost"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/daily-progress",
-    "tag": "Reports",
-    "summary": "Daily Progress"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/equipment-utilization",
-    "tag": "Reports",
-    "summary": "Equipment Utilization"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/labour-analysis",
-    "tag": "Reports",
-    "summary": "Labour Analysis"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/material-consumption-vs-budget",
-    "tag": "Reports",
-    "summary": "Material Vs Budget"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/monthly-review",
-    "tag": "Reports",
-    "summary": "Monthly Review"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/overview",
-    "tag": "Reports",
-    "summary": "Project Overview"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/progress-tracking",
-    "tag": "Reports",
-    "summary": "Progress Tracking"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/resource-utilization",
-    "tag": "Reports",
-    "summary": "Resource Utilization"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/site-performance",
-    "tag": "Reports",
-    "summary": "Site Performance"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/subcontractor-performance",
-    "tag": "Reports",
-    "summary": "Subcontractor Performance"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/projects/weekly-summary",
-    "tag": "Reports",
-    "summary": "Weekly Summary"
+    "tag": "Reports"
   },
   {
     "method": "GET",
     "path": "/api/reports/site-profit",
-    "tag": "Reports Legacy",
-    "summary": "Report Site Profit"
+    "tag": "Reports Legacy"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha-reports/catalog",
-    "tag": "Roznamcha Reports",
-    "summary": "Catalog"
+    "tag": "Roznamcha Reports"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha-reports/pending-expenses",
-    "tag": "Roznamcha Reports",
-    "summary": "Pending Expenses"
+    "tag": "Roznamcha Reports"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha-reports/site-expenses",
-    "tag": "Roznamcha Reports",
-    "summary": "Site Expenses"
+    "tag": "Roznamcha Reports"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha-reports/staff-expenses",
-    "tag": "Roznamcha Reports",
-    "summary": "Staff Expenses"
+    "tag": "Roznamcha Reports"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha-reports/transfers-summary",
-    "tag": "Roznamcha Reports",
-    "summary": "Transfers Summary"
+    "tag": "Roznamcha Reports"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha-reports/wallet-balances",
-    "tag": "Roznamcha Reports",
-    "summary": "Wallet Balances"
+    "tag": "Roznamcha Reports"
   },
   {
     "method": "POST",
     "path": "/api/roznamcha/adjustment",
-    "tag": "Roznamcha",
-    "summary": "Create Adjustment"
+    "tag": "Roznamcha"
   },
   {
     "method": "POST",
     "path": "/api/roznamcha/expense",
-    "tag": "Roznamcha",
-    "summary": "Create Expense Debit"
+    "tag": "Roznamcha"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha/expense-categories",
-    "tag": "Roznamcha",
-    "summary": "Get Expense Categories"
+    "tag": "Roznamcha"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha/expenses",
-    "tag": "Roznamcha",
-    "summary": "List Expenses"
+    "tag": "Roznamcha"
   },
   {
     "method": "POST",
     "path": "/api/roznamcha/expenses/{expense_id}/check",
-    "tag": "Roznamcha",
-    "summary": "Check Expense"
+    "tag": "Roznamcha"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha/ledger/{wallet_id}",
-    "tag": "Roznamcha",
-    "summary": "Get Ledger"
+    "tag": "Roznamcha"
   },
   {
     "method": "POST",
     "path": "/api/roznamcha/transfer",
-    "tag": "Roznamcha",
-    "summary": "Create Transfer"
+    "tag": "Roznamcha"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha/wallets",
-    "tag": "Roznamcha",
-    "summary": "List Wallets"
+    "tag": "Roznamcha"
   },
   {
     "method": "POST",
     "path": "/api/roznamcha/wallets",
-    "tag": "Roznamcha",
-    "summary": "Create Wallet"
+    "tag": "Roznamcha"
   },
   {
     "method": "GET",
     "path": "/api/roznamcha/wallets/{wallet_id}",
-    "tag": "Roznamcha",
-    "summary": "Get Wallet"
+    "tag": "Roznamcha"
   },
   {
     "method": "PUT",
     "path": "/api/roznamcha/wallets/{wallet_id}",
-    "tag": "Roznamcha",
-    "summary": "Update Wallet"
+    "tag": "Roznamcha"
   },
   {
     "method": "PUT",
     "path": "/api/roznamcha/wallets/{wallet_id}/toggle",
-    "tag": "Roznamcha",
-    "summary": "Toggle Wallet"
+    "tag": "Roznamcha"
   },
   {
     "method": "GET",
     "path": "/api/salary/entries",
-    "tag": "Salary",
-    "summary": "List Salary Entries"
+    "tag": "Salary"
   },
   {
     "method": "POST",
     "path": "/api/salary/entries",
-    "tag": "Salary",
-    "summary": "Create Salary Entry"
+    "tag": "Salary"
   },
   {
     "method": "GET",
     "path": "/api/salary/site-resolution/{staff_party_id}",
-    "tag": "Salary",
-    "summary": "Get Salary Site Resolution"
+    "tag": "Salary"
   },
   {
     "method": "GET",
     "path": "/api/saved-filters",
-    "tag": "Auth",
-    "summary": "List Saved Filters"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/saved-filters",
-    "tag": "Auth",
-    "summary": "Create Saved Filter"
+    "tag": "Auth"
   },
   {
     "method": "DELETE",
     "path": "/api/saved-filters/{filter_id}",
-    "tag": "Auth",
-    "summary": "Delete Saved Filter"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/catalog",
-    "tag": "Simple Reports",
-    "summary": "Simple Report Catalog"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/company/cashflow",
-    "tag": "Simple Reports",
-    "summary": "D5 Cashflow"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/company/detailed-analysis",
-    "tag": "Simple Reports",
-    "summary": "Company Detailed Analysis"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/company/gross-profit",
-    "tag": "Simple Reports",
-    "summary": "D2 Gross Profit"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/company/money-summary",
-    "tag": "Simple Reports",
-    "summary": "D1 Company Money Summary"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/company/net-profit",
-    "tag": "Simple Reports",
-    "summary": "D3 Net Profit"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/company/where-money-went",
-    "tag": "Simple Reports",
-    "summary": "D4 Where Money Went"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/payments/by-bank",
-    "tag": "Simple Reports",
-    "summary": "E2 By Bank"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/payments/by-party-type",
-    "tag": "Simple Reports",
-    "summary": "E3 By Party Type"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/payments/due-vs-paid",
-    "tag": "Simple Reports",
-    "summary": "E4 Due Vs Paid"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/payments/recent",
-    "tag": "Simple Reports",
-    "summary": "E5 Recent Payments"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/payments/summary",
-    "tag": "Simple Reports",
-    "summary": "E1 Payment Summary"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/people/labour-subcontract",
-    "tag": "Simple Reports",
-    "summary": "C4 Labour Subcontract"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/people/lender-interest",
-    "tag": "Simple Reports",
-    "summary": "C5 Lender Interest"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/people/party-summary",
-    "tag": "Simple Reports",
-    "summary": "C1 Party Summary"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/people/staff-advance",
-    "tag": "Simple Reports",
-    "summary": "C3 Staff Advance"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/people/transactions",
-    "tag": "Simple Reports",
-    "summary": "C2 Party Transactions"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/sites/cost-split",
-    "tag": "Simple Reports",
-    "summary": "B2 Site Cost Split"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/sites/due-snapshot",
-    "tag": "Simple Reports",
-    "summary": "B4 Site Due Snapshot"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/sites/material-summary",
-    "tag": "Simple Reports",
-    "summary": "B3 Site Material Summary"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/sites/money-snapshot",
-    "tag": "Simple Reports",
-    "summary": "B1 Site Money Snapshot"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/sites/unchecked-control",
-    "tag": "Simple Reports",
-    "summary": "B5 Site Unchecked Control"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/suppliers/due-summary",
-    "tag": "Simple Reports",
-    "summary": "A1 Supplier Due Summary"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/suppliers/item-spend",
-    "tag": "Simple Reports",
-    "summary": "A3 Supplier Item Spend"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/suppliers/rate-compare",
-    "tag": "Simple Reports",
-    "summary": "A4 Supplier Rate Compare"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/suppliers/transactions",
-    "tag": "Simple Reports",
-    "summary": "A2 Supplier Transactions"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/simple-reports/suppliers/unchecked",
-    "tag": "Simple Reports",
-    "summary": "A5 Supplier Unchecked"
+    "tag": "Simple Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/by-destination",
-    "tag": "Site Transfer Reports",
-    "summary": "By Destination"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/by-item",
-    "tag": "Site Transfer Reports",
-    "summary": "By Item"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/by-source",
-    "tag": "Site Transfer Reports",
-    "summary": "By Source"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/catalog",
-    "tag": "Site Transfer Reports",
-    "summary": "Catalog"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/delayed-receipts",
-    "tag": "Site Transfer Reports",
-    "summary": "Delayed Receipts"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/exceptions",
-    "tag": "Site Transfer Reports",
-    "summary": "Transfer Exceptions"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/in-transit",
-    "tag": "Site Transfer Reports",
-    "summary": "In Transit"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/register",
-    "tag": "Site Transfer Reports",
-    "summary": "Transfer Register"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/summary",
-    "tag": "Site Transfer Reports",
-    "summary": "Transfer Summary"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/value-impact",
-    "tag": "Site Transfer Reports",
-    "summary": "Value Impact"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfer-reports/warehouse-movement",
-    "tag": "Site Transfer Reports",
-    "summary": "Warehouse Movement"
+    "tag": "Site Transfer Reports"
   },
   {
     "method": "GET",
     "path": "/api/site-transfers",
-    "tag": "Site Transfers",
-    "summary": "List Transfers"
+    "tag": "Site Transfers"
   },
   {
     "method": "POST",
     "path": "/api/site-transfers",
-    "tag": "Site Transfers",
-    "summary": "Create Site Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "GET",
     "path": "/api/site-transfers/{transfer_id}",
-    "tag": "Site Transfers",
-    "summary": "Get Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "POST",
     "path": "/api/site-transfers/{transfer_id}/approve",
-    "tag": "Site Transfers",
-    "summary": "Approve Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "POST",
     "path": "/api/site-transfers/{transfer_id}/close",
-    "tag": "Site Transfers",
-    "summary": "Close Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "POST",
     "path": "/api/site-transfers/{transfer_id}/dispatch",
-    "tag": "Site Transfers",
-    "summary": "Dispatch Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "POST",
     "path": "/api/site-transfers/{transfer_id}/quick-complete",
-    "tag": "Site Transfers",
-    "summary": "Quick Complete Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "POST",
     "path": "/api/site-transfers/{transfer_id}/receive",
-    "tag": "Site Transfers",
-    "summary": "Receive Transfer"
+    "tag": "Site Transfers"
   },
   {
     "method": "GET",
     "path": "/api/sites",
-    "tag": "untagged",
-    "summary": "Get Sites"
+    "tag": "?"
   },
   {
     "method": "POST",
     "path": "/api/sites",
-    "tag": "untagged",
-    "summary": "Create Site"
+    "tag": "?"
   },
   {
     "method": "PUT",
     "path": "/api/sites/{site_id}",
-    "tag": "untagged",
-    "summary": "Update Site"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/staff-advances",
-    "tag": "Finance",
-    "summary": "Get Staff Advances"
+    "tag": "Finance"
   },
   {
     "method": "POST",
     "path": "/api/staff-advances",
-    "tag": "Finance",
-    "summary": "Create Staff Advance"
+    "tag": "Finance"
   },
   {
     "method": "POST",
     "path": "/api/staff-advances/{advance_id}/settle",
-    "tag": "Finance",
-    "summary": "Settle Advance"
+    "tag": "Finance"
   },
   {
     "method": "GET",
     "path": "/api/staff/salary-site/{party_id}",
-    "tag": "untagged",
-    "summary": "Get Staff Salary Site"
+    "tag": "?"
   },
   {
     "method": "GET",
     "path": "/api/stock-count/sessions",
-    "tag": "Stock Count",
-    "summary": "List Stock Counts"
+    "tag": "Stock Count"
   },
   {
     "method": "POST",
     "path": "/api/stock-count/sessions",
-    "tag": "Stock Count",
-    "summary": "Create Stock Count"
+    "tag": "Stock Count"
   },
   {
     "method": "GET",
     "path": "/api/stock-count/sessions/{session_id}",
-    "tag": "Stock Count",
-    "summary": "Get Stock Count"
+    "tag": "Stock Count"
   },
   {
     "method": "POST",
     "path": "/api/stock-count/sessions/{session_id}/approve",
-    "tag": "Stock Count",
-    "summary": "Approve Stock Count"
+    "tag": "Stock Count"
   },
   {
     "method": "GET",
     "path": "/api/stock-count/site-stock/{site_id}",
-    "tag": "Stock Count",
-    "summary": "Get Site Stock For Count"
+    "tag": "Stock Count"
   },
   {
     "method": "POST",
     "path": "/api/upload",
-    "tag": "Uploads",
-    "summary": "Upload File"
+    "tag": "Uploads"
   },
   {
     "method": "GET",
     "path": "/api/user/widget-settings",
-    "tag": "Auth",
-    "summary": "Get Widget Settings"
+    "tag": "Auth"
   },
   {
     "method": "PUT",
     "path": "/api/user/widget-settings",
-    "tag": "Auth",
-    "summary": "Update Widget Settings"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/users",
-    "tag": "Auth",
-    "summary": "Get Users"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/users/approve",
-    "tag": "Auth",
-    "summary": "Approve User"
+    "tag": "Auth"
   },
   {
     "method": "GET",
     "path": "/api/users/pending",
-    "tag": "Auth",
-    "summary": "Get Pending Users"
+    "tag": "Auth"
   },
   {
     "method": "PUT",
     "path": "/api/users/{user_id}",
-    "tag": "Auth",
-    "summary": "Update User"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/users/{user_id}/reject",
-    "tag": "Auth",
-    "summary": "Reject User"
+    "tag": "Auth"
   },
   {
     "method": "POST",
     "path": "/api/{module}/{entity_id}/attachments",
-    "tag": "Uploads",
-    "summary": "Add Attachment"
+    "tag": "Uploads"
   },
   {
     "method": "DELETE",
     "path": "/api/{module}/{entity_id}/attachments/{filename}",
-    "tag": "Uploads",
-    "summary": "Remove Attachment"
+    "tag": "Uploads"
   }
 ]
