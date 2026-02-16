@@ -11,7 +11,7 @@ import os
 from datetime import datetime, timezone
 
 BASE = "http://localhost:8001"
-COMPANY_CODE = "1234"
+COMPANY_CODE = "3345"
 PHONE = "9876543210"
 
 @pytest.fixture(scope="module")
