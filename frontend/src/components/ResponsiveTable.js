@@ -112,6 +112,9 @@ export const ResponsiveTable = ({
                       {getCellValue(row, col)}
                     </div>
                   ))}
+                  {remarkKey && row[remarkKey] && (
+                    <p className="text-xs text-slate-400 mt-0.5 italic truncate">{row[remarkKey]}</p>
+                  )}
                 </div>
                 {hiddenOnMobile.length > 0 && (
                   <button className="p-1 text-slate-400 shrink-0">
