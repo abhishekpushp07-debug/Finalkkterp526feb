@@ -359,3 +359,59 @@ async def p2_dashboard(
             "status": d.get("status"),
         } for d in deals],
     }
+
+
+@router.get("/supplier-summary")
+async def p2_supplier_summary(
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """P2 Supplier-level aggregation: combined totals across all deals per supplier."""
+    cid = user["company_id"]
+    q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
+    if date_from: q["deal_date"] = {"$gte": date_from}
+    if date_to: q.setdefault("deal_date", {})["$lte"] = date_to
+
+    pipeline = [
+        {"$match": q},
+        {"$group": {
+            "_id": "$counterparty_party_id",
+            "supplier_name": {"$first": "$counterparty_name"},
+            "total_bill_amount": {"$sum": "$bill_amount"},
+            "total_commission": {"$sum": "$commission_amount"},
+            "total_net_receivable": {"$sum": "$net_receivable_amount"},
+            "total_received": {"$sum": {"$ifNull": ["$received_total", 0]}},
+            "total_pending": {"$sum": {"$ifNull": ["$pending_amount", 0]}},
+            "open_deal_count": {"$sum": {"$cond": [{"$eq": ["$status", "OPEN"]}, 1, 0]}},
+            "closed_deal_count": {"$sum": {"$cond": [{"$eq": ["$status", "CLOSED"]}, 1, 0]}},
+            "total_deals": {"$sum": 1},
+            "last_deal_date": {"$max": "$deal_date"},
+        }},
+        {"$sort": {"total_pending": -1}}
+    ]
+    results = await db.p2_deals.aggregate(pipeline).to_list(5000)
+
+    grand = {"total_bill": 0, "total_commission": 0, "total_received": 0, "total_pending": 0, "suppliers": len(results)}
+    for r in results:
+        grand["total_bill"] += r.get("total_bill_amount", 0)
+        grand["total_commission"] += r.get("total_commission", 0)
+        grand["total_received"] += r.get("total_received", 0)
+        grand["total_pending"] += r.get("total_pending", 0)
+
+    return {
+        "summary": grand,
+        "suppliers": [{
+            "supplier_id": r["_id"],
+            "supplier_name": r.get("supplier_name", "Unknown"),
+            "total_bill_amount": r["total_bill_amount"],
+            "total_commission": r["total_commission"],
+            "total_net_receivable": r["total_net_receivable"],
+            "total_received": r["total_received"],
+            "total_pending": r["total_pending"],
+            "open_deals": r["open_deal_count"],
+            "closed_deals": r["closed_deal_count"],
+            "total_deals": r["total_deals"],
+            "last_deal_date": r.get("last_deal_date"),
+        } for r in results],
+    }
+
