@@ -188,6 +188,7 @@ const Layout = () => {
     { path: '/settings/banks', label: 'Bank Accounts', icon: Landmark, permission: 'master_bank' },
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
+    { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null },
   ];
 
   const roznamchaItems = [
