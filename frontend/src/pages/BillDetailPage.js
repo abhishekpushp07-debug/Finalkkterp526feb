@@ -78,6 +78,19 @@ const BillDetailPage = () => {
         </div>
       )}
 
+      {bill.document_type === 'site_to_site' && (
+        <div className="glass-card p-4 border-l-4 border-orange-400 bg-orange-50/50">
+          <div className="flex items-center gap-3">
+            <MapPin className="w-5 h-5 text-orange-600" />
+            <div>
+              <p className="text-sm text-slate-500">Site-to-Site Transfer</p>
+              <p className="font-semibold text-slate-800">From: {bill.source_site_name || bill.source_site_id || 'Source'} → To: {bill.destination_site_name || bill.site_name || 'Destination'}</p>
+              {bill.transfer_id && <button className="text-sm text-orange-600 hover:underline mt-1" onClick={() => navigate(`/site-transfers/${bill.transfer_id}`)}>View Transfer Details</button>}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Line Items */}
       <div className="glass-card overflow-hidden">
         <div className="p-4 border-b border-slate-100"><h2 className="text-lg font-semibold text-slate-800">Line Items</h2></div>
