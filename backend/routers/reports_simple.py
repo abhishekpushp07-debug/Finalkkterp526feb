@@ -79,17 +79,31 @@ async def a1_supplier_due_summary(
     total_paid_amt = 0
     unchecked_amt = 0
 
-    for p in all_parties:
-        bq = {"company_id": cid, "party_id": p["id"]}
-        pq = {"company_id": cid, "party_id": p["id"]}
-        if sites: bq["site_id"] = {"$in": sites}; pq["site_id"] = {"$in": sites}
-        apply_date_range(bq, "bill_date", date_from, date_to)
-        apply_date_range(pq, "payment_date", date_from, date_to)
-        if checked and checked.lower() not in ("all", ""):
-            bq["checked_status"] = checked.lower()
+    # Bulk prefetch ALL bills and payments for these parties (eliminates N+1)
+    party_id_list = [p["id"] for p in all_parties]
+    bulk_bill_q = {"company_id": cid, "party_id": {"$in": party_id_list}}
+    bulk_pay_q = {"company_id": cid, "party_id": {"$in": party_id_list}}
+    if sites: bulk_bill_q["site_id"] = {"$in": sites}; bulk_pay_q["site_id"] = {"$in": sites}
+    apply_date_range(bulk_bill_q, "bill_date", date_from, date_to)
+    apply_date_range(bulk_pay_q, "payment_date", date_from, date_to)
+    if checked and checked.lower() not in ("all", ""):
+        bulk_bill_q["checked_status"] = checked.lower()
 
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(10000)
-        payments = await db.payments.find(pq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(10000)
+    all_bills = await db.bills.find(bulk_bill_q, {"_id": 0, "party_id": 1, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(50000)
+    all_payments = await db.payments.find(bulk_pay_q, {"_id": 0, "party_id": 1, "amount": 1, "payment_date": 1}).to_list(50000)
+
+    # Group by party_id
+    from collections import defaultdict as _dd
+    bills_by_party = _dd(list)
+    for b in all_bills:
+        bills_by_party[b.get("party_id")].append(b)
+    pays_by_party = _dd(list)
+    for p in all_payments:
+        pays_by_party[p.get("party_id")].append(p)
+
+    for p in all_parties:
+        bills = bills_by_party.get(p["id"], [])
+        payments = pays_by_party.get(p["id"], [])
 
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
         paid = sum(x.get("amount", 0) for x in payments)
