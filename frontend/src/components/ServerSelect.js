@@ -264,7 +264,8 @@ export const ServerSelect = ({
               </button>
             </div>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
