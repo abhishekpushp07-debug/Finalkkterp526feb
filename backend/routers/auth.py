@@ -1,14 +1,35 @@
 """Auth, Users, Designations, Permissions router"""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
-import uuid, random
+from collections import defaultdict
+import uuid, random, time
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
 
 router = APIRouter(prefix="/api", tags=["Auth"])
+
+# ── Rate Limiter (in-memory, per-IP) ──
+_rate_limit_store = defaultdict(list)  # ip -> [timestamps]
+RATE_LIMIT_WINDOW = 60  # seconds
+RATE_LIMIT_MAX = 10  # max attempts per window
+LOCKOUT_DURATION = 300  # 5 min lockout after exceeding limit
+_lockout_store = {}  # ip -> lockout_until_timestamp
+
+def _check_rate_limit(ip: str):
+    now = time.time()
+    # Check lockout
+    if ip in _lockout_store and _lockout_store[ip] > now:
+        remaining = int(_lockout_store[ip] - now)
+        raise HTTPException(status_code=429, detail=f"Too many attempts. Try again in {remaining}s")
+    # Clean old entries
+    _rate_limit_store[ip] = [t for t in _rate_limit_store[ip] if now - t < RATE_LIMIT_WINDOW]
+    if len(_rate_limit_store[ip]) >= RATE_LIMIT_MAX:
+        _lockout_store[ip] = now + LOCKOUT_DURATION
+        raise HTTPException(status_code=429, detail=f"Rate limit exceeded. Locked for {LOCKOUT_DURATION}s")
+    _rate_limit_store[ip].append(now)
 
 # ── Request Models ──
 
