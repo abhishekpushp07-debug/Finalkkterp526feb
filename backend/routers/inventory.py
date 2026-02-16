@@ -64,8 +64,10 @@ async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depend
     total_value = sum(s.get("value", 0) for s in stocks)
     total_qty = sum(s.get("quantity", 0) for s in stocks)
     recent_txns = await db.stock_transactions.find({"company_id": user["company_id"]}, {"_id": 0}).sort("created_at", -1).limit(10).to_list(10)
+    _rt_sids = {t.get("site_id") for t in recent_txns if t.get("site_id")}
+    _rt_sm = {s["id"]: s for s in await db.sites.find({"id": {"$in": list(_rt_sids)}}, {"_id": 0}).to_list(500)} if _rt_sids else {}
     for t in recent_txns:
-        site_obj = await db.sites.find_one({"id": t.get("site_id")}, {"_id": 0})
+        site_obj = _rt_sm.get(t.get("site_id"))
         t["site_name"] = site_obj["name"] if site_obj else None
     return {"sites": list(site_summary.values()), "total_items": total_items, "total_value": total_value, "total_qty": total_qty, "recent_transactions": recent_txns}
 
@@ -75,9 +77,10 @@ async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[s
     if site_id: query["site_id"] = site_id
     if item_id: query["item_id"] = item_id
     stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    _st_sids = {s.get("site_id") for s in stocks if s.get("site_id")}
+    _st_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_st_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _st_sids else {}
     for s in stocks:
-        site = await db.sites.find_one({"id": s["site_id"]}, {"_id": 0})
-        s["site_name"] = site["name"] if site else None
+        s["site_name"] = _st_sm.get(s.get("site_id"))
     if low_stock_only:
         stocks = [s for s in stocks if s.get("quantity", 0) <= s.get("reorder_level", 0) and s.get("reorder_level", 0) > 0]
     return {"stocks": stocks, "total": len(stocks)}
@@ -232,9 +235,10 @@ async def get_stock_transactions(site_id: Optional[str] = None, txn_type: Option
     skip = (page - 1) * limit
     total = await db.stock_transactions.count_documents(query)
     txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", -1).skip(skip).limit(limit).to_list(limit)
+    _tx_sids = {t.get("site_id") for t in txns if t.get("site_id")}
+    _tx_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_tx_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _tx_sids else {}
     for t in txns:
-        site = await db.sites.find_one({"id": t.get("site_id")}, {"_id": 0})
-        t["site_name"] = site["name"] if site else None
+        t["site_name"] = _tx_sm.get(t.get("site_id"))
     return {"transactions": txns, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 
 # ── Inventory Reports ──
