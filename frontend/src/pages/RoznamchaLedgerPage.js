@@ -69,6 +69,13 @@ const RoznamchaLedgerPage = () => {
     partyAPI.getParties().then(r => setParties(r.data?.parties || [])).catch(() => {});
   }, []);
 
+  // Auto-open modal from query params (quick actions from wallet page)
+  useEffect(() => {
+    const action = searchParams.get('action');
+    if (action === 'transfer') setShowTransfer(true);
+    else if (action === 'expense') setShowExpense(true);
+  }, [searchParams]);
+
   const handleTransfer = async (e) => {
     e.preventDefault();
     if (!transferForm.to_wallet_id || !transferForm.amount) { toast.error('Fill required fields'); return; }
