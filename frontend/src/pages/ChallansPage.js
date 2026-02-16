@@ -3,306 +3,113 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI, formatCurrency, formatDate } from '../services/api';
-import { 
-  Plus, Search, Filter, FileText, Eye, Edit, CheckCircle, 
-  ArrowRightCircle, AlertCircle, ChevronLeft, ChevronRight
-} from 'lucide-react';
+import { Plus, Filter, FileText, Eye, Edit, CheckCircle, ArrowRightCircle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { toast } from 'sonner';
 
 const ChallansPage = () => {
   const navigate = useNavigate();
-  const { selectedSite, sites } = useSite();
+  const { sites } = useSite();
   const { hasPermission } = useAuth();
   const [challans, setChallans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({
-    site_id: '',
-    status: '',
-    checked_status: '',
-    search: ''
-  });
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 20,
-    total: 0,
-    pages: 0
-  });
+  const [filters, setFilters] = useState({ site_id: '', status: '', checked_status: '' });
+  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
-  useEffect(() => {
-    loadChallans();
-  }, [filters.site_id, filters.status, filters.checked_status, pagination.page]);
+  useEffect(() => { loadChallans(); }, [filters, pagination.page]);
 
   const loadChallans = async () => {
     setLoading(true);
     try {
-      const params = {
-        page: pagination.page,
-        limit: pagination.limit,
-        ...filters
-      };
-      // Clean empty params
-      Object.keys(params).forEach(key => {
-        if (!params[key]) delete params[key];
-      });
-      
+      const params = { page: pagination.page, limit: pagination.limit, ...filters };
+      Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await challanAPI.getChallans(params);
       setChallans(response.data.challans || []);
-      setPagination(prev => ({
-        ...prev,
-        total: response.data.total,
-        pages: response.data.pages
-      }));
-    } catch (error) {
-      console.error('Failed to load challans:', error);
-      toast.error('Failed to load challans');
-    } finally {
-      setLoading(false);
-    }
+      setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
+    } catch { toast.error('Failed to load challans'); }
+    finally { setLoading(false); }
   };
 
-  const getStatusBadge = (status) => {
-    const styles = {
-      draft: 'bg-slate-100 text-slate-700',
-      submitted: 'bg-yellow-100 text-yellow-700',
-      office_edited: 'bg-blue-100 text-blue-700',
-      approved: 'bg-emerald-100 text-emerald-700',
-      converted: 'bg-sky-100 text-sky-700',
-      rejected: 'bg-red-100 text-red-700'
-    };
-    return styles[status] || 'bg-slate-100 text-slate-700';
+  const handleConvert = async (id) => {
+    try { await challanAPI.convertToBill(id); toast.success('Converted to bill!'); loadChallans(); }
+    catch (e) { toast.error(e.response?.data?.detail || 'Failed to convert'); }
   };
 
-  const handleConvertToBill = async (challanId) => {
-    try {
-      await challanAPI.convertToBill(challanId);
-      toast.success('Challan converted to bill successfully!');
-      loadChallans();
-    } catch (error) {
-      const message = error.response?.data?.detail || 'Failed to convert challan';
-      toast.error(message);
-    }
+  const statusStyles = { draft: 'bg-slate-100 text-slate-700', submitted: 'bg-yellow-100 text-yellow-700', office_edited: 'bg-blue-100 text-blue-700', approved: 'bg-emerald-100 text-emerald-700', converted: 'bg-sky-100 text-sky-700', rejected: 'bg-red-100 text-red-700', pending: 'bg-amber-100 text-amber-700' };
+
+  const handleCSV = () => {
+    if (!challans.length) return;
+    const rows = [['Challan No','Date','Status','Site','Party','Amount','Checked']];
+    challans.forEach(c => rows.push([c.challan_no, c.challan_date, c.status, c.site_name, c.party_name, c.total_amount||c.grand_total, c.checked_status]));
+    const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `challans_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    toast.success('CSV exported');
   };
+
+  const columns = [
+    { key: 'challan_no', label: 'Challan No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.challan_no}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-slate-900">{formatCurrency(r.total_amount || r.grand_total)}</span> },
+    { key: 'challan_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.challan_date)}</span> },
+    { key: 'status', label: 'Status', priority: 1, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span> },
+    { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
+    { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
+    { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
+    { key: 'actions', label: '', priority: 1, render: r => (
+      <div className="flex items-center gap-1">
+        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><Eye className="w-4 h-4" /></Button>
+        {hasPermission('challan_edit') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
+        {hasPermission('challan_convert') && r.status === 'approved' && <Button size="sm" variant="ghost" className="text-sky-600" onClick={e => { e.stopPropagation(); handleConvert(r.id); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
+      </div>
+    )},
+  ];
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-4 sm:space-y-6 animate-slide-in" data-testid="challans-page">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Challans</h1>
-          <p className="text-slate-500 mt-1">Manage material receiving challans</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Challans</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">Manage delivery challans & convert to bills</p>
         </div>
-        {hasPermission('challan_create') && selectedSite && (
-          <Button 
-            onClick={() => navigate('/challans/new')}
-            className="btn-glossy-accent"
-            data-testid="new-challan-btn"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            New Challan
-          </Button>
-        )}
-      </div>
-
-      {/* Site Warning */}
-      {!selectedSite && hasPermission('challan_create') && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-yellow-600" />
-          <p className="text-sm text-yellow-800">
-            Select a site from the sidebar to create a new challan
-          </p>
-        </div>
-      )}
-
-      {/* Filters */}
-      <div className="glass-card p-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Select 
-            value={filters.site_id || "all"} 
-            onValueChange={(value) => setFilters({ ...filters, site_id: value === "all" ? "" : value })}
-          >
-            <SelectTrigger data-testid="filter-site">
-              <SelectValue placeholder="All Sites" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sites</SelectItem>
-              {sites.map(site => (
-                <SelectItem key={site.id} value={site.id}>{site.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select 
-            value={filters.status || "all"} 
-            onValueChange={(value) => setFilters({ ...filters, status: value === "all" ? "" : value })}
-          >
-            <SelectTrigger data-testid="filter-status">
-              <SelectValue placeholder="All Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="submitted">Submitted</SelectItem>
-              <SelectItem value="office_edited">Office Edited</SelectItem>
-              <SelectItem value="approved">Approved</SelectItem>
-              <SelectItem value="converted">Converted</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select 
-            value={filters.checked_status || "all"} 
-            onValueChange={(value) => setFilters({ ...filters, checked_status: value === "all" ? "" : value })}
-          >
-            <SelectTrigger data-testid="filter-checked">
-              <SelectValue placeholder="Check Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="unchecked">Unchecked</SelectItem>
-              <SelectItem value="checked">Checked</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Button 
-            variant="outline" 
-            onClick={loadChallans}
-            data-testid="apply-filters-btn"
-          >
-            <Filter className="w-4 h-4 mr-2" />
-            Apply
-          </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={handleCSV} disabled={!challans.length} data-testid="export-csv-btn"><Download className="w-4 h-4 mr-1" />CSV</Button>
+          {hasPermission('challan_create') && <Button onClick={() => navigate('/challans/new')} className="btn-glossy-secondary" data-testid="new-challan-btn"><Plus className="w-4 h-4 mr-1" />New Challan</Button>}
         </div>
       </div>
 
-      {/* Table */}
-      <div className="glass-card overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" />
-          </div>
-        ) : challans.length === 0 ? (
-          <div className="text-center py-16">
-            <FileText className="w-16 h-16 mx-auto text-slate-300 mb-4" />
-            <p className="text-slate-500">No challans found</p>
-          </div>
-        ) : (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full table-glossy">
-                <thead>
-                  <tr>
-                    <th>Challan No</th>
-                    <th>Date</th>
-                    <th>Site</th>
-                    <th>Party</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Check</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {challans.map(challan => (
-                    <tr 
-                      key={challan.id}
-                      className={challan.checked_status === 'unchecked' ? 'unchecked-entry' : ''}
-                      data-testid={`challan-row-${challan.id}`}
-                    >
-                      <td className="font-medium text-slate-800">{challan.challan_no}</td>
-                      <td>{formatDate(challan.challan_date)}</td>
-                      <td>{challan.site_name || '-'}</td>
-                      <td>{challan.party_name || '-'}</td>
-                      <td className="font-medium currency">{formatCurrency(challan.total_amount)}</td>
-                      <td>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusBadge(challan.status)}`}>
-                          {challan.status}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={challan.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
-                          {challan.checked_status}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <Button 
-                            size="sm" 
-                            variant="ghost"
-                            onClick={() => navigate(`/challans/${challan.id}`)}
-                            data-testid={`view-challan-${challan.id}`}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          {hasPermission('challan_edit') && challan.status !== 'converted' && (
-                            <Button 
-                              size="sm" 
-                              variant="ghost"
-                              onClick={() => navigate(`/challans/${challan.id}/edit`)}
-                              data-testid={`edit-challan-${challan.id}`}
-                            >
-                              <Edit className="w-4 h-4" />
-                            </Button>
-                          )}
-                          {hasPermission('challan_convert') && challan.status === 'approved' && (
-                            <Button 
-                              size="sm" 
-                              variant="ghost"
-                              className="text-sky-600 hover:text-sky-700"
-                              onClick={() => handleConvertToBill(challan.id)}
-                              data-testid={`convert-challan-${challan.id}`}
-                            >
-                              <ArrowRightCircle className="w-4 h-4" />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
+        <Select value={filters.site_id || "all"} onValueChange={v => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}>
+          <SelectTrigger className="h-9"><SelectValue placeholder="All Sites" /></SelectTrigger>
+          <SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+        </Select>
+        <Select value={filters.status || "all"} onValueChange={v => setFilters(f => ({ ...f, status: v === "all" ? "" : v }))}>
+          <SelectTrigger className="h-9"><SelectValue placeholder="All Status" /></SelectTrigger>
+          <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="approved">Approved</SelectItem><SelectItem value="converted">Converted</SelectItem></SelectContent>
+        </Select>
+        <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}>
+          <SelectTrigger className="h-9"><SelectValue placeholder="Check Status" /></SelectTrigger>
+          <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent>
+        </Select>
+        <Button variant="outline" className="h-9" onClick={loadChallans}><Filter className="w-4 h-4 mr-1" />Apply</Button>
+      </div>
 
-            {/* Pagination */}
-            {pagination.pages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
-                <p className="text-sm text-slate-500">
-                  Showing {(pagination.page - 1) * pagination.limit + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
-                </p>
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={pagination.page === 1}
-                    onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </Button>
-                  <span className="text-sm text-slate-600">
-                    Page {pagination.page} of {pagination.pages}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={pagination.page === pagination.pages}
-                    onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
+      {loading ? <SkeletonTable rows={8} cols={6} /> : (
+        <ResponsiveTable columns={columns} data={challans} testIdPrefix="challans" emptyMessage="No challans found"
+          onRowClick={r => navigate(`/challans/${r.id}`)}
+          footer={pagination.total > 0 && (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-slate-500">Showing {(pagination.page-1)*pagination.limit+1}-{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
+                <span className="text-slate-600">Page {pagination.page}/{pagination.pages}</span>
+                <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
               </div>
-            )}
-          </>
-        )}
-      </div>
+            </div>
+          )}
+        />
+      )}
     </div>
   );
 };
