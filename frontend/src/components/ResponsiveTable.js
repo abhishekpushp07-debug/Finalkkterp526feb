@@ -77,12 +77,15 @@ export const ResponsiveTable = ({
                 onClick={() => onRowClick?.(row)}
                 data-testid={`${testIdPrefix}-row-${i}`}
               >
-                {columns.map(col => (
+                {columns.map((col, ci) => (
                   <td
                     key={col.key}
                     className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:table-cell' : ''}`}
                   >
                     {getCellValue(row, col)}
+                    {ci === 0 && remarkKey && row[remarkKey] && (
+                      <p className="text-xs text-slate-400 mt-0.5 italic truncate max-w-[250px]">{row[remarkKey]}</p>
+                    )}
                   </td>
                 ))}
               </tr>
