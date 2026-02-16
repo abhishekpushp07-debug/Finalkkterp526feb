@@ -37,9 +37,10 @@ async def list_stock_counts(site_id: Optional[str] = None, status: Optional[str]
     if site_id: query["site_id"] = site_id
     if status: query["status"] = status
     sessions = await db.stock_counts.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    _sids = {s.get("site_id") for s in sessions if s.get("site_id")}
+    _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
     for s in sessions:
-        site = await db.sites.find_one({"id": s["site_id"]}, {"_id": 0})
-        s["site_name"] = site["name"] if site else None
+        s["site_name"] = _sm.get(s.get("site_id"))
     return {"sessions": sessions, "total": len(sessions)}
 
 
