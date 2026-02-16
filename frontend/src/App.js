@@ -70,6 +70,7 @@ import FDPage from './pages/FDPage';
 import BGPage from './pages/BGPage';
 import FDBGReportsPage from './pages/FDBGReportsPage';
 import P2ReportsPage from './pages/P2ReportsPage';
+import SalaryEntryPage from './pages/SalaryEntryPage';
 
 // Layout & Components
 import Layout from './components/Layout';
@@ -207,6 +208,9 @@ function AppRoutes() {
         <Route path="bg" element={<BGPage />} />
         <Route path="reports/fd-bg" element={<PermissionGate permission="report_view"><FDBGReportsPage /></PermissionGate>} />
         <Route path="reports/p2" element={<PermissionGate permission="report_view"><P2ReportsPage /></PermissionGate>} />
+        
+        {/* Salary */}
+        <Route path="salary" element={<SalaryEntryPage />} />
         
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />

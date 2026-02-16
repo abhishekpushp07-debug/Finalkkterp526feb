@@ -146,6 +146,12 @@ const Layout = () => {
       icon: BookOpen,
       permission: 'report_view'
     },
+    {
+      path: '/salary',
+      label: 'Salary Entry',
+      icon: DollarSign,
+      permission: null
+    },
     { 
       path: '/loans', 
       label: 'Loans', 
