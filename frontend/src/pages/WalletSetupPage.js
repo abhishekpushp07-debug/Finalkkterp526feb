@@ -106,7 +106,10 @@ const WalletSetupPage = () => {
         <div className="text-center py-16 bg-white border border-slate-200 rounded-xl">
           <Wallet className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <p className="text-slate-500 font-medium">No wallets created yet</p>
-          <p className="text-sm text-slate-400 mt-1">Create your first wallet to start using Roznamcha</p>
+          <p className="text-sm text-slate-400 mt-1 mb-4">Create your first wallet to start recording Roznamcha entries</p>
+          <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="empty-add-wallet-btn">
+            <Plus className="w-4 h-4 mr-2" />Create First Wallet
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
