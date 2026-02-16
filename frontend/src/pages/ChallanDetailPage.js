@@ -60,7 +60,7 @@ const ChallanDetailPage = () => {
 
   return (
     <div className="space-y-6 animate-slide-in max-w-4xl">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/challans')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div>

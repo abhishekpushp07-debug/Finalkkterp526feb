@@ -67,7 +67,7 @@ const ExpenseDetailPage = () => {
   return (
     <div className="space-y-6 animate-slide-in max-w-4xl">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/expenses')} data-testid="back-btn">
             <ArrowLeft className="w-5 h-5" />
@@ -97,10 +97,10 @@ const ExpenseDetailPage = () => {
 
       {/* Amount Hero */}
       <div className="glass-card p-6 bg-gradient-to-r from-rose-50 to-pink-50">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between hero-row">
           <div>
             <p className="text-sm text-slate-500 mb-1">Expense Amount</p>
-            <p className="text-4xl font-bold text-rose-600" data-testid="expense-amount">
+            <p className="text-4xl font-bold text-rose-600 hero-amount" data-testid="expense-amount">
               {formatCurrency(expense.amount)}
             </p>
           </div>
