@@ -27,7 +27,7 @@ const P2DealFormPage = () => {
     notes: '',
   });
 
-  useEffect(() => { partyAPI.getParties().then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
+  useEffect(() => { partyAPI.getParties('supplier').then(r => setParties(r.data?.parties || [])).catch(() => {}); }, []);
 
   const billAmt = parseFloat(form.bill_amount) || 0;
   const commRate = parseFloat(form.commission_rate_or_amount) || 0;
