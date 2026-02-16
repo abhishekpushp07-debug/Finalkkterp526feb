@@ -1,0 +1,155 @@
+{
+  "timestamp": 1771243993.4982123,
+  "endpoints": {
+    "/api/dashboard/stats": {
+      "p95_ms": 402,
+      "avg_ms": 212,
+      "status": "200"
+    },
+    "/api/dashboard/analytics": {
+      "p95_ms": 531,
+      "avg_ms": 522,
+      "status": "200"
+    },
+    "/api/dashboard/recent-activity": {
+      "p95_ms": 131,
+      "avg_ms": 107,
+      "status": "200"
+    },
+    "/api/bills?limit=50": {
+      "p95_ms": 146,
+      "avg_ms": 145,
+      "status": "200"
+    },
+    "/api/challans?limit=50": {
+      "p95_ms": 162,
+      "avg_ms": 158,
+      "status": "200"
+    },
+    "/api/payments?limit=50": {
+      "p95_ms": 214,
+      "avg_ms": 188,
+      "status": "200"
+    },
+    "/api/expenses?limit=50": {
+      "p95_ms": 129,
+      "avg_ms": 126,
+      "status": "200"
+    },
+    "/api/receipts?limit=50": {
+      "p95_ms": 106,
+      "avg_ms": 100,
+      "status": "404"
+    },
+    "/api/checking/pending?limit=50": {
+      "p95_ms": 542,
+      "avg_ms": 507,
+      "status": "200"
+    },
+    "/api/masters/parties?limit=100": {
+      "p95_ms": 170,
+      "avg_ms": 118,
+      "status": "404"
+    },
+    "/api/masters/items?limit=100": {
+      "p95_ms": 87,
+      "avg_ms": 84,
+      "status": "404"
+    },
+    "/api/masters/sites": {
+      "p95_ms": 98,
+      "avg_ms": 91,
+      "status": "404"
+    },
+    "/api/masters/smart/parties?search=a&limit=20": {
+      "p95_ms": 110,
+      "avg_ms": 99,
+      "status": "200"
+    },
+    "/api/masters/smart/items?search=a&limit=20": {
+      "p95_ms": 147,
+      "avg_ms": 112,
+      "status": "200"
+    },
+    "/api/reports/catalog": {
+      "p95_ms": 100,
+      "avg_ms": 96,
+      "status": "200"
+    },
+    "/api/simple-reports/catalog": {
+      "p95_ms": 103,
+      "avg_ms": 95,
+      "status": "200"
+    },
+    "/api/reports/comprehensive/financial/summary": {
+      "p95_ms": 105,
+      "avg_ms": 93,
+      "status": "404"
+    },
+    "/api/reports/comprehensive/financial/cash-flow": {
+      "p95_ms": 130,
+      "avg_ms": 108,
+      "status": "404"
+    },
+    "/api/reports/comprehensive/financial/outstanding-payables": {
+      "p95_ms": 106,
+      "avg_ms": 98,
+      "status": "404"
+    },
+    "/api/reports/simple/company/money-summary": {
+      "p95_ms": 111,
+      "avg_ms": 99,
+      "status": "404"
+    },
+    "/api/reports/simple/company/gross-profit": {
+      "p95_ms": 154,
+      "avg_ms": 114,
+      "status": "404"
+    },
+    "/api/reports/simple/suppliers/due-summary": {
+      "p95_ms": 96,
+      "avg_ms": 92,
+      "status": "404"
+    },
+    "/api/reports/simple/sites/money-snapshot": {
+      "p95_ms": 89,
+      "avg_ms": 87,
+      "status": "404"
+    },
+    "/api/outstanding/payables": {
+      "p95_ms": 477,
+      "avg_ms": 472,
+      "status": "200"
+    },
+    "/api/outstanding/receivables": {
+      "p95_ms": 216,
+      "avg_ms": 207,
+      "status": "200"
+    },
+    "/api/roznamcha/wallets": {
+      "p95_ms": 103,
+      "avg_ms": 96,
+      "status": "200"
+    },
+    "/api/salary/entries": {
+      "p95_ms": 101,
+      "avg_ms": 98,
+      "status": "200"
+    },
+    "/api/fd-bg/fd": {
+      "p95_ms": 150,
+      "avg_ms": 146,
+      "status": "200"
+    },
+    "/api/fd-bg/bg": {
+      "p95_ms": 209,
+      "avg_ms": 174,
+      "status": "200"
+    },
+    "/api/admin/backups": {
+      "p95_ms": 113,
+      "avg_ms": 102,
+      "status": "200"
+    }
+  }
+}
