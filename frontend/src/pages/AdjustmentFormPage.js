@@ -25,7 +25,6 @@ const AdjustmentFormPage = () => {
   const handleLineChange = (i, field, value) => {
     const lines = [...form.items];
     lines[i][field] = value;
-    if (field === 'item_id' && value) { const it = masterItems.find(x => x.id === value); if (it) { lines[i].item_name = it.name; lines[i].unit = it.unit; } }
     setForm({ ...form, items: lines });
   };
 
