@@ -102,10 +102,14 @@ const BillDetailPage = () => {
         </div>
         <div className="p-4 bg-slate-50 border-t border-slate-100">
           <div className="flex justify-end">
-            <div className="w-64 space-y-2">
-              <div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><span className="font-medium">{formatCurrency(bill.subtotal)}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-500">Tax</span><span className="font-medium">{formatCurrency(bill.tax_amount)}</span></div>
-              <div className="flex justify-between text-lg font-bold pt-2 border-t"><span>Total</span><span className="text-pink-600" data-testid="bill-total">{formatCurrency(bill.total_amount)}</span></div>
+            <div className="w-72 space-y-1.5">
+              <div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><span className="font-medium">{formatCurrency(bill.subtotal || bill.total_amount)}</span></div>
+              {bill.discount_amount > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Discount {bill.discount_type === 'percent' ? `(${bill.discount_value}%)` : '(Flat)'}</span><span className="font-medium text-red-600">-{formatCurrency(bill.discount_amount)}</span></div>}
+              {bill.transport_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Transport/Freight</span><span className="font-medium">+{formatCurrency(bill.transport_charge)}</span></div>}
+              {bill.labour_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Labour Charges</span><span className="font-medium">+{formatCurrency(bill.labour_charge)}</span></div>}
+              {bill.other_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Other Charges</span><span className="font-medium">+{formatCurrency(bill.other_charge)}</span></div>}
+              {(bill.gst_amount > 0 || bill.tax_amount > 0) && <div className="flex justify-between text-sm"><span className="text-slate-500">GST/Tax {bill.gst_percent ? `(${bill.gst_percent}%)` : ''}</span><span className="font-medium">+{formatCurrency(bill.gst_amount || bill.tax_amount)}</span></div>}
+              <div className="flex justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="bill-total">{formatCurrency(bill.grand_total || bill.total_amount)}</span></div>
             </div>
           </div>
         </div>
