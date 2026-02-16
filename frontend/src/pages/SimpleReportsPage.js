@@ -238,14 +238,100 @@ const SimpleReportsPage = () => {
         {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
          : reportData ? (
           <div className="space-y-4">
-            {/* Tiles */}
-            {reportData.tiles && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                {Object.entries(reportData.tiles).map(([k, v]) => <Tile key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && !k.includes('count') && !k.includes('days') && !k.includes('pct')} />)}
-              </div>
+            {/* 40-Point Analysis + Site Table (special layout) */}
+            {reportData.kpis ? (
+              <>
+                {/* Period badge */}
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <span className="px-2 py-1 bg-slate-100 rounded">Period: {reportData.period?.from} to {reportData.period?.to}</span>
+                  <span className="px-2 py-1 bg-slate-100 rounded">{reportData.site_count} Sites</span>
+                </div>
+
+                {/* Part A: 40 KPIs */}
+                <div>
+                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part A: 40-Point Company Analysis</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {reportData.kpis.map(k => (
+                      <div key={k.no} className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg hover:shadow-sm transition-shadow" data-testid={`kpi-${k.no}`}>
+                        <span className="text-xs font-bold text-slate-400 w-6 text-right shrink-0">#{k.no}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-slate-500 truncate">{k.label}</p>
+                          <p className={`text-sm font-bold ${k.type === 'currency' && k.value < 0 ? 'text-red-600' : 'text-slate-900'}`}>
+                            {k.type === 'currency' ? `₹${Math.abs(k.value).toLocaleString('en-IN', {maximumFractionDigits: 0})}${k.value < 0 ? ' (-)' : ''}` : k.type === 'percent' ? `${k.value}%` : String(k.value)}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Part B: Site Summary Table */}
+                <div>
+                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part B: Site Summary (9-Column)</h3>
+                  <div className="bg-white border rounded-lg overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="bg-slate-800 text-white text-xs">
+                            <th className="p-2 text-left">#</th>
+                            <th className="p-2 text-left">Site Name</th>
+                            <th className="p-2 text-right">Bill Value</th>
+                            <th className="p-2 text-right">Non-Supplier Cost</th>
+                            <th className="p-2 text-right">Total Cost</th>
+                            <th className="p-2 text-right">Gross Received</th>
+                            <th className="p-2 text-right">Cheque Received</th>
+                            <th className="p-2 text-right">Difference</th>
+                            <th className="p-2 text-center">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reportData.site_table?.map((s, i) => (
+                            <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office ? 'bg-amber-50' : i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`} data-testid={`site-row-${s.site_id}`}>
+                              <td className="p-2 text-slate-500">{s.sl_no}</td>
+                              <td className="p-2 font-medium text-slate-800">{s.site_name}{s.is_office && <span className="ml-1 text-xs px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded">Office</span>}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(s.total_bill_value)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(s.non_supplier_cost)}</td>
+                              <td className="p-2 text-right font-mono font-bold">{formatCurrency(s.total_cost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(s.gross_received)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(s.difference)}</td>
+                              <td className="p-2 text-center">
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.status === 'green' ? 'bg-emerald-100 text-emerald-700' : s.status === 'yellow' ? 'bg-amber-100 text-amber-700' : s.status === 'red' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'}`} title={`Green: healthy, Yellow: pending, Red: attention needed`}>
+                                  {s.status_label}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                          {/* Grand Total Row */}
+                          {reportData.grand_totals && (
+                            <tr className="bg-slate-800 text-white font-bold text-xs">
+                              <td className="p-2" colSpan="2">GRAND TOTAL</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.total_bill_value)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.non_supplier_cost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.total_cost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.gross_received)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.cheque_received)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.difference)}</td>
+                              <td className="p-2"></td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Standard tiles + table rendering */}
+                {reportData.tiles && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {Object.entries(reportData.tiles).map(([k, v]) => <Tile key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && !k.includes('count') && !k.includes('days') && !k.includes('pct')} />)}
+                  </div>
+                )}
+                {reportData.table && <div className="bg-white border rounded-lg overflow-hidden"><ReportTable data={reportData.table} /></div>}
+              </>
             )}
-            {/* Table */}
-            {reportData.table && <div className="bg-white border rounded-lg overflow-hidden"><ReportTable data={reportData.table} /></div>}
           </div>
         ) : null}
       </div>
