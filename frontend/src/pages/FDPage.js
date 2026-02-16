@@ -88,30 +88,21 @@ const FDPage = () => {
         <Button size="sm" className="h-9" onClick={load}><Filter className="w-4 h-4 mr-1" />Apply</Button>
       </div>
 
-      {loading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-cyan-500" /></div> : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <table className="w-full text-sm" data-testid="fd-table">
-            <thead><tr className="border-b bg-slate-50">
-              <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500">FD No</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500">Site</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500">Bank</th>
-              <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500">Principal</th>
-              <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500">Maturity</th>
-              <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500">Status</th>
-              <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500">Action</th>
-            </tr></thead>
-            <tbody>{fds.length === 0 ? <tr><td colSpan={7} className="py-8 text-center text-slate-400">No FDs</td></tr> : fds.map((f, i) => (
-              <tr key={f.id} className="border-b border-slate-100 hover:bg-slate-50" data-testid={`fd-row-${i}`}>
-                <td className="py-3 px-4 font-mono text-cyan-700 font-medium">{f.fd_number}</td>
-                <td className="py-3 px-4 text-slate-700">{f.site_name}</td>
-                <td className="py-3 px-4 text-slate-600">{f.bank_name}</td>
-                <td className="py-3 px-4 text-right font-semibold">{formatCurrency(f.principal_amount)}</td>
-                <td className="py-3 px-4 text-slate-600">{formatDate(f.maturity_date)}</td>
-                <td className="py-3 px-4 text-center"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span></td>
-                <td className="py-3 px-4 text-center">{f.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={() => { setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.principal_amount) })); }} data-testid={`close-fd-${i}`}><Unlock className="w-4 h-4" /></Button>}</td>
-              </tr>))}</tbody>
-          </table>
-        </div>
+      {loading ? <SkeletonTable rows={6} cols={5} /> : (
+        <ResponsiveTable
+          columns={[
+            { key: 'fd_number', label: 'FD No', priority: 1, render: f => <span className="font-mono text-cyan-700 font-medium">{f.fd_number}</span> },
+            { key: 'principal_amount', label: 'Principal', priority: 1, align: 'right', render: f => <span className="font-semibold">{formatCurrency(f.principal_amount)}</span> },
+            { key: 'site_name', label: 'Site', priority: 2, render: f => <span className="text-slate-700">{f.site_name}</span> },
+            { key: 'bank_name', label: 'Bank', priority: 3, render: f => <span className="text-slate-600 text-xs">{f.bank_name}</span> },
+            { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
+            { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
+            { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.principal_amount) })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
+          ]}
+          data={fds}
+          testIdPrefix="fd"
+          emptyMessage="No Fixed Deposits"
+        />
       )}
 
       {showForm && (
