@@ -56,14 +56,22 @@ export const ServerSelect = ({
   const debounceRef = useRef(null);
   const mountedRef = useRef(false);
 
+  const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
+  const triggerRef = useRef(null);
+
   // Close on outside click
   useEffect(() => {
     const handler = (e) => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target)) {
+        // Also check if click is inside the portal dropdown
+        const portal = document.getElementById('server-select-portal-' + testId);
+        if (portal && portal.contains(e.target)) return;
+        setOpen(false);
+      }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, []);
+  }, [testId]);
 
   // Load initial options on mount
   useEffect(() => {
@@ -123,16 +131,35 @@ export const ServerSelect = ({
 
   const handleOpen = () => {
     if (disabled) return;
+    // Calculate position from trigger
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setDropdownPos({ top: rect.bottom + 4, left: rect.left, width: rect.width });
+    }
     setOpen(true);
     setQuery('');
     loadOptions('');
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
+  // Recalculate position on scroll
+  useEffect(() => {
+    if (!open) return;
+    const onScroll = () => {
+      if (triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        setDropdownPos({ top: rect.bottom + 4, left: rect.left, width: rect.width });
+      }
+    };
+    window.addEventListener('scroll', onScroll, true);
+    return () => window.removeEventListener('scroll', onScroll, true);
+  }, [open]);
+
   return (
     <div ref={ref} className={cn('relative', className)} data-testid={testId}>
       {/* Trigger — matches Shadcn SelectTrigger style */}
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
         onClick={handleOpen}
@@ -149,10 +176,12 @@ export const ServerSelect = ({
         <ChevronDown className={cn('h-4 w-4 opacity-50 shrink-0 ml-2 transition-transform', open && 'rotate-180')} />
       </button>
 
-      {/* Dropdown */}
-      {open && (
+      {/* Dropdown — rendered as Portal to escape stacking context */}
+      {open && ReactDOM.createPortal(
         <div
-          className="absolute z-50 mt-1 w-full min-w-[8rem] rounded-md border bg-popover text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95"
+          id={'server-select-portal-' + testId}
+          style={{ position: 'fixed', top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width, zIndex: 9999 }}
+          className="min-w-[8rem] rounded-md border bg-popover text-popover-foreground shadow-md"
           data-testid={`${testId}-dropdown`}
         >
           {/* Search */}
