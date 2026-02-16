@@ -194,7 +194,10 @@ const LedgersPage = () => {
                               </span>
                             </td>
                             <td className="font-medium text-slate-800">{entry.ref_no}</td>
-                            <td className="text-sm text-slate-600 max-w-48 truncate">{entry.description}</td>
+                            <td className="text-sm text-slate-600 max-w-48 truncate">
+                              {entry.description}
+                              {entry.remarks && <p className="text-xs text-slate-400 italic mt-0.5 truncate">{entry.remarks}</p>}
+                            </td>
                             <td className="text-right font-medium text-red-600">{entry.debit > 0 ? formatCurrency(entry.debit) : '-'}</td>
                             <td className="text-right font-medium text-emerald-600">{entry.credit > 0 ? formatCurrency(entry.credit) : '-'}</td>
                             <td className="text-right font-bold">{formatCurrency(Math.abs(entry.balance))}</td>
