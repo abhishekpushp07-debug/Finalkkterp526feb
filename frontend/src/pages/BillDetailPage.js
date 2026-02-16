@@ -32,6 +32,7 @@ const BillDetailPage = () => {
     labour_bill: { style: 'bg-emerald-100 text-emerald-700', label: 'Labour Bill' },
     staff_claim: { style: 'bg-yellow-100 text-yellow-700', label: 'Staff Claim' },
     office_expense: { style: 'bg-slate-100 text-slate-700', label: 'Office Expense' },
+    site_transfer_bill: { style: 'bg-orange-100 text-orange-700', label: 'Site Transfer' },
   }[t] || { style: 'bg-slate-100 text-slate-700', label: t });
 
   if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
