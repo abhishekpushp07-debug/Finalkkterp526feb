@@ -260,6 +260,13 @@ export const outstandingAPI = {
   updateReceivableEntry: (id, data) => axios.put(`${API}/outstanding/receivable-entries/${id}`, data),
 };
 
+// Salary API
+export const salaryAPI = {
+  getEntries: (params) => axios.get(`${API}/salary/entries`, { params }),
+  createEntry: (data) => axios.post(`${API}/salary/entries`, data),
+  getSiteResolution: (staffPartyId) => axios.get(`${API}/salary/site-resolution/${staffPartyId}`),
+};
+
 // Helper function to format currency
 export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', {
