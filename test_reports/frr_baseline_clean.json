@@ -1,0 +1,93 @@
+{
+  "timestamp": 1771248645.5502315,
+  "endpoints": {
+    "/api/dashboard/stats": {
+      "p95_ms": 166,
+      "status": "200"
+    },
+    "/api/bills?limit=50": {
+      "p95_ms": 165,
+      "status": "200"
+    },
+    "/api/challans?limit=50": {
+      "p95_ms": 179,
+      "status": "200"
+    },
+    "/api/payments?limit=50": {
+      "p95_ms": 152,
+      "status": "200"
+    },
+    "/api/expenses?limit=50": {
+      "p95_ms": 149,
+      "status": "200"
+    },
+    "/api/govt-receipts?limit=50": {
+      "p95_ms": 129,
+      "status": "200"
+    },
+    "/api/checking/pending?limit=50": {
+      "p95_ms": 149,
+      "status": "200"
+    },
+    "/api/salary/entries": {
+      "p95_ms": 162,
+      "status": "200"
+    },
+    "/api/masters/smart/parties?search=a&limit=20": {
+      "p95_ms": 155,
+      "status": "200"
+    },
+    "/api/masters/smart/items?search=a&limit=20": {
+      "p95_ms": 136,
+      "status": "200"
+    },
+    "/api/simple-reports/catalog": {
+      "p95_ms": 204,
+      "status": "200"
+    },
+    "/api/reports/catalog": {
+      "p95_ms": 131,
+      "status": "200"
+    },
+    "/api/sites": {
+      "p95_ms": 167,
+      "status": "200"
+    },
+    "/api/loans": {
+      "p95_ms": 154,
+      "status": "200"
+    },
+    "/api/staff-advances": {
+      "p95_ms": 126,
+      "status": "200"
+    },
+    "/api/admin/backups": {
+      "p95_ms": 180,
+      "status": "200"
+    },
+    "/api/fd-bg/fd": {
+      "p95_ms": 129,
+      "status": "200"
+    },
+    "/api/fd-bg/bg": {
+      "p95_ms": 156,
+      "status": "200"
+    },
+    "/api/outstanding/payables": {
+      "p95_ms": 157,
+      "status": "200"
+    },
+    "/api/outstanding/receivables": {
+      "p95_ms": 155,
+      "status": "200"
+    },
+    "/api/roznamcha/wallets": {
+      "p95_ms": 124,
+      "status": "200"
+    },
+    "/api/simple-reports/suppliers/due-summary": {
+      "p95_ms": 266,
+      "status": "200"
+    }
+  }
+}
