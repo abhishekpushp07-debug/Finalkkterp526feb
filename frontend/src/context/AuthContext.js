@@ -90,6 +90,24 @@ export const AuthProvider = ({ children }) => {
     setCompany(null);
   };
 
+  // Auto-refresh token every 20 hours (tokens expire in 24h)
+  useEffect(() => {
+    if (!token) return;
+    const REFRESH_INTERVAL = 20 * 60 * 60 * 1000; // 20 hours
+    const timer = setInterval(async () => {
+      try {
+        const res = await axios.post(`${API}/auth/refresh`);
+        const newToken = res.data.token;
+        localStorage.setItem('token', newToken);
+        setToken(newToken);
+      } catch {
+        // Refresh failed - token likely expired, logout
+        logout();
+      }
+    }, REFRESH_INTERVAL);
+    return () => clearInterval(timer);
+  }, [token]);
+
   const hasPermission = (permission) => {
     if (!user) return false;
     if (user.is_owner || user.is_admin) return true;
