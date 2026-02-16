@@ -507,11 +507,11 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     bills = await db.bills.find(bill_query, {"_id": 0}).to_list(1000)
     for b in bills:
         site = await db.sites.find_one({"id": b.get("site_id")}, {"_id": 0})
-        entries.append({"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {site['name'] if site else 'N/A'}", "debit": b.get("total_amount", 0), "credit": 0, "site_name": site["name"] if site else None})
+        entries.append({"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {site['name'] if site else 'N/A'}", "remarks": b.get("remarks", ""), "debit": b.get("total_amount", 0), "credit": 0, "site_name": site["name"] if site else None})
     payments = await db.payments.find(payment_query, {"_id": 0}).to_list(1000)
     for p in payments:
         site = await db.sites.find_one({"id": p.get("site_id")}, {"_id": 0})
-        entries.append({"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {site['name'] if site else 'N/A'}", "debit": 0, "credit": p.get("amount", 0), "site_name": site["name"] if site else None})
+        entries.append({"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {site['name'] if site else 'N/A'}", "remarks": p.get("remarks", ""), "debit": 0, "credit": p.get("amount", 0), "site_name": site["name"] if site else None})
     entries.sort(key=lambda x: x["date"])
     opening = party.get("opening_balance", 0)
     if party.get("opening_balance_type") == "dr": opening = -opening
