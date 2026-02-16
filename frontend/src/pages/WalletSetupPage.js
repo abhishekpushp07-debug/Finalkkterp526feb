@@ -116,25 +116,40 @@ const WalletSetupPage = () => {
           {wallets.map(w => {
             const Icon = typeIcons[w.wallet_type] || Wallet;
             return (
-              <div key={w.id} className={`bg-white border rounded-xl p-5 cursor-pointer hover:shadow-md transition-shadow ${!w.active ? 'opacity-50' : ''}`} onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)} data-testid={`wallet-card-${w.id}`}>
-                <div className="flex items-center justify-between mb-3">
+              <div key={w.id} className={`bg-white border rounded-xl p-5 hover:shadow-md transition-shadow ${!w.active ? 'opacity-50' : ''}`} data-testid={`wallet-card-${w.id}`}>
+                <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)}>
                   <div className="flex items-center gap-2">
                     <div className={`p-1.5 rounded-lg ${typeColors[w.wallet_type]?.split(' ')[0] || 'bg-slate-100'}`}><Icon className="w-4 h-4" /></div>
                     <span className="text-xs font-medium uppercase text-slate-400">{w.wallet_type}</span>
                   </div>
-                  <button onClick={() => toggleWallet(w.id)} className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
+                  <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
                     {w.active ? <ToggleRight className="w-6 h-6 text-emerald-500" /> : <ToggleLeft className="w-6 h-6" />}
                   </button>
                 </div>
-                <h3 className="font-semibold text-slate-800 text-lg">{w.name}</h3>
-                <p className="text-xs text-slate-500 mt-0.5">{w.owner_name}</p>
-                <div className="mt-4 pt-3 border-t border-slate-100 flex justify-between items-end">
-                  <div>
-                    <p className="text-xs text-slate-500">Balance</p>
-                    <p className={`text-xl font-bold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</p>
+                <div className="cursor-pointer" onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)}>
+                  <h3 className="font-semibold text-slate-800 text-lg">{w.name}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">{w.owner_name}</p>
+                  <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between items-end">
+                    <div>
+                      <p className="text-xs text-slate-500">Balance</p>
+                      <p className={`text-xl font-bold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</p>
+                    </div>
+                    <p className="text-xs text-slate-400">Opening: {formatCurrency(w.opening_balance)}</p>
                   </div>
-                  <p className="text-xs text-slate-400">Opening: {formatCurrency(w.opening_balance)}</p>
                 </div>
+                {/* Quick Action Buttons */}
+                {w.active && (
+                  <div className="mt-3 pt-3 border-t border-slate-100 flex gap-2">
+                    <Button size="sm" variant="outline" className="flex-1 h-8 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                      onClick={() => navigate(`/roznamcha/ledger/${w.id}?action=transfer`)} data-testid={`quick-transfer-${w.id}`}>
+                      <Send className="w-3.5 h-3.5 mr-1" />Transfer
+                    </Button>
+                    <Button size="sm" className="flex-1 h-8 text-xs bg-red-600 hover:bg-red-700"
+                      onClick={() => navigate(`/roznamcha/ledger/${w.id}?action=expense`)} data-testid={`quick-expense-${w.id}`}>
+                      <DollarSign className="w-3.5 h-3.5 mr-1" />Spend
+                    </Button>
+                  </div>
+                )}
               </div>
             );
           })}
