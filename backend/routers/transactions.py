@@ -132,12 +132,15 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     skip = (page - 1) * limit
     total = await db.challans.count_documents(query)
     challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).skip(skip).limit(limit).to_list(limit)
+    # Bulk prefetch sites + parties (eliminates N+1)
+    site_ids_set = {c.get("site_id") for c in challans if c.get("site_id")}
+    party_ids_set = {c.get("party_id") for c in challans if c.get("party_id")}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
     for challan in challans:
-        site = await db.sites.find_one({"id": challan["site_id"]}, {"_id": 0})
-        challan["site_name"] = site["name"] if site else None
+        challan["site_name"] = site_map.get(challan.get("site_id"))
         if challan.get("party_id"):
-            party = await db.parties.find_one({"id": challan["party_id"]}, {"_id": 0})
-            challan["party_name"] = party["name"] if party else None
+            challan["party_name"] = party_map.get(challan["party_id"])
     return {"challans": challans, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
 
 @router.get("/challans/{challan_id}")
@@ -262,11 +265,14 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     skip = (page - 1) * limit
     total = await db.bills.count_documents(query)
     bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).skip(skip).limit(limit).to_list(limit)
+    # Bulk prefetch sites + parties (eliminates N+1)
+    site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
+    party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
     for bill in bills:
-        site = await db.sites.find_one({"id": bill["site_id"]}, {"_id": 0})
-        bill["site_name"] = site["name"] if site else None
-        party = await db.parties.find_one({"id": bill["party_id"]}, {"_id": 0})
-        bill["party_name"] = party["name"] if party else None
+        bill["site_name"] = site_map.get(bill.get("site_id"))
+        bill["party_name"] = party_map.get(bill.get("party_id"))
     return {"bills": bills, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
 
 @router.get("/bills/{bill_id}")
@@ -319,14 +325,18 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     skip = (page - 1) * limit
     total = await db.payments.count_documents(query)
     payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).skip(skip).limit(limit).to_list(limit)
+    # Bulk prefetch sites + parties + banks (eliminates N+1)
+    site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}
+    party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
+    bank_ids_set = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
+    bank_map = {b["id"]: b["bank_name"] for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1}).to_list(100)} if bank_ids_set else {}
     for payment in payments:
-        site = await db.sites.find_one({"id": payment["site_id"]}, {"_id": 0})
-        payment["site_name"] = site["name"] if site else None
-        party = await db.parties.find_one({"id": payment["party_id"]}, {"_id": 0})
-        payment["party_name"] = party["name"] if party else None
+        payment["site_name"] = site_map.get(payment.get("site_id"))
+        payment["party_name"] = party_map.get(payment.get("party_id"))
         if payment.get("bank_account_id"):
-            bank = await db.bank_accounts.find_one({"id": payment["bank_account_id"]}, {"_id": 0})
-            payment["bank_name"] = bank["bank_name"] if bank else None
+            payment["bank_name"] = bank_map.get(payment["bank_account_id"])
     return {"payments": payments, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
 
 @router.get("/payments/{payment_id}")
@@ -375,9 +385,11 @@ async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = 
     skip = (page - 1) * limit
     total = await db.expenses.count_documents(query)
     expenses = await db.expenses.find(query, {"_id": 0}).sort("expense_date", -1).skip(skip).limit(limit).to_list(limit)
+    # Bulk prefetch sites (eliminates N+1)
+    site_ids_set = {e.get("site_id") for e in expenses if e.get("site_id")}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     for expense in expenses:
-        site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
-        expense["site_name"] = site["name"] if site else None
+        expense["site_name"] = site_map.get(expense.get("site_id"))
     return {"expenses": expenses, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
 
 @router.post("/expenses")
@@ -420,9 +432,11 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
     skip = (page - 1) * limit
     total = await db.govt_receipts.count_documents(query)
     receipts = await db.govt_receipts.find(query, {"_id": 0}).sort("receipt_date", -1).skip(skip).limit(limit).to_list(limit)
+    # Bulk prefetch sites (eliminates N+1)
+    site_ids_set = {r.get("site_id") for r in receipts if r.get("site_id")}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     for receipt in receipts:
-        site = await db.sites.find_one({"id": receipt["site_id"]}, {"_id": 0})
-        receipt["site_name"] = site["name"] if site else None
+        receipt["site_name"] = site_map.get(receipt.get("site_id"))
     return {"receipts": receipts, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
 
 @router.post("/govt-receipts")
