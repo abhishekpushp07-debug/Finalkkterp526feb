@@ -468,37 +468,48 @@ async def manual_executed_entry(req: ManualExecuted, user: dict = Depends(get_cu
 
 @router.get("/sites/{site_id}/inventory-match")
 async def inventory_match(site_id: str, user: dict = Depends(get_current_user)):
-    """Plan/Target vs ERP inventory: material-wise short/excess + risk flags."""
+    """Plan/Target vs ERP inventory: material-wise short/excess using item_id join."""
     cid = user["company_id"]
     plans = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
     stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
-    stock_map = {}
+    # Build stock map by BOTH item_id and item_name for best match
+    stock_by_id = {}
+    stock_by_name = {}
     for s in stocks:
-        k = s.get("item_name", "")
-        stock_map[k] = stock_map.get(k, 0) + s.get("quantity", 0)
-    # Aggregate target by item across all stages
+        if s.get("item_id"):
+            stock_by_id[s["item_id"]] = stock_by_id.get(s["item_id"], 0) + s.get("quantity", 0)
+        if s.get("item_name"):
+            stock_by_name[s["item_name"]] = stock_by_name.get(s["item_name"], 0) + s.get("quantity", 0)
+    # Aggregate target by item across all stages — prefer item_id match
     item_targets = {}
     for p in plans:
-        k = p.get("item_name", "")
-        if k not in item_targets:
-            item_targets[k] = {"uom": p.get("uom", "nos"), "target_qty": 0, "target_amt": 0}
-        item_targets[k]["target_qty"] += p.get("target_qty", 0)
-        item_targets[k]["target_amt"] += p.get("target_amt", 0)
+        # Use item_id as primary key, fallback to item_name
+        key = p.get("item_id") or p.get("item_name", "")
+        display_name = p.get("item_name", key)
+        if key not in item_targets:
+            item_targets[key] = {"item_name": display_name, "item_id": p.get("item_id"), "uom": p.get("uom", "nos"), "target_qty": 0, "target_amt": 0, "mapped": bool(p.get("item_id"))}
+        item_targets[key]["target_qty"] += p.get("target_qty", 0)
+        item_targets[key]["target_amt"] += p.get("target_amt", 0)
     rows = []
-    for item_name, target in item_targets.items():
-        current_stock = stock_map.get(item_name, 0)
+    for key, target in item_targets.items():
+        # Match stock using item_id first, then item_name
+        current_stock = stock_by_id.get(key, 0)
+        if current_stock == 0 and target["item_name"]:
+            current_stock = stock_by_name.get(target["item_name"], 0)
         short_excess = round(current_stock - target["target_qty"], 3)
         status = "OK" if short_excess >= 0 else "SHORT"
         rows.append({
-            "item_name": item_name, "uom": target["uom"],
+            "item_id": target["item_id"], "item_name": target["item_name"], "uom": target["uom"],
             "current_stock": round(current_stock, 3),
             "target_qty": round(target["target_qty"], 3),
             "short_excess_qty": short_excess,
             "status": status,
+            "mapped": target["mapped"],
             "risk": "HIGH" if short_excess < -target["target_qty"] * 0.2 else "MEDIUM" if short_excess < 0 else "LOW",
         })
     rows.sort(key=lambda x: x["short_excess_qty"])
-    return {"items": rows, "total": len(rows), "short_count": sum(1 for r in rows if r["status"] == "SHORT")}
+    unmapped = sum(1 for r in rows if not r["mapped"])
+    return {"items": rows, "total": len(rows), "short_count": sum(1 for r in rows if r["status"] == "SHORT"), "unmapped_count": unmapped}
 
 
 # ═══ 8. TEMPLATES ═══
