@@ -132,8 +132,12 @@ const WP_StageDetailPage = () => {
       {tab === 'boq' && (
         <div className="glass-card overflow-hidden">
           <div className="flex justify-between items-center p-4 border-b">
-            <h3 className="font-bold text-slate-700">Bill of Quantities</h3>
-            <Button size="sm" variant="outline" onClick={() => setShowBoq(true)}><Plus className="w-4 h-4 mr-1" />Add Item</Button>
+            <h3 className="font-bold text-slate-700">Bill of Quantities{boqLocked && <span className="ml-2 text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded">Baseline Locked</span>}</h3>
+            <div className="flex gap-2">
+              {!boqLocked && boq_items.length > 0 && <Button size="sm" variant="outline" onClick={lockBoq} className="text-amber-600"><Lock className="w-3 h-3 mr-1" />Lock Baseline</Button>}
+              {boqLocked && <Button size="sm" variant="outline" onClick={unlockBoq} className="text-slate-500"><Lock className="w-3 h-3 mr-1" />Unlock</Button>}
+              {!boqLocked && <Button size="sm" variant="outline" onClick={() => setShowBoq(true)}><Plus className="w-4 h-4 mr-1" />Add Item</Button>}
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
