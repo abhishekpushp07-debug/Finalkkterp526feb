@@ -1,0 +1,239 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { formatCurrency } from '../services/api';
+import { ArrowLeft, Plus, Save, Loader2, Lock, Unlock, AlertTriangle, CheckCircle, Trash2 } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+const WP_MatrixPage = () => {
+  const { siteId } = useParams();
+  const navigate = useNavigate();
+  const [grid, setGrid] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [showAddStage, setShowAddStage] = useState(false);
+  const [newStage, setNewStage] = useState({ name: '', planned_start_month: 1, planned_end_month: 12 });
+  const [editCells, setEditCells] = useState({});
+  const [totalMonths, setTotalMonths] = useState(12);
+  const [startMonth, setStartMonth] = useState('2026-03');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.get(`/api/work-programme/sites/${siteId}/monthly-grid`);
+      setGrid(res.data);
+      if (res.data.total_months) setTotalMonths(Math.max(res.data.total_months, 12));
+      const cells = {};
+      for (const row of res.data.stages) {
+        for (const [mi, cell] of Object.entries(row.cells)) {
+          cells[`${row.stage_id}_${mi}`] = cell.planned_percent || 0;
+        }
+      }
+      setEditCells(cells);
+    } catch (Exception) { toast.error('Failed to load grid'); }
+    finally { setLoading(false); }
+  }, [siteId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const handleCellChange = (stageId, monthIdx, value) => {
+    const v = Math.max(0, Math.min(100, parseFloat(value) || 0));
+    setEditCells(prev => ({ ...prev, [`${stageId}_${monthIdx}`]: v }));
+  };
+
+  const getMonthLabel = (idx) => {
+    if (!startMonth) return `M${idx}`;
+    const [y, m] = startMonth.split('-').map(Number);
+    const date = new Date(y, m - 1 + idx - 1);
+    return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+  };
+
+  const getMonthLabelFull = (idx) => {
+    if (!startMonth) return `M${idx}`;
+    const [y, m] = startMonth.split('-').map(Number);
+    const date = new Date(y, m - 1 + idx - 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  };
+
+  const getRowSum = (stageId) => {
+    let sum = 0;
+    for (let mi = 1; mi <= totalMonths; mi++) {
+      sum += editCells[`${stageId}_${mi}`] || 0;
+    }
+    return Math.round(sum * 10) / 10;
+  };
+
+  const getCellColor = (planned, actual) => {
+    if (!planned || planned === 0) return 'bg-slate-50 text-slate-300';
+    if (actual >= planned) return 'bg-emerald-50 text-emerald-700';
+    if (actual >= planned * 0.9) return 'bg-amber-50 text-amber-700';
+    if (actual > 0) return 'bg-red-50 text-red-700';
+    return 'bg-white text-slate-700';
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const cells = [];
+      for (const row of grid.stages) {
+        for (let mi = 1; mi <= totalMonths; mi++) {
+          const val = editCells[`${row.stage_id}_${mi}`] || 0;
+          if (val > 0) {
+            cells.push({ stage_id: row.stage_id, month_index: mi, month_label: getMonthLabelFull(mi), planned_percent: val });
+          }
+        }
+      }
+      await api.post(`/api/work-programme/sites/${siteId}/monthly-grid`, { total_months: totalMonths, cells, project_start_month: startMonth });
+      toast.success('Grid saved');
+      load();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Save failed'); }
+    finally { setSaving(false); }
+  };
+
+  const handleAddStage = async () => {
+    try {
+      await api.post(`/api/work-programme/sites/${siteId}/stages`, newStage);
+      toast.success('Stage created');
+      setShowAddStage(false);
+      setNewStage({ name: '', planned_start_month: 1, planned_end_month: totalMonths });
+      load();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+  };
+
+  const handleDeleteStage = async (stageId, name) => {
+    if (!window.confirm(`Delete stage "${name}"? This will remove all related data.`)) return;
+    try {
+      await api.delete(`/api/work-programme/stages/${stageId}`);
+      toast.success('Stage deleted');
+      load();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Cannot delete'); }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-slate-400" /></div>;
+
+  return (
+    <div className="space-y-4 animate-slide-in" data-testid="wp-matrix">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">Stage Matrix</h1>
+            <p className="text-sm text-slate-500">{grid?.site?.name || 'Loading...'}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Input type="month" value={startMonth} onChange={e => setStartMonth(e.target.value)} className="w-40 h-9 text-sm" data-testid="wp-start-month" />
+          <Input type="number" value={totalMonths} onChange={e => setTotalMonths(Math.max(6, Math.min(36, parseInt(e.target.value) || 12)))} className="w-20 h-9 text-sm" min={6} max={36} data-testid="wp-total-months" />
+          <Button variant="outline" size="sm" onClick={() => setShowAddStage(true)} data-testid="wp-add-stage"><Plus className="w-4 h-4 mr-1" />Add Stage</Button>
+          <Button onClick={handleSave} disabled={saving} className="bg-violet-600 hover:bg-violet-700" data-testid="wp-save-grid">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}Save
+          </Button>
+        </div>
+      </div>
+
+      {/* Grid */}
+      <div className="glass-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="bg-slate-800 text-white">
+                <th className="p-2 text-left sticky left-0 bg-slate-800 z-10 min-w-40">#</th>
+                <th className="p-2 text-left sticky left-0 bg-slate-800 z-10 min-w-48">Stage</th>
+                {Array.from({ length: totalMonths }, (_, i) => (
+                  <th key={i + 1} className="p-2 text-center min-w-14 text-[10px]">{getMonthLabel(i + 1)}</th>
+                ))}
+                <th className="p-2 text-center min-w-16 bg-slate-900">Sum</th>
+                <th className="p-2 text-center min-w-10"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {grid?.stages?.map(row => {
+                const rowSum = getRowSum(row.stage_id);
+                const sumOk = Math.abs(rowSum - 100) < 0.5;
+                return (
+                  <tr key={row.stage_id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                    <td className="p-2 sticky left-0 bg-white z-10">
+                      <span className="w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold text-white" style={{ backgroundColor: row.color }}>{row.sequence}</span>
+                    </td>
+                    <td className="p-2 sticky left-0 bg-white z-10 cursor-pointer" onClick={() => navigate(`/work-programme/stage/${row.stage_id}`)}>
+                      <div className="flex items-center gap-1.5">
+                        {row.prereqs_all_done ? <CheckCircle className="w-3 h-3 text-emerald-500 shrink-0" /> : <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                        <span className="font-medium text-slate-800 truncate max-w-36">{row.name}</span>
+                      </div>
+                    </td>
+                    {Array.from({ length: totalMonths }, (_, i) => {
+                      const mi = i + 1;
+                      const key = `${row.stage_id}_${mi}`;
+                      const planned = editCells[key] || 0;
+                      const actual = row.cells?.[String(mi)]?.actual_percent || 0;
+                      const cellColor = getCellColor(planned, actual);
+                      return (
+                        <td key={mi} className={`p-0.5 text-center ${cellColor}`}>
+                          <input
+                            type="number"
+                            value={planned || ''}
+                            onChange={e => handleCellChange(row.stage_id, mi, e.target.value)}
+                            className="w-full h-7 text-center text-xs bg-transparent border-0 focus:outline-none focus:ring-1 focus:ring-violet-400 rounded"
+                            min={0} max={100} step={5}
+                            data-testid={`wp-cell-${row.stage_id}-${mi}`}
+                          />
+                          {actual > 0 && <div className="text-[9px] text-slate-400">{actual}%</div>}
+                        </td>
+                      );
+                    })}
+                    <td className={`p-2 text-center font-bold ${sumOk ? 'text-emerald-600 bg-emerald-50' : 'text-red-600 bg-red-50'}`}>
+                      {rowSum}%
+                    </td>
+                    <td className="p-1">
+                      <button onClick={() => handleDeleteStage(row.stage_id, row.name)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {(!grid?.stages || grid.stages.length === 0) && (
+                <tr><td colSpan={totalMonths + 4} className="p-8 text-center text-slate-400">No stages. Click "Add Stage" to start.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center gap-4 text-xs text-slate-500">
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-100" /> On track</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-100" /> Slight delay</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-100" /> Behind</span>
+        <span className="flex items-center gap-1"><CheckCircle className="w-3 h-3 text-emerald-500" /> Prerequisites done</span>
+        <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-amber-500" /> Prerequisites pending</span>
+      </div>
+
+      {/* Add Stage Dialog */}
+      <Dialog open={showAddStage} onOpenChange={setShowAddStage}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add New Stage</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div><label className="text-sm font-medium">Stage Name</label><Input value={newStage.name} onChange={e => setNewStage({ ...newStage, name: e.target.value })} placeholder="e.g. Foundation" data-testid="wp-new-stage-name" /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className="text-sm font-medium">Start Month</label><Input type="number" value={newStage.planned_start_month} onChange={e => setNewStage({ ...newStage, planned_start_month: parseInt(e.target.value) || 1 })} min={1} max={totalMonths} /></div>
+              <div><label className="text-sm font-medium">End Month</label><Input type="number" value={newStage.planned_end_month} onChange={e => setNewStage({ ...newStage, planned_end_month: parseInt(e.target.value) || totalMonths })} min={1} max={totalMonths} /></div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddStage(false)}>Cancel</Button>
+            <Button onClick={handleAddStage} disabled={!newStage.name} className="bg-violet-600 hover:bg-violet-700">Create Stage</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default WP_MatrixPage;
