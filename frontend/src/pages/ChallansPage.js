@@ -17,7 +17,7 @@ const ChallansPage = () => {
   const { hasPermission } = useAuth();
   const [challans, setChallans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ site_id: '', status: '', checked_status: '' });
+  const [filters, setFilters] = useState({ site_ids: [], status: '', checked_status: '' });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
