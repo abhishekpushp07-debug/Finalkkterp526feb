@@ -67,7 +67,8 @@ const ItemPicker = ({ value, onSelect, placeholder = "Search item..." }) => {
         <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-2" />
       </button>
       {open && (
-        <div className="absolute z-[9999] mt-1 w-full min-w-[200px] rounded-md border bg-white shadow-lg" style={{position:'fixed', zIndex:9999}}>
+        <div className="absolute z-[9999] mt-1 w-full min-w-[200px] rounded-md border bg-white shadow-lg"
+          style={{zIndex: 9999}}>
           <div className="p-2 border-b">
             <div className="relative">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
