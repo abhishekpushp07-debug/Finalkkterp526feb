@@ -78,7 +78,7 @@ const WP_BOQPage = () => {
                 <span className="font-bold text-slate-800">{s.stage_name || s.name}</span>
                 <span className="text-xs text-slate-500">{items.length} items</span>
               </div>
-              <span className="font-bold text-violet-600">{formatCurrency(d.total_value)}</span>
+              <span className="font-bold text-violet-600">{formatCurrency(d.total_value || d.total || 0)}</span>
             </button>
             {isExp && (
               <div className="border-t">
