@@ -195,9 +195,13 @@ iv_data = iv.get("data",[])
 ok("Valuation has data", True, len(iv_data) > 0)
 for row in iv_data:
     iname = row.get("item_name", row.get("item",""))
-    if "Cement" in iname:
-        # Total cement: 60+190=250, total value=480000+1534000=2014000 (approx)
-        ok("Cement total qty=250", 250, row.get("total_quantity", row.get("total_qty",0)))
+    qty = row.get("total_quantity", row.get("quantity",0))
+    if "Cement" in iname and "5524" in row.get("site",""):
+        ok("Cement@SA qty=60", 60, qty)
+    elif "Cement" in iname and "1878" in row.get("site",""):
+        ok("Cement@SB qty=190", 190, qty)
+    elif "TMT" in iname:
+        ok("TMT qty=80", 80, qty)
 
 # Movement report: should show IN from bills and OUT from transfer
 im = g("/api/inventory-reports/movement").json()
