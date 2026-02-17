@@ -50,6 +50,7 @@ class BillLineRequest(BaseModel):
     tax_percent: float = 0.0
     tax_amount: float = 0.0
     total_amount: float = 0.0
+    wp_stage_id: Optional[str] = None
 
 class BillRequest(BaseModel):
     bill_date: str
