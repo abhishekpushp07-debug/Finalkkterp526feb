@@ -216,14 +216,13 @@ print("MODULE 5: GOVT RECEIPTS")
 print("Manual: Receipt 500000 @SA RA Bill")
 print("=" * 70)
 
-rg = api("POST", "/api/govt-receipts", {"receipt_date": "2026-02-06", "site_id": SA["id"], "gross_amount": 500000, "tds_percent": 2, "tds_amount": 10000, "net_amount": 490000, "receipt_type": "RA Bill", "ra_number": "RA-001", "description": "1st RA"})
+rg = api("POST", "/api/govt-receipts", {"receipt_date": "2026-02-06", "site_id": SA["id"], "gross_amount": 500000, "tds_deduction": 10000, "net_amount": 490000, "ra_bill_no": "RA-001", "remarks": "1st RA"})
 check("GovtReceipt HTTP=200", 200, rg.status_code)
-# Verify: gross=500000, tds=10000(2%), net=490000
-gr_data = rg.json() if rg.status_code == 200 else {}
-receipt = gr_data.get("receipt", gr_data)
-if receipt.get("gross_amount"):
+# Verify: gross=500000, tds_deduction=10000, net=490000
+if rg.status_code == 200:
+    receipt = rg.json().get("receipt", rg.json())
     check("Receipt gross=500000", 500000, receipt.get("gross_amount", 0))
-    check("Receipt TDS=10000", 10000, receipt.get("tds_amount", 0))
+    check("Receipt TDS=10000", 10000, receipt.get("tds_deduction", 0))
     check("Receipt net=490000", 490000, receipt.get("net_amount", 0))
 
 # ══════════════════════════════════════════
