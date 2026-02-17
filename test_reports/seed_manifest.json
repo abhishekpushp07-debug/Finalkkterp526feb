@@ -1,0 +1,897 @@
+{
+  "seed_tag": "SEED_VV_ELITE_V1",
+  "company_code": "3345",
+  "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+  "sites": {
+    "veena_vatika": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+    "elite": "fda77fb9-a9bd-40c7-80e7-4e6548cd19d3"
+  },
+  "suppliers": [
+    {
+      "id": "0c12da5e-24a9-42f2-9915-eeb42882be63",
+      "name": "Supplier-01 SEED_VV_ELITE_V1",
+      "bill_cr": 5.0,
+      "pay_cr": 5.5,
+      "status": "ADVANCE",
+      "bills": 6,
+      "payments": 4
+    },
+    {
+      "id": "6c5b5b10-eaaa-4648-8b8e-3b4cf7e7ba82",
+      "name": "Supplier-02 SEED_VV_ELITE_V1",
+      "bill_cr": 5.31,
+      "pay_cr": 7.199999999999999,
+      "status": "ADVANCE",
+      "bills": 5,
+      "payments": 4
+    },
+    {
+      "id": "94610ed0-2cc1-4d92-9f04-fda280706f53",
+      "name": "Supplier-03 SEED_VV_ELITE_V1",
+      "bill_cr": 5.61,
+      "pay_cr": 7.04,
+      "status": "ADVANCE",
+      "bills": 4,
+      "payments": 4
+    },
+    {
+      "id": "96161d58-dd57-4150-8621-1a2bd701df6a",
+      "name": "Supplier-04 SEED_VV_ELITE_V1",
+      "bill_cr": 5.92,
+      "pay_cr": 7.56,
+      "status": "ADVANCE",
+      "bills": 6,
+      "payments": 2
+    },
+    {
+      "id": "7e30c50f-6a97-4596-bb29-b12738977076",
+      "name": "Supplier-05 SEED_VV_ELITE_V1",
+      "bill_cr": 6.22,
+      "pay_cr": 7.92,
+      "status": "ADVANCE",
+      "bills": 5,
+      "payments": 2
+    },
+    {
+      "id": "3cea4481-72dc-4491-bf61-96c600de1cde",
+      "name": "Supplier-06 SEED_VV_ELITE_V1",
+      "bill_cr": 6.53,
+      "pay_cr": 7.75,
+      "status": "ADVANCE",
+      "bills": 3,
+      "payments": 4
+    },
+    {
+      "id": "302788af-a771-487c-937b-b41e3ad28dd0",
+      "name": "Supplier-07 SEED_VV_ELITE_V1",
+      "bill_cr": 6.84,
+      "pay_cr": 7.59,
+      "status": "ADVANCE",
+      "bills": 4,
+      "payments": 5
+    },
+    {
+      "id": "3427d2fa-9fd3-4a41-98a4-243db983736c",
+      "name": "Supplier-08 SEED_VV_ELITE_V1",
+      "bill_cr": 7.14,
+      "pay_cr": 7.65,
+      "status": "ADVANCE",
+      "bills": 4,
+      "payments": 5
+    },
+    {
+      "id": "723084a0-304e-4357-aeb1-1cccc63bfbca",
+      "name": "Supplier-09 SEED_VV_ELITE_V1",
+      "bill_cr": 7.45,
+      "pay_cr": 2.98,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 5
+    },
+    {
+      "id": "3cf7543c-ac62-4ffa-92a3-5a85708e7ba6",
+      "name": "Supplier-10 SEED_VV_ELITE_V1",
+      "bill_cr": 7.76,
+      "pay_cr": 3.1,
+      "status": "DUES",
+      "bills": 5,
+      "payments": 3
+    },
+    {
+      "id": "2b021e6c-14e8-4593-b241-e2fef70be2c0",
+      "name": "Supplier-11 SEED_VV_ELITE_V1",
+      "bill_cr": 8.06,
+      "pay_cr": 3.22,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 4
+    },
+    {
+      "id": "d6b8f4d9-e813-4c1d-a8e0-ac3dda8df9f1",
+      "name": "Supplier-12 SEED_VV_ELITE_V1",
+      "bill_cr": 8.37,
+      "pay_cr": 3.35,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 3
+    },
+    {
+      "id": "7116a228-40f3-4661-a410-48b2d90c198d",
+      "name": "Supplier-13 SEED_VV_ELITE_V1",
+      "bill_cr": 8.67,
+      "pay_cr": 3.47,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 4
+    },
+    {
+      "id": "c22c8f55-1f07-4406-943f-00ad89087698",
+      "name": "Supplier-14 SEED_VV_ELITE_V1",
+      "bill_cr": 8.98,
+      "pay_cr": 3.59,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 2
+    },
+    {
+      "id": "d4c45573-c608-442e-9ea2-1247373df64a",
+      "name": "Supplier-15 SEED_VV_ELITE_V1",
+      "bill_cr": 9.29,
+      "pay_cr": 3.71,
+      "status": "DUES",
+      "bills": 5,
+      "payments": 2
+    },
+    {
+      "id": "1b2cc53c-1960-4e67-ac81-c12c96d96eb6",
+      "name": "Supplier-16 SEED_VV_ELITE_V1",
+      "bill_cr": 9.59,
+      "pay_cr": 3.84,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 3
+    },
+    {
+      "id": "191c3d8f-3521-44ed-84f0-3bc466ad08e3",
+      "name": "Supplier-17 SEED_VV_ELITE_V1",
+      "bill_cr": 9.9,
+      "pay_cr": 3.96,
+      "status": "DUES",
+      "bills": 5,
+      "payments": 2
+    },
+    {
+      "id": "80317c89-84bb-4e27-9ac8-c09de17c72c9",
+      "name": "Supplier-18 SEED_VV_ELITE_V1",
+      "bill_cr": 10.2,
+      "pay_cr": 4.08,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 2
+    },
+    {
+      "id": "2bd3e372-abf8-453b-8698-9c6d23a7e232",
+      "name": "Supplier-19 SEED_VV_ELITE_V1",
+      "bill_cr": 10.51,
+      "pay_cr": 4.2,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 5
+    },
+    {
+      "id": "1c3d93fe-0f12-4a35-9ab3-0d35b29f81a2",
+      "name": "Supplier-20 SEED_VV_ELITE_V1",
+      "bill_cr": 10.82,
+      "pay_cr": 4.33,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 4
+    },
+    {
+      "id": "97bd637d-6ecd-4fed-9124-41362667fc93",
+      "name": "Supplier-21 SEED_VV_ELITE_V1",
+      "bill_cr": 11.12,
+      "pay_cr": 4.45,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 3
+    },
+    {
+      "id": "e923e466-bed2-412d-9141-219a7b3c7346",
+      "name": "Supplier-22 SEED_VV_ELITE_V1",
+      "bill_cr": 11.43,
+      "pay_cr": 4.57,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 4
+    },
+    {
+      "id": "1d99d794-373a-4555-b140-c47dc04781e7",
+      "name": "Supplier-23 SEED_VV_ELITE_V1",
+      "bill_cr": 11.73,
+      "pay_cr": 4.69,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 2
+    },
+    {
+      "id": "f71eeecc-5a34-4558-a8f7-110f6fa9d1e9",
+      "name": "Supplier-24 SEED_VV_ELITE_V1",
+      "bill_cr": 12.04,
+      "pay_cr": 4.82,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "b4fb327f-27e1-4343-bf1a-9731807adb9b",
+      "name": "Supplier-25 SEED_VV_ELITE_V1",
+      "bill_cr": 12.35,
+      "pay_cr": 4.94,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "2d1fcdb0-3054-4a7b-98dd-0de565feba55",
+      "name": "Supplier-26 SEED_VV_ELITE_V1",
+      "bill_cr": 12.65,
+      "pay_cr": 5.06,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "98d69121-3804-48a5-b8ae-3cbd9daa05cf",
+      "name": "Supplier-27 SEED_VV_ELITE_V1",
+      "bill_cr": 12.96,
+      "pay_cr": 5.18,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 4
+    },
+    {
+      "id": "3f190a6e-20d0-43d4-b9a4-c41ae3a67595",
+      "name": "Supplier-28 SEED_VV_ELITE_V1",
+      "bill_cr": 13.27,
+      "pay_cr": 5.31,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 2
+    },
+    {
+      "id": "8a623587-b124-4ac0-9b4a-8803126497cf",
+      "name": "Supplier-29 SEED_VV_ELITE_V1",
+      "bill_cr": 13.57,
+      "pay_cr": 5.43,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 3
+    },
+    {
+      "id": "3a6500e8-8911-408a-a363-658b4cbc9595",
+      "name": "Supplier-30 SEED_VV_ELITE_V1",
+      "bill_cr": 13.88,
+      "pay_cr": 5.55,
+      "status": "DUES",
+      "bills": 5,
+      "payments": 2
+    },
+    {
+      "id": "18c56d4c-3aad-41ce-85db-5050a9dc4ad3",
+      "name": "Supplier-31 SEED_VV_ELITE_V1",
+      "bill_cr": 14.18,
+      "pay_cr": 5.67,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 3
+    },
+    {
+      "id": "cc63faa5-e8bc-4901-a4f3-7d11602cfad6",
+      "name": "Supplier-32 SEED_VV_ELITE_V1",
+      "bill_cr": 14.49,
+      "pay_cr": 5.8,
+      "status": "DUES",
+      "bills": 5,
+      "payments": 3
+    },
+    {
+      "id": "fc93afd4-979f-4cab-8ecf-0259c2fc01c3",
+      "name": "Supplier-33 SEED_VV_ELITE_V1",
+      "bill_cr": 14.8,
+      "pay_cr": 5.92,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 5
+    },
+    {
+      "id": "52d80494-a045-4661-a87e-a900749ebba5",
+      "name": "Supplier-34 SEED_VV_ELITE_V1",
+      "bill_cr": 15.1,
+      "pay_cr": 6.04,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 2
+    },
+    {
+      "id": "ebcad847-6110-4227-9080-cc241486061d",
+      "name": "Supplier-35 SEED_VV_ELITE_V1",
+      "bill_cr": 15.41,
+      "pay_cr": 6.16,
+      "status": "DUES",
+      "bills": 5,
+      "payments": 4
+    },
+    {
+      "id": "2ecad1e0-e0c0-400e-b126-24158c008bb0",
+      "name": "Supplier-36 SEED_VV_ELITE_V1",
+      "bill_cr": 15.71,
+      "pay_cr": 6.29,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 3
+    },
+    {
+      "id": "50891998-a3b0-4cdd-9dcb-dea54862d9a5",
+      "name": "Supplier-37 SEED_VV_ELITE_V1",
+      "bill_cr": 16.02,
+      "pay_cr": 6.41,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 2
+    },
+    {
+      "id": "83bc5544-ca89-4dc8-989e-430c23046d66",
+      "name": "Supplier-38 SEED_VV_ELITE_V1",
+      "bill_cr": 16.33,
+      "pay_cr": 6.53,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "293657f4-1c08-474a-b8ed-70ba117ac572",
+      "name": "Supplier-39 SEED_VV_ELITE_V1",
+      "bill_cr": 16.63,
+      "pay_cr": 6.65,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 4
+    },
+    {
+      "id": "ba3c3465-99b4-4f5b-a0fc-10d58d4a61b6",
+      "name": "Supplier-40 SEED_VV_ELITE_V1",
+      "bill_cr": 16.94,
+      "pay_cr": 6.78,
+      "status": "DUES",
+      "bills": 3,
+      "payments": 4
+    },
+    {
+      "id": "0f932f5e-473f-4f0d-81bc-3f29d8414933",
+      "name": "Supplier-41 SEED_VV_ELITE_V1",
+      "bill_cr": 17.24,
+      "pay_cr": 6.9,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 2
+    },
+    {
+      "id": "20ec5872-3bb8-4304-a4c8-1410f1056faa",
+      "name": "Supplier-42 SEED_VV_ELITE_V1",
+      "bill_cr": 17.55,
+      "pay_cr": 7.02,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 2
+    },
+    {
+      "id": "23a112cb-e8dd-4de1-acb5-fb00c158d063",
+      "name": "Supplier-43 SEED_VV_ELITE_V1",
+      "bill_cr": 17.86,
+      "pay_cr": 7.14,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 2
+    },
+    {
+      "id": "ed022973-8a5c-4769-82e7-3f3fafbdba81",
+      "name": "Supplier-44 SEED_VV_ELITE_V1",
+      "bill_cr": 18.16,
+      "pay_cr": 7.27,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 2
+    },
+    {
+      "id": "6244f1f9-bc71-4ec6-bd79-c697c34ffa35",
+      "name": "Supplier-45 SEED_VV_ELITE_V1",
+      "bill_cr": 18.47,
+      "pay_cr": 7.39,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "5e3f9957-9ecd-4315-8b64-5e33c32298b1",
+      "name": "Supplier-46 SEED_VV_ELITE_V1",
+      "bill_cr": 18.78,
+      "pay_cr": 7.51,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "800f9ad6-f95d-4c5e-93d6-ff41220a7afa",
+      "name": "Supplier-47 SEED_VV_ELITE_V1",
+      "bill_cr": 19.08,
+      "pay_cr": 7.63,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 4
+    },
+    {
+      "id": "d3da7cd0-70db-4d96-805c-21c5fa558b01",
+      "name": "Supplier-48 SEED_VV_ELITE_V1",
+      "bill_cr": 19.39,
+      "pay_cr": 7.76,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 3
+    },
+    {
+      "id": "e28a064d-05ae-4725-8ee2-87cd57d1d127",
+      "name": "Supplier-49 SEED_VV_ELITE_V1",
+      "bill_cr": 19.69,
+      "pay_cr": 7.88,
+      "status": "DUES",
+      "bills": 4,
+      "payments": 2
+    },
+    {
+      "id": "47d3c6de-bdaa-480f-98eb-f4b757d34943",
+      "name": "Supplier-50 SEED_VV_ELITE_V1",
+      "bill_cr": 20.0,
+      "pay_cr": 8.0,
+      "status": "DUES",
+      "bills": 6,
+      "payments": 2
+    }
+  ],
+  "individuals": [
+    {
+      "id": "dc165512-fa19-4d23-972f-b1b11bf55c79",
+      "name": "Individual-subc-01 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 3.0,
+      "pay_cr": 7.5,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "38e4f0b6-993d-46ae-b251-907ac480ddd7",
+      "name": "Individual-subc-02 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 3.55,
+      "pay_cr": 8.17,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "0d416052-77d8-49c5-a020-e6c35ede35d0",
+      "name": "Individual-subc-03 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 4.1,
+      "pay_cr": 6.76,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "9511603f-7699-45c5-a4aa-b4e80e2c405d",
+      "name": "Individual-subc-04 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 4.65,
+      "pay_cr": 8.13,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "1a9b5dc5-8e59-46de-b344-695567a085c5",
+      "name": "Individual-subc-05 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 5.2,
+      "pay_cr": 9.16,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "736a83ff-0a90-4811-afbe-c5c4f2fc2c7f",
+      "name": "Individual-subc-06 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 5.76,
+      "pay_cr": 8.629999999999999,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "b35ff9c2-af05-4c9d-9971-09f983ddcbdd",
+      "name": "Individual-subc-07 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 6.31,
+      "pay_cr": 7.92,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "25e008c8-e470-44bc-9983-0c25216d5a16",
+      "name": "Individual-subc-08 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 6.86,
+      "pay_cr": 10.38,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "c11243ea-7315-412d-a9b4-deb917b33882",
+      "name": "Individual-subc-09 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 7.41,
+      "pay_cr": 11.49,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "9ccadea0-3119-427d-b4f2-23e72beac0d9",
+      "name": "Individual-subc-10 SEED_VV_ELITE_V1",
+      "type": "subcontractor",
+      "bill_cr": 7.96,
+      "pay_cr": 12.780000000000001,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "6ad40cf1-a070-4a8b-a291-8a3212e81dac",
+      "name": "Individual-labo-01 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 8.51,
+      "pay_cr": 11.95,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "9aa3fc62-6072-4d40-94ce-0fecd8d8f5bf",
+      "name": "Individual-labo-02 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 9.06,
+      "pay_cr": 10.52,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "334190fc-72e2-49fd-afa0-6c896166a428",
+      "name": "Individual-labo-03 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 9.61,
+      "pay_cr": 14.5,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "f396cb25-ce0d-4271-9baf-740f6ea53a5f",
+      "name": "Individual-labo-04 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 10.16,
+      "pay_cr": 13.52,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "e4a877f2-f344-42a4-878d-450fbeb65c51",
+      "name": "Individual-labo-05 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 10.71,
+      "pay_cr": 14.07,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "81445eb6-926e-4056-943e-85df4166b2e6",
+      "name": "Individual-labo-06 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 11.27,
+      "pay_cr": 13.67,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "1fff52ce-af9f-40a1-a279-1cba87af288c",
+      "name": "Individual-labo-07 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 11.82,
+      "pay_cr": 15.58,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "575dc48d-f9dd-407c-b62f-5609b28e248c",
+      "name": "Individual-labo-08 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 12.37,
+      "pay_cr": 13.879999999999999,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "6ac5ff82-6641-4432-b091-6cc70be40725",
+      "name": "Individual-labo-09 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 12.92,
+      "pay_cr": 14.72,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "25ea763f-a0a1-4fb0-b2cd-6a3e748dfc4a",
+      "name": "Individual-labo-10 SEED_VV_ELITE_V1",
+      "type": "labour_contractor",
+      "bill_cr": 13.47,
+      "pay_cr": 15.670000000000002,
+      "status": "ADVANCE"
+    },
+    {
+      "id": "fd4f92b4-9a63-4d13-a054-50136b7d16f6",
+      "name": "Individual-staf-01 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 14.02,
+      "pay_cr": 13.76,
+      "status": "DUES"
+    },
+    {
+      "id": "9b293162-a50a-4885-a134-164ce63a4156",
+      "name": "Individual-staf-02 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 14.57,
+      "pay_cr": 14.14,
+      "status": "DUES"
+    },
+    {
+      "id": "89698a39-dfc6-429d-9dde-97f39ca0b268",
+      "name": "Individual-staf-03 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 15.12,
+      "pay_cr": 14.53,
+      "status": "DUES"
+    },
+    {
+      "id": "8512ee48-a5df-4471-8e0e-ed5d08d3da68",
+      "name": "Individual-staf-04 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 15.67,
+      "pay_cr": 14.92,
+      "status": "DUES"
+    },
+    {
+      "id": "79390f86-26cb-4acf-8374-0813f1853ced",
+      "name": "Individual-staf-05 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 16.22,
+      "pay_cr": 15.31,
+      "status": "DUES"
+    },
+    {
+      "id": "0e108b09-4b70-498a-9eac-079dc862f3c7",
+      "name": "Individual-staf-06 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 16.78,
+      "pay_cr": 15.69,
+      "status": "DUES"
+    },
+    {
+      "id": "ad84da4c-a0cb-4d0d-8b41-3c05e672e787",
+      "name": "Individual-staf-07 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 17.33,
+      "pay_cr": 16.08,
+      "status": "DUES"
+    },
+    {
+      "id": "7ce0169f-6def-4bce-af86-ba5882df69d8",
+      "name": "Individual-staf-08 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 17.88,
+      "pay_cr": 16.47,
+      "status": "DUES"
+    },
+    {
+      "id": "07588e8d-3dd2-474a-b4e5-57d843a2a135",
+      "name": "Individual-staf-09 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 18.43,
+      "pay_cr": 16.86,
+      "status": "DUES"
+    },
+    {
+      "id": "d65ab4c0-2fae-4f2d-b287-49d32ad72b10",
+      "name": "Individual-staf-10 SEED_VV_ELITE_V1",
+      "type": "staff",
+      "bill_cr": 18.98,
+      "pay_cr": 17.24,
+      "status": "DUES"
+    },
+    {
+      "id": "e9224ba4-617e-4e0d-9969-96e829254382",
+      "name": "Individual-lend-01 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 19.53,
+      "pay_cr": 17.63,
+      "status": "DUES"
+    },
+    {
+      "id": "79a90f92-6252-4789-8800-163305d3f87e",
+      "name": "Individual-lend-02 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 20.08,
+      "pay_cr": 18.02,
+      "status": "DUES"
+    },
+    {
+      "id": "045dbd06-18e7-487d-a295-a19cbe9ab060",
+      "name": "Individual-lend-03 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 20.63,
+      "pay_cr": 18.41,
+      "status": "DUES"
+    },
+    {
+      "id": "0518ad7c-0151-43eb-a9b8-a0077326d0b6",
+      "name": "Individual-lend-04 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 21.18,
+      "pay_cr": 18.8,
+      "status": "DUES"
+    },
+    {
+      "id": "7b63c510-d442-4211-a2d9-f465a3b4e037",
+      "name": "Individual-lend-05 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 21.73,
+      "pay_cr": 19.18,
+      "status": "DUES"
+    },
+    {
+      "id": "04a05c31-ce1c-4133-9333-35c6ecbc8586",
+      "name": "Individual-lend-06 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 22.29,
+      "pay_cr": 19.57,
+      "status": "DUES"
+    },
+    {
+      "id": "ee835a6f-1cef-4e4c-a9cd-5302f400c8c8",
+      "name": "Individual-lend-07 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 22.84,
+      "pay_cr": 19.96,
+      "status": "DUES"
+    },
+    {
+      "id": "4ecdbee6-93af-42b1-ba7b-592ab81a0455",
+      "name": "Individual-lend-08 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 23.39,
+      "pay_cr": 20.35,
+      "status": "DUES"
+    },
+    {
+      "id": "760c94f3-c664-4f52-8fae-5b002d82627b",
+      "name": "Individual-lend-09 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 23.94,
+      "pay_cr": 20.73,
+      "status": "DUES"
+    },
+    {
+      "id": "251a3e33-2d7d-4aa8-b80a-5569cd129a69",
+      "name": "Individual-lend-10 SEED_VV_ELITE_V1",
+      "type": "lender",
+      "bill_cr": 24.49,
+      "pay_cr": 21.12,
+      "status": "DUES"
+    },
+    {
+      "id": "09409c48-d050-4488-8f5a-0cbd51fb4118",
+      "name": "Individual-supp-01 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 25.04,
+      "pay_cr": 21.51,
+      "status": "DUES"
+    },
+    {
+      "id": "3ef3d6e3-e39d-4b2b-b3c0-068909b89764",
+      "name": "Individual-supp-02 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 25.59,
+      "pay_cr": 21.9,
+      "status": "DUES"
+    },
+    {
+      "id": "82508e8f-f066-488f-bbc4-4ba1e2cc7e2e",
+      "name": "Individual-supp-03 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 26.14,
+      "pay_cr": 22.29,
+      "status": "DUES"
+    },
+    {
+      "id": "b41d2908-daca-4ef8-b514-ce0b238debb0",
+      "name": "Individual-supp-04 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 26.69,
+      "pay_cr": 22.67,
+      "status": "DUES"
+    },
+    {
+      "id": "c7010506-7d8a-4e32-9858-18118cfa4231",
+      "name": "Individual-supp-05 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 27.24,
+      "pay_cr": 23.06,
+      "status": "DUES"
+    },
+    {
+      "id": "352e97b7-d3db-47cb-9525-76fc79482343",
+      "name": "Individual-supp-06 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 27.8,
+      "pay_cr": 23.45,
+      "status": "DUES"
+    },
+    {
+      "id": "b5d8d0fe-1bfc-43a7-bf50-130654cbd689",
+      "name": "Individual-supp-07 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 28.35,
+      "pay_cr": 23.84,
+      "status": "DUES"
+    },
+    {
+      "id": "4bef6c77-fb6b-4f25-85bd-0a543de2270b",
+      "name": "Individual-supp-08 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 28.9,
+      "pay_cr": 24.22,
+      "status": "DUES"
+    },
+    {
+      "id": "60d94ada-cae2-4fc9-aa89-026b9af15dfe",
+      "name": "Individual-supp-09 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 29.45,
+      "pay_cr": 24.61,
+      "status": "DUES"
+    },
+    {
+      "id": "24bcab9e-326d-4ba1-801a-e1b7390d5ccb",
+      "name": "Individual-supp-10 SEED_VV_ELITE_V1",
+      "type": "supplier",
+      "bill_cr": 30.0,
+      "pay_cr": 25.0,
+      "status": "DUES"
+    }
+  ],
+  "deals": [
+    {
+      "id": "dea5b2bc-2f6b-4b9a-a2fc-e055e90cb784",
+      "amount_cr": 5.0
+    },
+    {
+      "id": "d62cca62-afd0-40ca-b402-d389f126353c",
+      "amount_cr": 6.25
+    },
+    {
+      "id": "19b997b2-2108-4499-b9e7-9dd5e7b357ec",
+      "amount_cr": 7.5
+    },
+    {
+      "id": "39187564-313c-4795-9a60-779f5bf46a36",
+      "amount_cr": 8.75
+    },
+    {
+      "id": "c5e02e69-45d4-4da1-a2d3-004cab7b8acf",
+      "amount_cr": 10.0
+    }
+  ],
+  "challans_created": 40,
+  "wallets": [
+    "ecf66936-80d6-4317-ba18-765ff6c69920",
+    "2e59a73d-6177-48b4-9f89-d9999de973c6",
+    "937943b3-da84-4326-9003-7396d138eb3f",
+    "9eb51b1e-6449-4e5b-9952-ece5549b5ac5",
+    "0e1e8b0d-5e10-486b-ac81-23cffb341679"
+  ],
+  "wp": {
+    "stages_per_site": 15,
+    "months": 18
+  }
+}
