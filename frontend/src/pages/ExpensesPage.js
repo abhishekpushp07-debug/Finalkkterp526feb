@@ -6,6 +6,7 @@ import { expenseAPI, formatCurrency, formatDate } from '../services/api';
 import { Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
