@@ -1,0 +1,113 @@
+{
+  "summary": "Iteration 32: Comprehensive Salary Module V2 Testing for Company 5524. Found and FIXED a critical bug where salary payment was failing due to missing expense_no field when creating expense entries. All 39 backend tests passed. All frontend pages working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [],
+    "fixed_in_this_iteration": [
+      {
+        "endpoint": "POST /api/salary-v2/payments",
+        "issue": "Salary payment was failing with DuplicateKeyError because expense entries were missing expense_no field",
+        "fix": "Added expense_no generation via get_next_number() before inserting expense records in salary_v2.py line 444",
+        "priority": "CRITICAL - FIXED"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_salary_v2_module.py",
+    "/app/test_reports/pytest/salary_v2_iteration32.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "BUG FIX APPLIED: salary_v2.py line 444 - Added expense_no field when creating expense entries during salary payment"
+  ],
+  "updated_files": [
+    "/app/backend/routers/salary_v2.py",
+    "/app/backend/tests/test_salary_v2_module.py"
+  ],
+  "success_rate": {
+    "backend": "100% (39/39 tests passed)",
+    "frontend": "100% (all pages loading correctly)"
+  },
+  "test_credentials": {
+    "company": "code=5524, phone=7004186276 (user: Manish)"
+  },
+  "seed_data_creation": "Used existing seeded data: 2 sites, 15 items, 7 bank accounts, 8 P2 deals, 2 loans. Created test staff during pytest runs.",
+  "verified_features": {
+    "SEEDED_DATA": {
+      "sites": "2 verified (Site 5524, Site 1878)",
+      "suppliers": "15+ verified",
+      "items": "15 verified with proper units",
+      "bank_accounts": "7 verified",
+      "p2_deals": "8 verified",
+      "loans": "2 verified (90Cr@24%, 350Cr@12%)"
+    },
+    "STAFF_MASTER": {
+      "POST /api/salary-v2/staff": "PASS - Create staff with site allocations (must total 100%)",
+      "GET /api/salary-v2/staff": "PASS - List all active staff",
+      "GET /api/salary-v2/staff/{id}": "PASS - Get staff detail",
+      "PUT /api/salary-v2/staff/{id}": "PASS - Update staff details",
+      "DELETE /api/salary-v2/staff/{id}": "PASS - Delete staff",
+      "allocation_validation": "PASS - Rejects if allocation != 100%"
+    },
+    "PAYROLL_RUN": {
+      "POST /api/salary-v2/payroll/run": "PASS - Generate salary slips for a month",
+      "calculation": "PASS - Basic + HRA(10%) = Gross, minus PF/ESI = Net",
+      "skip_existing": "PASS - Skips slips for same month",
+      "site_costs": "PASS - Allocated by allocation_pct from staff master"
+    },
+    "SALARY_SLIPS": {
+      "GET /api/salary-v2/slips": "PASS - List slips with month/status filters",
+      "GET /api/salary-v2/slips/{id}": "PASS - Get slip detail with payments",
+      "PUT /api/salary-v2/slips/{id}": "PASS - Edit slip earnings/deductions (editable)",
+      "POST /api/salary-v2/slips/{id}/lock": "PASS - Lock slip",
+      "POST /api/salary-v2/slips/{id}/unlock": "PASS - Unlock slip"
+    },
+    "SALARY_PAYMENTS": {
+      "POST /api/salary-v2/payments": "PASS - Record payment (partial allowed)",
+      "payment_update": "PASS - Updates paid_amount, balance, payment_status",
+      "expense_creation": "PASS - Creates expense entries for site costs (FIXED)",
+      "GET /api/salary-v2/payments": "PASS - List payments",
+      "validation": "PASS - Rejects payment > balance"
+    },
+    "STAFF_LEDGER": {
+      "GET /api/salary-v2/ledger/{staff_id}": "PASS - Staff salary ledger with running balance"
+    },
+    "REPORTS_6": {
+      "GET /api/salary-v2/reports/catalog": "PASS - 6 reports listed",
+      "GET /api/salary-v2/reports/salary-register": "PASS - With month/site/designation/status filters",
+      "GET /api/salary-v2/reports/site-cost-summary": "PASS",
+      "GET /api/salary-v2/reports/staff-ledger-summary": "PASS",
+      "GET /api/salary-v2/reports/payment-status": "PASS",
+      "GET /api/salary-v2/reports/components-breakdown": "PASS",
+      "GET /api/salary-v2/reports/designation-summary": "PASS"
+    },
+    "DROPDOWNS": {
+      "GET /api/salary-v2/dropdown/staff": "PASS",
+      "GET /api/salary-v2/dropdown/months": "PASS"
+    },
+    "FRONTEND_PAGES": {
+      "/salary": "PASS - Salary Home with 6 navigation cards",
+      "/salary/staff": "PASS - Staff Master with table, add/edit/delete",
+      "/salary/payroll": "PASS - Payroll Run with month picker",
+      "/salary/slips": "PASS - Salary Slips with payment dialog, 25 slips shown",
+      "/salary/payments": "PASS - Payments list",
+      "/salary/ledger": "PASS - Staff Ledger with staff selector",
+      "/salary/reports": "PASS - 6 report cards",
+      "Report Detail": "PASS - Shows filters, tiles, and data table"
+    }
+  },
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Salary Module V2 fully tested and working for company 5524. Bug fixed where expense_no was missing during salary payment expense creation. All 39 backend API tests pass. Frontend pages load correctly. 25 salary slips generated, partial payments working, 6 reports with advanced filters working.",
+  "rca_of_the_issue": {
+    "bug_description": "Salary payment endpoint POST /api/salary-v2/payments was failing with MongoDB DuplicateKeyError when trying to create expense entries for site costs",
+    "root_cause": "The expenses collection has a unique compound index on (company_id, expense_no). When creating expense entries during salary payment, the code was not setting expense_no field, causing null values which conflicted with existing null expense_no records.",
+    "fix_applied": "Added expense_no generation: `expense_no = await get_next_number(cid, 'expense', 'EXP')` before inserting each expense entry in salary_v2.py line 444",
+    "verification": "Made partial payment of ₹26,743.75 successfully after fix. Payment recorded with pay_no SPAY00007/2025-26, status changed to 'partial'."
+  }
+}
