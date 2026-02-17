@@ -81,17 +81,31 @@ const WP_MatrixPage = () => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const cells = [];
+      // Save per stage (new API: PUT /stages/{id}/plan-monthly)
+      let errors = [];
       for (const row of grid.stages) {
+        const cells = [];
         for (let mi = 1; mi <= totalMonths; mi++) {
           const val = editCells[`${row.stage_id}_${mi}`] || 0;
           if (val > 0) {
-            cells.push({ stage_id: row.stage_id, month_index: mi, month_label: getMonthLabelFull(mi), planned_percent: val });
+            cells.push({ month_no: mi, planned_pct: val });
+          }
+        }
+        if (cells.length > 0) {
+          try {
+            await api.put(`/api/work-programme/stages/${row.stage_id}/plan-monthly`, { cells });
+          } catch (e) {
+            errors.push(`${row.stage_name || row.name}: ${e.response?.data?.detail || 'Failed'}`);
           }
         }
       }
-      await api.post(`/api/work-programme/sites/${siteId}/monthly-grid`, { total_months: totalMonths, cells, project_start_month: startMonth });
-      toast.success('Grid saved');
+      // Also save site config with total months
+      await api.put('/api/work-programme/site-config', { site_id: siteId, total_months: totalMonths, start_date: startMonth + '-01' });
+      if (errors.length > 0) {
+        toast.error(errors.join('; '));
+      } else {
+        toast.success('Grid saved');
+      }
       load();
     } catch (e) { toast.error(e.response?.data?.detail || 'Save failed'); }
     finally { setSaving(false); }
