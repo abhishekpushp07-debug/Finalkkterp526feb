@@ -52,6 +52,29 @@ async def create_site_transfer(request: SiteTransferRequest, user: dict = Depend
     if not request.line_items:
         raise HTTPException(status_code=400, detail="At least one item required")
 
+    # VALIDATE: Check source site has enough stock for each item
+    stock_errors = []
+    for li in request.line_items:
+        if li.quantity <= 0:
+            stock_errors.append(f"{li.item_name}: quantity must be > 0")
+            continue
+        # Find stock at source site
+        stock_record = await db.inventory_stock.find_one(
+            {"company_id": cid, "site_id": request.source_site_id, "item_name": li.item_name},
+            {"_id": 0}
+        )
+        if not stock_record and li.item_id:
+            stock_record = await db.inventory_stock.find_one(
+                {"company_id": cid, "site_id": request.source_site_id, "item_id": li.item_id},
+                {"_id": 0}
+            )
+        available = stock_record.get("quantity", 0) if stock_record else 0
+        if li.quantity > available:
+            stock_errors.append(f"{li.item_name}: requested {li.quantity} {li.unit} but only {available} available at {src['name']}")
+
+    if stock_errors:
+        raise HTTPException(status_code=400, detail="Insufficient stock at source site: " + "; ".join(stock_errors))
+
     transfer_no = await get_next_number(cid, "site_transfer", "ST")
     total = sum(li.amount for li in request.line_items)
 
