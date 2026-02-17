@@ -94,7 +94,7 @@ async def s2_upcoming_need(site_id: str, window_months: int = 3, user: dict = De
     d = await _get_wp_data(cid, site_id)
     stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
     # Calculate need for next N months based on planned% and target qty
-    # Need = target_qty × (planned_pct for upcoming months / 100)
+    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
     plan_by_stage = {}
     for p in d["plans"]:
         plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
