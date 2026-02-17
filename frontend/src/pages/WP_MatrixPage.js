@@ -113,7 +113,7 @@ const WP_MatrixPage = () => {
 
   const handleAddStage = async () => {
     try {
-      await api.post(`/api/work-programme/sites/${siteId}/stages`, newStage);
+      await api.post(`/api/work-programme/stages?site_id=${siteId}`, { stage_name: newStage.name, color: '#3b82f6' });
       toast.success('Stage created');
       setShowAddStage(false);
       setNewStage({ name: '', planned_start_month: 1, planned_end_month: totalMonths });
