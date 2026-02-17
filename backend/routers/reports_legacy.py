@@ -160,7 +160,7 @@ async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Opt
         receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(5000)
         total_debit = sum(p.get("amount", 0) for p in payments)
         total_credit = sum(r.get("net_amount", 0) for r in receipts)
-        results.append({"bank_id": bank["id"], "bank_name": bank["bank_name"], "account_no": bank.get("account_no", ""), "opening_balance": bank.get("opening_balance", 0), "total_debit": total_debit, "total_credit": total_credit, "closing_balance": bank.get("opening_balance", 0) + total_credit - total_debit, "transactions": len(payments) + len(receipts)})
+        results.append({"bank_id": bank["id"], "bank_name": bank.get("bank_name", bank.get("name", "")), "account_no": bank.get("account_no", bank.get("account_number", "")), "opening_balance": bank.get("opening_balance", 0), "total_debit": total_debit, "total_credit": total_credit, "closing_balance": bank.get("opening_balance", 0) + total_credit - total_debit, "transactions": len(payments) + len(receipts)})
     return {"banks": results, "total_balance": sum(r["closing_balance"] for r in results)}
 
 @router.get("/reports/checking-summary")
