@@ -1,0 +1,96 @@
+{
+  "perf": {
+    "/api/health": {
+      "p50": 11,
+      "p95": 13,
+      "slo": 500,
+      "status": "PASS"
+    },
+    "/api/dashboard/stats": {
+      "p50": 12,
+      "p95": 12,
+      "slo": 500,
+      "status": "PASS"
+    },
+    "/api/bills": {
+      "p50": 14,
+      "p95": 14,
+      "slo": 500,
+      "status": "PASS"
+    },
+    "/api/challans": {
+      "p50": 14,
+      "p95": 15,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/payments": {
+      "p50": 14,
+      "p95": 15,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/expenses": {
+      "p50": 13,
+      "p95": 14,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/sites": {
+      "p50": 13,
+      "p95": 20,
+      "slo": 500,
+      "status": "PASS"
+    },
+    "/api/users": {
+      "p50": 13,
+      "p95": 13,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/masters/smart/parties?search=a&limit=20": {
+      "p50": 13,
+      "p95": 13,
+      "slo": 500,
+      "status": "PASS"
+    },
+    "/api/masters/smart/items?search=a&limit=20": {
+      "p50": 13,
+      "p95": 13,
+      "slo": 500,
+      "status": "PASS"
+    },
+    "/api/simple-reports/catalog": {
+      "p50": 13,
+      "p95": 13,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/work-programme/templates": {
+      "p50": 14,
+      "p95": 14,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/wp-reports/catalog": {
+      "p50": 13,
+      "p95": 13,
+      "slo": 2000,
+      "status": "PASS"
+    },
+    "/api/outstanding/payables": {
+      "p50": 15,
+      "p95": 16,
+      "slo": 2000,
+      "status": "PASS"
+    }
+  },
+  "load": {
+    "requests": 100,
+    "errors": 0,
+    "err_rate": 0.0,
+    "p50": 99,
+    "p95": 188,
+    "p99": 224
+  }
+}
