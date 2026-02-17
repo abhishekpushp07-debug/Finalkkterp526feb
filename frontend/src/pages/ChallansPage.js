@@ -85,10 +85,13 @@ const ChallansPage = () => {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
-        <Select value={filters.site_id || "all"} onValueChange={v => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}>
-          <SelectTrigger className="h-9"><SelectValue placeholder="All Sites" /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-        </Select>
+        <MultiSelectDropdown
+          options={sites.map(s => ({ value: s.id, label: s.name }))}
+          selected={filters.site_ids}
+          onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
+          placeholder="All Sites"
+          allLabel="All Sites"
+        />
         <Select value={filters.status || "all"} onValueChange={v => setFilters(f => ({ ...f, status: v === "all" ? "" : v }))}>
           <SelectTrigger className="h-9"><SelectValue placeholder="All Status" /></SelectTrigger>
           <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="pending">Pending</SelectItem><SelectItem value="approved">Approved</SelectItem><SelectItem value="converted">Converted</SelectItem></SelectContent>
