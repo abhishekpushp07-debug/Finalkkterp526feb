@@ -13,6 +13,82 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
+const MaterialsTable = ({ stageId, monthIndex }) => {
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    api.get(`/api/work-programme/stages/${stageId}/materials/${monthIndex}`).then(r => setData(r.data)).catch(() => {});
+  }, [stageId, monthIndex]);
+  if (!data) return <div className="p-4 text-center text-slate-400 text-sm">Loading...</div>;
+  const boqMap = {};
+  for (const b of (data.boq_items || [])) boqMap[b.id] = b;
+  const expMap = {};
+  for (const e of (data.expected || [])) expMap[e.boq_item_id] = e;
+  const tgtMap = {};
+  for (const t of (data.targets || [])) tgtMap[t.boq_item_id] = t;
+  const achMap = {};
+  for (const a of (data.achieved || [])) achMap[a.boq_item_id] = a;
+  const rows = Object.values(boqMap);
+  if (rows.length === 0) return <div className="p-4 text-center text-slate-400 text-sm">No BOQ items</div>;
+  return (
+    <table className="w-full text-xs">
+      <thead className="bg-slate-800 text-white"><tr><th className="p-2 text-left">Item</th><th className="p-2">Unit</th><th className="p-2 text-right">BOQ Total</th><th className="p-2 text-right text-blue-300">Expected</th><th className="p-2 text-right text-amber-300">Target</th><th className="p-2 text-right text-emerald-300">Achieved</th><th className="p-2 text-right">Variance</th></tr></thead>
+      <tbody>
+        {rows.map(b => {
+          const exp = expMap[b.id]; const tgt = tgtMap[b.id]; const ach = achMap[b.id];
+          const varPct = ach?.variance_pct || 0;
+          return (
+            <tr key={b.id} className="border-b border-slate-50">
+              <td className="p-2 font-medium">{b.item_name}</td>
+              <td className="p-2 text-center text-slate-500">{b.unit}</td>
+              <td className="p-2 text-right text-slate-500">{b.quantity}</td>
+              <td className="p-2 text-right text-blue-600 font-medium">{exp?.expected_qty || '-'}</td>
+              <td className="p-2 text-right text-amber-600 font-medium">{tgt?.target_qty || '-'}</td>
+              <td className="p-2 text-right text-emerald-600 font-bold">{ach?.achieved_qty || '-'}</td>
+              <td className={`p-2 text-right font-bold ${varPct < -5 ? 'text-red-600' : varPct > 5 ? 'text-emerald-600' : 'text-slate-500'}`}>{varPct ? `${varPct}%` : '-'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+};
+
+const HistoryTab = ({ stageId }) => {
+  const [history, setHistory] = useState(null);
+  useEffect(() => {
+    api.get(`/api/work-programme/stages/${stageId}/history`).then(r => setHistory(r.data)).catch(() => {});
+  }, [stageId]);
+  if (!history) return <div className="p-4 text-center"><Loader2 className="w-5 h-5 animate-spin mx-auto" /></div>;
+  return (
+    <div className="glass-card p-4 space-y-3">
+      <h3 className="font-bold text-slate-700">History & Approvals</h3>
+      {history.approvals?.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-slate-500 uppercase">Approval History</p>
+          {history.approvals.map(a => (
+            <div key={a.id} className="flex items-center justify-between p-2 bg-white border rounded text-sm">
+              <span className="capitalize">{a.entity_type?.replace(/_/g, ' ')}</span>
+              <span className={`px-2 py-0.5 rounded text-xs ${a.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : a.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{a.status}</span>
+              <span className="text-xs text-slate-400">{a.requested_at?.slice(0, 10)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {history.history?.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-slate-500 uppercase">Audit Trail</p>
+          {history.history.map((h, i) => (
+            <div key={i} className="p-2 bg-white border rounded text-xs text-slate-600">
+              <span className="font-medium">{h.action}</span> by {h.user_name || 'system'} — {h.created_at?.slice(0, 16).replace('T', ' ')}
+            </div>
+          ))}
+        </div>
+      )}
+      {(!history.approvals?.length && !history.history?.length) && <p className="text-sm text-slate-400 text-center py-4">No history yet</p>}
+    </div>
+  );
+};
+
 const WP_StageDetailPage = () => {
   const { stageId } = useParams();
   const navigate = useNavigate();
