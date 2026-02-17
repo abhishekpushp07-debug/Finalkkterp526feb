@@ -337,10 +337,10 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     if not before.get("source_challan_id"):
         for line in before.get("line_items", []):
             if line.get("item_name") and line.get("quantity", 0) > 0:
-                await update_stock(user["company_id"], before["site_id"], line.get("item_id", ""), line["item_name"], line.get("unit", "nos"), -line["quantity"])
+                await update_stock(user["company_id"], before["site_id"], line.get("item_id", ""), line["item_name"], line.get("unit", "nos"), -line["quantity"], 0, line.get("wp_stage_id"))
         for line in request.line_items:
             if line.item_name and line.quantity > 0:
-                await update_stock(user["company_id"], request.site_id, line.item_id or "", line.item_name, line.unit, line.quantity, line.rate)
+                await update_stock(user["company_id"], request.site_id, line.item_id or "", line.item_name, line.unit, line.quantity, line.rate, line.wp_stage_id)
     await db.bills.update_one({"id": bill_id}, {"$set": update_data})
     return {"message": "Bill updated"}
 
