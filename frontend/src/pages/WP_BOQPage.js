@@ -51,8 +51,8 @@ const WP_BOQPage = () => {
   };
 
   const deleteItem = async (stageId, boqId) => {
-    await api.delete(`/api/work-programme/boq/${boqId}`);
-    const br = await api.get(`/api/work-programme/stages/${stageId}/boq`);
+    await api.delete(`/api/work-programme/stages/${stageId}/materials/${boqId}`);
+    const br = await api.get(`/api/work-programme/stages/${stageId}/materials`);
     setBoqData(prev => ({ ...prev, [stageId]: br.data }));
     toast.success('Deleted');
   };
