@@ -39,9 +39,13 @@ const WP_BOQPage = () => {
   }, [siteId]);
 
   const addItem = async () => {
-    await api.post(`/api/work-programme/stages/${showAdd}/boq`, form);
+    await api.post(`/api/work-programme/stages/${showAdd}/materials`, {
+      item_name: form.item_name, uom: form.unit,
+      planned_qty: form.quantity, planned_amt: form.quantity * form.unit_cost,
+      target_qty: form.quantity, target_amt: form.quantity * form.unit_cost,
+    });
     toast.success('Added');
-    const br = await api.get(`/api/work-programme/stages/${showAdd}/boq`);
+    const br = await api.get(`/api/work-programme/stages/${showAdd}/materials`);
     setBoqData(prev => ({ ...prev, [showAdd]: br.data }));
     setShowAdd(null); setForm({ item_name: '', unit: 'MT', quantity: 0, unit_cost: 0, category: 'structural' });
   };
