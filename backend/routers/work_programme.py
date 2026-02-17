@@ -481,10 +481,10 @@ async def manual_executed_entry(req: ManualExecuted, user: dict = Depends(get_cu
 # ═══ HELPER ENDPOINTS (READ-ONLY from ERP, for WP frontend) ═══
 
 @router.get("/helpers/site-achieved-suggestion")
-async def site_achieved_suggestion(site_id: str, item_id: str, month_from: Optional[str] = None, month_to: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """Suggest achieved qty for a site+item from inventory movements (consumption/issue)."""
+async def site_achieved_suggestion(site_id: str, item_id: str, stage_id: Optional[str] = None, month_from: Optional[str] = None, month_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Suggest achieved qty for a site+item+stage from inventory movements (stage-tagged)."""
     cid = user["company_id"]
-    q = {"company_id": cid, "site_id": site_id, "txn_type": {"$in": ["consumption", "bill_receive", "grn_receive"]}}
+    q = {"company_id": cid, "site_id": site_id}
     if month_from:
         q["txn_date"] = {"$gte": month_from}
     if month_to:
@@ -494,16 +494,22 @@ async def site_achieved_suggestion(site_id: str, item_id: str, month_from: Optio
     total_amt = 0
     for txn in txns:
         for ti in txn.get("items", []):
-            if ti.get("item_id") == item_id or ti.get("item_name") == item_id:
-                qty = abs(ti.get("quantity", 0))
-                total_qty += qty
-                total_amt += qty * ti.get("rate", 0)
+            # Match item
+            if ti.get("item_id") != item_id and ti.get("item_name") != item_id:
+                continue
+            # Match stage if specified — use wp_stage_id tag on the line item
+            if stage_id:
+                item_stage = ti.get("wp_stage_id") or txn.get("wp_stage_id")
+                if item_stage and item_stage != stage_id:
+                    continue  # Skip items tagged to different stage
+            qty = abs(ti.get("quantity", 0))
+            total_qty += qty
+            total_amt += qty * ti.get("rate", 0)
     return {
-        "item_id": item_id, "site_id": site_id,
+        "item_id": item_id, "site_id": site_id, "stage_id": stage_id,
         "suggested_qty": round(total_qty, 3),
         "suggested_amt": round(total_amt, 2),
-        "qty_source": "site_movements",
-        "txn_count": len(txns),
+        "qty_source": "site_stage_movements" if stage_id else "site_movements",
     }
 
 
