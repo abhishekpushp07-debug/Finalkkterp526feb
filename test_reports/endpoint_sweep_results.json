@@ -1,23 +1,9 @@
 {
   "total": 327,
-  "passed": 305,
-  "failed": 3,
+  "passed": 307,
+  "failed": 1,
   "skipped": 19,
   "errors": [
-    {
-      "endpoint": "GET /api/p2-reports/commission-cost",
-      "module": "p2_reports",
-      "status": 520,
-      "resolved": "/api/p2-reports/commission-cost",
-      "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-"
-    },
-    {
-      "endpoint": "GET /api/p2-reports/deal-summary",
-      "module": "p2_reports",
-      "status": 520,
-      "resolved": "/api/p2-reports/deal-summary",
-      "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-"
-    },
     {
       "endpoint": "GET /api/ledgers/{party_id}/export/{fmt}",
       "module": "transactions",
