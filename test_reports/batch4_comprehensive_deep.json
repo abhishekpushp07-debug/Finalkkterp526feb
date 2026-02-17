@@ -1,21 +1,5 @@
 {
-  "passed": 67,
-  "failed": 3,
-  "bugs": [
-    {
-      "t": "BillsAn count=5",
-      "e": 5,
-      "a": 0
-    },
-    {
-      "t": "BillsAn total=7652500",
-      "e": 7652500,
-      "a": 0
-    },
-    {
-      "t": "PayAn total=2500000",
-      "e": 2500000,
-      "a": 0
-    }
-  ]
+  "passed": 72,
+  "failed": 0,
+  "bugs": []
 }
