@@ -79,7 +79,14 @@ const ExpensesPage = () => {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
-        <Select value={filters.site_id || "all"} onValueChange={v => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger><SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select>
+        <MultiSelectDropdown
+          options={sites.map(s => ({ value: s.id, label: s.name }))}
+          selected={filters.site_ids}
+          onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
+          placeholder="All Sites"
+          allLabel="All Sites"
+          data-testid="filter-site"
+        />
         <Select value={filters.category || "all"} onValueChange={v => setFilters(f => ({ ...f, category: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-category"><SelectValue placeholder="All Categories" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem>{EXPENSE_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
         <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-checked"><SelectValue placeholder="Status" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent></Select>
         <div className="flex gap-1">
