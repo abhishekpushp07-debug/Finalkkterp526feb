@@ -130,11 +130,13 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
     await db.audit_logs.insert_one(log)
 
 
-async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0):
-    """Update inventory_stock materialized view"""
-    existing = await db.inventory_stock.find_one(
-        {"company_id": company_id, "site_id": site_id, "item_id": item_id}, {"_id": 0}
-    )
+async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0, wp_stage_id: str = None):
+    """Update inventory_stock materialized view. If wp_stage_id provided, stock is tracked per stage."""
+    query = {"company_id": company_id, "site_id": site_id, "item_id": item_id}
+    if wp_stage_id:
+        query["wp_stage_id"] = wp_stage_id
+
+    existing = await db.inventory_stock.find_one(query, {"_id": 0})
     if existing:
         new_qty = existing.get("quantity", 0) + qty_change
         if qty_change > 0 and rate > 0:
@@ -145,13 +147,14 @@ async def update_stock(company_id: str, site_id: str, item_id: str, item_name: s
         else:
             avg_rate = existing.get("avg_rate", 0)
         await db.inventory_stock.update_one(
-            {"company_id": company_id, "site_id": site_id, "item_id": item_id},
+            query,
             {"$set": {"quantity": new_qty, "avg_rate": avg_rate, "value": new_qty * avg_rate, "updated_at": datetime.now(timezone.utc).isoformat()}}
         )
     else:
         await db.inventory_stock.insert_one({
             "id": str(uuid.uuid4()), "company_id": company_id, "site_id": site_id,
             "item_id": item_id, "item_name": item_name, "unit": unit,
+            "wp_stage_id": wp_stage_id,
             "quantity": max(0, qty_change), "avg_rate": rate, "value": max(0, qty_change) * rate,
             "min_stock": 0, "reorder_level": 0,
             "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
