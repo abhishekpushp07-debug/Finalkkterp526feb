@@ -22,12 +22,21 @@ const WP_ReportsPage = () => {
 
   useEffect(() => { api.get('/api/wp-reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);
 
+  const [selectedSites, setSelectedSites] = useState([]);
+
+  const toggleSite = (id) => {
+    setSelectedSites(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
+  };
+
   const loadReport = async (rpt) => {
-    if (!siteId && !['multi-site-portfolio','supplier-performance','kpi-dashboard'].includes(rpt.id)) { toast.error('Select a site first'); return; }
+    const siteIds = selectedSites.length > 0 ? selectedSites : (siteId ? [siteId] : []);
+    if (siteIds.length === 0 && !['multi-site-portfolio','supplier-performance','kpi-dashboard'].includes(rpt.id)) {
+      toast.error('Select at least one site'); return;
+    }
     setActiveReport(rpt); setLoading(true);
     try {
-      const params = siteId ? `?site_id=${siteId}` : '';
-      const extra = rpt.id === 'stage-burn-rate' ? '' : '';
+      // For multi-site: call per site and merge, or use first site
+      const params = siteIds.length > 0 ? `?site_id=${siteIds[0]}` : '';
       const r = await api.get(`/api/wp-reports${rpt.endpoint}${params}`);
       setReportData(r.data);
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); setReportData(null); }
