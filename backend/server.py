@@ -350,6 +350,9 @@ app.include_router(salary_router)
 from routers.backup import router as backup_router
 app.include_router(backup_router)
 
+from routers.work_programme import router as wp_router
+app.include_router(wp_router)
+
 
 # CORS
 app.add_middleware(
