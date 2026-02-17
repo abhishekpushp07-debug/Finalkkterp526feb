@@ -24,6 +24,7 @@ class TransferLineItem(BaseModel):
     quantity: float = 0
     rate: float = 0
     amount: float = 0
+    wp_stage_id: Optional[str] = None
 
 
 class SiteTransferRequest(BaseModel):
