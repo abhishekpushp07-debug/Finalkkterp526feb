@@ -1,0 +1,192 @@
+{
+  "passed": 27,
+  "failed": 4,
+  "details": [
+    {
+      "test": "Bill 1 created",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Bill 2 created",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Bill 3 created",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A Cement qty",
+      "expected": 100.0,
+      "actual": 100.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A TMT qty",
+      "expected": 50.0,
+      "actual": 50.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A Sand qty",
+      "expected": 300.0,
+      "actual": 300.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site B Sand qty",
+      "expected": 500.0,
+      "actual": 500.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site B Cement qty",
+      "expected": 200.0,
+      "actual": 200.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Transfer created",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Transfer completed",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A Cement after transfer",
+      "expected": 70.0,
+      "actual": 70.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site B Cement after transfer",
+      "expected": 230.0,
+      "actual": 230.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A TMT unchanged",
+      "expected": 50.0,
+      "actual": 50.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A Sand unchanged",
+      "expected": 300.0,
+      "actual": 300.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Income entry at Site A = 228000",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Cost entry at Site B = 228000",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Salary gross for Amit Kumar",
+      "expected": 38500.0,
+      "actual": 43500.0,
+      "status": "FAIL"
+    },
+    {
+      "test": "Salary net for Amit Kumar",
+      "expected": 38500.0,
+      "actual": 43500.0,
+      "status": "FAIL"
+    },
+    {
+      "test": "Site cost allocation 70%",
+      "expected": 26950.0,
+      "actual": 30450.0,
+      "status": "FAIL"
+    },
+    {
+      "test": "Site cost allocation 30%",
+      "expected": 11550.0,
+      "actual": 13050.0,
+      "status": "FAIL"
+    },
+    {
+      "test": "System bill total >= our bills",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "KPI transfer count >= 1",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Depreciation impact includes our -12000",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Salary register has data",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Salary register total_net > 0",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Site cost report has data",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Inventory by-site report has data",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "All bills >= both sites",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Both sites = A + B",
+      "expected": 7,
+      "actual": 7,
+      "status": "PASS"
+    },
+    {
+      "test": "Site A bills >= 2 (bill 1 + bill 3)",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Site B bills >= 1 (bill 2)",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    }
+  ]
+}
