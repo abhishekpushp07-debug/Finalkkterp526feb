@@ -417,7 +417,9 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
 @router.get("/expenses")
 async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("expense_view"))):
     query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
+    if site_id:
+        ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
     if category: query["category"] = category
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["expense_date"] = {"$gte": from_date}
