@@ -1,0 +1,620 @@
+{
+  "passed": 92,
+  "failed": 5,
+  "failures": [
+    {
+      "t": "Payment count >= 3",
+      "e": true,
+      "a": false,
+      "s": "F"
+    },
+    {
+      "t": "Payment total = 2523100",
+      "e": 2523100,
+      "a": 2500000.0,
+      "s": "F"
+    },
+    {
+      "t": "Sup1 payable = 4041000",
+      "e": 4041000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Sup2 payable = 802000",
+      "e": 802000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Cement has rate history",
+      "e": true,
+      "a": false,
+      "s": "F"
+    }
+  ],
+  "all": [
+    {
+      "t": "Bill register count >= 4",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Bill register total >= 7343000",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Site A bill total = 6041000",
+      "e": 6041000,
+      "a": 6041000.0,
+      "s": "P"
+    },
+    {
+      "t": "Site B bill total = 1606000",
+      "e": 1606000,
+      "a": 1606000.0,
+      "s": "P"
+    },
+    {
+      "t": "Challan count >= 1",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Challan total >= 5500",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Payment count >= 3",
+      "e": true,
+      "a": false,
+      "s": "F"
+    },
+    {
+      "t": "Payment total = 2523100",
+      "e": 2523100,
+      "a": 2500000.0,
+      "s": "F"
+    },
+    {
+      "t": "Expense count >= 1",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Expense includes fuel 15000",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Sup1 payable = 4041000",
+      "e": 4041000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Sup2 payable = 802000",
+      "e": 802000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Site profit report loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Checking summary loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Inv by site has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Inv by item has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "TMT total qty = 80",
+      "e": 80,
+      "a": 80.0,
+      "s": "P"
+    },
+    {
+      "t": "Cement total qty = 250",
+      "e": 250,
+      "a": 250.0,
+      "s": "P"
+    },
+    {
+      "t": "Valuation report has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Rate history has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Cement has rate history",
+      "e": true,
+      "a": false,
+      "s": "F"
+    },
+    {
+      "t": "Stock movement has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Supplier purchase has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Inventory transfers has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Transfer count = 1",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "Transfer total value = 304000",
+      "e": 304000,
+      "a": 304000.0,
+      "s": "P"
+    },
+    {
+      "t": "By source has 1 row",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "Source = Site 5524",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Source value = 304000",
+      "e": 304000,
+      "a": 304000.0,
+      "s": "P"
+    },
+    {
+      "t": "By dest has 1 row",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "Dest = Site 1878",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "By item has 1 row",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "Item = Cement",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Qty = 40",
+      "e": 40,
+      "a": 40.0,
+      "s": "P"
+    },
+    {
+      "t": "Register has >= 1",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Value impact loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "KPI1 transfers=1",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "KPI1 value=304000",
+      "e": 304000,
+      "a": 304000.0,
+      "s": "P"
+    },
+    {
+      "t": "KPI2 sites involved=2",
+      "e": 2,
+      "a": 2,
+      "s": "P"
+    },
+    {
+      "t": "KPI3 unique items=1",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "KPI4 income=304000",
+      "e": 304000,
+      "a": 304000.0,
+      "s": "P"
+    },
+    {
+      "t": "KPI5 cost=304000",
+      "e": 304000,
+      "a": 304000.0,
+      "s": "P"
+    },
+    {
+      "t": "KPI6 base value=320000",
+      "e": 320000,
+      "a": 320000.0,
+      "s": "P"
+    },
+    {
+      "t": "KPI6 final value=304000",
+      "e": 304000,
+      "a": 304000.0,
+      "s": "P"
+    },
+    {
+      "t": "KPI6 dep impact=-16000",
+      "e": -16000,
+      "a": -16000.0,
+      "s": "P"
+    },
+    {
+      "t": "KPI7 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "KPI8 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Sal register count=2",
+      "e": 2,
+      "a": 2,
+      "s": "P"
+    },
+    {
+      "t": "Total gross=88000",
+      "e": 88000,
+      "a": 88000.0,
+      "s": "P"
+    },
+    {
+      "t": "Total net=88000",
+      "e": 88000,
+      "a": 88000.0,
+      "s": "P"
+    },
+    {
+      "t": "Total paid=23100",
+      "e": 23100,
+      "a": 23100.0,
+      "s": "P"
+    },
+    {
+      "t": "Total balance=64900",
+      "e": 64900,
+      "a": 64900.0,
+      "s": "P"
+    },
+    {
+      "t": "Site cost has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Site 1878 salary cost=61050",
+      "e": 61050,
+      "a": 61050.0,
+      "s": "P"
+    },
+    {
+      "t": "Site 5524 salary cost=26950",
+      "e": 26950,
+      "a": 26950.0,
+      "s": "P"
+    },
+    {
+      "t": "Paid count=0",
+      "e": 0,
+      "a": 0,
+      "s": "P"
+    },
+    {
+      "t": "Partial count=1",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "Unpaid count=1",
+      "e": 1,
+      "a": 1,
+      "s": "P"
+    },
+    {
+      "t": "Total earnings=88000",
+      "e": 88000,
+      "a": 88000.0,
+      "s": "P"
+    },
+    {
+      "t": "Total deductions=0",
+      "e": 0,
+      "a": 0,
+      "s": "P"
+    },
+    {
+      "t": "Basic total=80000",
+      "e": 80000,
+      "a": 80000.0,
+      "s": "P"
+    },
+    {
+      "t": "HRA total=8000",
+      "e": 8000,
+      "a": 8000.0,
+      "s": "P"
+    },
+    {
+      "t": "Designation report has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Staff ledger count >= 2",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Total outstanding=64900",
+      "e": 64900,
+      "a": 64900.0,
+      "s": "P"
+    },
+    {
+      "t": "Expense by site has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Expense by category has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Monthly trend loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP R1 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP M1 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP M2 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP M3 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP progress loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP 3 stages",
+      "e": 3,
+      "a": 3,
+      "s": "P"
+    },
+    {
+      "t": "WP inv match loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "P2 deal summary loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "P2 deals >= 8",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "P2 pending loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "P2 commission loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Detailed Bills loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Detailed Challans loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Detailed Payments loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Detailed Expenses loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple reports catalog",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple money-summary loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple cashflow loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple gross-profit loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Comprehensive catalog loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Dashboard stats loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Dashboard analytics loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Audit logs exist",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Audit has bill entries",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Audit has salary entries",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Sup1 ledger has entries",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Sup1 ledger closing = 4041000",
+      "e": 4041000,
+      "a": 4041000.0,
+      "s": "P"
+    },
+    {
+      "t": "Roznamcha catalog loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FD/BG catalog loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    }
+  ]
+}
