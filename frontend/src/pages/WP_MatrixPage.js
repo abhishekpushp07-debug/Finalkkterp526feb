@@ -165,10 +165,12 @@ const WP_MatrixPage = () => {
         </div>
         <div className="flex items-center gap-2">
           <Input type="month" value={startMonth} onChange={e => setStartMonth(e.target.value)} className="w-36 h-10 text-sm" data-testid="wp-start-month" />
-          <div className="flex items-center gap-1">
-            <Input type="number" value={totalMonths} onChange={e => setTotalMonths(Math.max(1, Math.min(60, parseInt(e.target.value) || 18)))} className="w-16 h-10 text-sm text-center font-bold" min={1} max={60} data-testid="wp-total-months" />
-            <span className="text-xs text-slate-500">months</span>
+          <div className="flex items-center gap-0 border rounded-lg overflow-hidden">
+            <button onClick={() => setTotalMonths(Math.max(1, totalMonths - 1))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">−</button>
+            <Input type="number" value={totalMonths} onChange={e => setTotalMonths(Math.max(1, Math.min(60, parseInt(e.target.value) || 18)))} className="w-14 h-10 text-sm text-center font-bold border-0 rounded-none" min={1} max={60} data-testid="wp-total-months" />
+            <button onClick={() => setTotalMonths(Math.min(60, totalMonths + 1))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">+</button>
           </div>
+          <span className="text-xs text-slate-500">months</span>
           <Button variant="outline" size="sm" onClick={() => setShowAddStage(true)} data-testid="wp-add-stage"><Plus className="w-4 h-4 mr-1" />Add Stage</Button>
           <Button onClick={handleSave} disabled={saving} className="bg-violet-600 hover:bg-violet-700" data-testid="wp-save-grid">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}Save
