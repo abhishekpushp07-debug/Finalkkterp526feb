@@ -184,6 +184,22 @@ const WP_StageDetailPage = () => {
         </div>
       )}
 
+      {/* Tab: Materials (4-column per active month) */}
+      {tab === 'materials' && (
+        <div className="space-y-3">
+          {month_plans.filter(p => p.planned_percent > 0).map(p => (
+            <div key={p.id} className="glass-card overflow-hidden">
+              <div className="p-3 bg-slate-50 border-b font-medium text-sm">Month {p.month_index} ({p.month_label}) — {p.planned_percent}% planned</div>
+              <MaterialsTable stageId={stageId} monthIndex={p.month_index} token={null} />
+            </div>
+          ))}
+          {month_plans.filter(p => p.planned_percent > 0).length === 0 && <p className="text-center text-slate-400 py-8">No months with planned work. Set monthly % in the grid first.</p>}
+        </div>
+      )}
+
+      {/* Tab: History */}
+      {tab === 'history' && <HistoryTab stageId={stageId} />}
+
       {/* Dialogs */}
       <Dialog open={showPrereq} onOpenChange={setShowPrereq}>
         <DialogContent><DialogHeader><DialogTitle>Add Prerequisite</DialogTitle></DialogHeader>
