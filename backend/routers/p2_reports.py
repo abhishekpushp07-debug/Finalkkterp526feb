@@ -65,7 +65,7 @@ async def pending_deals(party_ids: Optional[str] = None, date_from: Optional[str
             age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
         except Exception:
             age = 0
-        data.append({"party": d.get("counterparty_name", ""), "deal_date": d["deal_date"], "net_receivable": d["net_receivable_amount"], "received": d.get("received_total", 0), "pending": d.get("pending_amount", 0), "age_days": age})
+        data.append({"party": d.get("counterparty_name", d.get("party_name", "")), "deal_date": d.get("deal_date", ""), "net_receivable": d.get("net_receivable_amount", 0), "received": d.get("received_total", 0), "pending": d.get("pending_amount", 0), "age_days": age})
     data.sort(key=lambda x: x["pending"], reverse=True)
 
     return {
