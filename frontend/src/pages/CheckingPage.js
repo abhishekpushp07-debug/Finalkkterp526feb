@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { useSite } from '../context/SiteContext';
 import { Input } from '../components/ui/input';
 import { AdvancedFilters } from '../components/AdvancedFilters';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { Search } from 'lucide-react';
 
 const COOLDOWN_SECONDS = 30;
