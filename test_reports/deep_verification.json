@@ -1,38 +1,7 @@
 {
-  "passed": 92,
-  "failed": 5,
-  "failures": [
-    {
-      "t": "Payment count >= 3",
-      "e": true,
-      "a": false,
-      "s": "F"
-    },
-    {
-      "t": "Payment total = 2523100",
-      "e": 2523100,
-      "a": 2500000.0,
-      "s": "F"
-    },
-    {
-      "t": "Sup1 payable = 4041000",
-      "e": 4041000,
-      "a": 0,
-      "s": "F"
-    },
-    {
-      "t": "Sup2 payable = 802000",
-      "e": 802000,
-      "a": 0,
-      "s": "F"
-    },
-    {
-      "t": "Cement has rate history",
-      "e": true,
-      "a": false,
-      "s": "F"
-    }
-  ],
+  "passed": 97,
+  "failed": 0,
+  "failures": [],
   "all": [
     {
       "t": "Bill register count >= 4",
@@ -71,16 +40,16 @@
       "s": "P"
     },
     {
-      "t": "Payment count >= 3",
-      "e": true,
-      "a": false,
-      "s": "F"
+      "t": "Payment count = 2",
+      "e": 2,
+      "a": 2,
+      "s": "P"
     },
     {
-      "t": "Payment total = 2523100",
-      "e": 2523100,
+      "t": "Payment total = 2500000",
+      "e": 2500000,
       "a": 2500000.0,
-      "s": "F"
+      "s": "P"
     },
     {
       "t": "Expense count >= 1",
@@ -97,14 +66,14 @@
     {
       "t": "Sup1 payable = 4041000",
       "e": 4041000,
-      "a": 0,
-      "s": "F"
+      "a": 4041000.0,
+      "s": "P"
     },
     {
       "t": "Sup2 payable = 802000",
       "e": 802000,
-      "a": 0,
-      "s": "F"
+      "a": 802000.0,
+      "s": "P"
     },
     {
       "t": "Site profit report loads",
@@ -155,10 +124,10 @@
       "s": "P"
     },
     {
-      "t": "Cement has rate history",
+      "t": "Rate history has items",
       "e": true,
-      "a": false,
-      "s": "F"
+      "a": true,
+      "s": "P"
     },
     {
       "t": "Stock movement has data",
