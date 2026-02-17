@@ -91,11 +91,14 @@ const LoginPage = () => {
 
       <div className="hidden lg:flex flex-1 relative">
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1620562378651-e610bf63da00?auto=format&fit=crop&w=1200&q=80')` }} />
-        <div className="absolute inset-0 bg-gradient-to-br from-sky-600/80 via-sky-500/70 to-pink-500/80" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-700/80 via-purple-500/70 to-orange-500/80" />
         <div className="relative z-10 flex items-center justify-center p-12">
           <div className="text-center text-white">
-            <h2 className="text-4xl font-bold mb-4">Construct ERP</h2>
-            <p className="text-xl text-white/90 max-w-md">Streamline your construction business with powerful tools for managing sites, bills, and payments.</p>
+            <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-purple-600 to-orange-500 flex items-center justify-center shadow-2xl">
+              <span className="text-4xl font-black text-white tracking-tight">SP</span>
+            </div>
+            <h2 className="text-4xl font-bold mb-4">sitepe</h2>
+            <p className="text-xl text-white/90 max-w-md">Construction management simplified. Sites, bills, payments — all in one place.</p>
           </div>
         </div>
       </div>
