@@ -237,9 +237,13 @@ const WP_MaterialPlanningPage = () => {
                       <td className="p-2 text-right text-amber-700 font-medium">{m.target_qty || '-'}</td>
                       <td className="p-2 text-right text-amber-600 text-xs">{m.target_amt ? formatCurrency(m.target_amt) : '-'}</td>
                       <td className="p-2 text-right text-emerald-700 font-bold">{m.executed_qty || '-'}</td>
-                      <td className="p-2 text-right text-emerald-600 text-xs">{m.executed_amt ? formatCurrency(m.executed_amt) : '-'}</td>
+                      <td className="p-2 text-right text-emerald-600 text-xs font-bold">{m.executed_amt ? formatCurrency(m.executed_amt) : '-'}</td>
                       <td className={`p-2 text-right font-bold text-xs ${varQty < 0 ? 'text-red-600' : varQty > 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
                         {varQty ? varQty.toFixed(1) : '-'}
+                      </td>
+                      <td className={`p-2 text-right font-bold text-xs ${varAmt < 0 ? 'text-red-600' : varAmt > 0 ? 'text-emerald-600' : 'text-slate-400'}`}>
+                        {varAmt ? formatCurrency(Math.abs(varAmt)) : '-'}
+                        {varAmt !== 0 && <span className="text-[9px]">{varAmt > 0 ? ' over' : ' under'}</span>}
                       </td>
                       <td className="p-2 text-center">
                         <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
