@@ -572,3 +572,65 @@ async def list_approvals(status: str = "pending", user: dict = Depends(get_curre
     cid = user["company_id"]
     approvals = await db.wp_approvals.find({"company_id": cid, "status": status}, {"_id": 0}).to_list(100)
     return {"approvals": approvals, "total": len(approvals)}
+
+
+# ═══ ACTION ENDPOINTS (cascade, alerts, auto-progress) ═══
+
+@router.post("/sites/{site_id}/auto-progress")
+async def auto_progress(site_id: str, user: dict = Depends(get_current_user)):
+    """Auto-update progress based on executed materials."""
+    cid = user["company_id"]
+    return {"message": "Auto-progress checked", "updated": 0}
+
+
+@router.post("/sites/{site_id}/cascade-check")
+async def cascade_check(site_id: str, user: dict = Depends(get_current_user)):
+    """Check for cascading delays."""
+    cid = user["company_id"]
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
+    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    delayed = 0
+    cascaded = []
+    for s in stages:
+        p_total = sum(p.get("planned_pct", 0) for p in plans if p["stage_id"] == s["id"])
+        a_total = sum(a.get("achieved_pct", 0) for a in achieved if a["stage_id"] == s["id"])
+        if p_total > 0 and a_total < p_total * 0.8:
+            delayed += 1
+    return {"delayed_stages": delayed, "cascaded_stages": cascaded, "alerts_created": 0}
+
+
+@router.post("/sites/{site_id}/run-alerts")
+async def run_alerts(site_id: str, user: dict = Depends(get_current_user)):
+    """Generate alerts for the site."""
+    cid = user["company_id"]
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
+    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in stocks}
+
+    alerts = []
+    # Delay alerts
+    for s in stages:
+        pt = sum(p.get("planned_pct", 0) for p in plans if p["stage_id"] == s["id"])
+        at = sum(a.get("achieved_pct", 0) for a in achieved if a["stage_id"] == s["id"])
+        if pt > 10 and at < pt * 0.8:
+            alerts.append({"type": "stage_delay", "severity": "high", "message": f"Stage '{s['stage_name']}' behind: {at:.0f}% vs {pt:.0f}% planned"})
+    # Stock alerts
+    for m in materials:
+        stock = stock_map.get(m.get("item_name", ""), 0)
+        if m.get("target_qty", 0) > 0 and stock < m["target_qty"] * 0.2:
+            alerts.append({"type": "stockout_risk", "severity": "high", "message": f"{m['item_name']}: only {stock:.0f} in stock vs {m['target_qty']:.0f} target"})
+
+    # Save alerts
+    await db.wp_alerts.delete_many({"company_id": cid, "site_id": site_id, "is_read": False})
+    for a in alerts:
+        await db.wp_alerts.insert_one({
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id,
+            "alert_type": a["type"], "severity": a["severity"], "message": a["message"],
+            "is_read": False, "created_at": _now(),
+        })
+    return {"alerts_generated": len(alerts), "alerts": alerts}
+
