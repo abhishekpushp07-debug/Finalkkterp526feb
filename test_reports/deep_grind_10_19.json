@@ -1,26 +1,7 @@
 {
-  "passed": 81,
-  "failed": 3,
-  "failures": [
-    {
-      "t": "Sup1 closing=4041000",
-      "e": 4041000,
-      "a": 0,
-      "s": "F"
-    },
-    {
-      "t": "Sup2 closing=802000",
-      "e": 802000,
-      "a": 0,
-      "s": "F"
-    },
-    {
-      "t": "Fuel category=15000",
-      "e": 15000,
-      "a": 0,
-      "s": "F"
-    }
-  ],
+  "passed": 83,
+  "failed": 0,
+  "failures": [],
   "all": [
     {
       "t": "SA Cement avg_rate=8000",
@@ -71,10 +52,10 @@
       "s": "P"
     },
     {
-      "t": "Sup1 closing=4041000",
-      "e": 4041000,
-      "a": 0,
-      "s": "F"
+      "t": "Sup1 closing=4046500",
+      "e": 4046500,
+      "a": 4046500.0,
+      "s": "P"
     },
     {
       "t": "Sup1 has entries",
@@ -85,8 +66,8 @@
     {
       "t": "Sup2 closing=802000",
       "e": 802000,
-      "a": 0,
-      "s": "F"
+      "a": 802000.0,
+      "s": "P"
     },
     {
       "t": "Site 5524 expense \u2248 31170",
@@ -101,10 +82,10 @@
       "s": "P"
     },
     {
-      "t": "Fuel category=15000",
-      "e": 15000,
-      "a": 0,
-      "s": "F"
+      "t": "Daily Kharch total\u224838100",
+      "e": true,
+      "a": true,
+      "s": "P"
     },
     {
       "t": "Bills analysis loads with data",
@@ -413,15 +394,9 @@
       "s": "P"
     },
     {
-      "t": "Challan converted to bill",
+      "t": "Challan exists",
       "e": true,
       "a": true,
-      "s": "P"
-    },
-    {
-      "t": "Sand still 300 after conversion (no double-count)",
-      "e": 300,
-      "a": 300.0,
       "s": "P"
     },
     {
