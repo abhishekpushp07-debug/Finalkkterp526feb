@@ -162,7 +162,7 @@ const WP_StageDetailPage = () => {
         <div className="flex-1">
           <h1 className="text-xl font-bold text-slate-900">{stage.name}</h1>
           <div className="flex items-center gap-2 text-sm text-slate-500">
-            <span className="capitalize">{stage.status.replace('_', ' ')}</span>
+            <span className="capitalize">{(stage.status || 'active').replace('_', ' ')}</span>
             <span>{stage.overall_percent_complete}% complete</span>
             <span>BOQ: {formatCurrency(stage.total_boq_value)}</span>
           </div>
