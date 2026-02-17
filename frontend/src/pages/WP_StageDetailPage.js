@@ -102,8 +102,22 @@ const WP_StageDetailPage = () => {
 
   const load = async () => {
     setLoading(true);
-    try { const r = await api.get(`/api/work-programme/stages/${stageId}`); setData(r.data); }
-    catch (Exception) { toast.error('Failed to load stage'); }
+    try {
+      const [stageRes, matsRes, plansRes] = await Promise.all([
+        api.get(`/api/work-programme/stages/${stageId}`),
+        api.get(`/api/work-programme/stages/${stageId}/materials`).catch(() => ({ data: { materials: [] } })),
+        api.get(`/api/work-programme/stages/${stageId}/plan-monthly`).catch(() => ({ data: { cells: [] } })),
+      ]);
+      setData({
+        stage: stageRes.data.stage || stageRes.data,
+        prerequisites: [],
+        boq_items: matsRes.data.materials || [],
+        month_plans: (plansRes.data.cells || []).map(c => ({
+          ...c, id: c.id || `${stageId}_${c.month_no}`,
+          planned_percent: c.planned_pct, actual_percent: 0, status: "upcoming", month_label: `M${c.month_no}`
+        })),
+      });
+    } catch (e) { toast.error('Failed to load stage'); }
     finally { setLoading(false); }
   };
   useEffect(() => { load(); }, [stageId]);
