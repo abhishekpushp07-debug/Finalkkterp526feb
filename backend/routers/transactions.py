@@ -331,6 +331,14 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total or request.total_amount, "due_date": request.due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    # Reverse old stock and apply new stock (only for direct bills, not challan-converted)
+    if not before.get("source_challan_id"):
+        for line in before.get("line_items", []):
+            if line.get("item_name") and line.get("quantity", 0) > 0:
+                await update_stock(user["company_id"], before["site_id"], line.get("item_id", ""), line["item_name"], line.get("unit", "nos"), -line["quantity"])
+        for line in request.line_items:
+            if line.item_name and line.quantity > 0:
+                await update_stock(user["company_id"], request.site_id, line.item_id or "", line.item_name, line.unit, line.quantity, line.rate)
     await db.bills.update_one({"id": bill_id}, {"$set": update_data})
     return {"message": "Bill updated"}
 
