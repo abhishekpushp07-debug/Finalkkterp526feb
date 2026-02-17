@@ -508,12 +508,20 @@ print("MODULE 12: MULTI-SELECT FILTERS")
 print("=" * 70)
 
 for name, ep in [("Bills","/api/bills"), ("Challans","/api/challans"), ("Payments","/api/payments"), ("Expenses","/api/expenses")]:
-    all_r = api("GET", ep).json()
-    a_r = api("GET", f"{ep}?site_id={SA['id']}").json()
-    b_r = api("GET", f"{ep}?site_id={SB['id']}").json()
-    both_r = api("GET", f"{ep}?site_id={SA['id']},{SB['id']}").json()
-    at = a_r.get("total",0); bt = b_r.get("total",0); botht = both_r.get("total",0)
-    check(f"{name} A({at})+B({bt})=both({botht})", at+bt, botht)
+    try:
+        all_r = api("GET", ep)
+        if all_r.status_code != 200:
+            check(f"{name} multiselect API", 200, all_r.status_code)
+            continue
+        all_j = all_r.json()
+        a_r = api("GET", f"{ep}?site_id={SA['id']}").json()
+        b_r = api("GET", f"{ep}?site_id={SB['id']}").json()
+        both_r = api("GET", f"{ep}?site_id={SA['id']},{SB['id']}").json()
+        at = a_r.get("total",0); bt = b_r.get("total",0); botht = both_r.get("total",0)
+        check(f"{name} A({at})+B({bt})=both({botht})", at+bt, botht)
+    except Exception as e:
+        check(f"{name} multiselect", True, False)
+        BUGS.append({"test": f"{name} multiselect", "expected": "works", "actual": str(e)[:100]})
 
 # ══════════════════════════════════════════
 print("\n" + "=" * 70)
