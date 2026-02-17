@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Depends, Query
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime, timezone
-import uuid as _uuid
+import uuid as uuid_mod
 
 from deps import db, get_current_user, require_permission, serialize_doc, create_audit_log
 
