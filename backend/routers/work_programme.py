@@ -119,6 +119,36 @@ async def list_stages(site_id: str, user: dict = Depends(get_current_user)):
     return {"stages": stages, "total": len(stages)}
 
 
+@router.get("/sites/{site_id}/stages")
+async def list_stages_by_path(site_id: str, user: dict = Depends(get_current_user)):
+    """Path-based alias for frontend compatibility."""
+    return await list_stages(site_id, user)
+
+
+@router.get("/sites/{site_id}/schedule-summary")
+async def schedule_summary(site_id: str, user: dict = Depends(get_current_user)):
+    """Schedule summary for frontend overview page."""
+    cid = user["company_id"]
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
+    stage_ids = [s["id"] for s in stages]
+    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    total = len(stages)
+    stage_rows = []
+    for s in stages:
+        planned = sum(p.get("planned_pct", 0) for p in all_plans if p["stage_id"] == s["id"])
+        achieved = sum(a.get("achieved_pct", 0) for a in all_achieved if a["stage_id"] == s["id"])
+        stage_rows.append({"id": s["id"], "name": s["stage_name"], "sequence": s["seq_no"],
+                          "status": "completed" if achieved >= 100 else "in_progress" if achieved > 0 else "not_started",
+                          "percent": round(achieved, 1)})
+    completed = sum(1 for r in stage_rows if r["status"] == "completed")
+    in_progress = sum(1 for r in stage_rows if r["status"] == "in_progress")
+    not_started = sum(1 for r in stage_rows if r["status"] == "not_started")
+    overall = sum(r["percent"] for r in stage_rows) / total if total else 0
+    return {"total_stages": total, "completed": completed, "in_progress": in_progress,
+            "delayed": 0, "not_started": not_started, "overall_percent": round(overall, 1), "stages": stage_rows}
+
+
 @router.post("/stages")
 async def create_stage(site_id: str, req: StageCreate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
