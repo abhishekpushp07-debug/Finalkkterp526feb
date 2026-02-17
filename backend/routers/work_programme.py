@@ -417,18 +417,22 @@ async def save_monthly_grid(site_id: str, req: MonthGridSave, user: dict = Depen
     for cell in req.cells:
         stage_sums[cell.stage_id] += cell.planned_percent
     errors = []
+    # Bulk prefetch stage names for validation error messages
+    _val_stage_ids = list(stage_sums.keys())
+    _val_stages = {s["id"]: s["name"] for s in await db.wp_stages.find({"company_id": cid, "id": {"$in": _val_stage_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _val_stage_ids else {}
     for sid, total in stage_sums.items():
         if abs(total - 100.0) > 0.1:
-            stage = await db.wp_stages.find_one({"id": sid, "company_id": cid}, {"_id": 0, "name": 1})
-            sname = stage["name"] if stage else sid
+            sname = _val_stages.get(sid, sid)
             errors.append(f"{sname}: total is {total}%, must be 100%")
     if errors:
         raise HTTPException(400, f"Percent validation failed: {'; '.join(errors)}")
-    # Upsert all cells
+    # Bulk prefetch existing month plans for upsert
+    _existing_plans = await db.wp_month_plans.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    _existing_map = {f"{p['stage_id']}_{p['month_index']}": p for p in _existing_plans}
     saved = 0
     for cell in req.cells:
-        existing = await db.wp_month_plans.find_one(
-            {"company_id": cid, "site_id": site_id, "stage_id": cell.stage_id, "month_index": cell.month_index}, {"_id": 0})
+        key = f"{cell.stage_id}_{cell.month_index}"
+        existing = _existing_map.get(key)
         if existing:
             await db.wp_month_plans.update_one({"id": existing["id"]}, {"$set": {
                 "planned_percent": cell.planned_percent, "month_label": cell.month_label, "updated_at": _now()
