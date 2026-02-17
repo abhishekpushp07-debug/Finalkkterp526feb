@@ -158,13 +158,15 @@ const CheckingPage = () => {
               <SelectItem value="govt_receipts">Receipts</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={siteFilter || "all"} onValueChange={v => setSiteFilter(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-full sm:w-48 h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sites</SelectItem>
-              {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <MultiSelectDropdown
+            options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
+            selected={siteFilter}
+            onChange={setSiteFilter}
+            placeholder="All Sites"
+            allLabel="All Sites"
+            className="w-full sm:w-48"
+            data-testid="filter-site"
+          />
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search ref no, party, site..." className="pl-9 h-9" data-testid="filter-search" />
