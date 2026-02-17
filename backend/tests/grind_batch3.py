@@ -120,7 +120,7 @@ stw_id = rw2.json().get("wallet",{}).get("id","") if rw2.status_code==200 else "
 # Transfer 5000 from site to staff
 # Manual: site 50000-5000=45000, staff 10000+5000=15000
 if sw_id and stw_id:
-    rt = post("/api/roznamcha/transfers", {"from_wallet_id": sw_id, "to_wallet_id": stw_id, "amount": 5000, "entry_date": "2026-02-10", "narration": "Cash for site work"})
+    rt = post("/api/roznamcha/transfer", {"from_wallet_id": sw_id, "to_wallet_id": stw_id, "amount": 5000, "entry_date": "2026-02-10", "narration": "Cash for site work"})
     ok("Wallet transfer HTTP=200", 200, rt.status_code)
 
     # Create expense from staff wallet: 3000
