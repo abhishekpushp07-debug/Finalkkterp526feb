@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
-import { ArrowLeft, Plus, CheckCircle, Lock, Edit, Trash2, Loader2, FileText, Package, Calendar, Clock } from 'lucide-react';
+import { ArrowLeft, Plus, CheckCircle, Lock, Edit, Trash2, Loader2, FileText, Package, Calendar, Clock, Target } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
