@@ -53,21 +53,21 @@ async def create_site_transfer(request: SiteTransferRequest, user: dict = Depend
         raise HTTPException(status_code=400, detail="At least one item required")
 
     # VALIDATE: Check source site has enough stock for each item
+    # Bulk prefetch all stock at source site
+    _all_stock = await db.inventory_stock.find(
+        {"company_id": cid, "site_id": request.source_site_id}, {"_id": 0}
+    ).to_list(5000)
+    _stock_by_name = {s.get("item_name", ""): s for s in _all_stock}
+    _stock_by_id = {s.get("item_id", ""): s for s in _all_stock if s.get("item_id")}
+
     stock_errors = []
     for li in request.line_items:
         if li.quantity <= 0:
             stock_errors.append(f"{li.item_name}: quantity must be > 0")
             continue
-        # Find stock at source site
-        stock_record = await db.inventory_stock.find_one(
-            {"company_id": cid, "site_id": request.source_site_id, "item_name": li.item_name},
-            {"_id": 0}
-        )
+        stock_record = _stock_by_name.get(li.item_name)
         if not stock_record and li.item_id:
-            stock_record = await db.inventory_stock.find_one(
-                {"company_id": cid, "site_id": request.source_site_id, "item_id": li.item_id},
-                {"_id": 0}
-            )
+            stock_record = _stock_by_id.get(li.item_id)
         available = stock_record.get("quantity", 0) if stock_record else 0
         if li.quantity > available:
             stock_errors.append(f"{li.item_name}: requested {li.quantity} {li.unit} but only {available} available at {src['name']}")
