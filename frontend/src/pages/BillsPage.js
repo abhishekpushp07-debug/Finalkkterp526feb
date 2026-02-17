@@ -6,6 +6,7 @@ import { billAPI, formatCurrency, formatDate } from '../services/api';
 import { Plus, Filter, Receipt, Eye, Edit, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
@@ -16,7 +17,7 @@ const BillsPage = () => {
   const { hasPermission } = useAuth();
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ site_id: '', bill_type: '', checked_status: '' });
+  const [filters, setFilters] = useState({ site_ids: [], bill_type: '', checked_status: '' });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
