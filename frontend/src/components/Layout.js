@@ -276,7 +276,7 @@ const Layout = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-xl font-bold text-slate-800 tracking-tight">
-                  {company?.name || 'Construct ERP'}
+                  {company?.name || 'Site Pe'}
                 </h1>
                 <p className="text-sm text-slate-500 mt-0.5">Code: {company?.code}</p>
               </div>
