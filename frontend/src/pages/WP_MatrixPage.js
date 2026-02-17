@@ -179,7 +179,7 @@ const WP_MatrixPage = () => {
                     </td>
                     <td className="p-2 sticky left-0 bg-white z-10 cursor-pointer" onClick={() => navigate(`/work-programme/stage/${row.stage_id}`)}>
                       <div className="flex items-center gap-1.5">
-                        {row.prereqs_all_done ? <CheckCircle className="w-3 h-3 text-emerald-500 shrink-0" /> : <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
+                        {row.valid ? <CheckCircle className="w-3 h-3 text-emerald-500 shrink-0" /> : <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
                         <span className="font-medium text-slate-800 truncate max-w-36">{row.stage_name || row.name}</span>
                       </div>
                     </td>
