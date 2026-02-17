@@ -464,6 +464,84 @@ async def manual_executed_entry(req: ManualExecuted, user: dict = Depends(get_cu
     return {"message": "Manual executed entry saved"}
 
 
+# ═══ HELPER ENDPOINTS (READ-ONLY from ERP, for WP frontend) ═══
+
+@router.get("/helpers/site-achieved-suggestion")
+async def site_achieved_suggestion(site_id: str, item_id: str, month_from: Optional[str] = None, month_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Suggest achieved qty for a site+item from inventory movements (consumption/issue)."""
+    cid = user["company_id"]
+    q = {"company_id": cid, "site_id": site_id, "txn_type": {"$in": ["consumption", "bill_receive", "grn_receive"]}}
+    if month_from:
+        q["txn_date"] = {"$gte": month_from}
+    if month_to:
+        q.setdefault("txn_date", {})["$lte"] = month_to + "-31"
+    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(50000)
+    total_qty = 0
+    total_amt = 0
+    for txn in txns:
+        for ti in txn.get("items", []):
+            if ti.get("item_id") == item_id or ti.get("item_name") == item_id:
+                qty = abs(ti.get("quantity", 0))
+                total_qty += qty
+                total_amt += qty * ti.get("rate", 0)
+    return {
+        "item_id": item_id, "site_id": site_id,
+        "suggested_qty": round(total_qty, 3),
+        "suggested_amt": round(total_amt, 2),
+        "qty_source": "site_movements",
+        "txn_count": len(txns),
+    }
+
+
+@router.get("/helpers/latest-rate")
+async def helper_latest_rate(item_id: str, site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Get latest purchase rate for item. Priority: site_latest > company_latest > master_default."""
+    cid = user["company_id"]
+
+    # 1. Site latest purchase
+    if site_id:
+        pipeline = [
+            {"$match": {"company_id": cid, "site_id": site_id}},
+            {"$sort": {"bill_date": -1, "created_at": -1}},
+            {"$unwind": "$line_items"},
+            {"$match": {"$or": [{"line_items.item_id": item_id}, {"line_items.item_name": item_id}]}},
+            {"$limit": 1},
+            {"$project": {"_id": 0, "rate": "$line_items.rate", "bill_date": 1, "bill_no": 1, "site_id": 1}}
+        ]
+        results = await db.bills.aggregate(pipeline).to_list(1)
+        if results:
+            site = await db.sites.find_one({"id": site_id}, {"_id": 0, "name": 1})
+            return {"item_id": item_id, "rate": results[0].get("rate", 0),
+                    "rate_source": "site_latest", "source_detail": f"Site: {site['name'] if site else site_id}, Date: {results[0].get('bill_date','')}",
+                    "found": True}
+
+    # 2. Company latest purchase (any site)
+    pipeline = [
+        {"$match": {"company_id": cid}},
+        {"$sort": {"bill_date": -1, "created_at": -1}},
+        {"$unwind": "$line_items"},
+        {"$match": {"$or": [{"line_items.item_id": item_id}, {"line_items.item_name": item_id}]}},
+        {"$limit": 1},
+        {"$project": {"_id": 0, "rate": "$line_items.rate", "bill_date": 1, "bill_no": 1, "site_id": 1}}
+    ]
+    results = await db.bills.aggregate(pipeline).to_list(1)
+    if results:
+        site = await db.sites.find_one({"id": results[0].get("site_id")}, {"_id": 0, "name": 1})
+        return {"item_id": item_id, "rate": results[0].get("rate", 0),
+                "rate_source": "company_latest", "source_detail": f"Company purchase at {site['name'] if site else '?'}, Date: {results[0].get('bill_date','')}",
+                "found": True}
+
+    # 3. Item master default
+    item = await db.items.find_one({"id": item_id, "company_id": cid}, {"_id": 0})
+    if item:
+        return {"item_id": item_id, "rate": 0, "rate_source": "master_default",
+                "source_detail": "No purchases found", "found": False}
+
+    return {"item_id": item_id, "rate": 0, "rate_source": "none", "source_detail": "Item not found", "found": False}
+
+
+
+
 # ═══ 7. INVENTORY MATCH (READ-ONLY from ERP) ═══
 
 @router.get("/sites/{site_id}/inventory-match")
