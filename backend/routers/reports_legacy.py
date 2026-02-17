@@ -65,7 +65,7 @@ async def report_payment_register(site_id: Optional[str] = None, party_type: Opt
     _bids = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
     _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
     _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
-    _bm = {b["id"]: b["bank_name"] for b in await db.bank_accounts.find({"id": {"$in": list(_bids)}}, {"_id": 0, "id": 1, "bank_name": 1}).to_list(100)} if _bids else {}
+    _bm = {b["id"]: b.get("bank_name", b.get("name", "")) for b in await db.bank_accounts.find({"id": {"$in": list(_bids)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100)} if _bids else {}
     for p in payments:
         p["site_name"] = _sm.get(p.get("site_id"))
         p["party_name"] = _pm.get(p.get("party_id"))
