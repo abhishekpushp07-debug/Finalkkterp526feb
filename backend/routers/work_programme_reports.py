@@ -98,9 +98,7 @@ async def s2_upcoming_need(site_id: str, window_months: int = 3, user: dict = De
     plan_by_stage = {}
     for p in d["plans"]:
         plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
-    # Which months are "upcoming" — assume we determine from achieved data
-    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
-    current_month = 1  # Default
+    current_month = 1
     if d["achieved"]:
         current_month = max(a["month_no"] for a in d["achieved"]) + 1
     upcoming_months = list(range(current_month, current_month + window_months))
