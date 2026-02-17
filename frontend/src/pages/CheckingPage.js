@@ -50,7 +50,7 @@ const CheckingPage = () => {
   // Client-side advanced filtering
   useEffect(() => {
     let result = [...entries];
-    if (siteFilter) result = result.filter(e => e.site_id === siteFilter || (e.site_name || '').toLowerCase().includes(siteFilter.toLowerCase()));
+    if (siteFilter.length) result = result.filter(e => siteFilter.includes(e.site_id));
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       result = result.filter(e =>
