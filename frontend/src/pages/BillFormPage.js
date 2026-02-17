@@ -35,8 +35,9 @@ const BillFormPage = () => {
     labour_charge: 0,
     other_charge: 0,
     gst_percent: 0,
-    line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0 }]
+    line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
   });
+  const [wpStages, setWpStages] = useState([]);
 
   useEffect(() => {
     if (isEdit) loadBill();
