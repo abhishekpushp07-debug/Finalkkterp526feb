@@ -1,0 +1,360 @@
+{
+  "passed": 133,
+  "failed": 2,
+  "details": [
+    {
+      "t": "Bill 1 created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Bill 2 created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Bill 3 created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "SA Cement",
+      "exp": 100.0,
+      "act": 100.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SA TMT",
+      "exp": 80.0,
+      "act": 80.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SA Sand",
+      "exp": 200.0,
+      "act": 200.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SB Cement",
+      "exp": 150.0,
+      "act": 150.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SB Brick",
+      "exp": 5000.0,
+      "act": 5000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SB Pipe",
+      "exp": 100.0,
+      "act": 100.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Total bills value",
+      "exp": 7343000,
+      "act": 7343000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Challan created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "SA Sand after challan",
+      "exp": 300.0,
+      "act": 300.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Payment created",
+      "exp": true,
+      "act": false,
+      "s": "FAIL"
+    },
+    {
+      "t": "Payment 2 created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Payables report loads",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Transfer created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Transfer completed",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "SA Cement after transfer",
+      "exp": 60.0,
+      "act": 60.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SB Cement after transfer",
+      "exp": 190.0,
+      "act": 190.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SA TMT untouched",
+      "exp": 80.0,
+      "act": 80.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SA Sand untouched",
+      "exp": 300.0,
+      "act": 300.0,
+      "s": "PASS"
+    },
+    {
+      "t": "SB Brick untouched",
+      "exp": 5000.0,
+      "act": 5000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Income amount = 304000",
+      "exp": 304000.0,
+      "act": 304000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Cost amount = 304000",
+      "exp": 304000.0,
+      "act": 304000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Valuation base_rate",
+      "exp": 8000.0,
+      "act": 8000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Valuation adj_pct",
+      "exp": 5.0,
+      "act": 5.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Valuation final_rate",
+      "exp": 7600.0,
+      "act": 7600.0,
+      "s": "PASS"
+    },
+    {
+      "t": "WP config saved",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "3 WP stages created",
+      "exp": 3,
+      "act": 3,
+      "s": "PASS"
+    },
+    {
+      "t": "Foundation plan saved",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Timeline grid stages",
+      "exp": 3,
+      "act": 3,
+      "s": "PASS"
+    },
+    {
+      "t": "Foundation total planned",
+      "exp": 100.0,
+      "act": 100.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Stage dropdown count",
+      "exp": 3,
+      "act": 3,
+      "s": "PASS"
+    },
+    {
+      "t": "Material added to Foundation",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Cement exists in Foundation",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "TMT NOT in Foundation",
+      "exp": false,
+      "act": false,
+      "s": "PASS"
+    },
+    {
+      "t": "Quick-add TMT to Foundation",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Latest TMT rate = 66000 (Bill 3)",
+      "exp": 66000.0,
+      "act": 66000.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Payroll run",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Slips generated",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Amit Kumar gross",
+      "exp": 38500.0,
+      "act": 38500.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Amit Kumar net",
+      "exp": 38500.0,
+      "act": 38500.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Amit Kumar site Site 5524 70%",
+      "exp": 26950.0,
+      "act": 26950.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Amit Kumar site Site 1878 30%",
+      "exp": 11550.0,
+      "act": 11550.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Ravi Singh gross",
+      "exp": 49500.0,
+      "act": 49500.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Ravi Singh net",
+      "exp": 49500.0,
+      "act": 49500.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Ravi Singh site Site 1878 100%",
+      "exp": 49500.0,
+      "act": 49500.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Salary payment",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Balance after 60%",
+      "exp": 15400.0,
+      "act": 15400.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Status = partial",
+      "exp": "partial",
+      "act": "partial",
+      "s": "PASS"
+    },
+    {
+      "t": "Ledger outstanding",
+      "exp": 15400.0,
+      "act": 15400.0,
+      "s": "PASS"
+    },
+    {
+      "t": "Wallets endpoint",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Roznamcha categories",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Expense created",
+      "exp": true,
+      "act": true,
+      "s": "PASS"
+    },
+    {
+      "t": "Govt receipt created",
+      "exp": true,
+      "act": false,
+      "s": "FAIL"
+    },
+    {
+      "t": "Bills A+B = both",
+      "exp": 4,
+      "act": 4,
+      "s": "PASS"
+    },
+    {
+      "t": "Challans A+B = both",
+      "exp": 1,
+      "act": 1,
+      "s": "PASS"
+    },
+    {
+      "t": "Payments A+B = both",
+      "exp": 1,
+      "act": 1,
+      "s": "PASS"
+    },
+    {
+      "t": "Expenses A+B = both",
+      "exp": 3,
+      "act": 3,
+      "s": "PASS"
+    }
+  ]
+}
