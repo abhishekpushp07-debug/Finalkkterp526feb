@@ -21,8 +21,20 @@ const SiteTransferFormPage = () => {
     destination_site_id: '',
     vehicle_no: '',
     remarks: '',
-    line_items: [{ item_id: '', item_name: '', unit: 'nos', quantity: 0, rate: 0, amount: 0 }],
+    line_items: [{ item_id: '', item_name: '', unit: 'nos', quantity: 0, rate: 0, amount: 0, wp_stage_id: '' }],
   });
+  const [wpStages, setWpStages] = useState([]);
+
+  // Fetch WP stages when RECEIVING site changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const sid = form.destination_site_id;
+    if (sid) {
+      const tkn = localStorage.getItem('token');
+      fetch(`${process.env.REACT_APP_BACKEND_URL}/api/work-programme/site-stages-dropdown/${sid}`, {headers: {'Authorization': `Bearer ${tkn}`}})
+        .then(r => r.json()).then(d => setWpStages(d.stages || [])).catch(() => setWpStages([]));
+    } else { setWpStages([]); }
+  }, [form.destination_site_id]);
 
   useEffect(() => { itemAPI.getItems().then(r => setItems(r.data?.items || [])).catch(() => {}); }, []);
 
