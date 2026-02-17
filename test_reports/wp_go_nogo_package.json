@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-02-17T08:12:12.116263",
+  "gates": {
+    "gate_1_code_integrity": {
+      "new_backend_files": [
+        "routers/work_programme.py",
+        "routers/work_programme_reports.py"
+      ],
+      "new_frontend_files": [
+        "WP_OverviewPage.js",
+        "WP_MatrixPage.js",
+        "WP_StageDetailPage.js",
+        "WP_BOQPage.js",
+        "WP_MaterialPlanningPage.js",
+        "WP_ReconciliationPage.js",
+        "WP_ReportsPage.js",
+        "WP_ApprovalsPage.js",
+        "WP_TemplatePage.js"
+      ],
+      "wiring_changes": [
+        "server.py: 4 additive lines",
+        "App.js: imports + 9 routes",
+        "Layout.js: nav section + 2 icon imports"
+      ],
+      "existing_routers_modified": 0,
+      "status": "PASS"
+    },
+    "gate_2_db_isolation": {
+      "wp_collections": 9,
+      "erp_collections_changed": 0,
+      "writes_only_to_wp": true,
+      "status": "PASS"
+    },
+    "gate_3_api_contract": {
+      "auth_enforced": "4/4",
+      "company_isolation": "PASS (Company B gets 'Site not found')",
+      "wp_endpoints_passing": "27/27",
+      "status": "PASS"
+    },
+    "gate_4_e2e_evm": {
+      "gating_enforcement": "BLOCKED correctly",
+      "grid_validation": "4/4 stages = 100%",
+      "boq_total": "Rs 14,490,000",
+      "evm_formulas": "PASS",
+      "evm_months_verified": 12,
+      "templates": "1 created",
+      "reconciliation": "10 items tracked",
+      "status": "PASS"
+    },
+    "gate_5_erp_regression": {
+      "canary_endpoints": "25/25 PASS",
+      "erp_data_changes": "Only audit_logs (+4, expected)",
+      "status": "PASS"
+    },
+    "gate_6_performance": {
+      "wp_endpoints_under_500ms": "10/11",
+      "n1_patterns": 0,
+      "erp_latency_unchanged": true,
+      "status": "PASS"
+    },
+    "gate_7_crash_free": {
+      "backend_errors": 0,
+      "frontend_warnings": 0,
+      "status": "PASS"
+    }
+  },
+  "verdict": "GO"
+}
