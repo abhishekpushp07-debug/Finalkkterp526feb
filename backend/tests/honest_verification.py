@@ -147,10 +147,14 @@ rp2 = api("POST", "/api/payments", {
 check("Payment2 HTTP=200", 200, rp2.status_code)
 
 # Payment register
-pr = api("GET", "/api/reports/payment-register").json()
-pr_pays = pr.get("payments", pr.get("data", []))
-pr_total = sum(p.get("amount",0) for p in pr_pays)
-check("Payment register total=2500000", 2500000, pr_total)
+pr_r = api("GET", "/api/reports/payment-register")
+if pr_r.status_code == 200:
+    pr = pr_r.json()
+    pr_pays = pr.get("payments", pr.get("data", []))
+    pr_total = sum(p.get("amount",0) for p in pr_pays)
+    check("Payment register total=2500000", 2500000, pr_total)
+else:
+    check("Payment register HTTP=200", 200, pr_r.status_code)
 
 # Outstanding: Sup1 bills=4061000+1980000=6041000 (from sup1+sup3 but sup3 is different supplier!)
 # Actually: Bill1 party=sup1 (4061000), Bill3 party=sup3 (1980000). So Sup1 bills=4061000 only
