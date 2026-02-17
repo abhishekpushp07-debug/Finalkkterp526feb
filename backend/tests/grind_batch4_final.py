@@ -79,9 +79,9 @@ d = rpt("/financial/receipts-analysis")
 sec = d.get("sections",{})
 s = sec.get("summary",{})
 ok("R4 count=1", R_COUNT, s.get("total_receipts",0))
-ok("R4 gross=500000", R_GROSS, s.get("total_gross",0))
-ok("R4 net=490000", R_NET, s.get("total_net",0))
-ok("R4 tds=10000", 10000, s.get("total_tds",0))
+ok("R4 gross=500000", R_GROSS, s.get("gross_amount",0))
+ok("R4 net=490000", R_NET, s.get("net_amount",0))
+ok("R4 tds=10000", 10000, s.get("total_deductions",0))
 
 # 5. Expenses
 d = rpt("/financial/expenses-analysis")
