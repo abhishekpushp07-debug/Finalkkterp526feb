@@ -408,7 +408,7 @@ async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_cur
     # Step 3: Create Bill (site_to_site)
     bill_no = await get_next_number(cid, "bill", "BILL")
     bill_lines = [{"item_id": li.get("item_id"), "item_name": li["item_name"], "unit": li.get("unit", "nos"),
-                    "quantity": li.get("quantity", 0), "rate": li.get("rate", 0), "amount": li.get("amount", 0),
+                    "quantity": li.get("quantity", 0), "rate": li.get("final_rate", li.get("rate", 0)), "amount": li.get("amount", 0),
                     "tax_percent": 0, "tax_amount": 0, "total_amount": li.get("amount", 0)} for li in t["line_items"]]
     bill = {
         "id": str(uuid.uuid4()), "company_id": cid, "bill_no": bill_no,
@@ -428,7 +428,40 @@ async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_cur
     }
     await db.bills.insert_one(bill)
 
-    # Step 4: Update transfer status to closed
+    # Step 4: Create accounting entries (income for source, cost for destination)
+    transfer_value = t["total_amount"]
+    income_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_type": "income_from_transfer",
+        "entry_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "site_id": t["source_site_id"], "site_name": t.get("source_site_name", ""),
+        "counterpart_site_id": t["destination_site_id"], "counterpart_site_name": t.get("destination_site_name", ""),
+        "transfer_id": transfer_id, "transfer_no": t.get("transfer_no", ""),
+        "amount": transfer_value,
+        "description": f"Income from material transfer to {t.get('destination_site_name', 'destination')}",
+        "line_items": [{"item_name": li["item_name"], "quantity": li.get("quantity", 0), "rate": li.get("final_rate", li.get("rate", 0)), "amount": li.get("amount", 0)} for li in t["line_items"]],
+        "category": "income_from_other_sources",
+        "created_by": user["id"], "created_at": now,
+    }
+    await db.transfer_accounting.insert_one(income_entry)
+
+    cost_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_type": "cost_from_transfer",
+        "entry_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "site_id": t["destination_site_id"], "site_name": t.get("destination_site_name", ""),
+        "counterpart_site_id": t["source_site_id"], "counterpart_site_name": t.get("source_site_name", ""),
+        "transfer_id": transfer_id, "transfer_no": t.get("transfer_no", ""),
+        "amount": transfer_value,
+        "description": f"Cost from material received from {t.get('source_site_name', 'source')}",
+        "line_items": [{"item_name": li["item_name"], "quantity": li.get("quantity", 0), "rate": li.get("final_rate", li.get("rate", 0)), "amount": li.get("amount", 0)} for li in t["line_items"]],
+        "category": "cost_from_transfer",
+        "bill_id": bill["id"],
+        "created_by": user["id"], "created_at": now,
+    }
+    await db.transfer_accounting.insert_one(cost_entry)
+
+    # Step 5: Update transfer status to closed
     await db.site_transfers_v2.update_one({"id": transfer_id}, {"$set": {
         "status": "closed", "bill_id": bill["id"],
         "dispatched_at": now, "dispatched_by": user["id"],
