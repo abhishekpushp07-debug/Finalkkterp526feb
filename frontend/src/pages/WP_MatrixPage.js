@@ -199,44 +199,59 @@ const WP_MatrixPage = () => {
                 const rowSum = getRowSum(row.stage_id);
                 const sumOk = Math.abs(rowSum - 100) < 0.5;
                 return (
-                  <tr key={row.stage_id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                    <td className="p-2 sticky left-0 bg-white z-10">
-                      <span className="w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold text-white" style={{ backgroundColor: row.color }}>{row.sequence}</span>
-                    </td>
-                    <td className="p-2 sticky left-0 bg-white z-10 cursor-pointer" onClick={() => navigate(`/work-programme/stage/${row.stage_id}`)}>
-                      <div className="flex items-center gap-1.5">
-                        {row.valid ? <CheckCircle className="w-3 h-3 text-emerald-500 shrink-0" /> : <Lock className="w-3 h-3 text-amber-500 shrink-0" />}
-                        <span className="font-medium text-slate-800 truncate max-w-36">{row.stage_name || row.name}</span>
-                      </div>
-                    </td>
-                    {Array.from({ length: totalMonths }, (_, i) => {
-                      const mi = i + 1;
-                      const key = `${row.stage_id}_${mi}`;
-                      const planned = editCells[key] || 0;
-                      const actual = row.cells?.[String(mi)]?.achieved_pct || 0;
-                      const cellColor = getCellColor(planned, actual);
-                      return (
-                        <td key={mi} className={`p-0.5 text-center ${cellColor}`}>
-                          <input
-                            type="number"
-                            value={planned || ''}
-                            onChange={e => handleCellChange(row.stage_id, mi, e.target.value)}
-                            className="w-full h-9 text-center text-sm bg-transparent border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-violet-400 rounded"
-                            min={0} max={100} step={5}
-                            placeholder="0"
-                            data-testid={`wp-cell-${row.stage_id}-${mi}`}
-                          />
-                          {actual > 0 && <div className="text-[9px] text-slate-400">{actual}%</div>}
-                        </td>
-                      );
-                    })}
-                    <td className={`p-2 text-center font-bold ${sumOk ? 'text-emerald-600 bg-emerald-50' : 'text-red-600 bg-red-50'}`}>
-                      {rowSum}%
-                    </td>
-                    <td className="p-1">
-                      <button onClick={() => handleDeleteStage(row.stage_id, row.name)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
-                    </td>
-                  </tr>
+                  <React.Fragment key={row.stage_id}>
+                    {/* PLANNED ROW */}
+                    <tr className="border-b border-slate-100">
+                      <td className="p-1 sticky left-0 bg-white z-10" rowSpan={2}>
+                        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold bg-violet-600 text-white">{row.seq_no || row.sequence || '?'}</span>
+                      </td>
+                      <td className="p-1 sticky left-10 bg-white z-10 cursor-pointer" onClick={() => navigate(`/work-programme/stage/${row.stage_id}`)}>
+                        <span className="font-medium text-slate-800 truncate block max-w-36 text-sm">{row.stage_name || row.name}</span>
+                        <span className="text-[10px] text-blue-600 font-medium">Plan %</span>
+                      </td>
+                      {Array.from({ length: totalMonths }, (_, i) => {
+                        const mi = i + 1;
+                        const key = `${row.stage_id}_${mi}`;
+                        const planned = editCells[key] || 0;
+                        const achieved = achievedCells[key] || 0;
+                        const cellColor = getCellColor(planned, achieved);
+                        return (
+                          <td key={mi} className={`p-0.5 text-center ${cellColor}`}>
+                            <input type="number" value={planned || ''} onChange={e => handleCellChange(row.stage_id, mi, e.target.value)}
+                              className="w-full h-9 text-center text-sm bg-transparent border border-blue-200 focus:ring-2 focus:ring-blue-400 rounded"
+                              min={0} max={100} step={5} placeholder="0" data-testid={`wp-cell-${row.stage_id}-${mi}`} />
+                          </td>
+                        );
+                      })}
+                      <td className={`p-2 text-center font-bold text-xs ${sumOk ? 'text-emerald-600 bg-emerald-50' : 'text-red-600 bg-red-50'}`} rowSpan={2}>
+                        {rowSum}%
+                      </td>
+                      <td className="p-1" rowSpan={2}>
+                        <button onClick={() => handleDeleteStage(row.stage_id, row.stage_name || row.name)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                      </td>
+                    </tr>
+                    {/* ACHIEVED ROW (how much was actually done) */}
+                    <tr className="border-b-2 border-slate-200 bg-green-50/40">
+                      <td className="p-1 sticky left-10 bg-green-50/40 z-10">
+                        <span className="text-[10px] text-emerald-700 font-bold">Done %</span>
+                      </td>
+                      {Array.from({ length: totalMonths }, (_, i) => {
+                        const mi = i + 1;
+                        const key = `${row.stage_id}_${mi}`;
+                        const planned = editCells[key] || 0;
+                        const achieved = achievedCells[key] || 0;
+                        return (
+                          <td key={mi} className="p-0.5 text-center bg-green-50/40">
+                            {planned > 0 ? (
+                              <input type="number" value={achieved || ''} onChange={e => handleAchievedChange(row.stage_id, mi, e.target.value)}
+                                className="w-full h-8 text-center text-xs bg-white border border-emerald-300 focus:ring-2 focus:ring-emerald-400 rounded text-emerald-700 font-bold"
+                                min={0} max={100} placeholder="-" />
+                            ) : <span className="text-slate-300">-</span>}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  </React.Fragment>
                 );
               })}
               {(!grid?.stages || grid.stages.length === 0) && (
