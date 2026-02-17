@@ -1,0 +1,56 @@
+{
+  "passed": 246,
+  "failed": 10,
+  "bugs": [
+    {
+      "test": "Receipt TDS=10000",
+      "expected": 10000,
+      "actual": 0
+    },
+    {
+      "test": "Report Party Ledger",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Report Transaction Summary",
+      "expected": 200,
+      "actual": 422
+    },
+    {
+      "test": "Report Salary Register",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Report Site-wise Salary Cost",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Report Staff Salary Ledger",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Report Payment Status",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Report Components Breakdown",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Report Designation Summary",
+      "expected": 200,
+      "actual": 404
+    },
+    {
+      "test": "Payments multiselect API",
+      "expected": 200,
+      "actual": 520
+    }
+  ]
+}
