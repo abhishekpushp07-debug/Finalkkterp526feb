@@ -144,8 +144,8 @@ const CheckingPage = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Select value={moduleFilter || "all"} onValueChange={v => setModuleFilter(v === "all" ? "" : v)}>
             <SelectTrigger className="w-full sm:w-48 h-9" data-testid="filter-module"><SelectValue placeholder="All Modules" /></SelectTrigger>
             <SelectContent>
@@ -157,8 +157,34 @@ const CheckingPage = () => {
               <SelectItem value="govt_receipts">Receipts</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={siteFilter || "all"} onValueChange={v => setSiteFilter(v === "all" ? "" : v)}>
+            <SelectTrigger className="w-full sm:w-48 h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Sites</SelectItem>
+              {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search ref no, party, site..." className="pl-9 h-9" data-testid="filter-search" />
+          </div>
+          <Button variant="outline" className="h-9" onClick={() => setShowAdvanced(!showAdvanced)}>
+            <Filter className="w-4 h-4 mr-1" />{showAdvanced ? 'Less' : 'More'}
+          </Button>
           <Button variant="outline" className="h-9" onClick={loadEntries}><Filter className="w-4 h-4 mr-1" />Refresh</Button>
         </div>
+        {showAdvanced && (
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
+            <div><label className="text-xs text-slate-500">From Date</label><Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="h-9 w-36" data-testid="filter-date-from" /></div>
+            <div><label className="text-xs text-slate-500">To Date</label><Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="h-9 w-36" data-testid="filter-date-to" /></div>
+            <div><label className="text-xs text-slate-500">Min Amount</label><Input type="number" value={amountMin} onChange={e => setAmountMin(e.target.value)} placeholder="0" className="h-9 w-28" data-testid="filter-amount-min" /></div>
+            <div><label className="text-xs text-slate-500">Max Amount</label><Input type="number" value={amountMax} onChange={e => setAmountMax(e.target.value)} placeholder="No limit" className="h-9 w-28" data-testid="filter-amount-max" /></div>
+            <Button variant="ghost" size="sm" onClick={() => { setSiteFilter(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setAmountMin(''); setAmountMax(''); }}>Clear All</Button>
+          </div>
+        )}
+        {(siteFilter || searchQuery || dateFrom || dateTo || amountMin || amountMax) && (
+          <p className="text-xs text-slate-500">Showing {filteredEntries.length} of {entries.length} entries</p>
+        )}
       </div>
 
       {/* Entries */}
