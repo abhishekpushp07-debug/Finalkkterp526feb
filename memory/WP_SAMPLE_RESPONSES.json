@@ -1,3335 +1,1090 @@
 {
-  "/api/work-programme/sites/<site_id>/stages": {
+  "/api/work-programme/site-config": {
+    "config": {
+      "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+      "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+      "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+      "start_date": null,
+      "total_months": 18,
+      "updated_at": "2026-02-17T10:37:01.980494+00:00"
+    }
+  },
+  "/api/work-programme/stages": {
     "stages": [
       {
-        "id": "e1b9a621-acf2-406d-abb5-c85331889623",
+        "id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
         "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "name": "Layout & Marking",
-        "sequence": 1,
-        "description": "",
-        "planned_start_month": 1,
-        "planned_end_month": 2,
-        "actual_start_month": null,
-        "actual_end_month": null,
-        "status": "blocked",
-        "overall_percent_complete": 0,
-        "total_boq_value": 0,
-        "color": "#ef4444",
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:35.975247+00:00",
-        "updated_at": "2026-02-17T08:19:26.699555+00:00",
-        "prereqs_total": 0,
-        "prereqs_complete": 0,
-        "prereqs_all_done": true
-      },
-      {
-        "id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "name": "Foundation",
-        "sequence": 2,
-        "description": "",
-        "planned_start_month": 2,
-        "planned_end_month": 5,
-        "actual_start_month": null,
-        "actual_end_month": null,
-        "status": "blocked",
-        "overall_percent_complete": 0,
-        "total_boq_value": 14490000.0,
-        "color": "#f59e0b",
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:36.081103+00:00",
-        "updated_at": "2026-02-17T08:19:26.710354+00:00",
-        "prereqs_total": 2,
-        "prereqs_complete": 0,
-        "prereqs_all_done": false
-      },
-      {
-        "id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "name": "Superstructure",
-        "sequence": 3,
-        "description": "",
-        "planned_start_month": 4,
-        "planned_end_month": 10,
-        "actual_start_month": null,
-        "actual_end_month": null,
-        "status": "blocked",
-        "overall_percent_complete": 0,
-        "total_boq_value": 0,
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_name": "Foundation",
+        "seq_no": 1,
+        "is_active": true,
         "color": "#3b82f6",
-        "remarks": "",
         "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:36.198066+00:00",
-        "updated_at": "2026-02-17T08:19:26.701106+00:00",
-        "prereqs_total": 1,
-        "prereqs_complete": 0,
-        "prereqs_all_done": false
+        "created_at": "2026-02-17T10:37:02.136395+00:00",
+        "updated_at": "2026-02-17T10:37:02.136402+00:00"
       },
       {
-        "id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
+        "id": "94cbb73d-6ebc-4364-a4cd-f2372cace37a",
         "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "name": "Finishing",
-        "sequence": 4,
-        "description": "",
-        "planned_start_month": 9,
-        "planned_end_month": 12,
-        "actual_start_month": null,
-        "actual_end_month": null,
-        "status": "blocked",
-        "overall_percent_complete": 0,
-        "total_boq_value": 0,
-        "color": "#8b5cf6",
-        "remarks": "",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_name": "Plinth",
+        "seq_no": 2,
+        "is_active": true,
+        "color": "#3b82f6",
         "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:36.318081+00:00",
-        "updated_at": "2026-02-17T08:19:26.711182+00:00",
-        "prereqs_total": 1,
-        "prereqs_complete": 0,
-        "prereqs_all_done": false
+        "created_at": "2026-02-17T10:37:02.241365+00:00",
+        "updated_at": "2026-02-17T10:37:02.241372+00:00"
+      },
+      {
+        "id": "0d3c3d59-25b6-44c8-8ee3-7ac769bfb310",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_name": "Brickwork",
+        "seq_no": 3,
+        "is_active": true,
+        "color": "#3b82f6",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:02.347600+00:00",
+        "updated_at": "2026-02-17T10:37:02.347607+00:00"
+      },
+      {
+        "id": "4b5c4255-3f15-4a85-a2de-542bbbdd2a3a",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_name": "Electric",
+        "seq_no": 4,
+        "is_active": true,
+        "color": "#3b82f6",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:02.454680+00:00",
+        "updated_at": "2026-02-17T10:37:02.454692+00:00"
+      },
+      {
+        "id": "ca897a5a-b649-4eb8-a37a-a89d67dfd603",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_name": "Plumbing",
+        "seq_no": 5,
+        "is_active": true,
+        "color": "#3b82f6",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:02.554327+00:00",
+        "updated_at": "2026-02-17T10:37:02.554334+00:00"
       }
     ],
-    "site": {
-      "id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-      "name": "Elite Tower"
-    },
-    "total": 4
+    "total": 5
   },
   "/api/work-programme/stages/<stage_id>": {
     "stage": {
-      "id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
+      "id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
       "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-      "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-      "name": "Foundation",
-      "sequence": 2,
-      "description": "",
-      "planned_start_month": 2,
-      "planned_end_month": 5,
-      "actual_start_month": null,
-      "actual_end_month": null,
-      "status": "blocked",
-      "overall_percent_complete": 0,
-      "total_boq_value": 14490000.0,
-      "color": "#f59e0b",
-      "remarks": "",
+      "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+      "stage_name": "Foundation",
+      "seq_no": 1,
+      "is_active": true,
+      "color": "#3b82f6",
       "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-      "created_at": "2026-02-17T07:53:36.081103+00:00",
-      "updated_at": "2026-02-17T08:19:26.710354+00:00"
-    },
-    "prerequisites": [
-      {
-        "id": "80732f0c-970d-48a7-9cb3-5a579ced8496",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "description": "Layout completed",
-        "type": "stage_completion",
-        "linked_stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-        "is_complete": false,
-        "completed_by": null,
-        "completed_at": null,
-        "evidence_url": null,
-        "created_at": "2026-02-17T07:53:36.451653+00:00"
-      },
-      {
-        "id": "2a4ecd41-815e-4a76-8db5-314262aea1a8",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "description": "Soil test report",
-        "type": "document",
-        "linked_stage_id": null,
-        "is_complete": false,
-        "completed_by": null,
-        "completed_at": null,
-        "evidence_url": null,
-        "created_at": "2026-02-17T07:53:36.583802+00:00"
-      }
-    ],
-    "boq_items": [
-      {
-        "id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "Cement OPC 53",
-        "description": "",
-        "unit": "MT",
-        "quantity": 400.0,
-        "unit_cost": 8500.0,
-        "total_cost": 3400000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.182352+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "TMT Steel 12mm",
-        "description": "",
-        "unit": "MT",
-        "quantity": 150.0,
-        "unit_cost": 55000.0,
-        "total_cost": 8250000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.280912+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "River Sand",
-        "description": "",
-        "unit": "MT",
-        "quantity": 800.0,
-        "unit_cost": 2200.0,
-        "total_cost": 1760000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.594667+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "Aggregate 20mm",
-        "description": "",
-        "unit": "MT",
-        "quantity": 600.0,
-        "unit_cost": 1800.0,
-        "total_cost": 1080000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.695206+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      }
-    ],
-    "month_plans": [
-      {
-        "id": "a735856a-49ed-4366-8da8-238ffdd096d1",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 2,
-        "month_label": "2026-05",
-        "planned_percent": 15.0,
-        "actual_percent": 0,
-        "status": "upcoming",
-        "delay_days": 0,
-        "notes": "",
-        "approved_by": null,
-        "approved_at": null,
-        "created_at": "2026-02-17T07:53:37.072585+00:00",
-        "updated_at": "2026-02-17T07:53:37.072588+00:00"
-      },
-      {
-        "id": "32061dbd-0440-4493-bf8a-e891ca30e8b5",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "planned_percent": 30.0,
-        "actual_percent": 0,
-        "status": "upcoming",
-        "delay_days": 0,
-        "notes": "",
-        "approved_by": null,
-        "approved_at": null,
-        "created_at": "2026-02-17T07:53:37.073074+00:00",
-        "updated_at": "2026-02-17T07:53:37.073076+00:00"
-      },
-      {
-        "id": "f1767db8-5ff1-463c-97ac-6738bbdef0ca",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 4,
-        "month_label": "2026-07",
-        "planned_percent": 35.0,
-        "actual_percent": 0,
-        "status": "upcoming",
-        "delay_days": 0,
-        "notes": "",
-        "approved_by": null,
-        "approved_at": null,
-        "created_at": "2026-02-17T07:53:37.073549+00:00",
-        "updated_at": "2026-02-17T07:53:37.073552+00:00"
-      },
-      {
-        "id": "ca13d2fb-f7f3-4d3e-a60c-937d11ffaa91",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 5,
-        "month_label": "2026-08",
-        "planned_percent": 20.0,
-        "actual_percent": 0,
-        "status": "upcoming",
-        "delay_days": 0,
-        "notes": "",
-        "approved_by": null,
-        "approved_at": null,
-        "created_at": "2026-02-17T07:53:37.074014+00:00",
-        "updated_at": "2026-02-17T07:53:37.074017+00:00"
-      }
-    ]
-  },
-  "/api/work-programme/stages/<stage_id>/prerequisites": {
-    "prerequisites": [
-      {
-        "id": "80732f0c-970d-48a7-9cb3-5a579ced8496",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "description": "Layout completed",
-        "type": "stage_completion",
-        "linked_stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-        "is_complete": false,
-        "completed_by": null,
-        "completed_at": null,
-        "evidence_url": null,
-        "created_at": "2026-02-17T07:53:36.451653+00:00"
-      },
-      {
-        "id": "2a4ecd41-815e-4a76-8db5-314262aea1a8",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "description": "Soil test report",
-        "type": "document",
-        "linked_stage_id": null,
-        "is_complete": false,
-        "completed_by": null,
-        "completed_at": null,
-        "evidence_url": null,
-        "created_at": "2026-02-17T07:53:36.583802+00:00"
-      }
-    ]
-  },
-  "/api/work-programme/stages/<stage_id>/boq": {
-    "boq_items": [
-      {
-        "id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "Cement OPC 53",
-        "description": "",
-        "unit": "MT",
-        "quantity": 400.0,
-        "unit_cost": 8500.0,
-        "total_cost": 3400000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.182352+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "TMT Steel 12mm",
-        "description": "",
-        "unit": "MT",
-        "quantity": 150.0,
-        "unit_cost": 55000.0,
-        "total_cost": 8250000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.280912+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "River Sand",
-        "description": "",
-        "unit": "MT",
-        "quantity": 800.0,
-        "unit_cost": 2200.0,
-        "total_cost": 1760000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.594667+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "Aggregate 20mm",
-        "description": "",
-        "unit": "MT",
-        "quantity": 600.0,
-        "unit_cost": 1800.0,
-        "total_cost": 1080000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.695206+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      }
-    ],
-    "total_value": 14490000.0,
-    "total_items": 4
-  },
-  "/api/work-programme/sites/<site_id>/monthly-grid": {
-    "site": {
-      "id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-      "name": "Elite Tower"
-    },
-    "stages": [
-      {
-        "stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-        "name": "Layout & Marking",
-        "sequence": 1,
-        "status": "blocked",
-        "color": "#ef4444",
-        "planned_start": 1,
-        "planned_end": 2,
-        "prereqs_all_done": true,
-        "prereqs_total": 0,
-        "prereqs_complete": 0,
-        "total_planned_percent": 100.0,
-        "total_actual_percent": 0,
-        "cells": {
-          "1": {
-            "id": "a89e59bc-c771-45a6-8f43-18413ba21f59",
-            "planned_percent": 60.0,
-            "actual_percent": 0,
-            "month_label": "2026-04",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "2": {
-            "id": "ce66dcb9-3470-4e8c-9b30-02275342fd1c",
-            "planned_percent": 40.0,
-            "actual_percent": 0,
-            "month_label": "2026-05",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "3": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "4": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "5": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "6": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "7": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "8": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "9": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "10": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "11": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "12": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          }
-        }
-      },
-      {
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "name": "Foundation",
-        "sequence": 2,
-        "status": "blocked",
-        "color": "#f59e0b",
-        "planned_start": 2,
-        "planned_end": 5,
-        "prereqs_all_done": false,
-        "prereqs_total": 2,
-        "prereqs_complete": 0,
-        "total_planned_percent": 100.0,
-        "total_actual_percent": 0,
-        "cells": {
-          "1": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "2": {
-            "id": "a735856a-49ed-4366-8da8-238ffdd096d1",
-            "planned_percent": 15.0,
-            "actual_percent": 0,
-            "month_label": "2026-05",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "3": {
-            "id": "32061dbd-0440-4493-bf8a-e891ca30e8b5",
-            "planned_percent": 30.0,
-            "actual_percent": 0,
-            "month_label": "2026-06",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "4": {
-            "id": "f1767db8-5ff1-463c-97ac-6738bbdef0ca",
-            "planned_percent": 35.0,
-            "actual_percent": 0,
-            "month_label": "2026-07",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "5": {
-            "id": "ca13d2fb-f7f3-4d3e-a60c-937d11ffaa91",
-            "planned_percent": 20.0,
-            "actual_percent": 0,
-            "month_label": "2026-08",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "6": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "7": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "8": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "9": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "10": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "11": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "12": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          }
-        }
-      },
-      {
-        "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-        "name": "Superstructure",
-        "sequence": 3,
-        "status": "blocked",
-        "color": "#3b82f6",
-        "planned_start": 4,
-        "planned_end": 10,
-        "prereqs_all_done": false,
-        "prereqs_total": 1,
-        "prereqs_complete": 0,
-        "total_planned_percent": 100.0,
-        "total_actual_percent": 0,
-        "cells": {
-          "1": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "2": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "3": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "4": {
-            "id": "2653d847-90c8-49ef-87de-bd20fb7d1b2c",
-            "planned_percent": 10.0,
-            "actual_percent": 0,
-            "month_label": "2026-07",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "5": {
-            "id": "b737c993-04c6-48ef-92fc-b1a55ed9b0cf",
-            "planned_percent": 15.0,
-            "actual_percent": 0,
-            "month_label": "2026-08",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "6": {
-            "id": "0ad7ef5a-827f-426d-99dd-12dc8a266a79",
-            "planned_percent": 20.0,
-            "actual_percent": 0,
-            "month_label": "2026-09",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "7": {
-            "id": "b96b76f7-3233-467f-aea3-e674fcf2564c",
-            "planned_percent": 20.0,
-            "actual_percent": 0,
-            "month_label": "2026-10",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "8": {
-            "id": "47ce6088-1b66-4ae0-9923-3487d30dddbb",
-            "planned_percent": 20.0,
-            "actual_percent": 0,
-            "month_label": "2026-11",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "9": {
-            "id": "aa7e329b-7d04-449c-be69-af1ded27c0d3",
-            "planned_percent": 10.0,
-            "actual_percent": 0,
-            "month_label": "2026-12",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "10": {
-            "id": "da8b43ba-5683-4885-940e-a669b6d70794",
-            "planned_percent": 5.0,
-            "actual_percent": 0,
-            "month_label": "2027-01",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "11": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "12": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          }
-        }
-      },
-      {
-        "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-        "name": "Finishing",
-        "sequence": 4,
-        "status": "blocked",
-        "color": "#8b5cf6",
-        "planned_start": 9,
-        "planned_end": 12,
-        "prereqs_all_done": false,
-        "prereqs_total": 1,
-        "prereqs_complete": 0,
-        "total_planned_percent": 100.0,
-        "total_actual_percent": 0,
-        "cells": {
-          "1": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "2": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "3": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "4": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "5": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "6": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "7": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "8": {
-            "planned_percent": 0,
-            "actual_percent": 0,
-            "month_label": "",
-            "status": "upcoming"
-          },
-          "9": {
-            "id": "d0800d72-48be-4cea-bea3-4a502b16219e",
-            "planned_percent": 20.0,
-            "actual_percent": 0,
-            "month_label": "2026-12",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "10": {
-            "id": "583bebce-7ff5-4643-b0e5-a2f42630ac1e",
-            "planned_percent": 30.0,
-            "actual_percent": 0,
-            "month_label": "2027-01",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "11": {
-            "id": "7122fc8f-8ba3-4837-bc57-b3daff7936d8",
-            "planned_percent": 30.0,
-            "actual_percent": 0,
-            "month_label": "2027-02",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          },
-          "12": {
-            "id": "4f8afd0c-f5b3-46ff-9dcc-4ab80faf2a25",
-            "planned_percent": 20.0,
-            "actual_percent": 0,
-            "month_label": "2027-03",
-            "status": "upcoming",
-            "delay_days": 0,
-            "notes": ""
-          }
-        }
-      }
-    ],
-    "total_months": 12,
-    "month_labels": {
-      "1": "2026-04",
-      "2": "2026-05",
-      "3": "2026-06",
-      "4": "2026-07",
-      "5": "2026-08",
-      "6": "2026-09",
-      "7": "2026-10",
-      "8": "2026-11",
-      "9": "2026-12",
-      "10": "2027-01",
-      "11": "2027-02",
-      "12": "2027-03"
+      "created_at": "2026-02-17T10:37:02.136395+00:00",
+      "updated_at": "2026-02-17T10:37:02.136402+00:00"
     }
   },
-  "/api/work-programme/sites/<site_id>/schedule-summary": {
-    "total_stages": 4,
-    "completed": 0,
-    "in_progress": 0,
-    "delayed": 4,
-    "not_started": 0,
-    "overall_percent": 0.0,
+  "/api/work-programme/stages/<stage_id>/plan-monthly": {
+    "cells": [
+      {
+        "id": "4f45a972-a1d8-4a93-8dce-6554a84d2ea7",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "month_no": 1,
+        "planned_pct": 25.0,
+        "updated_at": "2026-02-17T10:37:02.656988+00:00"
+      },
+      {
+        "id": "127bf29f-a261-41b4-a916-0a8891177290",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "month_no": 2,
+        "planned_pct": 25.0,
+        "updated_at": "2026-02-17T10:37:02.657323+00:00"
+      },
+      {
+        "id": "f008bfb4-7804-425c-a9ab-37f2a6ad8f0f",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "month_no": 3,
+        "planned_pct": 50.0,
+        "updated_at": "2026-02-17T10:37:02.657556+00:00"
+      }
+    ],
+    "total_planned_pct": 100.0,
+    "valid": true
+  },
+  "/api/work-programme/stages/<stage_id>/achieved-monthly": {
+    "cells": [
+      {
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "month_no": 1,
+        "achieved_pct": 20.0,
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "updated_at": "2026-02-17T10:37:03.818553+00:00",
+        "updated_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892"
+      },
+      {
+        "month_no": 2,
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "achieved_pct": 22.0,
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "updated_at": "2026-02-17T10:37:03.819025+00:00",
+        "updated_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892"
+      },
+      {
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "month_no": 3,
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "achieved_pct": 45.0,
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "updated_at": "2026-02-17T10:37:03.819378+00:00",
+        "updated_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892"
+      }
+    ],
+    "total_achieved": 87.0
+  },
+  "/api/work-programme/stages/<stage_id>/materials": {
+    "materials": [
+      {
+        "id": "1398bb17-f6d0-4ffb-944f-c8e2e51fbca5",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "item_id": null,
+        "item_name": "Cement OPC 43",
+        "uom": "MT",
+        "planned_qty": 500.0,
+        "planned_amt": 4250000.0,
+        "target_qty": 480.0,
+        "target_amt": 4080000.0,
+        "notes": "",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:03.327996+00:00",
+        "updated_at": "2026-02-17T10:37:03.328002+00:00",
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -480.0,
+        "variance_amt": -4080000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      },
+      {
+        "id": "618f03d4-46cd-4b3d-87b3-21c19c0055a8",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "item_id": null,
+        "item_name": "Iron TMT Bar",
+        "uom": "MT",
+        "planned_qty": 200.0,
+        "planned_amt": 11000000.0,
+        "target_qty": 190.0,
+        "target_amt": 10450000.0,
+        "notes": "",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:03.433364+00:00",
+        "updated_at": "2026-02-17T10:37:03.433370+00:00",
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -190.0,
+        "variance_amt": -10450000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      },
+      {
+        "id": "3c81842b-5eef-4c23-909f-0daadc2eb090",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "item_id": null,
+        "item_name": "Sand",
+        "uom": "MT",
+        "planned_qty": 1000.0,
+        "planned_amt": 2500000.0,
+        "target_qty": 950.0,
+        "target_amt": 2375000.0,
+        "notes": "",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:03.535612+00:00",
+        "updated_at": "2026-02-17T10:37:03.535618+00:00",
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -950.0,
+        "variance_amt": -2375000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      },
+      {
+        "id": "a9e6a71e-3632-488a-965e-60f60aac03db",
+        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
+        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "item_id": null,
+        "item_name": "Aggregate",
+        "uom": "MT",
+        "planned_qty": 600.0,
+        "planned_amt": 1080000.0,
+        "target_qty": 580.0,
+        "target_amt": 1044000.0,
+        "notes": "",
+        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
+        "created_at": "2026-02-17T10:37:03.641209+00:00",
+        "updated_at": "2026-02-17T10:37:03.641215+00:00",
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -580.0,
+        "variance_amt": -1044000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      }
+    ],
+    "total": 4
+  },
+  "/api/work-programme/sites/<site_id>/timeline-grid": {
+    "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
+    "total_months": 18,
     "stages": [
       {
-        "id": "e1b9a621-acf2-406d-abb5-c85331889623",
-        "name": "Layout & Marking",
-        "sequence": 1,
-        "status": "blocked",
-        "percent": 0
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "stage_name": "Foundation",
+        "seq_no": 1,
+        "color": "#3b82f6",
+        "total_planned_pct": 100.0,
+        "total_achieved_pct": 87.0,
+        "valid": true,
+        "cells": {
+          "1": {
+            "planned_pct": 25.0,
+            "achieved_pct": 20.0
+          },
+          "2": {
+            "planned_pct": 25.0,
+            "achieved_pct": 22.0
+          },
+          "3": {
+            "planned_pct": 50.0,
+            "achieved_pct": 45.0
+          },
+          "4": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "5": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "6": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "7": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "8": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "9": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "10": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "11": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "12": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "13": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "14": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "15": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "16": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "17": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "18": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          }
+        }
       },
       {
-        "id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "name": "Foundation",
-        "sequence": 2,
-        "status": "blocked",
-        "percent": 0
+        "stage_id": "94cbb73d-6ebc-4364-a4cd-f2372cace37a",
+        "stage_name": "Plinth",
+        "seq_no": 2,
+        "color": "#3b82f6",
+        "total_planned_pct": 100.0,
+        "total_achieved_pct": 0,
+        "valid": true,
+        "cells": {
+          "1": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "2": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "3": {
+            "planned_pct": 30.0,
+            "achieved_pct": 0
+          },
+          "4": {
+            "planned_pct": 40.0,
+            "achieved_pct": 0
+          },
+          "5": {
+            "planned_pct": 30.0,
+            "achieved_pct": 0
+          },
+          "6": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "7": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "8": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "9": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "10": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "11": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "12": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "13": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "14": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "15": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "16": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "17": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "18": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          }
+        }
       },
       {
-        "id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-        "name": "Superstructure",
-        "sequence": 3,
-        "status": "blocked",
-        "percent": 0
+        "stage_id": "0d3c3d59-25b6-44c8-8ee3-7ac769bfb310",
+        "stage_name": "Brickwork",
+        "seq_no": 3,
+        "color": "#3b82f6",
+        "total_planned_pct": 100.0,
+        "total_achieved_pct": 0,
+        "valid": true,
+        "cells": {
+          "1": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "2": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "3": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "4": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "5": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "6": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "7": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "8": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "9": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "10": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "11": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "12": {
+            "planned_pct": 20.0,
+            "achieved_pct": 0
+          },
+          "13": {
+            "planned_pct": 30.0,
+            "achieved_pct": 0
+          },
+          "14": {
+            "planned_pct": 25.0,
+            "achieved_pct": 0
+          },
+          "15": {
+            "planned_pct": 15.0,
+            "achieved_pct": 0
+          },
+          "16": {
+            "planned_pct": 10.0,
+            "achieved_pct": 0
+          },
+          "17": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "18": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          }
+        }
       },
       {
-        "id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-        "name": "Finishing",
-        "sequence": 4,
-        "status": "blocked",
-        "percent": 0
+        "stage_id": "4b5c4255-3f15-4a85-a2de-542bbbdd2a3a",
+        "stage_name": "Electric",
+        "seq_no": 4,
+        "color": "#3b82f6",
+        "total_planned_pct": 100.0,
+        "total_achieved_pct": 0,
+        "valid": true,
+        "cells": {
+          "1": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "2": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "3": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "4": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "5": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "6": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "7": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "8": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "9": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "10": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "11": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "12": {
+            "planned_pct": 25.0,
+            "achieved_pct": 0
+          },
+          "13": {
+            "planned_pct": 25.0,
+            "achieved_pct": 0
+          },
+          "14": {
+            "planned_pct": 25.0,
+            "achieved_pct": 0
+          },
+          "15": {
+            "planned_pct": 25.0,
+            "achieved_pct": 0
+          },
+          "16": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "17": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "18": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          }
+        }
+      },
+      {
+        "stage_id": "ca897a5a-b649-4eb8-a37a-a89d67dfd603",
+        "stage_name": "Plumbing",
+        "seq_no": 5,
+        "color": "#3b82f6",
+        "total_planned_pct": 100.0,
+        "total_achieved_pct": 0,
+        "valid": true,
+        "cells": {
+          "1": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "2": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "3": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "4": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "5": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "6": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "7": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "8": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "9": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "10": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "11": {
+            "planned_pct": 20.0,
+            "achieved_pct": 0
+          },
+          "12": {
+            "planned_pct": 30.0,
+            "achieved_pct": 0
+          },
+          "13": {
+            "planned_pct": 30.0,
+            "achieved_pct": 0
+          },
+          "14": {
+            "planned_pct": 20.0,
+            "achieved_pct": 0
+          },
+          "15": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "16": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "17": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          },
+          "18": {
+            "planned_pct": 0,
+            "achieved_pct": 0
+          }
+        }
       }
     ]
   },
-  "/api/work-programme/stages/<stage_id>/materials/3": {
-    "expected": [
+  "/api/work-programme/sites/<site_id>/progress-snapshot": {
+    "as_of_month": 3,
+    "stages": [
       {
-        "id": "02fd8780-fae4-486b-a212-8c68985417a2",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "item_id": null,
-        "item_name": "Cement OPC 53",
-        "unit": "MT",
-        "expected_qty": 120.0,
-        "expected_cost": 1020000.0,
-        "notes": "Auto: 400.0 \u00d7 30.0% = 120.0",
-        "created_at": "2026-02-17T07:53:37.954872+00:00",
-        "updated_at": "2026-02-17T07:53:37.954879+00:00"
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "stage_name": "Foundation",
+        "seq_no": 1,
+        "planned_till_pct": 100.0,
+        "achieved_till_pct": 87.0,
+        "gap_pct": -13.0,
+        "status": "Delayed"
       },
       {
-        "id": "6c122ea8-b593-473a-a509-cf6bfc256741",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "item_id": null,
-        "item_name": "TMT Steel 12mm",
-        "unit": "MT",
-        "expected_qty": 45.0,
-        "expected_cost": 2475000.0,
-        "notes": "Auto: 150.0 \u00d7 30.0% = 45.0",
-        "created_at": "2026-02-17T07:53:37.955409+00:00",
-        "updated_at": "2026-02-17T07:53:37.955415+00:00"
+        "stage_id": "94cbb73d-6ebc-4364-a4cd-f2372cace37a",
+        "stage_name": "Plinth",
+        "seq_no": 2,
+        "planned_till_pct": 30.0,
+        "achieved_till_pct": 0,
+        "gap_pct": -30.0,
+        "status": "Delayed"
       },
       {
-        "id": "2971d3b3-b88e-4123-8b64-f0e82a2e3045",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "item_id": null,
-        "item_name": "River Sand",
-        "unit": "MT",
-        "expected_qty": 240.0,
-        "expected_cost": 528000.0,
-        "notes": "Auto: 800.0 \u00d7 30.0% = 240.0",
-        "created_at": "2026-02-17T07:53:37.955767+00:00",
-        "updated_at": "2026-02-17T07:53:37.955770+00:00"
+        "stage_id": "0d3c3d59-25b6-44c8-8ee3-7ac769bfb310",
+        "stage_name": "Brickwork",
+        "seq_no": 3,
+        "planned_till_pct": 0,
+        "achieved_till_pct": 0,
+        "gap_pct": 0,
+        "status": "On Track"
       },
       {
-        "id": "9ac93248-3dd6-4fcb-88f8-f8e9091b3037",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "item_id": null,
-        "item_name": "Aggregate 20mm",
-        "unit": "MT",
-        "expected_qty": 180.0,
-        "expected_cost": 324000.0,
-        "notes": "Auto: 600.0 \u00d7 30.0% = 180.0",
-        "created_at": "2026-02-17T07:53:37.956067+00:00",
-        "updated_at": "2026-02-17T07:53:37.956069+00:00"
+        "stage_id": "4b5c4255-3f15-4a85-a2de-542bbbdd2a3a",
+        "stage_name": "Electric",
+        "seq_no": 4,
+        "planned_till_pct": 0,
+        "achieved_till_pct": 0,
+        "gap_pct": 0,
+        "status": "On Track"
+      },
+      {
+        "stage_id": "ca897a5a-b649-4eb8-a37a-a89d67dfd603",
+        "stage_name": "Plumbing",
+        "seq_no": 5,
+        "planned_till_pct": 0,
+        "achieved_till_pct": 0,
+        "gap_pct": 0,
+        "status": "On Track"
       }
     ],
-    "targets": [
-      {
-        "id": "790ba106-30d7-47cf-ab78-1a462eb9c2e8",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "item_id": null,
-        "item_name": "Cement",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 99.2,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.349680+00:00",
-        "updated_at": "2026-02-17T07:53:38.349687+00:00"
-      },
-      {
-        "id": "d3c521d3-95b1-45ed-95bb-f442a77b0b54",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "OPC",
-        "item_id": null,
-        "item_name": "OPC",
-        "unit": "OPC",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 0,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.350623+00:00",
-        "updated_at": "2026-02-17T07:53:38.350630+00:00"
-      },
-      {
-        "id": "e88ce3ef-a5a5-4bf9-9672-a6e9882e7809",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "53",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 0,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.351428+00:00",
-        "updated_at": "2026-02-17T07:53:38.351432+00:00"
-      },
-      {
-        "id": "473bf912-5a8d-4a45-a208-fa8849b7bae0",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "item_id": null,
-        "item_name": "TMT",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 97.8,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.352170+00:00",
-        "updated_at": "2026-02-17T07:53:38.352173+00:00"
-      },
-      {
-        "id": "7b905a9d-4bb7-4539-9924-5885e84244b5",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Steel",
-        "item_id": null,
-        "item_name": "Steel",
-        "unit": "Steel",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 0,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.352845+00:00",
-        "updated_at": "2026-02-17T07:53:38.352848+00:00"
-      },
-      {
-        "id": "58242cc8-f06f-43a6-9b12-76dd58e2ee90",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "12mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 0,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.353521+00:00",
-        "updated_at": "2026-02-17T07:53:38.353524+00:00"
-      },
-      {
-        "id": "343f6122-51bc-409d-b25b-e03b78f48633",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "item_id": null,
-        "item_name": "River",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 99.6,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.354192+00:00",
-        "updated_at": "2026-02-17T07:53:38.354194+00:00"
-      },
-      {
-        "id": "6c0012b9-a278-45b4-a541-e669e200ae28",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Sand",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 0,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.354931+00:00",
-        "updated_at": "2026-02-17T07:53:38.354936+00:00"
-      },
-      {
-        "id": "17a0362f-89ac-41f0-8f75-c53f1b145e3b",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "item_id": null,
-        "item_name": "Aggregate",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 99.4,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.355553+00:00",
-        "updated_at": "2026-02-17T07:53:38.355556+00:00"
-      },
-      {
-        "id": "14267b57-5b5e-416c-abde-4e64f6262663",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "20mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "target_qty": 1.0,
-        "target_cost": 1.0,
-        "variance_from_expected_pct": 0,
-        "set_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "approved_by": null,
-        "created_at": "2026-02-17T07:53:38.356301+00:00",
-        "updated_at": "2026-02-17T07:53:38.356309+00:00"
-      }
-    ],
-    "achieved": [
-      {
-        "id": "f8a8ef8f-50b2-47ed-ac79-d237c88e246d",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "item_id": null,
-        "item_name": "Cement",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 120.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.453403+00:00",
-        "updated_at": "2026-02-17T07:53:38.453411+00:00"
-      },
-      {
-        "id": "5163433c-2996-4336-81c7-24f4620b7b66",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "OPC",
-        "item_id": null,
-        "item_name": "OPC",
-        "unit": "OPC",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.454639+00:00",
-        "updated_at": "2026-02-17T07:53:38.454645+00:00"
-      },
-      {
-        "id": "5d695e33-3927-4054-a4d8-0f7acb7f973c",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "53",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.455859+00:00",
-        "updated_at": "2026-02-17T07:53:38.455865+00:00"
-      },
-      {
-        "id": "6cd80042-05a6-47f2-a89e-834ae7a0b6b0",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "item_id": null,
-        "item_name": "TMT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 45.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.457086+00:00",
-        "updated_at": "2026-02-17T07:53:38.457091+00:00"
-      },
-      {
-        "id": "680a8b09-83eb-42e2-80ac-28e73bf19c8b",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Steel",
-        "item_id": null,
-        "item_name": "Steel",
-        "unit": "Steel",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.458341+00:00",
-        "updated_at": "2026-02-17T07:53:38.458346+00:00"
-      },
-      {
-        "id": "806f470a-c56e-45d3-aeef-57e2410b33e6",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "12mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.459505+00:00",
-        "updated_at": "2026-02-17T07:53:38.459517+00:00"
-      },
-      {
-        "id": "86c1e5cd-da20-4f02-942c-fc70a883e816",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "item_id": null,
-        "item_name": "River",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 240.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.460704+00:00",
-        "updated_at": "2026-02-17T07:53:38.460709+00:00"
-      },
-      {
-        "id": "fe36349f-f562-4d6a-bee9-8eb42c3d60da",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Sand",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.461913+00:00",
-        "updated_at": "2026-02-17T07:53:38.461918+00:00"
-      },
-      {
-        "id": "d1fa50bf-6374-47b6-920e-78196468a411",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "item_id": null,
-        "item_name": "Aggregate",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 180.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.463070+00:00",
-        "updated_at": "2026-02-17T07:53:38.463075+00:00"
-      },
-      {
-        "id": "bd945f0d-2855-4f95-a192-c2e8b14ac35e",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "20mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.464206+00:00",
-        "updated_at": "2026-02-17T07:53:38.464211+00:00"
-      }
-    ],
-    "boq_items": [
-      {
-        "id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "Cement OPC 53",
-        "description": "",
-        "unit": "MT",
-        "quantity": 400.0,
-        "unit_cost": 8500.0,
-        "total_cost": 3400000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.182352+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "TMT Steel 12mm",
-        "description": "",
-        "unit": "MT",
-        "quantity": 150.0,
-        "unit_cost": 55000.0,
-        "total_cost": 8250000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.280912+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "River Sand",
-        "description": "",
-        "unit": "MT",
-        "quantity": 800.0,
-        "unit_cost": 2200.0,
-        "total_cost": 1760000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.594667+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      },
-      {
-        "id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "item_id": null,
-        "item_name": "Aggregate 20mm",
-        "description": "",
-        "unit": "MT",
-        "quantity": 600.0,
-        "unit_cost": 1800.0,
-        "total_cost": 1080000.0,
-        "category": "structural",
-        "is_locked": true,
-        "remarks": "",
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:37.695206+00:00",
-        "updated_at": "2026-02-17T08:19:27.114054+00:00"
-      }
-    ],
-    "month_index": 3
+    "overall_planned_pct": 26.0,
+    "overall_achieved_pct": 17.4,
+    "overall_gap_pct": -8.6
   },
-  "/api/work-programme/stages/<stage_id>/achieved/3": {
-    "achieved": [
+  "/api/work-programme/sites/<site_id>/inventory-match": {
+    "items": [
       {
-        "id": "f8a8ef8f-50b2-47ed-ac79-d237c88e246d",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "item_id": null,
-        "item_name": "Cement",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 120.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.453403+00:00",
-        "updated_at": "2026-02-17T07:53:38.453411+00:00"
+        "item_name": "Sand",
+        "uom": "MT",
+        "current_stock": 0,
+        "target_qty": 950.0,
+        "short_excess_qty": -950.0,
+        "status": "SHORT",
+        "risk": "HIGH"
       },
       {
-        "id": "5163433c-2996-4336-81c7-24f4620b7b66",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "OPC",
-        "item_id": null,
-        "item_name": "OPC",
-        "unit": "OPC",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.454639+00:00",
-        "updated_at": "2026-02-17T07:53:38.454645+00:00"
-      },
-      {
-        "id": "5d695e33-3927-4054-a4d8-0f7acb7f973c",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "53",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.455859+00:00",
-        "updated_at": "2026-02-17T07:53:38.455865+00:00"
-      },
-      {
-        "id": "6cd80042-05a6-47f2-a89e-834ae7a0b6b0",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "item_id": null,
-        "item_name": "TMT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 45.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.457086+00:00",
-        "updated_at": "2026-02-17T07:53:38.457091+00:00"
-      },
-      {
-        "id": "680a8b09-83eb-42e2-80ac-28e73bf19c8b",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Steel",
-        "item_id": null,
-        "item_name": "Steel",
-        "unit": "Steel",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.458341+00:00",
-        "updated_at": "2026-02-17T07:53:38.458346+00:00"
-      },
-      {
-        "id": "806f470a-c56e-45d3-aeef-57e2410b33e6",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "12mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.459505+00:00",
-        "updated_at": "2026-02-17T07:53:38.459517+00:00"
-      },
-      {
-        "id": "86c1e5cd-da20-4f02-942c-fc70a883e816",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "item_id": null,
-        "item_name": "River",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 240.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.460704+00:00",
-        "updated_at": "2026-02-17T07:53:38.460709+00:00"
-      },
-      {
-        "id": "fe36349f-f562-4d6a-bee9-8eb42c3d60da",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Sand",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.461913+00:00",
-        "updated_at": "2026-02-17T07:53:38.461918+00:00"
-      },
-      {
-        "id": "d1fa50bf-6374-47b6-920e-78196468a411",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "item_id": null,
         "item_name": "Aggregate",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 180.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.463070+00:00",
-        "updated_at": "2026-02-17T07:53:38.463075+00:00"
+        "uom": "MT",
+        "current_stock": 0,
+        "target_qty": 580.0,
+        "short_excess_qty": -580.0,
+        "status": "SHORT",
+        "risk": "HIGH"
       },
       {
-        "id": "bd945f0d-2855-4f95-a192-c2e8b14ac35e",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "20mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.464206+00:00",
-        "updated_at": "2026-02-17T07:53:38.464211+00:00"
-      }
-    ]
-  },
-  "/api/work-programme/sites/<site_id>/reconciliation": {
-    "total_items": 10,
-    "reconciled": 0,
-    "unreconciled": 10,
-    "high_variance": 4,
-    "percent_reconciled": 0.0,
-    "unreconciled_items": [
-      {
-        "id": "f8a8ef8f-50b2-47ed-ac79-d237c88e246d",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "item_id": null,
-        "item_name": "Cement",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 120.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.453403+00:00",
-        "updated_at": "2026-02-17T07:53:38.453411+00:00"
+        "item_name": "Cement OPC 43",
+        "uom": "MT",
+        "current_stock": 100.0,
+        "target_qty": 480.0,
+        "short_excess_qty": -380.0,
+        "status": "SHORT",
+        "risk": "HIGH"
       },
       {
-        "id": "5163433c-2996-4336-81c7-24f4620b7b66",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "OPC",
-        "item_id": null,
-        "item_name": "OPC",
-        "unit": "OPC",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.454639+00:00",
-        "updated_at": "2026-02-17T07:53:38.454645+00:00"
-      },
-      {
-        "id": "5d695e33-3927-4054-a4d8-0f7acb7f973c",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "53",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.455859+00:00",
-        "updated_at": "2026-02-17T07:53:38.455865+00:00"
-      },
-      {
-        "id": "6cd80042-05a6-47f2-a89e-834ae7a0b6b0",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "item_id": null,
-        "item_name": "TMT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 45.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.457086+00:00",
-        "updated_at": "2026-02-17T07:53:38.457091+00:00"
-      },
-      {
-        "id": "680a8b09-83eb-42e2-80ac-28e73bf19c8b",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Steel",
-        "item_id": null,
-        "item_name": "Steel",
-        "unit": "Steel",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.458341+00:00",
-        "updated_at": "2026-02-17T07:53:38.458346+00:00"
-      },
-      {
-        "id": "806f470a-c56e-45d3-aeef-57e2410b33e6",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "12mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.459505+00:00",
-        "updated_at": "2026-02-17T07:53:38.459517+00:00"
-      },
-      {
-        "id": "86c1e5cd-da20-4f02-942c-fc70a883e816",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "item_id": null,
-        "item_name": "River",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 240.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.460704+00:00",
-        "updated_at": "2026-02-17T07:53:38.460709+00:00"
-      },
-      {
-        "id": "fe36349f-f562-4d6a-bee9-8eb42c3d60da",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "Sand",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.461913+00:00",
-        "updated_at": "2026-02-17T07:53:38.461918+00:00"
-      },
-      {
-        "id": "d1fa50bf-6374-47b6-920e-78196468a411",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "item_id": null,
-        "item_name": "Aggregate",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 180.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.463070+00:00",
-        "updated_at": "2026-02-17T07:53:38.463075+00:00"
-      },
-      {
-        "id": "bd945f0d-2855-4f95-a192-c2e8b14ac35e",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "20mm",
-        "item_id": null,
-        "item_name": "MT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 0,
-        "variance_from_target": 1.0,
-        "variance_pct": 0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.464206+00:00",
-        "updated_at": "2026-02-17T07:53:38.464211+00:00"
+        "item_name": "Iron TMT Bar",
+        "uom": "MT",
+        "current_stock": 200.0,
+        "target_qty": 190.0,
+        "short_excess_qty": 10.0,
+        "status": "OK",
+        "risk": "LOW"
       }
     ],
-    "high_variance_items": [
-      {
-        "id": "f8a8ef8f-50b2-47ed-ac79-d237c88e246d",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "item_id": null,
-        "item_name": "Cement",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 120.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.453403+00:00",
-        "updated_at": "2026-02-17T07:53:38.453411+00:00"
-      },
-      {
-        "id": "6cd80042-05a6-47f2-a89e-834ae7a0b6b0",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-        "item_id": null,
-        "item_name": "TMT",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 45.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.457086+00:00",
-        "updated_at": "2026-02-17T07:53:38.457091+00:00"
-      },
-      {
-        "id": "86c1e5cd-da20-4f02-942c-fc70a883e816",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-        "item_id": null,
-        "item_name": "River",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 240.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.460704+00:00",
-        "updated_at": "2026-02-17T07:53:38.460709+00:00"
-      },
-      {
-        "id": "d1fa50bf-6374-47b6-920e-78196468a411",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "month_index": 3,
-        "month_label": "2026-06",
-        "boq_item_id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-        "item_id": null,
-        "item_name": "Aggregate",
-        "unit": "",
-        "achieved_qty": 0,
-        "achieved_cost": 0,
-        "source_type": "manual",
-        "source_transaction_ids": [],
-        "reconciled": false,
-        "reconciled_by": null,
-        "reconciled_at": null,
-        "variance_from_expected": 180.0,
-        "variance_from_target": 1.0,
-        "variance_pct": 100.0,
-        "notes": "",
-        "created_at": "2026-02-17T07:53:38.463070+00:00",
-        "updated_at": "2026-02-17T07:53:38.463075+00:00"
-      }
-    ]
-  },
-  "/api/work-programme/approvals": {
-    "approvals": [
-      {
-        "id": "f7c6a1dc-db4d-43cd-817a-0084f3b4f504",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "entity_type": "boq_change",
-        "entity_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "requested_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "requested_at": "2026-02-17T08:19:27.352962+00:00",
-        "approver_id": null,
-        "status": "pending",
-        "decision_at": null,
-        "old_value": {
-          "item_name": "Cement OPC 53",
-          "quantity": 400.0,
-          "unit_cost": 8500.0,
-          "total_cost": 3400000.0
-        },
-        "new_value": {
-          "quantity": 500.0,
-          "unit_cost": 9000.0,
-          "total_cost": 4500000.0
-        },
-        "reason": "Change request for locked BOQ item: Cement OPC 53",
-        "remarks": ""
-      }
-    ],
-    "total": 1
+    "total": 4,
+    "short_count": 3
   },
   "/api/work-programme/templates": {
-    "templates": [
-      {
-        "id": "4ca84ace-b9e3-4e1e-b064-dc8a117e7e45",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "name": "Elite Tower Standard Plan",
-        "description": "",
-        "source_site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stage_count": 4,
-        "data": [
-          {
-            "stage": {
-              "id": "e1b9a621-acf2-406d-abb5-c85331889623",
-              "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-              "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-              "name": "Layout & Marking",
-              "sequence": 1,
-              "description": "",
-              "planned_start_month": 1,
-              "planned_end_month": 2,
-              "actual_start_month": null,
-              "actual_end_month": null,
-              "status": "not_started",
-              "overall_percent_complete": 0,
-              "total_boq_value": 0,
-              "color": "#ef4444",
-              "remarks": "",
-              "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-              "created_at": "2026-02-17T07:53:35.975247+00:00",
-              "updated_at": "2026-02-17T07:53:37.082393+00:00"
-            },
-            "boq_items": [],
-            "prerequisites": [],
-            "month_plans": [
-              {
-                "id": "a89e59bc-c771-45a6-8f43-18413ba21f59",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-                "month_index": 1,
-                "month_label": "2026-04",
-                "planned_percent": 60.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.071449+00:00",
-                "updated_at": "2026-02-17T07:53:37.071456+00:00"
-              },
-              {
-                "id": "ce66dcb9-3470-4e8c-9b30-02275342fd1c",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-                "month_index": 2,
-                "month_label": "2026-05",
-                "planned_percent": 40.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.072079+00:00",
-                "updated_at": "2026-02-17T07:53:37.072083+00:00"
-              }
-            ]
-          },
-          {
-            "stage": {
-              "id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-              "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-              "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-              "name": "Foundation",
-              "sequence": 2,
-              "description": "",
-              "planned_start_month": 2,
-              "planned_end_month": 5,
-              "actual_start_month": null,
-              "actual_end_month": null,
-              "status": "not_started",
-              "overall_percent_complete": 0,
-              "total_boq_value": 14490000.0,
-              "color": "#f59e0b",
-              "remarks": "",
-              "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-              "created_at": "2026-02-17T07:53:36.081103+00:00",
-              "updated_at": "2026-02-17T07:53:37.696008+00:00"
-            },
-            "boq_items": [
-              {
-                "id": "92435772-5135-470b-9202-1a4ddea95ddc",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "item_id": null,
-                "item_name": "Cement OPC 53",
-                "description": "",
-                "unit": "MT",
-                "quantity": 400.0,
-                "unit_cost": 8500.0,
-                "total_cost": 3400000.0,
-                "category": "structural",
-                "is_locked": false,
-                "remarks": "",
-                "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-                "created_at": "2026-02-17T07:53:37.182352+00:00",
-                "updated_at": "2026-02-17T07:53:37.182358+00:00"
-              },
-              {
-                "id": "d79a05bf-15f7-4ab4-898b-de42b0b0a654",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "item_id": null,
-                "item_name": "TMT Steel 12mm",
-                "description": "",
-                "unit": "MT",
-                "quantity": 150.0,
-                "unit_cost": 55000.0,
-                "total_cost": 8250000.0,
-                "category": "structural",
-                "is_locked": false,
-                "remarks": "",
-                "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-                "created_at": "2026-02-17T07:53:37.280912+00:00",
-                "updated_at": "2026-02-17T07:53:37.280919+00:00"
-              },
-              {
-                "id": "848d143d-e291-4701-b9bc-b652b4d03f07",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "item_id": null,
-                "item_name": "River Sand",
-                "description": "",
-                "unit": "MT",
-                "quantity": 800.0,
-                "unit_cost": 2200.0,
-                "total_cost": 1760000.0,
-                "category": "structural",
-                "is_locked": false,
-                "remarks": "",
-                "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-                "created_at": "2026-02-17T07:53:37.594667+00:00",
-                "updated_at": "2026-02-17T07:53:37.594674+00:00"
-              },
-              {
-                "id": "51fed7ca-3950-4e8e-af27-4bd8a457fdb5",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "item_id": null,
-                "item_name": "Aggregate 20mm",
-                "description": "",
-                "unit": "MT",
-                "quantity": 600.0,
-                "unit_cost": 1800.0,
-                "total_cost": 1080000.0,
-                "category": "structural",
-                "is_locked": false,
-                "remarks": "",
-                "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-                "created_at": "2026-02-17T07:53:37.695206+00:00",
-                "updated_at": "2026-02-17T07:53:37.695213+00:00"
-              }
-            ],
-            "prerequisites": [
-              {
-                "id": "80732f0c-970d-48a7-9cb3-5a579ced8496",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "description": "Layout completed",
-                "type": "stage_completion",
-                "linked_stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-                "is_complete": false,
-                "completed_by": null,
-                "completed_at": null,
-                "evidence_url": null,
-                "created_at": "2026-02-17T07:53:36.451653+00:00"
-              },
-              {
-                "id": "2a4ecd41-815e-4a76-8db5-314262aea1a8",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "description": "Soil test report",
-                "type": "document",
-                "linked_stage_id": null,
-                "is_complete": false,
-                "completed_by": null,
-                "completed_at": null,
-                "evidence_url": null,
-                "created_at": "2026-02-17T07:53:36.583802+00:00"
-              }
-            ],
-            "month_plans": [
-              {
-                "id": "a735856a-49ed-4366-8da8-238ffdd096d1",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "month_index": 2,
-                "month_label": "2026-05",
-                "planned_percent": 15.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.072585+00:00",
-                "updated_at": "2026-02-17T07:53:37.072588+00:00"
-              },
-              {
-                "id": "32061dbd-0440-4493-bf8a-e891ca30e8b5",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "month_index": 3,
-                "month_label": "2026-06",
-                "planned_percent": 30.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.073074+00:00",
-                "updated_at": "2026-02-17T07:53:37.073076+00:00"
-              },
-              {
-                "id": "f1767db8-5ff1-463c-97ac-6738bbdef0ca",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "month_index": 4,
-                "month_label": "2026-07",
-                "planned_percent": 35.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.073549+00:00",
-                "updated_at": "2026-02-17T07:53:37.073552+00:00"
-              },
-              {
-                "id": "ca13d2fb-f7f3-4d3e-a60c-937d11ffaa91",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "month_index": 5,
-                "month_label": "2026-08",
-                "planned_percent": 20.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.074014+00:00",
-                "updated_at": "2026-02-17T07:53:37.074017+00:00"
-              }
-            ]
-          },
-          {
-            "stage": {
-              "id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-              "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-              "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-              "name": "Superstructure",
-              "sequence": 3,
-              "description": "",
-              "planned_start_month": 4,
-              "planned_end_month": 10,
-              "actual_start_month": null,
-              "actual_end_month": null,
-              "status": "not_started",
-              "overall_percent_complete": 0,
-              "total_boq_value": 0,
-              "color": "#3b82f6",
-              "remarks": "",
-              "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-              "created_at": "2026-02-17T07:53:36.198066+00:00",
-              "updated_at": "2026-02-17T07:53:37.084296+00:00"
-            },
-            "boq_items": [],
-            "prerequisites": [
-              {
-                "id": "efbae617-aa1e-4862-9ba8-74be2b5031a2",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "description": "Foundation done",
-                "type": "stage_completion",
-                "linked_stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-                "is_complete": false,
-                "completed_by": null,
-                "completed_at": null,
-                "evidence_url": null,
-                "created_at": "2026-02-17T07:53:36.714478+00:00"
-              }
-            ],
-            "month_plans": [
-              {
-                "id": "2653d847-90c8-49ef-87de-bd20fb7d1b2c",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 4,
-                "month_label": "2026-07",
-                "planned_percent": 10.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.074475+00:00",
-                "updated_at": "2026-02-17T07:53:37.074477+00:00"
-              },
-              {
-                "id": "b737c993-04c6-48ef-92fc-b1a55ed9b0cf",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 5,
-                "month_label": "2026-08",
-                "planned_percent": 15.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.075242+00:00",
-                "updated_at": "2026-02-17T07:53:37.075250+00:00"
-              },
-              {
-                "id": "0ad7ef5a-827f-426d-99dd-12dc8a266a79",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 6,
-                "month_label": "2026-09",
-                "planned_percent": 20.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.076062+00:00",
-                "updated_at": "2026-02-17T07:53:37.076069+00:00"
-              },
-              {
-                "id": "b96b76f7-3233-467f-aea3-e674fcf2564c",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 7,
-                "month_label": "2026-10",
-                "planned_percent": 20.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.076766+00:00",
-                "updated_at": "2026-02-17T07:53:37.076772+00:00"
-              },
-              {
-                "id": "47ce6088-1b66-4ae0-9923-3487d30dddbb",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 8,
-                "month_label": "2026-11",
-                "planned_percent": 20.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.077434+00:00",
-                "updated_at": "2026-02-17T07:53:37.077441+00:00"
-              },
-              {
-                "id": "aa7e329b-7d04-449c-be69-af1ded27c0d3",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 9,
-                "month_label": "2026-12",
-                "planned_percent": 10.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.078221+00:00",
-                "updated_at": "2026-02-17T07:53:37.078227+00:00"
-              },
-              {
-                "id": "da8b43ba-5683-4885-940e-a669b6d70794",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "month_index": 10,
-                "month_label": "2027-01",
-                "planned_percent": 5.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.078938+00:00",
-                "updated_at": "2026-02-17T07:53:37.078944+00:00"
-              }
-            ]
-          },
-          {
-            "stage": {
-              "id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-              "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-              "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-              "name": "Finishing",
-              "sequence": 4,
-              "description": "",
-              "planned_start_month": 9,
-              "planned_end_month": 12,
-              "actual_start_month": null,
-              "actual_end_month": null,
-              "status": "not_started",
-              "overall_percent_complete": 0,
-              "total_boq_value": 0,
-              "color": "#8b5cf6",
-              "remarks": "",
-              "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-              "created_at": "2026-02-17T07:53:36.318081+00:00",
-              "updated_at": "2026-02-17T07:53:37.085202+00:00"
-            },
-            "boq_items": [],
-            "prerequisites": [
-              {
-                "id": "d4f3b2ed-69f1-453f-a651-004df0cbfd87",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-                "description": "Superstructure done",
-                "type": "stage_completion",
-                "linked_stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-                "is_complete": false,
-                "completed_by": null,
-                "completed_at": null,
-                "evidence_url": null,
-                "created_at": "2026-02-17T07:53:36.830764+00:00"
-              }
-            ],
-            "month_plans": [
-              {
-                "id": "d0800d72-48be-4cea-bea3-4a502b16219e",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-                "month_index": 9,
-                "month_label": "2026-12",
-                "planned_percent": 20.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.079642+00:00",
-                "updated_at": "2026-02-17T07:53:37.079648+00:00"
-              },
-              {
-                "id": "583bebce-7ff5-4643-b0e5-a2f42630ac1e",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-                "month_index": 10,
-                "month_label": "2027-01",
-                "planned_percent": 30.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.080320+00:00",
-                "updated_at": "2026-02-17T07:53:37.080326+00:00"
-              },
-              {
-                "id": "7122fc8f-8ba3-4837-bc57-b3daff7936d8",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-                "month_index": 11,
-                "month_label": "2027-02",
-                "planned_percent": 30.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.080982+00:00",
-                "updated_at": "2026-02-17T07:53:37.080987+00:00"
-              },
-              {
-                "id": "4f8afd0c-f5b3-46ff-9dcc-4ab80faf2a25",
-                "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-                "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-                "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-                "month_index": 12,
-                "month_label": "2027-03",
-                "planned_percent": 20.0,
-                "actual_percent": 0,
-                "status": "upcoming",
-                "delay_days": 0,
-                "notes": "",
-                "approved_by": null,
-                "approved_at": null,
-                "created_at": "2026-02-17T07:53:37.081663+00:00",
-                "updated_at": "2026-02-17T07:53:37.081668+00:00"
-              }
-            ]
-          }
-        ],
-        "created_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "created_at": "2026-02-17T07:53:38.886014+00:00"
-      }
-    ]
+    "templates": []
+  },
+  "/api/work-programme/approvals": {
+    "approvals": [],
+    "total": 0
   },
   "/api/work-programme/sites/<site_id>/alerts": {
-    "alerts": [
-      {
-        "id": "ae4a1fa0-2d5b-438c-ba51-88c68ebcf7c9",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "reconciliation_due",
-        "severity": "low",
-        "stage_id": "",
-        "stage_name": "",
-        "message": "10 achieved items not yet reconciled",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.825982+00:00"
-      },
-      {
-        "id": "4f63f9ad-6f35-455f-839e-31ca13481334",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "cpi_spi_breach",
-        "severity": "critical",
-        "stage_id": "",
-        "stage_name": "",
-        "message": "SPI=0.00 (below 0.9 threshold)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824803+00:00"
-      },
-      {
-        "id": "77c9542a-0386-476a-9bdd-a3d80b761cc7",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stage_delay",
-        "severity": "medium",
-        "stage_id": "daba4a84-5d16-4bbf-a8ac-d93269f2c8fa",
-        "stage_name": "Finishing",
-        "message": "Stage 'Finishing' behind: 0% actual vs 100% planned (gap 100.0%)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824786+00:00"
-      },
-      {
-        "id": "641b2c88-0ac4-41f7-b13a-e6f20e469843",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stage_delay",
-        "severity": "medium",
-        "stage_id": "773bc208-dbb5-43f9-8c33-b50c0288faf4",
-        "stage_name": "Superstructure",
-        "message": "Stage 'Superstructure' behind: 0% actual vs 100% planned (gap 100.0%)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824778+00:00"
-      },
-      {
-        "id": "2ec8d130-9101-4d0c-90bf-e1243ebefe37",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stage_delay",
-        "severity": "medium",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "stage_name": "Foundation",
-        "message": "Stage 'Foundation' behind: 0% actual vs 100% planned (gap 100.0%)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824769+00:00"
-      },
-      {
-        "id": "c7d4f64e-3052-45fa-b38b-d69db94e4ec9",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stage_delay",
-        "severity": "medium",
-        "stage_id": "e1b9a621-acf2-406d-abb5-c85331889623",
-        "stage_name": "Layout & Marking",
-        "message": "Stage 'Layout & Marking' behind: 0% actual vs 100% planned (gap 100.0%)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824759+00:00"
-      },
-      {
-        "id": "ce9e538e-93b5-4cf8-ab52-a2a18ab74942",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stockout_risk",
-        "severity": "high",
-        "stage_id": "",
-        "stage_name": "",
-        "message": "Aggregate 20mm: need 390.0 but only 0.0 in stock (shortfall 390.0)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824744+00:00"
-      },
-      {
-        "id": "562f8fce-847c-4a34-a7ce-068f1ec59cf1",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stockout_risk",
-        "severity": "high",
-        "stage_id": "",
-        "stage_name": "",
-        "message": "River Sand: need 520.0 but only 0.0 in stock (shortfall 520.0)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824738+00:00"
-      },
-      {
-        "id": "0ecc0913-f887-4163-8619-e133b7adee8f",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stockout_risk",
-        "severity": "high",
-        "stage_id": "",
-        "stage_name": "",
-        "message": "TMT Steel 12mm: need 97.5 but only 0.0 in stock (shortfall 97.5)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824730+00:00"
-      },
-      {
-        "id": "9b626437-f7f2-4832-bd04-574afc195c47",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "alert_type": "stockout_risk",
-        "severity": "high",
-        "stage_id": "",
-        "stage_name": "",
-        "message": "Cement OPC 53: need 260.0 but only 0.0 in stock (shortfall 260.0)",
-        "is_read": false,
-        "created_at": "2026-02-17T08:19:26.824717+00:00"
-      }
-    ],
-    "total": 10,
-    "unread": 10
-  },
-  "/api/work-programme/settings": {
-    "settings": {
-      "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-      "material_overuse_threshold_pct": 5,
-      "stage_delay_threshold_pct": 20,
-      "cpi_spi_threshold": 0.9,
-      "reconciliation_alert_threshold": 5,
-      "auto_cascade_enabled": true,
-      "auto_progress_enabled": true
-    }
-  },
-  "/api/work-programme/stages/<stage_id>/history": {
-    "history": [
-      {
-        "id": "50148776-ff5a-4683-b140-d0ee4bfdced2",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "entity_type": "wp_stage",
-        "entity_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "action": "create",
-        "user_id": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "user_name": "Rajesh Sharma",
-        "user_phone": "9876543210",
-        "user_designation": "Super Admin",
-        "before_data": null,
-        "after_data": {
-          "name": "Foundation"
-        },
-        "changes": null,
-        "created_at": "2026-02-17T07:53:36.082239+00:00"
-      }
-    ],
-    "approvals": [
-      {
-        "id": "f7c6a1dc-db4d-43cd-817a-0084f3b4f504",
-        "company_id": "65133fa8-bb7d-4d19-86ca-4f95d9f0fe04",
-        "entity_type": "boq_change",
-        "entity_id": "92435772-5135-470b-9202-1a4ddea95ddc",
-        "stage_id": "d97c6084-bea6-48c0-b0be-b0416878fc1e",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "requested_by": "7741e8a7-fd6b-4db0-b46a-4eb53f144892",
-        "requested_at": "2026-02-17T08:19:27.352962+00:00",
-        "approver_id": null,
-        "status": "pending",
-        "decision_at": null,
-        "old_value": {
-          "item_name": "Cement OPC 53",
-          "quantity": 400.0,
-          "unit_cost": 8500.0,
-          "total_cost": 3400000.0
-        },
-        "new_value": {
-          "quantity": 500.0,
-          "unit_cost": 9000.0,
-          "total_cost": 4500000.0
-        },
-        "reason": "Change request for locked BOQ item: Cement OPC 53",
-        "remarks": ""
-      }
-    ]
+    "alerts": [],
+    "unread": 0
   },
   "/api/wp-reports/catalog": {
     "sections": [
       {
-        "id": "progress",
-        "name": "Progress Reports",
+        "id": "stock",
+        "name": "Stock vs Work Programme",
         "reports": [
           {
-            "id": "site-progress",
-            "name": "Site Progress Dashboard",
-            "endpoint": "/site-progress"
+            "id": "S1",
+            "name": "Stock vs Planned Requirement",
+            "endpoint": "/S1-stock-vs-planned"
           },
           {
-            "id": "stage-progress",
-            "name": "Stage Progress Detail",
-            "endpoint": "/stage-progress"
+            "id": "S2",
+            "name": "Next 30/60/90 Day Need vs Stock",
+            "endpoint": "/S2-upcoming-need"
           },
           {
-            "id": "delay-analysis",
-            "name": "Delay Analysis",
-            "endpoint": "/delay-analysis"
+            "id": "S3",
+            "name": "Stage-wise Material Availability Risk",
+            "endpoint": "/S3-availability-risk"
+          },
+          {
+            "id": "S4",
+            "name": "Stock Movement vs Plan Variance (Monthly)",
+            "endpoint": "/S4-movement-variance"
+          },
+          {
+            "id": "S5",
+            "name": "Excess/Dead Stock vs Plan",
+            "endpoint": "/S5-excess-stock"
           }
         ]
       },
       {
-        "id": "materials",
-        "name": "Material Reports",
+        "id": "timely",
+        "name": "Timely Execution",
         "reports": [
           {
-            "id": "boq-vs-actual",
-            "name": "BOQ vs Actual Variance",
-            "endpoint": "/boq-vs-actual"
+            "id": "T1",
+            "name": "Planned% vs Achieved% (Stage-Month)",
+            "endpoint": "/T1-planned-vs-achieved"
           },
           {
-            "id": "monthly-material-usage",
-            "name": "Monthly Material Usage",
-            "endpoint": "/monthly-material-usage"
-          },
-          {
-            "id": "material-efficiency",
-            "name": "Material Efficiency (Yield)",
-            "endpoint": "/material-efficiency"
+            "id": "T2",
+            "name": "Slippage & Critical Stages",
+            "endpoint": "/T2-slippage"
           }
         ]
       },
       {
-        "id": "financial",
-        "name": "Financial Reports",
+        "id": "consumption",
+        "name": "Material Consumption",
         "reports": [
           {
-            "id": "earned-value",
-            "name": "Earned Value Management (EVM)",
-            "endpoint": "/earned-value"
+            "id": "M1",
+            "name": "Stage-wise Target vs Executed",
+            "endpoint": "/M1-target-vs-executed"
           },
           {
-            "id": "site-margin-impact",
-            "name": "Site Margin Impact",
-            "endpoint": "/site-margin-impact"
+            "id": "M2",
+            "name": "Material-wise Consumption by Stage (Pivot)",
+            "endpoint": "/M2-material-by-stage"
           },
           {
-            "id": "cashflow-forecast",
-            "name": "Cashflow Forecast",
-            "endpoint": "/cashflow-forecast"
-          }
-        ]
-      },
-      {
-        "id": "inventory",
-        "name": "Inventory Reports",
-        "reports": [
-          {
-            "id": "inventory-reconciliation",
-            "name": "Inventory Reconciliation",
-            "endpoint": "/inventory-reconciliation"
-          },
-          {
-            "id": "stock-vs-plan",
-            "name": "Stock vs Plan Requirements",
-            "endpoint": "/stock-vs-plan"
-          },
-          {
-            "id": "supplier-performance",
-            "name": "Supplier Performance",
-            "endpoint": "/supplier-performance"
-          }
-        ]
-      },
-      {
-        "id": "executive",
-        "name": "Executive Reports",
-        "reports": [
-          {
-            "id": "kpi-dashboard",
-            "name": "KPI Dashboard",
-            "endpoint": "/kpi-dashboard"
-          },
-          {
-            "id": "multi-site-portfolio",
-            "name": "Multi-Site Portfolio",
-            "endpoint": "/multi-site-portfolio"
-          },
-          {
-            "id": "stage-burn-rate",
-            "name": "Stage Burn Rate",
-            "endpoint": "/stage-burn-rate"
+            "id": "M3",
+            "name": "Monthly Consumption Trend vs Target",
+            "endpoint": "/M3-monthly-trend"
           }
         ]
       }
     ]
   },
-  "/api/wp-reports/site-progress": {
-    "report_name": "Site Progress Dashboard",
-    "total_stages": 4,
-    "completed": 0,
-    "in_progress": 0,
-    "blocked": 4,
-    "overall_percent": 0.0,
-    "stages": [
+  "/api/wp-reports/S1-stock-vs-planned": {
+    "report_name": "S1: Stock vs Planned Requirement",
+    "data": [
       {
-        "name": "Layout & Marking",
-        "sequence": 1,
-        "status": "blocked",
-        "planned_percent": 100.0,
-        "actual_percent": 0,
-        "boq_value": 0,
-        "color": "#ef4444"
+        "item_name": "Sand",
+        "uom": "MT",
+        "current_stock": 0,
+        "planned_requirement": 1000.0,
+        "target_requirement": 950.0,
+        "executed_so_far": 0,
+        "remaining_need": 950.0,
+        "short_excess": -950.0,
+        "days_cover": 0.0,
+        "status": "Short"
       },
       {
-        "name": "Foundation",
-        "sequence": 2,
-        "status": "blocked",
-        "planned_percent": 100.0,
-        "actual_percent": 0,
-        "boq_value": 14490000.0,
-        "color": "#f59e0b"
+        "item_name": "Aggregate",
+        "uom": "MT",
+        "current_stock": 0,
+        "planned_requirement": 600.0,
+        "target_requirement": 580.0,
+        "executed_so_far": 0,
+        "remaining_need": 580.0,
+        "short_excess": -580.0,
+        "days_cover": 0.0,
+        "status": "Short"
       },
       {
-        "name": "Superstructure",
-        "sequence": 3,
-        "status": "blocked",
-        "planned_percent": 100.0,
-        "actual_percent": 0,
-        "boq_value": 0,
-        "color": "#3b82f6"
+        "item_name": "Cement OPC 43",
+        "uom": "MT",
+        "current_stock": 100.0,
+        "planned_requirement": 500.0,
+        "target_requirement": 480.0,
+        "executed_so_far": 0,
+        "remaining_need": 480.0,
+        "short_excess": -380.0,
+        "days_cover": 6.0,
+        "status": "Short"
       },
       {
-        "name": "Finishing",
-        "sequence": 4,
-        "status": "blocked",
-        "planned_percent": 100.0,
-        "actual_percent": 0,
-        "boq_value": 0,
-        "color": "#8b5cf6"
+        "item_name": "Iron TMT Bar",
+        "uom": "MT",
+        "current_stock": 200.0,
+        "planned_requirement": 200.0,
+        "target_requirement": 190.0,
+        "executed_so_far": 0,
+        "remaining_need": 190.0,
+        "short_excess": 10.0,
+        "days_cover": 32.0,
+        "status": "Excess"
       }
     ]
   },
-  "/api/wp-reports/earned-value": {
-    "report_name": "Earned Value Management",
-    "bac": 14490000.0,
+  "/api/wp-reports/T1-planned-vs-achieved": {
+    "report_name": "T1: Planned% vs Achieved%",
+    "as_of_month": 3,
     "data": [
       {
-        "month_index": 1,
-        "month_label": "2026-04",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 0.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0,
-        "cpi": 0,
-        "sv": 0.0,
-        "cv": 0.0,
-        "eac": 14490000.0
+        "stage_name": "Foundation",
+        "seq_no": 1,
+        "planned_till_pct": 100.0,
+        "achieved_till_pct": 87.0,
+        "gap_pct": -13.0,
+        "status": "Delayed"
       },
       {
-        "month_index": 2,
-        "month_label": "2026-05",
-        "pv": 2173500.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 2173500.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -2173500.0,
-        "cv": 0.0,
-        "eac": 14490000.0
+        "stage_name": "Plinth",
+        "seq_no": 2,
+        "planned_till_pct": 30.0,
+        "achieved_till_pct": 0,
+        "gap_pct": -30.0,
+        "status": "Delayed"
       },
       {
-        "month_index": 3,
-        "month_label": "2026-06",
-        "pv": 4347000.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 6520500.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -6520500.0,
-        "cv": 0.0,
-        "eac": 14490000.0
+        "stage_name": "Brickwork",
+        "seq_no": 3,
+        "planned_till_pct": 0,
+        "achieved_till_pct": 0,
+        "gap_pct": 0,
+        "status": "On Track"
       },
       {
-        "month_index": 4,
-        "month_label": "2026-07",
-        "pv": 5071500.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 11592000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -11592000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
+        "stage_name": "Electric",
+        "seq_no": 4,
+        "planned_till_pct": 0,
+        "achieved_till_pct": 0,
+        "gap_pct": 0,
+        "status": "On Track"
       },
       {
-        "month_index": 5,
-        "month_label": "2026-08",
-        "pv": 2898000.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 6,
-        "month_label": "2026-09",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 7,
-        "month_label": "2026-10",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 8,
-        "month_label": "2026-11",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 9,
-        "month_label": "2026-12",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 10,
-        "month_label": "2027-01",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 11,
-        "month_label": "2027-02",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      },
-      {
-        "month_index": 12,
-        "month_label": "2027-03",
-        "pv": 0.0,
-        "ev": 0.0,
-        "ac": 0,
-        "cum_pv": 14490000.0,
-        "cum_ev": 0.0,
-        "cum_ac": 0,
-        "spi": 0.0,
-        "cpi": 0,
-        "sv": -14490000.0,
-        "cv": 0.0,
-        "eac": 14490000.0
-      }
-    ],
-    "current": {
-      "month_index": 12,
-      "month_label": "2027-03",
-      "pv": 0.0,
-      "ev": 0.0,
-      "ac": 0,
-      "cum_pv": 14490000.0,
-      "cum_ev": 0.0,
-      "cum_ac": 0,
-      "spi": 0.0,
-      "cpi": 0,
-      "sv": -14490000.0,
-      "cv": 0.0,
-      "eac": 14490000.0
-    }
-  },
-  "/api/wp-reports/boq-vs-actual": {
-    "report_name": "BOQ vs Actual Variance",
-    "data": [
-      {
-        "item_name": "Cement OPC 53",
-        "unit": "MT",
-        "category": "structural",
-        "boq_qty": 400.0,
-        "boq_cost": 3400000.0,
-        "actual_qty": 0,
-        "actual_cost": 0,
-        "variance_qty": 400.0,
-        "variance_cost": 3400000.0,
-        "variance_pct": 100.0
-      },
-      {
-        "item_name": "TMT Steel 12mm",
-        "unit": "MT",
-        "category": "structural",
-        "boq_qty": 150.0,
-        "boq_cost": 8250000.0,
-        "actual_qty": 0,
-        "actual_cost": 0,
-        "variance_qty": 150.0,
-        "variance_cost": 8250000.0,
-        "variance_pct": 100.0
-      },
-      {
-        "item_name": "River Sand",
-        "unit": "MT",
-        "category": "structural",
-        "boq_qty": 800.0,
-        "boq_cost": 1760000.0,
-        "actual_qty": 0,
-        "actual_cost": 0,
-        "variance_qty": 800.0,
-        "variance_cost": 1760000.0,
-        "variance_pct": 100.0
-      },
-      {
-        "item_name": "Aggregate 20mm",
-        "unit": "MT",
-        "category": "structural",
-        "boq_qty": 600.0,
-        "boq_cost": 1080000.0,
-        "actual_qty": 0,
-        "actual_cost": 0,
-        "variance_qty": 600.0,
-        "variance_cost": 1080000.0,
-        "variance_pct": 100.0
-      }
-    ],
-    "totals": {
-      "boq": 14490000.0,
-      "actual": 0,
-      "variance": 14490000.0
-    }
-  },
-  "/api/wp-reports/kpi-dashboard": {
-    "report_name": "KPI Dashboard",
-    "kpis": {
-      "total_stages": 4,
-      "completed_stages": 0,
-      "delayed_stages": 4,
-      "total_boq": 14490000.0,
-      "total_achieved": 0,
-      "total_expected": 9418500.0,
-      "spi": 0.0,
-      "cpi": 1,
-      "yield_variance_pct": 100.0,
-      "completion_pct": 0.0
-    }
-  },
-  "/api/wp-reports/multi-site-portfolio": {
-    "report_name": "Multi-Site Portfolio",
-    "data": [
-      {
-        "site_name": "Veena Vatika",
-        "site_id": "cb017d30-73d1-4846-a905-c5c8f021f4d6",
-        "stages": 3,
-        "completed": 0,
-        "delayed": 0,
-        "boq_value": 14000000.0,
-        "overall_pct": 0.0
-      },
-      {
-        "site_name": "Elite Tower",
-        "site_id": "2a14931b-f0f0-4df8-9e85-cdb5272c8e22",
-        "stages": 4,
-        "completed": 0,
-        "delayed": 4,
-        "boq_value": 14490000.0,
-        "overall_pct": 0.0
+        "stage_name": "Plumbing",
+        "seq_no": 5,
+        "planned_till_pct": 0,
+        "achieved_till_pct": 0,
+        "gap_pct": 0,
+        "status": "On Track"
       }
     ]
   },
-  "/api/wp-reports/stock-vs-plan": {
-    "report_name": "Stock vs Plan Requirements",
+  "/api/wp-reports/T2-slippage": {
+    "report_name": "T2: Slippage & Critical Stages",
+    "current_month": 3,
     "data": [
       {
-        "item_name": "River Sand",
-        "unit": "MT",
-        "on_hand": 0,
-        "needed": 520.0,
-        "shortfall": 520.0,
-        "status": "SHORTFALL"
+        "stage_name": "Plinth",
+        "slip_pct": -30.0,
+        "next_month_target": 40.0,
+        "risk": "CRITICAL"
       },
       {
-        "item_name": "Aggregate 20mm",
-        "unit": "MT",
-        "on_hand": 0,
-        "needed": 390.0,
-        "shortfall": 390.0,
-        "status": "SHORTFALL"
-      },
-      {
-        "item_name": "Cement OPC 53",
-        "unit": "MT",
-        "on_hand": 0,
-        "needed": 260.0,
-        "shortfall": 260.0,
-        "status": "SHORTFALL"
-      },
-      {
-        "item_name": "TMT Steel 12mm",
-        "unit": "MT",
-        "on_hand": 0,
-        "needed": 97.5,
-        "shortfall": 97.5,
-        "status": "SHORTFALL"
+        "stage_name": "Foundation",
+        "slip_pct": -13.0,
+        "next_month_target": 0,
+        "risk": "HIGH"
       }
-    ],
-    "shortfall_count": 4
+    ]
+  },
+  "/api/wp-reports/M1-target-vs-executed": {
+    "report_name": "M1: Stage-wise Target vs Executed",
+    "data": [
+      {
+        "stage_name": "Foundation",
+        "item_name": "Cement OPC 43",
+        "uom": "MT",
+        "target_qty": 480.0,
+        "target_amt": 4080000.0,
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -480.0,
+        "variance_amt": -4080000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      },
+      {
+        "stage_name": "Foundation",
+        "item_name": "Iron TMT Bar",
+        "uom": "MT",
+        "target_qty": 190.0,
+        "target_amt": 10450000.0,
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -190.0,
+        "variance_amt": -10450000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      },
+      {
+        "stage_name": "Foundation",
+        "item_name": "Sand",
+        "uom": "MT",
+        "target_qty": 950.0,
+        "target_amt": 2375000.0,
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -950.0,
+        "variance_amt": -2375000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      },
+      {
+        "stage_name": "Foundation",
+        "item_name": "Aggregate",
+        "uom": "MT",
+        "target_qty": 580.0,
+        "target_amt": 1044000.0,
+        "executed_qty": 0,
+        "executed_amt": 0,
+        "variance_qty": -580.0,
+        "variance_amt": -1044000.0,
+        "qty_status": "Short",
+        "amt_status": "Underbudget"
+      }
+    ]
+  },
+  "/api/wp-reports/S3-availability-risk": {
+    "report_name": "S3: Stage-wise Material Availability Risk",
+    "data": [
+      {
+        "stage_name": "Foundation",
+        "stage_id": "c94e8f5a-4145-4d2a-b8f3-42ee2b4bbe82",
+        "total_materials": 4,
+        "critical_count": 3,
+        "top_short": [
+          {
+            "item": "Sand",
+            "need": 950.0,
+            "stock": 0,
+            "gap": -950.0
+          },
+          {
+            "item": "Aggregate",
+            "need": 580.0,
+            "stock": 0,
+            "gap": -580.0
+          },
+          {
+            "item": "Cement OPC 43",
+            "need": 480.0,
+            "stock": 100.0,
+            "gap": -380.0
+          }
+        ],
+        "risk": "MEDIUM"
+      },
+      {
+        "stage_name": "Plinth",
+        "stage_id": "94cbb73d-6ebc-4364-a4cd-f2372cace37a",
+        "total_materials": 0,
+        "critical_count": 0,
+        "top_short": [],
+        "risk": "LOW"
+      },
+      {
+        "stage_name": "Brickwork",
+        "stage_id": "0d3c3d59-25b6-44c8-8ee3-7ac769bfb310",
+        "total_materials": 0,
+        "critical_count": 0,
+        "top_short": [],
+        "risk": "LOW"
+      },
+      {
+        "stage_name": "Electric",
+        "stage_id": "4b5c4255-3f15-4a85-a2de-542bbbdd2a3a",
+        "total_materials": 0,
+        "critical_count": 0,
+        "top_short": [],
+        "risk": "LOW"
+      },
+      {
+        "stage_name": "Plumbing",
+        "stage_id": "ca897a5a-b649-4eb8-a37a-a89d67dfd603",
+        "total_materials": 0,
+        "critical_count": 0,
+        "top_short": [],
+        "risk": "LOW"
+      }
+    ]
   }
 }
