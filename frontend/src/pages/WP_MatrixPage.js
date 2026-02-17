@@ -187,7 +187,7 @@ const WP_MatrixPage = () => {
                       const mi = i + 1;
                       const key = `${row.stage_id}_${mi}`;
                       const planned = editCells[key] || 0;
-                      const actual = row.cells?.[String(mi)]?.actual_percent || 0;
+                      const actual = row.cells?.[String(mi)]?.achieved_pct || 0;
                       const cellColor = getCellColor(planned, actual);
                       return (
                         <td key={mi} className={`p-0.5 text-center ${cellColor}`}>
