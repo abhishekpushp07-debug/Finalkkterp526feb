@@ -27,13 +27,13 @@ const WP_MatrixPage = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get(`/api/work-programme/sites/${siteId}/monthly-grid`);
+      const res = await api.get(`/api/work-programme/sites/${siteId}/timeline-grid`);
       setGrid(res.data);
       if (res.data.total_months) setTotalMonths(Math.max(res.data.total_months, 12));
       const cells = {};
       for (const row of res.data.stages) {
         for (const [mi, cell] of Object.entries(row.cells)) {
-          cells[`${row.stage_id}_${mi}`] = cell.planned_percent || 0;
+          cells[`${row.stage_id}_${mi}`] = cell.planned_pct || 0;
         }
       }
       setEditCells(cells);
