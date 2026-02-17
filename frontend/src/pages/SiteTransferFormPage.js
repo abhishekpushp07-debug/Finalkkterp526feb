@@ -130,12 +130,13 @@ const SiteTransferFormPage = () => {
           </div>
           <div className="space-y-3">
             {form.line_items.map((li, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-end" data-testid={`line-item-${idx}`}>
-                <div className="col-span-4">
+              <div key={idx} className="space-y-2 p-3 bg-slate-50 rounded-lg" data-testid={`line-item-${idx}`}>
+                <div className="grid grid-cols-12 gap-2 items-end">
+                <div className="col-span-3">
                   {idx === 0 && <label className="text-xs text-slate-500 block mb-1">Item Name *</label>}
                   <Input list="items-list" value={li.item_name} onChange={e => updateLineItem(idx, 'item_name', e.target.value)} placeholder="Item name..." data-testid={`item-name-${idx}`} />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-1">
                   {idx === 0 && <label className="text-xs text-slate-500 block mb-1">Unit</label>}
                   <Input value={li.unit} onChange={e => updateLineItem(idx, 'unit', e.target.value)} data-testid={`unit-${idx}`} />
                 </div>
@@ -151,12 +152,23 @@ const SiteTransferFormPage = () => {
                   {idx === 0 && <label className="text-xs text-slate-500 block mb-1">Amount</label>}
                   <p className="text-sm font-semibold text-slate-700 py-2">{formatCurrency(li.amount)}</p>
                 </div>
+                {wpStages.length > 0 && (
+                  <div className="col-span-2">
+                    {idx === 0 && <label className="text-xs text-slate-500 block mb-1">Stage</label>}
+                    <select value={li.wp_stage_id || ''} onChange={e => updateLineItem(idx, 'wp_stage_id', e.target.value)}
+                      className="w-full h-9 rounded-md border border-input bg-transparent px-2 text-sm" data-testid={`stage-${idx}`}>
+                      <option value="">Select stage</option>
+                      {wpStages.map(s => <option key={s.id} value={s.id}>{s.stage_name}</option>)}
+                    </select>
+                  </div>
+                )}
                 <div className="col-span-1 flex justify-center">
                   {form.line_items.length > 1 && (
                     <Button type="button" size="sm" variant="ghost" onClick={() => removeLine(idx)} className="text-red-500 hover:text-red-700" data-testid={`remove-line-${idx}`}>
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   )}
+                </div>
                 </div>
               </div>
             ))}
