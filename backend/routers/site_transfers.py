@@ -311,7 +311,7 @@ async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_cur
     # Step 1: Stock OUT from source
     for li in t.get("line_items", []):
         if li.get("item_name") and li.get("quantity", 0) > 0:
-            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"])
+            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"], 0, li.get("wp_stage_id"))
 
     out_no = await get_next_number(cid, "transfer_out", "ST-OUT")
     await db.stock_transactions.insert_one({
