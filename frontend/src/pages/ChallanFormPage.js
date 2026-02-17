@@ -331,6 +331,19 @@ const ChallanFormPage = () => {
                     />
                   </div>
 
+                  {/* Construction Stage */}
+                  {wpStages.length > 0 && (
+                    <div className="md:col-span-2 space-y-2">
+                      <Label>Stage</Label>
+                      <Select value={line.wp_stage_id || ''} onValueChange={(v) => handleLineChange(index, 'wp_stage_id', v)}>
+                        <SelectTrigger className="h-10" data-testid={`line-stage-${index}`}><SelectValue placeholder="Select stage" /></SelectTrigger>
+                        <SelectContent>
+                          {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
                   {/* Quantity */}
                   <div className="md:col-span-2 space-y-2">
                     <Label>Quantity</Label>
