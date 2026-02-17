@@ -446,7 +446,38 @@ const SiteTransferFormPage = () => {
                 </div>
               </div>
 
-              {/* Row 2: Rate & Valuation */}
+              {/* Row 2: Destination Stage (always visible when destination has stages) */}
+              {form.destination_site_id && (
+                <div className="border-t border-slate-200 pt-3">
+                  <div className="grid grid-cols-12 gap-2 items-end">
+                    <div className="col-span-12 sm:col-span-4">
+                      <label className="text-xs font-medium text-violet-700 block mb-1">Destination Stage (at receiving site) *</label>
+                      {wpStages.length > 0 ? (
+                        <Select value={li.wp_stage_id || 'none'} onValueChange={v => updateLine(idx, 'wp_stage_id', v === 'none' ? '' : v)}>
+                          <SelectTrigger data-testid={`stage-${idx}`} className="h-9 border-violet-300"><SelectValue placeholder="Select stage..." /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">-- Select Stage --</SelectItem>
+                            {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <div className="h-9 flex items-center px-3 bg-slate-100 border border-slate-200 rounded-md text-xs text-slate-400">
+                          No WP stages configured for destination site
+                        </div>
+                      )}
+                    </div>
+                    <div className="col-span-12 sm:col-span-8">
+                      <div className="h-9 flex items-center px-3 text-xs text-violet-600 bg-violet-50 border border-violet-100 rounded-md">
+                        {li.wp_stage_id
+                          ? `Material will be tagged to stage "${wpStages.find(s => s.id === li.wp_stage_id)?.stage_name || li.wp_stage_id}" at destination`
+                          : wpStages.length > 0 ? 'Select which stage this material is going to at the destination site' : 'Configure Work Programme stages for destination site to enable stage tracking'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Row 3: Rate & Valuation */}
               {li.item_name && (
                 <div className="grid grid-cols-12 gap-2 items-end border-t border-slate-200 pt-3">
                   <div className="col-span-6 sm:col-span-2">
@@ -487,18 +518,6 @@ const SiteTransferFormPage = () => {
                       {formatCurrency(li.amount)}
                     </div>
                   </div>
-                  {wpStages.length > 0 && (
-                    <div className="col-span-12 sm:col-span-2">
-                      <label className="text-xs text-slate-500 block mb-1">Dest Stage</label>
-                      <Select value={li.wp_stage_id || 'none'} onValueChange={v => updateLine(idx, 'wp_stage_id', v === 'none' ? '' : v)}>
-                        <SelectTrigger data-testid={`stage-${idx}`} className="h-9"><SelectValue placeholder="Stage" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">No stage</SelectItem>
-                          {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
                 </div>
               )}
 
