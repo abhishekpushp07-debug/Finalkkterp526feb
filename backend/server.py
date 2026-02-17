@@ -249,6 +249,26 @@ async def get_api_reference():
     except Exception:
         return PlainTextResponse("File not found", status_code=404)
 
+@api_router.get("/docs/wp-guide")
+async def get_wp_guide():
+    """Serve the Work Programme app development guide."""
+    from fastapi.responses import PlainTextResponse
+    try:
+        with open("/app/memory/WP_APP_GUIDE.md") as f:
+            return PlainTextResponse(f.read(), media_type="text/plain")
+    except Exception:
+        return PlainTextResponse("File not found", status_code=404)
+
+@api_router.get("/docs/wp-samples")
+async def get_wp_samples():
+    """Serve WP sample API responses as JSON."""
+    import json as _json
+    try:
+        with open("/app/memory/WP_SAMPLE_RESPONSES.json") as f:
+            return _json.load(f)
+    except Exception:
+        return {"error": "File not found"}
+
 @api_router.get("/cache/stats")
 async def cache_stats(user: dict = Depends(get_current_user)):
     from cache import report_cache
