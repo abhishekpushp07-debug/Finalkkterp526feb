@@ -125,7 +125,7 @@ if sw_id and stw_id:
 
     # Create expense from staff wallet: 3000
     # Manual: staff 15000-3000=12000
-    re = post("/api/roznamcha/expenses", {"wallet_id": stw_id, "amount": 3000, "entry_date": "2026-02-11", "site_id": SA["id"], "paid_to_name": "Tea stall", "category": "Food & Refreshments", "purpose": "Workers tea", "payment_mode": "cash"})
+    re = post("/api/roznamcha/expense", {"wallet_id": stw_id, "amount": 3000, "entry_date": "2026-02-11", "site_id": SA["id"], "paid_to_name": "Tea stall", "category": "Food & Refreshments", "purpose": "Workers tea", "payment_mode": "cash"})
     ok("Wallet expense HTTP=200", 200, re.status_code)
 
     # Verify balances
