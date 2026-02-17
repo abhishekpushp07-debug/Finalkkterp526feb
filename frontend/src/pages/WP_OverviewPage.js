@@ -23,11 +23,12 @@ const WP_OverviewPage = () => {
     if (!sid) return;
     setLoading(true);
     try {
-      const [stagesRes, summaryRes] = await Promise.all([
+      const [stagesRes, summaryRes, alertsRes] = await Promise.all([
         api.get(`/api/work-programme/sites/${sid}/stages`),
         api.get(`/api/work-programme/sites/${sid}/schedule-summary`),
+        api.get(`/api/work-programme/sites/${sid}/alerts`).catch(() => ({ data: { alerts: [], unread: 0 } })),
       ]);
-      setData({ stages: stagesRes.data, summary: summaryRes.data });
+      setData({ stages: stagesRes.data, summary: summaryRes.data, alerts: alertsRes.data });
     } catch (Exception) { toast.error('Failed to load'); }
     finally { setLoading(false); }
   };
