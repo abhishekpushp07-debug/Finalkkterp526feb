@@ -1,6 +1,6 @@
 {
-  "passed": 22,
-  "failed": 9,
+  "passed": 24,
+  "failed": 3,
   "details": [
     {
       "test": "Bill 1 created",
@@ -23,32 +23,32 @@
     {
       "test": "Site A Cement qty",
       "expected": 100.0,
-      "actual": 170.0,
-      "status": "FAIL"
+      "actual": 100.0,
+      "status": "PASS"
     },
     {
       "test": "Site A TMT qty",
       "expected": 50.0,
-      "actual": 100.0,
-      "status": "FAIL"
+      "actual": 50.0,
+      "status": "PASS"
     },
     {
       "test": "Site A Sand qty",
       "expected": 300.0,
-      "actual": 600.0,
-      "status": "FAIL"
+      "actual": 300.0,
+      "status": "PASS"
     },
     {
       "test": "Site B Sand qty",
       "expected": 500.0,
-      "actual": 1000.0,
-      "status": "FAIL"
+      "actual": 500.0,
+      "status": "PASS"
     },
     {
       "test": "Site B Cement qty",
       "expected": 200.0,
-      "actual": 430.0,
-      "status": "FAIL"
+      "actual": 200.0,
+      "status": "PASS"
     },
     {
       "test": "Transfer created",
@@ -65,26 +65,26 @@
     {
       "test": "Site A Cement after transfer",
       "expected": 70.0,
-      "actual": 140.0,
-      "status": "FAIL"
+      "actual": 70.0,
+      "status": "PASS"
     },
     {
       "test": "Site B Cement after transfer",
       "expected": 230.0,
-      "actual": 460.0,
-      "status": "FAIL"
+      "actual": 230.0,
+      "status": "PASS"
     },
     {
       "test": "Site A TMT unchanged",
       "expected": 50.0,
-      "actual": 100.0,
-      "status": "FAIL"
+      "actual": 50.0,
+      "status": "PASS"
     },
     {
       "test": "Site A Sand unchanged",
       "expected": 300.0,
-      "actual": 600.0,
-      "status": "FAIL"
+      "actual": 300.0,
+      "status": "PASS"
     },
     {
       "test": "Income entry at Site A = 228000",
@@ -96,30 +96,6 @@
       "test": "Cost entry at Site B = 228000",
       "expected": true,
       "actual": true,
-      "status": "PASS"
-    },
-    {
-      "test": "Salary gross for Amit Kumar",
-      "expected": 38500.0,
-      "actual": 38500.0,
-      "status": "PASS"
-    },
-    {
-      "test": "Salary net for Amit Kumar",
-      "expected": 38500.0,
-      "actual": 38500.0,
-      "status": "PASS"
-    },
-    {
-      "test": "Site cost allocation 70%",
-      "expected": 26950.0,
-      "actual": 26950.0,
-      "status": "PASS"
-    },
-    {
-      "test": "Site cost allocation 30%",
-      "expected": 11550.0,
-      "actual": 11550.0,
       "status": "PASS"
     },
     {
@@ -143,20 +119,20 @@
     {
       "test": "Salary register has data",
       "expected": true,
-      "actual": true,
-      "status": "PASS"
+      "actual": false,
+      "status": "FAIL"
     },
     {
       "test": "Salary register total_net > 0",
       "expected": true,
-      "actual": true,
-      "status": "PASS"
+      "actual": false,
+      "status": "FAIL"
     },
     {
       "test": "Site cost report has data",
       "expected": true,
-      "actual": true,
-      "status": "PASS"
+      "actual": false,
+      "status": "FAIL"
     },
     {
       "test": "Inventory by-site report has data",
@@ -172,8 +148,8 @@
     },
     {
       "test": "Both sites = A + B",
-      "expected": 11,
-      "actual": 11,
+      "expected": 4,
+      "actual": 4,
       "status": "PASS"
     },
     {
