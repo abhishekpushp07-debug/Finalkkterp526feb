@@ -187,7 +187,7 @@ const WP_StageDetailPage = () => {
         <div className="glass-card p-6 space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div><p className="text-xs text-slate-500">Sequence</p><p className="font-bold">{stage.sequence}</p></div>
-            <div><p className="text-xs text-slate-500">Status</p><p className="font-bold capitalize">{stage.status.replace('_',' ')}</p></div>
+            <div><p className="text-xs text-slate-500">Status</p><p className="font-bold capitalize">{(stage.status || 'active').replace('_',' ')}</p></div>
             <div><p className="text-xs text-slate-500">Planned Months</p><p className="font-bold">{stage.planned_start_month} - {stage.planned_end_month}</p></div>
             <div><p className="text-xs text-slate-500">Progress</p><p className="font-bold">{stage.overall_percent_complete}%</p></div>
           </div>
