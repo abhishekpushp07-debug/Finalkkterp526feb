@@ -212,7 +212,7 @@ async def receive_transfer(transfer_id: str, user: dict = Depends(get_current_us
     # 1. Stock IN to destination site
     for li in t.get("line_items", []):
         if li.get("item_name") and li.get("quantity", 0) > 0:
-            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0))
+            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0), li.get("wp_stage_id"))
 
     # 2. Create stock transaction (transfer_in)
     txn_no = await get_next_number(cid, "transfer_in", "ST-IN")
@@ -325,7 +325,7 @@ async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_cur
     # Step 2: Stock IN to destination
     for li in t.get("line_items", []):
         if li.get("item_name") and li.get("quantity", 0) > 0:
-            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0))
+            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0), li.get("wp_stage_id"))
 
     in_no = await get_next_number(cid, "transfer_in", "ST-IN")
     await db.stock_transactions.insert_one({
