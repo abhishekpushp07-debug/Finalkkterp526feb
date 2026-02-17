@@ -160,7 +160,8 @@ const WP_MatrixPage = () => {
 
       {/* Grid */}
       <div className="glass-card overflow-hidden">
-        <div className="overflow-x-auto">
+        <p className="text-xs text-slate-400 px-3 py-1 bg-slate-50 border-b">Scroll right to see all months →</p>
+        <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="bg-slate-800 text-white">
