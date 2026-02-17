@@ -250,6 +250,15 @@ function AppRoutes() {
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />
         <Route path="settings/mappings" element={<PermissionGate permission="master_item"><MappingsPage /></PermissionGate>} />
         <Route path="settings/backups" element={<BackupPage />} />
+        <Route path="work-programme" element={<WP_OverviewPage />} />
+        <Route path="work-programme/matrix/:siteId" element={<WP_MatrixPage />} />
+        <Route path="work-programme/stage/:stageId" element={<WP_StageDetailPage />} />
+        <Route path="work-programme/boq/:siteId" element={<WP_BOQPage />} />
+        <Route path="work-programme/materials/:siteId" element={<WP_MaterialPlanningPage />} />
+        <Route path="work-programme/reconciliation/:siteId" element={<WP_ReconciliationPage />} />
+        <Route path="work-programme/reports" element={<WP_ReportsPage />} />
+        <Route path="work-programme/approvals" element={<WP_ApprovalsPage />} />
+        <Route path="work-programme/templates" element={<WP_TemplatePage />} />
       </Route>
       
       {/* Catch all */}
