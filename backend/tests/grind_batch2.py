@@ -157,7 +157,7 @@ print("\n" + "=" * 70)
 print("BATCH 2G: OUTSTANDING RECEIVABLES")
 print("=" * 70)
 
-rre = p("/api/outstanding/receivable-entries", {"party_id": sup1["id"], "amount": 100000, "entry_date": "2026-02-15", "description": "Advance from supplier", "entry_type": "receivable"})
+rre = p("/api/outstanding/receivable-entries", {"party_id": sup1["id"], "party_type": "supplier", "expected_amount": 100000, "received_amount": 0, "description": "Advance from supplier", "category": "advance"})
 ok("Receivable entry HTTP=200", 200, rre.status_code)
 recv = g("/api/outstanding/receivables").json()
 ok("Receivables report loads", True, isinstance(recv, dict))
