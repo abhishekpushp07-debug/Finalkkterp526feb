@@ -15,7 +15,7 @@ from deps import (
 )
 
 # Create the main app
-app = FastAPI(title="Construction ERP API")
+app = FastAPI(title="Site Pe API")
 
 # Settings router (Projects, Sites, Parties, Items, Banks)
 api_router = APIRouter(prefix="/api")
