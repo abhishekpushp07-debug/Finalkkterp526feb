@@ -37,12 +37,15 @@ const WP_MatrixPage = () => {
       const cfgMonths = configRes.data?.config?.total_months || gridRes.data.total_months || 18;
       setTotalMonths(Math.max(cfgMonths, 6));
       const cells = {};
+      const aCells = {};
       for (const row of gridRes.data.stages) {
         for (const [mi, cell] of Object.entries(row.cells)) {
           cells[`${row.stage_id}_${mi}`] = cell.planned_pct || 0;
+          aCells[`${row.stage_id}_${mi}`] = cell.achieved_pct || 0;
         }
       }
       setEditCells(cells);
+      setAchievedCells(aCells);
     } catch { toast.error('Failed to load grid'); }
     finally { setLoading(false); }
   }, [siteId]);
