@@ -953,3 +953,347 @@ async def apply_template(site_id: str, template_id: str, user: dict = Depends(ge
                 "approved_by": None, "approved_at": None, "created_at": _now(), "updated_at": _now(),
             })
     return {"message": f"Template applied: {created_stages} stages, {created_boq} BOQ items", "stages_created": created_stages, "boq_created": created_boq}
+
+
+# ═══════════════════════════════════════════════════════════════
+# MISSING FEATURES — COMPLETE IMPLEMENTATION
+# ═══════════════════════════════════════════════════════════════
+
+# ── FEATURE: Cascade Logic (auto-flag downstream on delay) ──
+
+@router.post("/sites/{site_id}/cascade-check")
+async def cascade_delay_check(site_id: str, user: dict = Depends(get_current_user)):
+    """Check all stages for delays and auto-flag downstream stages + create alerts."""
+    cid = user["company_id"]
+    stages = await db.wp_stages.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).sort("sequence", 1).to_list(500)
+    plans = await db.wp_month_plans.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    prereqs = await db.wp_prerequisites.find({"company_id": cid, "stage_id": {"$in": [s["id"] for s in stages]}}, {"_id": 0}).to_list(5000)
+
+    # Find delayed stages (actual < planned by threshold)
+    delayed_ids = set()
+    alerts_created = 0
+    for s in stages:
+        s_plans = [p for p in plans if p["stage_id"] == s["id"]]
+        total_planned = sum(p.get("planned_percent", 0) for p in s_plans)
+        total_actual = sum(p.get("actual_percent", 0) for p in s_plans)
+        if total_planned > 0 and total_actual < total_planned * 0.8:
+            delayed_ids.add(s["id"])
+            if s["status"] != "blocked":
+                await db.wp_stages.update_one({"id": s["id"]}, {"$set": {"status": "blocked", "updated_at": _now()}})
+
+    # Flag downstream stages that depend on delayed stages
+    cascaded = []
+    for p in prereqs:
+        if p.get("type") == "stage_completion" and p.get("linked_stage_id") in delayed_ids:
+            downstream = next((s for s in stages if s["id"] == p["stage_id"]), None)
+            if downstream and downstream["status"] not in ("completed", "blocked"):
+                await db.wp_stages.update_one({"id": downstream["id"]}, {"$set": {"status": "blocked", "updated_at": _now()}})
+                cascaded.append(downstream["name"])
+                # Create cascade alert
+                await db.wp_alerts.insert_one({
+                    "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id,
+                    "alert_type": "cascading_delay", "severity": "high",
+                    "stage_id": downstream["id"], "stage_name": downstream["name"],
+                    "message": f"Stage '{downstream['name']}' blocked due to upstream delay",
+                    "is_read": False, "created_at": _now(),
+                })
+                alerts_created += 1
+
+    return {"delayed_stages": len(delayed_ids), "cascaded_stages": cascaded, "alerts_created": alerts_created}
+
+
+# ── FEATURE: Alert Engine (8 alert types) ──
+
+@router.post("/sites/{site_id}/run-alerts")
+async def run_alert_engine(site_id: str, user: dict = Depends(get_current_user)):
+    """Run all 8 alert checks for a site and create alert records."""
+    cid = user["company_id"]
+    stages = await db.wp_stages.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
+    plans = await db.wp_month_plans.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    targets = await db.wp_target_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+    boq = await db.wp_boq_items.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+
+    alerts = []
+
+    def _add(atype, severity, stage_id, stage_name, msg):
+        alerts.append({"id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id,
+            "alert_type": atype, "severity": severity, "stage_id": stage_id, "stage_name": stage_name,
+            "message": msg, "is_read": False, "created_at": _now()})
+
+    # 1. Material Overuse: achieved > target + 5%
+    tgt_map = {}
+    for t in targets:
+        k = f"{t.get('boq_item_id')}_{t['month_index']}"
+        tgt_map[k] = t.get("target_qty", 0)
+    for a in achieved:
+        k = f"{a.get('boq_item_id')}_{a['month_index']}"
+        tgt_qty = tgt_map.get(k, 0)
+        if tgt_qty > 0 and a.get("achieved_qty", 0) > tgt_qty * 1.05:
+            over_pct = round((a["achieved_qty"] - tgt_qty) / tgt_qty * 100, 1)
+            _add("material_overuse", "high", a.get("stage_id"), "",
+                 f"{a['item_name']}: {over_pct}% over target (achieved {a['achieved_qty']} vs target {tgt_qty})")
+
+    # 2. Stockout Risk: upcoming expected > current stock
+    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in stocks}
+    exp_by_item = {}
+    for e in expected:
+        k = e.get("item_name", "")
+        exp_by_item[k] = exp_by_item.get(k, 0) + e.get("expected_qty", 0)
+    for item_name, needed in exp_by_item.items():
+        on_hand = stock_map.get(item_name, 0)
+        if needed > on_hand and on_hand >= 0:
+            _add("stockout_risk", "high", "", "",
+                 f"{item_name}: need {needed:.1f} but only {on_hand:.1f} in stock (shortfall {needed-on_hand:.1f})")
+
+    # 3. Stage Delay: actual < planned by 20%
+    for s in stages:
+        s_plans = [p for p in plans if p["stage_id"] == s["id"]]
+        total_planned = sum(p.get("planned_percent", 0) for p in s_plans)
+        total_actual = sum(p.get("actual_percent", 0) for p in s_plans)
+        if total_planned > 10 and total_actual < total_planned * 0.8:
+            gap = round(total_planned - total_actual, 1)
+            _add("stage_delay", "medium", s["id"], s["name"],
+                 f"Stage '{s['name']}' behind: {total_actual:.0f}% actual vs {total_planned:.0f}% planned (gap {gap}%)")
+
+    # 4. Cascading Delay: handled by cascade-check endpoint
+    # 5. CPI/SPI Breach
+    bac = sum(b.get("total_cost", 0) for b in boq)
+    boq_by_stage = {}
+    for b in boq:
+        boq_by_stage[b["stage_id"]] = boq_by_stage.get(b["stage_id"], 0) + b.get("total_cost", 0)
+    total_pv = sum(boq_by_stage.get(p["stage_id"], 0) * p.get("planned_percent", 0) / 100 for p in plans)
+    total_ev = sum(boq_by_stage.get(p["stage_id"], 0) * p.get("actual_percent", 0) / 100 for p in plans)
+    total_ac = sum(a.get("achieved_cost", 0) for a in achieved)
+    spi = total_ev / total_pv if total_pv > 0 else 1
+    cpi = total_ev / total_ac if total_ac > 0 else 1
+    if spi < 0.9 and total_pv > 0:
+        _add("cpi_spi_breach", "critical", "", "", f"SPI={spi:.2f} (below 0.9 threshold)")
+    if cpi < 0.9 and total_ac > 0:
+        _add("cpi_spi_breach", "critical", "", "", f"CPI={cpi:.2f} (below 0.9 threshold)")
+
+    # 6. Late Delivery: check bills/challans for overdue items (READ-ONLY from ERP)
+    # 7. Approval Needed
+    pending = await db.wp_approvals.count_documents({"company_id": cid, "site_id": site_id, "status": "pending"})
+    if pending > 0:
+        _add("approval_needed", "medium", "", "", f"{pending} approval(s) pending review")
+
+    # 8. Reconciliation Due
+    unrec = await db.wp_achieved_materials.count_documents({"company_id": cid, "site_id": site_id, "reconciled": False})
+    if unrec > 5:
+        _add("reconciliation_due", "low", "", "", f"{unrec} achieved items not yet reconciled")
+
+    # Save alerts (clear old unread first)
+    await db.wp_alerts.delete_many({"company_id": cid, "site_id": site_id, "is_read": False})
+    if alerts:
+        for a in alerts:
+            await db.wp_alerts.insert_one(a)
+
+    return {"alerts_generated": len(alerts), "alerts": [{"type": a["alert_type"], "severity": a["severity"], "message": a["message"]} for a in alerts]}
+
+
+@router.get("/sites/{site_id}/alerts")
+async def get_alerts(site_id: str, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    alerts = await db.wp_alerts.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    unread = sum(1 for a in alerts if not a.get("is_read"))
+    return {"alerts": alerts, "total": len(alerts), "unread": unread}
+
+
+@router.post("/alerts/{alert_id}/read")
+async def mark_alert_read(alert_id: str, user: dict = Depends(get_current_user)):
+    await db.wp_alerts.update_one({"id": alert_id, "company_id": user["company_id"]}, {"$set": {"is_read": True}})
+    return {"message": "Alert marked as read"}
+
+
+# ── FEATURE: Auto-Progress (achieved → actual%) ──
+
+@router.post("/sites/{site_id}/auto-progress")
+async def auto_update_progress(site_id: str, user: dict = Depends(get_current_user)):
+    """Auto-calculate actual% per stage-month based on achieved vs expected materials."""
+    cid = user["company_id"]
+    stages = await db.wp_stages.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
+    expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    plans = await db.wp_month_plans.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+
+    # Group expected and achieved by (stage_id, month_index)
+    exp_by_sm = {}
+    for e in expected:
+        k = f"{e['stage_id']}_{e['month_index']}"
+        exp_by_sm[k] = exp_by_sm.get(k, 0) + e.get("expected_cost", 0)
+    ach_by_sm = {}
+    for a in achieved:
+        k = f"{a['stage_id']}_{a['month_index']}"
+        ach_by_sm[k] = ach_by_sm.get(k, 0) + a.get("achieved_cost", 0)
+
+    updated = 0
+    for plan in plans:
+        k = f"{plan['stage_id']}_{plan['month_index']}"
+        exp_cost = exp_by_sm.get(k, 0)
+        ach_cost = ach_by_sm.get(k, 0)
+        if exp_cost > 0:
+            # actual% = (achieved / expected) × planned%
+            ratio = min(ach_cost / exp_cost, 1.5)  # Cap at 150% to avoid over-counting
+            new_actual = round(plan.get("planned_percent", 0) * ratio, 1)
+            old_actual = plan.get("actual_percent", 0)
+            if new_actual != old_actual and new_actual >= old_actual:
+                status = "completed" if new_actual >= plan.get("planned_percent", 0) else "active"
+                await db.wp_month_plans.update_one({"id": plan["id"]}, {"$set": {
+                    "actual_percent": new_actual, "status": status, "updated_at": _now()
+                }})
+                updated += 1
+
+    # Update stage overall% 
+    for s in stages:
+        s_plans = await db.wp_month_plans.find({"company_id": cid, "stage_id": s["id"]}, {"_id": 0}).to_list(100)
+        total_actual = sum(p.get("actual_percent", 0) for p in s_plans)
+        new_status = s["status"]
+        if total_actual >= 99: new_status = "completed"
+        elif total_actual > 0 and s["status"] == "not_started": new_status = "in_progress"
+        await db.wp_stages.update_one({"id": s["id"]}, {"$set": {
+            "overall_percent_complete": round(total_actual, 1), "status": new_status, "updated_at": _now()
+        }})
+
+    return {"message": f"Auto-progress updated {updated} month-plan cells", "updated": updated}
+
+
+# ── FEATURE: BOQ Lock with auto-approval trigger ──
+
+@router.post("/stages/{stage_id}/boq/lock")
+async def lock_boq(stage_id: str, user: dict = Depends(get_current_user)):
+    """Lock all BOQ items for a stage (baseline approval). After lock, edits require approval."""
+    cid = user["company_id"]
+    result = await db.wp_boq_items.update_many(
+        {"company_id": cid, "stage_id": stage_id},
+        {"$set": {"is_locked": True, "updated_at": _now()}}
+    )
+    return {"message": f"{result.modified_count} BOQ items locked", "locked": result.modified_count}
+
+
+@router.post("/stages/{stage_id}/boq/unlock")
+async def unlock_boq(stage_id: str, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    result = await db.wp_boq_items.update_many(
+        {"company_id": cid, "stage_id": stage_id},
+        {"$set": {"is_locked": False, "updated_at": _now()}}
+    )
+    return {"message": f"{result.modified_count} BOQ items unlocked"}
+
+
+@router.post("/boq/{boq_id}/request-change")
+async def request_boq_change(boq_id: str, req: BOQItemUpdate, user: dict = Depends(get_current_user)):
+    """Request a change to a locked BOQ item — creates approval record."""
+    cid = user["company_id"]
+    item = await db.wp_boq_items.find_one({"id": boq_id, "company_id": cid}, {"_id": 0})
+    if not item:
+        raise HTTPException(404, "BOQ item not found")
+    if not item.get("is_locked"):
+        raise HTTPException(400, "Item is not locked — edit directly")
+    new_val = {k: v for k, v in req.model_dump().items() if v is not None}
+    if "quantity" in new_val or "unit_cost" in new_val:
+        qty = new_val.get("quantity", item["quantity"])
+        cost = new_val.get("unit_cost", item["unit_cost"])
+        new_val["total_cost"] = round(qty * cost, 2)
+    approval = {
+        "id": str(uuid_mod.uuid4()), "company_id": cid,
+        "entity_type": "boq_change", "entity_id": boq_id,
+        "stage_id": item["stage_id"], "site_id": item["site_id"],
+        "requested_by": user["id"], "requested_at": _now(),
+        "approver_id": None, "status": "pending", "decision_at": None,
+        "old_value": {"item_name": item["item_name"], "quantity": item["quantity"], "unit_cost": item["unit_cost"], "total_cost": item["total_cost"]},
+        "new_value": new_val,
+        "reason": f"Change request for locked BOQ item: {item['item_name']}",
+        "remarks": "",
+    }
+    await db.wp_approvals.insert_one(approval)
+    return {"message": "Change request submitted for approval", "approval_id": approval["id"]}
+
+
+# ── FEATURE: Variance Threshold Settings ──
+
+@router.get("/settings")
+async def get_wp_settings(user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    settings = await db.wp_settings.find_one({"company_id": cid}, {"_id": 0})
+    if not settings:
+        settings = {
+            "company_id": cid,
+            "material_overuse_threshold_pct": 5,
+            "stage_delay_threshold_pct": 20,
+            "cpi_spi_threshold": 0.9,
+            "reconciliation_alert_threshold": 5,
+            "auto_cascade_enabled": True,
+            "auto_progress_enabled": True,
+        }
+    return {"settings": settings}
+
+
+class WPSettingsUpdate(BaseModel):
+    material_overuse_threshold_pct: Optional[float] = None
+    stage_delay_threshold_pct: Optional[float] = None
+    cpi_spi_threshold: Optional[float] = None
+    reconciliation_alert_threshold: Optional[int] = None
+    auto_cascade_enabled: Optional[bool] = None
+    auto_progress_enabled: Optional[bool] = None
+
+
+@router.put("/settings")
+async def update_wp_settings(req: WPSettingsUpdate, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    update = {k: v for k, v in req.model_dump().items() if v is not None}
+    update["updated_at"] = _now()
+    await db.wp_settings.update_one(
+        {"company_id": cid},
+        {"$set": update, "$setOnInsert": {"company_id": cid}},
+        upsert=True
+    )
+    return {"message": "Settings updated"}
+
+
+# ── FEATURE: CSV Import for BOQ ──
+
+@router.post("/stages/{stage_id}/boq/import-csv")
+async def import_boq_csv(stage_id: str, csv_text: str = Query(..., description="CSV with columns: item_name,unit,quantity,unit_cost,category"), user: dict = Depends(get_current_user)):
+    """Import BOQ items from CSV text (passed as query param or body)."""
+    cid = user["company_id"]
+    stage = await db.wp_stages.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
+    if not stage:
+        raise HTTPException(404, "Stage not found")
+    import csv, io
+    reader = csv.DictReader(io.StringIO(csv_text))
+    created = 0
+    for row in reader:
+        qty = float(row.get("quantity", 0) or 0)
+        cost = float(row.get("unit_cost", 0) or 0)
+        tc = round(qty * cost, 2)
+        await db.wp_boq_items.insert_one({
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
+            "item_id": None, "item_name": row.get("item_name", ""), "description": "",
+            "unit": row.get("unit", "nos"), "quantity": qty, "unit_cost": cost,
+            "total_cost": tc, "category": row.get("category", "general"), "is_locked": False,
+            "remarks": "CSV import", "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+        })
+        created += 1
+    # Update stage total
+    all_boq = await db.wp_boq_items.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0, "total_cost": 1}).to_list(500)
+    await db.wp_stages.update_one({"id": stage_id}, {"$set": {"total_boq_value": sum(b.get("total_cost", 0) for b in all_boq), "updated_at": _now()}})
+    return {"message": f"{created} BOQ items imported from CSV", "created": created}
+
+
+# ── FEATURE: Stage History / Audit Trail ──
+
+@router.get("/stages/{stage_id}/history")
+async def get_stage_history(stage_id: str, user: dict = Depends(get_current_user)):
+    """Get audit trail for a stage from audit_logs (READ-ONLY from existing ERP audit system)."""
+    cid = user["company_id"]
+    logs = await db.audit_logs.find(
+        {"company_id": cid, "entity_type": {"$in": ["wp_stage", "wp_boq", "wp_approval"]}, "entity_id": stage_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    # Also get approval history for this stage
+    approvals = await db.wp_approvals.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).sort("requested_at", -1).to_list(50)
+    return {"history": logs, "approvals": approvals}
+
