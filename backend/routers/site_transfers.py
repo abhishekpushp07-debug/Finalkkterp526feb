@@ -563,6 +563,35 @@ async def transfer_accounting_summary(date_from: Optional[str] = None, date_to: 
     cid = user["company_id"]
     q = {"company_id": cid}
     if date_from: q["entry_date"] = {"$gte": date_from}
+
+@router.get("/accounting/valuation-report")
+async def transfer_valuation_report(site_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Transfer Valuation Report — shows base_rate, adjustment, final_rate for each transfer line."""
+    cid = user["company_id"]
+    q = {"company_id": cid}
+    if site_id: q["$or"] = [{"source_site_id": site_id}, {"destination_site_id": site_id}]
+    if date_from: q["transfer_date"] = {"$gte": date_from}
+    if date_to: q.setdefault("transfer_date", {})["$lte"] = date_to
+    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(500)
+    rows = []
+    for t in transfers:
+        for li in t.get("line_items", []):
+            rows.append({
+                "transfer_no": t.get("transfer_no", ""),
+                "transfer_date": t.get("transfer_date", ""),
+                "source_site": t.get("source_site_name", ""),
+                "dest_site": t.get("destination_site_name", ""),
+                "item_name": li.get("item_name", ""),
+                "quantity": li.get("quantity", 0),
+                "base_rate": li.get("base_rate", li.get("rate", 0)),
+                "adjustment_type": li.get("adjustment_type", "none"),
+                "adjustment_pct": li.get("adjustment_pct", 0),
+                "final_rate": li.get("final_rate", li.get("rate", 0)),
+                "final_rate_source": li.get("final_rate_source", "auto"),
+                "amount": li.get("amount", 0),
+            })
+    return {"data": rows, "total": len(rows), "report_name": "Site Transfer Valuation Report"}
+
     if date_to: q.setdefault("entry_date", {})["$lte"] = date_to
     entries = await db.transfer_accounting.find(q, {"_id": 0}).to_list(5000)
 
