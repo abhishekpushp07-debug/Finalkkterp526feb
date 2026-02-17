@@ -149,8 +149,11 @@ const WP_MatrixPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Input type="month" value={startMonth} onChange={e => setStartMonth(e.target.value)} className="w-40 h-9 text-sm" data-testid="wp-start-month" />
-          <Input type="number" value={totalMonths} onChange={e => setTotalMonths(Math.max(6, Math.min(36, parseInt(e.target.value) || 12)))} className="w-20 h-9 text-sm" min={6} max={36} data-testid="wp-total-months" />
+          <Input type="month" value={startMonth} onChange={e => setStartMonth(e.target.value)} className="w-36 h-10 text-sm" data-testid="wp-start-month" />
+          <div className="flex items-center gap-1">
+            <Input type="number" value={totalMonths} onChange={e => setTotalMonths(Math.max(1, Math.min(60, parseInt(e.target.value) || 18)))} className="w-16 h-10 text-sm text-center font-bold" min={1} max={60} data-testid="wp-total-months" />
+            <span className="text-xs text-slate-500">months</span>
+          </div>
           <Button variant="outline" size="sm" onClick={() => setShowAddStage(true)} data-testid="wp-add-stage"><Plus className="w-4 h-4 mr-1" />Add Stage</Button>
           <Button onClick={handleSave} disabled={saving} className="bg-violet-600 hover:bg-violet-700" data-testid="wp-save-grid">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}Save
