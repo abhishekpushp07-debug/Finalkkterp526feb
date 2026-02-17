@@ -1,0 +1,607 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSite } from '../context/SiteContext';
+import { formatCurrency } from '../services/api';
+import {
+  Users, Plus, Loader2, Search, Edit2, Trash2, ArrowLeft, Building2,
+  DollarSign, Play, CreditCard, FileText, BarChart3, ChevronRight, X,
+  UserPlus, Briefcase, Save, AlertTriangle
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+// ═══ SALARY HOME (Navigation Hub) ═══
+const SalaryHomePage = () => {
+  const navigate = useNavigate();
+  const modules = [
+    { path: '/salary/staff', icon: Users, label: 'Staff Master', desc: 'Create & manage staff with site allocation', color: 'bg-blue-600' },
+    { path: '/salary/payroll', icon: Play, label: 'Payroll Run', desc: 'Generate salary slips for a month', color: 'bg-emerald-600' },
+    { path: '/salary/slips', icon: FileText, label: 'Salary Slips', desc: 'View, edit & manage salary slips', color: 'bg-amber-600' },
+    { path: '/salary/payments', icon: CreditCard, label: 'Payments', desc: 'Record salary payments (partial allowed)', color: 'bg-purple-600' },
+    { path: '/salary/ledger', icon: DollarSign, label: 'Staff Ledger', desc: 'Staff-wise salary dues & payments', color: 'bg-teal-600' },
+    { path: '/salary/reports', icon: BarChart3, label: 'Reports', desc: '6 reports with advanced filters', color: 'bg-red-600' },
+  ];
+
+  return (
+    <div className="space-y-6" data-testid="salary-home">
+      <div className="flex items-center gap-3">
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600">
+          <Briefcase className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Salary Module</h1>
+          <p className="text-sm text-slate-500">Staff master, payroll, payments, ledgers & reports</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {modules.map(m => (
+          <button key={m.path} onClick={() => navigate(m.path)}
+            className="text-left p-5 rounded-xl border border-slate-200 bg-white hover:shadow-lg transition-all group" data-testid={`salary-nav-${m.label.toLowerCase().replace(/\s/g, '-')}`}>
+            <div className="flex items-center justify-between mb-3">
+              <div className={`p-2 rounded-lg ${m.color}`}>
+                <m.icon className="w-5 h-5 text-white" />
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+            </div>
+            <h3 className="font-bold text-sm text-slate-900">{m.label}</h3>
+            <p className="text-xs text-slate-500 mt-1">{m.desc}</p>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ═══ STAFF MASTER ═══
+const StaffMasterPage = () => {
+  const navigate = useNavigate();
+  const { sites } = useSite();
+  const [staff, setStaff] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editId, setEditId] = useState(null);
+  const [form, setForm] = useState({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [], pf_enabled: false, esi_enabled: false });
+  const [saving, setSaving] = useState(false);
+
+  const loadStaff = useCallback(() => {
+    setLoading(true);
+    api.get('/api/salary-v2/staff').then(r => setStaff(r.data?.staff || [])).catch(() => toast.error('Failed to load staff')).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { loadStaff(); }, [loadStaff]);
+
+  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: new Date().toISOString().slice(0, 10) }], pf_enabled: false, esi_enabled: false }); setShowForm(true); };
+  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], pf_enabled: s.pf_enabled || false, esi_enabled: s.esi_enabled || false }); setShowForm(true); };
+
+  const handleSave = async () => {
+    if (!form.name) { toast.error('Name required'); return; }
+    const validAllocs = form.site_allocations.filter(a => a.site_id);
+    if (!validAllocs.length) { toast.error('At least one site allocation required'); return; }
+    setSaving(true);
+    try {
+      const payload = { ...form, site_allocations: validAllocs };
+      if (editId) {
+        await api.put(`/api/salary-v2/staff/${editId}`, payload);
+        toast.success('Staff updated');
+      } else {
+        await api.post('/api/salary-v2/staff', payload);
+        toast.success('Staff created');
+      }
+      setShowForm(false);
+      loadStaff();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+    finally { setSaving(false); }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this staff?')) return;
+    await api.delete(`/api/salary-v2/staff/${id}`);
+    toast.success('Deleted');
+    loadStaff();
+  };
+
+  const addAlloc = () => setForm(f => ({ ...f, site_allocations: [...f.site_allocations, { site_id: '', allocation_pct: 0 }] }));
+  const removeAlloc = (i) => setForm(f => ({ ...f, site_allocations: f.site_allocations.filter((_, idx) => idx !== i) }));
+  const updateAlloc = (i, field, val) => setForm(f => { const a = [...f.site_allocations]; a[i] = { ...a[i], [field]: val }; return { ...f, site_allocations: a }; });
+
+  const siteName = (id) => (sites || []).find(s => s.id === id)?.name || id;
+  const allocTotal = form.site_allocations.reduce((s, a) => s + (parseFloat(a.allocation_pct) || 0), 0);
+
+  return (
+    <div className="space-y-5" data-testid="staff-master-page">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+          <div className="p-2 rounded-lg bg-blue-600"><Users className="w-5 h-5 text-white" /></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Staff Master</h1><p className="text-xs text-slate-500">{staff.length} staff members</p></div>
+        </div>
+        <Button onClick={openCreate} className="bg-blue-600 hover:bg-blue-700" data-testid="add-staff-btn"><UserPlus className="w-4 h-4 mr-2" />Add Staff</Button>
+      </div>
+
+      {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <table className="w-full text-sm" data-testid="staff-table">
+            <thead className="bg-slate-800 text-white text-xs">
+              <tr>
+                <th className="p-3 text-left">Name</th><th className="p-3">Designation</th><th className="p-3">Type</th>
+                <th className="p-3 text-right">Base Salary</th><th className="p-3">Site(s)</th><th className="p-3">PF/ESI</th><th className="p-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {staff.map(s => (
+                <tr key={s.id} className="border-b border-slate-100 hover:bg-slate-50">
+                  <td className="p-3 font-medium text-slate-800">{s.name}<br/><span className="text-[10px] text-slate-400">{s.phone}</span></td>
+                  <td className="p-3 text-center text-xs">{s.designation}</td>
+                  <td className="p-3 text-center"><span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100">{s.salary_type}</span></td>
+                  <td className="p-3 text-right font-mono font-semibold">{formatCurrency(s.base_salary)}</td>
+                  <td className="p-3 text-xs">{(s.site_allocations || []).map((a, i) => <div key={i}>{siteName(a.site_id)} ({a.allocation_pct}%)</div>)}</td>
+                  <td className="p-3 text-center text-xs">{s.pf_enabled ? 'PF' : ''} {s.esi_enabled ? 'ESI' : ''}</td>
+                  <td className="p-3">
+                    <div className="flex gap-1">
+                      <button onClick={() => openEdit(s)} className="p-1 text-slate-400 hover:text-blue-600"><Edit2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => handleDelete(s.id)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {staff.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-slate-400">No staff. Click "Add Staff" to start.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Staff Form Dialog */}
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>{editId ? 'Edit Staff' : 'Add New Staff'}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className="text-xs text-slate-500">Name *</label><Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} data-testid="staff-name" /></div>
+              <div><label className="text-xs text-slate-500">Phone</label><Input value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} data-testid="staff-phone" /></div>
+              <div><label className="text-xs text-slate-500">Designation</label><Input value={form.designation} onChange={e => setForm(f => ({ ...f, designation: e.target.value }))} data-testid="staff-designation" /></div>
+              <div><label className="text-xs text-slate-500">Salary Type</label>
+                <Select value={form.salary_type} onValueChange={v => setForm(f => ({ ...f, salary_type: v }))}>
+                  <SelectTrigger data-testid="salary-type"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="daily">Daily</SelectItem><SelectItem value="contract">Contract</SelectItem></SelectContent>
+                </Select></div>
+              <div><label className="text-xs text-slate-500">Base Salary *</label><Input type="number" value={form.base_salary || ''} onChange={e => setForm(f => ({ ...f, base_salary: parseFloat(e.target.value) || 0 }))} data-testid="base-salary" /></div>
+              <div className="flex items-center gap-4 pt-5">
+                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={form.pf_enabled} onChange={e => setForm(f => ({ ...f, pf_enabled: e.target.checked }))} />PF (12%)</label>
+                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={form.esi_enabled} onChange={e => setForm(f => ({ ...f, esi_enabled: e.target.checked }))} />ESI (0.75%)</label>
+              </div>
+            </div>
+            <div className="border-t pt-3">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold text-violet-700">Site Allocation {allocTotal !== 100 && <span className="text-red-500 ml-1">({allocTotal}% - must be 100%)</span>}</p>
+                <Button type="button" size="sm" variant="outline" onClick={addAlloc} className="h-6 text-[10px]"><Plus className="w-3 h-3 mr-1" />Site</Button>
+              </div>
+              {form.site_allocations.map((a, i) => (
+                <div key={i} className="flex gap-2 mb-2 items-end">
+                  <div className="flex-1">
+                    <Select value={a.site_id || 'none'} onValueChange={v => updateAlloc(i, 'site_id', v === 'none' ? '' : v)}>
+                      <SelectTrigger className="h-8 text-xs" data-testid={`alloc-site-${i}`}><SelectValue placeholder="Select site" /></SelectTrigger>
+                      <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </div>
+                  <div className="w-20"><Input type="number" className="h-8 text-xs" value={a.allocation_pct || ''} onChange={e => updateAlloc(i, 'allocation_pct', parseFloat(e.target.value) || 0)} placeholder="%" data-testid={`alloc-pct-${i}`} /></div>
+                  {form.site_allocations.length > 1 && <Button type="button" size="sm" variant="ghost" className="h-8 text-red-500" onClick={() => removeAlloc(i)}><X className="w-3 h-3" /></Button>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+            <Button onClick={handleSave} disabled={saving || allocTotal !== 100} className="bg-blue-600 hover:bg-blue-700" data-testid="save-staff-btn">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
+              {editId ? 'Update' : 'Create'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// ═══ PAYROLL RUN ═══
+const PayrollRunPage = () => {
+  const navigate = useNavigate();
+  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const runPayroll = async () => {
+    if (!month) { toast.error('Select month'); return; }
+    setRunning(true);
+    try {
+      const r = await api.post('/api/salary-v2/payroll/run', { month });
+      setResult(r.data);
+      toast.success(r.data.message);
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+    finally { setRunning(false); }
+  };
+
+  return (
+    <div className="space-y-5 max-w-3xl" data-testid="payroll-run-page">
+      <div className="flex items-center gap-3">
+        <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+        <div className="p-2 rounded-lg bg-emerald-600"><Play className="w-5 h-5 text-white" /></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Run Payroll</h1><p className="text-xs text-slate-500">Generate salary slips for all active staff</p></div>
+      </div>
+      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="flex items-end gap-4">
+          <div><label className="text-xs text-slate-500 block mb-1">Payroll Month *</label><Input type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-48" data-testid="payroll-month" /></div>
+          <Button onClick={runPayroll} disabled={running} className="bg-emerald-600 hover:bg-emerald-700" data-testid="run-payroll-btn">
+            {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Play className="w-4 h-4 mr-2" />}
+            Run Payroll
+          </Button>
+        </div>
+        {result && (
+          <div className="space-y-3 border-t pt-4">
+            <div className="flex gap-4">
+              <div className="p-3 bg-emerald-50 rounded-lg"><p className="text-xs text-slate-500">Created</p><p className="text-lg font-bold text-emerald-700">{result.created}</p></div>
+              <div className="p-3 bg-amber-50 rounded-lg"><p className="text-xs text-slate-500">Skipped</p><p className="text-lg font-bold text-amber-700">{result.skipped}</p></div>
+            </div>
+            {result.slips?.length > 0 && (
+              <table className="w-full text-sm">
+                <thead className="bg-slate-100"><tr><th className="p-2 text-left text-xs">Staff</th><th className="p-2 text-right text-xs">Gross</th><th className="p-2 text-right text-xs">Deductions</th><th className="p-2 text-right text-xs font-bold">Net</th></tr></thead>
+                <tbody>{result.slips.map(s => (
+                  <tr key={s.id} className="border-b border-slate-50">
+                    <td className="p-2 font-medium">{s.staff_name}</td>
+                    <td className="p-2 text-right">{formatCurrency(s.gross)}</td>
+                    <td className="p-2 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>
+                    <td className="p-2 text-right font-bold">{formatCurrency(s.net_salary)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            )}
+            <Button variant="outline" onClick={() => navigate('/salary/slips')} className="mt-2">View All Slips</Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ═══ SALARY SLIPS ═══
+const SalarySlipsPage = () => {
+  const navigate = useNavigate();
+  const [slips, setSlips] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [month, setMonth] = useState('');
+  const [payDialog, setPayDialog] = useState({ open: false, slip: null });
+  const [payForm, setPayForm] = useState({ amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', remarks: '' });
+  const [paying, setPaying] = useState(false);
+
+  const loadSlips = useCallback(() => {
+    setLoading(true);
+    const params = {};
+    if (month) params.month = month;
+    api.get('/api/salary-v2/slips', { params }).then(r => setSlips(r.data?.slips || [])).catch(() => toast.error('Failed')).finally(() => setLoading(false));
+  }, [month]);
+  useEffect(() => { loadSlips(); }, [loadSlips]);
+
+  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', remarks: '' }); };
+
+  const handlePay = async () => {
+    if (!payForm.amount || payForm.amount <= 0) { toast.error('Enter amount'); return; }
+    setPaying(true);
+    try {
+      const r = await api.post('/api/salary-v2/payments', { slip_id: payDialog.slip.id, ...payForm });
+      toast.success(`Payment recorded. Balance: ${formatCurrency(r.data.new_balance)}`);
+      setPayDialog({ open: false, slip: null });
+      loadSlips();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+    finally { setPaying(false); }
+  };
+
+  const statusColor = (s) => s === 'paid' ? 'bg-emerald-100 text-emerald-700' : s === 'partial' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
+
+  return (
+    <div className="space-y-5" data-testid="salary-slips-page">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+          <div className="p-2 rounded-lg bg-amber-600"><FileText className="w-5 h-5 text-white" /></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Salary Slips</h1><p className="text-xs text-slate-500">{slips.length} slips</p></div>
+        </div>
+        <div className="flex gap-2 items-end">
+          <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
+        </div>
+      </div>
+
+      {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <table className="w-full text-sm" data-testid="slips-table">
+            <thead className="bg-slate-800 text-white text-xs">
+              <tr><th className="p-3 text-left">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Gross</th><th className="p-3 text-right">Deductions</th><th className="p-3 text-right">Net</th><th className="p-3 text-right">Paid</th><th className="p-3 text-right">Balance</th><th className="p-3">Status</th><th className="p-3"></th></tr>
+            </thead>
+            <tbody>
+              {slips.map(s => (
+                <tr key={s.id} className="border-b border-slate-100 hover:bg-slate-50">
+                  <td className="p-3 font-medium">{s.staff_name}<br/><span className="text-[10px] text-slate-400">{s.designation}</span></td>
+                  <td className="p-3 text-center font-mono text-xs">{s.month}</td>
+                  <td className="p-3 text-right">{formatCurrency(s.gross)}</td>
+                  <td className="p-3 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>
+                  <td className="p-3 text-right font-bold">{formatCurrency(s.net_salary)}</td>
+                  <td className="p-3 text-right text-emerald-600">{formatCurrency(s.paid_amount)}</td>
+                  <td className="p-3 text-right font-semibold">{formatCurrency(s.balance)}</td>
+                  <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span></td>
+                  <td className="p-3">
+                    {s.balance > 0 && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
+                  </td>
+                </tr>
+              ))}
+              {slips.length === 0 && <tr><td colSpan={9} className="p-8 text-center text-slate-400">No slips. Run payroll first.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Payment Dialog */}
+      <Dialog open={payDialog.open} onOpenChange={(v) => setPayDialog({ open: v, slip: payDialog.slip })}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader><DialogTitle>Pay Salary — {payDialog.slip?.staff_name}</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div className="flex gap-3 text-xs">
+              <div className="p-2 bg-slate-50 rounded flex-1"><p className="text-slate-500">Net Salary</p><p className="font-bold">{formatCurrency(payDialog.slip?.net_salary)}</p></div>
+              <div className="p-2 bg-emerald-50 rounded flex-1"><p className="text-slate-500">Already Paid</p><p className="font-bold text-emerald-700">{formatCurrency(payDialog.slip?.paid_amount)}</p></div>
+              <div className="p-2 bg-amber-50 rounded flex-1"><p className="text-slate-500">Balance</p><p className="font-bold text-amber-700">{formatCurrency(payDialog.slip?.balance)}</p></div>
+            </div>
+            <div><label className="text-xs text-slate-500">Payment Amount *</label><Input type="number" value={payForm.amount || ''} onChange={e => setPayForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} max={payDialog.slip?.balance} data-testid="pay-amount" /></div>
+            <div className="grid grid-cols-2 gap-3">
+              <div><label className="text-xs text-slate-500">Date</label><Input type="date" value={payForm.payment_date} onChange={e => setPayForm(f => ({ ...f, payment_date: e.target.value }))} /></div>
+              <div><label className="text-xs text-slate-500">Mode</label>
+                <Select value={payForm.payment_mode} onValueChange={v => setPayForm(f => ({ ...f, payment_mode: v }))}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="bank">Bank</SelectItem><SelectItem value="cash">Cash</SelectItem><SelectItem value="upi">UPI</SelectItem><SelectItem value="wallet">Wallet</SelectItem></SelectContent>
+                </Select></div>
+            </div>
+            <div><label className="text-xs text-slate-500">Remarks</label><Input value={payForm.remarks} onChange={e => setPayForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPayDialog({ open: false, slip: null })}>Cancel</Button>
+            <Button onClick={handlePay} disabled={paying} className="bg-emerald-600 hover:bg-emerald-700" data-testid="confirm-pay-btn">
+              {paying ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <CreditCard className="w-4 h-4 mr-1" />}
+              Pay {formatCurrency(payForm.amount)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// ═══ STAFF LEDGER ═══
+const StaffLedgerPage = () => {
+  const navigate = useNavigate();
+  const [staffList, setStaffList] = useState([]);
+  const [selectedStaff, setSelectedStaff] = useState('');
+  const [ledger, setLedger] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => { api.get('/api/salary-v2/dropdown/staff').then(r => setStaffList(r.data?.staff || [])).catch(() => {}); }, []);
+
+  useEffect(() => {
+    if (!selectedStaff) { setLedger(null); return; }
+    setLoading(true);
+    api.get(`/api/salary-v2/ledger/${selectedStaff}`).then(r => setLedger(r.data)).catch(() => toast.error('Failed')).finally(() => setLoading(false));
+  }, [selectedStaff]);
+
+  return (
+    <div className="space-y-5" data-testid="staff-ledger-page">
+      <div className="flex items-center gap-3">
+        <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+        <div className="p-2 rounded-lg bg-teal-600"><DollarSign className="w-5 h-5 text-white" /></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Staff Salary Ledger</h1><p className="text-xs text-slate-500">Dues, payments & running balance</p></div>
+      </div>
+      <div className="flex gap-3 items-end">
+        <div className="w-64"><label className="text-xs text-slate-500 block mb-1">Select Staff</label>
+          <Select value={selectedStaff || 'none'} onValueChange={v => setSelectedStaff(v === 'none' ? '' : v)}>
+            <SelectTrigger data-testid="ledger-staff-select"><SelectValue placeholder="Choose staff..." /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">-- Select --</SelectItem>
+              {staffList.map(s => <SelectItem key={s.id} value={s.id}>{s.name} ({s.designation})</SelectItem>)}
+            </SelectContent>
+          </Select></div>
+      </div>
+      {loading && <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div>}
+      {ledger && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg"><p className="text-xs text-slate-500">Total Due</p><p className="text-lg font-bold text-blue-700">{formatCurrency(ledger.summary.total_salary_due)}</p></div>
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg"><p className="text-xs text-slate-500">Total Paid</p><p className="text-lg font-bold text-emerald-700">{formatCurrency(ledger.summary.total_paid)}</p></div>
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg"><p className="text-xs text-slate-500">Outstanding</p><p className="text-lg font-bold text-amber-700">{formatCurrency(ledger.summary.outstanding)}</p></div>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-2 text-left">Date</th><th className="p-2">Type</th><th className="p-2 text-left">Description</th><th className="p-2 text-right">Debit</th><th className="p-2 text-right">Credit</th><th className="p-2 text-right">Balance</th></tr></thead>
+              <tbody>
+                {ledger.entries.map((e, i) => (
+                  <tr key={i} className="border-b border-slate-50 hover:bg-slate-50/50">
+                    <td className="p-2 text-xs font-mono">{e.date}</td>
+                    <td className="p-2 text-center"><span className={`px-1.5 py-0.5 rounded text-[10px] ${e.type === 'salary_due' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}`}>{e.type === 'salary_due' ? 'Due' : 'Paid'}</span></td>
+                    <td className="p-2 text-xs text-slate-600">{e.description}</td>
+                    <td className="p-2 text-right text-xs">{e.debit > 0 ? formatCurrency(e.debit) : '-'}</td>
+                    <td className="p-2 text-right text-xs text-emerald-600">{e.credit > 0 ? formatCurrency(e.credit) : '-'}</td>
+                    <td className="p-2 text-right text-xs font-bold">{formatCurrency(e.balance)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ═══ SALARY REPORTS ═══
+const SalaryReportsPage = () => {
+  const navigate = useNavigate();
+  const { sites } = useSite();
+  const [catalog, setCatalog] = useState(null);
+  const [activeReport, setActiveReport] = useState(null);
+  const [reportData, setReportData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({ month: '', site_id: '', designation: '', payment_status: '', search: '' });
+
+  useEffect(() => { api.get('/api/salary-v2/reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);
+
+  const loadReport = useCallback(async (rpt) => {
+    if (!rpt) return;
+    setLoading(true);
+    setReportData(null);
+    try {
+      const params = {};
+      Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
+      const res = await api.get(`/api/salary-v2${rpt.endpoint}`, { params });
+      setReportData(res.data);
+    } catch { toast.error('Failed'); }
+    finally { setLoading(false); }
+  }, [filters]);
+
+  const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
+
+  const formatVal = (key, val) => {
+    if (val === null || val === undefined) return '-';
+    if (typeof val === 'number') {
+      if (['count', 'total_staff', 'total_designations', 'paid', 'partial', 'unpaid', 'total_slips', 'total_sites', 'staff_count'].some(k => key.includes(k))) return val.toLocaleString('en-IN');
+      return formatCurrency(val);
+    }
+    return String(val);
+  };
+
+  if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div>;
+
+  if (activeReport) {
+    return (
+      <div className="space-y-4" data-testid="salary-report-detail">
+        <div className="flex items-center gap-3">
+          <button onClick={() => { setActiveReport(null); setReportData(null); }} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+          <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
+          <div><h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1><p className="text-xs text-slate-500">{activeReport.description}</p></div>
+        </div>
+        {/* Filters */}
+        <div className="bg-white border border-slate-200 rounded-xl p-3">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div><label className="text-[10px] text-slate-500">Month</label><Input type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>
+            <div><label className="text-[10px] text-slate-500">Site</label>
+              <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
+                <SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+              </Select></div>
+            <div><label className="text-[10px] text-slate-500">Designation</label><Input className="h-8 text-xs" value={filters.designation} onChange={e => setFilters(f => ({ ...f, designation: e.target.value }))} placeholder="All" /></div>
+            <div><label className="text-[10px] text-slate-500">Payment Status</label>
+              <Select value={filters.payment_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, payment_status: v === 'all' ? '' : v }))}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
+                <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="paid">Paid</SelectItem><SelectItem value="partial">Partial</SelectItem><SelectItem value="unpaid">Unpaid</SelectItem></SelectContent>
+              </Select></div>
+            <div className="flex items-end"><Button size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button></div>
+          </div>
+        </div>
+        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData && (
+          <div className="space-y-4">
+            {reportData.tiles && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {Object.entries(reportData.tiles).map(([k, v]) => (
+                  <div key={k} className="bg-white border border-slate-200 rounded-lg p-3">
+                    <p className="text-[10px] text-slate-500 uppercase">{k.replace(/_/g, ' ')}</p>
+                    <p className="text-base font-bold text-slate-900">{formatVal(k, v)}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {Object.entries(reportData).filter(([k]) => !['report_name', 'tiles'].includes(k)).map(([key, value]) => {
+              if (!Array.isArray(value) || value.length === 0) return null;
+              const cols = Object.keys(value[0]).filter(k => k !== 'slip_id' && k !== 'staff_id');
+              return (
+                <div key={key} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="px-4 py-2 bg-slate-50 border-b"><h3 className="text-xs font-semibold text-slate-700 uppercase">{key.replace(/_/g, ' ')} ({value.length})</h3></div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead><tr className="bg-slate-800 text-white">{cols.map(c => <th key={c} className="p-2 text-left text-xs uppercase whitespace-nowrap">{c.replace(/_/g, ' ')}</th>)}</tr></thead>
+                      <tbody>{value.slice(0, 50).map((row, i) => <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">{cols.map(c => <td key={c} className="p-2 text-xs whitespace-nowrap">{formatVal(c, row[c])}</td>)}</tr>)}</tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5" data-testid="salary-reports-home">
+      <div className="flex items-center gap-3">
+        <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+        <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Salary Reports</h1><p className="text-xs text-slate-500">6 reports with advanced filters</p></div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {catalog.reports.map(r => (
+          <button key={r.id} onClick={() => selectReport(r)} className="text-left p-4 rounded-xl border bg-white hover:shadow-lg transition-all group" data-testid={`salary-report-${r.id}`}>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-mono text-slate-400">#{r.id}</span>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+            </div>
+            <h3 className="font-semibold text-sm text-slate-800">{r.name}</h3>
+            <p className="text-xs text-slate-500 mt-1">{r.description}</p>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ═══ SALARY PAYMENTS LIST ═══
+const SalaryPaymentsPage = () => {
+  const navigate = useNavigate();
+  const [payments, setPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get('/api/salary-v2/payments?limit=100').then(r => setPayments(r.data?.payments || [])).catch(() => {}).finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="space-y-5" data-testid="salary-payments-page">
+      <div className="flex items-center gap-3">
+        <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+        <div className="p-2 rounded-lg bg-purple-600"><CreditCard className="w-5 h-5 text-white" /></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Salary Payments</h1><p className="text-xs text-slate-500">{payments.length} payments</p></div>
+      </div>
+      {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th></tr></thead>
+            <tbody>
+              {payments.map(p => (
+                <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50">
+                  <td className="p-3 font-mono text-xs text-teal-700">{p.pay_no}</td>
+                  <td className="p-3 font-medium">{p.staff_name}</td>
+                  <td className="p-3 text-center text-xs">{p.month}</td>
+                  <td className="p-3 text-right font-bold">{formatCurrency(p.amount)}</td>
+                  <td className="p-3 text-center text-xs"><span className="px-2 py-0.5 rounded-full bg-slate-100">{p.payment_mode}</span></td>
+                  <td className="p-3 text-xs">{p.payment_date}</td>
+                </tr>
+              ))}
+              {payments.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-slate-400">No payments yet</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export { SalaryHomePage, StaffMasterPage, PayrollRunPage, SalarySlipsPage, StaffLedgerPage, SalaryReportsPage, SalaryPaymentsPage };
+export default SalaryHomePage;
