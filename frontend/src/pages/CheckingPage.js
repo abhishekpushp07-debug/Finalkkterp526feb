@@ -25,7 +25,7 @@ const CheckingPage = () => {
   const [filteredEntries, setFilteredEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [moduleFilter, setModuleFilter] = useState('');
-  const [siteFilter, setSiteFilter] = useState('');
+  const [siteFilter, setSiteFilter] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
