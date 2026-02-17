@@ -392,6 +392,9 @@ app.include_router(p2_reports_router)
 from routers.salary import router as salary_router
 app.include_router(salary_router)
 
+from routers.salary_v2 import router as salary_v2_router
+app.include_router(salary_v2_router)
+
 from routers.backup import router as backup_router
 app.include_router(backup_router)
 
