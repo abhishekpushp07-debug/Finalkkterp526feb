@@ -95,6 +95,13 @@ const BillFormPage = () => {
     setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '' });
   };
 
+  // Fetch WP stages when site changes
+  useEffect(() => {
+    if (formData.site_id) {
+      api.get(`/api/work-programme/site-stages-dropdown/${formData.site_id}`).then(r => setWpStages(r.data?.stages || [])).catch(() => setWpStages([]));
+    } else { setWpStages([]); }
+  }, [formData.site_id]);
+
   // Handle item selection with smart auto-fill
   const handleItemSelect = async (index, item) => {
     const lines = [...formData.line_items];
