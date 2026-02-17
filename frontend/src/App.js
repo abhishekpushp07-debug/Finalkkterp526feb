@@ -72,6 +72,7 @@ import BGPage from './pages/BGPage';
 import FDBGReportsPage from './pages/FDBGReportsPage';
 import P2ReportsPage from './pages/P2ReportsPage';
 import SalaryEntryPage from './pages/SalaryEntryPage';
+import { SalaryHomePage, StaffMasterPage, PayrollRunPage, SalarySlipsPage, StaffLedgerPage, SalaryReportsPage, SalaryPaymentsPage } from './pages/SalaryModulePage';
 import BackupPage from './pages/BackupPage';
 import WP_OverviewPage from './pages/WP_OverviewPage';
 import WP_MatrixPage from './pages/WP_MatrixPage';
