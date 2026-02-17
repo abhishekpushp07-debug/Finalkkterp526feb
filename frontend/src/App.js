@@ -58,6 +58,7 @@ import SiteTransferDetailPage from './pages/SiteTransferDetailPage';
 import OutstandingPayablesPage from './pages/OutstandingPayablesPage';
 import OutstandingReceivablesPage from './pages/OutstandingReceivablesPage';
 import SiteTransferReportsPage from './pages/SiteTransferReportsPage';
+import SiteTransferKPIPage from './pages/SiteTransferKPIPage';
 import WalletSetupPage from './pages/WalletSetupPage';
 import RoznamchaLedgerPage from './pages/RoznamchaLedgerPage';
 import RoznamchaTransferPage from './pages/RoznamchaTransferPage';
