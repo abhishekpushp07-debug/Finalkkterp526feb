@@ -183,6 +183,10 @@ check("Cost entry at Site B = 228000", True, len(our_cost) > 0)
 
 # ═══ STEP 5: SALARY VERIFICATION ═══
 print("\n--- STEP 5: Salary Module Verification ---")
+# Run fresh payroll for 2026-02
+payroll = requests.post(f"{API}/api/salary-v2/payroll/run", headers=H, json={"month": "2026-02"}).json()
+check("Payroll generated", True, payroll.get("created", 0) >= 2)
+
 staff_list = requests.get(f"{API}/api/salary-v2/staff", headers=H).json().get("staff", [])
 if len(staff_list) >= 2:
     s1 = staff_list[0]
@@ -198,7 +202,7 @@ if len(staff_list) >= 2:
     print(f"  MANUAL: base={base}, HRA={hra}, gross={gross}, PF={pf}, ESI={esi}, net={net}")
     
     # Get a slip for this staff
-    slips = requests.get(f"{API}/api/salary-v2/slips?staff_id={s1['id']}", headers=H).json().get("slips", [])
+    slips = requests.get(f"{API}/api/salary-v2/slips?staff_id={s1['id']}&month=2026-02", headers=H).json().get("slips", [])
     if slips:
         slip = slips[0]
         check(f"Salary gross for {s1['name']}", gross, slip["gross"])
@@ -212,8 +216,25 @@ if len(staff_list) >= 2:
                 sc = next((c for c in slip.get("site_costs", []) if c["site_id"] == ac["site_id"]), None)
                 actual_cost = sc["cost"] if sc else 0
                 check(f"Site cost allocation {ac['allocation_pct']}%", expected_cost, actual_cost)
+        
+        # Make partial payment (50%)
+        pay_amount = round(net * 0.5, 2)
+        print(f"\n  Making partial payment of {pay_amount} (50% of {net})")
+        pay_resp = requests.post(f"{API}/api/salary-v2/payments", headers=H, json={
+            "slip_id": slip["id"], "amount": pay_amount,
+            "payment_date": "2026-02-15", "payment_mode": "bank",
+        }).json()
+        check("Partial payment recorded", True, "payment" in str(pay_resp).lower())
+        
+        expected_balance = round(net - pay_amount, 2)
+        check("Slip balance after partial", expected_balance, pay_resp.get("new_balance", -1))
+        check("Slip status = partial", "partial", pay_resp.get("status", ""))
+        
+        # Verify ledger
+        ledger = requests.get(f"{API}/api/salary-v2/ledger/{s1['id']}", headers=H).json()
+        check("Ledger outstanding", expected_balance, ledger.get("summary", {}).get("outstanding", -1))
     else:
-        print("  No slips found for staff 1")
+        print("  ERROR: No slips found after payroll run!")
 
 # ═══ STEP 6: REPORT VERIFICATION ═══
 print("\n--- STEP 6: Report Totals Verification ---")
