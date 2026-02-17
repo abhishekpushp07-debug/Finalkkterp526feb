@@ -424,6 +424,52 @@ async def get_site_available_stock(site_id: str, user: dict = Depends(get_curren
     }
 
 
+@router.get("/latest-purchase-rate/{item_id}")
+async def get_latest_purchase_rate(item_id: str, user: dict = Depends(get_current_user)):
+    """Get the most recent purchase rate for an item across ALL sites in the company."""
+    cid = user["company_id"]
+    # Search bills with this item_id in line_items, sorted by date desc
+    pipeline = [
+        {"$match": {"company_id": cid}},
+        {"$sort": {"bill_date": -1, "created_at": -1}},
+        {"$unwind": "$line_items"},
+        {"$match": {"$or": [
+            {"line_items.item_id": item_id},
+            {"line_items.item_name": item_id},  # fallback for name-based match
+        ]}},
+        {"$limit": 1},
+        {"$project": {
+            "_id": 0,
+            "rate": "$line_items.rate",
+            "amount": "$line_items.amount",
+            "quantity": "$line_items.quantity",
+            "unit": "$line_items.unit",
+            "item_name": "$line_items.item_name",
+            "bill_date": 1, "bill_no": 1, "site_id": 1, "party_id": 1,
+        }}
+    ]
+    results = await db.bills.aggregate(pipeline).to_list(1)
+    if results:
+        r = results[0]
+        # Get site name
+        site = await db.sites.find_one({"id": r.get("site_id")}, {"_id": 0, "name": 1})
+        return {
+            "item_id": item_id,
+            "latest_rate": r.get("rate", 0),
+            "latest_purchase_date": r.get("bill_date", ""),
+            "bill_no": r.get("bill_no", ""),
+            "site_name": site["name"] if site else "",
+            "site_id": r.get("site_id", ""),
+            "unit": r.get("unit", "nos"),
+            "found": True,
+        }
+    # Fallback: check item master for default rate
+    item = await db.items.find_one({"id": item_id, "company_id": cid}, {"_id": 0})
+    if item:
+        return {"item_id": item_id, "latest_rate": 0, "found": False, "message": "No purchase found, enter rate manually", "unit": item.get("unit", "nos")}
+    return {"item_id": item_id, "latest_rate": 0, "found": False, "message": "Item not found"}
+
+
 @router.get("/{transfer_id}")
 async def get_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
     t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
