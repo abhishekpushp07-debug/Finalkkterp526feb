@@ -91,7 +91,7 @@ if bg_id:
 print("\n  FD/BG Reports:")
 for rname, ep in [("FD Summary","/api/fd-bg-reports/fd-summary"), ("BG Summary","/api/fd-bg-reports/bg-summary"),
                    ("FD Ledger","/api/fd-bg-reports/fd-ledger"), ("BG Charges","/api/fd-bg-reports/bg-charges"),
-                   ("FD-BG Linked","/api/fd-bg-reports/fd-bg-linked"), ("FD Maturity","/api/fd-bg-reports/fd-maturity-calendar")]:
+                   ("FD-BG Linked","/api/fd-bg-reports/fd-bg-linked"), ("FD Maturity","/api/fd-bg-reports/fd-maturity")]:
     r = g(ep)
     ok(f"FDBG {rname} HTTP=200", 200, r.status_code)
     if r.status_code == 200:
