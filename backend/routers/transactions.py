@@ -297,6 +297,30 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
     bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total or request.total_amount, "due_date": request.due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.bills.insert_one(bill)
+    # Update inventory: Bill without source challan = direct purchase → increase stock
+    # (Bills from challan conversion don't update stock — challan already did)
+    if not request.source_challan_id and request.line_items:
+        for line in request.line_items:
+            if line.item_name and line.quantity > 0:
+                await update_stock(
+                    user["company_id"], request.site_id,
+                    line.item_id or "", line.item_name, line.unit,
+                    line.quantity, line.rate
+                )
+        # Stock transaction for traceability
+        stock_txn = {
+            "id": str(uuid.uuid4()), "company_id": user["company_id"],
+            "txn_no": bill_no, "txn_type": "bill_receive",
+            "txn_date": request.bill_date, "site_id": request.site_id,
+            "project_id": site.get("project_id"), "party_id": request.party_id,
+            "source_bill_id": bill["id"],
+            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount} for li in request.line_items if li.quantity > 0],
+            "total_amount": request.grand_total or request.total_amount,
+            "remarks": f"Auto from Bill {bill_no}",
+            "checked_status": "unchecked", "created_by": user["id"],
+            "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.stock_transactions.insert_one(stock_txn)
     await create_audit_log(user["company_id"], "bill", bill["id"], "create", user["id"], user["name"], after_data=bill)
     return {"message": "Bill created", "bill": serialize_doc(bill)}
 
