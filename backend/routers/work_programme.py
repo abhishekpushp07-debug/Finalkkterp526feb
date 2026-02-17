@@ -95,6 +95,18 @@ async def site_stages_dropdown(site_id: str, user: dict = Depends(get_current_us
         {"company_id": cid, "site_id": site_id, "is_active": True},
         {"_id": 0, "id": 1, "stage_name": 1, "seq_no": 1}
     ).sort("seq_no", 1).to_list(500)
+
+@router.get("/check-stage-material/{site_id}/{stage_id}/{item_id}")
+async def check_stage_material(site_id: str, stage_id: str, item_id: str, user: dict = Depends(get_current_user)):
+    """Check if an item exists in a stage's material plan. Used by bill/challan/transfer forms."""
+    cid = user["company_id"]
+    existing = await db.wp_stage_material_plan.find_one(
+        {"company_id": cid, "site_id": site_id, "stage_id": stage_id, "$or": [{"item_id": item_id}, {"item_name": item_id}]},
+        {"_id": 0}
+    )
+    return {"exists": existing is not None, "material": existing}
+
+
     return {"stages": stages, "total": len(stages)}
 
 
