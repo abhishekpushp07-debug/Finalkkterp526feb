@@ -1,51 +1,36 @@
 # Site Pe ERP — Product Requirements Document
 
-## Original Problem Statement
-Multi-company ERP named "Site Pe" for government contractors. Features include Bills, Challans, Payments, Inventory, Site-to-Site Transfers, Work Programme, Salary Module, and multi-company auth.
-
-## Core Architecture
-- **Backend**: FastAPI + Motor (async MongoDB)
-- **Frontend**: React + Tailwind CSS + Shadcn UI
-- **Database**: MongoDB with stage-tagged inventory
-
 ## Active Company
 - **Mkt**: Code 5524, Phone 7004186276 (Manish)
 - 2 Sites: Site 5524, Site 1878
-- 15 Suppliers, 15 Items, 7 Bank Accounts, 8 P2 Deals
-- Loans: Bablu Sharma 9Cr@24%, Axis Bank 35Cr@12%
 
 ## Implemented Modules
 
-### Core ERP (Complete)
-- Multi-company auth, Bills, Challans, Payments, Expenses, Govt Receipts
-- Inventory with stage tags, P2, Roznamcha, Loans, Staff Advances
-- Checking dashboard, Reports center
+### Core ERP — Complete
+Bills, Challans, Payments, Expenses, Govt Receipts, Inventory, P2, Roznamcha, Loans, Staff Advances, Checking, Reports
 
-### Work Programme (Complete - V2)
-- Stage-month overlap planning, stage-wise material planning, 10 reports
+### Work Programme V2 — Complete
+Stage-month planning, material planning, 10 reports
 
-### Site-to-Site Transfer (Complete)
-- Source stock-driven item picker, company-wide rate auto-fetch
-- Depreciation/appreciation, stock movements, accounting entries
-- WP stage-material enforcement popup, 10 reports + 8 KPI dashboard
+### Site-to-Site Transfer — Complete
+Source stock picker, company-wide rate, depreciation/appreciation, accounting entries, WP stage enforcement, 10 reports + 8 KPI dashboard
 
-### Salary Module V2 (Complete - Feb 2026)
-- **Staff Master**: Name, phone, designation, salary type (monthly/daily/contract), base salary, site allocation % (must total 100%), PF/ESI flags
-- **Payroll Run**: One-click generate slips for all active staff for a month. Auto-calculates Basic + HRA(10%) = Gross, minus PF(12%)/ESI(0.75%) = Net. Site costs split by allocation %
-- **Salary Slips**: View, edit earnings/deductions (fully editable), lock/unlock
-- **Payments**: Partial payments allowed, multi-mode (bank/cash/UPI/wallet). Creates expense entries for each site's cost share
-- **Staff Salary Ledger**: Running balance with dues and payments
-- **6 Reports**: Salary Register, Site-wise Cost, Staff Ledger Summary, Payment Status, Components Breakdown, Designation Summary — all with advanced filters (month, site, designation, payment_status)
-- **Attendance NOT attached to salary** (per user spec)
+### Salary Module V2 — Complete (Feb 2026)
+Staff Master (site allocation %), Payroll Run, Salary Slips (editable), Payments (partial), Staff Ledger, 6 Reports
+
+### Multi-select Dropdowns — Phase 2 Complete (Feb 2026)
+- Reusable `MultiSelectDropdown` component with Search + "Select All" + checkboxes
+- Applied to: **Bills, Challans, Payments, Expenses, Checking** page site filters
+- Backend updated: comma-separated `site_id` support on all list endpoints
+- **Remaining pages for Phase 3**: Report pages (Inventory Reports, Expense Reports, Detailed Reports, Site Transfer Reports, Salary Reports), Receipts page, Transfer list page, Ledger pages, BG/FD pages
 
 ## Prioritized Backlog
 
-### P0 (Next)
-- Universal multi-select dropdowns with "Select All"
+### P0 (In Progress)
+- Multi-select Phase 3: Apply to remaining report/filter pages
 
 ### P1
-- Full mobile optimization pass
-- CI pipeline configuration
+- Mobile optimization, CI pipeline
 
 ### P2
-- CEO Dashboard, Saved Filters/Views, Audit trail UI, Session rotation security
+- CEO Dashboard, Saved Filters, Audit trail UI, Session rotation security
