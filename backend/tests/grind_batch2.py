@@ -115,7 +115,7 @@ if plist:
     module = entry.get("module","bills")
     eid = entry.get("id","")
     print(f"  Verifying {module}/{eid}...")
-    rv = p(f"/api/checking/{module}/{eid}/verify", {"action": "approve", "remarks": "Verified in testing"})
+    rv = p(f"/api/checking/{module}/{eid}/verify", {"checked_status": "checked", "comment": "Verified in testing"})
     ok("Checking verify HTTP=200", 200, rv.status_code)
 
 # ══════════════════════════════════════════
