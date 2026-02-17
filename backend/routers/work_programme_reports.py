@@ -1,472 +1,355 @@
 """
-Work Programme Reports — 15 reports across 5 categories
-All under /api/wp-reports/*
-EVM metrics: SPI, CPI, EV, PV, AC with exact formulas from plan
+WP Reports — EXACT 10 reports as specified
+5 Stock + 2 Timely Execution + 3 Material Consumption
 """
 from fastapi import APIRouter, Depends, Query
 from typing import Optional
-from datetime import datetime, timezone
-
 from deps import db, get_current_user
 
 router = APIRouter(prefix="/api/wp-reports", tags=["WP Reports"])
 
 
-async def _get_site_wp_data(cid, site_id):
-    """Bulk fetch all WP data for a site — single pass, no N+1."""
-    stages = await db.wp_stages.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).sort("sequence", 1).to_list(500)
-    stage_ids = [s["id"] for s in stages]
-    plans = await db.wp_month_plans.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    boq = await db.wp_boq_items.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
-    expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    targets = await db.wp_target_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    return {"stages": stages, "plans": plans, "boq": boq, "expected": expected, "targets": targets, "achieved": achieved}
+def _safe_div(a, b): return round(a / b, 4) if b and b != 0 else 0
 
 
-def _safe_div(a, b):
-    return round(a / b, 4) if b and b != 0 else 0
+async def _get_wp_data(cid, site_id):
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
+    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    executed = await db.wp_stage_material_exec.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+    return {"stages": stages, "plans": plans, "achieved": achieved, "materials": materials, "executed": executed, "stocks": stocks}
 
-
-# ═══ CATALOG ═══
 
 @router.get("/catalog")
-async def wp_report_catalog(user: dict = Depends(get_current_user)):
+async def catalog(user: dict = Depends(get_current_user)):
     return {"sections": [
-        {"id": "progress", "name": "Progress Reports", "reports": [
-            {"id": "site-progress", "name": "Site Progress Dashboard", "endpoint": "/site-progress"},
-            {"id": "stage-progress", "name": "Stage Progress Detail", "endpoint": "/stage-progress"},
-            {"id": "delay-analysis", "name": "Delay Analysis", "endpoint": "/delay-analysis"},
+        {"id": "stock", "name": "Stock vs Work Programme", "reports": [
+            {"id": "S1", "name": "Stock vs Planned Requirement", "endpoint": "/S1-stock-vs-planned"},
+            {"id": "S2", "name": "Next 30/60/90 Day Need vs Stock", "endpoint": "/S2-upcoming-need"},
+            {"id": "S3", "name": "Stage-wise Material Availability Risk", "endpoint": "/S3-availability-risk"},
+            {"id": "S4", "name": "Stock Movement vs Plan Variance (Monthly)", "endpoint": "/S4-movement-variance"},
+            {"id": "S5", "name": "Excess/Dead Stock vs Plan", "endpoint": "/S5-excess-stock"},
         ]},
-        {"id": "materials", "name": "Material Reports", "reports": [
-            {"id": "boq-vs-actual", "name": "BOQ vs Actual Variance", "endpoint": "/boq-vs-actual"},
-            {"id": "monthly-material-usage", "name": "Monthly Material Usage", "endpoint": "/monthly-material-usage"},
-            {"id": "material-efficiency", "name": "Material Efficiency (Yield)", "endpoint": "/material-efficiency"},
+        {"id": "timely", "name": "Timely Execution", "reports": [
+            {"id": "T1", "name": "Planned% vs Achieved% (Stage-Month)", "endpoint": "/T1-planned-vs-achieved"},
+            {"id": "T2", "name": "Slippage & Critical Stages", "endpoint": "/T2-slippage"},
         ]},
-        {"id": "financial", "name": "Financial Reports", "reports": [
-            {"id": "earned-value", "name": "Earned Value Management (EVM)", "endpoint": "/earned-value"},
-            {"id": "site-margin-impact", "name": "Site Margin Impact", "endpoint": "/site-margin-impact"},
-            {"id": "cashflow-forecast", "name": "Cashflow Forecast", "endpoint": "/cashflow-forecast"},
-        ]},
-        {"id": "inventory", "name": "Inventory Reports", "reports": [
-            {"id": "inventory-reconciliation", "name": "Inventory Reconciliation", "endpoint": "/inventory-reconciliation"},
-            {"id": "stock-vs-plan", "name": "Stock vs Plan Requirements", "endpoint": "/stock-vs-plan"},
-            {"id": "supplier-performance", "name": "Supplier Performance", "endpoint": "/supplier-performance"},
-        ]},
-        {"id": "executive", "name": "Executive Reports", "reports": [
-            {"id": "kpi-dashboard", "name": "KPI Dashboard", "endpoint": "/kpi-dashboard"},
-            {"id": "multi-site-portfolio", "name": "Multi-Site Portfolio", "endpoint": "/multi-site-portfolio"},
-            {"id": "stage-burn-rate", "name": "Stage Burn Rate", "endpoint": "/stage-burn-rate"},
+        {"id": "consumption", "name": "Material Consumption", "reports": [
+            {"id": "M1", "name": "Stage-wise Target vs Executed", "endpoint": "/M1-target-vs-executed"},
+            {"id": "M2", "name": "Material-wise Consumption by Stage (Pivot)", "endpoint": "/M2-material-by-stage"},
+            {"id": "M3", "name": "Monthly Consumption Trend vs Target", "endpoint": "/M3-monthly-trend"},
         ]},
     ]}
 
 
-# ═══ 1. SITE PROGRESS ═══
+# ═══ STOCK REPORTS (S1-S5) ═══
 
-@router.get("/site-progress")
-async def site_progress(site_id: str, user: dict = Depends(get_current_user)):
+@router.get("/S1-stock-vs-planned")
+async def s1_stock_vs_planned(site_id: str, user: dict = Depends(get_current_user)):
+    """S1: Stock vs Planned Requirement — material-wise, site-wise."""
     cid = user["company_id"]
-    data = await _get_site_wp_data(cid, site_id)
-    stages = data["stages"]
-    plans = data["plans"]
-    total_stages = len(stages)
-    completed = sum(1 for s in stages if s["status"] == "completed")
-    in_progress = sum(1 for s in stages if s["status"] == "in_progress")
-    blocked = sum(1 for s in stages if s["status"] == "blocked")
-    overall = sum(s.get("overall_percent_complete", 0) for s in stages) / total_stages if total_stages else 0
-    # Per-stage progress
-    stage_rows = []
-    for s in stages:
-        s_plans = [p for p in plans if p["stage_id"] == s["id"]]
-        planned = sum(p.get("planned_percent", 0) for p in s_plans)
-        actual = sum(p.get("actual_percent", 0) for p in s_plans)
-        stage_rows.append({"name": s["name"], "sequence": s["sequence"], "status": s["status"],
-                           "planned_percent": planned, "actual_percent": actual,
-                           "boq_value": s.get("total_boq_value", 0), "color": s.get("color", "#3b82f6")})
-    return {"report_name": "Site Progress Dashboard", "total_stages": total_stages,
-            "completed": completed, "in_progress": in_progress, "blocked": blocked,
-            "overall_percent": round(overall, 1), "stages": stage_rows}
-
-
-# ═══ 2. STAGE PROGRESS ═══
-
-@router.get("/stage-progress")
-async def stage_progress(site_id: str, stage_id: Optional[str] = None, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    q = {"company_id": cid, "site_id": site_id}
-    if stage_id: q["stage_id"] = stage_id
-    plans = await db.wp_month_plans.find(q, {"_id": 0}).sort("month_index", 1).to_list(5000)
-    stages = await db.wp_stages.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
-    stage_map = {s["id"]: s["name"] for s in stages}
-    rows = []
-    for p in plans:
-        deviation = p.get("actual_percent", 0) - p.get("planned_percent", 0)
-        rows.append({"stage_name": stage_map.get(p["stage_id"], "?"), "stage_id": p["stage_id"],
-                      "month_index": p["month_index"], "month_label": p.get("month_label", ""),
-                      "planned": p.get("planned_percent", 0), "actual": p.get("actual_percent", 0),
-                      "deviation": round(deviation, 1), "status": p.get("status", "upcoming")})
-    return {"report_name": "Stage Progress Detail", "data": rows}
-
-
-# ═══ 3. DELAY ANALYSIS ═══
-
-@router.get("/delay-analysis")
-async def delay_analysis(site_id: str, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    stages = await db.wp_stages.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).sort("sequence", 1).to_list(500)
-    plans = await db.wp_month_plans.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    delayed = []
-    for s in stages:
-        s_plans = [p for p in plans if p["stage_id"] == s["id"]]
-        total_planned = sum(p.get("planned_percent", 0) for p in s_plans)
-        total_actual = sum(p.get("actual_percent", 0) for p in s_plans)
-        if total_planned > 0 and total_actual < total_planned * 0.9:
-            gap = total_planned - total_actual
-            delayed.append({"name": s["name"], "stage_id": s["id"], "sequence": s["sequence"],
-                           "planned": total_planned, "actual": total_actual, "gap": round(gap, 1),
-                           "status": s["status"]})
-    return {"report_name": "Delay Analysis", "delayed_stages": delayed, "total_delayed": len(delayed)}
-
-
-# ═══ 4. BOQ VS ACTUAL ═══
-
-@router.get("/boq-vs-actual")
-async def boq_vs_actual(site_id: str, stage_id: Optional[str] = None, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    bq = {"company_id": cid, "site_id": site_id}
-    if stage_id: bq["stage_id"] = stage_id
-    boq_items = await db.wp_boq_items.find(bq, {"_id": 0}).to_list(5000)
-    achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    # Aggregate achieved by boq_item_id
-    ach_map = {}
-    for a in achieved:
-        bid = a.get("boq_item_id", "")
-        if bid not in ach_map: ach_map[bid] = {"qty": 0, "cost": 0}
-        ach_map[bid]["qty"] += a.get("achieved_qty", 0)
-        ach_map[bid]["cost"] += a.get("achieved_cost", 0)
-    rows = []
-    total_boq = 0; total_actual = 0
-    for b in boq_items:
-        ach = ach_map.get(b["id"], {"qty": 0, "cost": 0})
-        var_qty = b["quantity"] - ach["qty"]
-        var_cost = b["total_cost"] - ach["cost"]
-        var_pct = _safe_div(var_cost, b["total_cost"]) * 100
-        total_boq += b["total_cost"]; total_actual += ach["cost"]
-        rows.append({"item_name": b["item_name"], "unit": b["unit"], "category": b.get("category", ""),
-                      "boq_qty": b["quantity"], "boq_cost": b["total_cost"],
-                      "actual_qty": round(ach["qty"], 3), "actual_cost": round(ach["cost"], 2),
-                      "variance_qty": round(var_qty, 3), "variance_cost": round(var_cost, 2),
-                      "variance_pct": round(var_pct, 1)})
-    return {"report_name": "BOQ vs Actual Variance", "data": rows,
-            "totals": {"boq": total_boq, "actual": total_actual, "variance": total_boq - total_actual}}
-
-
-# ═══ 5. MONTHLY MATERIAL USAGE ═══
-
-@router.get("/monthly-material-usage")
-async def monthly_material_usage(site_id: str, item_id: Optional[str] = None, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    eq = {"company_id": cid, "site_id": site_id}
-    if item_id: eq["item_id"] = item_id
-    expected = await db.wp_expected_materials.find(eq, {"_id": 0}).to_list(50000)
-    targets = await db.wp_target_materials.find(eq, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_achieved_materials.find(eq, {"_id": 0}).to_list(50000)
-    # Group by month
-    months = {}
-    for e in expected:
-        mi = e["month_index"]
-        if mi not in months: months[mi] = {"month_index": mi, "month_label": e.get("month_label", ""), "expected_qty": 0, "expected_cost": 0, "target_qty": 0, "target_cost": 0, "achieved_qty": 0, "achieved_cost": 0}
-        months[mi]["expected_qty"] += e.get("expected_qty", 0)
-        months[mi]["expected_cost"] += e.get("expected_cost", 0)
-    for t in targets:
-        mi = t["month_index"]
-        if mi not in months: months[mi] = {"month_index": mi, "month_label": t.get("month_label", ""), "expected_qty": 0, "expected_cost": 0, "target_qty": 0, "target_cost": 0, "achieved_qty": 0, "achieved_cost": 0}
-        months[mi]["target_qty"] += t.get("target_qty", 0)
-        months[mi]["target_cost"] += t.get("target_cost", 0)
-    for a in achieved:
-        mi = a["month_index"]
-        if mi not in months: months[mi] = {"month_index": mi, "month_label": a.get("month_label", ""), "expected_qty": 0, "expected_cost": 0, "target_qty": 0, "target_cost": 0, "achieved_qty": 0, "achieved_cost": 0}
-        months[mi]["achieved_qty"] += a.get("achieved_qty", 0)
-        months[mi]["achieved_cost"] += a.get("achieved_cost", 0)
-    rows = sorted(months.values(), key=lambda x: x["month_index"])
-    return {"report_name": "Monthly Material Usage", "data": rows}
-
-
-# ═══ 6. MATERIAL EFFICIENCY ═══
-
-@router.get("/material-efficiency")
-async def material_efficiency(site_id: str, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    # Group by item
-    exp_by_item = {}
-    for e in expected:
+    d = await _get_wp_data(cid, site_id)
+    stock_map = {}
+    for s in d["stocks"]:
+        k = s.get("item_name", "")
+        stock_map[k] = stock_map.get(k, 0) + s.get("quantity", 0)
+    # Aggregate target by item
+    item_need = {}
+    for m in d["materials"]:
+        k = m.get("item_name", "")
+        if k not in item_need:
+            item_need[k] = {"uom": m.get("uom", "nos"), "planned_total": 0, "target_total": 0}
+        item_need[k]["planned_total"] += m.get("planned_qty", 0)
+        item_need[k]["target_total"] += m.get("target_qty", 0)
+    # Executed
+    exec_map = {}
+    for e in d["executed"]:
         k = e.get("item_name", "")
-        if k not in exp_by_item: exp_by_item[k] = {"unit": e.get("unit", ""), "qty": 0, "cost": 0}
-        exp_by_item[k]["qty"] += e.get("expected_qty", 0)
-        exp_by_item[k]["cost"] += e.get("expected_cost", 0)
-    ach_by_item = {}
-    for a in achieved:
-        k = a.get("item_name", "")
-        if k not in ach_by_item: ach_by_item[k] = {"qty": 0, "cost": 0}
-        ach_by_item[k]["qty"] += a.get("achieved_qty", 0)
-        ach_by_item[k]["cost"] += a.get("achieved_cost", 0)
+        exec_map[k] = exec_map.get(k, 0) + e.get("executed_qty", 0)
     rows = []
-    for item_name, exp in exp_by_item.items():
-        ach = ach_by_item.get(item_name, {"qty": 0, "cost": 0})
-        yield_var = _safe_div(exp["qty"] - ach["qty"], exp["qty"]) * 100
-        yield_pct = _safe_div(ach["qty"], exp["qty"]) * 100
-        rows.append({"item_name": item_name, "unit": exp["unit"],
-                      "expected_qty": round(exp["qty"], 3), "achieved_qty": round(ach["qty"], 3),
-                      "variance_qty": round(exp["qty"] - ach["qty"], 3),
-                      "yield_variance_pct": round(yield_var, 1), "yield_pct": round(yield_pct, 1)})
-    rows.sort(key=lambda x: abs(x["yield_variance_pct"]), reverse=True)
-    return {"report_name": "Material Efficiency (Yield Variance)", "data": rows}
+    for item, need in item_need.items():
+        stock = stock_map.get(item, 0)
+        executed = exec_map.get(item, 0)
+        remaining = need["target_total"] - executed
+        short_excess = round(stock - remaining, 3)
+        days_cover = round(stock / (remaining / 30), 0) if remaining > 0 else 999
+        rows.append({
+            "item_name": item, "uom": need["uom"],
+            "current_stock": round(stock, 3), "planned_requirement": round(need["planned_total"], 3),
+            "target_requirement": round(need["target_total"], 3), "executed_so_far": round(executed, 3),
+            "remaining_need": round(max(0, remaining), 3), "short_excess": short_excess,
+            "days_cover": min(days_cover, 999),
+            "status": "Excess" if short_excess > 0 else "Short" if short_excess < 0 else "OK",
+        })
+    rows.sort(key=lambda x: x["short_excess"])
+    return {"report_name": "S1: Stock vs Planned Requirement", "data": rows}
 
 
-# ═══ 7. EARNED VALUE MANAGEMENT ═══
-
-@router.get("/earned-value")
-async def earned_value(site_id: str, user: dict = Depends(get_current_user)):
-    """EV, PV, AC, SPI, CPI, SV, CV per month — exact formulas from plan."""
+@router.get("/S2-upcoming-need")
+async def s2_upcoming_need(site_id: str, window_months: int = 3, user: dict = Depends(get_current_user)):
+    """S2: Next 30/60/90 day material need vs stock."""
     cid = user["company_id"]
-    data = await _get_site_wp_data(cid, site_id)
-    stages = data["stages"]; plans = data["plans"]; boq = data["boq"]; achieved = data["achieved"]
-    # BAC = total BOQ budget
-    bac = sum(b.get("total_cost", 0) for b in boq)
-    # BOQ per stage
-    boq_by_stage = {}
-    for b in boq:
-        sid = b["stage_id"]
-        boq_by_stage[sid] = boq_by_stage.get(sid, 0) + b.get("total_cost", 0)
-    # Achieved cost per month
-    ach_by_month = {}
-    for a in achieved:
-        mi = a["month_index"]
-        ach_by_month[mi] = ach_by_month.get(mi, 0) + a.get("achieved_cost", 0)
-    # Calculate per month
-    months = sorted(set(p["month_index"] for p in plans))
+    d = await _get_wp_data(cid, site_id)
+    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
+    # Calculate need for next N months based on planned% and target qty
+    # Need = target_qty × (planned_pct for upcoming months / 100)
+    plan_by_stage = {}
+    for p in d["plans"]:
+        plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
+    # Which months are "upcoming" — assume we determine from achieved data
+    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
+    current_month = 1  # Default
+    if d["achieved"]:
+        current_month = max(a["month_no"] for a in d["achieved"]) + 1
+    upcoming_months = list(range(current_month, current_month + window_months))
+    item_need = {}
+    for m in d["materials"]:
+        k = m.get("item_name", "")
+        sid = m["stage_id"]
+        stage_plan = plan_by_stage.get(sid, {})
+        pct_upcoming = sum(stage_plan.get(mo, 0) for mo in upcoming_months)
+        need = m.get("target_qty", 0) * pct_upcoming / 100
+        if k not in item_need:
+            item_need[k] = {"uom": m.get("uom", "nos"), "need": 0}
+        item_need[k]["need"] += need
     rows = []
-    cum_pv = 0; cum_ev = 0; cum_ac = 0
-    for mi in months:
-        m_plans = [p for p in plans if p["month_index"] == mi]
-        ml = m_plans[0].get("month_label", f"M{mi}") if m_plans else f"M{mi}"
-        # PV = SUM(boq_cost × planned_percent / 100) for this month
-        pv_month = sum(boq_by_stage.get(p["stage_id"], 0) * p.get("planned_percent", 0) / 100 for p in m_plans)
-        # EV = SUM(boq_cost × actual_percent / 100) for this month
-        ev_month = sum(boq_by_stage.get(p["stage_id"], 0) * p.get("actual_percent", 0) / 100 for p in m_plans)
-        # AC = actual cost from achieved
-        ac_month = ach_by_month.get(mi, 0)
-        cum_pv += pv_month; cum_ev += ev_month; cum_ac += ac_month
-        spi = _safe_div(cum_ev, cum_pv)
-        cpi = _safe_div(cum_ev, cum_ac)
-        sv = cum_ev - cum_pv
-        cv = cum_ev - cum_ac
-        eac = _safe_div(bac, cpi) if cpi > 0 else bac
-        rows.append({"month_index": mi, "month_label": ml,
-                      "pv": round(pv_month, 2), "ev": round(ev_month, 2), "ac": round(ac_month, 2),
-                      "cum_pv": round(cum_pv, 2), "cum_ev": round(cum_ev, 2), "cum_ac": round(cum_ac, 2),
-                      "spi": round(spi, 4), "cpi": round(cpi, 4),
-                      "sv": round(sv, 2), "cv": round(cv, 2), "eac": round(eac, 2)})
-    return {"report_name": "Earned Value Management", "bac": bac, "data": rows,
-            "current": rows[-1] if rows else {}}
+    for item, data in item_need.items():
+        stock = stock_map.get(item, 0)
+        net = round(stock - data["need"], 3)
+        rows.append({"item_name": item, "uom": data["uom"], "need_next_window": round(data["need"], 3),
+                      "current_stock": round(stock, 3), "net_short": net,
+                      "action": "Procure" if net < 0 else "OK"})
+    rows.sort(key=lambda x: x["net_short"])
+    return {"report_name": f"S2: Next {window_months*30} Day Need vs Stock", "window_months": window_months, "data": rows}
 
 
-# ═══ 8. SITE MARGIN IMPACT ═══
-
-@router.get("/site-margin-impact")
-async def site_margin_impact(site_id: str, user: dict = Depends(get_current_user)):
+@router.get("/S3-availability-risk")
+async def s3_availability_risk(site_id: str, user: dict = Depends(get_current_user)):
+    """S3: Stage-wise material availability risk."""
     cid = user["company_id"]
-    data = await _get_site_wp_data(cid, site_id)
-    boq_total = sum(b.get("total_cost", 0) for b in data["boq"])
-    achieved_total = sum(a.get("achieved_cost", 0) for a in data["achieved"])
-    expected_total = sum(e.get("expected_cost", 0) for e in data["expected"])
-    receipts = await db.govt_receipts.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "gross_amount": 1, "net_amount": 1}).to_list(5000)
-    revenue = sum(r.get("net_amount", 0) for r in receipts)
-    planned_margin = revenue - boq_total
-    actual_margin = revenue - achieved_total
-    return {"report_name": "Site Margin Impact", "revenue": revenue, "boq_cost": boq_total,
-            "expected_cost": expected_total, "actual_cost": achieved_total,
-            "planned_margin": planned_margin, "actual_margin": actual_margin,
-            "margin_impact": actual_margin - planned_margin,
-            "planned_margin_pct": round(_safe_div(planned_margin, revenue) * 100, 1),
-            "actual_margin_pct": round(_safe_div(actual_margin, revenue) * 100, 1)}
+    d = await _get_wp_data(cid, site_id)
+    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
+    exec_map = {}
+    for e in d["executed"]:
+        exec_map.setdefault(e["stage_id"], {}).setdefault(e.get("item_name", ""), 0)
+        exec_map[e["stage_id"]][e.get("item_name", "")] += e.get("executed_qty", 0)
+    stage_map = {s["id"]: s["stage_name"] for s in d["stages"]}
+    rows = []
+    for s in d["stages"]:
+        s_mats = [m for m in d["materials"] if m["stage_id"] == s["id"]]
+        short_items = []
+        for m in s_mats:
+            k = m.get("item_name", "")
+            remaining = m.get("target_qty", 0) - exec_map.get(s["id"], {}).get(k, 0)
+            stock = stock_map.get(k, 0)
+            if remaining > 0 and stock < remaining:
+                short_items.append({"item": k, "need": round(remaining, 1), "stock": round(stock, 1), "gap": round(stock - remaining, 1)})
+        short_items.sort(key=lambda x: x["gap"])
+        rows.append({"stage_name": s["stage_name"], "stage_id": s["id"], "total_materials": len(s_mats),
+                      "critical_count": len(short_items), "top_short": short_items[:10],
+                      "risk": "HIGH" if len(short_items) > 3 else "MEDIUM" if short_items else "LOW"})
+    return {"report_name": "S3: Stage-wise Material Availability Risk", "data": rows}
 
 
-# ═══ 9. CASHFLOW FORECAST ═══
-
-@router.get("/cashflow-forecast")
-async def cashflow_forecast(site_id: str, months_ahead: int = 6, user: dict = Depends(get_current_user)):
+@router.get("/S4-movement-variance")
+async def s4_movement_variance(site_id: str, user: dict = Depends(get_current_user)):
+    """S4: Stock movement vs plan variance (monthly)."""
     cid = user["company_id"]
-    expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    forecast_by_month = {}
-    for e in expected:
-        mi = e["month_index"]
-        if mi not in forecast_by_month: forecast_by_month[mi] = {"month_label": e.get("month_label", ""), "forecast": 0, "actual": 0}
-        forecast_by_month[mi]["forecast"] += e.get("expected_cost", 0)
-    for a in achieved:
-        mi = a["month_index"]
-        if mi not in forecast_by_month: forecast_by_month[mi] = {"month_label": a.get("month_label", ""), "forecast": 0, "actual": 0}
-        forecast_by_month[mi]["actual"] += a.get("achieved_cost", 0)
-    rows = [{"month_index": k, **v} for k, v in sorted(forecast_by_month.items())]
-    return {"report_name": "Cashflow Forecast", "data": rows}
+    d = await _get_wp_data(cid, site_id)
+    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
+    total_months = config["total_months"] if config else 18
+    plan_by_stage = {}
+    for p in d["plans"]:
+        plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
+    # Planned consumption per month = target_amt × planned_pct/100
+    monthly = {}
+    for m_no in range(1, total_months + 1):
+        planned_cost = 0
+        for mat in d["materials"]:
+            sid = mat["stage_id"]
+            pct = plan_by_stage.get(sid, {}).get(m_no, 0)
+            planned_cost += mat.get("target_amt", 0) * pct / 100
+        monthly[m_no] = {"month": m_no, "planned_consumption": round(planned_cost, 2), "actual_consumption": 0}
+    # Actual from stock_transactions by month
+    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "txn_date": 1, "items": 1}).to_list(50000)
+    for txn in txns:
+        date = txn.get("txn_date", "")
+        try:
+            month = int(date[5:7]) if date else 0
+        except Exception:
+            month = 0
+        for ti in txn.get("items", []):
+            amt = abs(ti.get("quantity", 0)) * ti.get("rate", 0)
+            if month in monthly:
+                monthly[month]["actual_consumption"] += amt
+    rows = []
+    for m_no in range(1, total_months + 1):
+        r = monthly.get(m_no, {"month": m_no, "planned_consumption": 0, "actual_consumption": 0})
+        r["actual_consumption"] = round(r["actual_consumption"], 2)
+        r["variance"] = round(r["actual_consumption"] - r["planned_consumption"], 2)
+        rows.append(r)
+    return {"report_name": "S4: Stock Movement vs Plan Variance (Monthly)", "data": rows}
 
 
-# ═══ 10. INVENTORY RECONCILIATION ═══
-
-@router.get("/inventory-reconciliation")
-async def inventory_reconciliation(site_id: str, month_label: Optional[str] = None, user: dict = Depends(get_current_user)):
+@router.get("/S5-excess-stock")
+async def s5_excess_stock(site_id: str, user: dict = Depends(get_current_user)):
+    """S5: Excess/dead stock vs plan."""
     cid = user["company_id"]
-    q = {"company_id": cid, "site_id": site_id}
-    if month_label: q["month_label"] = month_label
-    achieved = await db.wp_achieved_materials.find(q, {"_id": 0}).to_list(50000)
-    total = len(achieved)
-    reconciled = sum(1 for a in achieved if a.get("reconciled"))
-    high_var = [a for a in achieved if abs(a.get("variance_pct", 0)) > 5]
-    return {"report_name": "Inventory Reconciliation", "total": total, "reconciled": reconciled,
-            "unreconciled": total - reconciled, "high_variance_count": len(high_var),
-            "pct_reconciled": round(_safe_div(reconciled, total) * 100, 1),
-            "high_variance_items": high_var[:20]}
-
-
-# ═══ 11. STOCK VS PLAN ═══
-
-@router.get("/stock-vs-plan")
-async def stock_vs_plan(site_id: str, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
-    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in stocks}
-    # Aggregate upcoming expected by item
-    upcoming = {}
-    for e in expected:
+    d = await _get_wp_data(cid, site_id)
+    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
+    # Total future need per item
+    exec_map = {}
+    for e in d["executed"]:
         k = e.get("item_name", "")
-        if k not in upcoming: upcoming[k] = {"unit": e.get("unit", ""), "needed": 0}
-        upcoming[k]["needed"] += e.get("expected_qty", 0)
+        exec_map[k] = exec_map.get(k, 0) + e.get("executed_qty", 0)
+    item_need = {}
+    for m in d["materials"]:
+        k = m.get("item_name", "")
+        item_need[k] = item_need.get(k, 0) + m.get("target_qty", 0) - exec_map.get(k, 0)
     rows = []
-    for item, data in upcoming.items():
-        on_hand = stock_map.get(item, 0)
-        shortfall = data["needed"] - on_hand
-        rows.append({"item_name": item, "unit": data["unit"], "on_hand": round(on_hand, 3),
-                      "needed": round(data["needed"], 3), "shortfall": round(max(0, shortfall), 3),
-                      "status": "OK" if shortfall <= 0 else "SHORTFALL"})
-    rows.sort(key=lambda x: -x["shortfall"])
-    return {"report_name": "Stock vs Plan Requirements", "data": rows,
-            "shortfall_count": sum(1 for r in rows if r["status"] == "SHORTFALL")}
+    for item, stock_qty in stock_map.items():
+        future_need = max(0, item_need.get(item, 0))
+        excess = round(stock_qty - future_need, 3)
+        if excess > 0:
+            rate = 0
+            for s in d["stocks"]:
+                if s.get("item_name") == item:
+                    rate = s.get("avg_rate", 0); break
+            rows.append({"item_name": item, "current_stock": round(stock_qty, 3), "future_need": round(future_need, 3),
+                          "excess_qty": excess, "blocked_value": round(excess * rate, 2),
+                          "recommendation": "Transfer to another site" if excess > future_need else "Monitor"})
+    rows.sort(key=lambda x: -x["blocked_value"])
+    return {"report_name": "S5: Excess/Dead Stock vs Plan", "data": rows}
 
 
-# ═══ 12. SUPPLIER PERFORMANCE ═══
+# ═══ TIMELY EXECUTION REPORTS (T1-T2) ═══
 
-@router.get("/supplier-performance")
-async def supplier_performance(user: dict = Depends(get_current_user)):
+@router.get("/T1-planned-vs-achieved")
+async def t1_planned_vs_achieved(site_id: str, as_of_month: int = Query(None), user: dict = Depends(get_current_user)):
+    """T1: Planned% vs Achieved% (stage-month)."""
     cid = user["company_id"]
-    bills = await db.bills.find({"company_id": cid, "party_type": "supplier"}, {"_id": 0, "party_id": 1, "party_name": 1, "grand_total": 1, "bill_date": 1, "created_at": 1}).to_list(10000)
-    challans = await db.challans.find({"company_id": cid, "party_type": "supplier"}, {"_id": 0, "party_id": 1, "challan_date": 1}).to_list(10000)
-    from collections import defaultdict
-    by_supplier = defaultdict(lambda: {"name": "", "bills": 0, "total": 0, "challans": 0, "avg_bill": 0})
-    for b in bills:
-        pid = b.get("party_id", "")
-        by_supplier[pid]["name"] = b.get("party_name", pid)
-        by_supplier[pid]["bills"] += 1
-        by_supplier[pid]["total"] += b.get("grand_total", 0)
-    for c in challans:
-        pid = c.get("party_id", "")
-        by_supplier[pid]["challans"] += 1
+    d = await _get_wp_data(cid, site_id)
+    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
+    max_month = as_of_month or (config["total_months"] if config else 18)
     rows = []
-    for pid, data in by_supplier.items():
-        data["avg_bill"] = round(_safe_div(data["total"], data["bills"]), 2)
-        data["party_id"] = pid
-        rows.append(data)
-    rows.sort(key=lambda x: -x["total"])
-    return {"report_name": "Supplier Performance", "data": rows[:50]}
+    for s in d["stages"]:
+        planned_till = sum(p.get("planned_pct", 0) for p in d["plans"] if p["stage_id"] == s["id"] and p["month_no"] <= max_month)
+        achieved_till = sum(a.get("achieved_pct", 0) for a in d["achieved"] if a["stage_id"] == s["id"] and a["month_no"] <= max_month)
+        gap = round(achieved_till - planned_till, 1)
+        rows.append({"stage_name": s["stage_name"], "seq_no": s["seq_no"],
+                      "planned_till_pct": round(planned_till, 1), "achieved_till_pct": round(achieved_till, 1),
+                      "gap_pct": gap, "status": "On Track" if gap >= 0 else "Delayed"})
+    return {"report_name": "T1: Planned% vs Achieved%", "as_of_month": max_month, "data": rows}
 
 
-# ═══ 13. KPI DASHBOARD ═══
-
-@router.get("/kpi-dashboard")
-async def kpi_dashboard(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+@router.get("/T2-slippage")
+async def t2_slippage(site_id: str, user: dict = Depends(get_current_user)):
+    """T2: Slippage & Critical Stages."""
     cid = user["company_id"]
-    if site_id:
-        sites = [await db.sites.find_one({"id": site_id, "company_id": cid}, {"_id": 0})]
-    else:
-        sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    kpis = {}
-    total_boq = 0; total_achieved = 0; total_expected = 0
-    total_stages = 0; completed_stages = 0; delayed_stages = 0
-    for site in sites:
-        if not site: continue
-        sid = site["id"]
-        stages = await db.wp_stages.find({"company_id": cid, "site_id": sid}, {"_id": 0}).to_list(500)
-        boq = await db.wp_boq_items.find({"company_id": cid, "site_id": sid}, {"_id": 0, "total_cost": 1}).to_list(5000)
-        achieved = await db.wp_achieved_materials.find({"company_id": cid, "site_id": sid}, {"_id": 0, "achieved_cost": 1}).to_list(50000)
-        expected = await db.wp_expected_materials.find({"company_id": cid, "site_id": sid}, {"_id": 0, "expected_cost": 1}).to_list(50000)
-        total_boq += sum(b.get("total_cost", 0) for b in boq)
-        total_achieved += sum(a.get("achieved_cost", 0) for a in achieved)
-        total_expected += sum(e.get("expected_cost", 0) for e in expected)
-        total_stages += len(stages)
-        completed_stages += sum(1 for s in stages if s["status"] == "completed")
-        delayed_stages += sum(1 for s in stages if s["status"] == "blocked")
-    spi = _safe_div(total_achieved, total_expected) if total_expected else 1
-    cpi = _safe_div(total_boq * (total_achieved / total_expected if total_expected else 0), total_achieved) if total_achieved else 1
-    return {"report_name": "KPI Dashboard", "kpis": {
-        "total_stages": total_stages, "completed_stages": completed_stages, "delayed_stages": delayed_stages,
-        "total_boq": round(total_boq, 2), "total_achieved": round(total_achieved, 2),
-        "total_expected": round(total_expected, 2),
-        "spi": round(spi, 4), "cpi": round(cpi, 4),
-        "yield_variance_pct": round(_safe_div(total_expected - total_achieved, total_expected) * 100, 1),
-        "completion_pct": round(_safe_div(completed_stages, total_stages) * 100, 1),
-    }}
-
-
-# ═══ 14. MULTI-SITE PORTFOLIO ═══
-
-@router.get("/multi-site-portfolio")
-async def multi_site_portfolio(user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+    d = await _get_wp_data(cid, site_id)
+    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
+    max_month = config["total_months"] if config else 18
+    current_month = max(a["month_no"] for a in d["achieved"]) if d["achieved"] else 1
     rows = []
-    for site in sites:
-        sid = site["id"]
-        stages = await db.wp_stages.find({"company_id": cid, "site_id": sid}, {"_id": 0}).to_list(500)
-        if not stages: continue
-        boq = await db.wp_boq_items.find({"company_id": cid, "site_id": sid}, {"_id": 0, "total_cost": 1}).to_list(5000)
-        total_boq = sum(b.get("total_cost", 0) for b in boq)
-        overall_pct = sum(s.get("overall_percent_complete", 0) for s in stages) / len(stages)
-        completed = sum(1 for s in stages if s["status"] == "completed")
-        delayed = sum(1 for s in stages if s["status"] == "blocked")
-        rows.append({"site_name": site["name"], "site_id": sid, "stages": len(stages),
-                      "completed": completed, "delayed": delayed, "boq_value": total_boq,
-                      "overall_pct": round(overall_pct, 1)})
-    rows.sort(key=lambda x: -x["overall_pct"])
-    return {"report_name": "Multi-Site Portfolio", "data": rows}
+    for s in d["stages"]:
+        planned_till = sum(p.get("planned_pct", 0) for p in d["plans"] if p["stage_id"] == s["id"] and p["month_no"] <= current_month)
+        achieved_till = sum(a.get("achieved_pct", 0) for a in d["achieved"] if a["stage_id"] == s["id"] and a["month_no"] <= current_month)
+        slip = round(achieved_till - planned_till, 1)
+        next_target = sum(p.get("planned_pct", 0) for p in d["plans"] if p["stage_id"] == s["id"] and p["month_no"] == current_month + 1)
+        if slip < 0:
+            rows.append({"stage_name": s["stage_name"], "slip_pct": slip,
+                          "next_month_target": next_target,
+                          "risk": "CRITICAL" if slip < -20 else "HIGH" if slip < -10 else "MEDIUM"})
+    rows.sort(key=lambda x: x["slip_pct"])
+    return {"report_name": "T2: Slippage & Critical Stages", "current_month": current_month, "data": rows}
 
 
-# ═══ 15. STAGE BURN RATE ═══
+# ═══ MATERIAL CONSUMPTION REPORTS (M1-M3) ═══
 
-@router.get("/stage-burn-rate")
-async def stage_burn_rate(site_id: str, stage_id: str, user: dict = Depends(get_current_user)):
+@router.get("/M1-target-vs-executed")
+async def m1_target_vs_executed(site_id: str, stage_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """M1: Stage-wise material target vs executed (qty + amount)."""
     cid = user["company_id"]
-    stage = await db.wp_stages.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
-    if not stage: return {"error": "Stage not found"}
-    plans = await db.wp_month_plans.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).sort("month_index", 1).to_list(100)
-    achieved = await db.wp_achieved_materials.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(50000)
-    boq_total = stage.get("total_boq_value", 0)
-    ach_by_month = {}
-    for a in achieved:
-        mi = a["month_index"]
-        ach_by_month[mi] = ach_by_month.get(mi, 0) + a.get("achieved_cost", 0)
+    mq = {"company_id": cid, "site_id": site_id}
+    if stage_id: mq["stage_id"] = stage_id
+    materials = await db.wp_stage_material_plan.find(mq, {"_id": 0}).to_list(50000)
+    executed = await db.wp_stage_material_exec.find(mq, {"_id": 0}).to_list(50000)
+    exec_map = {}
+    for e in executed:
+        k = f"{e['stage_id']}_{e.get('item_id') or e.get('item_name')}"
+        exec_map[k] = {"qty": e.get("executed_qty", 0), "amt": e.get("executed_amt", 0)}
+    stage_map = {s["id"]: s["stage_name"] for s in await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)}
     rows = []
-    cum_cost = 0; cum_pct = 0
-    for p in plans:
-        mi = p["month_index"]
-        cost = ach_by_month.get(mi, 0)
-        cum_cost += cost
-        cum_pct += p.get("actual_percent", 0)
-        burn_rate = _safe_div(cum_cost, cum_pct) if cum_pct > 0 else 0
-        rows.append({"month_index": mi, "month_label": p.get("month_label", ""),
-                      "planned_pct": p.get("planned_percent", 0), "actual_pct": p.get("actual_percent", 0),
-                      "month_cost": round(cost, 2), "cumulative_cost": round(cum_cost, 2),
-                      "burn_rate_per_pct": round(burn_rate, 2)})
-    return {"report_name": "Stage Burn Rate", "stage_name": stage["name"], "boq_total": boq_total, "data": rows}
+    for m in materials:
+        k = f"{m['stage_id']}_{m.get('item_id') or m.get('item_name')}"
+        ex = exec_map.get(k, {"qty": 0, "amt": 0})
+        vq = round(ex["qty"] - m.get("target_qty", 0), 3)
+        va = round(ex["amt"] - m.get("target_amt", 0), 2)
+        rows.append({"stage_name": stage_map.get(m["stage_id"], "?"), "item_name": m["item_name"], "uom": m.get("uom", ""),
+                      "target_qty": m.get("target_qty", 0), "target_amt": m.get("target_amt", 0),
+                      "executed_qty": round(ex["qty"], 3), "executed_amt": round(ex["amt"], 2),
+                      "variance_qty": vq, "variance_amt": va,
+                      "qty_status": "Excess" if vq > 0 else "Short" if vq < 0 else "OK",
+                      "amt_status": "Overbudget" if va > 0 else "Underbudget" if va < 0 else "OK"})
+    return {"report_name": "M1: Stage-wise Target vs Executed", "data": rows}
+
+
+@router.get("/M2-material-by-stage")
+async def m2_material_by_stage(site_id: str, item_name: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """M2: Material-wise consumption by stage (pivot)."""
+    cid = user["company_id"]
+    executed = await db.wp_stage_material_exec.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    stage_map = {s["id"]: s["stage_name"] for s in await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)}
+    # Pivot: item → {stage: qty}
+    pivot = {}
+    for e in executed:
+        iname = e.get("item_name", "")
+        if item_name and iname != item_name:
+            continue
+        sname = stage_map.get(e["stage_id"], "?")
+        if iname not in pivot:
+            pivot[iname] = {"item_name": iname, "stages": {}, "total_qty": 0, "total_amt": 0}
+        pivot[iname]["stages"][sname] = pivot[iname]["stages"].get(sname, 0) + e.get("executed_qty", 0)
+        pivot[iname]["total_qty"] += e.get("executed_qty", 0)
+        pivot[iname]["total_amt"] += e.get("executed_amt", 0)
+    rows = sorted(pivot.values(), key=lambda x: -x["total_qty"])
+    return {"report_name": "M2: Material-wise Consumption by Stage", "data": rows}
+
+
+@router.get("/M3-monthly-trend")
+async def m3_monthly_trend(site_id: str, user: dict = Depends(get_current_user)):
+    """M3: Monthly consumption trend vs target."""
+    cid = user["company_id"]
+    d = await _get_wp_data(cid, site_id)
+    config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
+    total_months = config["total_months"] if config else 18
+    plan_by_stage = {}
+    for p in d["plans"]:
+        plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
+    # Monthly target consumption
+    monthly = {}
+    for m_no in range(1, total_months + 1):
+        target_amt = 0
+        for mat in d["materials"]:
+            sid = mat["stage_id"]
+            pct = plan_by_stage.get(sid, {}).get(m_no, 0)
+            target_amt += mat.get("target_amt", 0) * pct / 100
+        monthly[m_no] = {"month": m_no, "target_consumption": round(target_amt, 2), "executed_consumption": 0}
+    # Executed by month from exec records
+    for e in d["executed"]:
+        date = e.get("as_of_date", "")
+        try:
+            month = int(date[5:7]) if date else 0
+        except Exception:
+            month = 0
+        if month in monthly:
+            monthly[month]["executed_consumption"] += e.get("executed_amt", 0)
+    rows = []
+    for m_no in range(1, total_months + 1):
+        r = monthly[m_no]
+        r["executed_consumption"] = round(r["executed_consumption"], 2)
+        r["variance"] = round(r["executed_consumption"] - r["target_consumption"], 2)
+        rows.append(r)
+    return {"report_name": "M3: Monthly Consumption Trend vs Target", "data": rows}
