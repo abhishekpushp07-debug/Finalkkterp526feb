@@ -140,7 +140,7 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 def _uuid():
-    return str(_uuid.uuid4())
+    return str(uuid_mod.uuid4())
 
 # ═══════════════════════════════════════════
 # 2.1 STAGE MANAGEMENT
@@ -183,7 +183,7 @@ async def create_stage(site_id: str, req: StageCreate, user: dict = Depends(get_
     last = await db.wp_stages.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0, "sequence": 1}, sort=[("sequence", -1)])
     seq = (last["sequence"] + 1) if last else 1
     stage = {
-        "id": str(_uuid.uuid4()), "company_id": cid, "site_id": site_id,
+        "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id,
         "name": req.name, "sequence": seq, "description": req.description,
         "planned_start_month": req.planned_start_month, "planned_end_month": req.planned_end_month,
         "actual_start_month": None, "actual_end_month": None,
@@ -291,7 +291,7 @@ async def add_prerequisite(stage_id: str, req: PrereqCreate, user: dict = Depend
         if not linked:
             raise HTTPException(404, "Linked stage not found")
     prereq = {
-        "id": str(_uuid.uuid4()), "company_id": cid, "stage_id": stage_id,
+        "id": str(uuid_mod.uuid4()), "company_id": cid, "stage_id": stage_id,
         "description": req.description, "type": req.type,
         "linked_stage_id": req.linked_stage_id, "is_complete": False,
         "completed_by": None, "completed_at": None,
@@ -438,7 +438,7 @@ async def save_monthly_grid(site_id: str, req: MonthGridSave, user: dict = Depen
             }})
         else:
             await db.wp_month_plans.insert_one({
-                "id": str(_uuid.uuid4()), "company_id": cid, "site_id": site_id,
+                "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id,
                 "stage_id": cell.stage_id, "month_index": cell.month_index,
                 "month_label": cell.month_label, "planned_percent": cell.planned_percent,
                 "actual_percent": 0, "status": "upcoming", "delay_days": 0, "notes": "",
@@ -516,7 +516,7 @@ async def add_boq_item(stage_id: str, req: BOQItemCreate, user: dict = Depends(g
         raise HTTPException(404, "Stage not found")
     total_cost = round(req.quantity * req.unit_cost, 2)
     item = {
-        "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
+        "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
         "item_id": req.item_id, "item_name": req.item_name, "description": req.description,
         "unit": req.unit, "quantity": req.quantity, "unit_cost": req.unit_cost,
         "total_cost": total_cost, "category": req.category, "is_locked": False,
@@ -577,7 +577,7 @@ async def import_boq(stage_id: str, req: BOQImport, user: dict = Depends(get_cur
     for item_data in req.items:
         total_cost = round(item_data.quantity * item_data.unit_cost, 2)
         item = {
-            "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
             "item_id": None, "item_name": item_data.item_name, "description": "",
             "unit": item_data.unit, "quantity": item_data.quantity, "unit_cost": item_data.unit_cost,
             "total_cost": total_cost, "category": item_data.category, "is_locked": False,
@@ -604,7 +604,7 @@ async def copy_boq(stage_id: str, req: BOQCopyRequest, user: dict = Depends(get_
     created = 0
     for src in source_items:
         item = {
-            "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
             "item_id": src.get("item_id"), "item_name": src["item_name"], "description": src.get("description", ""),
             "unit": src["unit"], "quantity": src["quantity"], "unit_cost": src["unit_cost"],
             "total_cost": src["total_cost"], "category": src.get("category", "general"), "is_locked": False,
@@ -645,7 +645,7 @@ async def set_expected(stage_id: str, month_index: int, req: MaterialBulk, user:
     await db.wp_expected_materials.delete_many({"company_id": cid, "stage_id": stage_id, "month_index": month_index})
     for item in req.items:
         await db.wp_expected_materials.insert_one({
-            "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"],
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"],
             "stage_id": stage_id, "month_index": month_index, "month_label": ml,
             "boq_item_id": item.boq_item_id, "item_id": item.item_id, "item_name": item.item_name,
             "unit": item.unit, "expected_qty": item.qty, "expected_cost": item.cost,
@@ -669,7 +669,7 @@ async def set_target(stage_id: str, month_index: int, req: MaterialBulk, user: d
         exp_qty = exp.get("expected_qty", 0) if exp else 0
         var_pct = round((exp_qty - item.qty) / exp_qty * 100, 1) if exp_qty > 0 else 0
         await db.wp_target_materials.insert_one({
-            "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"],
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"],
             "stage_id": stage_id, "month_index": month_index, "month_label": ml,
             "boq_item_id": item.boq_item_id, "item_id": item.item_id, "item_name": item.item_name,
             "unit": item.unit, "target_qty": item.qty, "target_cost": item.cost,
@@ -699,7 +699,7 @@ async def auto_calculate_expected(stage_id: str, month_index: int, user: dict = 
         exp_qty = round(boq["quantity"] * pct / 100, 3)
         exp_cost = round(exp_qty * boq["unit_cost"], 2)
         await db.wp_expected_materials.insert_one({
-            "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"],
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"],
             "stage_id": stage_id, "month_index": month_index, "month_label": ml,
             "boq_item_id": boq["id"], "item_id": boq.get("item_id"), "item_name": boq["item_name"],
             "unit": boq["unit"], "expected_qty": exp_qty, "expected_cost": exp_cost,
@@ -739,7 +739,7 @@ async def record_achieved(stage_id: str, month_index: int, req: AchievedBulk, us
         var_tgt = round(tgt_qty - item.achieved_qty, 3)
         var_pct = round((exp_qty - item.achieved_qty) / exp_qty * 100, 1) if exp_qty > 0 else 0
         await db.wp_achieved_materials.insert_one({
-            "id": str(_uuid.uuid4()), "company_id": cid, "site_id": stage["site_id"],
+            "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"],
             "stage_id": stage_id, "month_index": month_index, "month_label": ml,
             "boq_item_id": item.boq_item_id, "item_id": item.item_id, "item_name": item.item_name,
             "unit": item.unit, "achieved_qty": item.achieved_qty, "achieved_cost": item.achieved_cost,
@@ -870,7 +870,7 @@ async def create_template(req: TemplateCreate, site_id: str = Query(...), user: 
         plans = await db.wp_month_plans.find({"company_id": cid, "stage_id": s["id"]}, {"_id": 0}).to_list(100)
         stage_data.append({"stage": s, "boq_items": boq, "prerequisites": prereqs, "month_plans": plans})
     template = {
-        "id": str(_uuid.uuid4()), "company_id": cid,
+        "id": str(uuid_mod.uuid4()), "company_id": cid,
         "name": req.name, "description": req.description,
         "source_site_id": site_id, "stage_count": len(stages),
         "data": stage_data,
@@ -898,7 +898,7 @@ async def apply_template(site_id: str, template_id: str, user: dict = Depends(ge
     created_boq = 0
     for sd in template.get("data", []):
         src_stage = sd["stage"]
-        new_stage_id = str(_uuid.uuid4())
+        new_stage_id = str(uuid_mod.uuid4())
         await db.wp_stages.insert_one({
             "id": new_stage_id, "company_id": cid, "site_id": site_id,
             "name": src_stage["name"], "sequence": src_stage["sequence"],
@@ -914,7 +914,7 @@ async def apply_template(site_id: str, template_id: str, user: dict = Depends(ge
         # Copy BOQ items
         total_boq = 0
         for boq in sd.get("boq_items", []):
-            new_boq_id = str(_uuid.uuid4())
+            new_boq_id = str(uuid_mod.uuid4())
             tc = round(boq.get("quantity", 0) * boq.get("unit_cost", 0), 2)
             await db.wp_boq_items.insert_one({
                 "id": new_boq_id, "company_id": cid, "site_id": site_id, "stage_id": new_stage_id,
@@ -930,7 +930,7 @@ async def apply_template(site_id: str, template_id: str, user: dict = Depends(ge
         # Copy prerequisites
         for prereq in sd.get("prerequisites", []):
             await db.wp_prerequisites.insert_one({
-                "id": str(_uuid.uuid4()), "company_id": cid, "stage_id": new_stage_id,
+                "id": str(uuid_mod.uuid4()), "company_id": cid, "stage_id": new_stage_id,
                 "description": prereq["description"], "type": prereq.get("type", "custom"),
                 "linked_stage_id": None, "is_complete": False,
                 "completed_by": None, "completed_at": None,
@@ -939,7 +939,7 @@ async def apply_template(site_id: str, template_id: str, user: dict = Depends(ge
         # Copy month plans
         for plan in sd.get("month_plans", []):
             await db.wp_month_plans.insert_one({
-                "id": str(_uuid.uuid4()), "company_id": cid, "site_id": site_id,
+                "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id,
                 "stage_id": new_stage_id, "month_index": plan["month_index"],
                 "month_label": plan.get("month_label", ""), "planned_percent": plan.get("planned_percent", 0),
                 "actual_percent": 0, "status": "upcoming", "delay_days": 0, "notes": "",
