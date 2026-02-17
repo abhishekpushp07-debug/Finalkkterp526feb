@@ -161,27 +161,39 @@ else:
 # Sup1: 4061000 - 2000000 = 2061000
 # Sup2: 1302000 - 500000 = 802000
 # Sup3: 1980000 - 0 = 1980000
-payables = api("GET", "/api/outstanding/payables").json()
-pdata = payables.get("data", [])
-for p in pdata:
-    name = p.get("party_name", "")
-    pending = p.get("pending", 0)
-    if name == "Supplier 1":
-        check("Sup1 outstanding=2061000", 2061000, pending)
-    elif name == "Supplier 2":
-        check("Sup2 outstanding=802000", 802000, pending)
-    elif name == "Supplier 3":
-        check("Sup3 outstanding=1980000", 1980000, pending)
+payables_r = api("GET", "/api/outstanding/payables")
+if payables_r.status_code == 200:
+    payables = payables_r.json()
+    pdata = payables.get("data", [])
+    for p in pdata:
+        name = p.get("party_name", "")
+        pending = p.get("pending", 0)
+        if name == "Supplier 1":
+            check("Sup1 outstanding=2061000", 2061000, pending)
+        elif name == "Supplier 2":
+            check("Sup2 outstanding=802000", 802000, pending)
+        elif name == "Supplier 3":
+            check("Sup3 outstanding=1980000", 1980000, pending)
+else:
+    check("Outstanding payables HTTP=200", 200, payables_r.status_code)
 
 # Ledger Sup1
-led1 = api("GET", f"/api/ledgers/{sup1['id']}").json()
-led1_closing = led1.get("summary", {}).get("closing_balance", 0)
-check("Sup1 ledger closing=2061000", 2061000, led1_closing)
+led1_r = api("GET", f"/api/ledgers/{sup1['id']}")
+if led1_r.status_code == 200:
+    led1 = led1_r.json()
+    led1_closing = led1.get("summary", {}).get("closing_balance", 0)
+    check("Sup1 ledger closing=2061000", 2061000, led1_closing)
+else:
+    check("Sup1 ledger HTTP=200", 200, led1_r.status_code)
 
 # Ledger Sup2
-led2 = api("GET", f"/api/ledgers/{sup2['id']}").json()
-led2_closing = led2.get("summary", {}).get("closing_balance", 0)
-check("Sup2 ledger closing=802000", 802000, led2_closing)
+led2_r = api("GET", f"/api/ledgers/{sup2['id']}")
+if led2_r.status_code == 200:
+    led2 = led2_r.json()
+    led2_closing = led2.get("summary", {}).get("closing_balance", 0)
+    check("Sup2 ledger closing=802000", 802000, led2_closing)
+else:
+    check("Sup2 ledger HTTP=200", 200, led2_r.status_code)
 
 # ══════════════════════════════════════════
 print("\n" + "=" * 70)
