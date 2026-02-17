@@ -191,6 +191,13 @@ const Layout = () => {
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null },
   ];
 
+  const wpNavItems = [
+    { path: '/work-programme', label: 'Overview', icon: ClipboardList, permission: null },
+    { path: '/work-programme/reports', label: 'WP Reports', icon: BarChart3, permission: null },
+    { path: '/work-programme/approvals', label: 'WP Approvals', icon: CheckCircle, permission: null },
+    { path: '/work-programme/templates', label: 'Templates', icon: Copy, permission: null },
+  ];
+
   const roznamchaItems = [
     { path: '/roznamcha/wallets', label: 'Wallets', icon: Wallet, permission: null },
     { path: '/roznamcha/transfer', label: 'Cash Transfer', icon: Send, permission: null },
