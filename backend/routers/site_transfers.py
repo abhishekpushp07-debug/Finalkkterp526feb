@@ -84,7 +84,32 @@ async def create_site_transfer(request: SiteTransferRequest, user: dict = Depend
         raise HTTPException(status_code=400, detail="Insufficient stock at source site: " + "; ".join(stock_errors))
 
     transfer_no = await get_next_number(cid, "site_transfer", "ST")
-    total = sum(li.amount for li in request.line_items)
+
+    # Compute final rates for each line item
+    processed_items = []
+    for li in request.line_items:
+        # Use final_rate if set, otherwise compute from base_rate + adjustment
+        effective_rate = li.final_rate if li.final_rate > 0 else li.rate if li.rate > 0 else li.base_rate
+        if effective_rate > 0 and li.adjustment_type != "none" and li.adjustment_pct > 0:
+            if li.adjustment_type == "depreciation":
+                effective_rate = li.base_rate * (1 - li.adjustment_pct / 100)
+            elif li.adjustment_type == "appreciation":
+                effective_rate = li.base_rate * (1 + li.adjustment_pct / 100)
+        if li.final_rate > 0:
+            effective_rate = li.final_rate  # Manual override takes priority
+        line_amount = round(li.quantity * effective_rate, 2)
+        processed_items.append({
+            "item_id": li.item_id, "item_name": li.item_name, "unit": li.unit,
+            "quantity": li.quantity,
+            "base_rate": li.base_rate or li.rate or effective_rate,
+            "adjustment_type": li.adjustment_type, "adjustment_pct": li.adjustment_pct,
+            "final_rate": round(effective_rate, 2), "amount": line_amount,
+            "base_rate_source": li.base_rate_source or "company_latest_bill",
+            "final_rate_source": li.final_rate_source,
+            "wp_stage_id": li.wp_stage_id,
+        })
+
+    total = sum(li["amount"] for li in processed_items)
 
     transfer = {
         "id": str(uuid.uuid4()),
