@@ -167,7 +167,7 @@ const WP_MatrixPage = () => {
                 <th className="p-2 text-left sticky left-0 bg-slate-800 z-10 min-w-40">#</th>
                 <th className="p-2 text-left sticky left-0 bg-slate-800 z-10 min-w-48">Stage</th>
                 {Array.from({ length: totalMonths }, (_, i) => (
-                  <th key={i + 1} className="p-2 text-center min-w-14 text-[10px]">{getMonthLabel(i + 1)}</th>
+                  <th key={i + 1} className="p-2 text-center min-w-20 text-[11px] whitespace-nowrap">{getMonthLabel(i + 1)}</th>
                 ))}
                 <th className="p-2 text-center min-w-16 bg-slate-900">Sum</th>
                 <th className="p-2 text-center min-w-10"></th>
