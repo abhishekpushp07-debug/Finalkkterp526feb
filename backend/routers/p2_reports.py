@@ -123,10 +123,10 @@ async def commission_cost(party_ids: Optional[str] = None, date_from: Optional[s
     ytd_deals = [d for d in all_deals if d.get("deal_date", "") >= fy_start]
     ytd_comm = sum(d.get("commission_amount", 0) for d in ytd_deals)
 
-    total_bill = sum(d.get("bill_amount", 0) for d in deals)
+    total_bill = sum(d.get("bill_amount", d.get("amount", 0)) for d in deals)
     avg_rate = round(total_comm / total_bill * 100, 2) if total_bill else 0
 
-    data = [{"deal_date": d["deal_date"], "party": d.get("counterparty_name", ""), "bill_amount": d["bill_amount"], "commission_pct": f"{d.get('commission_rate_or_amount', 0)}%" if d.get("commission_type") == "PERCENT" else "Flat", "commission_amount": d["commission_amount"], "status": d["status"]} for d in deals]
+    data = [{"deal_date": d.get("deal_date", ""), "party": d.get("counterparty_name", d.get("party_name", "")), "bill_amount": d.get("bill_amount", d.get("amount", 0)), "commission_pct": f"{d.get('commission_rate_or_amount', d.get('commission_pct', 0))}%" if d.get("commission_type") == "PERCENT" else "Flat", "commission_amount": d.get("commission_amount", 0), "status": d.get("status", "")} for d in deals]
     return {
         "report_name": "P2 Commission Cost",
         "tiles": {"commission_period": total_comm, "commission_ytd": ytd_comm, "avg_rate": f"{avg_rate}%"},
