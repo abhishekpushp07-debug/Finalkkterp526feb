@@ -19,9 +19,18 @@ const COOLDOWN_SECONDS = 30;
 
 const CheckingPage = () => {
   const { hasPermission } = useAuth();
+  const { sites } = useSite();
   const [entries, setEntries] = useState([]);
+  const [filteredEntries, setFilteredEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [moduleFilter, setModuleFilter] = useState('');
+  const [siteFilter, setSiteFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [amountMin, setAmountMin] = useState('');
+  const [amountMax, setAmountMax] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [verifyDialog, setVerifyDialog] = useState(false);
   const [comment, setComment] = useState('');
