@@ -18,6 +18,7 @@ class ChallanLineRequest(BaseModel):
     quantity: float = 0.0
     rate: float = 0.0
     amount: float = 0.0
+    wp_stage_id: Optional[str] = None
     remarks: Optional[str] = None
 
 class ChallanRequest(BaseModel):
