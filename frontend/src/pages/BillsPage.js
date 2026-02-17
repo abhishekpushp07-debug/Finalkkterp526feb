@@ -80,10 +80,14 @@ const BillsPage = () => {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
-        <Select value={filters.site_id || "all"} onValueChange={v => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}>
-          <SelectTrigger className="h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-        </Select>
+        <MultiSelectDropdown
+          options={sites.map(s => ({ value: s.id, label: s.name }))}
+          selected={filters.site_ids}
+          onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
+          placeholder="All Sites"
+          allLabel="All Sites"
+          data-testid="filter-site"
+        />
         <Select value={filters.bill_type || "all"} onValueChange={v => setFilters(f => ({ ...f, bill_type: v === "all" ? "" : v }))}>
           <SelectTrigger className="h-9" data-testid="filter-type"><SelectValue placeholder="All Types" /></SelectTrigger>
           <SelectContent><SelectItem value="all">All Types</SelectItem><SelectItem value="supplier_bill">Supplier</SelectItem><SelectItem value="subcontractor_bill">Subcon</SelectItem><SelectItem value="labour_bill">Labour</SelectItem><SelectItem value="site_transfer_bill">Site Transfer</SelectItem></SelectContent>
