@@ -200,8 +200,9 @@ const WP_MatrixPage = () => {
                             type="number"
                             value={planned || ''}
                             onChange={e => handleCellChange(row.stage_id, mi, e.target.value)}
-                            className="w-full h-7 text-center text-xs bg-transparent border-0 focus:outline-none focus:ring-1 focus:ring-violet-400 rounded"
+                            className="w-full h-9 text-center text-sm bg-transparent border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-violet-400 rounded"
                             min={0} max={100} step={5}
+                            placeholder="0"
                             data-testid={`wp-cell-${row.stage_id}-${mi}`}
                           />
                           {actual > 0 && <div className="text-[9px] text-slate-400">{actual}%</div>}
