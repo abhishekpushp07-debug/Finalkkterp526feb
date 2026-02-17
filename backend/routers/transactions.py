@@ -236,7 +236,7 @@ async def convert_challan_to_bill(challan_id: str, user: dict = Depends(require_
     bill_lines = []
     subtotal = 0
     for line in challan["line_items"]:
-        bl = {"item_id": line.get("item_id"), "item_name": line["item_name"], "unit": line.get("unit", "nos"), "quantity": line.get("quantity", 0), "rate": line.get("rate", 0), "amount": line.get("amount", 0), "tax_percent": 0, "tax_amount": 0, "total_amount": line.get("amount", 0)}
+        bl = {"item_id": line.get("item_id"), "item_name": line["item_name"], "unit": line.get("unit", "nos"), "quantity": line.get("quantity", 0), "rate": line.get("rate", 0), "amount": line.get("amount", 0), "tax_percent": 0, "tax_amount": 0, "total_amount": line.get("amount", 0), "wp_stage_id": line.get("wp_stage_id")}
         bill_lines.append(bl)
         subtotal += bl["amount"]
     bill_type_map = {"supplier": "supplier_bill", "subcontractor": "subcontractor_bill", "labour_contractor": "labour_bill"}
