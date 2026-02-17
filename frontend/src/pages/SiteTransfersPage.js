@@ -66,9 +66,14 @@ const SiteTransfersPage = () => {
             <p className="text-sm text-slate-500">Manage material transfers between sites</p>
           </div>
         </div>
-        <Button onClick={() => navigate('/site-transfers/new')} className="bg-teal-600 hover:bg-teal-700" data-testid="new-transfer-btn">
-          <Plus className="w-4 h-4 mr-2" />New Transfer
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => navigate('/site-transfers/kpi')} data-testid="kpi-dashboard-btn">
+            <BarChart3 className="w-4 h-4 mr-2" />KPI Dashboard
+          </Button>
+          <Button onClick={() => navigate('/site-transfers/new')} className="bg-teal-600 hover:bg-teal-700" data-testid="new-transfer-btn">
+            <Plus className="w-4 h-4 mr-2" />New Transfer
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-4" data-testid="transfer-filters">
