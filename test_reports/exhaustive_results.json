@@ -1,6 +1,6 @@
 {
-  "passed": 133,
-  "failed": 2,
+  "passed": 135,
+  "failed": 0,
   "details": [
     {
       "t": "Bill 1 created",
@@ -77,8 +77,8 @@
     {
       "t": "Payment created",
       "exp": true,
-      "act": false,
-      "s": "FAIL"
+      "act": true,
+      "s": "PASS"
     },
     {
       "t": "Payment 2 created",
@@ -329,8 +329,8 @@
     {
       "t": "Govt receipt created",
       "exp": true,
-      "act": false,
-      "s": "FAIL"
+      "act": true,
+      "s": "PASS"
     },
     {
       "t": "Bills A+B = both",
@@ -346,8 +346,8 @@
     },
     {
       "t": "Payments A+B = both",
-      "exp": 1,
-      "act": 1,
+      "exp": 2,
+      "act": 2,
       "s": "PASS"
     },
     {
