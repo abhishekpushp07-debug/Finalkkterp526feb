@@ -57,7 +57,7 @@ const WP_BOQPage = () => {
     toast.success('Deleted');
   };
 
-  const siteTotal = Object.values(boqData).reduce((sum, d) => sum + (d?.total_value || 0), 0);
+  const siteTotal = Object.values(boqData).reduce((sum, d) => sum + (d?.total_value || d?.total || 0), 0);
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>;
 
   return (
