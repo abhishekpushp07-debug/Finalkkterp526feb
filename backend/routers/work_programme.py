@@ -95,6 +95,8 @@ async def site_stages_dropdown(site_id: str, user: dict = Depends(get_current_us
         {"company_id": cid, "site_id": site_id, "is_active": True},
         {"_id": 0, "id": 1, "stage_name": 1, "seq_no": 1}
     ).sort("seq_no", 1).to_list(500)
+    return {"stages": stages, "total": len(stages)}
+
 
 @router.get("/check-stage-material/{site_id}/{stage_id}/{item_id}")
 async def check_stage_material(site_id: str, stage_id: str, item_id: str, user: dict = Depends(get_current_user)):
@@ -107,7 +109,31 @@ async def check_stage_material(site_id: str, stage_id: str, item_id: str, user: 
     return {"exists": existing is not None, "material": existing}
 
 
-    return {"stages": stages, "total": len(stages)}
+@router.post("/stage-materials/quick-add")
+async def quick_add_stage_material(site_id: str = Query(...), stage_id: str = Query(...),
+                                    item_id: str = Query(...), item_name: str = Query(...),
+                                    uom: str = Query("nos"), user: dict = Depends(get_current_user)):
+    """Quick-add a material to a WP stage. Used by bill/challan/transfer popup enforcement."""
+    cid = user["company_id"]
+    stage = await db.wp_stage.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
+    if not stage:
+        raise HTTPException(404, "Stage not found")
+    # Check if already exists
+    existing = await db.wp_stage_material_plan.find_one(
+        {"company_id": cid, "stage_id": stage_id, "$or": [{"item_id": item_id}, {"item_name": item_name}]},
+        {"_id": 0}
+    )
+    if existing:
+        return {"message": "Material already exists in stage", "material": existing, "already_existed": True}
+    mat = {
+        "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": site_id, "stage_id": stage_id,
+        "item_id": item_id, "item_name": item_name, "uom": uom,
+        "planned_qty": 0, "planned_amt": 0, "target_qty": 0, "target_amt": 0,
+        "notes": "Auto-added from transaction", "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+    }
+    await db.wp_stage_material_plan.insert_one(mat)
+    mat.pop("_id", None)
+    return {"message": "Material added to stage", "material": mat, "already_existed": False}
 
 
 # ═══ 1. SITE CONFIG ═══
