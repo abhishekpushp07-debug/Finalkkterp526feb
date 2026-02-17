@@ -353,7 +353,9 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
 @router.get("/payments")
 async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("payment_view"))):
     query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
+    if site_id:
+        ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
     if party_id: query["party_id"] = party_id
     if payment_type: query["payment_type"] = payment_type
     if bank_account_id: query["bank_account_id"] = bank_account_id
