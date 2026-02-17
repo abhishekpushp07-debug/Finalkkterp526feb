@@ -22,9 +22,16 @@ class TransferLineItem(BaseModel):
     item_name: str
     unit: str = "nos"
     quantity: float = 0
-    rate: float = 0
+    base_rate: float = 0
+    adjustment_type: str = "none"  # none | depreciation | appreciation
+    adjustment_pct: float = 0
+    final_rate: float = 0
     amount: float = 0
     wp_stage_id: Optional[str] = None
+    base_rate_source: Optional[str] = None
+    final_rate_source: str = "auto_adjusted"  # auto_adjusted | manual_override
+    # Legacy compat
+    rate: float = 0
 
 
 class SiteTransferRequest(BaseModel):
