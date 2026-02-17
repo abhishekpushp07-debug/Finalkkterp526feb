@@ -29,6 +29,8 @@ const ExpensesPage = () => {
     setLoading(true);
     try {
       const params = { page: pagination.page, limit: pagination.limit, ...filters };
+      if (filters.site_ids?.length) params.site_id = filters.site_ids.join(',');
+      delete params.site_ids;
       Object.keys(params).forEach(k => { if (!params[k]) delete params[k]; });
       const response = await expenseAPI.getExpenses(params);
       setExpenses(response.data.expenses || []);
