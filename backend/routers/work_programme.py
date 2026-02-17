@@ -664,9 +664,11 @@ async def set_target(stage_id: str, month_index: int, req: MaterialBulk, user: d
     plan = await db.wp_month_plans.find_one({"company_id": cid, "stage_id": stage_id, "month_index": month_index}, {"_id": 0})
     ml = plan.get("month_label", f"M{month_index}") if plan else f"M{month_index}"
     await db.wp_target_materials.delete_many({"company_id": cid, "stage_id": stage_id, "month_index": month_index})
+    # Bulk prefetch expected materials for variance calculation
+    _all_exp = await db.wp_expected_materials.find({"company_id": cid, "stage_id": stage_id, "month_index": month_index}, {"_id": 0}).to_list(500)
+    _exp_map = {e.get("boq_item_id", ""): e for e in _all_exp}
     for item in req.items:
-        # Calculate variance from expected
-        exp = await db.wp_expected_materials.find_one({"company_id": cid, "stage_id": stage_id, "month_index": month_index, "boq_item_id": item.boq_item_id}, {"_id": 0})
+        exp = _exp_map.get(item.boq_item_id)
         exp_qty = exp.get("expected_qty", 0) if exp else 0
         var_pct = round((exp_qty - item.qty) / exp_qty * 100, 1) if exp_qty > 0 else 0
         await db.wp_target_materials.insert_one({
