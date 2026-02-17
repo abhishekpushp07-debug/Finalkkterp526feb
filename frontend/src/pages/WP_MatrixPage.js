@@ -27,17 +27,22 @@ const WP_MatrixPage = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get(`/api/work-programme/sites/${siteId}/timeline-grid`);
-      setGrid(res.data);
-      if (res.data.total_months) setTotalMonths(Math.max(res.data.total_months, 12));
+      const [gridRes, configRes] = await Promise.all([
+        api.get(`/api/work-programme/sites/${siteId}/timeline-grid`),
+        api.get(`/api/work-programme/site-config?site_id=${siteId}`).catch(() => ({ data: { config: null } })),
+      ]);
+      setGrid(gridRes.data);
+      // Use config months if set, otherwise from grid, minimum 6
+      const cfgMonths = configRes.data?.config?.total_months || gridRes.data.total_months || 18;
+      setTotalMonths(Math.max(cfgMonths, 6));
       const cells = {};
-      for (const row of res.data.stages) {
+      for (const row of gridRes.data.stages) {
         for (const [mi, cell] of Object.entries(row.cells)) {
           cells[`${row.stage_id}_${mi}`] = cell.planned_pct || 0;
         }
       }
       setEditCells(cells);
-    } catch (Exception) { toast.error('Failed to load grid'); }
+    } catch { toast.error('Failed to load grid'); }
     finally { setLoading(false); }
   }, [siteId]);
 
