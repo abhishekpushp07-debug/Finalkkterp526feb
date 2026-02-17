@@ -132,7 +132,7 @@ print("\n── INVENTORY ──")
 # 13. Stock Summary
 d = rpt("/inventory/stock-summary")
 sec = d.get("sections",{})
-s = sec.get("summary",{})
+s = sec.get("overview", sec.get("summary",{}))
 ok("R13 items=6", STK_ITEMS, s.get("total_items", s.get("unique_items",0)))
 ok("R13 value≈7332500", True, abs(s.get("total_value",0) - STK_VALUE) < 5000)
 
