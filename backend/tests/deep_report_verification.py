@@ -78,10 +78,10 @@ ok("Challan total >= 5500", True, ch_total >= 5500)
 print("\n--- 1c. Payment Register ---")
 pr = g("/api/reports/payment-register")
 payments = pr.get("payments", pr.get("data", []))
-# Manual: 2 supplier payments (2000000 + 500000) + 1 salary payment (23100) = 2523100
+# Manual: 2 supplier payments (2000000 + 500000) = 2500000. Salary payments are separate module.
 pay_total = sum(p.get("amount", 0) for p in payments)
-ok("Payment count >= 3", True, len(payments) >= 3)
-ok("Payment total = 2523100", 2523100, pay_total)
+ok("Payment count = 2", 2, len(payments))
+ok("Payment total = 2500000", 2500000, pay_total)
 
 # 1d. Expense Register
 print("\n--- 1d. Expense Register ---")
