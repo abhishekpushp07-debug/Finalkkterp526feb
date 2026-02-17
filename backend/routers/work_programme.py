@@ -363,6 +363,20 @@ async def add_stage_material(stage_id: str, req: MaterialPlanCreate, user: dict 
     stage = await db.wp_stage.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
     if not stage:
         raise HTTPException(404, "Stage not found")
+    # VALIDATE: item_id must exist in ERP item master
+    if req.item_id:
+        item = await db.items.find_one({"id": req.item_id, "company_id": cid}, {"_id": 0})
+        if not item:
+            raise HTTPException(400, f"Item ID '{req.item_id}' not found in Item Master. Select from dropdown.")
+        # Use item master data
+        req.item_name = item["name"]
+        req.uom = item.get("unit", req.uom)
+    elif req.item_name:
+        # Try fuzzy match by name
+        item = await db.items.find_one({"company_id": cid, "name": req.item_name}, {"_id": 0})
+        if item:
+            req.item_id = item["id"]
+            req.uom = item.get("unit", req.uom)
     mat = {
         "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
         "item_id": req.item_id, "item_name": req.item_name, "uom": req.uom,
