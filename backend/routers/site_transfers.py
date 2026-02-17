@@ -391,10 +391,10 @@ async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_cur
         "checked_status": "checked", "created_by": user["id"], "created_at": now, "updated_at": now,
     })
 
-    # Step 2: Stock IN to destination
+    # Step 2: Stock IN to destination — USE wp_stage_id (destination stage) and final_rate
     for li in t.get("line_items", []):
         if li.get("item_name") and li.get("quantity", 0) > 0:
-            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("rate", 0), li.get("wp_stage_id"))
+            await update_stock(cid, t["destination_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), li["quantity"], li.get("final_rate", li.get("rate", 0)), li.get("wp_stage_id"))
 
     in_no = await get_next_number(cid, "transfer_in", "ST-IN")
     await db.stock_transactions.insert_one({
