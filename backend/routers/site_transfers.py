@@ -377,10 +377,10 @@ async def quick_complete_transfer(transfer_id: str, user: dict = Depends(get_cur
     now = datetime.now(timezone.utc).isoformat()
     src_site = await db.sites.find_one({"id": t["source_site_id"]}, {"_id": 0})
 
-    # Step 1: Stock OUT from source
+    # Step 1: Stock OUT from source — DO NOT use wp_stage_id (that's destination stage)
     for li in t.get("line_items", []):
         if li.get("item_name") and li.get("quantity", 0) > 0:
-            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"], 0, li.get("wp_stage_id"))
+            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"], 0, None)
 
     out_no = await get_next_number(cid, "transfer_out", "ST-OUT")
     await db.stock_transactions.insert_one({
