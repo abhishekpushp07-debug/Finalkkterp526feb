@@ -41,6 +41,11 @@ async def catalog(user: dict = Depends(get_current_user)):
             {"id": "M2", "name": "Material-wise Consumption by Stage (Pivot)", "endpoint": "/M2-material-by-stage"},
             {"id": "M3", "name": "Monthly Consumption Trend vs Target", "endpoint": "/M3-monthly-trend"},
         ]},
+        {"id": "stage_inventory", "name": "Stage-wise Inventory", "reports": [
+            {"id": "R1", "name": "Stage-wise Stock Summary", "endpoint": "/R1-stage-stock-summary"},
+            {"id": "R2", "name": "Stage-wise Material Inflow", "endpoint": "/R2-stage-material-inflow"},
+            {"id": "R3", "name": "Stage-wise Consumption vs WP Target", "endpoint": "/R3-stage-consumption-vs-target"},
+        ]},
     ]}
 
 
