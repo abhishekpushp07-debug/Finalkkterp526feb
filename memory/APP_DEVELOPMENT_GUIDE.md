@@ -558,3 +558,48 @@ SETUP ORDER (what must be created first)
 5. Create Items (for bills, challans, inventory)
 6. NOW you can: create challans, bills, payments, expenses, receipts, salary, etc.
 ################################################################################
+
+################################################################################
+FEATURE 31: STOCK & INVENTORY FLOW (How everything connects)
+################################################################################
+
+STOCK INCREASES when:
+  1. Direct Bill created (supplier_bill without source_challan) → auto +stock
+  2. Challan created → auto +stock (material received at site)
+  3. GRN (Goods Receipt Note) created → auto +stock
+  4. Site-to-Site Transfer RECEIVED at destination → auto +stock
+  5. Inventory Adjustment (increase) → manual +stock
+
+STOCK DECREASES when:
+  1. Consumption recorded → auto -stock
+  2. Site-to-Site Transfer DISPATCHED from source → auto -stock
+  3. Inventory Adjustment (decrease) → manual -stock
+  4. Bill edited (old stock reversed, new applied)
+  5. Challan edited (old stock reversed, new applied)
+
+DOES NOT AFFECT STOCK:
+  - Bill created FROM challan conversion (challan already added stock)
+  - Payments (financial only)
+  - Expenses (financial only)
+  - Govt Receipts (financial only)
+
+SITE-TO-SITE TRANSFER FLOW:
+  Step 1: Check available stock → GET /api/site-transfers/available-stock/{source_site_id}
+    Response: {site_name, items:[{item_id, item_name, unit, available_quantity, avg_rate, value}]}
+  Step 2: Create transfer (validated against stock)
+    POST /api/site-transfers {source_site_id, destination_site_id, line_items:[{item_name, item_id, unit, quantity, rate, amount}]}
+    VALIDATION: quantity must be ≤ available_quantity at source site
+    Rate comes from source site's avg_rate (editable by user)
+    Amount = quantity × rate
+  Step 3: Dispatch → POST /api/site-transfers/{id}/dispatch
+    Effect: source site stock DECREASES by quantity
+    Creates: stock_transaction (transfer_out) + internal challan
+  Step 4: Receive → POST /api/site-transfers/{id}/receive
+    Effect: destination site stock INCREASES by quantity
+    Creates: stock_transaction (transfer_in) + internal bill (expense for destination, income for source)
+
+STOCK CHECK APIs:
+  GET /api/inventory/stock?site_id=X           → all stock at a site
+  GET /api/inventory/stock-ledger/{item_id}?site_id=X → movement history for one item
+  GET /api/inventory/dashboard?site_id=X       → summary with site breakdown
+  GET /api/site-transfers/available-stock/{site_id} → items available for transfer
