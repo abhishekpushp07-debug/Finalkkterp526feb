@@ -1,216 +1,152 @@
 {
-  "timestamp": "2026-02-16T06:38:00",
-  "data_scale": "375K+",
-  "results": [
-    {
-      "path": "/api/health",
-      "category": "health",
-      "p50": 20.0,
-      "p95": 20.1,
-      "http": 200
+  "timestamp": 1771318460.3130722,
+  "endpoints": {
+    "/api/health": {
+      "p50": 96,
+      "p95": 133,
+      "p99": 133,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/sites",
-      "category": "list",
-      "p50": 41.7,
-      "p95": 41.7,
-      "http": 200
+    "/api/dashboard/stats": {
+      "p50": 99,
+      "p95": 133,
+      "p99": 133,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/parties",
-      "category": "list",
-      "p50": 49.9,
-      "p95": 49.9,
-      "http": 200
+    "/api/bills": {
+      "p50": 120,
+      "p95": 136,
+      "p99": 136,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/items",
-      "category": "list",
-      "p50": 35.4,
-      "p95": 43.0,
-      "http": 200
+    "/api/challans": {
+      "p50": 104,
+      "p95": 118,
+      "p99": 118,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/bills",
-      "category": "list",
-      "p50": 95.2,
-      "p95": 100.5,
-      "http": 200
+    "/api/payments": {
+      "p50": 123,
+      "p95": 138,
+      "p99": 138,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/challans",
-      "category": "list",
-      "p50": 73.9,
-      "p95": 78.7,
-      "http": 200
+    "/api/expenses": {
+      "p50": 105,
+      "p95": 114,
+      "p99": 114,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/payments",
-      "category": "list",
-      "p50": 97.2,
-      "p95": 110.0,
-      "http": 200
+    "/api/sites": {
+      "p50": 109,
+      "p95": 157,
+      "p99": 157,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/expenses",
-      "category": "list",
-      "p50": 49.9,
-      "p95": 49.9,
-      "http": 200
+    "/api/users": {
+      "p50": 100,
+      "p95": 111,
+      "p99": 111,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/govt-receipts",
-      "category": "list",
-      "p50": 46.8,
-      "p95": 47.4,
-      "http": 200
+    "/api/masters/smart/parties?search=a&limit=20": {
+      "p50": 116,
+      "p95": 145,
+      "p99": 145,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/salary/entries",
-      "category": "list",
-      "p50": 31.4,
-      "p95": 38.7,
-      "http": 200
+    "/api/masters/smart/items?search=a&limit=20": {
+      "p50": 103,
+      "p95": 135,
+      "p99": 135,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/fd-bg/fd",
-      "category": "list",
-      "p50": 39.1,
-      "p95": 40.2,
-      "http": 200
+    "/api/simple-reports/catalog": {
+      "p50": 104,
+      "p95": 123,
+      "p99": 123,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/fd-bg/bg",
-      "category": "list",
-      "p50": 40.2,
-      "p95": 40.7,
-      "http": 200
+    "/api/reports/catalog": {
+      "p50": 100,
+      "p95": 139,
+      "p99": 139,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/p2/deals",
-      "category": "list",
-      "p50": 27.5,
-      "p95": 28.2,
-      "http": 200
+    "/api/wp-reports/catalog": {
+      "p50": 104,
+      "p95": 114,
+      "p99": 114,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/roznamcha/wallets",
-      "category": "list",
-      "p50": 23.5,
-      "p95": 29.5,
-      "http": 200
+    "/api/outstanding/payables": {
+      "p50": 104,
+      "p95": 143,
+      "p99": 143,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/site-transfers",
-      "category": "list",
-      "p50": 22.4,
-      "p95": 23.4,
-      "http": 200
+    "/api/outstanding/receivables": {
+      "p50": 109,
+      "p95": 119,
+      "p99": 119,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/dashboard/stats",
-      "category": "dashboard",
-      "p50": 257.3,
-      "p95": 264.3,
-      "http": 200
+    "/api/work-programme/templates": {
+      "p50": 117,
+      "p95": 132,
+      "p99": 132,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/dashboard/recent-activity",
-      "category": "report",
-      "p50": 22.6,
-      "p95": 22.7,
-      "http": 200
+    "/api/work-programme/approvals": {
+      "p50": 101,
+      "p95": 104,
+      "p99": 104,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/outstanding/payables",
-      "category": "report",
-      "p50": 327.5,
-      "p95": 341.0,
-      "http": 200
+    "/api/work-programme/settings": {
+      "p50": 128,
+      "p95": 134,
+      "p99": 134,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/outstanding/receivables",
-      "category": "report",
-      "p50": 96.9,
-      "p95": 104.0,
-      "http": 200
+    "/api/docs/wp-guide": {
+      "p50": 98,
+      "p95": 106,
+      "p99": 106,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/reports/site-profit",
-      "category": "report",
-      "p50": 361.7,
-      "p95": 361.7,
-      "http": 200
+    "/api/docs/app-guide": {
+      "p50": 98,
+      "p95": 137,
+      "p99": 137,
+      "status": "200",
+      "samples": 5
     },
-    {
-      "path": "/api/simple-reports/company/money-summary",
-      "category": "report",
-      "p50": 273.6,
-      "p95": 274.3,
-      "http": 200
-    },
-    {
-      "path": "/api/simple-reports/company/gross-profit",
-      "category": "report",
-      "p50": 1282.0,
-      "p95": 1467.8,
-      "http": 200
-    },
-    {
-      "path": "/api/reports/financial/summary",
-      "category": "report",
-      "p50": 985.9,
-      "p95": 994.3,
-      "http": 200
-    },
-    {
-      "path": "/api/expense-reports/summary",
-      "category": "report",
-      "p50": 1718.5,
-      "p95": 1775.9,
-      "http": 200
-    },
-    {
-      "path": "/api/inventory-reports/by-site",
-      "category": "report",
-      "p50": 22.7,
-      "p95": 22.8,
-      "http": 200
-    },
-    {
-      "path": "/api/reports/operations/summary-dashboard",
-      "category": "report",
-      "p50": 41.3,
-      "p95": 42.2,
-      "http": 200
-    },
-    {
-      "path": "/api/checking/pending",
-      "category": "list",
-      "p50": 366.9,
-      "p95": 373.9,
-      "http": 200
-    },
-    {
-      "path": "/api/audit-logs",
-      "category": "list",
-      "p50": 82.5,
-      "p95": 88.9,
-      "http": 200
-    },
-    {
-      "path": "/api/bank-accounts",
-      "category": "list",
-      "p50": 23.6,
-      "p95": 23.8,
-      "http": 200
-    },
-    {
-      "path": "/api/projects",
-      "category": "list",
-      "p50": 21.6,
-      "p95": 22.1,
-      "http": 200
+    "/api/openapi-spec": {
+      "p50": 166,
+      "p95": 341,
+      "p99": 341,
+      "status": "200",
+      "samples": 5
     }
-  ]
+  }
 }
