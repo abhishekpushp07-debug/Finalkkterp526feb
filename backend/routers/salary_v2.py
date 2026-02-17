@@ -707,12 +707,12 @@ async def reports_catalog(user: dict = Depends(get_current_user)):
     return {
         "total": 6,
         "reports": [
-            {"id": 1, "name": "Salary Register", "endpoint": "/reports/salary-register", "description": "Month-wise salary slips with gross/net/status"},
-            {"id": 2, "name": "Site-wise Salary Cost", "endpoint": "/reports/site-cost-summary", "description": "Salary cost allocated per site"},
-            {"id": 3, "name": "Staff Salary Ledger", "endpoint": "/reports/staff-ledger-summary", "description": "Staff-wise dues and payments summary"},
-            {"id": 4, "name": "Payment Status", "endpoint": "/reports/payment-status", "description": "Paid/partial/unpaid salary breakdown"},
-            {"id": 5, "name": "Components Breakdown", "endpoint": "/reports/components-breakdown", "description": "Earnings vs deductions breakdown"},
-            {"id": 6, "name": "Designation Summary", "endpoint": "/reports/designation-summary", "description": "Salary grouped by designation"},
+            {"id": 1, "name": "Salary Register", "endpoint": "/salary-register", "description": "Month-wise salary slips with gross/net/status"},
+            {"id": 2, "name": "Site-wise Salary Cost", "endpoint": "/site-cost-summary", "description": "Salary cost allocated per site"},
+            {"id": 3, "name": "Staff Salary Ledger", "endpoint": "/staff-ledger-summary", "description": "Staff-wise dues and payments summary"},
+            {"id": 4, "name": "Payment Status", "endpoint": "/payment-status", "description": "Paid/partial/unpaid salary breakdown"},
+            {"id": 5, "name": "Components Breakdown", "endpoint": "/components-breakdown", "description": "Earnings vs deductions breakdown"},
+            {"id": 6, "name": "Designation Summary", "endpoint": "/designation-summary", "description": "Salary grouped by designation"},
         ],
     }
 
