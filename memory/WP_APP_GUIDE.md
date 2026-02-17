@@ -323,3 +323,42 @@ progress status: On Track | Delayed
 slippage risk: CRITICAL | HIGH | MEDIUM
 excess recommendation: "Transfer to another site" | "Monitor"
 executed source: auto | manual
+
+################################################################################
+UPDATED: HELPER ENDPOINTS FOR ITEM PICKER + AUTO-FILL
+################################################################################
+
+ITEM SEARCH (for ItemPicker dropdown):
+  GET /api/masters/smart/items?search=Cement&limit=30
+  Response: {items: [{id, name, unit, code, category, ...}]}
+  - Searchable, paginated, debounce 300ms
+
+SITE ACHIEVED SUGGESTION (auto-fill achieved qty):
+  GET /api/work-programme/helpers/site-achieved-suggestion?site_id=X&item_id=X&month_from=2026-01&month_to=2026-03
+  Response: {item_id, site_id, suggested_qty, suggested_amt, qty_source: "site_movements"}
+
+LATEST PURCHASE RATE (auto-fill rate):
+  GET /api/work-programme/helpers/latest-rate?item_id=X&site_id=X
+  Response: {item_id, rate, rate_source: "site_latest"|"company_latest"|"master_default", source_detail, found}
+  Priority: site_latest > company_latest > master_default > manual
+
+SITE STOCK FOR TRANSFERS:
+  GET /api/site-transfers/available-stock/{site_id}
+  Response: {items: [{item_id, item_name, unit, available_quantity, avg_rate, value}]}
+
+TRANSFER LATEST RATE:
+  GET /api/site-transfers/latest-purchase-rate/{item_id}
+  Response: {item_id, latest_rate, latest_purchase_date, bill_no, site_name, found}
+
+MATERIAL VALIDATION:
+  POST /api/work-programme/stages/{id}/materials
+  - item_id MUST exist in Item Master (validated server-side)
+  - Invalid item_id → 400 "Item ID not found in Item Master. Select from dropdown."
+  - UOM auto-derived from Item Master
+
+KEY RULES:
+  1. NO free-text items allowed — must select from ItemPicker dropdown
+  2. item_id stored (not item_name) — for inventory matching
+  3. UOM auto from Item Master
+  4. Rate auto from latest purchase (site > company > default)
+  5. Achieved qty auto from site movements

@@ -1,21 +1,16 @@
-# CONSTRUCTION ERP — COMPLETE API REFERENCE
-# Total: 359 endpoints, 55 request schemas
+# CONSTRUCTION ERP — COMPLETE API REFERENCE (LATEST)
+# Total endpoints: 413
+# Updated: 2026-02-17
 
 ## CONNECTION
 ```
 BASE_URL: https://erp-spacex-hardened.preview.emergentagent.com
 SWAGGER: https://erp-spacex-hardened.preview.emergentagent.com/docs
-OPENAPI: https://erp-spacex-hardened.preview.emergentagent.com/openapi.json
-AUTH HEADER: Authorization: Bearer <token>
+OPENAPI: https://erp-spacex-hardened.preview.emergentagent.com/api/openapi-spec
+AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
+HEADER: Authorization: Bearer <token>
+TEST: code=3345 phone=9876543210
 ```
-
-## TEST CREDENTIALS
-```
-POST /api/auth/login  Body: {"company_code":"3345","phone":"9876543210"}
-Response: {"token":"eyJ...","user":{id,name,phone,is_owner,is_admin,permissions:[],assigned_site_ids:[]},"company":{id,name,code}}
-```
-
-## ALL ENDPOINTS
 
 ### Auth (19)
 ```
@@ -203,18 +198,26 @@ POST   /api/masters/vehicles                                              Body:V
 PUT    /api/masters/vehicles/{vehicle_id}                                vehicle_id:string(REQ) Body:VehicleRequest
 ```
 
-### Other (21)
+### Other (30)
 ```
 GET    /api/                                                             
 GET    /api/bank-accounts                                                
 POST   /api/bank-accounts                                                 Body:BankAccountRequest
 PUT    /api/bank-accounts/{account_id}                                   account_id:string(REQ) Body:BankAccountRequest
+GET    /api/bg                                                           
 POST   /api/cache/flush                                                  
 GET    /api/cache/stats                                                  
+GET    /api/dashboard                                                    
+GET    /api/docs/api-reference                                           
+GET    /api/docs/app-guide                                               
+GET    /api/docs/wp-guide                                                
+GET    /api/docs/wp-samples                                              
+GET    /api/fd                                                           
 GET    /api/health                                                       
 GET    /api/items                                                        category:str(opt)
 POST   /api/items                                                         Body:ItemRequest
 PUT    /api/items/{item_id}                                              item_id:string(REQ) Body:ItemRequest
+GET    /api/openapi-spec                                                 
 GET    /api/parties                                                      party_type:str(opt), status:str(opt)
 POST   /api/parties                                                       Body:PartyRequest
 GET    /api/parties/{party_id}                                           party_id:string(REQ)
@@ -222,6 +225,7 @@ PUT    /api/parties/{party_id}                                           party_i
 GET    /api/projects                                                     
 POST   /api/projects                                                      Body:ProjectRequest
 PUT    /api/projects/{project_id}                                        project_id:string(REQ) Body:ProjectRequest
+GET    /api/salary                                                       
 GET    /api/sites                                                        project_id:str(opt), status:str(opt)
 POST   /api/sites                                                         Body:SiteRequest
 PUT    /api/sites/{site_id}                                              site_id:string(REQ) Body:SiteRequest
@@ -435,10 +439,12 @@ GET    /api/site-transfer-reports/value-impact                           date_fr
 GET    /api/site-transfer-reports/warehouse-movement                     date_from:str(opt), date_to:str(opt)
 ```
 
-### Site Transfers (8)
+### Site Transfers (10)
 ```
 GET    /api/site-transfers                                               status:str(opt), source_site_id:str(opt), destination_site_id:str(opt), date_from:str(opt), date_to:str(opt), page:integer(opt), limit:integer(opt)
 POST   /api/site-transfers                                                Body:SiteTransferRequest
+GET    /api/site-transfers/available-stock/{site_id}                     site_id:string(REQ)
+GET    /api/site-transfers/latest-purchase-rate/{item_id}                item_id:string(REQ)
 GET    /api/site-transfers/{transfer_id}                                 transfer_id:string(REQ)
 POST   /api/site-transfers/{transfer_id}/approve                         transfer_id:string(REQ)
 POST   /api/site-transfers/{transfer_id}/close                           transfer_id:string(REQ)
@@ -492,11 +498,72 @@ POST   /api/{module}/{entity_id}/attachments                             module:
 DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:string(REQ), entity_id:string(REQ), filename:string(REQ)
 ```
 
+### WP Reports (11)
+```
+GET    /api/wp-reports/M1-target-vs-executed                             site_id:string(REQ), stage_id:str(opt)
+GET    /api/wp-reports/M2-material-by-stage                              site_id:string(REQ), item_name:str(opt)
+GET    /api/wp-reports/M3-monthly-trend                                  site_id:string(REQ)
+GET    /api/wp-reports/S1-stock-vs-planned                               site_id:string(REQ)
+GET    /api/wp-reports/S2-upcoming-need                                  site_id:string(REQ), window_months:integer(opt)
+GET    /api/wp-reports/S3-availability-risk                              site_id:string(REQ)
+GET    /api/wp-reports/S4-movement-variance                              site_id:string(REQ)
+GET    /api/wp-reports/S5-excess-stock                                   site_id:string(REQ)
+GET    /api/wp-reports/T1-planned-vs-achieved                            site_id:string(REQ), as_of_month:integer(opt)
+GET    /api/wp-reports/T2-slippage                                       site_id:string(REQ)
+GET    /api/wp-reports/catalog                                           
+```
+
+### Work Programme (32)
+```
+GET    /api/work-programme/approvals                                     status:string(opt)
+GET    /api/work-programme/helpers/latest-rate                           item_id:string(REQ), site_id:str(opt)
+GET    /api/work-programme/helpers/site-achieved-suggestion              site_id:string(REQ), item_id:string(REQ), month_from:str(opt), month_to:str(opt)
+POST   /api/work-programme/materials/manual-executed                      Body:ManualExecuted
+POST   /api/work-programme/materials/recalc-executed                     site_id:string(REQ)
+GET    /api/work-programme/site-config                                   site_id:string(REQ)
+PUT    /api/work-programme/site-config                                    Body:SiteConfigSave
+GET    /api/work-programme/sites/{site_id}/alerts                        site_id:string(REQ)
+POST   /api/work-programme/sites/{site_id}/apply-template/{template_id}  site_id:string(REQ), template_id:string(REQ)
+POST   /api/work-programme/sites/{site_id}/auto-progress                 site_id:string(REQ)
+POST   /api/work-programme/sites/{site_id}/cascade-check                 site_id:string(REQ)
+GET    /api/work-programme/sites/{site_id}/inventory-match               site_id:string(REQ)
+GET    /api/work-programme/sites/{site_id}/progress-snapshot             site_id:string(REQ), as_of_month:integer(opt)
+POST   /api/work-programme/sites/{site_id}/run-alerts                    site_id:string(REQ)
+GET    /api/work-programme/sites/{site_id}/schedule-summary              site_id:string(REQ)
+GET    /api/work-programme/sites/{site_id}/stages                        site_id:string(REQ)
+GET    /api/work-programme/sites/{site_id}/timeline-grid                 site_id:string(REQ)
+GET    /api/work-programme/stages                                        site_id:string(REQ)
+POST   /api/work-programme/stages                                        site_id:string(REQ) Body:StageCreate
+DELETE /api/work-programme/stages/{stage_id}                             stage_id:string(REQ)
+GET    /api/work-programme/stages/{stage_id}                             stage_id:string(REQ)
+PATCH  /api/work-programme/stages/{stage_id}                             stage_id:string(REQ) Body:StageUpdate
+GET    /api/work-programme/stages/{stage_id}/achieved-monthly            stage_id:string(REQ)
+PUT    /api/work-programme/stages/{stage_id}/achieved-monthly            stage_id:string(REQ) Body:AchievedMonthlySave
+GET    /api/work-programme/stages/{stage_id}/materials                   stage_id:string(REQ)
+POST   /api/work-programme/stages/{stage_id}/materials                   stage_id:string(REQ) Body:MaterialPlanCreate
+DELETE /api/work-programme/stages/{stage_id}/materials/{material_id}     stage_id:string(REQ), material_id:string(REQ)
+PATCH  /api/work-programme/stages/{stage_id}/materials/{material_id}     stage_id:string(REQ), material_id:string(REQ) Body:MaterialPlanUpdate
+GET    /api/work-programme/stages/{stage_id}/plan-monthly                stage_id:string(REQ)
+PUT    /api/work-programme/stages/{stage_id}/plan-monthly                stage_id:string(REQ) Body:PlanMonthlySave
+GET    /api/work-programme/templates                                     
+POST   /api/work-programme/templates                                     site_id:string(REQ) Body:TemplateCreate
+```
+
 ## ALL REQUEST BODY SCHEMAS
+### AchievedMonthlyCell
+```
+  month_no: integer [REQUIRED]
+  achieved_pct: number [REQUIRED]
+```
+
+### AchievedMonthlySave
+```
+  cells: array [REQUIRED]
+```
 
 ### ApproveStockCountRequest
 ```
-  approve: boolean default=True
+  approve: boolean
   remarks: string
 ```
 
@@ -504,7 +571,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ```
   user_id: string [REQUIRED]
   designation_id: string [REQUIRED]
-  assigned_site_ids: array of string default=[]
+  assigned_site_ids: array
 ```
 
 ### BGChargeCreate
@@ -512,7 +579,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   charge_date: string [REQUIRED]
   charge_type: string [REQUIRED]
   amount: number [REQUIRED]
-  gst_amount: number default=0
+  gst_amount: number
   payment_reference: string
   remarks: string
 ```
@@ -537,7 +604,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   account_no: string [REQUIRED]
   ifsc_code: string [REQUIRED]
   branch: string
-  opening_balance: number default=0.0
+  opening_balance: number
 ```
 
 ### BillLineRequest
@@ -545,13 +612,13 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   item_id: string
   item_name: string [REQUIRED]
   description: string
-  unit: string default=nos
-  quantity: number default=0.0
-  rate: number default=0.0
-  amount: number default=0.0
-  tax_percent: number default=0.0
-  tax_amount: number default=0.0
-  total_amount: number default=0.0
+  unit: string
+  quantity: number
+  rate: number
+  amount: number
+  tax_percent: number
+  tax_amount: number
+  total_amount: number
 ```
 
 ### BillRequest
@@ -562,19 +629,19 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   party_id: string [REQUIRED]
   party_type: string [REQUIRED]
   source_challan_id: string
-  line_items: array of obj default=[]
-  subtotal: number default=0.0
-  discount_type: string default=flat
-  discount_value: number default=0.0
-  discount_amount: number default=0.0
-  transport_charge: number default=0.0
-  labour_charge: number default=0.0
-  other_charge: number default=0.0
-  gst_percent: number default=0.0
-  gst_amount: number default=0.0
-  tax_amount: number default=0.0
-  total_amount: number default=0.0
-  grand_total: number default=0.0
+  line_items: array
+  subtotal: number
+  discount_type: string
+  discount_value: number
+  discount_amount: number
+  transport_charge: number
+  labour_charge: number
+  other_charge: number
+  gst_percent: number
+  gst_amount: number
+  tax_amount: number
+  total_amount: number
+  grand_total: number
   due_date: string
   remarks: string
 ```
@@ -593,10 +660,10 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ```
   item_id: string
   item_name: string [REQUIRED]
-  unit: string default=nos
-  quantity: number default=0.0
-  rate: number default=0.0
-  amount: number default=0.0
+  unit: string
+  quantity: number
+  rate: number
+  amount: number
   remarks: string
 ```
 
@@ -605,18 +672,18 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   challan_date: string [REQUIRED]
   site_id: string [REQUIRED]
   party_id: string
-  party_type: string default=supplier
+  party_type: string
   vehicle_no: string
-  line_items: array of obj default=[]
-  discount_type: string default=flat
-  discount_value: number default=0.0
-  discount_amount: number default=0.0
-  transport_charge: number default=0.0
-  labour_charge: number default=0.0
-  other_charge: number default=0.0
-  gst_percent: number default=0.0
-  gst_amount: number default=0.0
-  grand_total: number default=0.0
+  line_items: array
+  discount_type: string
+  discount_value: number
+  discount_amount: number
+  transport_charge: number
+  labour_charge: number
+  other_charge: number
+  gst_percent: number
+  gst_amount: number
+  grand_total: number
   remarks: string
 ```
 
@@ -638,7 +705,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ```
   consumption_date: string [REQUIRED]
   site_id: string [REQUIRED]
-  items: array of object [REQUIRED]
+  items: array [REQUIRED]
   issued_to: string
   work_description: string
   remarks: string
@@ -650,14 +717,14 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   code: string [REQUIRED]
   site_id: string
   parent_id: string
-  budget: number default=0.0
+  budget: number
 ```
 
 ### CreateStockCountRequest
 ```
   site_id: string [REQUIRED]
   count_date: string [REQUIRED]
-  items: array of obj [REQUIRED]
+  items: array [REQUIRED]
   remarks: string
 ```
 
@@ -672,8 +739,8 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ```
   name: string [REQUIRED]
   description: string
-  is_admin: boolean default=False
-  permissions: array of string default=[]
+  is_admin: boolean
+  permissions: array
 ```
 
 ### EmployeeSignupRequest
@@ -690,8 +757,8 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   equipment_type: string [REQUIRED]
   owner_type: string [REQUIRED]
   owner_party_id: string
-  hourly_rate: number default=0.0
-  daily_rate: number default=0.0
+  hourly_rate: number
+  daily_rate: number
   current_site_id: string
 ```
 
@@ -700,8 +767,8 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   name: string [REQUIRED]
   code: string
   parent_id: string
-  is_reimbursable: boolean default=False
-  requires_approval: boolean default=False
+  is_reimbursable: boolean
+  requires_approval: boolean
   gl_code: string
 ```
 
@@ -718,7 +785,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   purpose: string
   bill_ref: string
   challan_ref: string
-  payment_mode: string default=cash
+  payment_mode: string
   remarks: string
   attachment: string
 ```
@@ -731,7 +798,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   description: string [REQUIRED]
   party_id: string
   bank_account_id: string
-  is_cash: boolean default=True
+  is_cash: boolean
   amount: number [REQUIRED]
   remarks: string
 ```
@@ -740,15 +807,15 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ```
   report_name: string [REQUIRED]
   data: ? [REQUIRED]
-  format: string default=excel
+  format: string
 ```
 
 ### FDClose
 ```
   amount_received: number [REQUIRED]
-  interest_earned: number default=0
+  interest_earned: number
   close_date: string [REQUIRED]
-  interest_to_site: boolean default=True
+  interest_to_site: boolean
 ```
 
 ### FDCreate
@@ -770,7 +837,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   site_id: string [REQUIRED]
   party_id: string
   source_challan_id: string
-  items: array of object [REQUIRED]
+  items: array [REQUIRED]
   vehicle_no: string
   remarks: string
 ```
@@ -782,12 +849,12 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   ra_bill_no: string
   expected_amount: number
   gross_amount: number [REQUIRED]
-  tds_deduction: number default=0.0
-  gst_deduction: number default=0.0
-  retention_deduction: number default=0.0
-  other_deduction: number default=0.0
+  tds_deduction: number
+  gst_deduction: number
+  retention_deduction: number
+  other_deduction: number
   net_amount: number [REQUIRED]
-  payment_mode: string default=cheque
+  payment_mode: string
   cheque_no: string
   bank_account_id: string
   remarks: string
@@ -797,12 +864,12 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ```
   code: string [REQUIRED]
   description: string [REQUIRED]
-  gst_rate: number default=18.0
+  gst_rate: number
 ```
 
 ### HTTPValidationError
 ```
-  detail: array of obj
+  detail: array
 ```
 
 ### InterestEntryRequest
@@ -836,26 +903,26 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   item_id: string [REQUIRED]
   supplier_party_id: string [REQUIRED]
   unit_id: string
-  last_rate: number default=0.0
-  min_order_qty: number default=0.0
-  lead_time_days: integer default=0
-  is_preferred: boolean default=False
+  last_rate: number
+  min_order_qty: number
+  lead_time_days: integer
+  is_preferred: boolean
 ```
 
 ### ItemUnitMappingRequest
 ```
   item_id: string [REQUIRED]
   unit_id: string [REQUIRED]
-  is_primary: boolean default=False
-  conversion_factor: number default=1.0
+  is_primary: boolean
+  conversion_factor: number
 ```
 
 ### LabourCategoryRequest
 ```
   name: string [REQUIRED]
   code: string
-  daily_rate: number default=0.0
-  overtime_rate: number default=0.0
+  daily_rate: number
+  overtime_rate: number
 ```
 
 ### LoanRequest
@@ -876,13 +943,47 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   phone: string [REQUIRED]
 ```
 
+### ManualExecuted
+```
+  stage_id: string [REQUIRED]
+  item_id: string [REQUIRED]
+  item_name: string [REQUIRED]
+  uom: string
+  executed_qty: number
+  executed_amt: number
+  as_of_date: string
+```
+
+### MaterialPlanCreate
+```
+  item_id: string
+  item_name: string [REQUIRED]
+  uom: string
+  planned_qty: number
+  planned_amt: number
+  target_qty: number
+  target_amt: number
+  notes: string
+```
+
+### MaterialPlanUpdate
+```
+  item_name: string
+  uom: string
+  planned_qty: number
+  planned_amt: number
+  target_qty: number
+  target_amt: number
+  notes: string
+```
+
 ### P2DealCreate
 ```
   deal_date: string [REQUIRED]
   counterparty_party_id: string [REQUIRED]
   bill_amount: number [REQUIRED]
-  commission_type: string default=PERCENT
-  commission_rate_or_amount: number default=3.0
+  commission_type: string
+  commission_rate_or_amount: number
   notes: string
   attachment: string
 ```
@@ -892,7 +993,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   p2_deal_id: string [REQUIRED]
   receipt_date: string [REQUIRED]
   amount_received: number [REQUIRED]
-  mode: string default=bank
+  mode: string
   bank_account_id: string
   reference_no: string
   remarks: string
@@ -911,8 +1012,8 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   bank_name: string
   bank_account_no: string
   bank_ifsc: string
-  opening_balance: number default=0.0
-  opening_balance_type: string default=cr
+  opening_balance: number
+  opening_balance_type: string
   assigned_site_id: string
 ```
 
@@ -924,10 +1025,10 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   party_id: string [REQUIRED]
   party_type: string [REQUIRED]
   bank_account_id: string
-  is_cash: boolean default=False
+  is_cash: boolean
   amount: number [REQUIRED]
   reference_no: string
-  bill_references: array of string default=[]
+  bill_references: array
   remarks: string
 ```
 
@@ -936,16 +1037,27 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   name: string [REQUIRED]
   code: string [REQUIRED]
   description: string
-  applicable_party_types: array of string default=[]
-  is_active: boolean default=True
+  applicable_party_types: array
+  is_active: boolean
+```
+
+### PlanMonthlyCell
+```
+  month_no: integer [REQUIRED]
+  planned_pct: number [REQUIRED]
+```
+
+### PlanMonthlySave
+```
+  cells: array [REQUIRED]
 ```
 
 ### ProfitSettingsRequest
 ```
-  revenue_basis: string default=gross
-  party_type_rules: object default={}
-  cost_categories: object default={}
-  daily_kharch_category: string default=overhead
+  revenue_basis: string
+  party_type_rules: object
+  cost_categories: object
+  daily_kharch_category: string
 ```
 
 ### ProjectRequest
@@ -968,7 +1080,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   rate: number [REQUIRED]
   valid_from: string [REQUIRED]
   valid_to: string [REQUIRED]
-  min_qty: number default=0.0
+  min_qty: number
   max_qty: number
   terms: string
 ```
@@ -976,13 +1088,13 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 ### ReceivableEntryRequest
 ```
   party_id: string
-  party_type: string default=other
+  party_type: string
   site_id: string
   expected_amount: number [REQUIRED]
-  received_amount: number default=0
+  received_amount: number
   due_date: string
-  category: string default=
-  description: string default=
+  category: string
+  description: string
   remarks: string
 ```
 
@@ -994,7 +1106,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
 
 ### RunBackupRequest
 ```
-  confirm: boolean default=False
+  confirm: boolean
 ```
 
 ### SalaryEntry
@@ -1003,9 +1115,9 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   amount: number [REQUIRED]
   salary_month: string [REQUIRED]
   payment_date: string [REQUIRED]
-  payment_mode: string default=bank
+  payment_mode: string
   bank_account_id: string
-  is_cash: boolean default=False
+  is_cash: boolean
   remarks: string
   override_site_id: string
 ```
@@ -1024,6 +1136,13 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   remarks: string
 ```
 
+### SiteConfigSave
+```
+  site_id: string [REQUIRED]
+  total_months: integer
+  start_date: string
+```
+
 ### SitePartyMappingRequest
 ```
   site_id: string [REQUIRED]
@@ -1037,7 +1156,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   name: string [REQUIRED]
   code: string [REQUIRED]
   address: string
-  is_office: boolean default=False
+  is_office: boolean
 ```
 
 ### SiteTransferRequest
@@ -1045,7 +1164,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   transfer_date: string [REQUIRED]
   source_site_id: string [REQUIRED]
   destination_site_id: string [REQUIRED]
-  line_items: array of obj default=[]
+  line_items: array
   remarks: string
   vehicle_no: string
 ```
@@ -1056,9 +1175,24 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   staff_party_id: string [REQUIRED]
   amount: number [REQUIRED]
   bank_account_id: string
-  is_cash: boolean default=True
+  is_cash: boolean
   purpose: string
   remarks: string
+```
+
+### StageCreate
+```
+  stage_name: string [REQUIRED]
+  seq_no: integer
+  color: string
+```
+
+### StageUpdate
+```
+  stage_name: string
+  seq_no: integer
+  is_active: boolean
+  color: string
 ```
 
 ### StockCountItemRequest
@@ -1070,14 +1204,20 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   remarks: string
 ```
 
+### TemplateCreate
+```
+  name: string [REQUIRED]
+  description: string
+```
+
 ### TransferLineItem
 ```
   item_id: string
   item_name: string [REQUIRED]
-  unit: string default=nos
-  quantity: number default=0
-  rate: number default=0
-  amount: number default=0
+  unit: string
+  quantity: number
+  rate: number
+  amount: number
 ```
 
 ### UnitRequest
@@ -1085,13 +1225,13 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   name: string [REQUIRED]
   symbol: string [REQUIRED]
   unit_type: string [REQUIRED]
-  conversion_factor: number default=1.0
+  conversion_factor: number
   base_unit_id: string
 ```
 
 ### ValidationError
 ```
-  loc: array of obj [REQUIRED]
+  loc: array [REQUIRED]
   msg: string [REQUIRED]
   type: string [REQUIRED]
 ```
@@ -1110,18 +1250,18 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   wallet_type: string [REQUIRED]
   owner_id: string [REQUIRED]
   name: string [REQUIRED]
-  opening_balance: number default=0
+  opening_balance: number
 ```
 
 ### WidgetSettingsRequest
 ```
-  visible_widgets: array of string default=[]
+  visible_widgets: array
 ```
 
 ### WipeRequest
 ```
   confirmation_text: string [REQUIRED]
-  dry_run: boolean default=True
+  dry_run: boolean
 ```
 
 ### routers__inventory__AdjustmentRequest
@@ -1129,7 +1269,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   adjustment_date: string [REQUIRED]
   site_id: string [REQUIRED]
   adjustment_type: string [REQUIRED]
-  items: array of object [REQUIRED]
+  items: array [REQUIRED]
   remarks: string
 ```
 
@@ -1138,7 +1278,7 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   transfer_date: string [REQUIRED]
   from_site_id: string [REQUIRED]
   to_site_id: string [REQUIRED]
-  items: array of object [REQUIRED]
+  items: array [REQUIRED]
   remarks: string
 ```
 
@@ -1161,116 +1301,23 @@ DELETE /api/{module}/{entity_id}/attachments/{filename}                  module:
   attachment: string
 ```
 
-## ENUM VALUES
+## RESPONSE KEY MAPPING
 ```
-party_type: supplier | subcontractor | labour_contractor | staff | lender
-bill_type: supplier_bill | subcontractor_bill | labour_bill | staff_claim | office_expense | site_transfer_bill
-payment_type: supplier_payment | subcontractor_payment | labour_payment | staff_salary | staff_advance | staff_reimbursement
-checked_status: unchecked | checked | rejected
-fd_status: ACTIVE | MATURED | BROKEN | CLOSED
-bg_status: ACTIVE | CLOSED | EXPIRED | CLAIMED
-wallet_type: STAFF | SITE | HQ
-period: fy | q1 | q2 | q3 | q4 | ytd | last30 | last90 | custom
-unit_type: weight | volume | count | length | area
-commission_type: PERCENT | FLAT
-```
-
-## RESPONSE KEYS (what each list endpoint returns)
-```
-  /api/bills                                    -> bills
-  /api/challans                                 -> challans
-  /api/payments                                 -> payments
-  /api/expenses                                 -> expenses
-  /api/govt-receipts                            -> receipts
-  /api/parties                                  -> parties
-  /api/items                                    -> items
-  /api/sites                                    -> sites
-  /api/bank-accounts                            -> accounts
-  /api/loans                                    -> loans
-  /api/staff-advances                           -> advances
-  /api/users                                    -> users
-  /api/salary/entries                           -> entries
-  /api/checking/pending                         -> entries
-  /api/roznamcha/wallets                        -> wallets
-  /api/p2/deals                                 -> deals
-  /api/fd-bg/fd                                 -> fds
-  /api/fd-bg/bg                                 -> bgs
-  /api/site-transfers                           -> transfers
-  /api/inventory/stock                          -> stocks
-  /api/masters/smart/parties                    -> parties
-  /api/masters/smart/items                      -> items
-  /api/designations                             -> designations
-  /api/permissions                              -> permissions
-  /api/dashboard/stats                          -> {challans:{},bills:{},payments:{},expenses:{},receipts:{},total_unchecked,pending_users}
-  Paginated: {<key>:[...], total:N, page:N, limit:N, pages:N}
-  Detail: {bill:{...}} or {payment:{...}} etc
-  Create: {message:'...', <entity>:{...}}
-```
-
-## FILTER PATTERNS
-```
-Date: from_date=YYYY-MM-DD&to_date=YYYY-MM-DD (or date_from/date_to)
-Site: site_id=<uuid> or site_ids=<uuid1>,<uuid2> (comma-separated)
-Party: party_id=<uuid> or party_ids=<uuid1>,<uuid2>
-Pagination: page=1&limit=50
-Status: checked_status=unchecked|checked|rejected
-Search: search=<text> (smart dropdowns)
-All filters optional. Omit = return all.
-```
-### Work Programme (35)
-```
-GET    /api/work-programme/sites/{site_id}/stages               site_id:str(REQ)
-POST   /api/work-programme/sites/{site_id}/stages               site_id:str(REQ) Body:StageCreate
-GET    /api/work-programme/stages/{stage_id}                    stage_id:str(REQ)
-PUT    /api/work-programme/stages/{stage_id}                    stage_id:str(REQ) Body:StageUpdate
-DELETE /api/work-programme/stages/{stage_id}                    stage_id:str(REQ)
-POST   /api/work-programme/stages/{stage_id}/reorder            stage_id:str(REQ) Body:ReorderRequest
-GET    /api/work-programme/stages/{stage_id}/prerequisites      stage_id:str(REQ)
-POST   /api/work-programme/stages/{stage_id}/prerequisites      stage_id:str(REQ) Body:PrereqCreate
-PUT    /api/work-programme/prerequisites/{prereq_id}            prereq_id:str(REQ) Body:PrereqUpdate
-DELETE /api/work-programme/prerequisites/{prereq_id}            prereq_id:str(REQ)
-GET    /api/work-programme/sites/{site_id}/monthly-grid         site_id:str(REQ)
-POST   /api/work-programme/sites/{site_id}/monthly-grid         site_id:str(REQ) Body:MonthGridSave
-PUT    /api/work-programme/month-plans/{plan_id}                plan_id:str(REQ) Body:MonthPlanUpdate
-GET    /api/work-programme/sites/{site_id}/schedule-summary     site_id:str(REQ)
-GET    /api/work-programme/stages/{stage_id}/boq                stage_id:str(REQ)
-POST   /api/work-programme/stages/{stage_id}/boq                stage_id:str(REQ) Body:BOQItemCreate
-PUT    /api/work-programme/boq/{boq_id}                         boq_id:str(REQ) Body:BOQItemUpdate
-DELETE /api/work-programme/boq/{boq_id}                         boq_id:str(REQ)
-POST   /api/work-programme/stages/{stage_id}/boq/import         stage_id:str(REQ) Body:BOQImport
-POST   /api/work-programme/stages/{stage_id}/boq/copy-from      stage_id:str(REQ) Body:BOQCopyRequest
-GET    /api/work-programme/stages/{stage_id}/materials/{mi}     stage_id:str(REQ) mi:int(REQ)
-POST   /api/work-programme/stages/{stage_id}/materials/{mi}/expected    Body:MaterialBulk
-POST   /api/work-programme/stages/{stage_id}/materials/{mi}/target      Body:MaterialBulk
-POST   /api/work-programme/stages/{stage_id}/materials/{mi}/auto-calculate
-GET    /api/work-programme/stages/{stage_id}/achieved/{mi}      stage_id:str(REQ) mi:int(REQ)
-POST   /api/work-programme/stages/{stage_id}/achieved/{mi}      Body:AchievedBulk
-POST   /api/work-programme/sites/{site_id}/sync-achieved        month_label:str(REQ)
-GET    /api/work-programme/sites/{site_id}/reconciliation       month_label:str(opt)
-POST   /api/work-programme/achieved/{achieved_id}/reconcile     Body:ReconcileRequest
-GET    /api/work-programme/approvals                            site_id:str(opt) status:str(opt)
-POST   /api/work-programme/approvals/{approval_id}/decide       Body:ApprovalDecision
-GET    /api/work-programme/templates
-POST   /api/work-programme/templates                            site_id:str(REQ) Body:TemplateCreate
-POST   /api/work-programme/sites/{site_id}/apply-template/{tpl_id}
-```
-
-### WP Reports (15)
-```
-GET    /api/wp-reports/catalog
-GET    /api/wp-reports/site-progress            site_id:str(REQ)
-GET    /api/wp-reports/stage-progress           site_id:str(REQ) stage_id:str(opt)
-GET    /api/wp-reports/delay-analysis           site_id:str(REQ)
-GET    /api/wp-reports/boq-vs-actual            site_id:str(REQ) stage_id:str(opt)
-GET    /api/wp-reports/monthly-material-usage   site_id:str(REQ) item_id:str(opt)
-GET    /api/wp-reports/material-efficiency      site_id:str(REQ)
-GET    /api/wp-reports/earned-value             site_id:str(REQ)
-GET    /api/wp-reports/site-margin-impact       site_id:str(REQ)
-GET    /api/wp-reports/cashflow-forecast        site_id:str(REQ) months_ahead:int(opt)
-GET    /api/wp-reports/inventory-reconciliation site_id:str(REQ) month_label:str(opt)
-GET    /api/wp-reports/stock-vs-plan            site_id:str(REQ)
-GET    /api/wp-reports/supplier-performance
-GET    /api/wp-reports/kpi-dashboard            site_id:str(opt)
-GET    /api/wp-reports/multi-site-portfolio
-GET    /api/wp-reports/stage-burn-rate          site_id:str(REQ) stage_id:str(REQ)
+  /api/bills                                              → bills
+  /api/challans                                           → challans
+  /api/payments                                           → payments
+  /api/expenses                                           → expenses
+  /api/govt-receipts                                      → receipts
+  /api/sites                                              → sites
+  /api/parties                                            → parties
+  /api/items                                              → items
+  /api/bank-accounts                                      → accounts
+  /api/users                                              → users
+  /api/work-programme/stages?site_id=X                    → stages
+  /api/work-programme/stages/{id}/materials               → materials
+  /api/work-programme/sites/{id}/timeline-grid            → stages (with cells{})
+  /api/work-programme/sites/{id}/progress-snapshot        → stages + overall_*
+  /api/work-programme/sites/{id}/inventory-match          → items + short_count
+  /api/wp-reports/catalog                                 → sections
+  /api/wp-reports/*                                       → data[]
 ```
