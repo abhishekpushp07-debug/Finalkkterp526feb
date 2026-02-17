@@ -67,15 +67,16 @@ const WP_BOQPage = () => {
         <div><h1 className="text-xl font-bold text-slate-900">BOQ Management</h1><p className="text-sm text-slate-500">Total: {formatCurrency(siteTotal)}</p></div>
       </div>
       {stages.map(s => {
-        const d = boqData[s.id] || { boq_items: [], total_value: 0 };
+        const d = boqData[s.id] || { materials: [], boq_items: [], total_value: 0 };
+        const items = d.materials || d.boq_items || [];
         const isExp = expanded[s.id];
         return (
           <div key={s.id} className="glass-card overflow-hidden">
             <button onClick={() => setExpanded(prev => ({...prev, [s.id]: !prev[s.id]}))} className="w-full flex items-center justify-between p-4 hover:bg-slate-50">
               <div className="flex items-center gap-3">
                 {isExp ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                <span className="font-bold text-slate-800">{s.name}</span>
-                <span className="text-xs text-slate-500">{d.boq_items.length} items</span>
+                <span className="font-bold text-slate-800">{s.stage_name || s.name}</span>
+                <span className="text-xs text-slate-500">{items.length} items</span>
               </div>
               <span className="font-bold text-violet-600">{formatCurrency(d.total_value)}</span>
             </button>
