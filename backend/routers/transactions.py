@@ -177,9 +177,9 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
             await update_stock(
                 user["company_id"], request.site_id,
                 line.item_id or "", line.item_name, line.unit,
-                line.quantity, line.rate
+                line.quantity, line.rate, line.wp_stage_id
             )
-    # Create stock transaction record for traceability
+    # Create stock transaction record for traceability (with stage tagging)
     if request.line_items:
         stock_txn = {
             "id": str(uuid.uuid4()), "company_id": user["company_id"],
@@ -187,7 +187,7 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
             "txn_date": request.challan_date, "site_id": request.site_id,
             "project_id": site.get("project_id"), "party_id": request.party_id,
             "source_challan_id": challan["id"],
-            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount} for li in request.line_items if li.quantity > 0],
+            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount, "wp_stage_id": li.wp_stage_id} for li in request.line_items if li.quantity > 0],
             "total_amount": total_amount, "remarks": f"Auto from Challan {challan_no}",
             "checked_status": "unchecked", "created_by": user["id"],
             "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
