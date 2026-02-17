@@ -1,6 +1,6 @@
 {
-  "passed": 24,
-  "failed": 3,
+  "passed": 36,
+  "failed": 0,
   "details": [
     {
       "test": "Bill 1 created",
@@ -99,6 +99,60 @@
       "status": "PASS"
     },
     {
+      "test": "Payroll generated",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Salary gross for Amit Kumar",
+      "expected": 38500.0,
+      "actual": 38500.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Salary net for Amit Kumar",
+      "expected": 38500.0,
+      "actual": 38500.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site cost allocation 70%",
+      "expected": 26950.0,
+      "actual": 26950.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Site cost allocation 30%",
+      "expected": 11550.0,
+      "actual": 11550.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Partial payment recorded",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "test": "Slip balance after partial",
+      "expected": 19250.0,
+      "actual": 19250.0,
+      "status": "PASS"
+    },
+    {
+      "test": "Slip status = partial",
+      "expected": "partial",
+      "actual": "partial",
+      "status": "PASS"
+    },
+    {
+      "test": "Ledger outstanding",
+      "expected": 19250.0,
+      "actual": 19250.0,
+      "status": "PASS"
+    },
+    {
       "test": "System bill total >= our bills",
       "expected": true,
       "actual": true,
@@ -119,20 +173,20 @@
     {
       "test": "Salary register has data",
       "expected": true,
-      "actual": false,
-      "status": "FAIL"
+      "actual": true,
+      "status": "PASS"
     },
     {
       "test": "Salary register total_net > 0",
       "expected": true,
-      "actual": false,
-      "status": "FAIL"
+      "actual": true,
+      "status": "PASS"
     },
     {
       "test": "Site cost report has data",
       "expected": true,
-      "actual": false,
-      "status": "FAIL"
+      "actual": true,
+      "status": "PASS"
     },
     {
       "test": "Inventory by-site report has data",
