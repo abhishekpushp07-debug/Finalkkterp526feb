@@ -95,22 +95,28 @@ const WP_MatrixPage = () => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      // Save per stage (new API: PUT /stages/{id}/plan-monthly)
+      // Save per stage planned + achieved
       let errors = [];
       for (const row of grid.stages) {
+        // Save planned
         const cells = [];
         for (let mi = 1; mi <= totalMonths; mi++) {
           const val = editCells[`${row.stage_id}_${mi}`] || 0;
-          if (val > 0) {
-            cells.push({ month_no: mi, planned_pct: val });
-          }
+          if (val > 0) cells.push({ month_no: mi, planned_pct: val });
         }
         if (cells.length > 0) {
-          try {
-            await api.put(`/api/work-programme/stages/${row.stage_id}/plan-monthly`, { cells });
-          } catch (e) {
-            errors.push(`${row.stage_name || row.name}: ${e.response?.data?.detail || 'Failed'}`);
-          }
+          try { await api.put(`/api/work-programme/stages/${row.stage_id}/plan-monthly`, { cells }); }
+          catch (e) { errors.push(`${row.stage_name || row.name}: ${e.response?.data?.detail || 'Plan save failed'}`); }
+        }
+        // Save achieved
+        const aCells = [];
+        for (let mi = 1; mi <= totalMonths; mi++) {
+          const val = achievedCells[`${row.stage_id}_${mi}`] || 0;
+          if (val > 0) aCells.push({ month_no: mi, achieved_pct: val });
+        }
+        if (aCells.length > 0) {
+          try { await api.put(`/api/work-programme/stages/${row.stage_id}/achieved-monthly`, { cells: aCells }); }
+          catch (e) { errors.push(`${row.stage_name || row.name}: Achieved save failed`); }
         }
       }
       // Also save site config with total months
