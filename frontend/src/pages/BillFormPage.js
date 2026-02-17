@@ -13,6 +13,8 @@ import { SmartItemSelector, SmartPartySelector, SmartUnitSelector } from '../com
 import axios from 'axios';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
+const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const BillFormPage = () => {
   const { id } = useParams();
