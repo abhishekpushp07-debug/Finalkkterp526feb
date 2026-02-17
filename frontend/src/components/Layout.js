@@ -406,6 +406,20 @@ const Layout = () => {
                   ))}
                 </>
               )}
+
+              {/* Work Programme Section */}
+              <div className="pt-6 pb-2">
+                <span className="text-xs font-semibold text-violet-400 uppercase tracking-wider px-4">
+                  Work Programme
+                </span>
+              </div>
+              {wpNavItems.map((item) => (
+                <NavItem 
+                  key={item.path} 
+                  item={item}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
             </nav>
           </ScrollArea>
 
