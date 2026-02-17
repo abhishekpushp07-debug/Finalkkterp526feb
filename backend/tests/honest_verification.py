@@ -391,8 +391,8 @@ print("=" * 70)
 
 loans = api("GET", "/api/loans").json().get("loans",[])
 check("2 loans exist", 2, len(loans))
-bablu = next((l for l in loans if "Bablu" in l.get("lender_name","")), None)
-axis = next((l for l in loans if "Axis" in l.get("lender_name","")), None)
+bablu = next((l for l in loans if "Bablu" in str(l.get("lender_name",""))), None)
+axis = next((l for l in loans if "Axis" in str(l.get("lender_name",""))), None)
 if bablu:
     check("Bablu principal=90000000", 90000000, bablu["principal_amount"])
     check("Bablu rate=24%", 24, bablu["interest_rate"])
