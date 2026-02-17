@@ -368,6 +368,9 @@ app.include_router(site_transfers_router)
 from routers.reports_site_transfer import router as reports_site_transfer_router
 app.include_router(reports_site_transfer_router)
 
+from routers.kpi_site_transfer import router as kpi_site_transfer_router
+app.include_router(kpi_site_transfer_router)
+
 from routers.roznamcha import router as roznamcha_router
 app.include_router(roznamcha_router)
 
