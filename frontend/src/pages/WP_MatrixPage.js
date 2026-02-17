@@ -57,6 +57,11 @@ const WP_MatrixPage = () => {
     setEditCells(prev => ({ ...prev, [`${stageId}_${monthIdx}`]: v }));
   };
 
+  const handleAchievedChange = (stageId, monthIdx, value) => {
+    const v = Math.max(0, Math.min(100, parseFloat(value) || 0));
+    setAchievedCells(prev => ({ ...prev, [`${stageId}_${monthIdx}`]: v }));
+  };
+
   const getMonthLabel = (idx) => {
     if (!startMonth) return `M${idx}`;
     const [y, m] = startMonth.split('-').map(Number);
