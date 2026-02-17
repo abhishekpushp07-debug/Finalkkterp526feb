@@ -395,6 +395,35 @@ async def list_transfers(
     return {"transfers": docs, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 
 
+@router.get("/available-stock/{site_id}")
+async def get_site_available_stock(site_id: str, user: dict = Depends(get_current_user)):
+    """Get all stock items available at a site for transfers. Returns item, unit, quantity, avg_rate."""
+    cid = user["company_id"]
+    site = await db.sites.find_one({"id": site_id, "company_id": cid}, {"_id": 0})
+    if not site:
+        raise HTTPException(status_code=404, detail="Site not found")
+    stocks = await db.inventory_stock.find(
+        {"company_id": cid, "site_id": site_id, "quantity": {"$gt": 0}},
+        {"_id": 0}
+    ).to_list(5000)
+    return {
+        "site_id": site_id,
+        "site_name": site["name"],
+        "items": [
+            {
+                "item_id": s.get("item_id", ""),
+                "item_name": s.get("item_name", ""),
+                "unit": s.get("unit", "nos"),
+                "available_quantity": round(s.get("quantity", 0), 3),
+                "avg_rate": round(s.get("avg_rate", 0), 2),
+                "value": round(s.get("value", 0), 2),
+            }
+            for s in stocks
+        ],
+        "total_items": len(stocks),
+    }
+
+
 @router.get("/{transfer_id}")
 async def get_transfer(transfer_id: str, user: dict = Depends(get_current_user)):
     t = await db.site_transfers_v2.find_one({"id": transfer_id, "company_id": user["company_id"]}, {"_id": 0})
