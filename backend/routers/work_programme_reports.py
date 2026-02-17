@@ -351,3 +351,111 @@ async def m3_monthly_trend(site_id: str, user: dict = Depends(get_current_user))
         r["variance"] = round(r["executed_consumption"] - r["target_consumption"], 2)
         rows.append(r)
     return {"report_name": "M3: Monthly Consumption Trend vs Target", "data": rows}
+
+
+# ═══ STAGE-WISE INVENTORY REPORTS (3 new) ═══
+
+@router.get("/R1-stage-stock-summary")
+async def r1_stage_stock_summary(site_id: str, user: dict = Depends(get_current_user)):
+    """R1: Stage-wise Stock Summary (site+stage+item breakdown)."""
+    cid = user["company_id"]
+    # Get all stock transactions with stage tagging
+    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).to_list(500)
+    stage_map = {s["id"]: s["stage_name"] for s in stages}
+    stage_map["unassigned"] = "Unassigned"
+    # Aggregate by stage+item
+    agg = {}
+    for txn in txns:
+        for ti in txn.get("items", []):
+            sid = ti.get("wp_stage_id") or txn.get("wp_stage_id") or "unassigned"
+            iname = ti.get("item_name", "?")
+            k = f"{sid}_{iname}"
+            if k not in agg:
+                agg[k] = {"stage_id": sid, "stage_name": stage_map.get(sid, sid), "item_name": iname,
+                          "unit": ti.get("unit", "nos"), "received_qty": 0, "issued_qty": 0, "rate": ti.get("rate", 0)}
+            qty = ti.get("quantity", 0)
+            if qty > 0: agg[k]["received_qty"] += qty
+            else: agg[k]["issued_qty"] += abs(qty)
+            agg[k]["rate"] = ti.get("rate", 0) or agg[k]["rate"]
+    rows = []
+    for v in agg.values():
+        avail = v["received_qty"] - v["issued_qty"]
+        rows.append({**v, "available_qty": round(avail, 3), "value": round(avail * v["rate"], 2)})
+    rows.sort(key=lambda x: (x["stage_name"], x["item_name"]))
+    return {"report_name": "R1: Stage-wise Stock Summary", "data": rows}
+
+
+@router.get("/R2-stage-material-inflow")
+async def r2_stage_material_inflow(site_id: str, stage_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """R2: Stage-wise Material Inflow (bills/challans/transfers grouped by stage)."""
+    cid = user["company_id"]
+    q = {"company_id": cid, "site_id": site_id}
+    if date_from: q["bill_date"] = {"$gte": date_from}
+    if date_to: q.setdefault("bill_date", {})["$lte"] = date_to
+    bills = await db.bills.find(q, {"_id": 0, "bill_no": 1, "bill_date": 1, "party_name": 1, "line_items": 1}).to_list(10000)
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
+    stage_map = {s["id"]: s["stage_name"] for s in stages}
+    rows = []
+    for b in bills:
+        for li in b.get("line_items", []):
+            sid = li.get("wp_stage_id", "unassigned")
+            if stage_id and sid != stage_id: continue
+            rows.append({
+                "stage_name": stage_map.get(sid, "Unassigned"), "stage_id": sid,
+                "bill_no": b.get("bill_no", ""), "bill_date": b.get("bill_date", ""),
+                "party_name": b.get("party_name", ""), "item_name": li.get("item_name", ""),
+                "quantity": li.get("quantity", 0), "rate": li.get("rate", 0), "amount": li.get("amount", 0),
+            })
+    rows.sort(key=lambda x: (x["stage_name"], x["bill_date"]))
+    return {"report_name": "R2: Stage-wise Material Inflow", "data": rows}
+
+
+@router.get("/R3-stage-consumption-vs-target")
+async def r3_stage_consumption_vs_target(site_id: str, user: dict = Depends(get_current_user)):
+    """R3: Stage-wise Consumption vs WP Target (joins WP target with stage-tagged achieved)."""
+    cid = user["company_id"]
+    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
+    stage_map = {s["id"]: s["stage_name"] for s in stages}
+    # Get stage-tagged stock transactions
+    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    # Aggregate achieved by stage+item
+    achieved = {}
+    for txn in txns:
+        for ti in txn.get("items", []):
+            sid = ti.get("wp_stage_id") or txn.get("wp_stage_id") or "unassigned"
+            iid = ti.get("item_id") or ti.get("item_name", "")
+            k = f"{sid}_{iid}"
+            if k not in achieved: achieved[k] = {"qty": 0, "amt": 0}
+            achieved[k]["qty"] += abs(ti.get("quantity", 0))
+            achieved[k]["amt"] += abs(ti.get("quantity", 0)) * ti.get("rate", 0)
+    # Get site latest rates for amount variance
+    rate_cache = {}
+    bills = await db.bills.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "line_items": 1, "bill_date": 1}).sort("bill_date", -1).to_list(5000)
+    for b in bills:
+        for li in b.get("line_items", []):
+            iid = li.get("item_id") or li.get("item_name", "")
+            if iid not in rate_cache: rate_cache[iid] = li.get("rate", 0)
+    rows = []
+    for m in materials:
+        sid = m["stage_id"]
+        iid = m.get("item_id") or m.get("item_name", "")
+        k = f"{sid}_{iid}"
+        ach = achieved.get(k, {"qty": 0, "amt": 0})
+        site_rate = rate_cache.get(iid, 0)
+        target_amt = m.get("target_qty", 0) * site_rate if site_rate else m.get("target_amt", 0)
+        achieved_amt = ach["qty"] * site_rate if site_rate else ach["amt"]
+        vq = round(ach["qty"] - m.get("target_qty", 0), 3)
+        va = round(achieved_amt - target_amt, 2)
+        rows.append({
+            "stage_name": stage_map.get(sid, "?"), "item_name": m.get("item_name", ""),
+            "uom": m.get("uom", "nos"), "site_rate": site_rate,
+            "target_qty": m.get("target_qty", 0), "target_amt": round(target_amt, 2),
+            "achieved_qty": round(ach["qty"], 3), "achieved_amt": round(achieved_amt, 2),
+            "variance_qty": vq, "variance_amt": va,
+            "qty_status": "Excess" if vq > 0 else "Short" if vq < 0 else "OK",
+            "amt_status": "Overbudget" if va > 0 else "Underbudget" if va < 0 else "OK",
+        })
+    return {"report_name": "R3: Stage-wise Consumption vs WP Target", "data": rows}
+
