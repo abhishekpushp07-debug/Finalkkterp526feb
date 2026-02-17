@@ -78,11 +78,11 @@ const CompanySignupPage = () => {
       <div className="w-full max-w-md">
         <div className="glass-card p-8">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center">
-              <Building2 className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-purple-600 to-orange-500 flex items-center justify-center shadow-lg">
+              <span className="text-2xl font-black text-white tracking-tight">SP</span>
             </div>
             <h1 className="text-2xl font-bold text-slate-800">Create Company</h1>
-            <p className="text-slate-500 mt-2">Register your construction business</p>
+            <p className="text-slate-500 mt-2">Register on sitepe</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
