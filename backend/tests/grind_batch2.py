@@ -130,7 +130,7 @@ if loans:
     # Monthly interest: 90000000 * 24/100 / 12 = 1800000
     monthly_interest = 90000000 * 24 / 100 / 12  # = 1800000
     print(f"  Bablu Sharma: 9Cr@24%pa, monthly = 90000000*24%/12 = {monthly_interest}")
-    ri = p(f"/api/loans/{lid}/interest-entries", {"interest_date": "2026-02-28", "amount": monthly_interest, "remarks": "Feb 2026 interest"})
+    ri = p(f"/api/loans/{lid}/interest-entries", {"period_label": "Feb 2026", "interest_due": monthly_interest, "interest_paid": 0, "remarks": "Feb 2026 interest"})
     ok("Interest entry HTTP=200", 200, ri.status_code)
     # Verify
     ints = g(f"/api/loans/{lid}/interest-entries").json()
