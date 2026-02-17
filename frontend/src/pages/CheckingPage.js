@@ -10,6 +10,10 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
+import { useSite } from '../context/SiteContext';
+import { Input } from '../components/ui/input';
+import { AdvancedFilters } from '../components/AdvancedFilters';
+import { Search } from 'lucide-react';
 
 const COOLDOWN_SECONDS = 30;
 
