@@ -37,7 +37,7 @@ async def deal_summary(party_ids: Optional[str] = None, status: Optional[str] = 
     total_recv = sum(d.get("received_total", 0) for d in deals)
     total_pend = sum(d.get("pending_amount", 0) for d in deals)
 
-    data = [{"deal_date": d["deal_date"], "party": d.get("counterparty_name", ""), "bill_amount": d["bill_amount"], "commission": d["commission_amount"], "net_receivable": d["net_receivable_amount"], "pending": d.get("pending_amount", 0)} for d in deals]
+    data = [{"deal_date": d.get("deal_date", ""), "party": d.get("counterparty_name", d.get("party_name", "")), "bill_amount": d.get("bill_amount", d.get("amount", 0)), "commission": d.get("commission_amount", 0), "net_receivable": d.get("net_receivable_amount", 0), "pending": d.get("pending_amount", 0)} for d in deals]
     return {
         "report_name": "P2 Deal Summary",
         "tiles": {"total_bill": total_bill, "total_commission": total_comm, "net_receivable": total_net, "received": total_recv, "pending": total_pend},
