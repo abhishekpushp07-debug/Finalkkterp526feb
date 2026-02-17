@@ -269,6 +269,28 @@ async def get_wp_samples():
     except Exception:
         return {"error": "File not found"}
 
+
+# ── CONVENIENCE ALIASES (prevent 404 on common shorthand paths) ──
+from fastapi.responses import RedirectResponse
+
+@api_router.get("/dashboard")
+async def dashboard_alias(user: dict = Depends(get_current_user)):
+    """Alias: redirects to /api/dashboard/stats"""
+    return RedirectResponse(url="/api/dashboard/stats", status_code=307)
+
+@api_router.get("/salary")
+async def salary_alias(user: dict = Depends(get_current_user)):
+    return RedirectResponse(url="/api/salary/entries", status_code=307)
+
+@api_router.get("/fd")
+async def fd_alias(user: dict = Depends(get_current_user)):
+    return RedirectResponse(url="/api/fd-bg/fd", status_code=307)
+
+@api_router.get("/bg")
+async def bg_alias(user: dict = Depends(get_current_user)):
+    return RedirectResponse(url="/api/fd-bg/bg", status_code=307)
+
+
 @api_router.get("/cache/stats")
 async def cache_stats(user: dict = Depends(get_current_user)):
     from cache import report_cache
