@@ -121,7 +121,7 @@ async def create_site_transfer(request: SiteTransferRequest, user: dict = Depend
         "source_site_name": src["name"],
         "destination_site_id": request.destination_site_id,
         "destination_site_name": dst["name"],
-        "line_items": [li.model_dump() for li in request.line_items],
+        "line_items": processed_items,
         "total_amount": total,
         "vehicle_no": request.vehicle_no,
         "remarks": request.remarks,
