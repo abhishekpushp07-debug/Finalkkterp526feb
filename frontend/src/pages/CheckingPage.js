@@ -46,6 +46,27 @@ const CheckingPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadEntries(); }, [moduleFilter]);
 
+  // Client-side advanced filtering
+  useEffect(() => {
+    let result = [...entries];
+    if (siteFilter) result = result.filter(e => e.site_id === siteFilter || (e.site_name || '').toLowerCase().includes(siteFilter.toLowerCase()));
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(e =>
+        (e.ref_no || '').toLowerCase().includes(q) ||
+        (e.party_name || '').toLowerCase().includes(q) ||
+        (e.site_name || '').toLowerCase().includes(q) ||
+        (e.description || '').toLowerCase().includes(q) ||
+        (e.remarks || '').toLowerCase().includes(q)
+      );
+    }
+    if (dateFrom) result = result.filter(e => (e.date || '') >= dateFrom);
+    if (dateTo) result = result.filter(e => (e.date || '') <= dateTo);
+    if (amountMin) result = result.filter(e => (e.amount || 0) >= parseFloat(amountMin));
+    if (amountMax) result = result.filter(e => (e.amount || 0) <= parseFloat(amountMax));
+    setFilteredEntries(result);
+  }, [entries, siteFilter, searchQuery, dateFrom, dateTo, amountMin, amountMax]);
+
   const loadEntries = async () => {
     setLoading(true);
     try {
