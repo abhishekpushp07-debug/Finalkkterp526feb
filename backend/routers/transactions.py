@@ -307,16 +307,16 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
                 await update_stock(
                     user["company_id"], request.site_id,
                     line.item_id or "", line.item_name, line.unit,
-                    line.quantity, line.rate
+                    line.quantity, line.rate, line.wp_stage_id
                 )
-        # Stock transaction for traceability
+        # Stock transaction for traceability (with stage tagging)
         stock_txn = {
             "id": str(uuid.uuid4()), "company_id": user["company_id"],
             "txn_no": bill_no, "txn_type": "bill_receive",
             "txn_date": request.bill_date, "site_id": request.site_id,
             "project_id": site.get("project_id"), "party_id": request.party_id,
             "source_bill_id": bill["id"],
-            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount} for li in request.line_items if li.quantity > 0],
+            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount, "wp_stage_id": li.wp_stage_id} for li in request.line_items if li.quantity > 0],
             "total_amount": request.grand_total or request.total_amount,
             "remarks": f"Auto from Bill {bill_no}",
             "checked_status": "unchecked", "created_by": user["id"],
