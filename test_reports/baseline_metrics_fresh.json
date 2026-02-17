@@ -1,0 +1,159 @@
+{
+  "timestamp": 1771324793.0175636,
+  "endpoints": {
+    "/api/health": {
+      "p50": 11,
+      "p95": 12
+    },
+    "/api/dashboard/stats": {
+      "p50": 13,
+      "p95": 19
+    },
+    "/api/dashboard/analytics": {
+      "p50": 37,
+      "p95": 42
+    },
+    "/api/bills": {
+      "p50": 14,
+      "p95": 15
+    },
+    "/api/challans": {
+      "p50": 13,
+      "p95": 14
+    },
+    "/api/payments": {
+      "p50": 14,
+      "p95": 15
+    },
+    "/api/expenses": {
+      "p50": 14,
+      "p95": 14
+    },
+    "/api/govt-receipts": {
+      "p50": 13,
+      "p95": 14
+    },
+    "/api/sites": {
+      "p50": 13,
+      "p95": 14
+    },
+    "/api/users": {
+      "p50": 13,
+      "p95": 13
+    },
+    "/api/parties": {
+      "p50": 13,
+      "p95": 14
+    },
+    "/api/items": {
+      "p50": 12,
+      "p95": 13
+    },
+    "/api/bank-accounts": {
+      "p50": 12,
+      "p95": 12
+    },
+    "/api/masters/smart/parties?search=a&limit=20": {
+      "p50": 13,
+      "p95": 15
+    },
+    "/api/masters/smart/items?search=a&limit=20": {
+      "p50": 13,
+      "p95": 63
+    },
+    "/api/simple-reports/catalog": {
+      "p50": 12,
+      "p95": 14
+    },
+    "/api/reports/catalog": {
+      "p50": 12,
+      "p95": 16
+    },
+    "/api/outstanding/payables": {
+      "p50": 15,
+      "p95": 16
+    },
+    "/api/outstanding/receivables": {
+      "p50": 15,
+      "p95": 15
+    },
+    "/api/salary/entries": {
+      "p50": 14,
+      "p95": 14
+    },
+    "/api/loans": {
+      "p50": 13,
+      "p95": 14
+    },
+    "/api/staff-advances": {
+      "p50": 13,
+      "p95": 13
+    },
+    "/api/work-programme/templates": {
+      "p50": 13,
+      "p95": 14
+    },
+    "/api/wp-reports/catalog": {
+      "p50": 13,
+      "p95": 13
+    },
+    "/api/admin/backups": {
+      "p50": 15,
+      "p95": 16
+    }
+  },
+  "erp_snapshot": {
+    "audit_logs": 231,
+    "backup_logs": 12,
+    "bank_accounts": 1,
+    "bg_charges": 0,
+    "bg_expenses": 0,
+    "bg_master": 1,
+    "bills": 6,
+    "challans": 6,
+    "companies": 4,
+    "designations": 28,
+    "equipment": 0,
+    "expense_categories": 0,
+    "expenses": 3,
+    "fd_income": 0,
+    "fd_master": 1,
+    "govt_receipts": 4,
+    "hsn_codes": 0,
+    "interest_entries": 0,
+    "inventory_stock": 5,
+    "item_categories": 0,
+    "item_supplier_mappings": 0,
+    "item_unit_mappings": 0,
+    "items": 2,
+    "labour_categories": 0,
+    "loans": 1,
+    "number_series": 12,
+    "p2_deals": 0,
+    "p2_expenses": 0,
+    "p2_receipts": 0,
+    "parties": 5,
+    "payment_types": 0,
+    "payments": 4,
+    "permissions": 216,
+    "profit_settings": 0,
+    "projects": 4,
+    "receivable_entries": 0,
+    "roznamcha_entries": 3,
+    "roznamcha_expenses": 1,
+    "roznamcha_wallets": 2,
+    "salary_entries": 1,
+    "saved_filters": 0,
+    "site_party_mappings": 0,
+    "site_transfers_v2": 2,
+    "sites": 7,
+    "staff_advances": 1,
+    "stock_counts": 0,
+    "stock_transactions": 9,
+    "stock_transfers": 0,
+    "units": 0,
+    "user_settings": 0,
+    "users": 6,
+    "vehicles": 0
+  }
+}
