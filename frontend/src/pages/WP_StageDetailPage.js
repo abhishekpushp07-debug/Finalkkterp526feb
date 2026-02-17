@@ -84,8 +84,8 @@ const WP_StageDetailPage = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-slate-200">
-        {[{k:'info',l:'Info',i:FileText},{k:'prereqs',l:`Prerequisites (${prerequisites.length})`,i:Lock},{k:'boq',l:`BOQ (${boq_items.length})`,i:Package},{k:'schedule',l:'Schedule',i:Calendar}].map(t => (
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto">
+        {[{k:'info',l:'Info',i:FileText},{k:'prereqs',l:`Prerequisites (${prerequisites.length})`,i:Lock},{k:'boq',l:`BOQ (${boq_items.length})`,i:Package},{k:'schedule',l:'Schedule',i:Calendar},{k:'materials',l:'Materials',i:Target},{k:'history',l:'History',i:Clock}].map(t => (
           <button key={t.k} onClick={() => setTab(t.k)} className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${tab === t.k ? 'border-violet-500 text-violet-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
             <t.i className="w-4 h-4" />{t.l}
           </button>
