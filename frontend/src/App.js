@@ -72,6 +72,15 @@ import FDBGReportsPage from './pages/FDBGReportsPage';
 import P2ReportsPage from './pages/P2ReportsPage';
 import SalaryEntryPage from './pages/SalaryEntryPage';
 import BackupPage from './pages/BackupPage';
+import WP_OverviewPage from './pages/WP_OverviewPage';
+import WP_MatrixPage from './pages/WP_MatrixPage';
+import WP_StageDetailPage from './pages/WP_StageDetailPage';
+import WP_BOQPage from './pages/WP_BOQPage';
+import WP_MaterialPlanningPage from './pages/WP_MaterialPlanningPage';
+import WP_ReconciliationPage from './pages/WP_ReconciliationPage';
+import WP_ReportsPage from './pages/WP_ReportsPage';
+import WP_ApprovalsPage from './pages/WP_ApprovalsPage';
+import WP_TemplatePage from './pages/WP_TemplatePage';
 
 // Layout & Components
 import Layout from './components/Layout';
