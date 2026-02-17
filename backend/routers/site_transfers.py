@@ -563,6 +563,28 @@ async def transfer_accounting_summary(date_from: Optional[str] = None, date_to: 
     cid = user["company_id"]
     q = {"company_id": cid}
     if date_from: q["entry_date"] = {"$gte": date_from}
+    if date_to: q.setdefault("entry_date", {})["$lte"] = date_to
+    entries = await db.transfer_accounting.find(q, {"_id": 0}).to_list(5000)
+
+    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    site_map = {s["id"]: s["name"] for s in sites}
+
+    summary = {}
+    for e in entries:
+        sid = e["site_id"]
+        if sid not in summary:
+            summary[sid] = {"site_name": site_map.get(sid, sid), "income": 0, "cost": 0, "transfers": 0}
+        if e["entry_type"] == "income_from_transfer":
+            summary[sid]["income"] += e.get("amount", 0)
+        else:
+            summary[sid]["cost"] += e.get("amount", 0)
+        summary[sid]["transfers"] += 1
+
+    rows = sorted(summary.values(), key=lambda x: -(x["income"] + x["cost"]))
+    for r in rows:
+        r["net"] = r["income"] - r["cost"]
+    return {"data": rows, "report_name": "Cross-Site Transfer Accounting Summary"}
+
 
 @router.get("/accounting/valuation-report")
 async def transfer_valuation_report(site_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
@@ -591,26 +613,4 @@ async def transfer_valuation_report(site_id: Optional[str] = None, date_from: Op
                 "amount": li.get("amount", 0),
             })
     return {"data": rows, "total": len(rows), "report_name": "Site Transfer Valuation Report"}
-
-    if date_to: q.setdefault("entry_date", {})["$lte"] = date_to
-    entries = await db.transfer_accounting.find(q, {"_id": 0}).to_list(5000)
-
-    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    site_map = {s["id"]: s["name"] for s in sites}
-
-    summary = {}
-    for e in entries:
-        sid = e["site_id"]
-        if sid not in summary:
-            summary[sid] = {"site_name": site_map.get(sid, sid), "income": 0, "cost": 0, "transfers": 0}
-        if e["entry_type"] == "income_from_transfer":
-            summary[sid]["income"] += e.get("amount", 0)
-        else:
-            summary[sid]["cost"] += e.get("amount", 0)
-        summary[sid]["transfers"] += 1
-
-    rows = sorted(summary.values(), key=lambda x: -(x["income"] + x["cost"]))
-    for r in rows:
-        r["net"] = r["income"] - r["cost"]
-    return {"data": rows, "report_name": "Cross-Site Transfer Accounting Summary"}
 
