@@ -21,19 +21,28 @@ Multi-company ERP named "Site Pe" for government contractors. Features include B
 ### Work Programme Module (Complete - Rebuilt V2)
 - Stage-month overlap planning (no BOQ)
 - Stage-wise material planning (Planned/Target/Executed)
-- 10 specific reports
-- Inventory matching (READ-ONLY from ERP)
-- Templates and alerts
+- 10 specific reports, Inventory matching, Templates and alerts
 
 ### Site-to-Site Transfer (Complete - Rebuilt Feb 2026)
-- **Source stock-driven item picker**: Items from source site stock only
-- **Unit auto-lock**: From source stock record
-- **Company-wide rate auto-fetch**: Latest purchase bill across all sites
-- **Depreciation/Appreciation**: Adjustment type + percentage + editable final rate
-- **Stock movements**: Source site stock decreases, destination increases
-- **Accounting entries**: Income for source site, Cost for destination site
-- **WP stage-material enforcement**: Popup to add material to destination stage if missing
-- **Full lifecycle**: Create → Approve → Dispatch → Receive → Close (or Quick-Complete)
+- Source stock-driven item picker (items from source site stock only)
+- Unit auto-lock from source stock, quantity validation
+- Company-wide rate auto-fetch from latest purchase bill
+- Depreciation/Appreciation adjustment (type + %, editable final rate)
+- Stock movements: source decreases, destination increases
+- Accounting entries: income for source, cost for destination
+- WP stage-material enforcement popup for destination site
+- Full lifecycle: Create → Approve → Dispatch → Receive → Close (or Quick-Complete)
+
+### Site Transfer KPI Dashboard (Complete - Feb 2026)
+8 KPI reports with advanced filters (date range, source/dest site, item, status):
+1. **Transfer Summary** — Total transfers, value, quantity, by status + monthly trend
+2. **Site-wise Net Volume** — Each site's sent vs received with net value
+3. **Item-wise Register** — Most transferred items by qty, value, frequency
+4. **Income from Transfers** — Source site income breakdown
+5. **Cost from Transfers** — Destination site cost breakdown
+6. **Valuation Impact** — Depreciation/appreciation impact on values
+7. **Transfer Ageing** — Pending/stuck transfers with 5 ageing buckets
+8. **Stock Utilization** — % of source stock transferred out per site/item
 
 ### Branding (Complete)
 - Rebranded to "Site Pe" with custom logo
@@ -42,9 +51,8 @@ Multi-company ERP named "Site Pe" for government contractors. Features include B
 1. `site_stages_dropdown` had NO return statement — fixed
 2. `transfer_accounting_summary` function body was split across two routes — fixed
 3. `quick-complete` endpoint was missing accounting entries — fixed
-4. Frontend transfer form used global item list instead of source stock — rebuilt entirely
-5. Transfer form had no depreciation/appreciation fields — added
-6. Transfer form had no auto-rate-fetch from company-wide bills — added
+4. Frontend transfer form used global item list instead of source stock — rebuilt
+5. Transfer form had no depreciation/appreciation or auto-rate-fetch — added
 
 ## Test Credentials
 - **Sharma Construction**: code=3345, phone=9876543210
