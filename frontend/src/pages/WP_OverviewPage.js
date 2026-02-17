@@ -78,6 +78,36 @@ const WP_OverviewPage = () => {
             <div className="glass-card p-4 text-center border-2 border-violet-200"><p className="text-xs text-slate-500 uppercase">Overall</p><p className="text-2xl font-bold text-violet-600 mt-1">{summary.overall_percent}%</p></div>
           </div>
 
+          {/* Action Buttons */}
+          {siteId && summary && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/auto-progress`); toast.success(r.data.message); load(siteId); }} data-testid="wp-auto-progress">
+                <CheckCircle className="w-4 h-4 mr-1" />Auto-Progress
+              </Button>
+              <Button variant="outline" size="sm" onClick={async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/cascade-check`); toast.success(`${r.data.delayed_stages} delayed, ${r.data.cascaded_stages.length} cascaded`); load(siteId); }} data-testid="wp-cascade">
+                <AlertTriangle className="w-4 h-4 mr-1" />Cascade Check
+              </Button>
+              <Button variant="outline" size="sm" onClick={async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/run-alerts`); toast.success(`${r.data.alerts_generated} alerts generated`); load(siteId); }} data-testid="wp-run-alerts">
+                <Clock className="w-4 h-4 mr-1" />Run Alerts
+              </Button>
+            </div>
+          )}
+
+          {/* Alert Badges */}
+          {data?.alerts?.unread > 0 && (
+            <div className="glass-card p-4 border-l-4 border-amber-400 bg-amber-50">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <p className="font-medium text-amber-800">{data.alerts.unread} unread alert(s)</p>
+              </div>
+              <div className="mt-2 space-y-1">
+                {data.alerts.alerts?.filter(a => !a.is_read).slice(0, 5).map(a => (
+                  <p key={a.id} className="text-xs text-amber-700">{a.severity === 'critical' ? '🔴' : a.severity === 'high' ? '🟠' : '🟡'} {a.message}</p>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Quick Actions */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button onClick={() => navigate(`/work-programme/matrix/${siteId}`)} className="glass-card p-6 text-left hover:shadow-lg transition-shadow group" data-testid="wp-go-matrix">
