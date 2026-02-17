@@ -139,9 +139,6 @@ class BOQImport(BaseModel):
 def _now():
     return datetime.now(timezone.utc).isoformat()
 
-def _uuid():
-    return str(uuid_mod.uuid4())
-
 # ═══════════════════════════════════════════
 # 2.1 STAGE MANAGEMENT
 # ═══════════════════════════════════════════
