@@ -87,15 +87,17 @@ print("\n" + "=" * 70)
 print("PHASE 11: ALL PARTY LEDGERS")
 print("=" * 70)
 
-# Supplier 1: bills=6041000, paid=2000000, balance=4041000
+# Supplier 1: bills=6041000 + 5500(challan converted) = 6046500, paid=2000000, balance=4046500
 led1 = g(f"/api/ledgers/{sup1['id']}")
-ok("Sup1 closing=4041000", 4041000, led1.get("closing_balance", 0))
+closing1 = led1.get("summary", {}).get("closing_balance", led1.get("closing_balance", 0))
+ok("Sup1 closing=4046500", 4046500, closing1)
 entries1 = led1.get("entries", [])
 ok("Sup1 has entries", True, len(entries1) > 0)
 
 # Supplier 2: bills=1302000, paid=500000, balance=802000
 led2 = g(f"/api/ledgers/{sup2['id']}")
-ok("Sup2 closing=802000", 802000, led2.get("closing_balance", 0))
+closing2 = led2.get("summary", {}).get("closing_balance", led2.get("closing_balance", 0))
+ok("Sup2 closing=802000", 802000, closing2)
 
 # ══════════════════════════════════════════════
 # PHASE 12: EXPENSE REPORTS — NUMBER VERIFICATION
