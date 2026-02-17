@@ -1,5 +1,5 @@
 """
-Construction ERP - Main FastAPI Application
+Site Pe - Main FastAPI Application
 Fully modularized: Only Settings routes remain here. All other modules in /routers/.
 """
 from fastapi import FastAPI, APIRouter, HTTPException, Depends
