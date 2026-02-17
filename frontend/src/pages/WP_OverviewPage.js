@@ -242,7 +242,7 @@ const WP_OverviewPage = () => {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-slate-700">Total Project Duration (months)</label>
-                <Input type="number" value={configMonths} onChange={e => setConfigMonths(Math.max(1, Math.min(60, parseInt(e.target.value) || 18))} min={1} max={60} className="mt-1" />
+                <Input type="number" value={configMonths} onChange={e => setConfigMonths(Math.max(1, Math.min(60, parseInt(e.target.value) || 18)))} min={1} max={60} className="mt-1" />
                 <p className="text-xs text-slate-400 mt-1">Set 1-60 months for this project</p>
               </div>
             </div>
