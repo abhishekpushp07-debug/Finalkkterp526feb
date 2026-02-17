@@ -27,6 +27,8 @@ const ChallansPage = () => {
     setLoading(true);
     try {
       const params = { page: pagination.page, limit: pagination.limit, ...filters };
+      if (filters.site_ids?.length) params.site_id = filters.site_ids.join(',');
+      delete params.site_ids;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await challanAPI.getChallans(params);
       setChallans(response.data.challans || []);
