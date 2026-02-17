@@ -110,7 +110,7 @@ else:
     pdata = payables.get("data", payables.get("payables", []))
     for p in pdata:
         name = p.get("party_name", p.get("name", ""))
-        bal = p.get("balance", p.get("outstanding", p.get("net_due", 0)))
+        bal = p.get("pending", p.get("balance", p.get("outstanding", p.get("net_due", 0))))
         if "Supplier 1" in name:
             ok("Sup1 payable = 4041000", 4041000, bal)
         elif "Supplier 2" in name:
