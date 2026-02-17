@@ -1,0 +1,210 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { formatCurrency } from '../services/api';
+import { ArrowLeft, Plus, CheckCircle, Lock, Edit, Trash2, Loader2, FileText, Package, Calendar, Clock } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+const WP_StageDetailPage = () => {
+  const { stageId } = useParams();
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('info');
+  const [showPrereq, setShowPrereq] = useState(false);
+  const [prereqForm, setPrereqForm] = useState({ description: '', type: 'custom' });
+  const [showBoq, setShowBoq] = useState(false);
+  const [boqForm, setBoqForm] = useState({ item_name: '', unit: 'MT', quantity: 0, unit_cost: 0, category: 'structural' });
+
+  const load = async () => {
+    setLoading(true);
+    try { const r = await api.get(`/api/work-programme/stages/${stageId}`); setData(r.data); }
+    catch (Exception) { toast.error('Failed to load stage'); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { load(); }, [stageId]);
+
+  const togglePrereq = async (id, current) => {
+    await api.put(`/api/work-programme/prerequisites/${id}`, { is_complete: !current });
+    toast.success(!current ? 'Marked complete' : 'Marked incomplete');
+    load();
+  };
+
+  const addPrereq = async () => {
+    await api.post(`/api/work-programme/stages/${stageId}/prerequisites`, prereqForm);
+    toast.success('Prerequisite added'); setShowPrereq(false); setPrereqForm({ description: '', type: 'custom' }); load();
+  };
+
+  const addBoq = async () => {
+    await api.post(`/api/work-programme/stages/${stageId}/boq`, boqForm);
+    toast.success('BOQ item added'); setShowBoq(false); setBoqForm({ item_name: '', unit: 'MT', quantity: 0, unit_cost: 0, category: 'structural' }); load();
+  };
+
+  const deleteBoq = async (id) => { await api.delete(`/api/work-programme/boq/${id}`); toast.success('Deleted'); load(); };
+  const deletePrereq = async (id) => { await api.delete(`/api/work-programme/prerequisites/${id}`); toast.success('Deleted'); load(); };
+
+  const updateStatus = async (status) => {
+    try { await api.put(`/api/work-programme/stages/${stageId}`, { status }); toast.success(`Stage ${status.replace('_', ' ')}`); load(); }
+    catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-slate-400" /></div>;
+  if (!data) return null;
+  const { stage, prerequisites, boq_items, month_plans } = data;
+  const prereqsDone = prerequisites.length === 0 || prerequisites.every(p => p.is_complete);
+
+  return (
+    <div className="space-y-4 animate-slide-in max-w-5xl" data-testid="wp-stage-detail">
+      <div className="flex items-center gap-3 page-header">
+        <Button variant="ghost" onClick={() => navigate(-1)}><ArrowLeft className="w-5 h-5" /></Button>
+        <div className="flex-1">
+          <h1 className="text-xl font-bold text-slate-900">{stage.name}</h1>
+          <div className="flex items-center gap-2 text-sm text-slate-500">
+            <span className="capitalize">{stage.status.replace('_', ' ')}</span>
+            <span>{stage.overall_percent_complete}% complete</span>
+            <span>BOQ: {formatCurrency(stage.total_boq_value)}</span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {stage.status === 'not_started' && prereqsDone && <Button size="sm" onClick={() => updateStatus('in_progress')} className="bg-blue-600 hover:bg-blue-700">Start Stage</Button>}
+          {stage.status === 'in_progress' && <Button size="sm" onClick={() => updateStatus('completed')} className="bg-emerald-600 hover:bg-emerald-700">Complete</Button>}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-slate-200">
+        {[{k:'info',l:'Info',i:FileText},{k:'prereqs',l:`Prerequisites (${prerequisites.length})`,i:Lock},{k:'boq',l:`BOQ (${boq_items.length})`,i:Package},{k:'schedule',l:'Schedule',i:Calendar}].map(t => (
+          <button key={t.k} onClick={() => setTab(t.k)} className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${tab === t.k ? 'border-violet-500 text-violet-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+            <t.i className="w-4 h-4" />{t.l}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab: Info */}
+      {tab === 'info' && (
+        <div className="glass-card p-6 space-y-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div><p className="text-xs text-slate-500">Sequence</p><p className="font-bold">{stage.sequence}</p></div>
+            <div><p className="text-xs text-slate-500">Status</p><p className="font-bold capitalize">{stage.status.replace('_',' ')}</p></div>
+            <div><p className="text-xs text-slate-500">Planned Months</p><p className="font-bold">{stage.planned_start_month} - {stage.planned_end_month}</p></div>
+            <div><p className="text-xs text-slate-500">Progress</p><p className="font-bold">{stage.overall_percent_complete}%</p></div>
+          </div>
+          {stage.description && <div><p className="text-xs text-slate-500">Description</p><p className="text-sm text-slate-700">{stage.description}</p></div>}
+        </div>
+      )}
+
+      {/* Tab: Prerequisites */}
+      {tab === 'prereqs' && (
+        <div className="glass-card p-4 space-y-3">
+          <div className="flex justify-between items-center">
+            <h3 className="font-bold text-slate-700">Prerequisites</h3>
+            <Button size="sm" variant="outline" onClick={() => setShowPrereq(true)}><Plus className="w-4 h-4 mr-1" />Add</Button>
+          </div>
+          {prerequisites.length === 0 && <p className="text-sm text-slate-400 text-center py-4">No prerequisites. Stage can start immediately.</p>}
+          {prerequisites.map(p => (
+            <div key={p.id} className="flex items-center justify-between p-3 bg-white border rounded-lg">
+              <div className="flex items-center gap-3 cursor-pointer" onClick={() => togglePrereq(p.id, p.is_complete)}>
+                {p.is_complete ? <CheckCircle className="w-5 h-5 text-emerald-500" /> : <div className="w-5 h-5 rounded-full border-2 border-slate-300" />}
+                <div>
+                  <p className={`text-sm font-medium ${p.is_complete ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{p.description}</p>
+                  <p className="text-xs text-slate-400 capitalize">{p.type.replace('_', ' ')}</p>
+                </div>
+              </div>
+              <button onClick={() => deletePrereq(p.id)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Tab: BOQ */}
+      {tab === 'boq' && (
+        <div className="glass-card overflow-hidden">
+          <div className="flex justify-between items-center p-4 border-b">
+            <h3 className="font-bold text-slate-700">Bill of Quantities</h3>
+            <Button size="sm" variant="outline" onClick={() => setShowBoq(true)}><Plus className="w-4 h-4 mr-1" />Add Item</Button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50"><tr><th className="p-3 text-left">Item</th><th className="p-3 text-left">Unit</th><th className="p-3 text-right">Qty</th><th className="p-3 text-right">Rate</th><th className="p-3 text-right">Total</th><th className="p-3 text-left">Category</th><th className="p-3"></th></tr></thead>
+              <tbody>
+                {boq_items.map(b => (
+                  <tr key={b.id} className="border-b border-slate-50">
+                    <td className="p-3 font-medium">{b.item_name}{b.is_locked && <Lock className="w-3 h-3 inline ml-1 text-amber-500" />}</td>
+                    <td className="p-3 text-slate-500">{b.unit}</td>
+                    <td className="p-3 text-right">{b.quantity}</td>
+                    <td className="p-3 text-right">{formatCurrency(b.unit_cost)}</td>
+                    <td className="p-3 text-right font-bold">{formatCurrency(b.total_cost)}</td>
+                    <td className="p-3"><span className="px-2 py-0.5 bg-slate-100 rounded text-xs">{b.category}</span></td>
+                    <td className="p-3">{!b.is_locked && <button onClick={() => deleteBoq(b.id)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>}</td>
+                  </tr>
+                ))}
+                <tr className="bg-slate-100 font-bold"><td colSpan={4} className="p-3">Total BOQ</td><td className="p-3 text-right text-violet-700">{formatCurrency(stage.total_boq_value)}</td><td colSpan={2}></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Tab: Schedule */}
+      {tab === 'schedule' && (
+        <div className="glass-card overflow-hidden">
+          <div className="p-4 border-b"><h3 className="font-bold text-slate-700">Monthly Plan</h3></div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50"><tr><th className="p-3">Month</th><th className="p-3">Label</th><th className="p-3 text-right">Planned %</th><th className="p-3 text-right">Actual %</th><th className="p-3">Status</th></tr></thead>
+              <tbody>
+                {month_plans.map(p => (
+                  <tr key={p.id} className="border-b border-slate-50">
+                    <td className="p-3">M{p.month_index}</td>
+                    <td className="p-3">{p.month_label}</td>
+                    <td className="p-3 text-right font-medium">{p.planned_percent}%</td>
+                    <td className="p-3 text-right font-bold">{p.actual_percent}%</td>
+                    <td className="p-3"><span className={`px-2 py-0.5 rounded text-xs ${p.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : p.status === 'delayed' ? 'bg-red-100 text-red-700' : p.status === 'active' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>{p.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Dialogs */}
+      <Dialog open={showPrereq} onOpenChange={setShowPrereq}>
+        <DialogContent><DialogHeader><DialogTitle>Add Prerequisite</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <Input value={prereqForm.description} onChange={e => setPrereqForm({...prereqForm, description: e.target.value})} placeholder="Description" />
+            <Select value={prereqForm.type} onValueChange={v => setPrereqForm({...prereqForm, type: v})}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="document">Document</SelectItem><SelectItem value="approval">Approval</SelectItem><SelectItem value="stage_completion">Stage Completion</SelectItem><SelectItem value="custom">Custom</SelectItem></SelectContent>
+            </Select>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setShowPrereq(false)}>Cancel</Button><Button onClick={addPrereq} disabled={!prereqForm.description}>Add</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showBoq} onOpenChange={setShowBoq}>
+        <DialogContent><DialogHeader><DialogTitle>Add BOQ Item</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <Input value={boqForm.item_name} onChange={e => setBoqForm({...boqForm, item_name: e.target.value})} placeholder="Item name" />
+            <div className="grid grid-cols-3 gap-2">
+              <Input value={boqForm.unit} onChange={e => setBoqForm({...boqForm, unit: e.target.value})} placeholder="Unit" />
+              <Input type="number" value={boqForm.quantity} onChange={e => setBoqForm({...boqForm, quantity: parseFloat(e.target.value)||0})} placeholder="Qty" />
+              <Input type="number" value={boqForm.unit_cost} onChange={e => setBoqForm({...boqForm, unit_cost: parseFloat(e.target.value)||0})} placeholder="Rate" />
+            </div>
+          </div>
+          <DialogFooter><Button variant="outline" onClick={() => setShowBoq(false)}>Cancel</Button><Button onClick={addBoq} disabled={!boqForm.item_name} className="bg-violet-600 hover:bg-violet-700">Add Item</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default WP_StageDetailPage;
