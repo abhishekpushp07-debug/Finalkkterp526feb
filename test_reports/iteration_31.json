@@ -1,0 +1,119 @@
+{
+  "summary": "Iteration 31: Comprehensive Stock/Inventory + Site Transfer Testing - BUG FIX VERIFIED. Critical bug where stock OUT was incorrectly using destination wp_stage_id (causing ghost records and wrong stock) is confirmed fixed. All 45 backend tests passed. Frontend pages load correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_stock_transfer_iteration31.py",
+    "/app/test_reports/pytest/iteration31_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "BUG FIX VERIFIED: dispatch() and quick_complete() now correctly pass None for wp_stage_id during stock OUT, preventing ghost records at source site",
+    "Stock OUT (line 171 in dispatch, line 383 in quick-complete) uses update_stock with wp_stage_id=None",
+    "Stock IN (line 247 in receive, line 397 in quick-complete) correctly uses wp_stage_id from line item for destination",
+    "Iron TMT Bar at Site a verified at 14,400 MT (decreased by 100 from test transfer)",
+    "Zero ghost/zero-qty records in inventory_stock collection (verified)",
+    "New transfer ST00007 correctly moved 100 MT to Veena Vatika at Foundation stage"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_stock_transfer_iteration31.py"
+  ],
+  "success_rate": {
+    "backend": "100% (45/45 tests passed)",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "company": "code=3345, phone=9876543210"
+  },
+  "seed_data_creation": "Created transfer ST00007/2025-26: Site a -> Veena Vatika, 100 MT Iron TMT Bar @ 65000/MT to Foundation stage",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Bug fix for stock OUT with wp_stage_id verified working. Site a stock now at 14,400 MT (was 14,500 before test). No ghost records exist. All inventory and transfer reports working. KPI dashboard with 8 KPIs working.",
+  "verified_features": {
+    "CRITICAL_BUG_FIX": {
+      "description": "Stock OUT during transfer dispatch/quick-complete now passes None for wp_stage_id",
+      "verification": "Created transfer Site a -> Veena Vatika with Foundation stage, completed it, verified: (1) Site a decreased correctly, (2) Veena Vatika increased at correct stage, (3) NO ghost record at Site a with Foundation stage ID"
+    },
+    "stock_quantities_verified": {
+      "site_a_iron_tmt_bar": "14,400 MT (20,000 bills - 5,500 transfers OUT - 100 test transfer)",
+      "veena_vatika_iron_tmt_foundation_stage": "100 MT (new from test transfer)",
+      "ghost_records": "0 (verified no zero/negative qty records)"
+    },
+    "inventory_apis": {
+      "GET /api/inventory/dashboard": "PASS - Returns sites, total_items, total_value, recent_transactions",
+      "GET /api/inventory/stock": "PASS - Returns stock list with correct quantities",
+      "GET /api/inventory/stock-ledger/{item_id}": "PASS - Returns stock movements",
+      "GET /api/inventory/transactions": "PASS - Returns transaction list",
+      "GET /api/inventory/reports/valuation": "PASS - Returns valuation report",
+      "GET /api/inventory/reports/movement": "PASS - Returns movement summary"
+    },
+    "inventory_reports_11": {
+      "GET /api/inventory-reports/catalog": "PASS - 10 reports listed",
+      "GET /api/inventory-reports/valuation": "PASS",
+      "GET /api/inventory-reports/movement": "PASS",
+      "GET /api/inventory-reports/low-stock": "PASS",
+      "GET /api/inventory-reports/by-item": "PASS",
+      "GET /api/inventory-reports/by-site": "PASS",
+      "GET /api/inventory-reports/rate-history": "PASS",
+      "GET /api/inventory-reports/supplier-purchase": "PASS",
+      "GET /api/inventory-reports/consumption": "PASS",
+      "GET /api/inventory-reports/dead-stock": "PASS",
+      "GET /api/inventory-reports/transfers": "PASS"
+    },
+    "site_transfer_apis": {
+      "POST /api/site-transfers": "PASS - Creates transfer with stock validation",
+      "POST /api/site-transfers/{id}/dispatch": "PASS - Deducts stock from source WITHOUT wp_stage_id",
+      "POST /api/site-transfers/{id}/receive": "PASS - Adds stock to destination WITH wp_stage_id",
+      "POST /api/site-transfers/{id}/quick-complete": "PASS - Full cycle with correct stage handling",
+      "GET /api/site-transfers/available-stock/{site_id}": "PASS - Returns items with qty > 0 only",
+      "GET /api/site-transfers/latest-purchase-rate/{item_id}": "PASS - Company-wide rate"
+    },
+    "transfer_reports_10": {
+      "GET /api/site-transfer-reports/summary": "PASS",
+      "GET /api/site-transfer-reports/in-transit": "PASS",
+      "GET /api/site-transfer-reports/by-source": "PASS",
+      "GET /api/site-transfer-reports/by-destination": "PASS",
+      "GET /api/site-transfer-reports/by-item": "PASS",
+      "GET /api/site-transfer-reports/register": "PASS",
+      "GET /api/site-transfer-reports/value-impact": "PASS",
+      "GET /api/site-transfer-reports/warehouse-movement": "PASS",
+      "GET /api/site-transfer-reports/delayed-receipts": "PASS",
+      "GET /api/site-transfer-reports/exceptions": "PASS"
+    },
+    "transfer_kpi_8": {
+      "GET /api/site-transfer-kpi/1-summary": "PASS - tiles, by_status, monthly_trend",
+      "GET /api/site-transfer-kpi/2-site-volume": "PASS - Per-site sent/received/net",
+      "GET /api/site-transfer-kpi/3-item-register": "PASS - Item-wise transfers",
+      "GET /api/site-transfer-kpi/4-income": "PASS - Source site income breakdown",
+      "GET /api/site-transfer-kpi/5-cost": "PASS - Destination site cost breakdown",
+      "GET /api/site-transfer-kpi/6-valuation-impact": "PASS - Depreciation/appreciation impact",
+      "GET /api/site-transfer-kpi/7-ageing": "PASS - Pending transfers with ageing buckets",
+      "GET /api/site-transfer-kpi/8-stock-utilization": "PASS - % stock transferred per site/item"
+    },
+    "transfer_accounting": {
+      "GET /api/site-transfers/accounting/income-from-transfers": "PASS",
+      "GET /api/site-transfers/accounting/cost-from-transfers": "PASS",
+      "GET /api/site-transfers/accounting/transfer-summary": "PASS",
+      "GET /api/site-transfers/accounting/valuation-report": "PASS"
+    },
+    "frontend": {
+      "Site Transfers List": "PASS - Shows all transfers with status, KPI Dashboard button visible",
+      "Site Transfer KPI Page": "PASS - 8 KPI cards with icons, Advanced Filters collapsible panel",
+      "Site Transfer Form": "PASS - Source/Destination site selectors, stock picker message",
+      "Inventory Page": "PASS - Site-wise Stock Summary, Quick Actions"
+    }
+  },
+  "rca_of_the_issue": {
+    "bug_description": "Stock OUT during transfer dispatch was incorrectly using destination wp_stage_id parameter. This caused: (1) Ghost records with zero qty at source site with destination stage ID, (2) Stock not properly deducted from source site's main stock record",
+    "root_cause": "In site_transfers.py dispatch() line ~171 and quick_complete() line ~383, the update_stock call for stock OUT was passing li.get('wp_stage_id') which is the DESTINATION stage. Stock OUT should not use any stage - it should deduct from the site's general stock.",
+    "fix_applied": "Changed update_stock calls for stock OUT to pass None for wp_stage_id parameter. Stock IN at destination continues to use the wp_stage_id correctly.",
+    "verification": "Created new transfer ST00007 from Site a to Veena Vatika with Foundation stage, quick-completed it. Verified: Site a decreased from 14500 to 14400, Veena Vatika Foundation stage received 100 MT, NO ghost record exists at Site a with Foundation stage ID."
+  }
+}
