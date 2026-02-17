@@ -209,19 +209,16 @@ const WP_MaterialPlanningPage = () => {
                 <tr>
                   <th className="p-2 text-left">Item (from DB)</th>
                   <th className="p-2">UOM</th>
-                  <th className="p-2 text-right bg-blue-900" colSpan={2}>Expected</th>
-                  <th className="p-2 text-right bg-amber-900" colSpan={2}>Target</th>
-                  <th className="p-2 text-right bg-emerald-900" colSpan={2}>Achieved</th>
-                  <th className="p-2 text-right">Variance</th>
+                  <th className="p-2 text-right bg-blue-900">Exp Qty</th>
+                  <th className="p-2 text-right bg-blue-900">Exp Amt</th>
+                  <th className="p-2 text-right bg-amber-900">Tgt Qty</th>
+                  <th className="p-2 text-right bg-amber-900">Tgt Amt</th>
+                  <th className="p-2 text-right bg-emerald-900">Ach Qty</th>
+                  <th className="p-2 text-right bg-emerald-900">Ach Amt</th>
+                  <th className="p-2 text-right">Var Qty</th>
+                  <th className="p-2 text-right">Var Amt</th>
                   <th className="p-2 text-center">Status</th>
                   <th className="p-2"></th>
-                </tr>
-                <tr className="text-[10px] text-slate-300">
-                  <th></th><th></th>
-                  <th className="p-1 text-right">Qty</th><th className="p-1 text-right">Amt</th>
-                  <th className="p-1 text-right">Qty</th><th className="p-1 text-right">Amt</th>
-                  <th className="p-1 text-right">Qty</th><th className="p-1 text-right">Amt</th>
-                  <th className="p-1 text-right">Qty</th><th></th><th></th>
                 </tr>
               </thead>
               <tbody>
