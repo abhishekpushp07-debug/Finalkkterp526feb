@@ -196,6 +196,7 @@ function AppRoutes() {
         {/* Site Transfers */}
         <Route path="site-transfers" element={<SiteTransfersPage />} />
         <Route path="site-transfers/new" element={<SiteTransferFormPage />} />
+        <Route path="site-transfers/kpi" element={<SiteTransferKPIPage />} />
         <Route path="site-transfers/:id" element={<SiteTransferDetailPage />} />
         
         {/* Outstanding */}
