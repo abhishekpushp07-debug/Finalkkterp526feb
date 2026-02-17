@@ -218,7 +218,7 @@ async def update_bank_account(account_id: str, request: BankAccountRequest, user
 
 @api_router.get("/")
 async def root():
-    return {"message": "Construction ERP API", "status": "running"}
+    return {"message": "Site Pe API", "status": "running"}
 
 @api_router.get("/health")
 async def health_check():
