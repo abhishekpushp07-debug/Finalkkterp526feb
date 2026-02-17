@@ -132,7 +132,12 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
 
 async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0, wp_stage_id: str = None):
     """Update inventory_stock materialized view. If wp_stage_id provided, stock is tracked per stage."""
-    query = {"company_id": company_id, "site_id": site_id, "item_id": item_id}
+    # Build query — use item_id if available, fallback to item_name
+    query = {"company_id": company_id, "site_id": site_id}
+    if item_id:
+        query["item_id"] = item_id
+    else:
+        query["item_name"] = item_name
     if wp_stage_id:
         query["wp_stage_id"] = wp_stage_id
 
