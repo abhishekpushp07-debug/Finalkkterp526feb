@@ -165,10 +165,10 @@ async def dispatch_transfer(transfer_id: str, user: dict = Depends(get_current_u
     if t["status"] not in ("approved", "requested"):
         raise HTTPException(status_code=400, detail=f"Cannot dispatch transfer in '{t['status']}' status")
 
-    # 1. Stock OUT from source site
+    # 1. Stock OUT from source site — DO NOT use wp_stage_id (that's destination stage)
     for li in t.get("line_items", []):
         if li.get("item_name") and li.get("quantity", 0) > 0:
-            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"], 0, li.get("wp_stage_id"))
+            await update_stock(cid, t["source_site_id"], li.get("item_id", ""), li["item_name"], li.get("unit", "nos"), -li["quantity"], 0, None)
 
     # 2. Create stock transaction (transfer_out)
     txn_no = await get_next_number(cid, "transfer_out", "ST-OUT")
