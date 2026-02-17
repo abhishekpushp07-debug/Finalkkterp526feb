@@ -130,8 +130,8 @@ print("\n" + "═" * 70)
 print("BLOCK 3: PAYMENTS")
 print("═" * 70)
 # Payment to Supplier 1 for 2,000,000
-print(f"  Payment to {sup1['name']}: 2000000 via bank")
-rp = requests.post(f"{API}/api/payments", headers=H, json={"payment_date": "2026-02-08", "site_id": SA["id"], "party_id": sup1["id"], "party_type": "supplier", "payment_type": "supplier_payment", "amount": 2000000, "is_cash": False, "remarks": "Part payment for Bill 1"})
+print(f"  Payment to {sup1['name']}: 2000000 via cash")
+rp = requests.post(f"{API}/api/payments", headers=H, json={"payment_date": "2026-02-08", "site_id": SA["id"], "party_id": sup1["id"], "party_type": "supplier", "payment_type": "supplier_payment", "amount": 2000000, "is_cash": True, "remarks": "Part payment for Bill 1"})
 ok("Payment created", True, rp.status_code == 200)
 
 # Payment to Supplier 2
