@@ -1,11 +1,5 @@
 {
-  "passed": 48,
-  "failed": 1,
-  "bugs": [
-    {
-      "t": "R9 tax=14400",
-      "e": 14400,
-      "a": 0
-    }
-  ]
+  "passed": 50,
+  "failed": 0,
+  "bugs": []
 }
