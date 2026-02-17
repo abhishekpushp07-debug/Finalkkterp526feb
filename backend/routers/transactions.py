@@ -467,7 +467,9 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
 @router.get("/govt-receipts")
 async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("receipt_view"))):
     query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
+    if site_id:
+        ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["receipt_date"] = {"$gte": from_date}
     if to_date: query.setdefault("receipt_date", {})["$lte"] = to_date
