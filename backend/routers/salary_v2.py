@@ -441,8 +441,10 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     for sc in slip.get("site_costs", []):
         site_cost_share = round(req.amount * sc.get("allocation_pct", 0) / 100, 2)
         if site_cost_share > 0:
+            expense_no = await get_next_number(cid, "expense", "EXP")
             await db.expenses.insert_one({
                 "id": str(uuid.uuid4()), "company_id": cid,
+                "expense_no": expense_no,
                 "expense_type": "salary", "category": "Salaries",
                 "site_id": sc["site_id"], "site_name": sc.get("site_name", ""),
                 "amount": site_cost_share,
