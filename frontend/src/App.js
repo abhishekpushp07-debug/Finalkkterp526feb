@@ -223,7 +223,14 @@ function AppRoutes() {
         <Route path="reports/p2" element={<PermissionGate permission="report_view"><P2ReportsPage /></PermissionGate>} />
         
         {/* Salary */}
-        <Route path="salary" element={<SalaryEntryPage />} />
+        <Route path="salary" element={<SalaryHomePage />} />
+        <Route path="salary/staff" element={<StaffMasterPage />} />
+        <Route path="salary/payroll" element={<PayrollRunPage />} />
+        <Route path="salary/slips" element={<SalarySlipsPage />} />
+        <Route path="salary/payments" element={<SalaryPaymentsPage />} />
+        <Route path="salary/ledger" element={<StaffLedgerPage />} />
+        <Route path="salary/reports" element={<SalaryReportsPage />} />
+        <Route path="salary/old" element={<SalaryEntryPage />} />
         
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
