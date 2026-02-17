@@ -371,7 +371,7 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     bank_ids_set = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
-    bank_map = {b["id"]: b["bank_name"] for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1}).to_list(100)} if bank_ids_set else {}
+    bank_map = {b["id"]: b.get("bank_name", b.get("name", "")) for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100)} if bank_ids_set else {}
     for payment in payments:
         payment["site_name"] = site_map.get(payment.get("site_id"))
         payment["party_name"] = party_map.get(payment.get("party_id"))
