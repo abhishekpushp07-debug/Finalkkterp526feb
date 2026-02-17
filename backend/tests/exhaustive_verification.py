@@ -305,7 +305,7 @@ print("BLOCK 8: EXPENSES + GOVT RECEIPTS")
 print("═" * 70)
 rex = requests.post(f"{API}/api/expenses", headers=H, json={"expense_date": "2026-02-07", "site_id": SA["id"], "category": "Fuel & Transport", "amount": 15000, "description": "Diesel for JCB", "payment_mode": "cash"})
 ok("Expense created", True, rex.status_code == 200)
-rgr = requests.post(f"{API}/api/govt-receipts", headers=H, json={"receipt_date": "2026-02-06", "site_id": SA["id"], "amount": 500000, "receipt_type": "RA Bill", "description": "1st RA bill"})
+rgr = requests.post(f"{API}/api/govt-receipts", headers=H, json={"receipt_date": "2026-02-06", "site_id": SA["id"], "gross_amount": 500000, "net_amount": 500000, "receipt_type": "RA Bill", "description": "1st RA bill"})
 ok("Govt receipt created", True, rgr.status_code == 200)
 
 # ══════════════════════════════════════════════
