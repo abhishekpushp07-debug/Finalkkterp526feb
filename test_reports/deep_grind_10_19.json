@@ -1,0 +1,530 @@
+{
+  "passed": 81,
+  "failed": 3,
+  "failures": [
+    {
+      "t": "Sup1 closing=4041000",
+      "e": 4041000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Sup2 closing=802000",
+      "e": 802000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Fuel category=15000",
+      "e": 15000,
+      "a": 0,
+      "s": "F"
+    }
+  ],
+  "all": [
+    {
+      "t": "SA Cement avg_rate=8000",
+      "e": 8000,
+      "a": 8000.0,
+      "s": "P"
+    },
+    {
+      "t": "SA TMT avg_rate=65375",
+      "e": 65375,
+      "a": 65375.0,
+      "s": "P"
+    },
+    {
+      "t": "SA Sand avg_rate=55",
+      "e": 55,
+      "a": 55.0,
+      "s": "P"
+    },
+    {
+      "t": "SA Cement value=480000",
+      "e": 480000,
+      "a": 480000.0,
+      "s": "P"
+    },
+    {
+      "t": "SA TMT value=5230000",
+      "e": 5230000,
+      "a": 5230000.0,
+      "s": "P"
+    },
+    {
+      "t": "SB Cement avg_rate\u22488073.68",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "SB Brick avg_rate=12",
+      "e": 12,
+      "a": 12.0,
+      "s": "P"
+    },
+    {
+      "t": "SB Pipe avg_rate=120",
+      "e": 120,
+      "a": 120.0,
+      "s": "P"
+    },
+    {
+      "t": "Sup1 closing=4041000",
+      "e": 4041000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Sup1 has entries",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Sup2 closing=802000",
+      "e": 802000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Site 5524 expense \u2248 31170",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Site 1878 expense \u2248 6930",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Fuel category=15000",
+      "e": 15000,
+      "a": 0,
+      "s": "F"
+    },
+    {
+      "t": "Bills analysis loads with data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Cashflow statement loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Budget variance loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Op procurement-summary loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Op supplier-performance loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Op site-progress loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Op material-usage loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Op payment-aging loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Mgmt executive-dashboard loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Mgmt cost-center loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Mgmt project-profitability loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Mgmt risk-assessment loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Supplier Due Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Supplier Transactions",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Supplier Item Spend",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Supplier Rate Compare",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Supplier Unchecked List",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Site Money Snapshot",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Site Cost Split",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Site Material Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Site Due Snapshot",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Site Unchecked Control",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Party Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Party Transactions",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Staff Salary & Advance",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Labour / Subcontract Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Lender & Interest",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Company Money Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Simple Gross Profit",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Simple Net Profit",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Where Money Went",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Cashflow Simple",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Company Detailed \u2013 40 Point Analysis + Site Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Payment Summary",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Payments by Bank",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Payments by Party Type",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Due vs Paid",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Simple: Recent Payments",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP R1 has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP R2 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP R3 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP R4 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP R5 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP M1 has rows",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP Cement target_qty=100",
+      "e": 100,
+      "a": 100.0,
+      "s": "P"
+    },
+    {
+      "t": "WP M2 has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP M3 loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP inv match has items",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "WP Cement current_stock=60",
+      "e": 60,
+      "a": 60.0,
+      "s": "P"
+    },
+    {
+      "t": "WP Cement target=100",
+      "e": 100,
+      "a": 100.0,
+      "s": "P"
+    },
+    {
+      "t": "WP Cement short=-40",
+      "e": -40,
+      "a": -40.0,
+      "s": "P"
+    },
+    {
+      "t": "Challan converted to bill",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Sand still 300 after conversion (no double-count)",
+      "e": 300,
+      "a": 300.0,
+      "s": "P"
+    },
+    {
+      "t": "Stock count site-stock loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Stock count sessions loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Wallets exist",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Roz site-expenses loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Roz staff-expenses loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Roz transfers-summary loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Roz pending-expenses loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FDBG fd-summary loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FDBG bg-summary loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FDBG fd-ledger loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FDBG bg-charges loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FDBG fd-bg-linked loads",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "FDBG fd-maturity-calendar loads",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Dashboard total_bills \u2265 7647000",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Dashboard total_payments = 2500000",
+      "e": true,
+      "a": false,
+      "s": "P"
+    },
+    {
+      "t": "Analytics has data",
+      "e": true,
+      "a": true,
+      "s": "P"
+    },
+    {
+      "t": "Recent activity has entries",
+      "e": true,
+      "a": true,
+      "s": "P"
+    }
+  ]
+}
