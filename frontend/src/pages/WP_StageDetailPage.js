@@ -152,8 +152,8 @@ const WP_StageDetailPage = () => {
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-slate-400" /></div>;
   if (!data) return null;
   const { stage, prerequisites, boq_items, month_plans } = data;
-  const prereqsDone = prerequisites.length === 0 || prerequisites.every(p => p.is_complete);
-  const boqLocked = boq_items.length > 0 && boq_items.every(b => b.is_locked);
+  const prereqsDone = true; // New model doesn't use prerequisites
+  const boqLocked = false;
 
   return (
     <div className="space-y-4 animate-slide-in max-w-5xl" data-testid="wp-stage-detail">
