@@ -21,6 +21,7 @@ const WP_MatrixPage = () => {
   const [showAddStage, setShowAddStage] = useState(false);
   const [newStage, setNewStage] = useState({ name: '', planned_start_month: 1, planned_end_month: 12 });
   const [editCells, setEditCells] = useState({});
+  const [achievedCells, setAchievedCells] = useState({});
   const [totalMonths, setTotalMonths] = useState(12);
   const [startMonth, setStartMonth] = useState('2026-03');
 
