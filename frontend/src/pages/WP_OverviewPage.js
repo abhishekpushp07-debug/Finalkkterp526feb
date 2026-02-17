@@ -118,8 +118,8 @@ const WP_OverviewPage = () => {
             </button>
             <button onClick={() => navigate(`/work-programme/boq/${siteId}`)} className="glass-card p-6 text-left hover:shadow-lg transition-shadow group" data-testid="wp-go-boq">
               <ClipboardList className="w-8 h-8 text-amber-500 mb-3" />
-              <h3 className="font-bold text-slate-800 group-hover:text-amber-600">BOQ Management</h3>
-              <p className="text-sm text-slate-500 mt-1">Bill of Quantities per stage</p>
+              <h3 className="font-bold text-slate-800 group-hover:text-amber-600">Stage Materials</h3>
+              <p className="text-sm text-slate-500 mt-1">Planned, Target & Executed per stage</p>
               <ArrowRight className="w-4 h-4 text-slate-400 mt-2 group-hover:translate-x-1 transition-transform" />
             </button>
             <button onClick={() => navigate(`/work-programme/materials/${siteId}`)} className="glass-card p-6 text-left hover:shadow-lg transition-shadow group" data-testid="wp-go-materials">
