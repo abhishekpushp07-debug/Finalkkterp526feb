@@ -1,31 +1,11 @@
 {
-  "passed": 36,
-  "failed": 5,
+  "passed": 42,
+  "failed": 1,
   "bugs": [
     {
       "t": "Checking verify HTTP=200",
       "e": 200,
-      "a": 422
-    },
-    {
-      "t": "Interest entry HTTP=200",
-      "e": 200,
-      "a": 422
-    },
-    {
-      "t": "Receivable entry HTTP=200",
-      "e": 200,
-      "a": 422
-    },
-    {
-      "t": "Cement total qty=250",
-      "e": 250,
-      "a": 0
-    },
-    {
-      "t": "Cement total qty=250",
-      "e": 250,
-      "a": 0
+      "a": 429
     }
   ]
 }
