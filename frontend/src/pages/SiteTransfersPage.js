@@ -4,7 +4,7 @@ import { useSite } from '../context/SiteContext';
 import { siteTransferAPI, formatCurrency, formatDate } from '../services/api';
 import {
   Plus, Search, ArrowLeftRight, Eye, Loader2,
-  ChevronLeft, ChevronRight, Truck, CheckCircle2, Package, Clock
+  ChevronLeft, ChevronRight, Truck, CheckCircle2, Package, Clock, BarChart3
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
