@@ -266,7 +266,44 @@ async def receive_transfer(transfer_id: str, user: dict = Depends(get_current_us
     }
     await db.bills.insert_one(bill)
 
-    # 4. Mark challan as converted
+    # 4. Create accounting entries: INCOME for source, COST for destination
+    transfer_value = t["total_amount"]
+    # Source site INCOME (Income from Other Sources)
+    income_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_type": "income_from_transfer",
+        "entry_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "site_id": t["source_site_id"], "site_name": t.get("source_site_name", ""),
+        "counterpart_site_id": t["destination_site_id"], "counterpart_site_name": t.get("destination_site_name", ""),
+        "transfer_id": transfer_id, "transfer_no": t.get("transfer_no", ""),
+        "amount": transfer_value,
+        "description": f"Income from material transfer to {t.get('destination_site_name', 'destination')}",
+        "line_items": [{"item_name": li["item_name"], "quantity": li.get("quantity", 0), "rate": li.get("rate", 0), "amount": li.get("amount", 0)} for li in t["line_items"]],
+        "category": "income_from_other_sources",
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.transfer_accounting.insert_one(income_entry)
+
+    # Destination site COST (already captured as bill above, but also log accounting entry)
+    cost_entry = {
+        "id": str(uuid.uuid4()), "company_id": cid,
+        "entry_type": "cost_from_transfer",
+        "entry_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "site_id": t["destination_site_id"], "site_name": t.get("destination_site_name", ""),
+        "counterpart_site_id": t["source_site_id"], "counterpart_site_name": t.get("source_site_name", ""),
+        "transfer_id": transfer_id, "transfer_no": t.get("transfer_no", ""),
+        "amount": transfer_value,
+        "description": f"Cost from material received from {t.get('source_site_name', 'source')}",
+        "line_items": [{"item_name": li["item_name"], "quantity": li.get("quantity", 0), "rate": li.get("rate", 0), "amount": li.get("amount", 0)} for li in t["line_items"]],
+        "category": "cost_from_transfer",
+        "bill_id": bill["id"],
+        "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.transfer_accounting.insert_one(cost_entry)
+
+    # 5. Mark challan as converted
     if t.get("challan_id"):
         await db.challans.update_one({"id": t["challan_id"]}, {"$set": {"status": "converted"}})
 
