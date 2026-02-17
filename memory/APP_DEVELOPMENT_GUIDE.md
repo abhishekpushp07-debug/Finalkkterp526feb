@@ -603,3 +603,66 @@ STOCK CHECK APIs:
   GET /api/inventory/stock-ledger/{item_id}?site_id=X → movement history for one item
   GET /api/inventory/dashboard?site_id=X       → summary with site breakdown
   GET /api/site-transfers/available-stock/{site_id} → items available for transfer
+
+################################################################################
+FEATURE 32: WORK PROGRAMME MODULE (Complete)
+################################################################################
+
+OVERVIEW:
+  Route: /work-programme
+  Site selector → KPI cards → Quick actions (Matrix, BOQ, Materials)
+  → Stage list with progress bars
+
+STAGE MATRIX (Core Screen):
+  Route: /work-programme/matrix/{site_id}
+  Interactive grid: Rows=stages, Columns=months
+  Each cell: editable planned % + read-only actual % (color-coded)
+  Green=on track, Yellow=slight delay, Red=behind, Grey=no work
+  Toolbar: Add Stage, Save Grid, Start Month selector
+  Validation: SUM per stage must = 100% (red if not)
+
+STAGE DETAIL:
+  Route: /work-programme/stage/{stage_id}
+  4 tabs: Info | Prerequisites | BOQ | Schedule
+  Prerequisites: checkboxes, types (document/approval/stage_completion/custom)
+  BOQ: item table (name, unit, qty, rate, total), add/delete
+
+BOQ MANAGEMENT:
+  Route: /work-programme/boq/{site_id}
+  Expandable accordion per stage, site total, add/delete items
+
+MATERIAL PLANNING:
+  Route: /work-programme/materials/{site_id}
+  Select stage + month → 8-column table:
+  Item | Unit | BOQ Total | Expected | Target | Achieved | Var(Exp) | Var(Tgt)
+  Auto-calculate: Expected = BOQ Qty × (planned% / 100)
+
+RECONCILIATION:
+  Route: /work-programme/reconciliation/{site_id}
+  KPI cards: Total, Reconciled, Unreconciled, % Done
+  Unreconciled items table → click to reconcile with reason
+
+REPORTS (15):
+  Route: /work-programme/reports
+  5 categories: Progress(3), Materials(3), Financial/EVM(3), Inventory(3), Executive(3)
+  EVM: SPI, CPI, EV, PV, AC, BAC, EAC
+
+APPROVALS:
+  Route: /work-programme/approvals
+  Pending queue → Approve/Reject with remarks
+
+TEMPLATES:
+  Route: /work-programme/templates
+  Save site plan as template → Apply to another site
+
+WORKFLOW:
+  1. Select site → Open Matrix → Add Stages
+  2. Set prerequisites per stage
+  3. Fill monthly % grid (must sum to 100%)
+  4. Add BOQ items per stage
+  5. Auto-calculate Expected materials
+  6. Set Target materials (efficiency goals)
+  7. Record Achieved materials (from inventory)
+  8. Reconcile variances
+  9. View EVM reports (SPI, CPI)
+  10. Save as template for reuse

@@ -1217,3 +1217,60 @@ Status: checked_status=unchecked|checked|rejected
 Search: search=<text> (smart dropdowns)
 All filters optional. Omit = return all.
 ```
+### Work Programme (35)
+```
+GET    /api/work-programme/sites/{site_id}/stages               site_id:str(REQ)
+POST   /api/work-programme/sites/{site_id}/stages               site_id:str(REQ) Body:StageCreate
+GET    /api/work-programme/stages/{stage_id}                    stage_id:str(REQ)
+PUT    /api/work-programme/stages/{stage_id}                    stage_id:str(REQ) Body:StageUpdate
+DELETE /api/work-programme/stages/{stage_id}                    stage_id:str(REQ)
+POST   /api/work-programme/stages/{stage_id}/reorder            stage_id:str(REQ) Body:ReorderRequest
+GET    /api/work-programme/stages/{stage_id}/prerequisites      stage_id:str(REQ)
+POST   /api/work-programme/stages/{stage_id}/prerequisites      stage_id:str(REQ) Body:PrereqCreate
+PUT    /api/work-programme/prerequisites/{prereq_id}            prereq_id:str(REQ) Body:PrereqUpdate
+DELETE /api/work-programme/prerequisites/{prereq_id}            prereq_id:str(REQ)
+GET    /api/work-programme/sites/{site_id}/monthly-grid         site_id:str(REQ)
+POST   /api/work-programme/sites/{site_id}/monthly-grid         site_id:str(REQ) Body:MonthGridSave
+PUT    /api/work-programme/month-plans/{plan_id}                plan_id:str(REQ) Body:MonthPlanUpdate
+GET    /api/work-programme/sites/{site_id}/schedule-summary     site_id:str(REQ)
+GET    /api/work-programme/stages/{stage_id}/boq                stage_id:str(REQ)
+POST   /api/work-programme/stages/{stage_id}/boq                stage_id:str(REQ) Body:BOQItemCreate
+PUT    /api/work-programme/boq/{boq_id}                         boq_id:str(REQ) Body:BOQItemUpdate
+DELETE /api/work-programme/boq/{boq_id}                         boq_id:str(REQ)
+POST   /api/work-programme/stages/{stage_id}/boq/import         stage_id:str(REQ) Body:BOQImport
+POST   /api/work-programme/stages/{stage_id}/boq/copy-from      stage_id:str(REQ) Body:BOQCopyRequest
+GET    /api/work-programme/stages/{stage_id}/materials/{mi}     stage_id:str(REQ) mi:int(REQ)
+POST   /api/work-programme/stages/{stage_id}/materials/{mi}/expected    Body:MaterialBulk
+POST   /api/work-programme/stages/{stage_id}/materials/{mi}/target      Body:MaterialBulk
+POST   /api/work-programme/stages/{stage_id}/materials/{mi}/auto-calculate
+GET    /api/work-programme/stages/{stage_id}/achieved/{mi}      stage_id:str(REQ) mi:int(REQ)
+POST   /api/work-programme/stages/{stage_id}/achieved/{mi}      Body:AchievedBulk
+POST   /api/work-programme/sites/{site_id}/sync-achieved        month_label:str(REQ)
+GET    /api/work-programme/sites/{site_id}/reconciliation       month_label:str(opt)
+POST   /api/work-programme/achieved/{achieved_id}/reconcile     Body:ReconcileRequest
+GET    /api/work-programme/approvals                            site_id:str(opt) status:str(opt)
+POST   /api/work-programme/approvals/{approval_id}/decide       Body:ApprovalDecision
+GET    /api/work-programme/templates
+POST   /api/work-programme/templates                            site_id:str(REQ) Body:TemplateCreate
+POST   /api/work-programme/sites/{site_id}/apply-template/{tpl_id}
+```
+
+### WP Reports (15)
+```
+GET    /api/wp-reports/catalog
+GET    /api/wp-reports/site-progress            site_id:str(REQ)
+GET    /api/wp-reports/stage-progress           site_id:str(REQ) stage_id:str(opt)
+GET    /api/wp-reports/delay-analysis           site_id:str(REQ)
+GET    /api/wp-reports/boq-vs-actual            site_id:str(REQ) stage_id:str(opt)
+GET    /api/wp-reports/monthly-material-usage   site_id:str(REQ) item_id:str(opt)
+GET    /api/wp-reports/material-efficiency      site_id:str(REQ)
+GET    /api/wp-reports/earned-value             site_id:str(REQ)
+GET    /api/wp-reports/site-margin-impact       site_id:str(REQ)
+GET    /api/wp-reports/cashflow-forecast        site_id:str(REQ) months_ahead:int(opt)
+GET    /api/wp-reports/inventory-reconciliation site_id:str(REQ) month_label:str(opt)
+GET    /api/wp-reports/stock-vs-plan            site_id:str(REQ)
+GET    /api/wp-reports/supplier-performance
+GET    /api/wp-reports/kpi-dashboard            site_id:str(opt)
+GET    /api/wp-reports/multi-site-portfolio
+GET    /api/wp-reports/stage-burn-rate          site_id:str(REQ) stage_id:str(REQ)
+```
