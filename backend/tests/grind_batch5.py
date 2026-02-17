@@ -56,8 +56,10 @@ d = rpt("/financial/tax-summary")
 sec = d.get("sections",{})
 s = sec.get("summary",{})
 ok("R9 loads", True, "_error" not in d)
-total_tax = s.get("total_tax", s.get("total_gst", s.get("tax_amount",0)))
+total_tax = s.get("gst_input_tax", s.get("total_tax", s.get("total_gst",0)))
 ok("R9 tax=14400", 14400, total_tax)
+tds = s.get("tds_deducted_on_receipts",0)
+ok("R9 TDS=10000", 10000, tds)
 
 # R10: Bank Reconciliation
 print("\n--- R10 Bank Reconciliation ---")
