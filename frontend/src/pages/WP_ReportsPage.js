@@ -51,8 +51,19 @@ const WP_ReportsPage = () => {
       <div className="flex items-center gap-3 page-header">
         <Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-xl font-bold text-slate-900">WP Reports</h1><p className="text-sm text-slate-500">15 reports across 5 categories</p></div>
-        <Select value={siteId} onValueChange={setSiteId}><SelectTrigger className="w-48 ml-auto"><SelectValue placeholder="Select site" /></SelectTrigger>
-          <SelectContent>{nonOffice.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select>
+        <div className="flex flex-wrap gap-2 ml-auto">
+          {nonOffice.map(s => (
+            <button key={s.id} onClick={() => toggleSite(s.id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                selectedSites.includes(s.id) ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}>
+              {s.name}
+            </button>
+          ))}
+          {selectedSites.length > 0 && (
+            <button onClick={() => setSelectedSites([])} className="px-2 py-1.5 text-xs text-slate-400 hover:text-red-500">Clear</button>
+          )}
+        </div>
       </div>
       {!activeReport && catalog && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
