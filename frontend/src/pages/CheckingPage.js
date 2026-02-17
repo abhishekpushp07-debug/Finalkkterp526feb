@@ -185,7 +185,7 @@ const CheckingPage = () => {
             <Button variant="ghost" size="sm" onClick={() => { setSiteFilter(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); setAmountMin(''); setAmountMax(''); }}>Clear All</Button>
           </div>
         )}
-        {(siteFilter || searchQuery || dateFrom || dateTo || amountMin || amountMax) && (
+        {(siteFilter.length || searchQuery || dateFrom || dateTo || amountMin || amountMax) && (
           <p className="text-xs text-slate-500">Showing {filteredEntries.length} of {entries.length} entries</p>
         )}
       </div>
