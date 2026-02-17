@@ -85,11 +85,11 @@ const WP_BOQPage = () => {
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50"><tr><th className="p-2 text-left">Item</th><th className="p-2">Unit</th><th className="p-2 text-right">Qty</th><th className="p-2 text-right">Rate</th><th className="p-2 text-right">Total</th><th className="p-2"></th></tr></thead>
                   <tbody>
-                    {d.boq_items.map(b => (
+                    {items.map(b => (
                       <tr key={b.id} className="border-b border-slate-50">
-                        <td className="p-2 font-medium">{b.item_name}</td><td className="p-2 text-center">{b.unit}</td>
-                        <td className="p-2 text-right">{b.quantity}</td><td className="p-2 text-right">{formatCurrency(b.unit_cost)}</td>
-                        <td className="p-2 text-right font-bold">{formatCurrency(b.total_cost)}</td>
+                        <td className="p-2 font-medium">{b.item_name}</td><td className="p-2 text-center">{b.uom || b.unit}</td>
+                        <td className="p-2 text-right">{b.planned_qty || b.quantity}</td><td className="p-2 text-right">{formatCurrency(b.planned_amt || b.unit_cost || 0)}</td>
+                        <td className="p-2 text-right font-bold">{formatCurrency(b.planned_amt || b.total_cost || 0)}</td>
                         <td className="p-2"><button onClick={() => deleteItem(s.id, b.id)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></td>
                       </tr>
                     ))}
