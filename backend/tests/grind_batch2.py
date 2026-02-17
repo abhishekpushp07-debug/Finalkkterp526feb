@@ -137,7 +137,7 @@ if loans:
     ie = ints.get("entries", ints.get("interest_entries",[]))
     ok("Interest entry exists", True, len(ie) > 0)
     if ie:
-        ok("Interest amount=1800000", 1800000, ie[0].get("amount",0))
+        ok("Interest due=1800000", 1800000, ie[0].get("interest_due", ie[0].get("amount",0)))
 
 # ══════════════════════════════════════════
 print("\n" + "=" * 70)
