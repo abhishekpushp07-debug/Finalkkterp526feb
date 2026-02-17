@@ -29,7 +29,7 @@ const WP_BOQPage = () => {
         setStages(r.data.stages || []);
         const bd = {};
         for (const s of r.data.stages || []) {
-          const br = await api.get(`/api/work-programme/stages/${s.id}/boq`);
+          const br = await api.get(`/api/work-programme/stages/${s.id}/materials`);
           bd[s.id] = br.data;
         }
         setBoqData(bd);
