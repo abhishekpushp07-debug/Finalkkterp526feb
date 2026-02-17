@@ -124,7 +124,9 @@ class CheckRequest(BaseModel):
 @router.get("/challans")
 async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = None, status: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("challan_view"))):
     query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
+    if site_id:
+        ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
     elif not user.get("is_admin") and not user.get("is_owner") and user.get("assigned_site_ids"): query["site_id"] = {"$in": user["assigned_site_ids"]}
     if party_id: query["party_id"] = party_id
     if status: query["status"] = status
