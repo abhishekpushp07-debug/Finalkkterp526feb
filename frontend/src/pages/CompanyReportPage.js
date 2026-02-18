@@ -175,13 +175,53 @@ const CompanyReportPage = () => {
       </div>
 
       {/* Part B: Site Summary */}
-      {data.site_table?.length > 0 && (
+      {data.site_table?.length > 0 && (() => {
+        const maxBill = Math.max(...data.site_table.map(s => s.total_bill_value || 0), 1);
+        const maxPay = Math.max(...data.site_table.map(s => s.non_supplier_cost || 0), 1);
+        return (
         <div>
           <div className="flex items-center gap-2 mb-3">
             <Building2 className="w-4 h-4 text-teal-600" />
             <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Part B: Site Summary</h2>
             <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{totalSites} sites</span>
           </div>
+
+          {/* Site Cards (visual) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
+            {data.site_table.map((s, i) => {
+              const tn = s.transfer_net_effect || 0;
+              const tc = (s.non_supplier_cost||0) + (s.other_cost||0);
+              const inc = (s.cheque_received||0) + (s.income_from_source||0) + (tn>0?tn:0);
+              const exp = tc + (tn<0?Math.abs(tn):0);
+              const st = inc - exp;
+              const billPct = Math.round((s.total_bill_value||0)/maxBill*100);
+              return (
+              <div key={s.site_id} className="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-all">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold ${i===0?'bg-blue-500':'bg-violet-500'}`}>{s.sl_no}</div>
+                    <div><p className="font-bold text-slate-800">{s.site_name}</p>{s.is_office && <span className="text-[9px] px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded-full">Office</span>}</div>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${st>=0?'bg-emerald-100 text-emerald-700 border border-emerald-200':'bg-red-100 text-red-700 border border-red-200'}`}>{formatCurrency(st)}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-3 text-xs">
+                  <div><p className="text-slate-400 mb-0.5">Bills</p><p className="font-bold text-slate-800">{formatCurrency(s.total_bill_value)}</p>
+                    <div className="w-full h-1 bg-slate-100 rounded-full mt-1"><div className="h-full bg-blue-400 rounded-full" style={{width:`${billPct}%`}} /></div></div>
+                  <div><p className="text-slate-400 mb-0.5">Payments</p><p className="font-bold text-slate-800">{formatCurrency(s.non_supplier_cost)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Other Cost</p><p className="font-bold text-orange-600">{formatCurrency(s.other_cost)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Transfer Net</p><p className={`font-bold ${tn>0?'text-emerald-600':tn<0?'text-red-600':'text-slate-400'}`}>{formatCurrency(tn)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Gross Recv</p><p className="font-bold text-slate-800">{formatCurrency(s.gross_received)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Income Src</p><p className="font-bold text-emerald-600">{formatCurrency(s.income_from_source)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Cheque</p><p className="font-bold text-slate-800">{formatCurrency(s.cheque_received)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Retention</p><p className="font-bold text-slate-500">{formatCurrency(s.retention_money||0)}</p></div>
+                  <div><p className="text-slate-400 mb-0.5">Total Cost</p><p className="font-black text-slate-900">{formatCurrency(tc)}</p></div>
+                </div>
+              </div>
+              );
+            })}
+          </div>
+
+          {/* Detailed Table */}
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
