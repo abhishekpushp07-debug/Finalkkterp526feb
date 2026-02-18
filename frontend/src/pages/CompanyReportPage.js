@@ -1120,6 +1120,7 @@ const CompanyReportPage = () => {
                   style={{ cursor: 'pointer' }}
                   onClick={() => {
                     if (k.drilldown_type === 'supplier_aggregate') { setShowSupplierAgg(true); }
+                    else if (k.drilldown_type === 'party_individual_aggregate') { setShowPartyAgg(true); }
                     else { setSelectedKpi(k); }
                   }}>
                   <div style={{ padding: '14px' }}>
