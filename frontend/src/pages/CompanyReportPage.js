@@ -141,17 +141,26 @@ const CompanyReportPage = () => {
           <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Part A: 40-Point Company Analysis</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {displayed.map((k, idx) => (
-            <div key={k.no} className="bg-white rounded-xl border border-slate-200 p-3 hover:shadow-md transition-all hover:-translate-y-0.5">
+          {displayed.map((k, idx) => {
+            const colors = [
+              'from-rose-500 to-pink-600', 'from-blue-500 to-indigo-600', 'from-emerald-500 to-teal-600', 'from-amber-500 to-orange-600',
+              'from-violet-500 to-purple-600', 'from-cyan-500 to-sky-600', 'from-red-500 to-rose-600', 'from-teal-500 to-emerald-600',
+              'from-fuchsia-500 to-pink-600', 'from-lime-500 to-green-600', 'from-orange-500 to-red-600', 'from-sky-500 to-blue-600',
+              'from-pink-500 to-fuchsia-600', 'from-indigo-500 to-violet-600', 'from-green-500 to-lime-600', 'from-yellow-500 to-amber-600',
+            ];
+            const bg = colors[idx % colors.length];
+            return (
+            <div key={k.no} className={`bg-gradient-to-br ${bg} rounded-xl p-3 text-white hover:shadow-lg transition-all hover:-translate-y-0.5 hover:scale-[1.02]`}>
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-5 h-5 rounded-md bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-400">{k.no}</span>
-                <p className="text-[10px] text-slate-500 truncate">{k.label}</p>
+                <span className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-[9px] font-bold">{k.no}</span>
+                <p className="text-[10px] text-white/80 truncate">{k.label}</p>
               </div>
-              <p className={`text-sm font-bold ${k.type === 'currency' && k.value < 0 ? 'text-red-600' : k.color === 'green' ? 'text-emerald-600' : k.color === 'red' ? 'text-red-600' : 'text-slate-900'}`}>
+              <p className="text-sm font-bold">
                 {k.type === 'currency' ? formatCurrency(k.value) : k.type === 'percent' ? `${k.value}%` : String(k.value)}
               </p>
             </div>
-          ))}
+            );
+          })}
         </div>
         {kpis.length > 8 && (
           <button onClick={() => setShowAllKpis(!showAllKpis)} className="mt-2 w-full text-center py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg">
