@@ -174,145 +174,103 @@ const CompanyReportPage = () => {
         )}
       </div>
 
-      {/* Part B: Site Summary */}
+      {/* Part B: Site Summary — Cards only, no table */}
       {data.site_table?.length > 0 && (() => {
-        const maxBill = Math.max(...data.site_table.map(s => s.total_bill_value || 0), 1);
-        const maxPay = Math.max(...data.site_table.map(s => s.non_supplier_cost || 0), 1);
+        const g = data.grand_totals || {};
+        const gtn = g.transfer_net_effect || 0;
+        const gtc = (g.non_supplier_cost||0) + (g.other_cost||0);
+        const gInc = (g.cheque_received||0) + (g.income_from_source||0) + (gtn>0?gtn:0);
+        const gExp = gtc + (gtn<0?Math.abs(gtn):0);
+        const gSt = gInc - gExp;
+
+        const SiteCard = ({ s, i, isGrand }) => {
+          const tn = isGrand ? gtn : (s.transfer_net_effect || 0);
+          const tc = isGrand ? gtc : ((s.non_supplier_cost||0) + (s.other_cost||0));
+          const inc = isGrand ? gInc : ((s.cheque_received||0) + (s.income_from_source||0) + (tn>0?tn:0));
+          const exp = isGrand ? gExp : (tc + (tn<0?Math.abs(tn):0));
+          const st = isGrand ? gSt : (inc - exp);
+          const colors = ['bg-blue-500','bg-violet-500','bg-teal-500','bg-rose-500','bg-amber-500','bg-indigo-500','bg-cyan-500','bg-emerald-500'];
+
+          return (
+            <div className={`relative overflow-hidden ${isGrand ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white' : 'bg-white'}`}
+              style={isGrand ? { borderRadius: '16px' } : { clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)' }}>
+              {!isGrand && <div className="absolute inset-0 border border-slate-200" style={{ clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)' }} />}
+              <div className="p-5">
+                {/* Header */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    {isGrand ? (
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg"><BarChart3 className="w-5 h-5 text-white" /></div>
+                    ) : (
+                      <div className={`w-10 h-10 rounded-xl ${colors[i % colors.length]} flex items-center justify-center text-white text-lg font-black shadow-md`}>{(s.sl_no || i+1)}</div>
+                    )}
+                    <div>
+                      <p className={`text-lg font-black ${isGrand ? 'text-white' : 'text-slate-800'}`}>{isGrand ? 'GRAND TOTAL' : s.site_name}</p>
+                      {!isGrand && s.is_office && <span className="text-[9px] px-2 py-0.5 bg-amber-200 text-amber-800 rounded-full font-bold">Office</span>}
+                      {isGrand && <p className="text-teal-300 text-xs">All {totalSites} sites combined</p>}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className={`text-[10px] ${isGrand ? 'text-slate-400' : 'text-slate-400'}`}>Status</p>
+                    <span className={`inline-block px-3 py-1 rounded-full text-sm font-black ${st >= 0 ? (isGrand ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-100 text-emerald-700 border border-emerald-200') : (isGrand ? 'bg-red-500/20 text-red-300 border border-red-400/30' : 'bg-red-100 text-red-700 border border-red-200')}`}>
+                      {formatCurrency(st)}
+                    </span>
+                  </div>
+                </div>
+                {/* Data Grid */}
+                <div className="grid grid-cols-3 gap-x-6 gap-y-3">
+                  {[
+                    { label: 'Bill Value', val: isGrand ? g.total_bill_value : s.total_bill_value, color: isGrand ? 'text-white' : 'text-slate-800' },
+                    { label: 'Payment to Parties', val: isGrand ? g.non_supplier_cost : s.non_supplier_cost, color: isGrand ? 'text-white' : 'text-slate-800' },
+                    { label: 'Other Cost', val: isGrand ? g.other_cost : s.other_cost, color: isGrand ? 'text-orange-300' : 'text-orange-600' },
+                    { label: 'Site Transfer Net', val: tn, color: tn > 0 ? (isGrand ? 'text-emerald-300' : 'text-emerald-600') : tn < 0 ? (isGrand ? 'text-red-300' : 'text-red-600') : (isGrand ? 'text-slate-400' : 'text-slate-400') },
+                    { label: 'Total Cost', val: tc, color: isGrand ? 'text-white' : 'text-slate-900', bold: true },
+                    { label: 'Gross Received', val: isGrand ? g.gross_received : s.gross_received, color: isGrand ? 'text-white' : 'text-slate-800' },
+                    { label: 'Income from Source', val: isGrand ? g.income_from_source : s.income_from_source, color: isGrand ? 'text-emerald-300' : 'text-emerald-600' },
+                    { label: 'Cheque Received', val: isGrand ? g.cheque_received : s.cheque_received, color: isGrand ? 'text-white' : 'text-slate-800' },
+                    { label: 'Retention Money', val: isGrand ? (g.retention_money||0) : (s.retention_money||0), color: isGrand ? 'text-slate-300' : 'text-slate-500' },
+                  ].map((item, j) => (
+                    <div key={j} className={`${j < 6 ? (isGrand ? 'border-b border-white/10' : 'border-b border-slate-100') : ''} pb-2`}>
+                      <p className={`text-[10px] ${isGrand ? 'text-slate-400' : 'text-slate-400'} uppercase tracking-wide`}>{item.label}</p>
+                      <p className={`text-sm ${item.bold ? 'font-black' : 'font-bold'} ${item.color}`}>{formatCurrency(item.val || 0)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
         return (
         <div>
-          <div className="flex items-center gap-2 mb-3">
+          <div className="flex items-center gap-2 mb-4">
             <Building2 className="w-4 h-4 text-teal-600" />
             <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Part B: Site Summary</h2>
             <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{totalSites} sites</span>
           </div>
 
-          {/* Site Cards (visual) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-4">
-            {data.site_table.map((s, i) => {
-              const tn = s.transfer_net_effect || 0;
-              const tc = (s.non_supplier_cost||0) + (s.other_cost||0);
-              const inc = (s.cheque_received||0) + (s.income_from_source||0) + (tn>0?tn:0);
-              const exp = tc + (tn<0?Math.abs(tn):0);
-              const st = inc - exp;
-              const billPct = Math.round((s.total_bill_value||0)/maxBill*100);
-              return (
-              <div key={s.site_id} className="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-all">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold ${i===0?'bg-blue-500':'bg-violet-500'}`}>{s.sl_no}</div>
-                    <div><p className="font-bold text-slate-800">{s.site_name}</p>{s.is_office && <span className="text-[9px] px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded-full">Office</span>}</div>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${st>=0?'bg-emerald-100 text-emerald-700 border border-emerald-200':'bg-red-100 text-red-700 border border-red-200'}`}>{formatCurrency(st)}</span>
-                </div>
-                <div className="grid grid-cols-3 gap-3 text-xs">
-                  <div><p className="text-slate-400 mb-0.5">Bills</p><p className="font-bold text-slate-800">{formatCurrency(s.total_bill_value)}</p>
-                    <div className="w-full h-1 bg-slate-100 rounded-full mt-1"><div className="h-full bg-blue-400 rounded-full" style={{width:`${billPct}%`}} /></div></div>
-                  <div><p className="text-slate-400 mb-0.5">Payments</p><p className="font-bold text-slate-800">{formatCurrency(s.non_supplier_cost)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Other Cost</p><p className="font-bold text-orange-600">{formatCurrency(s.other_cost)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Transfer Net</p><p className={`font-bold ${tn>0?'text-emerald-600':tn<0?'text-red-600':'text-slate-400'}`}>{formatCurrency(tn)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Gross Recv</p><p className="font-bold text-slate-800">{formatCurrency(s.gross_received)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Income Src</p><p className="font-bold text-emerald-600">{formatCurrency(s.income_from_source)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Cheque</p><p className="font-bold text-slate-800">{formatCurrency(s.cheque_received)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Retention</p><p className="font-bold text-slate-500">{formatCurrency(s.retention_money||0)}</p></div>
-                  <div><p className="text-slate-400 mb-0.5">Total Cost</p><p className="font-black text-slate-900">{formatCurrency(tc)}</p></div>
-                </div>
-              </div>
-              );
-            })}
+          {/* Grand Total Card */}
+          <SiteCard isGrand i={-1} s={{}} />
+
+          {/* Site Cards — diamond outward cut */}
+          <div className="space-y-4 mt-4">
+            {data.site_table.map((s, i) => <SiteCard key={s.site_id} s={s} i={i} />)}
           </div>
 
-          {/* Detailed Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="bg-slate-800 text-white text-[11px]">
-                    <th className="p-2.5 text-left w-8">#</th>
-                    <th className="p-2.5 text-left">Site Name</th>
-                    <th className="p-2.5 text-right">Bill Value</th>
-                    <th className="p-2.5 text-right">Payment to Parties</th>
-                    <th className="p-2.5 text-right">Other Cost</th>
-                    <th className="p-2.5 text-right">Site Transfer Net</th>
-                    <th className="p-2.5 text-right bg-slate-700">Total Cost</th>
-                    <th className="p-2.5 text-right">Gross Received</th>
-                    <th className="p-2.5 text-right">Income from Source</th>
-                    <th className="p-2.5 text-right">Cheque Received</th>
-                    <th className="p-2.5 text-right">Retention Money</th>
-                    <th className="p-2.5 text-center bg-slate-700">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.site_table.map((s, i) => {
-                    const tn = s.transfer_net_effect || 0;
-                    const tnG = tn > 0;
-                    const tnR = tn < 0;
-                    const tc = (s.non_supplier_cost || 0) + (s.other_cost || 0);
-                    const inc = (s.cheque_received || 0) + (s.income_from_source || 0) + (tnG ? tn : 0);
-                    const exp = tc + (tnR ? Math.abs(tn) : 0);
-                    const st = inc - exp;
-                    return (
-                      <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office ? 'bg-amber-50/50' : i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'} hover:bg-blue-50/30 transition-colors`}>
-                        <td className="p-2.5 text-slate-400 font-mono">{s.sl_no}</td>
-                        <td className="p-2.5 font-semibold text-slate-800">{s.site_name}{s.is_office && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded-full font-bold">Office</span>}</td>
-                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.total_bill_value)}</td>
-                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.non_supplier_cost)}</td>
-                        <td className="p-2.5 text-right font-mono text-orange-600">{formatCurrency(s.other_cost)}</td>
-                        <td className={`p-2.5 text-right font-mono font-bold ${tnG ? 'text-emerald-600' : tnR ? 'text-red-600' : 'text-slate-400'}`}>{formatCurrency(tn)}</td>
-                        <td className="p-2.5 text-right font-mono font-bold text-slate-900 bg-slate-50">{formatCurrency(tc)}</td>
-                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.gross_received)}</td>
-                        <td className="p-2.5 text-right font-mono text-emerald-600">{formatCurrency(s.income_from_source)}</td>
-                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.cheque_received)}</td>
-                        <td className="p-2.5 text-right font-mono text-slate-500">{formatCurrency(s.retention_money || 0)}</td>
-                        <td className="p-2.5 text-center bg-slate-50">
-                          <span className={`inline-block min-w-[80px] px-2.5 py-1 rounded-full text-[11px] font-bold ${st >= 0 ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-red-100 text-red-700 border border-red-200'}`}>
-                            {formatCurrency(st)}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-                <tfoot>
-                  {(() => {
-                    const g = data.grand_totals || {};
-                    const gtn = g.transfer_net_effect || 0;
-                    const gtc = (g.non_supplier_cost||0) + (g.other_cost||0);
-                    const gInc = (g.cheque_received||0) + (g.income_from_source||0) + (gtn>0?gtn:0);
-                    const gExp = gtc + (gtn<0?Math.abs(gtn):0);
-                    const gSt = gInc - gExp;
-                    return (
-                    <tr className="bg-gradient-to-r from-slate-800 to-slate-900 text-white font-bold text-xs">
-                      <td className="p-3" colSpan="2"><span className="text-sm">GRAND TOTAL</span></td>
-                      <td className="p-3 text-right font-mono">{formatCurrency(g.total_bill_value)}</td>
-                      <td className="p-3 text-right font-mono">{formatCurrency(g.non_supplier_cost)}</td>
-                      <td className="p-3 text-right font-mono text-orange-300">{formatCurrency(g.other_cost)}</td>
-                      <td className={`p-3 text-right font-mono font-bold ${gtn>0?'text-emerald-300':gtn<0?'text-red-300':''}`}>{formatCurrency(gtn)}</td>
-                      <td className="p-3 text-right font-mono text-white bg-slate-700/50">{formatCurrency(gtc)}</td>
-                      <td className="p-3 text-right font-mono">{formatCurrency(g.gross_received)}</td>
-                      <td className="p-3 text-right font-mono text-emerald-300">{formatCurrency(g.income_from_source)}</td>
-                      <td className="p-3 text-right font-mono">{formatCurrency(g.cheque_received)}</td>
-                      <td className="p-3 text-right font-mono text-slate-300">{formatCurrency(g.retention_money||0)}</td>
-                      <td className="p-3 text-center bg-slate-700/50"><span className={`inline-block min-w-[80px] px-2.5 py-1 rounded-full text-[11px] font-bold ${gSt>=0?'bg-emerald-500/30 text-emerald-200 border border-emerald-400/30':'bg-red-500/30 text-red-200 border border-red-400/30'}`}>{formatCurrency(gSt)}</span></td>
-                    </tr>
-                    );
-                  })()}
-                </tfoot>
-              </table>
-            </div>
-            <div className="px-5 py-4 bg-gradient-to-r from-slate-50 to-teal-50 border-t text-xs text-slate-600 space-y-1.5">
-              <p className="font-bold text-slate-700 flex items-center gap-1.5"><Shield className="w-3.5 h-3.5 text-teal-600" />Status Calculation Formula</p>
-              <div className="grid grid-cols-2 gap-4 mt-2">
-                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
-                  <p className="font-semibold text-emerald-800 text-[11px]">If Transfer Net is GREEN (income):</p>
-                  <p className="font-mono text-[10px] mt-1 text-emerald-700">Status = (Cheque + Income Src + Transfer Net) − Total Cost</p>
-                </div>
-                <div className="bg-red-50 border border-red-200 rounded-lg p-2.5">
-                  <p className="font-semibold text-red-800 text-[11px]">If Transfer Net is RED (expense):</p>
-                  <p className="font-mono text-[10px] mt-1 text-red-700">Status = (Cheque + Income Src) − (Total Cost + |Transfer Net|)</p>
-                </div>
+          {/* Formula */}
+          <div className="mt-4 px-5 py-4 bg-gradient-to-r from-slate-50 to-teal-50 border border-slate-200 rounded-xl text-xs text-slate-600 space-y-1.5">
+            <p className="font-bold text-slate-700 flex items-center gap-1.5"><Shield className="w-3.5 h-3.5 text-teal-600" />Status Calculation Formula</p>
+            <div className="grid grid-cols-2 gap-4 mt-2">
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
+                <p className="font-semibold text-emerald-800 text-[11px]">If Transfer Net is GREEN (income):</p>
+                <p className="font-mono text-[10px] mt-1 text-emerald-700">Status = (Cheque + Income Src + Transfer Net) − Total Cost</p>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">Total Cost = Payment to Parties + Other Cost (Transfer Net NOT included in Total Cost)</p>
+              <div className="bg-red-50 border border-red-200 rounded-lg p-2.5">
+                <p className="font-semibold text-red-800 text-[11px]">If Transfer Net is RED (expense):</p>
+                <p className="font-mono text-[10px] mt-1 text-red-700">Status = (Cheque + Income Src) − (Total Cost + |Transfer Net|)</p>
+              </div>
             </div>
+            <p className="text-[10px] text-slate-400 mt-1">Total Cost = Payment to Parties + Other Cost (Transfer Net NOT included in Total Cost)</p>
           </div>
         </div>
         );
