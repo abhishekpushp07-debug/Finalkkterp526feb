@@ -1256,63 +1256,253 @@ async def company_detailed_analysis(
             }
     material_rates = sorted(recent_rates.values(), key=lambda x: x["item_name"])
 
+    # ── Per-site receipt breakdown for drilldown ─────────────────────
+    site_receipt_breakdown = {}
+    for r in all_receipts:
+        sid = r.get("site_id", "")
+        sname = site_name_map.get(sid, sid)
+        if sid not in site_receipt_breakdown:
+            site_receipt_breakdown[sid] = {"site": sname, "gross": 0, "tds": 0, "gst": 0, "retention": 0, "other": 0, "net": 0}
+        site_receipt_breakdown[sid]["gross"]     += r.get("gross_amount", 0)
+        site_receipt_breakdown[sid]["tds"]       += r.get("tds_deduction", 0)
+        site_receipt_breakdown[sid]["gst"]       += r.get("gst_deduction", 0)
+        site_receipt_breakdown[sid]["retention"] += r.get("retention_deduction", 0)
+        site_receipt_breakdown[sid]["other"]     += r.get("other_deduction", 0)
+        site_receipt_breakdown[sid]["net"]       += r.get("net_amount", 0)
+    for v in site_receipt_breakdown.values():
+        for k in v:
+            if k != "site":
+                v[k] = round(v[k], 2)
+    site_receipt_list = sorted(site_receipt_breakdown.values(), key=lambda x: -x["gross"])
+
+    # helper — details factory
+    def detail(formula, data_source, note, site_breakdown, extra_sections=None):
+        return {
+            "formula": formula,
+            "data_source": data_source,
+            "note": note,
+            "site_breakdown": site_breakdown,
+            "extra_sections": extra_sections or [],
+        }
+
     # ── BUILD KPIs (dynamic) ──────────────────────────────────────────
     kpis = []
     n = 1
 
     # Group 1: Revenue / Receipts
-    kpis.append({"no": n, "group": "Revenue", "label": "Gross Govt Receipt",         "value": gr_gross,     "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Revenue", "label": "Retention Amount",            "value": gr_retention, "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Revenue", "label": "Net Govt Receipt",            "value": gr_net,       "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Revenue", "label": "GST Deduction",               "value": gr_gst,       "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Revenue", "label": "TDS Deduction",               "value": gr_tds,       "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Revenue", "label": "Other Deductions",            "value": gr_other_ded, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Revenue", "label": "Gross Govt Receipt", "value": gr_gross, "type": "currency",
+        "details": detail("SUM(gross_amount) from Govt Receipts", "Govt Receipts module", "Total government payment received before any deductions.",
+            [{"site": v["site"], "value": v["gross"]} for v in site_receipt_list])}); n += 1
+
+    kpis.append({"no": n, "group": "Revenue", "label": "Retention Amount", "value": gr_retention, "type": "currency",
+        "details": detail("SUM(retention_deduction) from Govt Receipts", "Govt Receipts module", "Amount held back by government as security/retention.",
+            [{"site": v["site"], "value": v["retention"]} for v in site_receipt_list])}); n += 1
+
+    kpis.append({"no": n, "group": "Revenue", "label": "Net Govt Receipt", "value": gr_net, "type": "currency",
+        "details": detail("SUM(net_amount) from Govt Receipts = Gross − TDS − GST − Retention − Other Deductions",
+            "Govt Receipts module", "Actual amount received in hand after all deductions.",
+            [{"site": v["site"], "value": v["net"]} for v in site_receipt_list],
+            [{"title": "Deduction Breakdown", "rows": [
+                {"label": "TDS Deduction",       "value": gr_tds},
+                {"label": "GST Deduction",        "value": gr_gst},
+                {"label": "Retention Amount",     "value": gr_retention},
+                {"label": "Other Deductions",     "value": gr_other_ded},
+                {"label": "Total Deductions",     "value": round(gr_tds + gr_gst + gr_retention + gr_other_ded, 2)},
+            ]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Revenue", "label": "GST Deduction", "value": gr_gst, "type": "currency",
+        "details": detail("SUM(gst_deduction) from Govt Receipts", "Govt Receipts module", "GST amount deducted by government at source.",
+            [{"site": v["site"], "value": v["gst"]} for v in site_receipt_list])}); n += 1
+
+    kpis.append({"no": n, "group": "Revenue", "label": "TDS Deduction", "value": gr_tds, "type": "currency",
+        "details": detail("SUM(tds_deduction) from Govt Receipts", "Govt Receipts module", "Tax Deducted at Source by the government client.",
+            [{"site": v["site"], "value": v["tds"]} for v in site_receipt_list])}); n += 1
+
+    kpis.append({"no": n, "group": "Revenue", "label": "Other Deductions", "value": gr_other_ded, "type": "currency",
+        "details": detail("SUM(other_deduction) from Govt Receipts", "Govt Receipts module", "Miscellaneous deductions not classified as TDS/GST/Retention.",
+            [{"site": v["site"], "value": v["other"]} for v in site_receipt_list])}); n += 1
 
     # Group 2: Bills
-    kpis.append({"no": n, "group": "Bills",   "label": "Total Supplier Bills (excl. Transfer)", "value": part_b_total_bills, "type": "currency"}); n += 1
+    bills_site_bd = [{"site": r["site_name"], "value": r["total_bill_value"]} for r in sorted(site_rows, key=lambda x: -x["total_bill_value"])]
+    kpis.append({"no": n, "group": "Bills", "label": "Total Supplier Bills (excl. Transfer)", "value": part_b_total_bills, "type": "currency",
+        "details": detail("SUM(grand_total) from Bills WHERE bill_type ≠ 'site_transfer_bill'",
+            "Bills module", "All supplier bills across active sites, excluding internal site-to-site transfers to prevent double counting.",
+            bills_site_bd)}); n += 1
 
     # Group 3: Dynamic payments by party type
+    pay_site_bd = [{"site": r["site_name"], "value": r["non_supplier_cost"]} for r in sorted(site_rows, key=lambda x: -x["non_supplier_cost"])]
     for pt in sorted(payments_by_type.keys()):
-        kpis.append({"no": n, "group": "Payments", "label": f"Total Payment — {pt.title()}", "value": round(payments_by_type[pt], 2), "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Payments", "label": "Total Payments (All Party Types)", "value": total_payments_all, "type": "currency"}); n += 1
+        pt_val = round(payments_by_type[pt], 2)
+        kpis.append({"no": n, "group": "Payments", "label": f"Total Payment — {pt.title()}", "value": pt_val, "type": "currency",
+            "details": detail(f"SUM(amount) from Payments WHERE party_type = '{pt}'",
+                "Payments module", f"All payments made to {pt.title()} parties across active sites.",
+                pay_site_bd)}); n += 1
+    kpis.append({"no": n, "group": "Payments", "label": "Total Payments (All Party Types)", "value": total_payments_all, "type": "currency",
+        "details": detail("SUM of all party-type payment totals", "Payments module", "Grand total of all payments made to all party types.",
+            pay_site_bd,
+            [{"title": "By Party Type", "rows": [{"label": pt.title(), "value": round(v, 2)} for pt, v in sorted(payments_by_type.items())]}])}); n += 1
 
     # Group 4: Other Costs
-    kpis.append({"no": n, "group": "Cost",    "label": "Daily Kharch (Total)",       "value": total_daily_kharch, "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Cost",    "label": "Wallet / Roznamcha Expenses","value": total_wallet,       "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Cost",    "label": "Total Salary Paid",          "value": total_salary,       "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Cost",    "label": "Other Cost to Company (Part-B Sum)", "value": part_b_other_cost, "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Cost",    "label": "Total Expense (Bills + Payments + Other Cost)", "value": total_expense, "type": "currency"}); n += 1
+    dk_site_bd = [{"site": r["site_name"], "value": round(sum(e.get("amount",0) for e in dk_entries if e.get("site_id")==r["site_id"]), 2)} for r in site_rows]
+    kpis.append({"no": n, "group": "Cost", "label": "Daily Kharch (Total)", "value": total_daily_kharch, "type": "currency",
+        "details": detail("SUM(amount) from Expenses WHERE expense_type ≠ 'salary' (Daily Kharch module)",
+            "Daily Kharch / Expenses module", "Day-to-day operational expenses across all active sites.",
+            sorted(dk_site_bd, key=lambda x: -x["value"]))}); n += 1
+
+    roz_site_bd = [{"site": r["site_name"], "value": round(sum(e.get("amount",0) for e in roz_entries if e.get("site_id")==r["site_id"]), 2)} for r in site_rows]
+    kpis.append({"no": n, "group": "Cost", "label": "Wallet / Roznamcha Expenses", "value": total_wallet, "type": "currency",
+        "details": detail("SUM(amount) from Roznamcha Expenses (wallet-based entries)",
+            "Roznamcha / Wallet module", "Petty cash and wallet-based expense entries across active sites.",
+            sorted(roz_site_bd, key=lambda x: -x["value"]))}); n += 1
+
+    kpis.append({"no": n, "group": "Cost", "label": "Total Salary Paid", "value": total_salary, "type": "currency",
+        "details": detail("SUM(amount) from Salary Payments (all staff, all sites)",
+            "Salary Payments module", "Total salary disbursements to all staff members.",
+            [])}); n += 1
+
+    other_cost_bd = [{"site": r["site_name"], "value": r["other_cost"]} for r in sorted(site_rows, key=lambda x: -x["other_cost"])]
+    kpis.append({"no": n, "group": "Cost", "label": "Other Cost to Company (Part-B Sum)", "value": part_b_other_cost, "type": "currency",
+        "details": detail("SUM(other_cost) across all Part-B site cards = Daily Kharch + Salary + Wallet + P2 Commission per site",
+            "Expenses + Salary + Roznamcha modules", "Aggregated 'Other Cost' column from the site summary table below.",
+            other_cost_bd,
+            [{"title": "Components", "rows": [
+                {"label": "Daily Kharch",    "value": total_daily_kharch},
+                {"label": "Salary Expense",  "value": total_salary},
+                {"label": "Wallet/Roznamcha","value": total_wallet},
+            ]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Cost", "label": "Total Expense (Bills + Payments + Other Cost)", "value": total_expense, "type": "currency",
+        "details": detail("Total Bills + Total Payments (All Types) + Other Cost to Company",
+            "Bills + Payments + Expenses modules", "Comprehensive total of all company expenditure across all active sites.",
+            [{"site": r["site_name"], "value": r["total_bill_value"] + r["non_supplier_cost"] + r["other_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]))],
+            [{"title": "Formula Breakdown", "rows": [
+                {"label": "Total Supplier Bills",         "value": part_b_total_bills},
+                {"label": "Total Payments (All Types)",   "value": total_payments_all},
+                {"label": "Other Cost to Company",        "value": part_b_other_cost},
+                {"label": "= TOTAL EXPENSE",              "value": total_expense},
+            ]}])}); n += 1
 
     # Group 5: Profit
-    kpis.append({"no": n, "group": "Profit",  "label": "Gross Profit (Office Excluded)", "value": gross_profit,      "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Profit",  "label": "Gross Margin %",                 "value": gross_margin_pct,   "type": "percent"}); n += 1
-    kpis.append({"no": n, "group": "Profit",  "label": "Net Profit (Office Included)",   "value": net_profit,         "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Profit",  "label": "Net Margin %",                   "value": net_margin_pct,     "type": "percent"}); n += 1
+    profit_bd_excl = [{"site": r["site_name"], "value": r["cheque_received"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
+                      for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"])) if not r["is_office"]]
+    kpis.append({"no": n, "group": "Profit", "label": "Gross Profit (Office Excluded)", "value": gross_profit, "type": "currency",
+        "details": detail("Net Receipt (all sites) − Bills (excl. office) − Payments (excl. office) − Other Cost (excl. office)",
+            "Govt Receipts + Bills + Payments + Expenses", "Profitability of field operations only. Office site costs excluded as they represent overhead, not direct project execution.",
+            profit_bd_excl,
+            [{"title": "Formula Components", "rows": [
+                {"label": "Net Govt Receipt (all sites)",                "value": gr_net},
+                {"label": "− Bills (excl. office site)",                 "value": -round(bills_excl_office,2)},
+                {"label": "− Payments (excl. office site)",              "value": -round(payments_excl_office,2)},
+                {"label": "− Other Cost (excl. office site)",            "value": -round(other_cost_excl_office,2)},
+                {"label": "= GROSS PROFIT",                              "value": gross_profit},
+            ]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Profit", "label": "Gross Margin %", "value": gross_margin_pct, "type": "percent",
+        "details": detail("Gross Profit ÷ Net Receipt × 100",
+            "Derived from Gross Profit and Net Receipt", "Percentage of net receipt retained as gross profit.",
+            [],
+            [{"title": "Calculation", "rows": [
+                {"label": "Gross Profit",  "value": gross_profit},
+                {"label": "Net Receipt",   "value": gr_net},
+                {"label": "= Gross Margin %", "value": f"{gross_margin_pct}%"},
+            ]}])}); n += 1
+
+    profit_bd_incl = [{"site": r["site_name"], "value": r["cheque_received"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
+                      for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]))]
+    kpis.append({"no": n, "group": "Profit", "label": "Net Profit (Office Included)", "value": net_profit, "type": "currency",
+        "details": detail("Net Receipt (all sites) − Bills (all sites incl. office) − Payments (all sites incl. office) − Other Cost (all sites incl. office)",
+            "Govt Receipts + Bills + Payments + Expenses", "True net profitability including all overhead and office costs.",
+            profit_bd_incl,
+            [{"title": "Formula Components", "rows": [
+                {"label": "Net Govt Receipt (all sites)",   "value": gr_net},
+                {"label": "− Total Bills (incl. office)",   "value": -part_b_total_bills},
+                {"label": "− Total Payments (incl. office)","value": -part_b_total_payments},
+                {"label": "− Other Cost (incl. office)",    "value": -part_b_other_cost},
+                {"label": "= NET PROFIT",                   "value": net_profit},
+            ]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Profit", "label": "Net Margin %", "value": net_margin_pct, "type": "percent",
+        "details": detail("Net Profit ÷ Net Receipt × 100",
+            "Derived from Net Profit and Net Receipt", "Percentage of net receipt retained after all costs including office overhead.",
+            [],
+            [{"title": "Calculation", "rows": [
+                {"label": "Net Profit",   "value": net_profit},
+                {"label": "Net Receipt",  "value": gr_net},
+                {"label": "= Net Margin %","value": f"{net_margin_pct}%"},
+            ]}])}); n += 1
 
     # Group 6: Dynamic dues by party type
     for pt in sorted(dues_by_type.keys()):
-        kpis.append({"no": n, "group": "Dues", "label": f"Dues — {pt.title()}", "value": dues_by_type[pt], "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Dues",   "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency"}); n += 1
+        kpis.append({"no": n, "group": "Dues", "label": f"Dues — {pt.title()}", "value": dues_by_type[pt], "type": "currency",
+            "details": detail(f"SUM(bills_to_{pt}) − SUM(payments_to_{pt}) WHERE outstanding > 0",
+                f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties.",
+                [])}); n += 1
+    kpis.append({"no": n, "group": "Dues", "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency",
+        "details": detail("SUM of all party-type dues", "Bills + Payments modules",
+            "Total outstanding dues across all party types — the company's total payable position.",
+            [],
+            [{"title": "By Party Type", "rows": [{"label": pt.title(), "value": v} for pt, v in sorted(dues_by_type.items())]}])}); n += 1
 
     # Group 7: Salary
-    kpis.append({"no": n, "group": "Salary",  "label": "Total Salary Paid (All Staff)", "value": total_salary, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Salary", "label": "Total Salary Paid (All Staff)", "value": total_salary, "type": "currency",
+        "details": detail("SUM(amount) from Salary Payments across all staff and all sites",
+            "Salary Payments module", "Total salary disbursed to all employees during the period.",
+            [])}); n += 1
 
     # Group 8: Analysis
-    kpis.append({"no": n, "group": "Analysis","label": "Bills as % of Net Receipt",   "value": bills_pct_of_receipt, "type": "percent"}); n += 1
+    kpis.append({"no": n, "group": "Analysis", "label": "Bills as % of Net Receipt", "value": bills_pct_of_receipt, "type": "percent",
+        "details": detail("(Total Supplier Bills ÷ Net Receipt) × 100",
+            "Bills + Govt Receipts modules", "Indicates what proportion of received money was spent on supplier bills. >100% means bills exceed receipts.",
+            bills_site_bd,
+            [{"title": "Calculation", "rows": [
+                {"label": "Total Supplier Bills", "value": part_b_total_bills},
+                {"label": "Net Receipt",          "value": gr_net},
+                {"label": "= Bills as % of Receipt", "value": f"{bills_pct_of_receipt}%"},
+            ]}])}); n += 1
 
     # Group 9: FD / BG / Loans
-    kpis.append({"no": n, "group": "Finance", "label": f"Active Fixed Deposits ({fd_count} FDs)", "value": fd_total_val, "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Finance", "label": f"Active Bank Guarantees ({bg_count} BGs)", "value": bg_total_val, "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Finance", "label": f"Active Loans ({active_loans_count} Loans)", "value": total_loan_amount, "type": "currency"}); n += 1
-    kpis.append({"no": n, "group": "Finance", "label": "Interest Paid (Loan Interest)",  "value": total_interest_paid, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Finance", "label": f"Active Fixed Deposits ({fd_count} FDs)", "value": fd_total_val, "type": "currency",
+        "details": detail("COUNT + SUM(principal_amount) from FD Master WHERE status = 'ACTIVE'",
+            "Fixed Deposit module", f"Company has {fd_count} active Fixed Deposit(s) with a total locked principal.",
+            [],
+            [{"title": f"{fd_count} Active FD(s)", "rows": [{"label": f"FD #{i+1}", "value": f.get("principal_amount",0)} for i, f in enumerate(active_fds)]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Finance", "label": f"Active Bank Guarantees ({bg_count} BGs)", "value": bg_total_val, "type": "currency",
+        "details": detail("COUNT + SUM(bg_amount) from BG Master WHERE status = 'ACTIVE'",
+            "Bank Guarantee module", f"Company has {bg_count} active Bank Guarantee(s) issued.",
+            [],
+            [{"title": f"{bg_count} Active BG(s)", "rows": [{"label": f"BG #{i+1}", "value": b.get("bg_amount",0)} for i, b in enumerate(active_bgs)]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Finance", "label": f"Active Loans ({active_loans_count} Loans)", "value": total_loan_amount, "type": "currency",
+        "details": detail("COUNT + SUM(principal_amount) from Loans WHERE status ≠ 'closed'",
+            "Loans module", f"Company has {active_loans_count} active loan(s) with total principal amount.",
+            [],
+            [{"title": f"{active_loans_count} Active Loan(s)", "rows": [{"label": f"Loan #{i+1}", "value": loan_item.get("principal_amount",0)} for i, loan_item in enumerate(loans_cursor)]}])}); n += 1
+
+    kpis.append({"no": n, "group": "Finance", "label": "Interest Paid (Loan Interest)", "value": total_interest_paid, "type": "currency",
+        "details": detail("SUM(interest_paid) from Interest Entries",
+            "Loan Interest Entries module", "Total interest actually paid on all loans during the period.",
+            [])}); n += 1
 
     # Group 10: Other Income
-    kpis.append({"no": n, "group": "Income",  "label": "Total Income from Other Source", "value": total_other_income, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Income", "label": "Total Income from Other Source", "value": total_other_income, "type": "currency",
+        "details": detail("SUM(total_amount) from Other Income module",
+            "Income from Other Source module", "Non-government income such as FD interest, rental, consultancy etc. Internal site-transfer entries excluded.",
+            [{"site": r["site_name"], "value": r["income_from_source"]} for r in sorted(site_rows, key=lambda x: -x["income_from_source"])],
+            [{"title": "By Income Source", "rows": [{"label": src, "value": round(v,2)} for src, v in sorted(other_income_by_source.items(), key=lambda x: -x[1])]}])}); n += 1
     for src in sorted(other_income_by_source.keys()):
-        kpis.append({"no": n, "group": "Income", "label": f"Other Income — {src}", "value": round(other_income_by_source[src], 2), "type": "currency"}); n += 1
+        kpis.append({"no": n, "group": "Income", "label": f"Other Income — {src}", "value": round(other_income_by_source[src], 2), "type": "currency",
+            "details": detail(f"SUM(total_amount) from Other Income WHERE income_source = '{src}'",
+                "Income from Other Source module", f"Total income received from source: {src}.",
+                [])}); n += 1
 
     # Group 11: Material Recent Rates (click-to-view)
-    kpis.append({"no": n, "group": "Materials", "label": f"Material Recent Rates ({len(material_rates)} items)", "value": len(material_rates), "type": "number", "drilldown_type": "material_rates"}); n += 1
+    kpis.append({"no": n, "group": "Materials", "label": f"Material Recent Rates ({len(material_rates)} items)", "value": len(material_rates), "type": "number", "drilldown_type": "material_rates",
+        "details": detail(f"Most recent purchase rate per item from supplier bills across all active sites",
+            "Bills module (line_items)", "Shows the latest purchase rate for each material. If same item is bought on different dates across sites, only the most recent is shown.",
+            [],
+            [{"title": "Recent Material Rates", "rows": [{"label": f"{m['item_name']} ({m['unit']}) — {m['site_name']} [{m['date']}]", "value": m["rate"]} for m in material_rates]}])}); n += 1
+
 
     # ── Grand totals ─────────────────────────────────────────────────
     grand = {
