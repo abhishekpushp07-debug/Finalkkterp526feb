@@ -710,6 +710,8 @@ const CompanyReportPage = () => {
     >
       {/* KPI Drilldown Modal */}
       {selectedKpi && <KpiModal kpi={selectedKpi} onClose={() => setSelectedKpi(null)} />}
+      {/* Supplier Aggregate Modal */}
+      {showSupplierAgg && <SupplierAggModal onClose={() => setShowSupplierAgg(false)} period={data?.period} />}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
