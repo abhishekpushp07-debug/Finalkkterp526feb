@@ -1505,7 +1505,7 @@ async def company_detailed_analysis(
             [],
             [{"title": "Recent Material Rates", "rows": [{"label": f"{m['item_name']} ({m['unit']}) — {m['site_name']} [{m['date']}]", "value": m["rate"]} for m in material_rates]}])}); n += 1
 
-    # KPI #34 — Supplier Aggregate Report (summary only; full data from /company/supplier-aggregate)
+    # KPI #34 — Supplier Aggregate Report
     sup_count = await db.parties.count_documents({"company_id": cid, "party_type": "supplier", "status": "active"})
     kpis.append({"no": n, "group": "Suppliers", "label": f"Supplier Aggregate Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
         "details": detail("Site-wise Bills vs Payments per supplier — click to view full report",
@@ -1517,6 +1517,15 @@ async def company_detailed_analysis(
                 {"label": "Status > 0 → ADVANCE",     "value": ""},
                 {"label": "Status = 0 → SETTLED",     "value": ""},
             ]}])}); n += 1
+
+    # KPI #35 — Individual Aggregate (all party types)
+    all_party_count = await db.parties.count_documents({"company_id": cid, "status": "active"})
+    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active"})
+    kpis.append({"no": n, "group": "Parties", "label": f"Individual Aggregate — All Party Types ({all_party_count} parties, {len(all_pt)} types)", "value": all_party_count, "type": "number", "drilldown_type": "party_individual_aggregate",
+        "details": detail("Party Type → Individual → Site-wise Bills vs Payments",
+            "Bills + Payments modules (all party types)", "Shows every individual party across all party types with their bills, payments, status and remarks — grouped by party type first.",
+            [],
+            [{"title": "Party Types Found", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)]}])}); n += 1
 
 
     # ── Grand totals ─────────────────────────────────────────────────
