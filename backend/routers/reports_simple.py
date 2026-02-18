@@ -1563,7 +1563,163 @@ async def company_detailed_analysis(
 
 
 
-# ── Supplier Aggregate Report (KPI #34) ──────────────────────────────────────
+# ── Party Individual Aggregate Report (KPI #35) ──────────────────────────────
+
+@router.get("/company/party-individual-aggregate")
+async def party_individual_aggregate(
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    """KPI #35: All-party-type individual aggregate — site-wise bills vs payments."""
+    cid = user["company_id"]
+    now = datetime.now(timezone.utc)
+    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
+    df = date_from or fy_start
+    dt = date_to or now.strftime("%Y-%m-%d")
+    sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
+
+    # Active sites
+    all_sites = await db.sites.find(
+        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    active_ids = [s["id"] for s in all_sites]
+    if sites_filter:
+        active_ids = [s for s in active_ids if s in sites_filter]
+    site_name_map = {s["id"]: s["name"] for s in all_sites}
+
+    # ALL parties across all types
+    all_parties = await db.parties.find(
+        {"company_id": cid, "status": "active"},
+        {"_id": 0, "id": 1, "name": 1, "party_type": 1}
+    ).to_list(5000)
+    party_name_map  = {p["id"]: p["name"]       for p in all_parties}
+    party_type_map  = {p["id"]: p["party_type"] for p in all_parties}
+
+    # ── Bills agg: GROUP BY party_id, site_id (excl. transfer bills) ──
+    bills_pipe = [
+        {"$match": {
+            "company_id": cid,
+            "bill_type":  {"$ne": "site_transfer_bill"},
+            "bill_date":  {"$gte": df, "$lte": dt},
+            "site_id":    {"$in": active_ids},
+        }},
+        {"$group": {
+            "_id": {"party": "$party_id", "site": "$site_id"},
+            "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}
+        }}
+    ]
+    bills_agg = await db.bills.aggregate(bills_pipe).to_list(100000)
+
+    # ── Payments agg: GROUP BY party_id, site_id ──
+    pay_pipe = [
+        {"$match": {
+            "company_id": cid,
+            "payment_date": {"$gte": df, "$lte": dt},
+            "site_id":      {"$in": active_ids},
+        }},
+        {"$group": {
+            "_id": {"party": "$party_id", "site": "$site_id"},
+            "pay_total": {"$sum": "$amount"}
+        }}
+    ]
+    pay_agg = await db.payments.aggregate(pay_pipe).to_list(100000)
+
+    # ── Merge into (party_id, site_id) dict ──
+    merged: dict = defaultdict(lambda: {"bill_total": 0.0, "pay_total": 0.0})
+    for b in bills_agg:
+        k = (b["_id"]["party"], b["_id"]["site"])
+        merged[k]["bill_total"] += b["bill_total"]
+    for p in pay_agg:
+        k = (p["_id"]["party"], p["_id"]["site"])
+        merged[k]["pay_total"] += p["pay_total"]
+
+    # ── Bucket by party_type → party_id → sites ──
+    type_party_data: dict = defaultdict(lambda: defaultdict(list))
+    for (pid, sid), vals in merged.items():
+        pt   = party_type_map.get(pid, "other")
+        name = party_name_map.get(pid, "Unknown")
+        type_party_data[pt][pid].append({
+            "site_id":    sid,
+            "site_name":  site_name_map.get(sid, sid),
+            "bill_total": round(vals["bill_total"], 2),
+            "pay_total":  round(vals["pay_total"],  2),
+        })
+
+    def remarks(st):
+        return "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"
+
+    result = []
+    grand_bill = grand_pay = 0.0
+    serial = 1
+
+    for pt in sorted(type_party_data.keys()):
+        pt_bill = pt_pay = 0.0
+        individuals = []
+
+        for pid in sorted(type_party_data[pt].keys(),
+                          key=lambda x: party_name_map.get(x, "")):
+            rows = sorted(type_party_data[pt][pid], key=lambda r: r["site_name"])
+            sub_bill = round(sum(r["bill_total"] for r in rows), 2)
+            sub_pay  = round(sum(r["pay_total"]  for r in rows), 2)
+            sub_st   = round(sub_pay - sub_bill, 2)
+
+            enriched_rows = []
+            for r in rows:
+                st = round(r["pay_total"] - r["bill_total"], 2)
+                enriched_rows.append({
+                    "serial":    serial,
+                    "site_id":   r["site_id"],
+                    "site_name": r["site_name"],
+                    "bill_total":r["bill_total"],
+                    "pay_total": r["pay_total"],
+                    "status":    st,
+                    "remarks":   remarks(st),
+                })
+                serial += 1
+
+            individuals.append({
+                "party_id":   pid,
+                "party_name": party_name_map.get(pid, pid),
+                "rows":       enriched_rows,
+                "subtotal": {
+                    "bill_total": sub_bill,
+                    "pay_total":  sub_pay,
+                    "status":     sub_st,
+                    "remarks":    remarks(sub_st),
+                },
+            })
+            pt_bill += sub_bill
+            pt_pay  += sub_pay
+
+        pt_st = round(pt_pay - pt_bill, 2)
+        result.append({
+            "party_type":    pt,
+            "individuals":   individuals,
+            "type_subtotal": {
+                "bill_total": round(pt_bill, 2),
+                "pay_total":  round(pt_pay,  2),
+                "status":     pt_st,
+                "remarks":    remarks(pt_st),
+            },
+        })
+        grand_bill += pt_bill
+        grand_pay  += pt_pay
+
+    grand_st = round(grand_pay - grand_bill, 2)
+    return {
+        "period":      {"from": df, "to": dt},
+        "party_types": result,
+        "grand_total": {
+            "bill_total": round(grand_bill, 2),
+            "pay_total":  round(grand_pay,  2),
+            "status":     grand_st,
+            "remarks":    remarks(grand_st),
+        },
+    }
+
+
+
 
 @router.get("/company/supplier-aggregate")
 async def supplier_aggregate_report(
