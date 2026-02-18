@@ -224,8 +224,8 @@ async def real_stock_status(
             "item": iname, "unit": data["unit"], "item_id": data.get("item_id", ""),
             "total_qty": round(data["total_qty"], 3), "total_value": round(data["total_value"], 2),
             "avg_rate": avg_rate,
-            "total_bought_qty": round(mov.get("inward_qty", 0), 3),
-            "total_bought_value": round(mov.get("inward_value", 0), 2),
+            "total_bought_qty": round(mov.get("purchase_qty", 0), 3),
+            "total_bought_value": round(mov.get("purchase_value", 0), 2),
             "sites_qty": sites_qty, "sites_value": sites_val,
         })
 
