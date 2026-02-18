@@ -128,7 +128,11 @@ async def list_entries(site_id: Optional[str] = None, income_source: Optional[st
                        payment_mode: Optional[str] = None, date_from: Optional[str] = None,
                        date_to: Optional[str] = None, received_from: Optional[str] = None,
                        min_amount: Optional[float] = None, max_amount: Optional[float] = None,
+                       auto_sync_fd: bool = True,
                        page: int = 1, limit: int = 50, user: dict = Depends(get_current_user)):
+    # Auto-sync FD interest on every list fetch (idempotent, fast if already synced)
+    if auto_sync_fd:
+        await sync_fd_interest(user)
     q = {"company_id": user["company_id"]}
     if site_id:
         ids = [s.strip() for s in site_id.split(",") if s.strip()]
