@@ -580,14 +580,24 @@ const SalaryReportsPage = () => {
             )}
             {Object.entries(reportData).filter(([k]) => !['report_name', 'tiles'].includes(k)).map(([key, value]) => {
               if (!Array.isArray(value) || value.length === 0) return null;
-              const cols = Object.keys(value[0]).filter(k => k !== 'slip_id' && k !== 'staff_id');
+              const cols = Object.keys(value[0]).filter(k => k !== 'slip_id' && k !== 'staff_id' && k !== 'status_color');
               return (
                 <div key={key} className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                   <div className="px-4 py-2 bg-slate-50 border-b"><h3 className="text-xs font-semibold text-slate-700 uppercase">{key.replace(/_/g, ' ')} ({value.length})</h3></div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead><tr className="bg-slate-800 text-white">{cols.map(c => <th key={c} className="p-2 text-left text-xs uppercase whitespace-nowrap">{c.replace(/_/g, ' ')}</th>)}</tr></thead>
-                      <tbody>{value.slice(0, 50).map((row, i) => <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">{cols.map(c => <td key={c} className="p-2 text-xs whitespace-nowrap">{formatVal(c, row[c])}</td>)}</tr>)}</tbody>
+                      <tbody>{value.slice(0, 50).map((row, i) => (
+                        <tr key={i} className="border-b border-slate-50 hover:bg-slate-50">
+                          {cols.map(c => {
+                            const val = row[c];
+                            const isStatus = c === 'status' || c === 'remarks';
+                            const statusColor = row.status_color;
+                            const cellClass = isStatus && statusColor === 'red' ? 'text-red-600 font-semibold' : isStatus && statusColor === 'amber' ? 'text-amber-600 font-semibold' : isStatus && statusColor === 'green' ? 'text-emerald-600 font-semibold' : '';
+                            return <td key={c} className={`p-2 text-xs whitespace-nowrap ${cellClass}`}>{formatVal(c, val)}</td>;
+                          })}
+                        </tr>
+                      ))}</tbody>
                     </table>
                   </div>
                 </div>
