@@ -88,7 +88,49 @@ class SalaryPaymentRequest(BaseModel):
 # 1) STAFF MASTER
 # ═══════════════════════════════════════════
 
-@router.get("/staff")
+@router.get("/home-kpis")
+async def salary_home_kpis(site_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """4 KPIs for Salary Home: CTC(=payments only), Total Dues(positive only), Advance(negative only), Staff count."""
+    cid = user["company_id"]
+    # Get staff
+    sq = {"company_id": cid, "record_type": "staff_master", "status": "active"}
+    staff_list = await db.salary_staff.find(sq, {"_id": 0, "id": 1, "site_allocations": 1}).to_list(1000)
+    s_ids = [s.strip() for s in site_id.split(",") if s.strip()] if site_id else []
+    if s_ids:
+        staff_list = [s for s in staff_list if any(a.get("site_id") in s_ids for a in s.get("site_allocations", []))]
+    staff_ids = [s["id"] for s in staff_list]
+
+    # Get slips
+    slip_q = {"company_id": cid}
+    if staff_ids:
+        slip_q["staff_id"] = {"$in": staff_ids}
+    slips = await db.salary_slips.find(slip_q, {"_id": 0, "net_salary": 1, "paid_amount": 1, "month": 1}).to_list(50000)
+    if date_from:
+        slips = [s for s in slips if s.get("month", "") >= date_from[:7]]
+    if date_to:
+        slips = [s for s in slips if s.get("month", "") <= date_to[:7]]
+
+    # CTC = total salary PAYMENTS made (not dues)
+    cost_to_company = round(sum(s.get("paid_amount", 0) for s in slips), 2)
+
+    # Dues = sum of positive balances only (do NOT deduct advance)
+    total_dues = 0
+    total_advance = 0
+    for s in slips:
+        bal = s.get("net_salary", 0) - s.get("paid_amount", 0)
+        if bal > 0:
+            total_dues += bal
+        elif bal < 0:
+            total_advance += abs(bal)
+
+    return {
+        "cost_to_company": cost_to_company,
+        "total_dues": round(total_dues, 2),
+        "advance_salary": round(total_advance, 2),
+        "staff_count": len(staff_ids),
+    }
+
+
 async def list_staff(status: Optional[str] = "active", site_id: Optional[str] = None, search: Optional[str] = None, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
     q = {"company_id": cid, "record_type": "staff_master"}
