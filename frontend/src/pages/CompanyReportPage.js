@@ -919,6 +919,9 @@ const CompanyReportPage = () => {
                       { l:'Income from Source', v:g2.income_from_source, c:'#059669' },
                       { l:'Cheque Received',    v:g2.cheque_received,    c:'#0284c7' },
                       { l:'Retention Money',    v:g2.retention_money,    c:'#94a3b8' },
+                      { l:'P2 Receivables',     v:g2.p2_receivables||0,  c:'#7c3aed' },
+                      { l:'BG Amount',          v:g2.bg_amount||0,       c:'#ca8a04' },
+                      { l:'Loan + Interest Paid', v:(g2.total_loan_amount||0)+(g2.total_interest_paid||0), c:'#e11d48' },
                     ]} />
                   </div>
                 </div>
