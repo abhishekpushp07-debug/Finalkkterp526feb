@@ -263,6 +263,11 @@ async def update_stage(stage_id: str, req: StageUpdate, user: dict = Depends(get
 @router.delete("/stages/{stage_id}")
 async def delete_stage(stage_id: str, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    stage = await db.wp_stage.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
+    if not stage:
+        raise HTTPException(404, "Stage not found")
+    if stage.get("is_system") or stage.get("is_deletable") == False:
+        raise HTTPException(400, "Cannot delete system stage 'Unstaged'. It is required for direct billing.")
     await db.wp_stage.delete_one({"id": stage_id, "company_id": cid})
     await db.wp_stage_plan_monthly.delete_many({"company_id": cid, "stage_id": stage_id})
     await db.wp_stage_achieved_monthly.delete_many({"company_id": cid, "stage_id": stage_id})
