@@ -455,6 +455,8 @@ const CompanyReportPage = () => {
       style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}
       data-testid="company-report-page"
     >
+      {/* KPI Drilldown Modal */}
+      {selectedKpi && <KpiModal kpi={selectedKpi} onClose={() => setSelectedKpi(null)} />}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
