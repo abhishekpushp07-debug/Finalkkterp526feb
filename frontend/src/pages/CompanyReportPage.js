@@ -163,8 +163,12 @@ const CompanyReportPage = () => {
       {/* Part B: Site Summary */}
       {data.site_table?.length > 0 && (
         <div>
-          <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part B: Site Summary (12-Column)</h2>
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div className="flex items-center gap-2 mb-3">
+            <Building2 className="w-4 h-4 text-teal-600" />
+            <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Part B: Site Summary</h2>
+            <span className="text-[10px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{totalSites} sites</span>
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
