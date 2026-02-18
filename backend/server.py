@@ -386,6 +386,9 @@ app.include_router(fd_bg_router)
 from routers.fd_bg_reports import router as fd_bg_reports_router
 app.include_router(fd_bg_reports_router)
 
+from routers.real_stock_status import router as real_stock_router
+app.include_router(real_stock_router)
+
 from routers.p2_reports import router as p2_reports_router
 app.include_router(p2_reports_router)
 
