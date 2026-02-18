@@ -1,0 +1,352 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSite } from '../context/SiteContext';
+import { formatCurrency } from '../services/api';
+import {
+  ArrowLeft, Package, Loader2, ChevronDown, ChevronUp, Filter, X,
+  ArrowUpRight, ArrowDownLeft, TrendingUp, TrendingDown, Minus,
+  Warehouse, DollarSign, ArrowLeftRight, BarChart3, RefreshCw
+} from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { toast } from 'sonner';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+// ═══ EXPANDABLE BIG SQUARE ═══
+const BigSquare = ({ title, icon: Icon, color, children, visible = true, badge }) => {
+  const [expanded, setExpanded] = useState(true);
+  if (!visible) return null;
+  const items = React.Children.toArray(children);
+  const showToggle = items.length > 2;
+  const [showAll, setShowAll] = useState(false);
+  const displayed = showAll ? items : items.slice(0, 2);
+
+  return (
+    <div className={`rounded-2xl border-2 ${color} overflow-hidden`}>
+      <button type="button" onClick={() => setExpanded(!expanded)}
+        className="w-full flex items-center justify-between px-5 py-3.5">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-white/80 shadow-sm"><Icon className="w-5 h-5" /></div>
+          <h3 className="text-sm font-bold text-slate-800">{title}</h3>
+          {badge && <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/70 text-slate-600">{badge}</span>}
+        </div>
+        {expanded ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+      </button>
+      {expanded && (
+        <div className="px-4 pb-4 space-y-2">
+          {displayed}
+          {showToggle && (
+            <button type="button" onClick={() => setShowAll(!showAll)}
+              className="w-full text-center text-xs font-medium text-teal-700 hover:text-teal-900 py-1.5 bg-white/50 rounded-lg">
+              {showAll ? 'Show Less' : `View All ${items.length} Items`}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ═══ EXPANDABLE RECTANGLE ═══
+const ItemRect = ({ item, unit, mainValue, mainLabel, sites, siteLabel, siteKey, accentColor = 'text-slate-900' }) => {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <button type="button" onClick={() => setExpanded(!expanded)} className="w-full px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Package className="w-4 h-4 text-slate-400" />
+          <span className="text-sm font-semibold text-slate-700">{item}</span>
+          {unit && <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{unit}</span>}
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="text-right">
+            <p className="text-[10px] text-slate-400">{mainLabel}</p>
+            <p className={`text-sm font-bold ${accentColor}`}>{mainValue}</p>
+          </div>
+          {sites && sites.length > 1 && (expanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />)}
+        </div>
+      </button>
+      {expanded && sites && sites.length > 0 && (
+        <div className="px-4 pb-3 border-t border-slate-100 pt-2 space-y-1">
+          {sites.map((s, i) => (
+            <div key={i} className="flex items-center justify-between py-1">
+              <span className="text-xs text-slate-500">{s.site || s.name}</span>
+              <span className="text-xs font-semibold text-slate-700">{typeof s[siteKey] === 'number' ? (siteKey === 'value' ? formatCurrency(s[siteKey]) : s[siteKey].toLocaleString('en-IN')) : s[siteKey]}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ═══ TRANSFER RECT ═══
+const TransferRect = ({ item, qty, value, isTotal }) => (
+  <div className={`bg-white rounded-xl border ${isTotal ? 'border-slate-400 bg-slate-50' : 'border-slate-200'} shadow-sm px-4 py-3 flex items-center justify-between`}>
+    <div className="flex items-center gap-2">
+      {isTotal ? <BarChart3 className="w-4 h-4 text-slate-600" /> : <Package className="w-4 h-4 text-slate-400" />}
+      <span className={`text-sm ${isTotal ? 'font-bold text-slate-800' : 'font-semibold text-slate-700'}`}>{item}</span>
+    </div>
+    <div className="flex gap-6 text-right">
+      {qty !== undefined && <div><p className="text-[10px] text-slate-400">Qty</p><p className="text-xs font-bold">{qty.toLocaleString('en-IN')}</p></div>}
+      <div><p className="text-[10px] text-slate-400">Value</p><p className={`text-sm font-bold ${isTotal ? 'text-slate-900' : 'text-slate-700'}`}>{formatCurrency(value)}</p></div>
+    </div>
+  </div>
+);
+
+// ═══ NET EFFECT RECT ═══
+const NetEffectRect = ({ item, sent, received, net, effect, isTotal }) => (
+  <div className={`bg-white rounded-xl border ${isTotal ? 'border-slate-400 bg-slate-50' : 'border-slate-200'} shadow-sm px-4 py-3`}>
+    <div className="flex items-center justify-between mb-2">
+      <span className={`text-sm ${isTotal ? 'font-bold' : 'font-semibold'} text-slate-700`}>{item}</span>
+      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${effect === 'Income' ? 'bg-emerald-100 text-emerald-700' : effect === 'Expense' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}`}>
+        {effect === 'Income' ? <TrendingUp className="w-3 h-3 inline mr-0.5" /> : effect === 'Expense' ? <TrendingDown className="w-3 h-3 inline mr-0.5" /> : <Minus className="w-3 h-3 inline mr-0.5" />}
+        {effect}
+      </span>
+    </div>
+    <div className="grid grid-cols-3 gap-2 text-xs">
+      <div><p className="text-slate-400">Sent</p><p className="font-semibold text-red-600">{formatCurrency(sent)}</p></div>
+      <div><p className="text-slate-400">Received</p><p className="font-semibold text-emerald-600">{formatCurrency(received)}</p></div>
+      <div><p className="text-slate-400">Net</p><p className={`font-bold ${net >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{formatCurrency(Math.abs(net))}</p></div>
+    </div>
+  </div>
+);
+
+// ═══ ITEM DETAIL CARD (diamond corners) ═══
+const ItemCard = ({ card }) => (
+  <div className="relative bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden"
+    style={{ clipPath: 'polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px)' }}>
+    <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <Package className="w-5 h-5 text-white" />
+        <h3 className="text-base font-bold text-white">{card.item}</h3>
+        <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] text-white font-medium">{card.unit}</span>
+      </div>
+      <div className="text-right">
+        <p className="text-[10px] text-white/70">Stock Value</p>
+        <p className="text-lg font-bold text-white">{formatCurrency(card.total_value)}</p>
+      </div>
+    </div>
+    <div className="p-5 space-y-4">
+      {/* Section A: Total Bought */}
+      <div>
+        <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Total Bought (Selected Sites)</p>
+        <div className="flex gap-6">
+          <div><p className="text-xs text-slate-500">Quantity</p><p className="text-base font-bold text-slate-800">{card.total_bought_qty?.toLocaleString('en-IN')} {card.unit}</p></div>
+          <div><p className="text-xs text-slate-500">Value</p><p className="text-base font-bold text-slate-800">{formatCurrency(card.total_bought_value)}</p></div>
+          <div><p className="text-xs text-slate-500">Avg Rate</p><p className="text-base font-bold text-slate-800">{formatCurrency(card.avg_rate)}/{card.unit}</p></div>
+        </div>
+      </div>
+      {/* Section B: Site-wise Quantity */}
+      <div>
+        <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Site-wise Present Quantity</p>
+        <div className="flex flex-wrap gap-2">
+          {card.sites_qty?.map((s, i) => (
+            <div key={i} className="px-3 py-1.5 bg-teal-50 border border-teal-200 rounded-lg">
+              <p className="text-[10px] text-teal-600">{s.site}</p>
+              <p className="text-sm font-bold text-teal-800">{s.qty.toLocaleString('en-IN')} {card.unit}</p>
+            </div>
+          ))}
+          <div className="px-3 py-1.5 bg-slate-800 rounded-lg">
+            <p className="text-[10px] text-slate-300">Total</p>
+            <p className="text-sm font-bold text-white">{card.total_qty.toLocaleString('en-IN')} {card.unit}</p>
+          </div>
+        </div>
+      </div>
+      {/* Section C: Site-wise Value */}
+      <div>
+        <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Site-wise Present Value</p>
+        <div className="flex flex-wrap gap-2">
+          {card.sites_value?.map((s, i) => (
+            <div key={i} className="px-3 py-1.5 bg-violet-50 border border-violet-200 rounded-lg">
+              <p className="text-[10px] text-violet-600">{s.site}</p>
+              <p className="text-sm font-bold text-violet-800">{formatCurrency(s.value)}</p>
+            </div>
+          ))}
+          <div className="px-3 py-1.5 bg-slate-800 rounded-lg">
+            <p className="text-[10px] text-slate-300">Total</p>
+            <p className="text-sm font-bold text-white">{formatCurrency(card.total_value)}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+// ═══ MAIN PAGE ═══
+const RealStockStatusPage = () => {
+  const navigate = useNavigate();
+  const { sites } = useSite();
+  const [siteIds, setSiteIds] = useState([]);
+  const [itemIds, setItemIds] = useState([]);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [allItems, setAllItems] = useState([]);
+
+  useEffect(() => {
+    api.get('/api/items').then(r => setAllItems(r.data?.items || [])).catch(() => {});
+  }, []);
+
+  const loadReport = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = { only_positive: true };
+      if (siteIds.length) params.site_ids = siteIds.join(',');
+      if (itemIds.length) params.item_ids = itemIds.join(',');
+      if (dateFrom) params.date_from = dateFrom;
+      if (dateTo) params.date_to = dateTo;
+      const r = await api.get('/api/wp-reports/real-stock-status', { params });
+      setData(r.data);
+    } catch { toast.error('Failed to load report'); }
+    finally { setLoading(false); }
+  }, [siteIds, itemIds, dateFrom, dateTo]);
+
+  useEffect(() => { loadReport(); }, [loadReport]);
+
+  const activeFilters = (siteIds.length ? 1 : 0) + (itemIds.length ? 1 : 0) + (dateFrom ? 1 : 0) + (dateTo ? 1 : 0);
+
+  return (
+    <div className="space-y-5 max-w-5xl mx-auto" data-testid="real-stock-status-page">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><ArrowLeft className="w-5 h-5" /></Button>
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600"><Warehouse className="w-6 h-6 text-white" /></div>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Real Stock Status</h1>
+          <p className="text-sm text-slate-500">Live stock position, transfers & valuation — card view</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-medium text-slate-600 block mb-1">Site</label>
+            <MultiSelectDropdown
+              options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
+              selected={siteIds} onChange={setSiteIds}
+              placeholder="All Sites" allLabel="All Sites"
+              data-testid="rss-site-filter"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-slate-600 block mb-1">Items</label>
+            <MultiSelectDropdown
+              options={allItems.map(i => ({ value: i.id, label: i.name }))}
+              selected={itemIds} onChange={setItemIds}
+              placeholder="All Items" allLabel="All Items"
+              data-testid="rss-item-filter"
+            />
+          </div>
+        </div>
+        <button type="button" onClick={() => setShowAdvanced(!showAdvanced)} className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
+          <Filter className="w-3.5 h-3.5" /><span>Advanced Filters</span>
+          {activeFilters > 0 && <span className="px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 text-[10px] font-bold">{activeFilters}</span>}
+          {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </button>
+        {showAdvanced && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+            <div><label className="text-[10px] text-slate-500">Date From</label><Input type="date" className="h-8 text-xs" value={dateFrom} onChange={e => setDateFrom(e.target.value)} /></div>
+            <div><label className="text-[10px] text-slate-500">Date To</label><Input type="date" className="h-8 text-xs" value={dateTo} onChange={e => setDateTo(e.target.value)} /></div>
+            <div className="col-span-2 flex items-end gap-2">
+              <Button size="sm" className="h-8 text-xs bg-teal-600" onClick={loadReport}><RefreshCw className="w-3 h-3 mr-1" />Apply</Button>
+              <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => { setDateFrom(''); setDateTo(''); }}><X className="w-3 h-3 mr-1" />Clear</Button>
+            </div>
+          </div>
+        )}
+        {/* Filter chips */}
+        {data?.filters_applied && (
+          <div className="flex flex-wrap gap-1.5">
+            {siteIds.length > 0 && <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px]">Sites: {data.filters_applied.sites?.join(', ')}</span>}
+            {data.filters_applied.single_site && <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px]">Single site: Transfer KPIs visible</span>}
+            {dateFrom && <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px]">From: {dateFrom}</span>}
+            {dateTo && <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px]">To: {dateTo}</span>}
+          </div>
+        )}
+      </div>
+
+      {loading ? <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-amber-500" /></div> : data ? (
+        <>
+          {/* KPI Squares */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* KPI 1: Quantity */}
+            <BigSquare title="Stock Quantity" icon={Package} color="border-teal-200 bg-teal-50/50" badge={`${data.kpi_quantity?.length || 0} items`}>
+              {(data.kpi_quantity || []).map((item, i) => (
+                <ItemRect key={i} item={item.item} unit={item.unit} mainValue={`${item.total_qty.toLocaleString('en-IN')} ${item.unit}`} mainLabel="Total Qty" sites={item.sites} siteLabel="Qty" siteKey="qty" accentColor="text-teal-700" />
+              ))}
+            </BigSquare>
+
+            {/* KPI 2: Value */}
+            <BigSquare title="Stock Value" icon={DollarSign} color="border-violet-200 bg-violet-50/50" badge={formatCurrency(data.total_stock_value)}>
+              {(data.kpi_value || []).map((item, i) => (
+                <ItemRect key={i} item={item.item} unit={item.unit} mainValue={formatCurrency(item.total_value)} mainLabel="Total Value" sites={item.sites} siteLabel="Value" siteKey="value" accentColor="text-violet-700" />
+              ))}
+            </BigSquare>
+
+            {/* KPI 3: Transfers Sent (single-site) */}
+            <BigSquare title={`Transfers Sent ${data.filters_applied?.single_site_name ? `(From ${data.filters_applied.single_site_name})` : ''}`} icon={ArrowUpRight} color="border-red-200 bg-red-50/50" visible={!!data.kpi_transfer_sent} badge={data.kpi_transfer_sent ? formatCurrency(data.kpi_transfer_sent.total_value) : ''}>
+              {(data.kpi_transfer_sent?.items || []).map((item, i) => (
+                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} />
+              ))}
+              {data.kpi_transfer_sent && <TransferRect item="Total Sent" value={data.kpi_transfer_sent.total_value} isTotal />}
+            </BigSquare>
+
+            {/* KPI 4: Transfers Received (single-site) */}
+            <BigSquare title={`Transfers Received ${data.filters_applied?.single_site_name ? `(To ${data.filters_applied.single_site_name})` : ''}`} icon={ArrowDownLeft} color="border-emerald-200 bg-emerald-50/50" visible={!!data.kpi_transfer_received} badge={data.kpi_transfer_received ? formatCurrency(data.kpi_transfer_received.total_value) : ''}>
+              {(data.kpi_transfer_received?.items || []).map((item, i) => (
+                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} />
+              ))}
+              {data.kpi_transfer_received && <TransferRect item="Total Received" value={data.kpi_transfer_received.total_value} isTotal />}
+            </BigSquare>
+
+            {/* KPI 5: Net Effect (single-site) */}
+            <BigSquare title="Net Transfer Effect" icon={ArrowLeftRight} color="border-amber-200 bg-amber-50/50" visible={!!data.kpi_net_effect}>
+              {(data.kpi_net_effect?.items || []).map((item, i) => (
+                <NetEffectRect key={i} item={item.item} sent={item.sent_value} received={item.received_value} net={item.net} effect={item.effect} isTotal={item.is_total} />
+              ))}
+            </BigSquare>
+
+            {/* KPI 6: Movement */}
+            <BigSquare title="Stock Movement" icon={RefreshCw} color="border-sky-200 bg-sky-50/50" badge={`${data.kpi_movement?.length || 0} items`}>
+              {(data.kpi_movement || []).map((item, i) => (
+                <div key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Package className="w-4 h-4 text-slate-400" />
+                      <span className="text-sm font-semibold text-slate-700">{item.item}</span>
+                      <span className="text-[10px] text-slate-400">{item.unit}</span>
+                    </div>
+                    <span className={`text-xs font-bold ${item.net_qty >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>Net: {item.net_qty > 0 ? '+' : ''}{item.net_qty.toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="bg-emerald-50 rounded-lg px-3 py-1.5"><p className="text-emerald-600">Inward</p><p className="font-bold text-emerald-700">{item.inward_qty.toLocaleString('en-IN')} | {formatCurrency(item.inward_value)}</p></div>
+                    <div className="bg-red-50 rounded-lg px-3 py-1.5"><p className="text-red-600">Outward</p><p className="font-bold text-red-700">{item.outward_qty.toLocaleString('en-IN')} | {formatCurrency(item.outward_value)}</p></div>
+                  </div>
+                </div>
+              ))}
+            </BigSquare>
+          </div>
+
+          {/* Item Detail Cards */}
+          <div>
+            <h2 className="text-lg font-bold text-slate-800 mb-3">Item Details ({data.item_cards?.length || 0})</h2>
+            <div className="space-y-4">
+              {(data.item_cards || []).map((card, i) => <ItemCard key={i} card={card} />)}
+            </div>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+};
+
+export default RealStockStatusPage;
