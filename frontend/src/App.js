@@ -75,6 +75,7 @@ import SalaryEntryPage from './pages/SalaryEntryPage';
 import { SalaryHomePage, StaffMasterPage, PayrollRunPage, SalarySlipsPage, StaffLedgerPage, SalaryReportsPage, SalaryPaymentsPage } from './pages/SalaryModulePage';
 import BackupPage from './pages/BackupPage';
 import OtherIncomePage from './pages/OtherIncomePage';
+import OtherExpensesPage from './pages/OtherExpensesPage';
 import WP_OverviewPage from './pages/WP_OverviewPage';
 import WP_MatrixPage from './pages/WP_MatrixPage';
 import WP_StageDetailPage from './pages/WP_StageDetailPage';
