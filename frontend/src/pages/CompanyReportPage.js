@@ -262,6 +262,12 @@ const CompanyReportPage = () => {
           </div>
         </div>
       )}
+
+      {/* Report Footer */}
+      <div className="text-center py-4 text-[10px] text-slate-400">
+        <p>{companyName} — Company Report generated on {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        <p className="mt-0.5">Powered by Site Pe</p>
+      </div>
     </div>
   );
 };
