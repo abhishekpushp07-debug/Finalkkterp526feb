@@ -134,6 +134,14 @@ const StockLedgerPage = () => {
   const [loading, setLoading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
+  // When site filter changes, reset selected item (site-scoped items change)
+  const handleSiteChange = (newSiteIds) => {
+    setSiteIds(newSiteIds);
+    setSelectedItem('');
+    setLedgerData([]);
+    setItemDetails(null);
+  };
+
   const loadLedger = useCallback(async () => {
     if (!selectedItem) return;
     setLoading(true);
