@@ -277,54 +277,69 @@ const SimpleReportsPage = () => {
                             <th className="p-2 text-left">#</th>
                             <th className="p-2 text-left">Site Name</th>
                             <th className="p-2 text-right">Bill Value</th>
-                            <th className="p-2 text-right">Non-Supplier Cost</th>
+                            <th className="p-2 text-right">Payment to Parties</th>
                             <th className="p-2 text-right">Other Cost</th>
-                            <th className="p-2 text-right">Income from Source</th>
-                            <th className="p-2 text-right">Transfer Net</th>
-                            <th className="p-2 text-right">Total Cost</th>
+                            <th className="p-2 text-right">Site Transfer Net</th>
+                            <th className="p-2 text-right font-bold">Total Cost</th>
                             <th className="p-2 text-right">Gross Received</th>
+                            <th className="p-2 text-right">Income from Source</th>
                             <th className="p-2 text-right">Cheque Received</th>
-                            <th className="p-2 text-right">Difference</th>
+                            <th className="p-2 text-right">Retention Money</th>
                             <th className="p-2 text-center">Status</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {reportData.site_table?.map((s, i) => (
+                          {reportData.site_table?.map((s, i) => {
+                            const transferNetAbs = Math.abs(s.transfer_net_effect || 0);
+                            const transferIsExpense = (s.transfer_net_effect || 0) < 0;
+                            const transferIsIncome = (s.transfer_net_effect || 0) > 0;
+                            const correctedTotalCost = (s.total_bill_value || 0) + (s.non_supplier_cost || 0) + (s.other_cost || 0) + (transferIsExpense ? transferNetAbs : 0);
+                            const correctedStatus = ((s.cheque_received || 0) + (transferIsIncome ? (s.transfer_net_effect || 0) : 0)) - correctedTotalCost;
+                            return (
                             <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office ? 'bg-amber-50' : i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`} data-testid={`site-row-${s.site_id}`}>
                               <td className="p-2 text-slate-500">{s.sl_no}</td>
                               <td className="p-2 font-medium text-slate-800">{s.site_name}{s.is_office && <span className="ml-1 text-xs px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded">Office</span>}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.total_bill_value)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.non_supplier_cost)}</td>
                               <td className="p-2 text-right font-mono text-orange-700">{formatCurrency(s.other_cost)}</td>
-                              <td className="p-2 text-right font-mono text-emerald-700">{formatCurrency(s.income_from_source)}</td>
                               <td className={`p-2 text-right font-mono font-semibold ${(s.transfer_net_effect || 0) >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{formatCurrency(s.transfer_net_effect || 0)}</td>
-                              <td className="p-2 text-right font-mono font-bold">{formatCurrency(s.total_cost)}</td>
+                              <td className="p-2 text-right font-mono font-bold">{formatCurrency(correctedTotalCost)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.gross_received)}</td>
+                              <td className="p-2 text-right font-mono text-emerald-700">{formatCurrency(s.income_from_source)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(s.difference)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(s.retention_money || s.difference || 0)}</td>
                               <td className="p-2 text-center">
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.status === 'green' ? 'bg-emerald-100 text-emerald-700' : s.status === 'yellow' ? 'bg-amber-100 text-amber-700' : s.status === 'red' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'}`} title={`Adjusted Income - Adjusted Cost = ${formatCurrency(s.status_value || 0)}`}>
-                                  {s.status_value != null ? formatCurrency(s.status_value) : s.status_label}
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${correctedStatus >= 0 ? 'bg-emerald-100 text-emerald-700' : correctedStatus >= -correctedTotalCost * 0.2 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`} title={`(Cheque + Transfer Income) - Total Cost = ${formatCurrency(correctedStatus)}`}>
+                                  {formatCurrency(correctedStatus)}
                                 </span>
                               </td>
                             </tr>
-                          ))}
+                            );
+                          })}
                           {/* Grand Total Row */}
-                          {reportData.grand_totals && (
+                          {reportData.grand_totals && (() => {
+                            const g = reportData.grand_totals;
+                            const gTransferAbs = Math.abs(g.transfer_net_effect || 0);
+                            const gTransferExp = (g.transfer_net_effect || 0) < 0;
+                            const gTransferInc = (g.transfer_net_effect || 0) > 0;
+                            const gTotalCost = (g.total_bill_value || 0) + (g.non_supplier_cost || 0) + (g.other_cost || 0) + (gTransferExp ? gTransferAbs : 0);
+                            const gStatus = ((g.cheque_received || 0) + (gTransferInc ? (g.transfer_net_effect || 0) : 0)) - gTotalCost;
+                            return (
                             <tr className="bg-slate-800 text-white font-bold text-xs">
                               <td className="p-2" colSpan="2">GRAND TOTAL</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.total_bill_value)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.non_supplier_cost)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.other_cost)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.income_from_source)}</td>
-                              <td className={`p-2 text-right font-mono ${(reportData.grand_totals.transfer_net_effect || 0) >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>{formatCurrency(reportData.grand_totals.transfer_net_effect || 0)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.total_cost)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.gross_received)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.cheque_received)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.difference)}</td>
-                              <td className="p-2"></td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.total_bill_value)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.non_supplier_cost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.other_cost)}</td>
+                              <td className={`p-2 text-right font-mono ${(g.transfer_net_effect || 0) >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>{formatCurrency(g.transfer_net_effect || 0)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(gTotalCost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.gross_received)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.income_from_source)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.cheque_received)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(g.retention_money || g.difference || 0)}</td>
+                              <td className="p-2 text-center"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${gStatus >= 0 ? 'bg-emerald-900 text-emerald-300' : 'bg-red-900 text-red-300'}`}>{formatCurrency(gStatus)}</span></td>
                             </tr>
-                          )}
+                            );
+                          })()}
                         </tbody>
                       </table>
                     </div>
