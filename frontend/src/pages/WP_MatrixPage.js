@@ -278,8 +278,22 @@ const WP_MatrixPage = () => {
           <div className="space-y-4">
             <div><label className="text-sm font-medium">Stage Name</label><Input value={newStage.name} onChange={e => setNewStage({ ...newStage, name: e.target.value })} placeholder="e.g. Foundation" data-testid="wp-new-stage-name" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="text-sm font-medium">Start Month</label><Input type="number" value={newStage.planned_start_month} onChange={e => setNewStage({ ...newStage, planned_start_month: parseInt(e.target.value) || 1 })} min={1} max={totalMonths} /></div>
-              <div><label className="text-sm font-medium">End Month</label><Input type="number" value={newStage.planned_end_month} onChange={e => setNewStage({ ...newStage, planned_end_month: parseInt(e.target.value) || totalMonths })} min={1} max={totalMonths} /></div>
+              <div>
+                <label className="text-sm font-medium">Start Month</label>
+                <div className="flex items-center gap-0 border rounded-lg overflow-hidden mt-1">
+                  <button type="button" onClick={() => setNewStage(s => ({ ...s, planned_start_month: Math.max(1, (s.planned_start_month || 1) - 1) }))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">−</button>
+                  <Input type="number" value={newStage.planned_start_month} onChange={e => { const v = e.target.value; setNewStage(s => ({ ...s, planned_start_month: v === '' ? '' : Math.max(1, Math.min(totalMonths || 60, parseInt(v) || 0)) })); }} onBlur={() => { if (!newStage.planned_start_month) setNewStage(s => ({ ...s, planned_start_month: 1 })); }} className="w-14 h-10 text-sm text-center font-bold border-0 rounded-none" min={1} max={totalMonths} data-testid="wp-new-start-month" />
+                  <button type="button" onClick={() => setNewStage(s => ({ ...s, planned_start_month: Math.min(totalMonths || 60, (s.planned_start_month || 1) + 1) }))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">+</button>
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium">End Month</label>
+                <div className="flex items-center gap-0 border rounded-lg overflow-hidden mt-1">
+                  <button type="button" onClick={() => setNewStage(s => ({ ...s, planned_end_month: Math.max(1, (s.planned_end_month || 1) - 1) }))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">−</button>
+                  <Input type="number" value={newStage.planned_end_month} onChange={e => { const v = e.target.value; setNewStage(s => ({ ...s, planned_end_month: v === '' ? '' : Math.max(1, Math.min(totalMonths || 60, parseInt(v) || 0)) })); }} onBlur={() => { if (!newStage.planned_end_month) setNewStage(s => ({ ...s, planned_end_month: totalMonths || 12 })); }} className="w-14 h-10 text-sm text-center font-bold border-0 rounded-none" min={1} max={totalMonths} data-testid="wp-new-end-month" />
+                  <button type="button" onClick={() => setNewStage(s => ({ ...s, planned_end_month: Math.min(totalMonths || 60, (s.planned_end_month || 1) + 1) }))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">+</button>
+                </div>
+              </div>
             </div>
           </div>
           <DialogFooter>
