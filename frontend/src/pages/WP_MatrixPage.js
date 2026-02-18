@@ -167,7 +167,7 @@ const WP_MatrixPage = () => {
           <Input type="month" value={startMonth} onChange={e => setStartMonth(e.target.value)} className="w-36 h-10 text-sm" data-testid="wp-start-month" />
           <div className="flex items-center gap-0 border rounded-lg overflow-hidden">
             <button onClick={() => setTotalMonths(Math.max(1, totalMonths - 1))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">−</button>
-            <Input type="number" value={totalMonths} onChange={e => setTotalMonths(Math.max(1, Math.min(60, parseInt(e.target.value) || 18)))} className="w-14 h-10 text-sm text-center font-bold border-0 rounded-none" min={1} max={60} data-testid="wp-total-months" />
+            <Input type="number" value={totalMonths} onChange={e => { const v = e.target.value; setTotalMonths(v === '' ? '' : Math.max(1, Math.min(60, parseInt(v) || 0))); }} onBlur={() => { if (!totalMonths || totalMonths < 1) setTotalMonths(12); }} className="w-14 h-10 text-sm text-center font-bold border-0 rounded-none" min={1} max={60} data-testid="wp-total-months" />
             <button onClick={() => setTotalMonths(Math.min(60, totalMonths + 1))} className="px-3 h-10 bg-slate-100 hover:bg-slate-200 font-bold text-lg">+</button>
           </div>
           <span className="text-xs text-slate-500">months</span>
