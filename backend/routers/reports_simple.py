@@ -1235,8 +1235,7 @@ async def company_detailed_analysis(
     active_loans_count = len(loans_cursor)
     total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in loans_cursor), 2)
 
-    interest_entries = await db.interest_entries.find(
-        {"company_id": cid}, {"_id": 0, "interest_paid": 1}).to_list(5000)
+    interest_entries = interest_entries_early  # already fetched above
     total_interest_paid = round(sum(e.get("interest_paid", 0) for e in interest_entries), 2)
 
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
