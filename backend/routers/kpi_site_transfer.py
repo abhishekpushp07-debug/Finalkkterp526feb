@@ -129,6 +129,7 @@ async def kpi_site_volume(
     for s in sites_map.values():
         s["net_value"] = round(s["received_value"] - s["sent_value"], 2)
         s["net_qty"] = round(s["received_qty"] - s["sent_qty"], 2)
+        s["transfer_net"] = round(s["sent_value"] - s["received_value"], 2)  # sent - received (positive = income)
         s["sent_value"] = round(s["sent_value"], 2)
         s["received_value"] = round(s["received_value"], 2)
         data.append(s)
