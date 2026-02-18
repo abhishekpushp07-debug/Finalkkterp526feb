@@ -1367,15 +1367,32 @@ async def company_detailed_analysis(
             "Salary Payments module", "Total salary disbursements to all staff members.",
             [])}); n += 1
 
+    # NEW KPI #13 — Total P2 Commission (company-level, not site-specific)
+    p2_site_bd = []
+    for sid_key in set(d.get("site_id","") for d in p2_deals_all):
+        sname = next((r["site_name"] for r in site_rows if r["site_id"]==sid_key), sid_key)
+        val   = round(sum(d.get("commission_amount",0) for d in p2_deals_all if d.get("site_id")==sid_key), 2)
+        if val: p2_site_bd.append({"site": sname, "value": val})
+    kpis.append({"no": n, "group": "Cost", "label": "Total P2 Commission", "value": total_p2_commission, "type": "currency",
+        "details": detail("SUM(commission_amount) from P2 Deals (all sites)",
+            "P2 Module (p2_deals)", "Total commission earned/incurred across all P2 deals for the company. This is a company-level expense, not distributed to individual site cards.",
+            sorted(p2_site_bd, key=lambda x: -x["value"]),
+            [{"title": "Note", "rows": [{"label": "P2 Commission is company-level", "value": "Not included in site card Other Cost"}]}])}); n += 1
+
+    # KPI #14 — Other Cost to Company (site-level + P2 commission + interest paid)
     other_cost_bd = [{"site": r["site_name"], "value": r["other_cost"]} for r in sorted(site_rows, key=lambda x: -x["other_cost"])]
-    kpis.append({"no": n, "group": "Cost", "label": "Other Cost to Company (Part-B Sum)", "value": part_b_other_cost, "type": "currency",
-        "details": detail("SUM(other_cost) across all Part-B site cards = Daily Kharch + Salary + Wallet + P2 Commission per site",
-            "Expenses + Salary + Roznamcha modules", "Aggregated 'Other Cost' column from the site summary table below.",
+    kpis.append({"no": n, "group": "Cost", "label": "Other Cost to Company", "value": company_other_cost, "type": "currency",
+        "details": detail("Site-level Other Cost + P2 Commission + Interest Paid",
+            "Expenses + Salary + Roznamcha + P2 + Interest modules",
+            "Total company other costs: site-specific (Daily Kharch + Salary + Wallet) PLUS company-level costs (P2 Commission + Interest Paid). Site cards show only site-specific portion.",
             other_cost_bd,
-            [{"title": "Components", "rows": [
-                {"label": "Daily Kharch",    "value": total_daily_kharch},
-                {"label": "Salary Expense",  "value": total_salary},
-                {"label": "Wallet/Roznamcha","value": total_wallet},
+            [{"title": "Formula Breakdown", "rows": [
+                {"label": "Daily Kharch (all sites)",       "value": total_daily_kharch},
+                {"label": "Salary Expense (all sites)",     "value": total_salary},
+                {"label": "Wallet / Roznamcha (all sites)", "value": total_wallet},
+                {"label": "P2 Commission (company)",        "value": total_p2_commission},
+                {"label": "Interest Paid (company)",        "value": total_interest_paid},
+                {"label": "= OTHER COST TO COMPANY",        "value": company_other_cost},
             ]}])}); n += 1
 
     kpis.append({"no": n, "group": "Cost", "label": "Total Expense (Bills + Payments + Other Cost)", "value": total_expense, "type": "currency",
@@ -1383,25 +1400,27 @@ async def company_detailed_analysis(
             "Bills + Payments + Expenses modules", "Comprehensive total of all company expenditure across all active sites.",
             [{"site": r["site_name"], "value": r["total_bill_value"] + r["non_supplier_cost"] + r["other_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]))],
             [{"title": "Formula Breakdown", "rows": [
-                {"label": "Total Supplier Bills",         "value": part_b_total_bills},
-                {"label": "Total Payments (All Types)",   "value": total_payments_all},
-                {"label": "Other Cost to Company",        "value": part_b_other_cost},
-                {"label": "= TOTAL EXPENSE",              "value": total_expense},
+                {"label": "Total Supplier Bills",           "value": part_b_total_bills},
+                {"label": "Total Payments (All Types)",     "value": total_payments_all},
+                {"label": "Other Cost to Company",          "value": company_other_cost},
+                {"label": "= TOTAL EXPENSE",                "value": total_expense},
             ]}])}); n += 1
 
     # Group 5: Profit
     profit_bd_excl = [{"site": r["site_name"], "value": r["cheque_received"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
                       for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"])) if not r["is_office"]]
     kpis.append({"no": n, "group": "Profit", "label": "Gross Profit (Office Excluded)", "value": gross_profit, "type": "currency",
-        "details": detail("Net Receipt (all sites) − Bills (excl. office) − Payments (excl. office) − Other Cost (excl. office)",
-            "Govt Receipts + Bills + Payments + Expenses", "Profitability of field operations only. Office site costs excluded as they represent overhead, not direct project execution.",
+        "details": detail("Net Receipt (all sites) − Bills (excl. office) − Payments (excl. office) − Other Cost (excl. office) − P2 Commission − Interest Paid",
+            "Govt Receipts + Bills + Payments + Expenses + P2 + Interest", "Profitability of field operations. Office site costs excluded. Company-level P2 commission and interest paid are deducted.",
             profit_bd_excl,
             [{"title": "Formula Components", "rows": [
-                {"label": "Net Govt Receipt (all sites)",                "value": gr_net},
-                {"label": "− Bills (excl. office site)",                 "value": -round(bills_excl_office,2)},
-                {"label": "− Payments (excl. office site)",              "value": -round(payments_excl_office,2)},
-                {"label": "− Other Cost (excl. office site)",            "value": -round(other_cost_excl_office,2)},
-                {"label": "= GROSS PROFIT",                              "value": gross_profit},
+                {"label": "Net Govt Receipt (all sites)",            "value": gr_net},
+                {"label": "− Bills (excl. office site)",             "value": -round(bills_excl_office,2)},
+                {"label": "− Payments (excl. office site)",          "value": -round(payments_excl_office,2)},
+                {"label": "− Other Cost (excl. office, site-level)", "value": -round(other_cost_excl_office,2)},
+                {"label": "− P2 Commission (company)",               "value": -total_p2_commission},
+                {"label": "− Interest Paid (company)",               "value": -total_interest_paid},
+                {"label": "= GROSS PROFIT",                          "value": gross_profit},
             ]}])}); n += 1
 
     kpis.append({"no": n, "group": "Profit", "label": "Gross Margin %", "value": gross_margin_pct, "type": "percent",
