@@ -85,7 +85,11 @@ const CompanyReportPage = () => {
             <p className="text-sm text-slate-500">40-Point Analysis + Site Summary</p>
           </div>
         </div>
-        <span className="text-xs text-slate-400 bg-slate-100 px-3 py-1 rounded-full">{data.period?.from} → {data.period?.to}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-400 bg-slate-100 px-3 py-1 rounded-full">{data.period?.from} → {data.period?.to}</span>
+          <Button size="sm" variant="outline" onClick={exportCSV} data-testid="export-excel"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
+          <Button size="sm" variant="outline" onClick={exportPDF} data-testid="export-pdf"><FileText className="w-4 h-4 mr-1" />PDF</Button>
+        </div>
       </div>
 
       {/* Part A: KPIs */}
