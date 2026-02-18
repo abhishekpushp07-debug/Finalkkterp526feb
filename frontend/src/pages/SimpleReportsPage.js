@@ -252,33 +252,25 @@ const SimpleReportsPage = () => {
                 {/* Part A: 40 KPIs — collapsible after 4 */}
                 <div>
                   <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part A: 40-Point Company Analysis</h3>
-                  {(() => {
-                    const [showAll, setShowAll] = [reportData._showAllKpis, (v) => { reportData._showAllKpis = v; setReportData({...reportData}); }];
-                    const displayed = showAll ? reportData.kpis : reportData.kpis.slice(0, 4);
-                    return (
-                      <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                          {displayed.map(k => (
-                            <div key={k.no} className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg hover:shadow-sm transition-shadow" data-testid={`kpi-${k.no}`}>
-                              <span className="text-xs font-bold text-slate-400 w-6 text-right shrink-0">#{k.no}</span>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-xs text-slate-500 truncate">{k.label}</p>
-                                <p className={`text-sm font-bold ${k.type === 'currency' && k.value < 0 ? 'text-red-600' : k.color === 'green' ? 'text-emerald-600' : k.color === 'red' ? 'text-red-600' : 'text-slate-900'}`}>
-                                  {k.type === 'currency' ? `₹${Math.abs(k.value).toLocaleString('en-IN', {maximumFractionDigits: 0})}${k.value < 0 ? ' (-)' : ''}` : k.type === 'percent' ? `${k.value}%` : String(k.value)}
-                                </p>
-                              </div>
-                            </div>
-                          ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {(showAllKpis ? reportData.kpis : reportData.kpis.slice(0, 4)).map(k => (
+                      <div key={k.no} className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg hover:shadow-sm transition-shadow" data-testid={`kpi-${k.no}`}>
+                        <span className="text-xs font-bold text-slate-400 w-6 text-right shrink-0">#{k.no}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-slate-500 truncate">{k.label}</p>
+                          <p className={`text-sm font-bold ${k.type === 'currency' && k.value < 0 ? 'text-red-600' : k.color === 'green' ? 'text-emerald-600' : k.color === 'red' ? 'text-red-600' : 'text-slate-900'}`}>
+                            {k.type === 'currency' ? `₹${Math.abs(k.value).toLocaleString('en-IN', {maximumFractionDigits: 0})}${k.value < 0 ? ' (-)' : ''}` : k.type === 'percent' ? `${k.value}%` : String(k.value)}
+                          </p>
                         </div>
-                        {reportData.kpis.length > 4 && (
-                          <button type="button" onClick={() => setShowAll(!showAll)}
-                            className="mt-2 w-full text-center py-2 text-sm font-medium text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors" data-testid="kpi-view-more">
-                            {showAll ? `Show Less (4 of ${reportData.kpis.length})` : `View More (${reportData.kpis.length - 4} more KPIs)`}
-                          </button>
-                        )}
-                      </>
-                    );
-                  })()}
+                      </div>
+                    ))}
+                  </div>
+                  {reportData.kpis.length > 4 && (
+                    <button type="button" onClick={() => setShowAllKpis(!showAllKpis)}
+                      className="mt-2 w-full text-center py-2 text-sm font-medium text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors" data-testid="kpi-view-more">
+                      {showAllKpis ? `Show Less (4 of ${reportData.kpis.length})` : `View More (${reportData.kpis.length - 4} more KPIs)`}
+                    </button>
+                  )}
                 </div>
 
                 {/* Part B: Site Summary Table */}
