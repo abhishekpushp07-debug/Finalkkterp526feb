@@ -255,7 +255,7 @@ const DashboardPage = () => {
 
         {/* KPI Cards */}
         {isWidgetVisible('kpi_cards') && (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4" data-testid="kpi-cards">
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4" data-testid="kpi-cards">
           <div onClick={() => navigate('/challans')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-blue-500/20" data-testid="kpi-challans">
             <FileText className="w-7 h-7 mb-2 opacity-80" />
             <p className="text-3xl font-black">{stats?.challans?.total || 0}</p>
@@ -282,6 +282,12 @@ const DashboardPage = () => {
             <TrendingUp className="w-7 h-7 mb-2 opacity-80" />
             <p className="text-3xl font-black">{formatCurrency(stats?.receipts?.total_amount || 0)}</p>
             <p className="text-violet-100 text-sm mt-1">Govt Receipts</p>
+          </div>
+          <div onClick={() => navigate('/reports/simple/company/detailed-analysis')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-teal-500/20" data-testid="kpi-company-report">
+            <BarChart3 className="w-7 h-7 mb-2 opacity-80" />
+            <p className="text-3xl font-black">40</p>
+            <p className="text-teal-100 text-sm mt-1">Company Report</p>
+            <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">40-Point Analysis</span>
           </div>
         </div>
         )}
