@@ -23,6 +23,98 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const BOLD_COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#ef4444'];
 
+// ═══ COMPANY REPORT CARD (expands inline on dashboard) ═══
+const CompanyReportCard = () => {
+  const [expanded, setExpanded] = useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [showAllKpis, setShowAllKpis] = useState(false);
+
+  const load = () => {
+    if (data) { setExpanded(!expanded); return; }
+    setLoading(true); setExpanded(true);
+    api.get('/api/simple-reports/company/detailed-analysis').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
+  };
+
+  return (
+    <>
+      <div onClick={load} className="cursor-pointer rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-teal-500/20" data-testid="kpi-company-report">
+        <BarChart3 className="w-7 h-7 mb-2 opacity-80" />
+        <p className="text-3xl font-black">40</p>
+        <p className="text-teal-100 text-sm mt-1">Company Report</p>
+        <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">{expanded ? 'Click to collapse' : '40-Point Analysis'}</span>
+      </div>
+      {expanded && (
+        <div className="col-span-2 lg:col-span-6 space-y-4 mt-1" data-testid="company-report-expanded">
+          {loading ? <div className="bg-white rounded-2xl border p-8 text-center"><div className="w-6 h-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto" /></div> : data ? (
+            <>
+              <div className="flex items-center justify-between px-1">
+                <h2 className="text-lg font-bold text-slate-900">Company Report — 40-Point Analysis + Site Summary</h2>
+                <span className="text-xs text-slate-400">{data.period?.from} → {data.period?.to}</span>
+              </div>
+              {/* Part A: KPIs */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(showAllKpis ? data.kpis : data.kpis?.slice(0, 8))?.map(k => (
+                  <div key={k.no} className="bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm">
+                    <div className="flex items-center gap-1.5 mb-1"><span className="text-[10px] font-bold text-slate-300">#{k.no}</span><p className="text-[10px] text-slate-500 truncate">{k.label}</p></div>
+                    <p className={`text-sm font-bold ${k.type==='currency'&&k.value<0?'text-red-600':k.color==='green'?'text-emerald-600':k.color==='red'?'text-red-600':'text-slate-900'}`}>
+                      {k.type==='currency'?formatCurrency(k.value):k.type==='percent'?`${k.value}%`:String(k.value)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              {data.kpis?.length > 8 && <button onClick={() => setShowAllKpis(!showAllKpis)} className="w-full text-center py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg">{showAllKpis ? 'Show Less' : `View All ${data.kpis.length} KPIs`}</button>}
+              {/* Part B: Site Summary */}
+              {data.site_table?.length > 0 && (
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <div className="px-4 py-2.5 bg-slate-50 border-b"><h3 className="text-sm font-bold text-slate-700">Site Summary</h3></div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead><tr className="bg-slate-800 text-white">
+                        <th className="p-2 text-left">#</th><th className="p-2 text-left">Site</th><th className="p-2 text-right">Bills</th><th className="p-2 text-right">Payments</th><th className="p-2 text-right">Other Cost</th><th className="p-2 text-right">Transfer Net</th><th className="p-2 text-right font-bold">Total Cost</th><th className="p-2 text-right">Gross Recv</th><th className="p-2 text-right">Income Src</th><th className="p-2 text-right">Cheque</th><th className="p-2 text-right">Retention</th><th className="p-2 text-center">Status</th>
+                      </tr></thead>
+                      <tbody>
+                        {data.site_table.map((s,i) => {
+                          const tn=s.transfer_net_effect||0; const tc=(s.non_supplier_cost||0)+(s.other_cost||0);
+                          const tnG=tn>0; const tnR=tn<0;
+                          const inc=(s.cheque_received||0)+(s.income_from_source||0)+(tnG?tn:0);
+                          const exp=tc+(tnR?Math.abs(tn):0);
+                          const st=inc-exp;
+                          return(
+                          <tr key={s.site_id} className={`border-b ${i%2===0?'bg-white':'bg-slate-50/50'}`}>
+                            <td className="p-2 text-slate-400">{s.sl_no}</td>
+                            <td className="p-2 font-medium">{s.site_name}</td>
+                            <td className="p-2 text-right font-mono">{formatCurrency(s.total_bill_value)}</td>
+                            <td className="p-2 text-right font-mono">{formatCurrency(s.non_supplier_cost)}</td>
+                            <td className="p-2 text-right font-mono text-orange-700">{formatCurrency(s.other_cost)}</td>
+                            <td className={`p-2 text-right font-mono font-semibold ${tnG?'text-emerald-600':tnR?'text-red-600':''}`}>{formatCurrency(tn)}</td>
+                            <td className="p-2 text-right font-mono font-bold">{formatCurrency(tc)}</td>
+                            <td className="p-2 text-right font-mono">{formatCurrency(s.gross_received)}</td>
+                            <td className="p-2 text-right font-mono text-emerald-700">{formatCurrency(s.income_from_source)}</td>
+                            <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
+                            <td className="p-2 text-right font-mono">{formatCurrency(s.retention_money||0)}</td>
+                            <td className="p-2 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${st>=0?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-700'}`}>{formatCurrency(st)}</span></td>
+                          </tr>);
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="px-4 py-3 bg-slate-50 border-t text-[10px] text-slate-500 space-y-1">
+                    <p className="font-semibold text-slate-600">Status Formula:</p>
+                    <p>If Transfer Net GREEN: Status = (Cheque + Income from Source + Transfer Net) - Total Cost</p>
+                    <p>If Transfer Net RED: Status = (Cheque + Income from Source) - (Total Cost + |Transfer Net|)</p>
+                    <p>Total Cost = Payment to Parties + Other Cost</p>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : null}
+        </div>
+      )}
+    </>
+  );
+};
+
 const DashboardPage = () => {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
