@@ -1243,19 +1243,6 @@ async def company_detailed_analysis(
             status = "red"
             status_label = "High Deficit"
 
-        # ── NEW: Other Cost for this site ──
-        site_other_cost = (
-            site_profit["expenses"].get("daily_kharch", 0)
-            + site_profit["expenses"].get("roznamcha_expenses", 0)
-            + site_profit["expenses"].get("p2_commission", 0)
-            + site_profit["expenses"].get("bg_charges", 0)
-            + site_profit["cost_breakdown"].get("interest", 0)
-            + site_salary
-        )
-
-        # ── NEW: Other Income for this site ──
-        site_other_income = round(other_income_by_site.get(sid, 0), 2)
-
         # Difference
         difference = gross_received - cheque_received
 
