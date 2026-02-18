@@ -1212,13 +1212,21 @@ async def company_detailed_analysis(
         site_received = round(transfer_received_by_site.get(sid, 0), 2)
         site_transfer_net = round(site_sent - site_received, 2)
 
+        # ── Other Cost + Other Income (needed for status) ──
+        site_other_cost = (
+            site_profit["expenses"].get("daily_kharch", 0)
+            + site_profit["expenses"].get("roznamcha_expenses", 0)
+            + site_profit["expenses"].get("p2_commission", 0)
+            + site_profit["expenses"].get("bg_charges", 0)
+            + site_profit["cost_breakdown"].get("interest", 0)
+            + site_salary
+        )
+        site_other_income = round(other_income_by_site.get(sid, 0), 2)
+
         # Col: Status — now includes transfer net effect
-        # If net positive (sent > received) → income to site
-        # If net negative (received > sent) → expense to site
         transfer_income = site_transfer_net if site_transfer_net > 0 else 0
         transfer_expense = abs(site_transfer_net) if site_transfer_net < 0 else 0
         
-        # Status = cheque_received + transfer_income + other_income - (total_bill_value + non_supplier_cost + transfer_expense)
         adjusted_income = cheque_received + transfer_income + site_other_income
         adjusted_cost = total_bill_value + non_supplier_cost + transfer_expense
         status_value = adjusted_income - adjusted_cost
