@@ -125,16 +125,22 @@ const CompanyReportPage = () => {
   };
 
   const exportPDF = () => {
-    if (!data) return;
-    const pw=window.open('','_blank');
-    const fmt=v=>'₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})+(v<0?' (-)':'');
-    let h='<html><head><title>Company Report</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px;font-size:11px}th{background:#1e293b;color:white}.r{text-align:right}.g{color:#059669}.red{color:#dc2626}h1{font-size:18px}h2{font-size:14px;margin-top:16px}</style></head><body>';
-    h+=`<h1>Company Report</h1><p>${data.period?.from} → ${data.period?.to}</p><h2>Part A</h2><div style="display:flex;flex-wrap:wrap;gap:8px">`;
-    data.kpis.forEach(k=>{const v=k.type==='currency'?'₹'+Math.abs(k.value).toLocaleString('en-IN')+(k.value<0?' (-)':''):k.type==='percent'?k.value+'%':k.value;h+=`<div style="border:1px solid #e2e8f0;padding:8px;border-radius:6px;min-width:130px"><div style="font-size:9px;color:#64748b">#${k.no} ${k.label}</div><div style="font-weight:bold">${v}</div></div>`;});
-    h+='</div><h2>Part B</h2><table><tr><th>#</th><th>Site</th><th class="r">Bills</th><th class="r">Pmts</th><th class="r">OtherCost</th><th class="r">TransNet</th><th class="r">TotalCost</th><th class="r">GrossRecv</th><th class="r">IncomeSrc</th><th class="r">Cheque</th><th class="r">Retention</th><th class="r">Status</th></tr>';
-    data.site_table.forEach(s=>{const tn=s.transfer_net_effect||0,tc=(s.non_supplier_cost||0)+(s.other_cost||0),inc=(s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0),exp=tc+(tn<0?Math.abs(tn):0),st=inc-exp;h+=`<tr><td>${s.sl_no}</td><td>${s.site_name}</td><td class="r">${fmt(s.total_bill_value)}</td><td class="r">${fmt(s.non_supplier_cost)}</td><td class="r">${fmt(s.other_cost)}</td><td class="r ${tn>=0?'g':'red'}">${fmt(tn)}</td><td class="r">${fmt(tc)}</td><td class="r">${fmt(s.gross_received)}</td><td class="r g">${fmt(s.income_from_source)}</td><td class="r">${fmt(s.cheque_received)}</td><td class="r">${fmt(s.retention_money||0)}</td><td class="r ${st>=0?'g':'red'}">${fmt(st)}</td></tr>`;});
-    pw.document.write(h+'</table></body></html>');pw.document.close();pw.print();
-    toast.success('PDF dialog opened');
+    // Print the live page — preserves all card colours and design exactly as seen
+    const style = document.createElement('style');
+    style.id = '__cr_print__';
+    style.innerHTML = `
+      @media print {
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body > * { display: none !important; }
+        #root [data-testid="company-report-page"] { display: block !important; }
+        [data-testid="company-report-page"] { margin: 0 !important; }
+        [data-testid="company-report-page"] button { display: none !important; }
+      }
+    `;
+    document.head.appendChild(style);
+    window.print();
+    setTimeout(() => { const s = document.getElementById('__cr_print__'); if (s) s.remove(); }, 1500);
+    toast.success('Print dialog opened — save as PDF');
   };
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
