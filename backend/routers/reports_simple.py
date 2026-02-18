@@ -1192,20 +1192,17 @@ async def company_detailed_analysis(
             + site_profit["cost_breakdown"]["interest"]
         )
 
-        # Add salary for this site
-        sal_site_q = {"company_id": cid, "resolved_site_id": sid, "salary_month": {"$gte": df[:7], "$lte": dt[:7]}}
-        site_salaries = await db.salary_entries.find(sal_site_q, {"_id": 0, "amount": 1}).to_list(5000)
-        site_salary = sum(s.get("amount", 0) for s in site_salaries)
-        non_supplier_cost += site_salary
-
-        # Col 5: Total Cost
-        total_cost = total_bill_value + non_supplier_cost
+        # Col 4: Payment to Parties (all payments at this site)
+        pay_q = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt}}
+        site_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1}).to_list(5000)
+        payment_to_parties = sum(p.get("amount", 0) for p in site_payments)
 
         # Col 6 & 7: Govt Receipts (Gross & Cheque/Net)
         rq = {"company_id": cid, "site_id": sid, "receipt_date": {"$gte": df, "$lte": dt}}
-        site_receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1}).to_list(5000)
+        site_receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1, "tds_deduction": 1}).to_list(5000)
         gross_received = sum(r.get("gross_amount", 0) for r in site_receipts)
         cheque_received = sum(r.get("net_amount", 0) for r in site_receipts)
+        retention_money = round(gross_received - cheque_received, 2)
 
         # ── NEW: Transfer net effect for this site ──
         site_sent = round(transfer_sent_by_site.get(sid, 0), 2)
