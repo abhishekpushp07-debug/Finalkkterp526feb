@@ -115,6 +115,9 @@ async def create_site(request: SiteRequest, user: dict = Depends(require_permiss
     if not project: raise HTTPException(status_code=404, detail="Project not found")
     site = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "project_id": request.project_id, "name": request.name, "code": request.code, "address": request.address, "is_office": request.is_office, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.sites.insert_one(site)
+    # Auto-create "Unstaged" default stage for new site
+    from routers.work_programme import ensure_unstaged
+    await ensure_unstaged(user["company_id"], site["id"], user["id"])
     await create_audit_log(user["company_id"], "site", site["id"], "create", user["id"], user["name"], after_data=site)
     return {"message": "Site created", "site": serialize_doc(site)}
 
