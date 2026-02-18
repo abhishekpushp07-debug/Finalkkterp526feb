@@ -392,6 +392,12 @@ app.include_router(fd_bg_reports_router)
 from routers.real_stock_status import router as real_stock_router
 app.include_router(real_stock_router)
 
+from routers.other_income import router as other_income_router
+app.include_router(other_income_router)
+
+from routers.salary_ctc_reports import router as salary_ctc_router
+app.include_router(salary_ctc_router)
+
 from routers.p2_reports import router as p2_reports_router
 app.include_router(p2_reports_router)
 
