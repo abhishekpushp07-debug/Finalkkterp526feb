@@ -93,11 +93,193 @@ const FloatCard = ({ children, bg, accent, shadow, className = '', style = {}, o
   </div>
 );
 
+// ── Group colour map ─────────────────────────────────────────────────────────
+const GROUP_STYLES = {
+  Revenue:  { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '💰' },
+  Bills:    { accent: '#dc2626', shadow: '220,38,38',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '🧾' },
+  Payments: { accent: '#2563eb', shadow: '37,99,235',   bg: 'linear-gradient(135deg,#eff6ff,#dbeafe)',   icon: '💸' },
+  Cost:     { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(135deg,#fffbeb,#fef3c7)',   icon: '📊' },
+  Profit:   { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(135deg,#f5f3ff,#ede9fe)',   icon: '📈' },
+  Dues:     { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '⏳' },
+  Salary:   { accent: '#0891b2', shadow: '8,145,178',   bg: 'linear-gradient(135deg,#f0f9ff,#e0f2fe)',   icon: '👷' },
+  Analysis: { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🔍' },
+  Finance:  { accent: '#ca8a04', shadow: '202,138,4',   bg: 'linear-gradient(135deg,#fefce8,#fef9c3)',   icon: '🏦' },
+  Income:   { accent: '#16a34a', shadow: '22,163,74',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '✨' },
+  Materials:{ accent: '#9333ea', shadow: '147,51,234',  bg: 'linear-gradient(135deg,#fdf4ff,#fae8ff)',   icon: '🧱' },
+};
+
+// ── KPI Drilldown Modal ───────────────────────────────────────────────────────
+const KpiModal = ({ kpi, onClose }) => {
+  if (!kpi) return null;
+  const gs = GROUP_STYLES[kpi.group] || GROUP_STYLES.Analysis;
+  const d  = kpi.details || {};
+  const isNeg = kpi.type === 'currency' && kpi.value < 0;
+  const valColor = isNeg ? '#dc2626' : gs.accent;
+  const displayVal = kpi.type === 'currency'
+    ? formatCurrency(kpi.value)
+    : kpi.type === 'percent' ? `${kpi.value}%`
+    : String(kpi.value);
+
+  const Section = ({ icon, title, children, accent }) => (
+    <div style={{ borderRadius: 14, overflow: 'hidden', border: `1px solid rgba(${gs.shadow},0.14)`, marginBottom: 12 }}>
+      <div style={{ padding: '10px 16px', background: `rgba(${gs.shadow},0.07)`, display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span style={{ fontSize: 14 }}>{icon}</span>
+        <p style={{ fontSize: 11, fontWeight: 800, color: accent || gs.accent, textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0 }}>{title}</p>
+      </div>
+      <div style={{ padding: '12px 16px', background: '#fff' }}>{children}</div>
+    </div>
+  );
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 9999,
+      background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)',
+      display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+      padding: '0 0 0 0',
+    }} onClick={onClose}>
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{
+          width: '100%', maxWidth: 520, maxHeight: '90vh',
+          background: '#f8fafc', borderRadius: '24px 24px 0 0',
+          overflow: 'hidden', display: 'flex', flexDirection: 'column',
+          boxShadow: '0 -8px 48px rgba(0,0,0,0.18)',
+          animation: 'slideUp 0.28s cubic-bezier(.4,0,.2,1)',
+        }}
+      >
+        <style>{`@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`}</style>
+
+        {/* ── Modal Header ── */}
+        <div style={{ padding: '20px 20px 16px', background: gs.bg, borderBottom: `2px solid rgba(${gs.shadow},0.12)`, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div style={{ flex: 1, paddingRight: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <span style={{ fontSize: 16 }}>{gs.icon}</span>
+                <span style={{ fontSize: 10, fontWeight: 800, color: gs.accent, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{kpi.group}</span>
+                <span style={{ fontSize: 10, color: '#94a3b8', background: '#f1f5f9', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>#{kpi.no}</span>
+              </div>
+              <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a', margin: '0 0 8px', lineHeight: 1.3 }}>{kpi.label}</p>
+              <p style={{ fontSize: 22, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
+            </div>
+            <button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+              <X style={{ width: 16, height: 16, color: '#64748b' }} />
+            </button>
+          </div>
+          {/* Drag handle */}
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.12)', margin: '12px auto 0' }} />
+        </div>
+
+        {/* ── Scrollable content ── */}
+        <div style={{ overflowY: 'auto', flex: 1, padding: '16px' }}>
+
+          {/* What is this */}
+          {d.note && (
+            <Section icon="💡" title="What is this?">
+              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.6, margin: 0 }}>{d.note}</p>
+            </Section>
+          )}
+
+          {/* Formula */}
+          {d.formula && (
+            <Section icon="🧮" title="Formula">
+              <div style={{ fontFamily: 'monospace', fontSize: 12, color: gs.accent, background: `rgba(${gs.shadow},0.06)`, padding: '10px 12px', borderRadius: 8, lineHeight: 1.7 }}>
+                {d.formula}
+              </div>
+            </Section>
+          )}
+
+          {/* Data Source */}
+          {d.data_source && (
+            <Section icon="🗄️" title="Data Source">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Database style={{ width: 14, height: 14, color: gs.accent, flexShrink: 0 }} />
+                <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>{d.data_source}</p>
+              </div>
+            </Section>
+          )}
+
+          {/* Extra sections (formula breakdown, etc.) */}
+          {(d.extra_sections || []).map((sec, si) => (
+            <Section key={si} icon="📋" title={sec.title}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                {(sec.rows || []).map((row, ri) => {
+                  const isTotal = row.label?.startsWith('=') || row.label?.startsWith('TOTAL') || row.label?.includes('TOTAL') || row.label?.includes('PROFIT') || row.label?.includes('EXPENSE');
+                  const rVal = typeof row.value === 'number'
+                    ? (Math.abs(row.value) > 1 || row.value === 0 ? formatCurrency(row.value) : row.value)
+                    : String(row.value);
+                  const rColor = typeof row.value === 'number'
+                    ? (row.value < 0 ? '#dc2626' : row.value > 0 ? '#059669' : '#94a3b8')
+                    : gs.accent;
+                  return (
+                    <div key={ri} style={{
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                      padding: '8px 10px', borderRadius: 8,
+                      background: isTotal ? `rgba(${gs.shadow},0.08)` : 'transparent',
+                      borderTop: isTotal ? `1px solid rgba(${gs.shadow},0.15)` : 'none',
+                      marginTop: isTotal ? 6 : 0,
+                    }}>
+                      <p style={{ fontSize: 12, color: isTotal ? '#0f172a' : '#64748b', fontWeight: isTotal ? 800 : 500, margin: 0 }}>{row.label?.replace(/^= /, '')}</p>
+                      <p style={{ fontSize: 13, fontWeight: 800, color: isTotal ? gs.accent : rColor, margin: 0 }}>{rVal}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </Section>
+          ))}
+
+          {/* Site Breakdown */}
+          {(d.site_breakdown || []).length > 0 && (
+            <Section icon="🏗️" title="Site-wise Breakdown">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {d.site_breakdown.map((s, si) => {
+                  const total = d.site_breakdown.reduce((a, b) => a + (b.value || 0), 0);
+                  const pct = total !== 0 ? Math.abs(Math.round((s.value / total) * 100)) : 0;
+                  const sColor = (s.value || 0) < 0 ? '#dc2626' : gs.accent;
+                  return (
+                    <div key={si}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                        <p style={{ fontSize: 12, fontWeight: 700, color: '#374151', margin: 0 }}>{s.site}</p>
+                        <p style={{ fontSize: 13, fontWeight: 900, color: sColor, margin: 0 }}>{formatCurrency(s.value || 0)}</p>
+                      </div>
+                      {/* Progress bar */}
+                      <div style={{ height: 5, borderRadius: 3, background: '#f1f5f9', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: `rgba(${gs.shadow},0.5)`, transition: 'width 0.6s' }} />
+                      </div>
+                    </div>
+                  );
+                })}
+                {/* Reconciliation */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: `rgba(${gs.shadow},0.08)`, marginTop: 8, borderTop: `1px solid rgba(${gs.shadow},0.15)` }}>
+                  <p style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>✓ Total</p>
+                  <p style={{ fontSize: 13, fontWeight: 900, color: gs.accent, margin: 0 }}>
+                    {formatCurrency(d.site_breakdown.reduce((a, b) => a + (b.value || 0), 0))}
+                  </p>
+                </div>
+              </div>
+            </Section>
+          )}
+
+          {/* Filters applied */}
+          <Section icon="🔎" title="Filters Applied">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {['All Active Sites', `Period: ${d.formula ? '(current FY)' : ''}`, 'Excludes: Site-to-Site Transfer Bills'].map((tag, ti) => (
+                <span key={ti} style={{ fontSize: 10, padding: '3px 9px', borderRadius: 20, background: `rgba(${gs.shadow},0.10)`, color: gs.accent, fontWeight: 700 }}>{tag}</span>
+              ))}
+            </div>
+          </Section>
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const CompanyReportPage = () => {
   const navigate = useNavigate();
   const { company } = useAuth();
   const [data, setData]           = useState(null);
   const [loading, setLoading]     = useState(true);
+  const [selectedKpi, setSelectedKpi] = useState(null);
   const [showAllKpis, setShowAll] = useState(false);
   const companyName = company?.name || 'Company';
 
