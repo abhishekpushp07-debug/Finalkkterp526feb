@@ -1132,6 +1132,8 @@ async def company_detailed_analysis(
         {"no": 38, "label": "Overhead Cost", "value": profit["cost_breakdown"]["overhead"], "type": "currency"},
         {"no": 39, "label": "Cash Position (Receipts - Payments)", "value": rev["net_receipts"] - cf["supplier_payments"] - exp["non_supplier_payments"], "type": "currency"},
         {"no": 40, "label": "Overall Verification Pending", "value": unchecked_bills + unchecked_payments + unchecked_challans, "type": "number"},
+        {"no": 41, "label": "Other Cost to Company (excl. Supplier Bills & Party Payments)", "value": round(other_cost, 2), "type": "currency"},
+        {"no": 42, "label": "Total Income from Other Source", "value": round(total_other_income, 2), "type": "currency"},
     ]
 
     # ── PART B: Site Summary Table (9 columns) ──
