@@ -34,6 +34,12 @@ const CompanyReportPage = () => {
     csv += kpiRows.map(r => r.join(',')).join('\n');
     csv += '\n\nPart B: Site Summary\n' + headers.join(',') + '\n';
     csv += rows.map(r => r.join(',')).join('\n');
+    // Grand Total row
+    const gt = data.grand_totals || {};
+    const gtn2=gt.transfer_net_effect||0; const gtc2=(gt.non_supplier_cost||0)+(gt.other_cost||0);
+    const gInc2=(gt.cheque_received||0)+(gt.income_from_source||0)+(gtn2>0?gtn2:0);
+    const gExp2=gtc2+(gtn2<0?Math.abs(gtn2):0);
+    csv += `\n,GRAND TOTAL,${gt.total_bill_value||0},${gt.non_supplier_cost||0},${gt.other_cost||0},${gtn2},${gtc2},${gt.gross_received||0},${gt.income_from_source||0},${gt.cheque_received||0},${gt.retention_money||0},${gInc2-gExp2}`;
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url;
