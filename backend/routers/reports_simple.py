@@ -1183,14 +1183,6 @@ async def company_detailed_analysis(
 
         # Col 4: Non-Supplier Expenses (payments excluding supplier_payment, + daily kharch, salary, roznamcha, p2, bg)
         site_profit = await calculate_profit(cid, site_ids=[sid], date_from=df, date_to=dt, include_internal_transfers=True)
-        non_supplier_cost = (
-            site_profit["expenses"]["non_supplier_payments"]
-            + site_profit["expenses"]["daily_kharch"]
-            + site_profit["expenses"]["roznamcha_expenses"]
-            + site_profit["expenses"]["p2_commission"]
-            + site_profit["expenses"]["bg_charges"]
-            + site_profit["cost_breakdown"]["interest"]
-        )
 
         # Col 4: Payment to Parties (all payments at this site)
         pay_q = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt}}
