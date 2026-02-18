@@ -443,6 +443,16 @@ const StaffLedgerPage = () => {
 };
 
 // ═══ SALARY REPORTS ═══
+const TIME_PRESETS = [
+  { label: 'This Month', fn: () => { const n = new Date(); return { from: `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`, to: n.toISOString().slice(0,10) }; }},
+  { label: 'This Quarter', fn: () => { const n = new Date(); const qm = Math.floor(n.getMonth()/3)*3; return { from: `${n.getFullYear()}-${String(qm+1).padStart(2,'0')}-01`, to: n.toISOString().slice(0,10) }; }},
+  { label: 'This Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()}-01-01`, to: n.toISOString().slice(0,10) }; }},
+  { label: '1 Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
+  { label: '2 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-2}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
+  { label: '3 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-3}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
+  { label: 'This FY', fn: () => { const n = new Date(); const fy = n.getMonth()>=3?n.getFullYear():n.getFullYear()-1; return { from: `${fy}-04-01`, to: n.toISOString().slice(0,10) }; }},
+];
+
 const SalaryReportsPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
@@ -451,28 +461,50 @@ const SalaryReportsPage = () => {
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({ month: '', site_id: '', designation: '', payment_status: '', search: '' });
+  // Total Report specific state
+  const [trSiteIds, setTrSiteIds] = useState([]);
+  const [trStaffIds, setTrStaffIds] = useState([]);
+  const [trDateFrom, setTrDateFrom] = useState('');
+  const [trDateTo, setTrDateTo] = useState('');
+  const [trStaffOptions, setTrStaffOptions] = useState([]);
 
   useEffect(() => { api.get('/api/salary-v2/reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);
 
+  // When Total Report site filter changes, reload staff dropdown
+  useEffect(() => {
+    const params = {};
+    if (trSiteIds.length) params.site_id = trSiteIds.join(',');
+    api.get('/api/salary-v2/dropdown/staff', { params }).then(r => {
+      setTrStaffOptions(r.data?.staff || []);
+      setTrStaffIds([]); // reset staff selection when sites change
+    }).catch(() => setTrStaffOptions([]));
+  }, [trSiteIds]);
+
   const loadReport = useCallback(async (rpt) => {
     if (!rpt) return;
-    setLoading(true);
-    setReportData(null);
+    setLoading(true); setReportData(null);
     try {
       const params = {};
-      Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
-      const res = await api.get(`/api/salary-v2${rpt.endpoint}`, { params });
+      if (rpt.endpoint === '/total-report') {
+        if (trSiteIds.length) params.site_id = trSiteIds.join(',');
+        if (trStaffIds.length) params.staff_id = trStaffIds.join(',');
+        if (trDateFrom) params.date_from = trDateFrom;
+        if (trDateTo) params.date_to = trDateTo;
+      } else {
+        Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
+      }
+      const res = await api.get(`/api/salary-v2/reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch { toast.error('Failed'); }
     finally { setLoading(false); }
-  }, [filters]);
+  }, [filters, trSiteIds, trStaffIds, trDateFrom, trDateTo]);
 
   const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
 
   const formatVal = (key, val) => {
     if (val === null || val === undefined) return '-';
     if (typeof val === 'number') {
-      if (['count', 'total_staff', 'total_designations', 'paid', 'partial', 'unpaid', 'total_slips', 'total_sites', 'staff_count'].some(k => key.includes(k))) return val.toLocaleString('en-IN');
+      if (['count', 'total_staff', 'total_designations', 'paid', 'partial', 'unpaid', 'total_slips', 'total_sites', 'staff_count', 'months'].some(k => key.includes(k))) return val.toLocaleString('en-IN');
       return formatCurrency(val);
     }
     return String(val);
@@ -481,6 +513,7 @@ const SalaryReportsPage = () => {
   if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div>;
 
   if (activeReport) {
+    const isTotalReport = activeReport.endpoint === '/total-report';
     return (
       <div className="space-y-4" data-testid="salary-report-detail">
         <div className="flex items-center gap-3">
@@ -488,15 +521,41 @@ const SalaryReportsPage = () => {
           <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
           <div><h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1><p className="text-xs text-slate-500">{activeReport.description}</p></div>
         </div>
-        {/* Filters */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div><label className="text-[10px] text-slate-500">Month</label><Input type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>
-            <div><label className="text-[10px] text-slate-500">Site</label>
-              <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
-                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-              </Select></div>
+
+        {/* Total Report filters */}
+        {isTotalReport ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-slate-600 block mb-1">1. Sites</label>
+                <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={trSiteIds} onChange={setTrSiteIds} placeholder="All Sites" allLabel="All Sites" data-testid="tr-site-filter" />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-slate-600 block mb-1">2. Staff {trSiteIds.length ? `(${trStaffOptions.length} from selected sites)` : '(all)'}</label>
+                <MultiSelectDropdown options={trStaffOptions.map(s => ({ value: s.id, label: `${s.name} (${s.designation || ''})` }))} selected={trStaffIds} onChange={setTrStaffIds} placeholder="All Staff" allLabel="All Staff" data-testid="tr-staff-filter" />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {TIME_PRESETS.map(p => (
+                <button key={p.label} type="button" onClick={() => { const {from,to} = p.fn(); setTrDateFrom(from); setTrDateTo(to); }} className="px-3 py-1 text-xs bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 rounded-lg">{p.label}</button>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <div><label className="text-[10px] text-slate-500">From</label><Input type="date" className="h-8 text-xs" value={trDateFrom} onChange={e => setTrDateFrom(e.target.value)} /></div>
+              <div><label className="text-[10px] text-slate-500">To</label><Input type="date" className="h-8 text-xs" value={trDateTo} onChange={e => setTrDateTo(e.target.value)} /></div>
+              <div className="flex items-end"><Button size="sm" className="h-8 text-xs bg-teal-600" onClick={() => loadReport(activeReport)}>Apply Filters</Button></div>
+            </div>
+          </div>
+        ) : (
+          /* Standard filters for other reports */
+          <div className="bg-white border border-slate-200 rounded-xl p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div><label className="text-[10px] text-slate-500">Month</label><Input type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>
+              <div><label className="text-[10px] text-slate-500">Site</label>
+                <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
+                  <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                </Select></div>
             <div><label className="text-[10px] text-slate-500">Designation</label><Input className="h-8 text-xs" value={filters.designation} onChange={e => setFilters(f => ({ ...f, designation: e.target.value }))} placeholder="All" /></div>
             <div><label className="text-[10px] text-slate-500">Payment Status</label>
               <Select value={filters.payment_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, payment_status: v === 'all' ? '' : v }))}>
