@@ -614,7 +614,7 @@ const SalaryReportsPage = () => {
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
         <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
-        <div><h1 className="text-xl font-bold text-slate-900">Salary Reports</h1><p className="text-xs text-slate-500">6 reports with advanced filters</p></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Salary Reports</h1><p className="text-xs text-slate-500">7 reports with advanced filters</p></div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {catalog.reports.map(r => (
