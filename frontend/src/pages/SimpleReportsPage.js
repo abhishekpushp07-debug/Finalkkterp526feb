@@ -316,9 +316,10 @@ const SimpleReportsPage = () => {
                               <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.retention_money || s.difference || 0)}</td>
                               <td className="p-2 text-center">
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${correctedStatus >= 0 ? 'bg-emerald-100 text-emerald-700' : correctedStatus >= -correctedTotalCost * 0.2 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`} title={`(Cheque + Transfer Income) - Total Cost = ${formatCurrency(correctedStatus)}`}>
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${correctedStatus >= 0 ? 'bg-emerald-100 text-emerald-700' : correctedStatus >= -correctedTotalCost * 0.2 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
                                   {formatCurrency(correctedStatus)}
                                 </span>
+                                <p className="text-[8px] text-slate-400 mt-0.5 leading-tight">(Cheque{transferIsIncome ? ' + TransNet' : ''}) - TotalCost</p>
                               </td>
                             </tr>
                             );
