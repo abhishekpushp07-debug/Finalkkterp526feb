@@ -545,15 +545,20 @@ const CompanyReportPage = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '18px 14px' }}>
             {displayed.map((k, idx) => {
+              const gs = GROUP_STYLES[k.group] || {};
               const pal = KPI_PALETTE[idx % KPI_PALETTE.length];
               const isNeg = k.type === 'currency' && k.value < 0;
-              const valColor = isNeg ? '#dc2626' : pal.accent;
+              const cardAccent = gs.accent || pal.accent;
+              const cardBg = gs.bg || pal.bg;
+              const cardShadow = pal.shadow;
+              const valColor = isNeg ? '#dc2626' : cardAccent;
               const displayVal = k.type === 'currency'
                 ? formatCurrency(k.value)
                 : k.type === 'percent' ? `${k.value}%` : String(k.value);
 
               return (
-                <FloatCard key={k.no} bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
+                <FloatCard key={k.no} bg={cardBg} accent={cardAccent} shadow={cardShadow}
+                  style={{ cursor: 'pointer' }} onClick={() => setSelectedKpi(k)}>
                   <div style={{ padding: '14px' }}>
                     {/* Badge row */}
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6, marginBottom: 10 }}>
@@ -561,14 +566,16 @@ const CompanyReportPage = () => {
                       {/* Number badge — small filled pill */}
                       <span style={{
                         flexShrink: 0, minWidth: 20, height: 20, borderRadius: 6, padding: '0 5px',
-                        background: pal.accent, color: '#fff', fontSize: 9, fontWeight: 900,
+                        background: cardAccent, color: '#fff', fontSize: 9, fontWeight: 900,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        boxShadow: `0 2px 6px rgba(${pal.shadow},0.35)`,
+                        boxShadow: `0 2px 6px rgba(${cardShadow},0.35)`,
                       }}>{k.no}</span>
                     </div>
                     <p style={{ fontSize: 16, fontWeight: 900, color: valColor, letterSpacing: '-0.02em', lineHeight: 1 }}>
                       {displayVal}
                     </p>
+                    {/* Tap hint */}
+                    <p style={{ fontSize: 9, color: `rgba(${cardShadow},0.5)`, marginTop: 6, fontWeight: 600 }}>Tap for details →</p>
                   </div>
                 </FloatCard>
               );
