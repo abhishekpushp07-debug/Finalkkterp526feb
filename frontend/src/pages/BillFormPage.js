@@ -97,10 +97,21 @@ const BillFormPage = () => {
     setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '' });
   };
 
-  // Fetch WP stages when site changes
+  // Fetch WP stages when site changes — auto-select Unstaged as default
   useEffect(() => {
     if (formData.site_id) {
-      api.get(`/api/work-programme/site-stages-dropdown/${formData.site_id}`).then(r => setWpStages(r.data?.stages || [])).catch(() => setWpStages([]));
+      api.get(`/api/work-programme/site-stages-dropdown/${formData.site_id}`).then(r => {
+        const stages = r.data?.stages || [];
+        setWpStages(stages);
+        // Auto-select default (Unstaged) for all line items that don't have a stage
+        const defaultStage = stages.find(s => s.is_default);
+        if (defaultStage) {
+          setFormData(prev => ({
+            ...prev,
+            line_items: prev.line_items.map(li => li.wp_stage_id ? li : { ...li, wp_stage_id: defaultStage.id })
+          }));
+        }
+      }).catch(() => setWpStages([]));
     } else { setWpStages([]); }
   }, [formData.site_id]);
 
