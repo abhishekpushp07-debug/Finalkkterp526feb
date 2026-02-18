@@ -1157,6 +1157,9 @@ async def company_detailed_analysis(
         {"no": 40, "label": "Overall Verification Pending", "value": unchecked_bills + unchecked_payments + unchecked_challans, "type": "number"},
         {"no": 41, "label": "Other Cost to Company (excl. Supplier Bills & Party Payments)", "value": round(other_cost, 2), "type": "currency"},
         {"no": 42, "label": "Total Income from Other Source", "value": round(total_other_income, 2), "type": "currency"},
+        {"no": 43, "label": "Total Stock Sent (Site Transfer - Source)", "value": round(total_transfer_sent, 2), "type": "currency"},
+        {"no": 44, "label": "Total Stock Received (Site Transfer - Destination)", "value": round(total_transfer_received, 2), "type": "currency"},
+        {"no": 45, "label": "Net Transfer Effect (Sent - Received)", "value": transfer_net, "type": "currency", "color": "green" if transfer_net >= 0 else "red"},
     ]
 
     # ── PART B: Site Summary Table (9 columns) ──
