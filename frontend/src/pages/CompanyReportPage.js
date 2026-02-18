@@ -1127,6 +1127,8 @@ const CompanyReportPage = () => {
                   onClick={() => {
                     if (k.drilldown_type === 'supplier_aggregate') { setShowSupplierAgg(true); }
                     else if (k.drilldown_type === 'party_individual_aggregate') { setShowPartyAgg(true); }
+                    else if (k.drilldown_type === 'concurrent_suppliers') { setShowConcurrentSup(true); }
+                    else if (k.drilldown_type === 'concurrent_parties') { setShowConcurrentParty(true); }
                     else { setSelectedKpi(k); }
                   }}>
                   <div style={{ padding: '14px' }}>
