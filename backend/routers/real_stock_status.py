@@ -158,17 +158,23 @@ async def real_stock_status(
         sites_list = [{"site": sn, "value": round(sv["value"], 2)} for sn, sv in sorted(data["sites"].items())]
         kpi_value.append({"item": iname, "unit": data["unit"], "total_value": round(data["total_value"], 2), "sites": sites_list})
 
-    # KPI 3: Transfer Sent (single-site only)
+    # KPI 3: Transfer Sent (single-site only) — with destination site breakdown
     kpi_sent = None
     if single_site and transfer_sent:
-        items_sent = [{"item": k, "qty": round(v["qty"], 3), "value": round(v["value"], 2)} for k, v in sorted(transfer_sent.items(), key=lambda x: x[1]["value"], reverse=True)]
+        items_sent = []
+        for k, v in sorted(transfer_sent.items(), key=lambda x: x[1]["value"], reverse=True):
+            to_sites = [{"site": s, "qty": round(d["qty"], 3), "value": round(d["value"], 2)} for s, d in sorted(v["to_sites"].items())]
+            items_sent.append({"item": k, "qty": round(v["qty"], 3), "value": round(v["value"], 2), "to_sites": to_sites})
         total_sent = round(sum(v["value"] for v in transfer_sent.values()), 2)
         kpi_sent = {"items": items_sent, "total_value": total_sent}
 
-    # KPI 4: Transfer Received (single-site only)
+    # KPI 4: Transfer Received (single-site only) — with source site breakdown
     kpi_received = None
     if single_site and transfer_received:
-        items_recv = [{"item": k, "qty": round(v["qty"], 3), "value": round(v["value"], 2)} for k, v in sorted(transfer_received.items(), key=lambda x: x[1]["value"], reverse=True)]
+        items_recv = []
+        for k, v in sorted(transfer_received.items(), key=lambda x: x[1]["value"], reverse=True):
+            from_sites = [{"site": s, "qty": round(d["qty"], 3), "value": round(d["value"], 2)} for s, d in sorted(v["from_sites"].items())]
+            items_recv.append({"item": k, "qty": round(v["qty"], 3), "value": round(v["value"], 2), "from_sites": from_sites})
         total_recv = round(sum(v["value"] for v in transfer_received.values()), 2)
         kpi_received = {"items": items_recv, "total_value": total_recv}
 
