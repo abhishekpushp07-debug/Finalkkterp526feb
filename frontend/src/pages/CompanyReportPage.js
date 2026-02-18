@@ -245,11 +245,19 @@ const CompanyReportPage = () => {
                 </tfoot>
               </table>
             </div>
-            <div className="px-4 py-3 bg-slate-50 border-t text-[10px] text-slate-500 space-y-1">
-              <p className="font-semibold text-slate-600">Status Calculation Formula:</p>
-              <p>If Transfer Net GREEN: Status = (Cheque + Income from Source + Transfer Net) − Total Cost</p>
-              <p>If Transfer Net RED: Status = (Cheque + Income from Source) − (Total Cost + |Transfer Net|)</p>
-              <p>Total Cost = Payment to Parties + Other Cost (Transfer Net NOT included)</p>
+            <div className="px-5 py-4 bg-gradient-to-r from-slate-50 to-teal-50 border-t text-xs text-slate-600 space-y-1.5">
+              <p className="font-bold text-slate-700 flex items-center gap-1.5"><Shield className="w-3.5 h-3.5 text-teal-600" />Status Calculation Formula</p>
+              <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5">
+                  <p className="font-semibold text-emerald-800 text-[11px]">If Transfer Net is GREEN (income):</p>
+                  <p className="font-mono text-[10px] mt-1 text-emerald-700">Status = (Cheque + Income Src + Transfer Net) − Total Cost</p>
+                </div>
+                <div className="bg-red-50 border border-red-200 rounded-lg p-2.5">
+                  <p className="font-semibold text-red-800 text-[11px]">If Transfer Net is RED (expense):</p>
+                  <p className="font-mono text-[10px] mt-1 text-red-700">Status = (Cheque + Income Src) − (Total Cost + |Transfer Net|)</p>
+                </div>
+              </div>
+              <p className="text-[10px] text-slate-400 mt-1">Total Cost = Payment to Parties + Other Cost (Transfer Net NOT included in Total Cost)</p>
             </div>
           </div>
         </div>
