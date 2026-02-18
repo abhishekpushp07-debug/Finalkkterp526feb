@@ -1222,13 +1222,13 @@ async def company_detailed_analysis(
         adjusted_income = cheque_received + transfer_income + site_other_income
         adjusted_cost = total_bill_value + non_supplier_cost + transfer_expense
         status_value = adjusted_income - adjusted_cost
-        if gross_received == 0 and total_cost == 0:
+        if gross_received == 0 and total_cost == 0 and site_transfer_net == 0:
             status = "neutral"
             status_label = "No Activity"
         elif status_value >= 0:
             status = "green"
             status_label = "Surplus"
-        elif status_value >= -total_cost * 0.2 if total_cost else True:
+        elif abs(status_value) <= adjusted_cost * 0.2 if adjusted_cost else True:
             status = "yellow"
             status_label = "Deficit"
         else:
@@ -1248,6 +1248,9 @@ async def company_detailed_analysis(
         # ── NEW: Other Income for this site ──
         site_other_income = round(other_income_by_site.get(sid, 0), 2)
 
+        # Difference
+        difference = gross_received - cheque_received
+
         site_rows.append({
             "sl_no": idx + 1,
             "site_id": sid,
@@ -1256,6 +1259,9 @@ async def company_detailed_analysis(
             "total_bill_value": round(total_bill_value, 2),
             "non_supplier_cost": round(non_supplier_cost, 2),
             "other_cost": round(site_other_cost, 2),
+            "transfer_sent": site_sent,
+            "transfer_received": site_received,
+            "transfer_net_effect": site_transfer_net,
             "total_cost": round(total_cost, 2),
             "gross_received": round(gross_received, 2),
             "cheque_received": round(cheque_received, 2),
