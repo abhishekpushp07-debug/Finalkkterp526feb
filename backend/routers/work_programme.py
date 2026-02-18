@@ -249,11 +249,14 @@ async def get_stage(stage_id: str, user: dict = Depends(get_current_user)):
 @router.patch("/stages/{stage_id}")
 async def update_stage(stage_id: str, req: StageUpdate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    stage = await db.wp_stage.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
+    if not stage:
+        raise HTTPException(404, "Stage not found")
+    if stage.get("is_system") and req.stage_name and req.stage_name != stage.get("stage_name"):
+        raise HTTPException(400, "Cannot rename system stage 'Unstaged'")
     update = {k: v for k, v in req.model_dump().items() if v is not None}
     update["updated_at"] = _now()
     r = await db.wp_stage.update_one({"id": stage_id, "company_id": cid}, {"$set": update})
-    if r.matched_count == 0:
-        raise HTTPException(404, "Stage not found")
     return {"message": "Stage updated"}
 
 
