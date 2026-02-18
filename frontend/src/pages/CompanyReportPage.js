@@ -315,7 +315,8 @@ const CompanyReportPage = () => {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Report Footer */}
       <div className="text-center py-4 text-[10px] text-slate-400">
