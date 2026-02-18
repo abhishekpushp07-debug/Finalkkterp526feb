@@ -1190,6 +1190,11 @@ async def company_detailed_analysis(
     part_b_total_payments = round(part_b_total_payments, 2)
     part_b_other_cost     = round(part_b_other_cost, 2)  # DK + Salary + Wallet only (site-level)
 
+    # ── Interest paid — needed for company_other_cost (fetch early) ───
+    interest_entries_early = await db.interest_entries.find(
+        {"company_id": cid}, {"_id": 0, "interest_paid": 1}).to_list(5000)
+    total_interest_paid = round(sum(e.get("interest_paid", 0) for e in interest_entries_early), 2)
+
     # ── Company-level costs (not site-tagged) ─────────────────────────
     # Total P2 commission from P2 module (company-wide)
     total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
