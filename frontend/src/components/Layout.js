@@ -75,6 +75,12 @@ const Layout = () => {
       permission: null
     },
     {
+      path: '/work-programme/reports/real-stock-status',
+      label: 'Real Stock Status',
+      icon: Warehouse,
+      permission: null
+    },
+    {
       path: '/outstanding/payables',
       label: 'Payables',
       icon: AlertTriangle,
