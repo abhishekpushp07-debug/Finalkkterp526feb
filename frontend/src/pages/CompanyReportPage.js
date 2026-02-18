@@ -20,6 +20,54 @@ const CompanyReportPage = () => {
     api.get('/api/simple-reports/company/detailed-analysis').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
+  const exportCSV = () => {
+    if (!data) return;
+    const headers = ['#','Site','Bill Value','Payment to Parties','Other Cost','Site Transfer Net','Total Cost','Gross Received','Income from Source','Cheque Received','Retention Money','Status'];
+    const rows = data.site_table.map(s => {
+      const tn=s.transfer_net_effect||0; const tc=(s.non_supplier_cost||0)+(s.other_cost||0);
+      const inc=(s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
+      const exp=tc+(tn<0?Math.abs(tn):0);
+      return [s.sl_no,s.site_name,s.total_bill_value,s.non_supplier_cost,s.other_cost,tn,tc,s.gross_received,s.income_from_source,s.cheque_received,s.retention_money||0,inc-exp];
+    });
+    const kpiRows = data.kpis.map(k => [`#${k.no}`,k.label,k.value]);
+    let csv = 'Company Report - 40 Point Analysis\n\nPart A: KPIs\nNo,Label,Value\n';
+    csv += kpiRows.map(r => r.join(',')).join('\n');
+    csv += '\n\nPart B: Site Summary\n' + headers.join(',') + '\n';
+    csv += rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `Company_Report_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+    toast.success('Excel/CSV exported');
+  };
+
+  const exportPDF = () => {
+    if (!data) return;
+    // Use browser print as PDF
+    const printWindow = window.open('', '_blank');
+    let html = '<html><head><title>Company Report</title><style>body{font-family:Arial,sans-serif;padding:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px 8px;font-size:11px}th{background:#1e293b;color:white;text-align:left}.right{text-align:right}.green{color:#059669}.red{color:#dc2626}h1{font-size:18px}h2{font-size:14px;margin-top:20px}.kpi{display:inline-block;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;margin:4px;min-width:150px}.kpi-label{font-size:9px;color:#64748b}.kpi-value{font-size:13px;font-weight:bold}</style></head><body>';
+    html += `<h1>Company Report — 40-Point Analysis + Site Summary</h1><p style="color:#94a3b8;font-size:11px">Period: ${data.period?.from} → ${data.period?.to}</p>`;
+    html += '<h2>Part A: 40-Point KPIs</h2><div>';
+    data.kpis.forEach(k => {
+      const val = k.type==='currency' ? '₹'+Math.abs(k.value).toLocaleString('en-IN')+(k.value<0?' (-)':'') : k.type==='percent' ? k.value+'%' : k.value;
+      html += `<div class="kpi"><div class="kpi-label">#${k.no} ${k.label}</div><div class="kpi-value">${val}</div></div>`;
+    });
+    html += '</div><h2>Part B: Site Summary</h2><table><tr><th>#</th><th>Site</th><th class="right">Bills</th><th class="right">Payments</th><th class="right">Other Cost</th><th class="right">Transfer Net</th><th class="right">Total Cost</th><th class="right">Gross Recv</th><th class="right">Income Src</th><th class="right">Cheque</th><th class="right">Retention</th><th class="right">Status</th></tr>';
+    data.site_table.forEach(s => {
+      const tn=s.transfer_net_effect||0; const tc=(s.non_supplier_cost||0)+(s.other_cost||0);
+      const inc=(s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
+      const exp=tc+(tn<0?Math.abs(tn):0); const st=inc-exp;
+      const fmt = v => '₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})+(v<0?' (-)':'');
+      html += `<tr><td>${s.sl_no}</td><td>${s.site_name}</td><td class="right">${fmt(s.total_bill_value)}</td><td class="right">${fmt(s.non_supplier_cost)}</td><td class="right">${fmt(s.other_cost)}</td><td class="right ${tn>=0?'green':'red'}">${fmt(tn)}</td><td class="right"><b>${fmt(tc)}</b></td><td class="right">${fmt(s.gross_received)}</td><td class="right green">${fmt(s.income_from_source)}</td><td class="right">${fmt(s.cheque_received)}</td><td class="right">${fmt(s.retention_money||0)}</td><td class="right ${st>=0?'green':'red'}"><b>${fmt(st)}</b></td></tr>`;
+    });
+    html += '</table><p style="font-size:9px;color:#94a3b8;margin-top:10px">Status: If Transfer Net GREEN → Income=(Cheque+IncomeSrc+TransNet)−TotalCost | If RED → Income=(Cheque+IncomeSrc)−(TotalCost+|TransNet|) | TotalCost=Payments+OtherCost</p></body></html>';
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.print();
+    toast.success('PDF print dialog opened');
+  };
+
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
   if (!data) return <div className="text-center py-20 text-slate-400">Failed to load report</div>;
 
