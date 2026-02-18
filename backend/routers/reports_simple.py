@@ -1254,13 +1254,14 @@ async def company_detailed_analysis(
         # Difference = retention money
         difference = retention_money
 
-        # Total Cost = bill_value + payment_to_parties + other_cost + abs(transfer_net if negative)
-        transfer_expense_abs = abs(site_transfer_net) if site_transfer_net < 0 else 0
-        total_cost = round(total_bill_value + payment_to_parties + site_other_cost + transfer_expense_abs, 2)
+        # Total Cost = bill_value + payment_to_parties + other_cost (NO transfer net)
+        total_cost = round(total_bill_value + payment_to_parties + site_other_cost, 2)
 
-        # Status = (cheque_received + transfer_net if green) - total_cost
+        # Status: transfer net handled separately in frontend
+        # Backend stores raw status for reference
         transfer_income_val = site_transfer_net if site_transfer_net > 0 else 0
-        status_value = round((cheque_received + transfer_income_val) - total_cost, 2)
+        transfer_expense_val = abs(site_transfer_net) if site_transfer_net < 0 else 0
+        status_value = round((cheque_received + site_other_income + transfer_income_val) - (total_cost + transfer_expense_val), 2)
 
         site_rows.append({
             "sl_no": idx + 1,
