@@ -99,7 +99,7 @@ const ReportTable = ({ data, maxRows = 200 }) => {
 // ══════════════════════════════════════════════════════
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════
-const SimpleReportsPage = ({ autoReport, autoTitle }) => {
+const SimpleReportsPage = () => {
   const { user } = useAuth();
   const { sites } = useSite();
   const [catalog, setCatalog] = useState(null);
@@ -112,7 +112,6 @@ const SimpleReportsPage = ({ autoReport, autoTitle }) => {
   const [items, setItems] = useState([]);
   const [banks, setBanks] = useState([]);
   const [paymentTypes, setPaymentTypes] = useState([]);
-  const [autoLoaded, setAutoLoaded] = useState(false);
 
   // Filters state
   const [filters, setFilters] = useState({
