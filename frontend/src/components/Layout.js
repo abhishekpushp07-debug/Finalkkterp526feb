@@ -38,12 +38,6 @@ const Layout = () => {
       icon: LayoutDashboard,
       permission: null 
     },
-    {
-      path: '/company-report',
-      label: 'Company Report',
-      icon: BarChart3,
-      permission: null
-    },
     { 
       path: '/challans', 
       label: 'Challans', 
