@@ -81,7 +81,8 @@ async def real_stock_status(
     IN_TYPES = {"bill_receive", "grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
     OUT_TYPES = {"consumption", "transfer_out", "adjustment_minus", "return_out", "issue"}
 
-    item_movement = defaultdict(lambda: {"inward_qty": 0, "inward_value": 0, "outward_qty": 0, "outward_value": 0, "unit": "nos"})
+    item_movement = defaultdict(lambda: {"inward_qty": 0, "inward_value": 0, "outward_qty": 0, "outward_value": 0, "purchase_qty": 0, "purchase_value": 0, "unit": "nos"})
+    PURCHASE_TYPES = {"bill_receive", "grn_receive"}
     for t in txns:
         for li in t.get("items", []):
             iname = li.get("item_name", "")
@@ -96,6 +97,9 @@ async def real_stock_status(
             if t["txn_type"] in IN_TYPES:
                 item_movement[key]["inward_qty"] += qty
                 item_movement[key]["inward_value"] += val
+                if t["txn_type"] in PURCHASE_TYPES:
+                    item_movement[key]["purchase_qty"] += qty
+                    item_movement[key]["purchase_value"] += val
             elif t["txn_type"] in OUT_TYPES:
                 item_movement[key]["outward_qty"] += qty
                 item_movement[key]["outward_value"] += val
