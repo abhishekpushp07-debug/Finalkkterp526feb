@@ -566,6 +566,7 @@ const SalaryReportsPage = () => {
             <div className="flex items-end"><Button size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button></div>
           </div>
         </div>
+        )}
         {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData && (
           <div className="space-y-4">
             {reportData.tiles && (
