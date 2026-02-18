@@ -81,6 +81,7 @@ import WP_BOQPage from './pages/WP_BOQPage';
 import WP_MaterialPlanningPage from './pages/WP_MaterialPlanningPage';
 import WP_ReconciliationPage from './pages/WP_ReconciliationPage';
 import WP_ReportsPage from './pages/WP_ReportsPage';
+import RealStockStatusPage from './pages/RealStockStatusPage';
 import WP_ApprovalsPage from './pages/WP_ApprovalsPage';
 import WP_TemplatePage from './pages/WP_TemplatePage';
 
