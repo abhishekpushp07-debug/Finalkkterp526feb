@@ -167,44 +167,44 @@ const DashboardPage = () => {
           </div>
         )}
 
-        {/* KPI Cards */}
-        {isWidgetVisible('kpi_cards') && (
-        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4" data-testid="kpi-cards">
-          <div onClick={() => navigate('/challans')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-blue-500/20" data-testid="kpi-challans">
-            <FileText className="w-7 h-7 mb-2 opacity-80" />
-            <p className="text-3xl font-black">{stats?.challans?.total || 0}</p>
-            <p className="text-blue-100 text-sm mt-1">Challans</p>
-            {(stats?.challans?.unchecked || 0) > 0 && <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">{stats.challans.unchecked} unchecked</span>}
-          </div>
-          <div onClick={() => navigate('/bills')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-rose-500/20" data-testid="kpi-bills">
-            <Receipt className="w-7 h-7 mb-2 opacity-80" />
-            <p className="text-3xl font-black">{formatCurrency(stats?.bills?.total_amount || 0)}</p>
-            <p className="text-rose-100 text-sm mt-1">Bills ({stats?.bills?.total || 0})</p>
-            {(stats?.bills?.unchecked || 0) > 0 && <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">{stats.bills.unchecked} unchecked</span>}
-          </div>
-          <div onClick={() => navigate('/payments')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-emerald-500/20" data-testid="kpi-payments">
-            <CreditCard className="w-7 h-7 mb-2 opacity-80" />
-            <p className="text-3xl font-black">{formatCurrency(stats?.payments?.total_amount || 0)}</p>
-            <p className="text-emerald-100 text-sm mt-1">Payments ({stats?.payments?.total || 0})</p>
-          </div>
-          <div onClick={() => navigate('/expenses')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-amber-500/20" data-testid="kpi-expenses">
-            <Wallet className="w-7 h-7 mb-2 opacity-80" />
-            <p className="text-3xl font-black">{formatCurrency(stats?.expenses?.total_amount || 0)}</p>
-            <p className="text-amber-100 text-sm mt-1">Expenses ({stats?.expenses?.total || 0})</p>
-          </div>
-          <div onClick={() => navigate('/receipts')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-violet-500 to-violet-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-violet-500/20" data-testid="kpi-receipts">
-            <TrendingUp className="w-7 h-7 mb-2 opacity-80" />
-            <p className="text-3xl font-black">{formatCurrency(stats?.receipts?.total_amount || 0)}</p>
-            <p className="text-violet-100 text-sm mt-1">Govt Receipts</p>
-          </div>
-          <div onClick={() => navigate('/company-report')} className="cursor-pointer rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-700 p-5 text-white hover:scale-[1.02] transition-transform shadow-lg shadow-teal-500/20" data-testid="kpi-company-report">
-            <BarChart3 className="w-7 h-7 mb-2 opacity-80" />
-            <p className="text-3xl font-black">40</p>
-            <p className="text-teal-100 text-sm mt-1">Company Report</p>
-            <span className="mt-2 inline-block text-xs bg-white/20 rounded-full px-2 py-0.5">40-Point Analysis</span>
-          </div>
-        </div>
-        )}
+        {/* KPI Cards — Jewel Diamond Style */}
+        {isWidgetVisible('kpi_cards') && (() => {
+          const DCLIP = 'polygon(16px 0%, calc(100% - 16px) 0%, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0% calc(100% - 16px), 0% 16px)';
+          const kpiDefs = [
+            { path:'/challans', icon:<FileText className="w-6 h-6" />, val: stats?.challans?.total || 0, label:'Challans', sub:(stats?.challans?.unchecked||0)>0?`${stats.challans.unchecked} unchecked`:null, hue:220, testId:'kpi-challans' },
+            { path:'/bills',    icon:<Receipt className="w-6 h-6" />,  val: formatCurrency(stats?.bills?.total_amount||0), label:`Bills (${stats?.bills?.total||0})`, sub:(stats?.bills?.unchecked||0)>0?`${stats.bills.unchecked} unchecked`:null, hue:350, testId:'kpi-bills' },
+            { path:'/payments', icon:<CreditCard className="w-6 h-6" />, val: formatCurrency(stats?.payments?.total_amount||0), label:`Payments (${stats?.payments?.total||0})`, sub:null, hue:152, testId:'kpi-payments' },
+            { path:'/expenses', icon:<Wallet className="w-6 h-6" />,    val: formatCurrency(stats?.expenses?.total_amount||0),  label:`Expenses (${stats?.expenses?.total||0})`,  sub:null, hue:38,  testId:'kpi-expenses' },
+            { path:'/receipts', icon:<TrendingUp className="w-6 h-6" />, val: formatCurrency(stats?.receipts?.total_amount||0), label:'Govt Receipts', sub:null, hue:272, testId:'kpi-receipts' },
+            { path:'/company-report', icon:<BarChart3 className="w-6 h-6" />, val:'40', label:'Company Report', sub:'40-Point Analysis', hue:174, testId:'kpi-company-report' },
+          ];
+          return (
+            <div className="grid grid-cols-2 lg:grid-cols-6 gap-5 py-1" data-testid="kpi-cards">
+              {kpiDefs.map((k) => (
+                <div key={k.testId} onClick={() => navigate(k.path)} className="relative cursor-pointer group" data-testid={k.testId}
+                  style={{filter:`drop-shadow(0 12px 20px hsla(${k.hue},80%,40%,0.45)) drop-shadow(0 3px 6px rgba(0,0,0,0.5))`}}>
+                  <div className="relative overflow-hidden transition-transform duration-200 group-hover:-translate-y-1"
+                    style={{
+                      clipPath: DCLIP,
+                      background:`linear-gradient(145deg, hsl(${k.hue},75%,22%) 0%, hsl(${k.hue},65%,13%) 100%)`,
+                    }}>
+                    {/* Gloss */}
+                    <div className="absolute inset-0 pointer-events-none" style={{background:`linear-gradient(175deg, hsla(${k.hue},100%,90%,0.13) 0%, transparent 55%)`}} />
+                    {/* Scanline */}
+                    <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{backgroundImage:'repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.5) 2px,rgba(255,255,255,.5) 3px)'}} />
+
+                    <div className="relative p-4">
+                      <div className="mb-2" style={{color:`hsl(${k.hue},80%,70%)`, filter:`drop-shadow(0 0 6px hsla(${k.hue},80%,60%,0.6))`}}>{k.icon}</div>
+                      <p className="text-xl font-black text-white leading-none" style={{textShadow:`0 0 16px hsla(${k.hue},80%,60%,0.4)`}}>{k.val}</p>
+                      <p className="text-[11px] mt-1.5" style={{color:`hsla(${k.hue},60%,75%,0.8)`}}>{k.label}</p>
+                      {k.sub && <span className="mt-1.5 inline-block text-[9px] px-2 py-0.5 rounded-sm font-bold" style={{background:'rgba(255,255,255,0.1)', color:`hsl(${k.hue},80%,80%)`}}>{k.sub}</span>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
 
         {/* Alert */}
         {(stats?.total_unchecked > 0 || stats?.pending_users > 0) && (
