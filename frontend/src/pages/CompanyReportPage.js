@@ -813,7 +813,11 @@ const CompanyReportPage = () => {
 
               return (
                 <FloatCard key={k.no} bg={cardBg} accent={cardAccent} shadow={cardShadow}
-                  style={{ cursor: 'pointer' }} onClick={() => setSelectedKpi(k)}>
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    if (k.drilldown_type === 'supplier_aggregate') { setShowSupplierAgg(true); }
+                    else { setSelectedKpi(k); }
+                  }}>
                   <div style={{ padding: '14px' }}>
                     {/* Badge row */}
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6, marginBottom: 10 }}>
