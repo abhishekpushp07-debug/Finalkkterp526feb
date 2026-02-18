@@ -467,7 +467,7 @@ const SiteTransferFormPage = () => {
                           <SelectTrigger data-testid={`stage-${idx}`} className="h-9 border-violet-300"><SelectValue placeholder="Select stage..." /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="none">-- Select Stage --</SelectItem>
-                            {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}</SelectItem>)}
+                            {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}{s.is_default ? ' (Default)' : ''}</SelectItem>)}
                           </SelectContent>
                         </Select>
                       ) : (
