@@ -442,7 +442,7 @@ const CompanyReportPage = () => {
       {rows.map((d, j) => (
         <div key={j} style={j < 6 ? { paddingBottom: 10, borderBottom: '1px solid rgba(0,0,0,0.06)' } : {}}>
           <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 3, fontWeight: 600 }}>{d.l}</p>
-          <p style={{ fontSize: 12, fontWeight: 800, color: d.c || textColor }}>{formatCurrency(d.v || 0)}</p>
+          <p style={{ fontSize: 12, fontWeight: 800, color: d.c || textColor }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v || 0)}</p>
         </div>
       ))}
     </div>
