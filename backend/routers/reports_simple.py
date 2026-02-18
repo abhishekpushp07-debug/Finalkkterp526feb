@@ -1201,67 +1201,47 @@ async def company_detailed_analysis(
         sid = site["id"]
         is_office = site.get("is_office", False)
 
-        # Col 3: Total Bill Value (supplier bills + site-to-site where this site is receiver)
-        sbq = {"company_id": cid, "site_id": sid, "bill_date": {"$gte": df, "$lte": dt}}
-        if not is_office:
-            sbq["$or"] = [
-                {"party_type": "supplier", "document_type": {"$ne": "site_to_site"}},
-                {"document_type": "site_to_site"},
-            ]
-        else:
-            sbq["party_type"] = "supplier"
-            sbq["document_type"] = {"$ne": "site_to_site"}
-        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(5000)
+        # Col 2: Bills — EXCLUDE transfer bills AND challans
+        sbq = {"company_id": cid, "site_id": sid, "bill_date": {"$gte": df, "$lte": dt},
+               "document_type": {"$ne": "site_to_site"}, "bill_type": {"$nin": ["site_transfer_bill"]}}
+        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1, "bill_type": 1, "document_type": 1}).to_list(5000)
         total_bill_value = sum(b.get("grand_total", b.get("total_amount", 0)) for b in site_bills)
 
-        # Col 4: Non-Supplier Expenses (payments excluding supplier_payment, + daily kharch, salary, roznamcha, p2, bg)
-        site_profit = await calculate_profit(cid, site_ids=[sid], date_from=df, date_to=dt, include_internal_transfers=True)
-
-        # Col 4: Payment to Parties (all payments at this site)
+        # Col 3: Payment to Parties — ALL payments from Payment module only, site-wise
         pay_q = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt}}
         site_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1}).to_list(5000)
         payment_to_parties = sum(p.get("amount", 0) for p in site_payments)
 
-        # Col 6 & 7: Govt Receipts (Gross & Cheque/Net)
+        # Col 4: Other Cost — from Other Expenses module ONLY (site-wise, time-filtered)
+        # This uses the pre-computed per-site values from dk_entries, sal_expenses, roz_entries, p2_deals
+        site_dk = sum(e.get("amount",0) for e in dk_entries if e.get("site_id")==sid)
+        site_sal = sum(e.get("amount",0) for e in sal_expenses_all if e.get("site_id")==sid)
+        site_wallet = sum(e.get("amount",0) for e in roz_entries if e.get("site_id")==sid)
+        site_p2 = sum(d.get("commission_amount",0) for d in p2_deals_all if d.get("site_id")==sid)
+        site_other_cost = round(site_dk + site_sal + site_wallet + site_p2, 2)
+
+        # Col 5: Site Transfer Net = sent - received
+        site_sent = round(transfer_sent_by_site.get(sid, 0), 2)
+        site_received = round(transfer_received_by_site.get(sid, 0), 2)
+        site_transfer_net = round(site_sent - site_received, 2)
+
+        # Col 6: Total Cost = Payment to Parties + Other Cost ONLY (NOT bills, NOT transfer net)
+        total_cost = round(payment_to_parties + site_other_cost, 2)
+
+        # Other columns
+        site_other_income = round(other_income_by_site.get(sid, 0), 2)
+
+        # Govt Receipts
         rq = {"company_id": cid, "site_id": sid, "receipt_date": {"$gte": df, "$lte": dt}}
         site_receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1, "tds_deduction": 1}).to_list(5000)
         gross_received = sum(r.get("gross_amount", 0) for r in site_receipts)
         cheque_received = sum(r.get("net_amount", 0) for r in site_receipts)
         retention_money = round(gross_received - cheque_received, 2)
 
-        # ── NEW: Transfer net effect for this site ──
-        site_sent = round(transfer_sent_by_site.get(sid, 0), 2)
-        site_received = round(transfer_received_by_site.get(sid, 0), 2)
-        site_transfer_net = round(site_sent - site_received, 2)
-
-        # ── Other Cost + Other Income (direct module queries, site+time filtered) ──
-        # Daily Kharch for this site
-        site_dk = sum(e.get("amount",0) for e in dk_entries if e.get("site_id")==sid)
-        # Salary for this site
-        site_sal = sum(e.get("amount",0) for e in sal_expenses_all if e.get("site_id")==sid)
-        # Wallet for this site
-        site_wallet = sum(e.get("amount",0) for e in roz_entries if e.get("site_id")==sid)
-        # P2 for this site
-        site_p2 = sum(d.get("commission_amount",0) for d in p2_deals_all if d.get("site_id")==sid)
-        # BG + interest are company-wide, not site-specific (split evenly or assign to office)
-        site_other_cost = round(site_dk + site_sal + site_wallet + site_p2, 2)
-        site_other_income = round(other_income_by_site.get(sid, 0), 2)
-
-        # Col: Status calculated below with corrected formula
+        # Status
         transfer_income = site_transfer_net if site_transfer_net > 0 else 0
         transfer_expense = abs(site_transfer_net) if site_transfer_net < 0 else 0
-
-        # Difference = retention money
-        difference = retention_money
-
-        # Total Cost = bill_value + payment_to_parties + other_cost (NO transfer net)
-        total_cost = round(total_bill_value + payment_to_parties + site_other_cost, 2)
-
-        # Status: transfer net handled separately in frontend
-        # Backend stores raw status for reference
-        transfer_income_val = site_transfer_net if site_transfer_net > 0 else 0
-        transfer_expense_val = abs(site_transfer_net) if site_transfer_net < 0 else 0
-        status_value = round((cheque_received + site_other_income + transfer_income_val) - (total_cost + transfer_expense_val), 2)
+        status_value = round((cheque_received + site_other_income + transfer_income) - (total_cost + transfer_expense), 2)
 
         site_rows.append({
             "sl_no": idx + 1,
