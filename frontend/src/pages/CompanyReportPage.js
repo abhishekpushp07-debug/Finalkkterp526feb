@@ -241,18 +241,18 @@ const CompanyReportPage = () => {
                     const gExp = gtc + (gtn<0?Math.abs(gtn):0);
                     const gSt = gInc - gExp;
                     return (
-                    <tr className="bg-slate-800 text-white font-bold text-xs">
-                      <td className="p-2" colSpan="2">GRAND TOTAL</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.total_bill_value)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.non_supplier_cost)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.other_cost)}</td>
-                      <td className={`p-2 text-right font-mono ${gtn>0?'text-emerald-300':gtn<0?'text-red-300':''}`}>{formatCurrency(gtn)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(gtc)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.gross_received)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.income_from_source)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.cheque_received)}</td>
-                      <td className="p-2 text-right font-mono">{formatCurrency(g.retention_money||0)}</td>
-                      <td className="p-2 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${gSt>=0?'bg-emerald-900 text-emerald-300':'bg-red-900 text-red-300'}`}>{formatCurrency(gSt)}</span></td>
+                    <tr className="bg-gradient-to-r from-slate-800 to-slate-900 text-white font-bold text-xs">
+                      <td className="p-3" colSpan="2"><span className="text-sm">GRAND TOTAL</span></td>
+                      <td className="p-3 text-right font-mono">{formatCurrency(g.total_bill_value)}</td>
+                      <td className="p-3 text-right font-mono">{formatCurrency(g.non_supplier_cost)}</td>
+                      <td className="p-3 text-right font-mono text-orange-300">{formatCurrency(g.other_cost)}</td>
+                      <td className={`p-3 text-right font-mono font-bold ${gtn>0?'text-emerald-300':gtn<0?'text-red-300':''}`}>{formatCurrency(gtn)}</td>
+                      <td className="p-3 text-right font-mono text-white bg-slate-700/50">{formatCurrency(gtc)}</td>
+                      <td className="p-3 text-right font-mono">{formatCurrency(g.gross_received)}</td>
+                      <td className="p-3 text-right font-mono text-emerald-300">{formatCurrency(g.income_from_source)}</td>
+                      <td className="p-3 text-right font-mono">{formatCurrency(g.cheque_received)}</td>
+                      <td className="p-3 text-right font-mono text-slate-300">{formatCurrency(g.retention_money||0)}</td>
+                      <td className="p-3 text-center bg-slate-700/50"><span className={`inline-block min-w-[80px] px-2.5 py-1 rounded-full text-[11px] font-bold ${gSt>=0?'bg-emerald-500/30 text-emerald-200 border border-emerald-400/30':'bg-red-500/30 text-red-200 border border-red-400/30'}`}>{formatCurrency(gSt)}</span></td>
                     </tr>
                     );
                   })()}
