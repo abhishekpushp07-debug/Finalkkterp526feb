@@ -350,6 +350,26 @@ const SimpleReportsPage = () => {
                       </table>
                     </div>
                   </div>
+
+                  {/* Status Calculation Formula */}
+                  <div className="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <h4 className="text-xs font-bold text-slate-600 uppercase mb-2">Status Calculation Formula</h4>
+                    <div className="space-y-2 text-xs text-slate-600">
+                      <div className="p-2 bg-emerald-50 border border-emerald-200 rounded">
+                        <p className="font-semibold text-emerald-800">If Site Transfer Net is GREEN (income to site):</p>
+                        <p className="font-mono mt-1">Status = Income - Expense</p>
+                        <p className="font-mono text-[10px] text-slate-500">Income = Cheque Received + Income from Source + Site Transfer Net</p>
+                        <p className="font-mono text-[10px] text-slate-500">Expense = Total Cost</p>
+                      </div>
+                      <div className="p-2 bg-red-50 border border-red-200 rounded">
+                        <p className="font-semibold text-red-800">If Site Transfer Net is RED (expense to site):</p>
+                        <p className="font-mono mt-1">Status = Income - Expense</p>
+                        <p className="font-mono text-[10px] text-slate-500">Income = Cheque Received + Income from Source</p>
+                        <p className="font-mono text-[10px] text-slate-500">Expense = Total Cost + |Site Transfer Net| (absolute value)</p>
+                      </div>
+                      <p className="text-[10px] text-slate-400">Total Cost = Bill Value + Payment to Parties + Other Cost + |Transfer Net| if red</p>
+                    </div>
+                  </div>
                 </div>
               </>
             ) : (
