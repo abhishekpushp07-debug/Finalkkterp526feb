@@ -1,158 +1,71 @@
 {
-  "design_system": {
-    "identity": {
-      "name": "Glossy Construct ERP",
-      "archetype": "Vibrant Play x Swiss Utility",
-      "core_philosophy": "Make the mundane magical. Construction data doesn't have to look like a spreadsheet from 1998. It should feel like a modern fintech app.",
-      "emotional_tone": "Energetic, Precise, Transparent, Glossy"
-    },
-    "typography": {
-      "font_family": {
-        "headings": "Manrope, sans-serif",
-        "body": "Inter, sans-serif",
-        "mono": "JetBrains Mono, monospace"
-      },
-      "scale": {
-        "h1": "text-4xl md:text-5xl font-bold tracking-tight",
-        "h2": "text-3xl font-bold tracking-tight",
-        "h3": "text-2xl font-semibold tracking-tight",
-        "body_lg": "text-lg leading-relaxed",
-        "body_base": "text-base leading-relaxed",
-        "body_sm": "text-sm leading-normal",
-        "caption": "text-xs font-medium uppercase tracking-wider text-muted-foreground"
-      }
-    },
-    "colors": {
-      "palette": {
-        "primary": {
-          "DEFAULT": "#0EA5E9",
-          "foreground": "#FFFFFF",
-          "description": "Glossy Sky Blue - Primary Actions, Active States"
-        },
-        "secondary": {
-          "DEFAULT": "#EC4899",
-          "foreground": "#FFFFFF",
-          "description": "Glossy Hot Pink - Manager Actions, High Priority"
-        },
-        "accent": {
-          "DEFAULT": "#FACC15",
-          "foreground": "#0F172A",
-          "description": "Glossy Safety Yellow - Site Actions, Pending States"
-        },
-        "destructive": {
-          "DEFAULT": "#EF4444",
-          "foreground": "#FFFFFF",
-          "description": "CRITICAL: Used for Unchecked Entries and Errors"
-        },
-        "background": {
-          "DEFAULT": "#F8FAFC",
-          "paper": "#FFFFFF",
-          "subtle": "#F1F5F9"
-        },
-        "glass": {
-          "stroke": "rgba(255, 255, 255, 0.6)",
-          "surface": "rgba(255, 255, 255, 0.7)"
-        }
-      },
-      "gradients": {
-        "primary_gloss": "bg-gradient-to-b from-sky-400 to-sky-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]",
-        "secondary_gloss": "bg-gradient-to-b from-pink-400 to-pink-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]",
-        "accent_gloss": "bg-gradient-to-b from-yellow-300 to-yellow-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]",
-        "surface_glass": "bg-white/70 backdrop-blur-xl border border-white/40 shadow-sm"
-      }
-    },
-    "layout": {
-      "spacing_scale": "Generous (2x standard)",
-      "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
-      "grid_system": {
-        "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-6",
-        "form": "grid grid-cols-1 md:grid-cols-2 gap-8"
-      },
-      "border_radius": {
-        "card": "rounded-2xl",
-        "button": "rounded-full",
-        "input": "rounded-xl"
-      }
-    },
-    "components": {
-      "cards": {
-        "style": "glass",
-        "classes": "bg-white/80 backdrop-blur-md border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300 rounded-2xl"
-      },
-      "buttons": {
-        "primary": "bg-gradient-to-b from-sky-400 to-sky-600 text-white shadow-lg hover:shadow-sky-500/30 hover:-translate-y-0.5 transition-all rounded-full font-semibold px-6 py-2",
-        "secondary": "bg-white text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm rounded-full font-medium px-6 py-2",
-        "destructive": "bg-red-500 text-white hover:bg-red-600 shadow-md rounded-full font-medium px-6 py-2"
-      },
-      "inputs": {
-        "style": "modern",
-        "classes": "bg-white/50 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 rounded-xl h-12 px-4 transition-all"
-      },
-      "tables": {
-        "style": "dense",
-        "classes": "w-full text-sm text-left",
-        "header": "bg-slate-50/50 text-slate-500 font-medium uppercase tracking-wider text-xs py-3 px-4",
-        "row": "border-b border-slate-100 hover:bg-sky-50/30 transition-colors"
-      }
-    },
-    "visual_enhancers": {
-      "textures": "Use a subtle noise texture overlay on the main background to reduce digital flatness.",
-      "shadows": "Use colored shadows (e.g., shadow-sky-500/20) for primary elements to create a glow effect.",
-      "glassmorphism": "Heavy use of backdrop-blur-xl for sidebars, modals, and sticky headers."
-    },
-    "motion": {
-      "hover": "transform hover:-translate-y-1 transition-transform duration-200 ease-out",
-      "click": "active:scale-95 transition-transform duration-100",
-      "page_transition": "animate-in fade-in slide-in-from-bottom-4 duration-500"
-    }
-  },
-  "image_urls": {
-    "auth_background": {
-      "url": "https://images.unsplash.com/photo-1620562378651-e610bf63da00?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjBjb25zdHJ1Y3Rpb24lMjBzaXRlJTIwZW5naW5lZXIlMjBzdXBlcnZpc29yfGVufDB8fHx8MTc3MTE1OTM4OHww&ixlib=rb-4.1.0&q=85",
-      "description": "Construction worker at a site, high quality, professional",
-      "category": "background"
-    },
-    "office_context": {
-      "url": "https://images.unsplash.com/photo-1765366417060-7d87b2e854a0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBvZmZpY2UlMjB0ZWFtJTIwaW5kaWFuJTIwbWVldGluZ3xlbnwwfHx8fDE3NzExNTkzOTF8MA&ixlib=rb-4.1.0&q=85",
-      "description": "Modern office booths, clean, professional",
-      "category": "dashboard_widget"
-    },
-    "empty_states": {
-      "url": "https://images.unsplash.com/photo-1645597459770-4d42ef850a18?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHwzfHxpbmRpYW4lMjBjb25zdHJ1Y3Rpb24lMjBzaXRlJTIwZW5naW5lZXIlMjBzdXBlcnZpc29yfGVufDB8fHx8MTc3MTE1OTM4OHww&ixlib=rb-4.1.0&q=85",
-      "description": "Men working, good for 'No Projects' or 'Start Work' empty states",
-      "category": "illustration"
-    }
-  },
-  "instructions_to_main_agent": {
-    "general": [
-      "Implement the 'Glossy Construct' theme: Vibrant colors + Glassmorphism + Strict Data Grid.",
-      "Use the provided color palette strictly. Do not use default Tailwind colors for primary actions.",
-      "Ensure the 'Unchecked Entries' in the Checking Dashboard are highlighted in RED (#EF4444) as per the problem statement.",
-      "Use 'Manrope' for all headings and 'Inter' for body text.",
-      "Apply 'backdrop-blur-md' and 'bg-white/80' to all main content cards to achieve the glass effect.",
-      "Ensure mobile responsiveness is a priority. Use a collapsible sidebar for mobile.",
-      "Use 'sonner' for all toast notifications.",
-      "Add 'data-testid' to all interactive elements."
+  "design_guidelines": {
+    "project_name": "Company Report Jewel Redesign",
+    "theme_strategy": "Dark & Mesmerizing (Jewel/Sci-Fi Aesthetics)",
+    "primary_goals": [
+      "Implement diamond-cut (octagonal) corners using clip-path",
+      "Create a strong 'outwards' 3D protruding effect using drop-shadow filters and inner highlights",
+      "Ensure 40 KPI cards have visually distinct, procedurally generated gradients",
+      "Maintain data integrity and export functionality"
     ],
-    "specific_pages": {
-      "login": "Split screen. Left side: Auth form (Glass card). Right side: Construction image with a blue/pink gradient overlay.",
-      "dashboard": "Bento Grid layout. Top row: KPI Cards (Glossy). Middle: Recent Activity (List). Right: Quick Actions (Grid).",
-      "challan_entry": "Focus on speed. Large inputs, clear labels. Use the 'Glossy Safety Yellow' for the 'Submit' button to indicate site action.",
-      "checking_dashboard": "This is the most critical page. Use a split view or a high-density table. Rows with 'unchecked' status must have a subtle red background (bg-red-50) and a red border indicator."
+    "typography": {
+      "headings": {
+        "family": "Manrope, sans-serif",
+        "weight": "800",
+        "style": "Uppercase, Tracking-tight"
+      },
+      "numbers": {
+        "family": "JetBrains Mono, monospace",
+        "weight": "700",
+        "variant": "Tabular numerals"
+      },
+      "labels": {
+        "family": "Inter, sans-serif",
+        "size": "text-[10px]",
+        "casing": "uppercase",
+        "spacing": "tracking-widest"
+      }
     },
-    "components": [
-      "Customize Shadcn components to match the 'Glossy' theme. Remove default flat borders and replace with 'border-white/50'.",
-      "Use 'lucide-react' for icons.",
-      "For charts, use Recharts with the custom palette (Sky Blue, Hot Pink, Safety Yellow)."
-    ]
-  },
-  "universal_guidelines": [
-    "Avoid 'AI Slop': Do not use generic centered layouts. Use asymmetry and depth.",
-    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
-    "Create depth through layered design elements with z-index hierarchy.",
-    "Use glass-morphism effects with backdrop filters (12-24px blur).",
-    "Every interaction needs micro-animations - hover states, transitions.",
-    "Use 2-3x more spacing than feels comfortable.",
-    "Subtle grain textures or noise overlays are encouraged."
-  ]
+    "shapes": {
+      "diamond_clip": "polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px)",
+      "diamond_border_clip": "polygon(21px 1px, calc(100% - 21px) 1px, calc(100% - 1px) 21px, calc(100% - 1px) calc(100% - 21px), calc(100% - 21px) calc(100% - 1px), 21px calc(100% - 1px), 1px calc(100% - 21px), 1px 21px)"
+    },
+    "effects": {
+      "outward_3d_shadow": "drop-shadow(0px 15px 15px rgba(0,0,0,0.6)) drop-shadow(0px 5px 5px rgba(0,0,0,0.4))",
+      "inner_highlight": "inset 0 1px 0 rgba(255,255,255,0.2), inset 0 0 20px rgba(255,255,255,0.05)",
+      "glass_gloss": "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 40%)"
+    },
+    "color_palette_generator": {
+      "method": "Golden Angle Hue Generation",
+      "formula": "hue = (index * 137.508) % 360",
+      "saturation": "85%",
+      "lightness_bg_start": "20%",
+      "lightness_bg_end": "10%",
+      "lightness_text": "80%",
+      "lightness_accent": "60%"
+    },
+    "layout_rules": {
+      "grid": "grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-6",
+      "container_background": "bg-slate-900",
+      "spacing": "Generous padding to accommodate the 3D shadows without clipping"
+    },
+    "component_instructions": {
+      "CompanyReportPage.js": {
+        "Part A (KPI Grid)": {
+          "wrapper": "Relative div with `filter: drop-shadow` to create the lift.",
+          "card_inner": "Absolute inset-0 or relative div with `clip-path` applied. Background must be the unique gradient.",
+          "border_simulation": "Use a nested div or pseudo-element with a slightly smaller clip-path to create a 1px 'border' that glows.",
+          "content": "Flex column, centering or left-align based on hierarchy. Number badge top-right as a rotated diamond.",
+          "unique_identity": "Use the index to generate the Hue. Do not use a fixed array of 8 colors."
+        },
+        "Part B (Site Summary)": {
+          "style": "Match the Part A 'Jewel' aesthetic but use a consistent color scheme (e.g., Slate/Teal) to differentiate from the chaotic variety of Part A.",
+          "grand_total_card": "Make it the 'Crown Jewel' - larger, maybe gold or platinum gradient tones."
+        },
+        "Export Buttons": {
+          "style": "Glossy, pill-shaped, distinct from the angular cards."
+        }
+      }
+    }
+  }
 }
