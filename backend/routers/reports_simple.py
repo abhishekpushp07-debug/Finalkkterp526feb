@@ -1240,10 +1240,12 @@ async def company_detailed_analysis(
     grand = {
         "total_bill_value": sum(r["total_bill_value"] for r in site_rows),
         "non_supplier_cost": sum(r["non_supplier_cost"] for r in site_rows),
+        "other_cost": sum(r["other_cost"] for r in site_rows),
         "total_cost": sum(r["total_cost"] for r in site_rows),
         "gross_received": sum(r["gross_received"] for r in site_rows),
         "cheque_received": sum(r["cheque_received"] for r in site_rows),
         "difference": sum(r["difference"] for r in site_rows),
+        "income_from_source": sum(r["income_from_source"] for r in site_rows),
     }
 
     return {
