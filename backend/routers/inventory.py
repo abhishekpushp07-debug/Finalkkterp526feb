@@ -72,6 +72,28 @@ async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depend
         t["site_name"] = site_obj["name"] if site_obj else None
     return {"sites": list(site_summary.values()), "total_items": total_items, "total_value": total_value, "total_qty": total_qty, "recent_transactions": recent_txns}
 
+
+@router.get("/inventory/items-with-stock")
+async def items_with_stock(site_id: Optional[str] = None, search: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Get items that have stock > 0. For stock ledger item dropdown."""
+    query = {"company_id": user["company_id"], "quantity": {"$gt": 0}}
+    if site_id:
+        ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    # Aggregate by item
+    items_map = {}
+    for s in stocks:
+        key = s.get("item_id") or s.get("item_name", "")
+        if key not in items_map:
+            items_map[key] = {"item_id": s.get("item_id", ""), "item_name": s.get("item_name", ""), "unit": s.get("unit", "nos"), "total_qty": 0}
+        items_map[key]["total_qty"] += s.get("quantity", 0)
+    result = sorted(items_map.values(), key=lambda x: x["item_name"])
+    if search:
+        result = [r for r in result if search.lower() in r["item_name"].lower()]
+    return {"items": result, "total": len(result)}
+
+
 @router.get("/inventory/stock")
 async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[str] = None, category: Optional[str] = None, low_stock_only: bool = False, user: dict = Depends(get_current_user)):
     query = {"company_id": user["company_id"]}
