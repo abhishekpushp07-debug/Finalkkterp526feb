@@ -109,7 +109,308 @@ const GROUP_STYLES = {
   Suppliers: { accent: '#0f766e', shadow: '15,118,110',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🏭' },
 };
 
-// ── Supplier Aggregate Modal ──────────────────────────────────────────────────
+// ── Party Individual Aggregate Modal (KPI #35) ───────────────────────────────
+const PARTY_TYPE_STYLES = {
+  supplier:   { color: '#0f766e', bg: 'linear-gradient(90deg,#f0fdfa,#e6fffa)', border: '#ccfbf1', icon: '🏭' },
+  staff:      { color: '#7c3aed', bg: 'linear-gradient(90deg,#f5f3ff,#ede9fe)', border: '#ddd6fe', icon: '👷' },
+  lender:     { color: '#ca8a04', bg: 'linear-gradient(90deg,#fefce8,#fef9c3)', border: '#fde047', icon: '🏦' },
+  contractor: { color: '#0891b2', bg: 'linear-gradient(90deg,#f0f9ff,#e0f2fe)', border: '#bae6fd', icon: '🔧' },
+  labour:     { color: '#ea580c', bg: 'linear-gradient(90deg,#fff7ed,#ffedd5)', border: '#fed7aa', icon: '🪚' },
+  default:    { color: '#475569', bg: 'linear-gradient(90deg,#f8fafc,#f1f5f9)', border: '#e2e8f0', icon: '👤' },
+};
+const getPTStyle = pt => PARTY_TYPE_STYLES[pt?.toLowerCase()] || PARTY_TYPE_STYLES.default;
+
+const PartyAggModal = ({ onClose, period }) => {
+  const [data,    setData]    = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [search,  setSearch]  = useState('');
+  const [selPT,   setSelPT]   = useState('all');
+  const [drill,   setDrill]   = useState(null);
+  const [expanded, setExpanded] = useState({}); // { partyTypeKey: bool }
+
+  useEffect(() => {
+    const a = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+    a.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+    const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
+    a.get(`/api/simple-reports/company/party-individual-aggregate${params}`)
+      .then(r => {
+        setData(r.data);
+        // Expand all by default
+        const exp = {};
+        (r.data?.party_types || []).forEach(pt => { exp[pt.party_type] = true; });
+        setExpanded(exp);
+      })
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, [period]);
+
+  const fmt = v => {
+    if (v === 0) return '₹0';
+    const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    return v < 0 ? `-₹${abs}` : `₹${abs}`;
+  };
+
+  const RTag = ({ r }) => {
+    const m = { DUE: ['#fef2f2','#dc2626','#fecaca'], ADVANCE: ['#f0fdf4','#059669','#bbf7d0'], SETTLED: ['#f8fafc','#64748b','#e2e8f0'] };
+    const [bg, txt, bdr] = m[r] || m.SETTLED;
+    return <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.06em' }}>{r}</span>;
+  };
+
+  const filteredTypes = (data?.party_types || [])
+    .filter(pt => selPT === 'all' || pt.party_type === selPT)
+    .map(pt => ({
+      ...pt,
+      individuals: pt.individuals.filter(ind =>
+        !search || ind.party_name.toLowerCase().includes(search.toLowerCase())
+      ),
+    }))
+    .filter(pt => pt.individuals.length > 0);
+
+  const allTypes = data?.party_types?.map(pt => pt.party_type) || [];
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
+      onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} style={{
+        width: '100%', maxWidth: 680, margin: '0 auto', maxHeight: '94vh',
+        background: '#f8fafc', borderRadius: '24px 24px 0 0',
+        display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        boxShadow: '0 -8px 48px rgba(0,0,0,0.2)',
+        animation: 'slideUp 0.28s cubic-bezier(.4,0,.2,1)',
+      }}>
+        {/* ── Header ── */}
+        <div style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', padding: '18px 20px 14px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 20 }}>👥</span>
+              <div>
+                <p style={{ fontSize: 14, fontWeight: 900, color: '#fff', margin: 0 }}>Individual Aggregate Report</p>
+                <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)', margin: '2px 0 0', letterSpacing: '0.08em' }}>
+                  KPI #35 · {data?.period?.from} → {data?.period?.to} · All Party Types
+                </p>
+              </div>
+            </div>
+            <button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.12)', border: 'none', cursor: 'pointer' }}>
+              <X style={{ width: 16, height: 16, color: '#fff' }} />
+            </button>
+          </div>
+
+          {/* Search + Party type filter */}
+          <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.12)', borderRadius: 10, padding: '7px 12px', border: '1px solid rgba(255,255,255,0.2)' }}>
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search party name…"
+                style={{ background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: 12, flex: 1 }} />
+              {search && <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.6)', fontSize: 14 }}>×</button>}
+            </div>
+            <select value={selPT} onChange={e => setSelPT(e.target.value)}
+              style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 10, color: '#fff', fontSize: 11, fontWeight: 700, padding: '7px 10px', outline: 'none', cursor: 'pointer' }}>
+              <option value="all" style={{ background: '#1e1b4b' }}>All Types</option>
+              {allTypes.map(pt => <option key={pt} value={pt} style={{ background: '#1e1b4b' }}>{pt.charAt(0).toUpperCase() + pt.slice(1)}</option>)}
+            </select>
+          </div>
+
+          {/* Party type chips */}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {allTypes.map(pt => {
+              const s = getPTStyle(pt);
+              return (
+                <button key={pt} onClick={() => setSelPT(selPT === pt ? 'all' : pt)}
+                  style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, border: `1px solid ${selPT === pt ? s.color : 'rgba(255,255,255,0.25)'}`, background: selPT === pt ? s.color : 'rgba(255,255,255,0.1)', color: selPT === pt ? '#fff' : 'rgba(255,255,255,0.7)', cursor: 'pointer', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  {s.icon} {pt}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.2)', margin: '12px auto 0' }} />
+        </div>
+
+        {/* ── Column header ── */}
+        <div style={{ background: '#1e1b4b', padding: '8px 16px', flexShrink: 0 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 100px 100px 100px 72px', gap: 2 }}>
+            {['#', 'Party / Site', 'Bill Value', 'Paid', 'Status', 'Remark'].map((h, i) => (
+              <p key={i} style={{ fontSize: 9, fontWeight: 800, color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0, textAlign: i > 1 && i < 5 ? 'right' : 'left', padding: '0 4px' }}>{h}</p>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Scrollable content ── */}
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {loading && <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}><Loader2 style={{ width: 26, height: 26, color: '#312e81', animation: 'spin 1s linear infinite' }} /></div>}
+
+          {!loading && data && (
+            <div style={{ padding: '10px 14px' }}>
+              {filteredTypes.length === 0 && (
+                <p style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, padding: 32 }}>No matching parties</p>
+              )}
+
+              {filteredTypes.map(ptData => {
+                const pts = getPTStyle(ptData.party_type);
+                const isOpen = expanded[ptData.party_type] !== false;
+
+                return (
+                  <div key={ptData.party_type} style={{ marginBottom: 12 }}>
+                    {/* Party Type Section Header */}
+                    <div style={{ background: pts.bg, border: `1.5px solid ${pts.border}`, borderRadius: 12, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: isOpen ? 0 : 0 }}
+                      onClick={() => setExpanded(p => ({ ...p, [ptData.party_type]: !isOpen }))}>
+                      <span style={{ fontSize: 16 }}>{pts.icon}</span>
+                      <p style={{ fontSize: 13, fontWeight: 900, color: pts.color, margin: 0, flex: 1, textTransform: 'capitalize' }}>{ptData.party_type}</p>
+                      <span style={{ fontSize: 10, color: '#94a3b8' }}>{ptData.individuals.length} individual{ptData.individuals.length !== 1 ? 's' : ''}</span>
+                      <span style={{ fontSize: 14, color: pts.color, marginLeft: 4 }}>{isOpen ? '▼' : '▶'}</span>
+                    </div>
+
+                    {isOpen && (
+                      <div style={{ border: `1px solid ${pts.border}`, borderTop: 'none', borderRadius: '0 0 12px 12px', overflow: 'hidden', marginBottom: 2 }}>
+
+                        {/* Individuals */}
+                        {ptData.individuals.map((ind, ii) => (
+                          <div key={ind.party_id}>
+                            {/* Individual name sub-header */}
+                            <div style={{ background: `rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.06)`, padding: '7px 14px', display: 'flex', alignItems: 'center', gap: 8, borderTop: ii > 0 ? `1px solid ${pts.border}` : 'none' }}>
+                              <div style={{ width: 22, height: 22, borderRadius: 6, background: pts.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
+                                {ind.party_name.charAt(0).toUpperCase()}
+                              </div>
+                              <p style={{ fontSize: 11, fontWeight: 800, color: pts.color, margin: 0, flex: 1 }}>{ind.party_name}</p>
+                              <span style={{ fontSize: 9, color: '#94a3b8' }}>{ind.rows.length} site{ind.rows.length !== 1 ? 's' : ''}</span>
+                            </div>
+
+                            {/* Site rows */}
+                            {ind.rows.map((row, ri) => (
+                              <div key={row.site_id}
+                                onClick={() => setDrill({ partyName: ind.party_name, partyType: ptData.party_type, ...row })}
+                                style={{
+                                  display: 'grid', gridTemplateColumns: '32px 1fr 100px 100px 100px 72px', gap: 2,
+                                  padding: '8px 14px', alignItems: 'center', cursor: 'pointer',
+                                  background: ri % 2 === 0 ? '#fff' : '#fafafa',
+                                  borderBottom: ri < ind.rows.length - 1 ? '1px solid #f1f5f9' : 'none',
+                                }}
+                                onMouseEnter={e => e.currentTarget.style.background = `rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.05)`}
+                                onMouseLeave={e => e.currentTarget.style.background = ri % 2 === 0 ? '#fff' : '#fafafa'}
+                              >
+                                <p style={{ fontSize: 9, color: '#94a3b8', margin: 0, padding: '0 4px' }}>{row.serial}</p>
+                                <div style={{ padding: '0 4px' }}>
+                                  <p style={{ fontSize: 11, fontWeight: 600, color: '#475569', margin: 0 }}>{row.site_name}</p>
+                                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '1px 0 0' }}>tap for details →</p>
+                                </div>
+                                <p style={{ fontSize: 11, fontWeight: 700, color: '#7c3aed', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(row.bill_total)}</p>
+                                <p style={{ fontSize: 11, fontWeight: 700, color: '#0891b2', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(row.pay_total)}</p>
+                                <p style={{ fontSize: 11, fontWeight: 700, color: row.status < 0 ? '#dc2626' : row.status > 0 ? '#059669' : '#94a3b8', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(row.status)}</p>
+                                <div style={{ padding: '0 4px' }}><RTag r={row.remarks} /></div>
+                              </div>
+                            ))}
+
+                            {/* Individual subtotal */}
+                            <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 100px 100px 100px 72px', gap: 2, padding: '7px 14px', alignItems: 'center', background: `rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.08)`, borderTop: '1.5px dashed ' + pts.border }}>
+                              <p style={{ fontSize: 9, color: pts.color, margin: 0, fontWeight: 900, padding: '0 4px' }}>∑</p>
+                              <p style={{ fontSize: 10, fontWeight: 800, color: pts.color, margin: 0, padding: '0 4px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{ind.party_name}</p>
+                              <p style={{ fontSize: 11, fontWeight: 900, color: '#7c3aed', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ind.subtotal.bill_total)}</p>
+                              <p style={{ fontSize: 11, fontWeight: 900, color: '#0891b2', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ind.subtotal.pay_total)}</p>
+                              <p style={{ fontSize: 11, fontWeight: 900, color: ind.subtotal.status < 0 ? '#dc2626' : ind.subtotal.status > 0 ? '#059669' : '#94a3b8', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ind.subtotal.status)}</p>
+                              <div style={{ padding: '0 4px' }}><RTag r={ind.subtotal.remarks} /></div>
+                            </div>
+                          </div>
+                        ))}
+
+                        {/* Party type subtotal */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 100px 100px 100px 72px', gap: 2, padding: '10px 14px', alignItems: 'center', background: pts.bg, borderTop: `2px solid ${pts.border}` }}>
+                          <p style={{ fontSize: 12, color: pts.color, margin: 0, fontWeight: 900, padding: '0 4px' }}>Σ</p>
+                          <p style={{ fontSize: 11, fontWeight: 900, color: pts.color, margin: 0, padding: '0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{ptData.party_type} Total</p>
+                          <p style={{ fontSize: 11, fontWeight: 900, color: '#7c3aed', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ptData.type_subtotal.bill_total)}</p>
+                          <p style={{ fontSize: 11, fontWeight: 900, color: '#0891b2', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ptData.type_subtotal.pay_total)}</p>
+                          <p style={{ fontSize: 11, fontWeight: 900, color: ptData.type_subtotal.status < 0 ? '#dc2626' : ptData.type_subtotal.status > 0 ? '#059669' : '#94a3b8', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(ptData.type_subtotal.status)}</p>
+                          <div style={{ padding: '0 4px' }}><RTag r={ptData.type_subtotal.remarks} /></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Grand Total */}
+              {data.grand_total && !search && selPT === 'all' && (
+                <div style={{ marginTop: 8, borderRadius: 14, overflow: 'hidden', border: '2px solid #312e81' }}>
+                  <div style={{ background: '#1e1b4b', padding: '8px 16px' }}>
+                    <p style={{ fontSize: 11, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Grand Total — All Parties</p>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 100px 100px 100px 72px', gap: 2, padding: '12px 14px', alignItems: 'center', background: 'linear-gradient(90deg,#f5f3ff,#ede9fe)' }}>
+                    <div />
+                    <p style={{ fontSize: 11, fontWeight: 900, color: '#312e81', margin: 0, padding: '0 4px' }}>All Party Types · All Sites</p>
+                    <p style={{ fontSize: 11, fontWeight: 900, color: '#7c3aed', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(data.grand_total.bill_total)}</p>
+                    <p style={{ fontSize: 11, fontWeight: 900, color: '#0891b2', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(data.grand_total.pay_total)}</p>
+                    <p style={{ fontSize: 12, fontWeight: 900, color: data.grand_total.status < 0 ? '#dc2626' : data.grand_total.status > 0 ? '#059669' : '#94a3b8', margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(data.grand_total.status)}</p>
+                    <div style={{ padding: '0 4px' }}><RTag r={data.grand_total.remarks} /></div>
+                  </div>
+                </div>
+              )}
+
+              <p style={{ textAlign: 'center', fontSize: 9, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.12em', padding: '14px 0 4px' }}>
+                Status = Payment − Bill &nbsp;·&nbsp; Excludes site-to-site transfer bills
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Row drilldown */}
+      {drill && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
+          onClick={() => setDrill(null)}>
+          <div onClick={e => e.stopPropagation()} style={{
+            width: '100%', maxWidth: 420, margin: '0 auto', maxHeight: '65vh',
+            background: '#fff', borderRadius: '20px 20px 0 0', overflow: 'hidden',
+            display: 'flex', flexDirection: 'column',
+            animation: 'slideUp 0.22s cubic-bezier(.4,0,.2,1)',
+          }}>
+            {(() => {
+              const dpts = getPTStyle(drill.partyType);
+              return (
+                <>
+                  <div style={{ padding: '16px 20px 12px', background: dpts.bg, borderBottom: `1px solid ${dpts.border}` }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <p style={{ fontSize: 11, fontWeight: 800, color: dpts.color, margin: '0 0 2px', textTransform: 'capitalize' }}>{dpts.icon} {drill.partyType}</p>
+                        <p style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: '0 0 2px' }}>{drill.partyName}</p>
+                        <p style={{ fontSize: 10, color: '#64748b', margin: 0 }}>{drill.site_name} · Row #{drill.serial}</p>
+                      </div>
+                      <button onClick={() => setDrill(null)} style={{ padding: 6, borderRadius: 8, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }}>
+                        <X style={{ width: 14, height: 14, color: '#64748b' }} />
+                      </button>
+                    </div>
+                    <div style={{ width: 32, height: 3, borderRadius: 2, background: 'rgba(0,0,0,0.1)', margin: '10px auto 0' }} />
+                  </div>
+                  <div style={{ overflowY: 'auto', padding: 16 }}>
+                    {[
+                      { label: 'Party Type',    value: drill.partyType?.charAt(0).toUpperCase() + drill.partyType?.slice(1), color: dpts.color },
+                      { label: 'Individual',    value: drill.partyName,      color: '#0f172a' },
+                      { label: 'Site',          value: drill.site_name,      color: '#475569' },
+                      { label: 'Total Bill Value',      value: fmt(drill.bill_total), color: '#7c3aed' },
+                      { label: 'Total Payments Made',   value: fmt(drill.pay_total),  color: '#0891b2' },
+                      { label: 'Status (Paid − Billed)',value: fmt(drill.status),     color: drill.status < 0 ? '#dc2626' : drill.status > 0 ? '#059669' : '#94a3b8' },
+                      { label: 'Remark',        value: drill.remarks,        color: drill.remarks === 'DUE' ? '#dc2626' : drill.remarks === 'ADVANCE' ? '#059669' : '#64748b' },
+                    ].map((item, i) => (
+                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 12px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', marginBottom: 5 }}>
+                        <p style={{ fontSize: 11, color: '#64748b', fontWeight: 600, margin: 0 }}>{item.label}</p>
+                        <p style={{ fontSize: 12, fontWeight: 800, color: item.color, margin: 0 }}>{item.value}</p>
+                      </div>
+                    ))}
+                    <div style={{ padding: '10px 12px', borderRadius: 10, background: dpts.bg, border: `1px solid ${dpts.border}`, marginTop: 6 }}>
+                      <p style={{ fontSize: 10, color: dpts.color, fontWeight: 700, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Reconciliation</p>
+                      <p style={{ fontFamily: 'monospace', fontSize: 11, color: '#475569', margin: 0, lineHeight: 1.7 }}>
+                        Status = {fmt(drill.pay_total)} (paid) − {fmt(drill.bill_total)} (billed) = {fmt(drill.status)}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
 const SupplierAggModal = ({ onClose, period }) => {
   const [data, setData]       = useState(null);
   const [loading, setLoading] = useState(true);
