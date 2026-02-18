@@ -309,18 +309,18 @@ const RealStockStatusPage = () => {
               ))}
             </BigSquare>
 
-            {/* KPI 3: Transfers Sent (single-site) */}
+            {/* KPI 3: Transfers Sent (single-site) — with destination site breakup */}
             <BigSquare title={`Transfers Sent ${data.filters_applied?.single_site_name ? `(From ${data.filters_applied.single_site_name})` : ''}`} icon={ArrowUpRight} color="border-red-200 bg-red-50/50" visible={!!data.kpi_transfer_sent} badge={data.kpi_transfer_sent ? formatCurrency(data.kpi_transfer_sent.total_value) : ''}>
               {(data.kpi_transfer_sent?.items || []).map((item, i) => (
-                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} />
+                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} toSites={item.to_sites} />
               ))}
               {data.kpi_transfer_sent && <TransferRect item="Total Sent" value={data.kpi_transfer_sent.total_value} isTotal />}
             </BigSquare>
 
-            {/* KPI 4: Transfers Received (single-site) */}
+            {/* KPI 4: Transfers Received (single-site) — with source site breakup */}
             <BigSquare title={`Transfers Received ${data.filters_applied?.single_site_name ? `(To ${data.filters_applied.single_site_name})` : ''}`} icon={ArrowDownLeft} color="border-emerald-200 bg-emerald-50/50" visible={!!data.kpi_transfer_received} badge={data.kpi_transfer_received ? formatCurrency(data.kpi_transfer_received.total_value) : ''}>
               {(data.kpi_transfer_received?.items || []).map((item, i) => (
-                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} />
+                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} fromSites={item.from_sites} />
               ))}
               {data.kpi_transfer_received && <TransferRect item="Total Received" value={data.kpi_transfer_received.total_value} isTotal />}
             </BigSquare>
