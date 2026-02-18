@@ -1230,31 +1230,8 @@ async def company_detailed_analysis(
     total_interest_paid = round(sum(e.get("interest_paid", 0) for e in interest_entries), 2)
 
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
-    recent_rates: dict = {}  # item_id -> {item_name, rate, site_id, site_name, date}
-    bill_q2 = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
-               "bill_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        bill_q2["site_id"] = {"$in": active_site_ids}
+    # ── Site name map (needed for all drilldowns below) ──────────────
     site_name_map = {s["id"]: s["name"] for s in all_sites}
-    rate_bills = await db.bills.find(bill_q2, {"_id": 0,
-        "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(10000)
-    rate_bills_sorted = sorted(rate_bills, key=lambda x: x.get("bill_date", ""), reverse=True)
-    for bill in rate_bills_sorted:
-        bdate = bill.get("bill_date", "")
-        for li in bill.get("line_items", []):
-            iid = li.get("item_id")
-            if not iid or iid in recent_rates:
-                continue
-            recent_rates[iid] = {
-                "item_id":   iid,
-                "item_name": li.get("item_name", ""),
-                "rate":      li.get("rate", 0),
-                "unit":      li.get("unit", ""),
-                "site_id":   bill.get("site_id", ""),
-                "site_name": site_name_map.get(bill.get("site_id", ""), ""),
-                "date":      bdate,
-            }
-    material_rates = sorted(recent_rates.values(), key=lambda x: x["item_name"])
 
     # ── Per-site receipt breakdown for drilldown ─────────────────────
     site_receipt_breakdown = {}
