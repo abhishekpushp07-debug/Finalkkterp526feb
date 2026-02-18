@@ -189,6 +189,7 @@ function AppRoutes() {
         
         {/* Reports */}
         <Route path="reports" element={<PermissionGate permission="report_view"><SimpleReportsPage /></PermissionGate>} />
+        <Route path="company-report" element={<SimpleReportsPage autoReport="company/detailed-analysis" autoTitle="Company Report" />} />
         <Route path="reports/hub" element={<PermissionGate permission="report_view"><ReportsHubPage /></PermissionGate>} />
         <Route path="reports/advanced" element={<PermissionGate permission="report_view"><ReportsCenterPage /></PermissionGate>} />
         <Route path="reports/expenses" element={<PermissionGate permission="report_view"><ExpenseReportsPage /></PermissionGate>} />
