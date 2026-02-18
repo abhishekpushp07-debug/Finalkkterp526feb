@@ -1216,7 +1216,6 @@ async def company_detailed_analysis(
             + site_profit["expenses"].get("p2_commission", 0)
             + site_profit["expenses"].get("bg_charges", 0)
             + site_profit["cost_breakdown"].get("interest", 0)
-            + site_salary
         )
         site_other_income = round(other_income_by_site.get(sid, 0), 2)
 
