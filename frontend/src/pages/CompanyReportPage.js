@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2, Calendar, TrendingUp, TrendingDown, Shield } from 'lucide-react';
+import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2, Calendar, Shield, Gem, Activity } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import axios from 'axios';
