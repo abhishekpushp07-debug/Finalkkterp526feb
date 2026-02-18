@@ -292,7 +292,7 @@ const SimpleReportsPage = () => {
                             <th className="p-2 text-right">Income from Source</th>
                             <th className="p-2 text-right">Cheque Received</th>
                             <th className="p-2 text-right">Retention Money</th>
-                            <th className="p-2 text-center">Status</th>
+                            <th className="p-2 text-center">Status<br/><span className="text-[7px] font-normal opacity-70">(Cheque + TransNet if green) - TotalCost</span></th>
                           </tr>
                         </thead>
                         <tbody>
