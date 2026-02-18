@@ -1535,6 +1535,149 @@ async def company_detailed_analysis(
 
 
 
+
+
+
+
+
+# ── Supplier Aggregate Report (KPI #34) ──────────────────────────────────────
+
+@router.get("/company/supplier-aggregate")
+async def supplier_aggregate_report(
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    """KPI #34: Supplier Aggregate — site-wise bills vs payments per supplier."""
+    cid = user["company_id"]
+    now = datetime.now(timezone.utc)
+    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
+    df = date_from or fy_start
+    dt = date_to or now.strftime("%Y-%m-%d")
+    sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
+
+    # Active sites
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    active_ids = [s["id"] for s in all_sites]
+    if sites_filter:
+        active_ids = [s for s in active_ids if s in sites_filter]
+    site_name_map = {s["id"]: s["name"] for s in all_sites}
+
+    # All suppliers for this company
+    suppliers = await db.parties.find(
+        {"company_id": cid, "party_type": "supplier", "status": "active"},
+        {"_id": 0, "id": 1, "name": 1}
+    ).to_list(2000)
+    sup_name_map = {s["id"]: s["name"] for s in suppliers}
+
+    # ── Bills aggregation by supplier + site (exclude transfer bills) ──
+    bills_pipe = [
+        {"$match": {
+            "company_id": cid,
+            "party_type": "supplier",
+            "bill_type": {"$ne": "site_transfer_bill"},
+            "bill_date": {"$gte": df, "$lte": dt},
+            "site_id": {"$in": active_ids},
+        }},
+        {"$group": {
+            "_id": {"sup": "$party_id", "site": "$site_id"},
+            "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}
+        }}
+    ]
+    bills_agg = await db.bills.aggregate(bills_pipe).to_list(50000)
+
+    # ── Payments aggregation by supplier + site ──
+    pay_pipe = [
+        {"$match": {
+            "company_id": cid,
+            "party_type": "supplier",
+            "payment_date": {"$gte": df, "$lte": dt},
+            "site_id": {"$in": active_ids},
+        }},
+        {"$group": {
+            "_id": {"sup": "$party_id", "site": "$site_id"},
+            "pay_total": {"$sum": "$amount"}
+        }}
+    ]
+    pay_agg = await db.payments.aggregate(pay_pipe).to_list(50000)
+
+    # ── Merge into (sup_id, site_id) dict ──
+    merged: dict = defaultdict(lambda: {"bill_total": 0.0, "pay_total": 0.0})
+    for b in bills_agg:
+        k = (b["_id"]["sup"], b["_id"]["site"])
+        merged[k]["bill_total"] += b["bill_total"]
+    for p in pay_agg:
+        k = (p["_id"]["sup"], p["_id"]["site"])
+        merged[k]["pay_total"] += p["pay_total"]
+
+    # ── Group by supplier ──
+    sup_map: dict = defaultdict(list)
+    for (sup_id, site_id), vals in merged.items():
+        name = sup_name_map.get(sup_id, "Unknown Supplier")
+        sup_map[sup_id].append({
+            "site_id": site_id,
+            "site_name": site_name_map.get(site_id, site_id),
+            "bill_total": round(vals["bill_total"], 2),
+            "pay_total":  round(vals["pay_total"],  2),
+        })
+
+    def remarks(status):
+        if status > 0: return "ADVANCE"
+        if status < 0: return "DUE"
+        return "SETTLED"
+
+    result = []
+    grand_bill = grand_pay = 0.0
+    serial = 1
+
+    for sup_id in sorted(sup_map.keys(), key=lambda x: sup_name_map.get(x, "")):
+        rows = sorted(sup_map[sup_id], key=lambda r: r["site_name"])
+        sub_bill = round(sum(r["bill_total"] for r in rows), 2)
+        sub_pay  = round(sum(r["pay_total"]  for r in rows), 2)
+        sub_st   = round(sub_pay - sub_bill, 2)
+
+        enriched = []
+        for r in rows:
+            st = round(r["pay_total"] - r["bill_total"], 2)
+            enriched.append({
+                "serial":      serial,
+                "site_id":     r["site_id"],
+                "site_name":   r["site_name"],
+                "bill_total":  r["bill_total"],
+                "pay_total":   r["pay_total"],
+                "status":      st,
+                "remarks":     remarks(st),
+            })
+            serial += 1
+
+        result.append({
+            "supplier_id":   sup_id,
+            "supplier_name": sup_name_map.get(sup_id, sup_id),
+            "rows":          enriched,
+            "subtotal": {
+                "bill_total": sub_bill,
+                "pay_total":  sub_pay,
+                "status":     sub_st,
+                "remarks":    remarks(sub_st),
+            },
+        })
+        grand_bill += sub_bill
+        grand_pay  += sub_pay
+
+    grand_st = round(grand_pay - grand_bill, 2)
+    return {
+        "period":     {"from": df, "to": dt},
+        "suppliers":  result,
+        "grand_total": {
+            "bill_total": round(grand_bill, 2),
+            "pay_total":  round(grand_pay,  2),
+            "status":     grand_st,
+            "remarks":    remarks(grand_st),
+        },
+    }
+
+
 # ── Report Catalog ──
 
 @router.get("/catalog")
