@@ -1019,6 +1019,9 @@ const CompanyReportPage = () => {
       {showSupplierAgg && <SupplierAggModal onClose={() => setShowSupplierAgg(false)} period={data?.period} />}
       {/* Party Individual Aggregate Modal */}
       {showPartyAgg && <PartyAggModal onClose={() => setShowPartyAgg(false)} period={data?.period} />}
+      {/* Concurrent Supplier + Party Modals */}
+      {showConcurrentSup && <ConcurrentSupplierModal onClose={() => setShowConcurrentSup(false)} period={data?.period} />}
+      {showConcurrentParty && <ConcurrentPartyModal onClose={() => setShowConcurrentParty(false)} period={data?.period} />}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
