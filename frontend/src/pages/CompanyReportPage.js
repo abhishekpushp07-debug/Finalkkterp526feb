@@ -83,8 +83,33 @@ const CompanyReportPage = () => {
     toast.success('PDF print dialog opened');
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
-  if (!data) return <div className="text-center py-20 text-slate-400">Failed to load report</div>;
+  // ─── Design Constants ────────────────────────────────────────────────
+  const PAGE_BG    = 'linear-gradient(160deg, #0f766e 0%, #115e59 30%, #134e4a 60%, #0f172a 100%)';
+  const DCLIP      = 'polygon(18px 0%, calc(100% - 18px) 0%, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0% calc(100% - 18px), 0% 18px)';
+  const DCLIP_SM   = 'polygon(14px 0%, calc(100% - 14px) 0%, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0% calc(100% - 14px), 0% 14px)';
+
+  // Instagram-grade vibrant gradients for site cards
+  const IG_GRADS = [
+    'linear-gradient(135deg,#f093fb 0%,#f5576c 100%)',
+    'linear-gradient(135deg,#4facfe 0%,#00f2fe 100%)',
+    'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)',
+    'linear-gradient(135deg,#fa709a 0%,#fee140 100%)',
+    'linear-gradient(135deg,#a18cd1 0%,#fbc2eb 100%)',
+    'linear-gradient(135deg,#fda085 0%,#f6d365 100%)',
+    'linear-gradient(135deg,#30cfd0 0%,#330867 100%)',
+    'linear-gradient(135deg,#fd746c 0%,#ff9068 100%)',
+  ];
+
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center" style={{background: PAGE_BG}}>
+      <Loader2 className="w-10 h-10 animate-spin text-teal-300" />
+    </div>
+  );
+  if (!data) return (
+    <div className="min-h-screen flex items-center justify-center" style={{background: PAGE_BG}}>
+      <p className="text-white/60 text-sm">Failed to load report</p>
+    </div>
+  );
 
   const kpis = data.kpis || [];
   const displayed = showAllKpis ? kpis : kpis.slice(0, 8);
