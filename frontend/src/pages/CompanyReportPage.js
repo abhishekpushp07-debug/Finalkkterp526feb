@@ -95,17 +95,18 @@ const FloatCard = ({ children, bg, accent, shadow, className = '', style = {}, o
 
 // ── Group colour map ─────────────────────────────────────────────────────────
 const GROUP_STYLES = {
-  Revenue:  { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '💰' },
-  Bills:    { accent: '#dc2626', shadow: '220,38,38',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '🧾' },
-  Payments: { accent: '#2563eb', shadow: '37,99,235',   bg: 'linear-gradient(135deg,#eff6ff,#dbeafe)',   icon: '💸' },
-  Cost:     { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(135deg,#fffbeb,#fef3c7)',   icon: '📊' },
-  Profit:   { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(135deg,#f5f3ff,#ede9fe)',   icon: '📈' },
-  Dues:     { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '⏳' },
-  Salary:   { accent: '#0891b2', shadow: '8,145,178',   bg: 'linear-gradient(135deg,#f0f9ff,#e0f2fe)',   icon: '👷' },
-  Analysis: { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🔍' },
-  Finance:  { accent: '#ca8a04', shadow: '202,138,4',   bg: 'linear-gradient(135deg,#fefce8,#fef9c3)',   icon: '🏦' },
-  Income:   { accent: '#16a34a', shadow: '22,163,74',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '✨' },
-  Materials:{ accent: '#9333ea', shadow: '147,51,234',  bg: 'linear-gradient(135deg,#fdf4ff,#fae8ff)',   icon: '🧱' },
+  Revenue:   { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '💰' },
+  Bills:     { accent: '#dc2626', shadow: '220,38,38',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '🧾' },
+  Payments:  { accent: '#2563eb', shadow: '37,99,235',   bg: 'linear-gradient(135deg,#eff6ff,#dbeafe)',   icon: '💸' },
+  Cost:      { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(135deg,#fffbeb,#fef3c7)',   icon: '📊' },
+  Profit:    { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(135deg,#f5f3ff,#ede9fe)',   icon: '📈' },
+  Dues:      { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '⏳' },
+  Salary:    { accent: '#0891b2', shadow: '8,145,178',   bg: 'linear-gradient(135deg,#f0f9ff,#e0f2fe)',   icon: '👷' },
+  Analysis:  { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🔍' },
+  Finance:   { accent: '#ca8a04', shadow: '202,138,4',   bg: 'linear-gradient(135deg,#fefce8,#fef9c3)',   icon: '🏦' },
+  Income:    { accent: '#16a34a', shadow: '22,163,74',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '✨' },
+  Materials: { accent: '#9333ea', shadow: '147,51,234',  bg: 'linear-gradient(135deg,#fdf4ff,#fae8ff)',   icon: '🧱' },
+  Suppliers: { accent: '#0f766e', shadow: '15,118,110',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🏭' },
 };
 
 // ── KPI Drilldown Modal ───────────────────────────────────────────────────────
