@@ -1,71 +1,110 @@
 {
-  "design_guidelines": {
-    "project_name": "Company Report Jewel Redesign",
-    "theme_strategy": "Dark & Mesmerizing (Jewel/Sci-Fi Aesthetics)",
-    "primary_goals": [
-      "Implement diamond-cut (octagonal) corners using clip-path",
-      "Create a strong 'outwards' 3D protruding effect using drop-shadow filters and inner highlights",
-      "Ensure 40 KPI cards have visually distinct, procedurally generated gradients",
-      "Maintain data integrity and export functionality"
-    ],
-    "typography": {
-      "headings": {
-        "family": "Manrope, sans-serif",
-        "weight": "800",
-        "style": "Uppercase, Tracking-tight"
+  "semantic_analysis": {
+    "user_intent": "Redesign ERP report page to be visually 'mesmerizing' and 'Instagram-grade' while maintaining data density for government contractors.",
+    "emotional_tone": "Premium, Vibrant, Clarity, Modern, Youthful Energy",
+    "key_constraints": [
+      "Teal gradient background (Deep & Rich)",
+      "Part A: Glassmorphism KPIs (No solid bg)",
+      "Part B: Vibrant Site Cards (Instagram gradients)",
+      "Grand Total: White/Clean Premium",
+      "Diamond Cut Corners (Specific Polygon)",
+      "3D Raised effect using borders only (NO box-shadows)"
+    ]
+  },
+  "design_system": {
+    "colors": {
+      "background": {
+        "page_gradient": "linear-gradient(135deg, #0f766e 0%, #115e59 40%, #134e4a 80%, #0f172a 100%)",
+        "teal_primary": "#14b8a6",
+        "teal_dark": "#0f766e"
       },
-      "numbers": {
-        "family": "JetBrains Mono, monospace",
-        "weight": "700",
-        "variant": "Tabular numerals"
-      },
-      "labels": {
-        "family": "Inter, sans-serif",
-        "size": "text-[10px]",
-        "casing": "uppercase",
-        "spacing": "tracking-widest"
+      "gradients": {
+        "instagram_1": "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+        "instagram_2": "linear-gradient(135deg, #8ec5fc 0%, #e0c3fc 100%)",
+        "instagram_3": "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+        "instagram_4": "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+        "instagram_5": "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
+        "instagram_6": "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)",
+        "glass_surface": "rgba(255, 255, 255, 0.1)",
+        "glass_border": "rgba(255, 255, 255, 0.2)"
       }
+    },
+    "typography": {
+      "headings": "font-sans font-black tracking-tight",
+      "body": "font-sans font-medium",
+      "numbers": "font-mono font-bold tracking-tighter"
     },
     "shapes": {
-      "diamond_clip": "polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px)",
-      "diamond_border_clip": "polygon(21px 1px, calc(100% - 21px) 1px, calc(100% - 1px) 21px, calc(100% - 1px) calc(100% - 21px), calc(100% - 21px) calc(100% - 1px), 21px calc(100% - 1px), 1px calc(100% - 21px), 1px 21px)"
+      "diamond_clip": "polygon(18px 0%, calc(100% - 18px) 0%, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0% calc(100% - 18px), 0% 18px)"
     },
     "effects": {
-      "outward_3d_shadow": "drop-shadow(0px 15px 15px rgba(0,0,0,0.6)) drop-shadow(0px 5px 5px rgba(0,0,0,0.4))",
-      "inner_highlight": "inset 0 1px 0 rgba(255,255,255,0.2), inset 0 0 20px rgba(255,255,255,0.05)",
-      "glass_gloss": "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 40%)"
-    },
-    "color_palette_generator": {
-      "method": "Golden Angle Hue Generation",
-      "formula": "hue = (index * 137.508) % 360",
-      "saturation": "85%",
-      "lightness_bg_start": "20%",
-      "lightness_bg_end": "10%",
-      "lightness_text": "80%",
-      "lightness_accent": "60%"
-    },
-    "layout_rules": {
-      "grid": "grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-6",
-      "container_background": "bg-slate-900",
-      "spacing": "Generous padding to accommodate the 3D shadows without clipping"
-    },
-    "component_instructions": {
-      "CompanyReportPage.js": {
-        "Part A (KPI Grid)": {
-          "wrapper": "Relative div with `filter: drop-shadow` to create the lift.",
-          "card_inner": "Absolute inset-0 or relative div with `clip-path` applied. Background must be the unique gradient.",
-          "border_simulation": "Use a nested div or pseudo-element with a slightly smaller clip-path to create a 1px 'border' that glows.",
-          "content": "Flex column, centering or left-align based on hierarchy. Number badge top-right as a rotated diamond.",
-          "unique_identity": "Use the index to generate the Hue. Do not use a fixed array of 8 colors."
-        },
-        "Part B (Site Summary)": {
-          "style": "Match the Part A 'Jewel' aesthetic but use a consistent color scheme (e.g., Slate/Teal) to differentiate from the chaotic variety of Part A.",
-          "grand_total_card": "Make it the 'Crown Jewel' - larger, maybe gold or platinum gradient tones."
-        },
-        "Export Buttons": {
-          "style": "Glossy, pill-shaped, distinct from the angular cards."
-        }
+      "glassmorphism": "backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);",
+      "raised_3d": {
+        "border_top": "1px solid rgba(255,255,255,0.3)",
+        "border_bottom": "3px solid rgba(0,0,0,0.2)",
+        "border_x": "1px solid rgba(255,255,255,0.1)"
       }
     }
+  },
+  "components": [
+    {
+      "name": "PageWrapper",
+      "path": "/app/frontend/src/pages/CompanyReportPage.js",
+      "instructions": "Wrap the entire page content in a fixed or min-h-screen div with the Deep Teal Gradient. Text color should be predominantly white/light slate."
+    },
+    {
+      "name": "HeaderBanner",
+      "instructions": "Transparent or semi-transparent glass. Use the 'Diamond Cut' shape for the logo/icon container. Keep the 'Deep Space' vibe but align colors to Teal/Purple."
+    },
+    {
+      "name": "KPICard (Part A)",
+      "instructions": "Implement strict Glassmorphism. \n- BG: `bg-white/10` \n- Border: `border-white/20` \n- Backdrop Blur: `backdrop-blur-md` \n- Text: White with `drop-shadow-md` for legibility. \n- Hover: Brighten background to `bg-white/20`. \n- NO Box Shadow. Use borders to create depth."
+    },
+    {
+      "name": "GrandTotalCard (Part B Header)",
+      "instructions": "Premium White Card. \n- BG: `bg-white` \n- Text: `text-slate-900` (Dark contrast) \n- Shape: Diamond Cut. \n- 3D Effect: Border Bottom `border-slate-300` (thick), Border Top `border-white`. \n- Accents: Subtle Teal separator lines."
+    },
+    {
+      "name": "SiteCard (Part B Items)",
+      "instructions": "Vibrant Instagram Style. \n- Iterate through the defined vibrant gradients for background. \n- Text: White (Bold/Black weight). \n- Shape: Diamond Cut. \n- 3D Effect: Border Bottom `border-black/20` (thick). \n- Content: Grid layout for data points. Ensure 'Status' badge pops."
+    }
+  ],
+  "implementation_steps": [
+    {
+      "step": 1,
+      "description": "Define the CSS constants (Gradients, Clip Path) at the top of the file."
+    },
+    {
+      "step": 2,
+      "description": "Rewrite the main `return` structure to use the new Teal Gradient Wrapper."
+    },
+    {
+      "step": 3,
+      "description": "Refactor `Part A` mapping to use the Glassmorphism style."
+    },
+    {
+      "step": 4,
+      "description": "Refactor `Part B` mapping. Create a `getGradient(index)` helper to cycle through the vibrant palettes."
+    },
+    {
+      "step": 5,
+      "description": "Style the Grand Total card as the 'Premium White' anchor."
+    },
+    {
+      "step": 6,
+      "description": "Ensure the Export buttons (Excel/PDF) are styled as 'Glass Pills' to match the header."
+    }
+  ],
+  "universal_guidelines": {
+    "do_not_use": [
+      "Standard Box Shadows (shadow-lg, shadow-xl)",
+      "Default gray backgrounds",
+      "Inter font for Headings (Use system sans with tight tracking)"
+    ],
+    "must_use": [
+      "Data-testid attributes for testing",
+      "Lucide-react icons",
+      "Sonner for toasts"
+    ]
   }
 }
