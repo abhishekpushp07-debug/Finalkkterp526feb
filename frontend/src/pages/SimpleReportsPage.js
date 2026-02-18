@@ -301,9 +301,9 @@ const SimpleReportsPage = () => {
                             const tnGreen = tn > 0;
                             const tnRed = tn < 0;
                             const tnAbs = Math.abs(tn);
-                            const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0)+(tnRed?tnAbs:0);
+                            const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0);
                             const income = (s.cheque_received||0)+(s.income_from_source||0)+(tnGreen?tn:0);
-                            const expense = totalCost;
+                            const expense = totalCost+(tnRed?tnAbs:0);
                             const status = income - expense;
                             return (
                             <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office?'bg-amber-50':i%2===0?'bg-white':'bg-slate-50/50'}`}>
