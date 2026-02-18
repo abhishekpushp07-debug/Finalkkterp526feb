@@ -61,6 +61,13 @@ const CompanyReportPage = () => {
       const fmt = v => '₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})+(v<0?' (-)':'');
       html += `<tr><td>${s.sl_no}</td><td>${s.site_name}</td><td class="right">${fmt(s.total_bill_value)}</td><td class="right">${fmt(s.non_supplier_cost)}</td><td class="right">${fmt(s.other_cost)}</td><td class="right ${tn>=0?'green':'red'}">${fmt(tn)}</td><td class="right"><b>${fmt(tc)}</b></td><td class="right">${fmt(s.gross_received)}</td><td class="right green">${fmt(s.income_from_source)}</td><td class="right">${fmt(s.cheque_received)}</td><td class="right">${fmt(s.retention_money||0)}</td><td class="right ${st>=0?'green':'red'}"><b>${fmt(st)}</b></td></tr>`;
     });
+    // Grand Total row
+    const g = data.grand_totals || {};
+    const gtn=g.transfer_net_effect||0; const gtc=(g.non_supplier_cost||0)+(g.other_cost||0);
+    const gInc=(g.cheque_received||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
+    const gExp=gtc+(gtn<0?Math.abs(gtn):0); const gSt=gInc-gExp;
+    const fmt = v => '₹'+Math.abs(v).toLocaleString('en-IN',{maximumFractionDigits:0})+(v<0?' (-)':'');
+    html += `<tr style="background:#1e293b;color:white;font-weight:bold"><td colspan="2">GRAND TOTAL</td><td class="right">${fmt(g.total_bill_value||0)}</td><td class="right">${fmt(g.non_supplier_cost||0)}</td><td class="right">${fmt(g.other_cost||0)}</td><td class="right ${gtn>=0?'':'red'}" style="color:${gtn>=0?'#6ee7b7':'#fca5a5'}">${fmt(gtn)}</td><td class="right">${fmt(gtc)}</td><td class="right">${fmt(g.gross_received||0)}</td><td class="right">${fmt(g.income_from_source||0)}</td><td class="right">${fmt(g.cheque_received||0)}</td><td class="right">${fmt(g.retention_money||0)}</td><td class="right" style="color:${gSt>=0?'#6ee7b7':'#fca5a5'}"><b>${fmt(gSt)}</b></td></tr>`;
     html += '</table><p style="font-size:9px;color:#94a3b8;margin-top:10px">Status: If Transfer Net GREEN → Income=(Cheque+IncomeSrc+TransNet)−TotalCost | If RED → Income=(Cheque+IncomeSrc)−(TotalCost+|TransNet|) | TotalCost=Payments+OtherCost</p></body></html>';
     printWindow.document.write(html);
     printWindow.document.close();
