@@ -1,0 +1,171 @@
+"""
+Other Expenses — Aggregates all non-supplier costs from different modules.
+Sources: Daily Kharch, Loan Interest, Salary, Wallet/Roznamcha, P2 Commission, BG Charges.
+"""
+from fastapi import APIRouter, Depends, Query
+from typing import Optional
+from collections import defaultdict
+from datetime import datetime, timezone
+
+from deps import db, get_current_user
+
+router = APIRouter(prefix="/api/other-expenses", tags=["Other Expenses"])
+
+
+@router.get("/summary")
+async def other_expenses_summary(
+    site_id: Optional[str] = None,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    expense_types: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    cid = user["company_id"]
+    now = datetime.now(timezone.utc)
+    df = date_from or f"{now.year - 1}-{now.month:02d}-{now.day:02d}"
+    dt = date_to or now.strftime("%Y-%m-%d")
+
+    s_ids = [s.strip() for s in site_id.split(",") if s.strip()] if site_id else []
+    type_filter = [t.strip() for t in expense_types.split(",") if t.strip()] if expense_types else []
+
+    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
+    site_map = {s["id"]: s["name"] for s in sites}
+    filter_sids = s_ids if s_ids else [s["id"] for s in sites]
+
+    results = {}
+
+    # 1. DAILY KHARCH
+    if not type_filter or "daily_kharch" in type_filter:
+        eq = {"company_id": cid, "site_id": {"$in": filter_sids}, "expense_date": {"$gte": df, "$lte": dt}}
+        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(50000)
+        by_site = defaultdict(float)
+        by_cat = defaultdict(float)
+        total = 0
+        for e in expenses:
+            amt = e.get("amount", 0)
+            total += amt
+            by_site[site_map.get(e.get("site_id", ""), "?")] += amt
+            by_cat[e.get("category", "Other")] += amt
+        results["daily_kharch"] = {
+            "label": "Daily Kharch", "source": "Daily Kharch Module",
+            "total": round(total, 2), "count": len(expenses),
+            "by_site": [{"site": k, "amount": round(v, 2)} for k, v in sorted(by_site.items(), key=lambda x: x[1], reverse=True)],
+            "by_category": [{"category": k, "amount": round(v, 2)} for k, v in sorted(by_cat.items(), key=lambda x: x[1], reverse=True)],
+        }
+
+    # 2. LOAN INTEREST
+    if not type_filter or "loan_interest" in type_filter:
+        loans = await db.loans.find({"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "id": 1, "lender_name": 1, "interest_rate": 1, "principal_amount": 1}).to_list(100)
+        iq = {"company_id": cid}
+        if df:
+            iq["period_label"] = {"$gte": df[:7]}
+        interest_entries = await db.interest_entries.find(iq, {"_id": 0}).to_list(5000)
+        total_interest = sum(e.get("interest_due", e.get("amount", 0)) for e in interest_entries)
+        by_lender = defaultdict(float)
+        loan_map = {l["id"]: l.get("lender_name", "?") for l in loans}
+        for e in interest_entries:
+            lname = loan_map.get(e.get("loan_id", ""), "Unknown")
+            by_lender[lname] += e.get("interest_due", e.get("amount", 0))
+        results["loan_interest"] = {
+            "label": "Loan Interest", "source": "Loan Module",
+            "total": round(total_interest, 2), "count": len(interest_entries),
+            "by_lender": [{"lender": k, "amount": round(v, 2)} for k, v in sorted(by_lender.items(), key=lambda x: x[1], reverse=True)],
+        }
+
+    # 3. SALARY EXPENSE
+    if not type_filter or "salary" in type_filter:
+        sal_q = {"company_id": cid, "expense_type": "salary"}
+        if s_ids:
+            sal_q["site_id"] = {"$in": s_ids}
+        sal_expenses = await db.expenses.find(sal_q, {"_id": 0, "amount": 1, "site_id": 1, "description": 1, "expense_date": 1}).to_list(50000)
+        sal_expenses = [e for e in sal_expenses if df <= e.get("expense_date", "9999") <= dt]
+        sal_total = sum(e.get("amount", 0) for e in sal_expenses)
+        sal_by_site = defaultdict(float)
+        for e in sal_expenses:
+            sal_by_site[site_map.get(e.get("site_id", ""), "?")] += e.get("amount", 0)
+        results["salary"] = {
+            "label": "Salary Expense", "source": "Salary Module",
+            "total": round(sal_total, 2), "count": len(sal_expenses),
+            "by_site": [{"site": k, "amount": round(v, 2)} for k, v in sorted(sal_by_site.items(), key=lambda x: x[1], reverse=True)],
+        }
+
+    # 4. WALLET / ROZNAMCHA EXPENSES
+    if not type_filter or "wallet_expense" in type_filter:
+        rq = {"company_id": cid, "entry_date": {"$gte": df, "$lte": dt}}
+        if s_ids:
+            rq["site_id"] = {"$in": s_ids}
+        roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(50000)
+        roz_total = sum(e.get("amount", 0) for e in roz_expenses)
+        roz_by_site = defaultdict(float)
+        for e in roz_expenses:
+            roz_by_site[site_map.get(e.get("site_id", ""), "?")] += e.get("amount", 0)
+        results["wallet_expense"] = {
+            "label": "Wallet / Roznamcha Expense", "source": "Roznamcha Module",
+            "total": round(roz_total, 2), "count": len(roz_expenses),
+            "by_site": [{"site": k, "amount": round(v, 2)} for k, v in sorted(roz_by_site.items(), key=lambda x: x[1], reverse=True)],
+        }
+
+    # 5. P2 COMMISSION
+    if not type_filter or "p2_commission" in type_filter:
+        p2q = {"company_id": cid, "status": "OPEN"}
+        deals = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1, "site_id": 1, "party_name": 1}).to_list(5000)
+        if s_ids:
+            deals = [d for d in deals if d.get("site_id") in s_ids]
+        p2_total = sum(d.get("commission_amount", 0) for d in deals)
+        p2_by_site = defaultdict(float)
+        for d in deals:
+            p2_by_site[site_map.get(d.get("site_id", ""), "?")] += d.get("commission_amount", 0)
+        results["p2_commission"] = {
+            "label": "P2 Commission", "source": "P2 Module",
+            "total": round(p2_total, 2), "count": len(deals),
+            "by_site": [{"site": k, "amount": round(v, 2)} for k, v in sorted(p2_by_site.items(), key=lambda x: x[1], reverse=True)],
+        }
+
+    # 6. BG CHARGES
+    if not type_filter or "bg_charges" in type_filter:
+        bg_q = {"company_id": cid}
+        bg_expenses = await db.bg_expenses.find(bg_q, {"_id": 0, "amount": 1}).to_list(5000)
+        bg_total = sum(e.get("amount", 0) for e in bg_expenses)
+        results["bg_charges"] = {
+            "label": "BG Charges", "source": "FD/BG Module",
+            "total": round(bg_total, 2), "count": len(bg_expenses),
+        }
+
+    # GRAND TOTAL
+    grand_total = sum(r["total"] for r in results.values())
+    expense_types_list = [{"type": k, "label": v["label"], "total": v["total"], "count": v["count"]} for k, v in results.items()]
+    expense_types_list.sort(key=lambda x: x["total"], reverse=True)
+
+    # ALL SITE TOTALS
+    all_site_totals = defaultdict(float)
+    for r in results.values():
+        for s in r.get("by_site", []):
+            all_site_totals[s["site"]] += s["amount"]
+    site_summary = [{"site": k, "total": round(v, 2)} for k, v in sorted(all_site_totals.items(), key=lambda x: x[1], reverse=True)]
+
+    return {
+        "report_name": "Other Expenses Summary",
+        "period": {"from": df, "to": dt},
+        "filters": {"sites": [site_map.get(s, s) for s in filter_sids], "expense_types": type_filter or "all"},
+        "tiles": {
+            "grand_total": round(grand_total, 2),
+            "expense_categories": len(results),
+            "top_category": expense_types_list[0]["label"] if expense_types_list else "N/A",
+            "top_category_amount": expense_types_list[0]["total"] if expense_types_list else 0,
+        },
+        "by_type": expense_types_list,
+        "by_site": site_summary,
+        "details": results,
+    }
+
+
+@router.get("/types")
+async def expense_types(user: dict = Depends(get_current_user)):
+    return {"types": [
+        {"value": "daily_kharch", "label": "Daily Kharch"},
+        {"value": "loan_interest", "label": "Loan Interest"},
+        {"value": "salary", "label": "Salary Expense"},
+        {"value": "wallet_expense", "label": "Wallet / Roznamcha"},
+        {"value": "p2_commission", "label": "P2 Commission"},
+        {"value": "bg_charges", "label": "BG Charges"},
+    ]}
