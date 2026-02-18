@@ -353,6 +353,9 @@ const DashboardPage = () => {
           )}
         </div>
         )}
+
+        {/* Company Report (40-Point Analysis) */}
+        <CompanyReportSection />
       </div>
 
       {/* Side Filters Panel */}
