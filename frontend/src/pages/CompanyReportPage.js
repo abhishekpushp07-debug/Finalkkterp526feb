@@ -186,19 +186,19 @@ const CompanyReportPage = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-slate-800 text-white">
-                    <th className="p-2 text-left">#</th>
-                    <th className="p-2 text-left">Site Name</th>
-                    <th className="p-2 text-right">Bill Value</th>
-                    <th className="p-2 text-right">Payment to Parties</th>
-                    <th className="p-2 text-right">Other Cost</th>
-                    <th className="p-2 text-right">Site Transfer Net</th>
-                    <th className="p-2 text-right font-bold">Total Cost</th>
-                    <th className="p-2 text-right">Gross Received</th>
-                    <th className="p-2 text-right">Income from Source</th>
-                    <th className="p-2 text-right">Cheque Received</th>
-                    <th className="p-2 text-right">Retention Money</th>
-                    <th className="p-2 text-center">Status</th>
+                  <tr className="bg-slate-800 text-white text-[11px]">
+                    <th className="p-2.5 text-left w-8">#</th>
+                    <th className="p-2.5 text-left">Site Name</th>
+                    <th className="p-2.5 text-right">Bill Value</th>
+                    <th className="p-2.5 text-right">Payment to Parties</th>
+                    <th className="p-2.5 text-right">Other Cost</th>
+                    <th className="p-2.5 text-right">Site Transfer Net</th>
+                    <th className="p-2.5 text-right bg-slate-700">Total Cost</th>
+                    <th className="p-2.5 text-right">Gross Received</th>
+                    <th className="p-2.5 text-right">Income from Source</th>
+                    <th className="p-2.5 text-right">Cheque Received</th>
+                    <th className="p-2.5 text-right">Retention Money</th>
+                    <th className="p-2.5 text-center bg-slate-700">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -211,20 +211,20 @@ const CompanyReportPage = () => {
                     const exp = tc + (tnR ? Math.abs(tn) : 0);
                     const st = inc - exp;
                     return (
-                      <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office ? 'bg-amber-50' : i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}>
-                        <td className="p-2 text-slate-500">{s.sl_no}</td>
-                        <td className="p-2 font-medium text-slate-800">{s.site_name}{s.is_office && <span className="ml-1 text-[10px] px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded">Office</span>}</td>
-                        <td className="p-2 text-right font-mono">{formatCurrency(s.total_bill_value)}</td>
-                        <td className="p-2 text-right font-mono">{formatCurrency(s.non_supplier_cost)}</td>
-                        <td className="p-2 text-right font-mono text-orange-700">{formatCurrency(s.other_cost)}</td>
-                        <td className={`p-2 text-right font-mono font-semibold ${tnG ? 'text-emerald-600' : tnR ? 'text-red-600' : ''}`}>{formatCurrency(tn)}</td>
-                        <td className="p-2 text-right font-mono font-bold">{formatCurrency(tc)}</td>
-                        <td className="p-2 text-right font-mono">{formatCurrency(s.gross_received)}</td>
-                        <td className="p-2 text-right font-mono text-emerald-700">{formatCurrency(s.income_from_source)}</td>
-                        <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
-                        <td className="p-2 text-right font-mono">{formatCurrency(s.retention_money || 0)}</td>
-                        <td className="p-2 text-center">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${st >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                      <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office ? 'bg-amber-50/50' : i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'} hover:bg-blue-50/30 transition-colors`}>
+                        <td className="p-2.5 text-slate-400 font-mono">{s.sl_no}</td>
+                        <td className="p-2.5 font-semibold text-slate-800">{s.site_name}{s.is_office && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded-full font-bold">Office</span>}</td>
+                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.total_bill_value)}</td>
+                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.non_supplier_cost)}</td>
+                        <td className="p-2.5 text-right font-mono text-orange-600">{formatCurrency(s.other_cost)}</td>
+                        <td className={`p-2.5 text-right font-mono font-bold ${tnG ? 'text-emerald-600' : tnR ? 'text-red-600' : 'text-slate-400'}`}>{formatCurrency(tn)}</td>
+                        <td className="p-2.5 text-right font-mono font-bold text-slate-900 bg-slate-50">{formatCurrency(tc)}</td>
+                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.gross_received)}</td>
+                        <td className="p-2.5 text-right font-mono text-emerald-600">{formatCurrency(s.income_from_source)}</td>
+                        <td className="p-2.5 text-right font-mono text-slate-700">{formatCurrency(s.cheque_received)}</td>
+                        <td className="p-2.5 text-right font-mono text-slate-500">{formatCurrency(s.retention_money || 0)}</td>
+                        <td className="p-2.5 text-center bg-slate-50">
+                          <span className={`inline-block min-w-[80px] px-2.5 py-1 rounded-full text-[11px] font-bold ${st >= 0 ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-red-100 text-red-700 border border-red-200'}`}>
                             {formatCurrency(st)}
                           </span>
                         </td>
