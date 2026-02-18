@@ -974,15 +974,382 @@ async def company_detailed_analysis(
     include_office: str = "true",
     user: dict = Depends(get_current_user),
 ):
-    """40-Point Company Analysis + 9-Column Site Summary Table."""
+    """Company Analysis: Redesigned KPIs + 9-Column Site Summary."""
     cid = user["company_id"]
     now = datetime.now(timezone.utc)
-    # Default: current FY (April-March)
     fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
     df = date_from or fy_start
     dt = date_to or now.strftime("%Y-%m-%d")
     sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
     show_office = include_office.lower() != "false"
+
+    # ── All active sites ──────────────────────────────────────────────
+    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+    target_sites = all_sites
+    if sites_filter:
+        target_sites = [s for s in all_sites if s["id"] in sites_filter]
+    if not show_office:
+        target_sites = [s for s in target_sites if not s.get("is_office")]
+
+    active_site_ids = [s["id"] for s in target_sites]
+    non_office_ids  = [s["id"] for s in target_sites if not s.get("is_office")]
+    office_site     = next((s for s in target_sites if s.get("is_office")), None)
+
+    # ── 1. Govt Receipts aggregation (Group 1 KPIs) ───────────────────
+    rec_q = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        rec_q["site_id"] = {"$in": active_site_ids}
+    all_receipts = await db.govt_receipts.find(rec_q, {"_id": 0,
+        "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
+        "retention_deduction": 1, "other_deduction": 1, "net_amount": 1}).to_list(50000)
+
+    gr_gross      = round(sum(r.get("gross_amount", 0)        for r in all_receipts), 2)
+    gr_tds        = round(sum(r.get("tds_deduction", 0)       for r in all_receipts), 2)
+    gr_gst        = round(sum(r.get("gst_deduction", 0)       for r in all_receipts), 2)
+    gr_retention  = round(sum(r.get("retention_deduction", 0) for r in all_receipts), 2)
+    gr_other_ded  = round(sum(r.get("other_deduction", 0)     for r in all_receipts), 2)
+    gr_net        = round(sum(r.get("net_amount", 0)          for r in all_receipts), 2)
+
+    # ── 2. Bills (excl. site-to-site) all active sites ────────────────
+    bill_q = {"company_id": cid, "bill_date": {"$gte": df, "$lte": dt},
+              "bill_type": {"$ne": "site_transfer_bill"}}
+    if active_site_ids:
+        bill_q["site_id"] = {"$in": active_site_ids}
+    all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(50000)
+    total_bills_all = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in all_bills), 2)
+
+    # Non-office bills separately (for Gross Profit)
+    bills_non_office = round(sum(b.get("grand_total", b.get("total_amount", 0))
+                                 for b in all_bills if b.get("site_id") in non_office_ids), 2)
+
+    # ── 3. Dynamic Payments by party_type ──────────────────────────────
+    pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        pay_q["site_id"] = {"$in": active_site_ids}
+    all_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(50000)
+
+    payments_by_type: dict = defaultdict(float)
+    payments_non_office_by_type: dict = defaultdict(float)
+    for p in all_payments:
+        pt = p.get("party_type") or "other"
+        payments_by_type[pt] += p.get("amount", 0)
+        if p.get("site_id") in non_office_ids:
+            payments_non_office_by_type[pt] += p.get("amount", 0)
+
+    total_payments_all      = round(sum(payments_by_type.values()), 2)
+    total_payments_non_office = round(sum(payments_non_office_by_type.values()), 2)
+
+    # ── 4. Supplier outstanding dues ──────────────────────────────────
+    # Party-type dues: bills vs payments
+    all_party_types = await db.parties.distinct("party_type", {"company_id": cid})
+    dues_by_type: dict = {}
+    for pt in all_party_types:
+        pt_parties = await db.parties.find(
+            {"company_id": cid, "party_type": pt, "status": "active"},
+            {"_id": 0, "id": 1}
+        ).to_list(1000)
+        pt_ids = [p["id"] for p in pt_parties]
+        if not pt_ids:
+            dues_by_type[pt] = 0.0
+            continue
+        bq = {"company_id": cid, "party_id": {"$in": pt_ids}, "bill_type": {"$ne": "site_transfer_bill"}}
+        pq = {"company_id": cid, "party_id": {"$in": pt_ids}}
+        billed = await db.bills.aggregate([
+            {"$match": bq},
+            {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+        ]).to_list(1)
+        paid = await db.payments.aggregate([
+            {"$match": pq},
+            {"$group": {"_id": None, "t": {"$sum": "$amount"}}}
+        ]).to_list(1)
+        b_val = billed[0]["t"] if billed else 0
+        p_val = paid[0]["t"] if paid else 0
+        dues_by_type[pt] = round(max(0, b_val - p_val), 2)
+    total_dues_all = round(sum(dues_by_type.values()), 2)
+
+    # ── 5. Daily Kharch (non-salary expenses) ─────────────────────────
+    dk_q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        dk_q["site_id"] = {"$in": active_site_ids}
+    dk_entries = await db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(50000)
+    total_daily_kharch = round(sum(e.get("amount", 0) for e in dk_entries), 2)
+
+    # ── 6. Roznamcha/Wallet expenses ──────────────────────────────────
+    roz_q = {"company_id": cid}
+    if active_site_ids:
+        roz_q["site_id"] = {"$in": active_site_ids}
+    roz_entries = await db.roznamcha_expenses.find(roz_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(50000)
+    total_wallet = round(sum(e.get("amount", 0) for e in roz_entries), 2)
+
+    # ── 7. Salary paid ────────────────────────────────────────────────
+    sal_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    sal_entries = await db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(10000)
+    total_salary = round(sum(s.get("amount", 0) for s in sal_entries), 2)
+
+    # ── 8. Part-B per-site aggregation ───────────────────────────────
+    # (used for Part-B cards AND for Total Expense / Other Cost KPIs)
+    site_rows = []
+    part_b_total_bills      = 0.0
+    part_b_total_payments   = 0.0
+    part_b_other_cost       = 0.0
+    sal_exp_q = {"company_id": cid, "expense_type": "salary", "expense_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        sal_exp_q["site_id"] = {"$in": active_site_ids}
+    sal_expenses_all = await db.expenses.find(sal_exp_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(10000)
+
+    p2_q = {"company_id": cid}
+    if active_site_ids:
+        p2_q["site_id"] = {"$in": active_site_ids}
+    p2_deals_all = await db.p2_deals.find(p2_q, {"_id": 0, "commission_amount": 1, "site_id": 1}).to_list(5000)
+
+    # Site transfers for Part-B
+    tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        tr_q["$or"] = [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]
+    all_transfers = await db.site_transfers_v2.find(tr_q, {"_id": 0,
+        "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(5000)
+    transfer_sent_by_site: dict = defaultdict(float)
+    transfer_recv_by_site: dict = defaultdict(float)
+    for t in all_transfers:
+        val = t.get("total_amount", 0)
+        src, dst = t.get("source_site_id", ""), t.get("destination_site_id", "")
+        if not active_site_ids or src in active_site_ids:
+            transfer_sent_by_site[src] += val
+        if not active_site_ids or dst in active_site_ids:
+            transfer_recv_by_site[dst] += val
+
+    # Other income by site
+    oi_q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        oi_q["site_id"] = {"$in": active_site_ids}
+    oi_entries = await db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(10000)
+    other_income_by_site: dict = defaultdict(float)
+    other_income_by_source: dict = defaultdict(float)
+    for e in oi_entries:
+        other_income_by_site[e.get("site_id", "")] += e.get("total_amount", 0)
+        src = e.get("income_source") or "Other"
+        other_income_by_source[src] += e.get("total_amount", 0)
+    total_other_income = round(sum(other_income_by_source.values()), 2)
+
+    target_sites_sorted = sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x["name"]))
+    for idx, site in enumerate(target_sites_sorted):
+        sid = site["id"]
+        # Bills
+        sbq = {"company_id": cid, "site_id": sid, "bill_date": {"$gte": df, "$lte": dt},
+               "bill_type": {"$ne": "site_transfer_bill"}}
+        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(5000)
+        s_bills = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in site_bills), 2)
+
+        # Payments
+        spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt}}
+        site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(5000)
+        s_payments = round(sum(p.get("amount", 0) for p in site_pays), 2)
+
+        # Other cost
+        s_dk     = sum(e.get("amount", 0) for e in dk_entries if e.get("site_id") == sid)
+        s_sal    = sum(e.get("amount", 0) for e in sal_expenses_all if e.get("site_id") == sid)
+        s_wallet = sum(e.get("amount", 0) for e in roz_entries if e.get("site_id") == sid)
+        s_p2     = sum(d.get("commission_amount", 0) for d in p2_deals_all if d.get("site_id") == sid)
+        s_other_cost = round(s_dk + s_sal + s_wallet + s_p2, 2)
+
+        # Transfer net
+        s_sent = round(transfer_sent_by_site.get(sid, 0), 2)
+        s_recv = round(transfer_recv_by_site.get(sid, 0), 2)
+        s_transfer_net = round(s_sent - s_recv, 2)
+
+        # Receipts
+        rq = {"company_id": cid, "site_id": sid, "receipt_date": {"$gte": df, "$lte": dt}}
+        site_recs = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1}).to_list(5000)
+        s_gross_recv = round(sum(r.get("gross_amount", 0) for r in site_recs), 2)
+        s_cheque     = round(sum(r.get("net_amount", 0)   for r in site_recs), 2)
+        s_retention  = round(s_gross_recv - s_cheque, 2)
+
+        s_income_src = round(other_income_by_site.get(sid, 0), 2)
+        total_cost = round(s_payments + s_other_cost, 2)
+
+        t_inc = s_transfer_net if s_transfer_net > 0 else 0
+        t_exp = abs(s_transfer_net) if s_transfer_net < 0 else 0
+        status_val = round((s_cheque + s_income_src + t_inc) - (total_cost + t_exp), 2)
+
+        part_b_total_bills    += s_bills
+        part_b_total_payments += s_payments
+        part_b_other_cost     += s_other_cost
+
+        site_rows.append({
+            "sl_no": idx + 1,
+            "site_id": sid,
+            "site_name": site["name"],
+            "is_office": site.get("is_office", False),
+            "total_bill_value":   s_bills,
+            "non_supplier_cost":  s_payments,
+            "other_cost":         s_other_cost,
+            "transfer_sent":      s_sent,
+            "transfer_received":  s_recv,
+            "transfer_net_effect":s_transfer_net,
+            "total_cost":         total_cost,
+            "gross_received":     s_gross_recv,
+            "cheque_received":    s_cheque,
+            "retention_money":    s_retention,
+            "income_from_source": s_income_src,
+            "status_value":       status_val,
+            "status":             "green" if status_val >= 0 else "red",
+            "status_label":       "Surplus" if status_val >= 0 else "Deficit",
+        })
+
+    part_b_total_bills    = round(part_b_total_bills, 2)
+    part_b_total_payments = round(part_b_total_payments, 2)
+    part_b_other_cost     = round(part_b_other_cost, 2)
+
+    # ── 9. Profit calculations ─────────────────────────────────────────
+    # Non-office totals for Gross Profit
+    bills_excl_office     = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
+    payments_excl_office  = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
+    other_cost_excl_office= sum(r["other_cost"]        for r in site_rows if not r["is_office"])
+
+    gross_profit = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office, 2)
+    gross_margin_pct = round((gross_profit / gr_net * 100) if gr_net else 0, 1)
+
+    net_profit = round(gr_net - part_b_total_bills - part_b_total_payments - part_b_other_cost, 2)
+    net_margin_pct = round((net_profit / gr_net * 100) if gr_net else 0, 1)
+
+    # ── 10. Bills as % of Net Receipt ─────────────────────────────────
+    bills_pct_of_receipt = round((part_b_total_bills / gr_net * 100) if gr_net else 0, 1)
+
+    # ── 11. Total Expense (from Part B) ──────────────────────────────
+    total_expense = round(part_b_total_bills + part_b_total_payments + part_b_other_cost, 2)
+
+    # ── 12. FD / BG / Loans ──────────────────────────────────────────
+    active_fds = await db.fd_master.find(
+        {"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "principal_amount": 1}).to_list(500)
+    fd_count      = len(active_fds)
+    fd_total_val  = round(sum(f.get("principal_amount", 0) for f in active_fds), 2)
+
+    active_bgs = await db.bg_master.find(
+        {"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "bg_amount": 1}).to_list(500)
+    bg_count    = len(active_bgs)
+    bg_total_val= round(sum(b.get("bg_amount", 0) for b in active_bgs), 2)
+
+    loans_cursor = await db.loans.find(
+        {"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "principal_amount": 1}).to_list(500)
+    active_loans_count = len(loans_cursor)
+    total_loan_amount  = round(sum(l.get("principal_amount", 0) for l in loans_cursor), 2)
+
+    interest_entries = await db.interest_entries.find(
+        {"company_id": cid}, {"_id": 0, "interest_paid": 1}).to_list(5000)
+    total_interest_paid = round(sum(e.get("interest_paid", 0) for e in interest_entries), 2)
+
+    # ── 13. Material Recent Rates (from supplier bills line items) ─────
+    recent_rates: dict = {}  # item_id -> {item_name, rate, site_id, site_name, date}
+    bill_q2 = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
+               "bill_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        bill_q2["site_id"] = {"$in": active_site_ids}
+    site_name_map = {s["id"]: s["name"] for s in all_sites}
+    rate_bills = await db.bills.find(bill_q2, {"_id": 0,
+        "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(10000)
+    rate_bills_sorted = sorted(rate_bills, key=lambda x: x.get("bill_date", ""), reverse=True)
+    for bill in rate_bills_sorted:
+        bdate = bill.get("bill_date", "")
+        for li in bill.get("line_items", []):
+            iid = li.get("item_id")
+            if not iid or iid in recent_rates:
+                continue
+            recent_rates[iid] = {
+                "item_id":   iid,
+                "item_name": li.get("item_name", ""),
+                "rate":      li.get("rate", 0),
+                "unit":      li.get("unit", ""),
+                "site_id":   bill.get("site_id", ""),
+                "site_name": site_name_map.get(bill.get("site_id", ""), ""),
+                "date":      bdate,
+            }
+    material_rates = sorted(recent_rates.values(), key=lambda x: x["item_name"])
+
+    # ── BUILD KPIs (dynamic) ──────────────────────────────────────────
+    kpis = []
+    n = 1
+
+    # Group 1: Revenue / Receipts
+    kpis.append({"no": n, "group": "Revenue", "label": "Gross Govt Receipt",         "value": gr_gross,     "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Revenue", "label": "Retention Amount",            "value": gr_retention, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Revenue", "label": "Net Govt Receipt",            "value": gr_net,       "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Revenue", "label": "GST Deduction",               "value": gr_gst,       "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Revenue", "label": "TDS Deduction",               "value": gr_tds,       "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Revenue", "label": "Other Deductions",            "value": gr_other_ded, "type": "currency"}); n += 1
+
+    # Group 2: Bills
+    kpis.append({"no": n, "group": "Bills",   "label": "Total Supplier Bills (excl. Transfer)", "value": part_b_total_bills, "type": "currency"}); n += 1
+
+    # Group 3: Dynamic payments by party type
+    for pt in sorted(payments_by_type.keys()):
+        kpis.append({"no": n, "group": "Payments", "label": f"Total Payment — {pt.title()}", "value": round(payments_by_type[pt], 2), "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Payments", "label": "Total Payments (All Party Types)", "value": total_payments_all, "type": "currency"}); n += 1
+
+    # Group 4: Other Costs
+    kpis.append({"no": n, "group": "Cost",    "label": "Daily Kharch (Total)",       "value": total_daily_kharch, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Cost",    "label": "Wallet / Roznamcha Expenses","value": total_wallet,       "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Cost",    "label": "Total Salary Paid",          "value": total_salary,       "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Cost",    "label": "Other Cost to Company (Part-B Sum)", "value": part_b_other_cost, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Cost",    "label": "Total Expense (Bills + Payments + Other Cost)", "value": total_expense, "type": "currency"}); n += 1
+
+    # Group 5: Profit
+    kpis.append({"no": n, "group": "Profit",  "label": "Gross Profit (Office Excluded)", "value": gross_profit,      "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Profit",  "label": "Gross Margin %",                 "value": gross_margin_pct,   "type": "percent"}); n += 1
+    kpis.append({"no": n, "group": "Profit",  "label": "Net Profit (Office Included)",   "value": net_profit,         "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Profit",  "label": "Net Margin %",                   "value": net_margin_pct,     "type": "percent"}); n += 1
+
+    # Group 6: Dynamic dues by party type
+    for pt in sorted(dues_by_type.keys()):
+        kpis.append({"no": n, "group": "Dues", "label": f"Dues — {pt.title()}", "value": dues_by_type[pt], "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Dues",   "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency"}); n += 1
+
+    # Group 7: Salary
+    kpis.append({"no": n, "group": "Salary",  "label": "Total Salary Paid (All Staff)", "value": total_salary, "type": "currency"}); n += 1
+
+    # Group 8: Analysis
+    kpis.append({"no": n, "group": "Analysis","label": "Bills as % of Net Receipt",   "value": bills_pct_of_receipt, "type": "percent"}); n += 1
+
+    # Group 9: FD / BG / Loans
+    kpis.append({"no": n, "group": "Finance", "label": f"Active Fixed Deposits ({fd_count} FDs)", "value": fd_total_val, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Finance", "label": f"Active Bank Guarantees ({bg_count} BGs)", "value": bg_total_val, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Finance", "label": f"Active Loans ({active_loans_count} Loans)", "value": total_loan_amount, "type": "currency"}); n += 1
+    kpis.append({"no": n, "group": "Finance", "label": "Interest Paid (Loan Interest)",  "value": total_interest_paid, "type": "currency"}); n += 1
+
+    # Group 10: Other Income
+    kpis.append({"no": n, "group": "Income",  "label": "Total Income from Other Source", "value": total_other_income, "type": "currency"}); n += 1
+    for src in sorted(other_income_by_source.keys()):
+        kpis.append({"no": n, "group": "Income", "label": f"Other Income — {src}", "value": round(other_income_by_source[src], 2), "type": "currency"}); n += 1
+
+    # Group 11: Material Recent Rates (click-to-view)
+    kpis.append({"no": n, "group": "Materials", "label": f"Material Recent Rates ({len(material_rates)} items)", "value": len(material_rates), "type": "number", "drilldown_type": "material_rates"}); n += 1
+
+    # ── Grand totals ─────────────────────────────────────────────────
+    grand = {
+        "total_bill_value":    sum(r["total_bill_value"]   for r in site_rows),
+        "non_supplier_cost":   sum(r["non_supplier_cost"]  for r in site_rows),
+        "other_cost":          sum(r["other_cost"]         for r in site_rows),
+        "transfer_sent":       sum(r["transfer_sent"]      for r in site_rows),
+        "transfer_received":   sum(r["transfer_received"]  for r in site_rows),
+        "transfer_net_effect": sum(r["transfer_net_effect"]for r in site_rows),
+        "total_cost":          sum(r["total_cost"]         for r in site_rows),
+        "gross_received":      sum(r["gross_received"]     for r in site_rows),
+        "cheque_received":     sum(r["cheque_received"]    for r in site_rows),
+        "retention_money":     sum(r["retention_money"]    for r in site_rows),
+        "income_from_source":  sum(r["income_from_source"] for r in site_rows),
+    }
+
+    return {
+        "report_name": "Company Analysis — KPIs + Site Summary",
+        "period": {"from": df, "to": dt},
+        "site_count": len(site_rows),
+        "kpis": kpis,
+        "site_table": site_rows,
+        "grand_totals": grand,
+        "material_rates": material_rates,
+    }
+
+
+
 
     # ── Fetch all sites ──
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
