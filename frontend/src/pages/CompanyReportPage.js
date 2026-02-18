@@ -109,6 +109,257 @@ const GROUP_STYLES = {
   Suppliers: { accent: '#0f766e', shadow: '15,118,110',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🏭' },
 };
 
+// ── Supplier Aggregate Modal ──────────────────────────────────────────────────
+const SupplierAggModal = ({ onClose, period }) => {
+  const [data, setData]       = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch]   = useState('');
+  const [drill, setDrill]     = useState(null); // { supplierName, siteName, row }
+
+  useEffect(() => {
+    const api2 = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+    api2.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+    const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
+    api2.get(`/api/simple-reports/company/supplier-aggregate${params}`)
+      .then(r => setData(r.data))
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, [period]);
+
+  const fmt = v => {
+    if (v === 0) return '₹0';
+    const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    return v < 0 ? `-₹${abs}` : `₹${abs}`;
+  };
+
+  const filtered = data?.suppliers?.filter(s =>
+    !search || s.supplier_name.toLowerCase().includes(search.toLowerCase())
+  ) || [];
+
+  const colW  = [36, 0, 110, 110, 110, 76]; // px widths; 0 = flex
+  const hdBg  = '#0f766e';
+  const hdTxt = '#fff';
+
+  const RemarksTag = ({ r }) => {
+    const map = { DUE: ['#fef2f2','#dc2626','#fecaca'], ADVANCE: ['#f0fdf4','#059669','#bbf7d0'], SETTLED: ['#f8fafc','#64748b','#e2e8f0'] };
+    const [bg, txt, bdr] = map[r] || map.SETTLED;
+    return <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.06em' }}>{r}</span>;
+  };
+
+  const ColHd = ({ children, right }) => (
+    <div style={{ fontSize: 9, fontWeight: 800, color: hdTxt, textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: right ? 'right' : 'left', padding: '0 6px' }}>
+      {children}
+    </div>
+  );
+
+  const Cell = ({ children, right, bold, color, small }) => (
+    <div style={{ fontSize: small ? 9 : 11, fontWeight: bold ? 800 : 500, color: color || '#1e293b', textAlign: right ? 'right' : 'left', padding: '0 6px', lineHeight: 1.3 }}>
+      {children}
+    </div>
+  );
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
+      onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} style={{
+        width: '100%', maxWidth: 680, margin: '0 auto', maxHeight: '94vh',
+        background: '#f8fafc', borderRadius: '24px 24px 0 0',
+        display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        boxShadow: '0 -8px 48px rgba(0,0,0,0.2)',
+        animation: 'slideUp 0.28s cubic-bezier(.4,0,.2,1)',
+      }}>
+
+        {/* Header */}
+        <div style={{ background: 'linear-gradient(135deg,#0f766e,#0891b2)', padding: '18px 20px 14px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 20 }}>🏭</span>
+              <div>
+                <p style={{ fontSize: 14, fontWeight: 900, color: '#fff', margin: 0 }}>Supplier Aggregate Report</p>
+                <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.6)', margin: '2px 0 0', letterSpacing: '0.08em' }}>
+                  KPI #34 · {data?.period?.from} → {data?.period?.to} · {filtered.length} suppliers
+                </p>
+              </div>
+            </div>
+            <button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer' }}>
+              <X style={{ width: 16, height: 16, color: '#fff' }} />
+            </button>
+          </div>
+          {/* Search */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.15)', borderRadius: 10, padding: '7px 12px', border: '1px solid rgba(255,255,255,0.25)' }}>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input value={search} onChange={e => setSearch(e.target.value)}
+              placeholder="Search supplier…"
+              style={{ background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: 12, fontWeight: 500, flex: 1, '::placeholder': { color: 'rgba(255,255,255,0.5)' } }} />
+            {search && <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.7)', fontSize: 14, lineHeight: 1 }}>×</button>}
+          </div>
+          {/* Drag handle */}
+          <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.25)', margin: '12px auto 0' }} />
+        </div>
+
+        {/* Content */}
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {loading && (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}>
+              <Loader2 style={{ width: 28, height: 28, color: '#0f766e', animation: 'spin 1s linear infinite' }} />
+            </div>
+          )}
+
+          {!loading && data && (
+            <div style={{ padding: '12px 16px' }}>
+              {/* Sticky col headers */}
+              <div style={{ position: 'sticky', top: 0, zIndex: 10, background: hdBg, borderRadius: 12, padding: '10px 8px', display: 'grid', gridTemplateColumns: '36px 1fr 110px 110px 110px 76px', gap: 2, marginBottom: 10 }}>
+                <ColHd>#</ColHd>
+                <ColHd>Supplier / Site</ColHd>
+                <ColHd right>Bill Value</ColHd>
+                <ColHd right>Paid</ColHd>
+                <ColHd right>Status</ColHd>
+                <ColHd>Remark</ColHd>
+              </div>
+
+              {/* Supplier sections */}
+              {filtered.length === 0 && (
+                <p style={{ textAlign: 'center', color: '#94a3b8', fontSize: 13, padding: 32 }}>No suppliers found</p>
+              )}
+
+              {filtered.map((sup, si) => (
+                <div key={sup.supplier_id} style={{ marginBottom: 10 }}>
+                  {/* Supplier name header band */}
+                  <div style={{ background: 'linear-gradient(90deg,#f0fdfa,#e6fffa)', border: '1px solid #ccfbf1', borderRadius: '10px 10px 0 0', padding: '8px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ width: 26, height: 26, borderRadius: 7, background: '#0f766e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
+                      {sup.supplier_name.charAt(0).toUpperCase()}
+                    </div>
+                    <p style={{ fontSize: 12, fontWeight: 800, color: '#0f766e', margin: 0 }}>{sup.supplier_name}</p>
+                    <span style={{ fontSize: 9, color: '#94a3b8', marginLeft: 'auto' }}>{sup.rows.length} site{sup.rows.length !== 1 ? 's' : ''}</span>
+                  </div>
+
+                  {/* Site rows */}
+                  <div style={{ border: '1px solid #e2e8f0', borderTop: 'none', borderRadius: '0 0 10px 10px', overflow: 'hidden' }}>
+                    {sup.rows.map((row, ri) => (
+                      <div key={row.site_id}
+                        onClick={() => setDrill({ supplierName: sup.supplier_name, ...row })}
+                        style={{
+                          display: 'grid', gridTemplateColumns: '36px 1fr 110px 110px 110px 76px', gap: 2,
+                          padding: '9px 8px', alignItems: 'center', cursor: 'pointer',
+                          background: ri % 2 === 0 ? '#fff' : '#fafafa',
+                          borderBottom: ri < sup.rows.length - 1 ? '1px solid #f1f5f9' : 'none',
+                          transition: 'background 0.15s',
+                        }}
+                        onMouseEnter={e => e.currentTarget.style.background = '#f0fdfa'}
+                        onMouseLeave={e => e.currentTarget.style.background = ri % 2 === 0 ? '#fff' : '#fafafa'}
+                      >
+                        <Cell small color="#94a3b8">{row.serial}</Cell>
+                        <div style={{ padding: '0 6px' }}>
+                          <p style={{ fontSize: 11, fontWeight: 600, color: '#475569', margin: 0 }}>{row.site_name}</p>
+                          <p style={{ fontSize: 9, color: '#94a3b8', margin: '1px 0 0' }}>tap for details →</p>
+                        </div>
+                        <Cell right bold color="#7c3aed">{fmt(row.bill_total)}</Cell>
+                        <Cell right bold color="#0891b2">{fmt(row.pay_total)}</Cell>
+                        <Cell right bold color={row.status < 0 ? '#dc2626' : row.status > 0 ? '#059669' : '#94a3b8'}>{fmt(row.status)}</Cell>
+                        <div style={{ padding: '0 6px' }}><RemarksTag r={row.remarks} /></div>
+                      </div>
+                    ))}
+
+                    {/* Supplier subtotal */}
+                    <div style={{
+                      display: 'grid', gridTemplateColumns: '36px 1fr 110px 110px 110px 76px', gap: 2,
+                      padding: '9px 8px', alignItems: 'center',
+                      background: 'linear-gradient(90deg,#f0fdf4,#fafafa)',
+                      borderTop: '2px solid #d1fae5',
+                    }}>
+                      <Cell small color="#059669">∑</Cell>
+                      <div style={{ padding: '0 6px' }}>
+                        <p style={{ fontSize: 10, fontWeight: 800, color: '#059669', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Subtotal</p>
+                      </div>
+                      <Cell right bold color="#7c3aed">{fmt(sup.subtotal.bill_total)}</Cell>
+                      <Cell right bold color="#0891b2">{fmt(sup.subtotal.pay_total)}</Cell>
+                      <Cell right bold color={sup.subtotal.status < 0 ? '#dc2626' : sup.subtotal.status > 0 ? '#059669' : '#94a3b8'}>{fmt(sup.subtotal.status)}</Cell>
+                      <div style={{ padding: '0 6px' }}><RemarksTag r={sup.subtotal.remarks} /></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Grand Total */}
+              {data.grand_total && !search && (
+                <div style={{ marginTop: 8, borderRadius: 14, overflow: 'hidden', border: '2px solid #0f766e' }}>
+                  <div style={{ background: '#0f766e', padding: '8px 16px' }}>
+                    <p style={{ fontSize: 11, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.12em' }}>Grand Total</p>
+                  </div>
+                  <div style={{
+                    display: 'grid', gridTemplateColumns: '36px 1fr 110px 110px 110px 76px', gap: 2,
+                    padding: '12px 8px', alignItems: 'center', background: '#f0fdfa',
+                  }}>
+                    <div />
+                    <Cell bold color="#0f766e">All Suppliers · All Sites</Cell>
+                    <Cell right bold color="#7c3aed">{fmt(data.grand_total.bill_total)}</Cell>
+                    <Cell right bold color="#0891b2">{fmt(data.grand_total.pay_total)}</Cell>
+                    <Cell right bold color={data.grand_total.status < 0 ? '#dc2626' : data.grand_total.status > 0 ? '#059669' : '#94a3b8'} style={{ fontSize: 14 }}>
+                      {fmt(data.grand_total.status)}
+                    </Cell>
+                    <div style={{ padding: '0 6px' }}><RemarksTag r={data.grand_total.remarks} /></div>
+                  </div>
+                </div>
+              )}
+
+              <p style={{ textAlign: 'center', fontSize: 9, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.12em', padding: '16px 0 4px' }}>
+                Status = Payment − Bill &nbsp;·&nbsp; Excludes internal site-to-site transfers
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Row drilldown panel */}
+      {drill && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
+          onClick={() => setDrill(null)}>
+          <div onClick={e => e.stopPropagation()} style={{
+            width: '100%', maxWidth: 480, margin: '0 auto', maxHeight: '70vh',
+            background: '#fff', borderRadius: '20px 20px 0 0', overflow: 'hidden',
+            display: 'flex', flexDirection: 'column',
+            animation: 'slideUp 0.22s cubic-bezier(.4,0,.2,1)',
+          }}>
+            <div style={{ padding: '16px 20px 12px', background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', borderBottom: '1px solid #d1fae5' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <p style={{ fontSize: 12, fontWeight: 800, color: '#0f766e', margin: '0 0 2px' }}>{drill.supplierName}</p>
+                  <p style={{ fontSize: 10, color: '#64748b', margin: 0 }}>{drill.site_name} · Row #{drill.serial}</p>
+                </div>
+                <button onClick={() => setDrill(null)} style={{ padding: 6, borderRadius: 8, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }}>
+                  <X style={{ width: 14, height: 14, color: '#64748b' }} />
+                </button>
+              </div>
+              <div style={{ width: 32, height: 3, borderRadius: 2, background: 'rgba(0,0,0,0.1)', margin: '10px auto 0' }} />
+            </div>
+            <div style={{ overflowY: 'auto', padding: 16 }}>
+              {[
+                { label: 'Supplier', value: drill.supplierName, color: '#0f766e' },
+                { label: 'Site',     value: drill.site_name,    color: '#475569' },
+                { label: 'Total Bill Value',     value: fmt(drill.bill_total),  color: '#7c3aed' },
+                { label: 'Total Payments Made',  value: fmt(drill.pay_total),   color: '#0891b2' },
+                { label: 'Status (Paid − Billed)',value: fmt(drill.status),     color: drill.status < 0 ? '#dc2626' : drill.status > 0 ? '#059669' : '#94a3b8' },
+                { label: 'Remark',  value: drill.remarks,       color: drill.remarks === 'DUE' ? '#dc2626' : drill.remarks === 'ADVANCE' ? '#059669' : '#64748b' },
+              ].map((item, i) => (
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', marginBottom: 6 }}>
+                  <p style={{ fontSize: 11, color: '#64748b', fontWeight: 600, margin: 0 }}>{item.label}</p>
+                  <p style={{ fontSize: 12, fontWeight: 800, color: item.color, margin: 0 }}>{item.value}</p>
+                </div>
+              ))}
+              <div style={{ padding: '10px 12px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #ccfbf1', marginTop: 6 }}>
+                <p style={{ fontSize: 10, color: '#0f766e', fontWeight: 700, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Reconciliation</p>
+                <p style={{ fontFamily: 'monospace', fontSize: 11, color: '#475569', margin: 0, lineHeight: 1.7 }}>
+                  Status = {fmt(drill.pay_total)} (paid) − {fmt(drill.bill_total)} (billed) = {fmt(drill.status)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ── KPI Drilldown Modal ───────────────────────────────────────────────────────
 const KpiModal = ({ kpi, onClose }) => {
   if (!kpi) return null;
