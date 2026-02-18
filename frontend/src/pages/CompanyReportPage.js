@@ -837,6 +837,8 @@ const CompanyReportPage = () => {
   const [showAllKpis, setShowAll] = useState(false);
   const [showSupplierAgg, setShowSupplierAgg] = useState(false);
   const [showPartyAgg, setShowPartyAgg] = useState(false);
+  const [showConcurrentSup, setShowConcurrentSup] = useState(false);
+  const [showConcurrentParty, setShowConcurrentParty] = useState(false);
   const companyName = company?.name || 'Company';
 
   useEffect(() => {
