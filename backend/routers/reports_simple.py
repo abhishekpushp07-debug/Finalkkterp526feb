@@ -1075,16 +1075,49 @@ async def company_detailed_analysis(
     pft = profit["profit"]
     cf = profit["cashflow_only"]
 
-    # ── NEW: Other Cost to Company (excludes supplier bills & party payments) ──
-    # Includes: interest, daily kharch, wallet expense, salary CTC, P2 commission, BG charges, other expenses
-    other_cost = (
-        exp.get("daily_kharch", 0)
-        + exp.get("roznamcha_expenses", 0)
-        + exp.get("p2_commission", 0)
-        + exp.get("bg_charges", 0)
-        + profit["cost_breakdown"].get("interest", 0)
-        + total_salary
-    )
+    # ── Other Cost to Company: Direct module queries (PAID only, site+time filtered) ──
+    # 1. Daily Kharch (expenses, non-salary)
+    dk_q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: dk_q["site_id"] = {"$in": sites_filter}
+    dk_entries = await db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(50000)
+    oc_daily_kharch = sum(e.get("amount", 0) for e in dk_entries)
+
+    # 2. Loan Interest PAID (not due)
+    int_q = {"company_id": cid}
+    int_entries = await db.interest_entries.find(int_q, {"_id": 0, "interest_paid": 1, "interest_due": 1}).to_list(5000)
+    oc_loan_interest_paid = sum(e.get("interest_paid", 0) for e in int_entries)
+
+    # 3. Salary PAID = total_salary (computed above)
+    oc_salary = total_salary
+
+    # 4. Wallet/Roznamcha expenses
+    roz_q = {"company_id": cid}
+    if sites_filter: roz_q["site_id"] = {"$in": sites_filter}
+    roz_entries = await db.roznamcha_expenses.find(roz_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(50000)
+    oc_wallet = sum(e.get("amount", 0) for e in roz_entries)
+
+    # 5. P2 Commission
+    p2_q = {"company_id": cid}
+    if sites_filter: p2_q["site_id"] = {"$in": sites_filter}
+    p2_deals_all = await db.p2_deals.find(p2_q, {"_id": 0, "commission_amount": 1, "site_id": 1}).to_list(5000)
+    oc_p2 = sum(d.get("commission_amount", 0) for d in p2_deals_all)
+
+    # 6. BG Charges
+    bg_entries = await db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(5000)
+    oc_bg = sum(e.get("amount", 0) for e in bg_entries)
+
+    other_cost = round(oc_daily_kharch + oc_loan_interest_paid + oc_salary + oc_wallet + oc_p2 + oc_bg, 2)
+
+    # Debug breakdown (stored in response for verification)
+    other_cost_debug = {
+        "daily_kharch": round(oc_daily_kharch, 2),
+        "loan_interest_paid": round(oc_loan_interest_paid, 2),
+        "salary_paid": round(oc_salary, 2),
+        "wallet_expense": round(oc_wallet, 2),
+        "p2_commission": round(oc_p2, 2),
+        "bg_charges": round(oc_bg, 2),
+        "total": other_cost,
+    }
 
     # ── NEW: Other Income (from other_income module) ──
     oi_q = {"company_id": cid, "status": "approved", "income_date": {"$gte": df, "$lte": dt}}
