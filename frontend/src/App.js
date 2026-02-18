@@ -268,6 +268,7 @@ function AppRoutes() {
         <Route path="work-programme/materials/:siteId" element={<WP_MaterialPlanningPage />} />
         <Route path="work-programme/reconciliation/:siteId" element={<WP_ReconciliationPage />} />
         <Route path="work-programme/reports" element={<WP_ReportsPage />} />
+        <Route path="work-programme/reports/real-stock-status" element={<RealStockStatusPage />} />
         <Route path="work-programme/approvals" element={<WP_ApprovalsPage />} />
         <Route path="work-programme/templates" element={<WP_TemplatePage />} />
       </Route>
