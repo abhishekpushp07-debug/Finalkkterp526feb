@@ -348,7 +348,7 @@ const BillFormPage = () => {
                       <Select value={line.wp_stage_id || ''} onValueChange={(v) => handleLineChange(i, 'wp_stage_id', v)}>
                         <SelectTrigger className="h-10" data-testid={`line-stage-${i}`}><SelectValue placeholder="Select stage" /></SelectTrigger>
                         <SelectContent>
-                          {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}</SelectItem>)}
+                          {wpStages.map(s => <SelectItem key={s.id} value={s.id}>{s.stage_name}{s.is_default ? ' (Default)' : ''}</SelectItem>)}
                         </SelectContent>
                       </Select>
                     </div>
