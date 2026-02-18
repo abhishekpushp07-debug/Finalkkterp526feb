@@ -141,12 +141,22 @@ const SiteTransferFormPage = () => {
       .finally(() => setLoadingStock(false));
   }, [form.source_site_id]);
 
-  // Fetch WP stages for destination site
+  // Fetch WP stages for destination site — auto-select Unstaged as default
   useEffect(() => {
     const sid = form.destination_site_id;
     if (!sid) { setWpStages([]); return; }
     api.get(`/api/work-programme/site-stages-dropdown/${sid}`)
-      .then(r => setWpStages(r.data?.stages || []))
+      .then(r => {
+        const stages = r.data?.stages || [];
+        setWpStages(stages);
+        const defaultStage = stages.find(s => s.is_default);
+        if (defaultStage) {
+          setForm(f => ({
+            ...f,
+            line_items: f.line_items.map(li => li.wp_stage_id ? li : { ...li, wp_stage_id: defaultStage.id })
+          }));
+        }
+      })
       .catch(() => setWpStages([]));
   }, [form.destination_site_id]);
 
