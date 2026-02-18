@@ -328,9 +328,9 @@ const SimpleReportsPage = () => {
                             const gtnGreen = gtn > 0;
                             const gtnRed = gtn < 0;
                             const gtnAbs = Math.abs(gtn);
-                            const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0)+(gtnRed?gtnAbs:0);
+                            const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0);
                             const gIncome = (g.cheque_received||0)+(g.income_from_source||0)+(gtnGreen?gtn:0);
-                            const gStatus = gIncome - gTotalCost;
+                            const gStatus = gIncome - (gTotalCost+(gtnRed?gtnAbs:0));
                             return (
                             <tr className="bg-slate-800 text-white font-bold text-xs">
                               <td className="p-2" colSpan="2">GRAND TOTAL</td>
