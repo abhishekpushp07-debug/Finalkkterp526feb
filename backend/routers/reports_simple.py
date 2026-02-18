@@ -1505,6 +1505,19 @@ async def company_detailed_analysis(
             [],
             [{"title": "Recent Material Rates", "rows": [{"label": f"{m['item_name']} ({m['unit']}) — {m['site_name']} [{m['date']}]", "value": m["rate"]} for m in material_rates]}])}); n += 1
 
+    # KPI #34 — Supplier Aggregate Report (summary only; full data from /company/supplier-aggregate)
+    sup_count = await db.parties.count_documents({"company_id": cid, "party_type": "supplier", "status": "active"})
+    kpis.append({"no": n, "group": "Suppliers", "label": f"Supplier Aggregate Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
+        "details": detail("Site-wise Bills vs Payments per supplier — click to view full report",
+            "Bills + Payments modules (party_type = supplier)", "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
+            [{"site": r["site_name"], "value": r["total_bill_value"]} for r in sorted(site_rows, key=lambda x: -x["total_bill_value"])],
+            [{"title": "How to Read", "rows": [
+                {"label": "Status = Payment − Bill", "value": ""},
+                {"label": "Status < 0 → DUE",        "value": ""},
+                {"label": "Status > 0 → ADVANCE",     "value": ""},
+                {"label": "Status = 0 → SETTLED",     "value": ""},
+            ]}])}); n += 1
+
 
     # ── Grand totals ─────────────────────────────────────────────────
     grand = {
