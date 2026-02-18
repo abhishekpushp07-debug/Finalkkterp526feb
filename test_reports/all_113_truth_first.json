@@ -1,0 +1,24 @@
+{
+  "passed": 111,
+  "failed": 18,
+  "bugs": [
+    "SR:Supplier Due Summary has data: EXP=True GOT=False",
+    "SR:Site Money Snapshot has data: EXP=True GOT=False",
+    "SR:Lender & Interest has loans: EXP=True GOT=False",
+    "SR:Payment Summary total=2500000: EXP=2500000 GOT=0",
+    "ER:Daily Trend loads: EXP=True GOT=False",
+    "ER:Category Trend loads: EXP=True GOT=False",
+    "ER:Site Comparison loads: EXP=True GOT=False",
+    "DR:Bills count\u22659: EXP=True GOT=False",
+    "DR:Challans count\u22651: EXP=True GOT=False",
+    "DR:Payments count\u22652: EXP=True GOT=False",
+    "DR:Expenses count\u22654: EXP=True GOT=False",
+    "DR:Inv Txns count\u226512: EXP=True GOT=False",
+    "DR:govt-receipts loads: EXP=True GOT=False",
+    "IR:Consumption has data: EXP=True GOT=False",
+    "WP:R3-monthly-timeline loads: EXP=True GOT=False",
+    "WP:R4-site-progress-dashboard loads: EXP=True GOT=False",
+    "WP:R5-stage-delay-analysis loads: EXP=True GOT=False",
+    "ROZ:wallet-summary: EXP=True GOT=False"
+  ]
+}
