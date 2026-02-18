@@ -5,7 +5,7 @@ import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
   FileText, Receipt, CreditCard, Wallet, AlertCircle, TrendingUp, ArrowRight,
-  Plus, CheckCircle, Clock, BarChart3, Filter, X, ChevronRight, Package, Settings, Loader
+  Plus, CheckCircle, Clock, BarChart3, Filter, X, ChevronRight, Package, Settings
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
