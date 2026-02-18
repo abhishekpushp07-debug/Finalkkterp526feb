@@ -19,44 +19,79 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-// ═══ SALARY HOME (Navigation Hub) ═══
+// ═══ SALARY HOME (Navigation Hub + KPIs) ═══
 const SalaryHomePage = () => {
   const navigate = useNavigate();
+  const { sites } = useSite();
+  const [kpis, setKpis] = useState(null);
+  const [siteIds, setSiteIds] = useState([]);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
+  const loadKpis = useCallback(() => {
+    const params = {};
+    if (siteIds.length) params.site_id = siteIds.join(',');
+    if (dateFrom) params.date_from = dateFrom;
+    if (dateTo) params.date_to = dateTo;
+    api.get('/api/salary-v2/home-kpis', { params }).then(r => setKpis(r.data)).catch(() => {});
+  }, [siteIds, dateFrom, dateTo]);
+  useEffect(() => { loadKpis(); }, [loadKpis]);
+
+  const presets = [
+    { label: 'This Month', fn: () => { const n=new Date(); setDateFrom(`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`); setDateTo(n.toISOString().slice(0,10)); }},
+    { label: '1 Year', fn: () => { const n=new Date(); setDateFrom(`${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`); setDateTo(n.toISOString().slice(0,10)); }},
+    { label: 'This FY', fn: () => { const n=new Date(); const fy=n.getMonth()>=3?n.getFullYear():n.getFullYear()-1; setDateFrom(`${fy}-04-01`); setDateTo(n.toISOString().slice(0,10)); }},
+  ];
+
   const modules = [
     { path: '/salary/staff', icon: Users, label: 'Staff Master', desc: 'Create & manage staff with site allocation', color: 'bg-blue-600' },
     { path: '/salary/payroll', icon: Play, label: 'Payroll Run', desc: 'Generate salary slips for a month', color: 'bg-emerald-600' },
     { path: '/salary/slips', icon: FileText, label: 'Salary Slips', desc: 'View, edit & manage salary slips', color: 'bg-amber-600' },
     { path: '/salary/payments', icon: CreditCard, label: 'Payments', desc: 'Record salary payments (partial allowed)', color: 'bg-purple-600' },
     { path: '/salary/ledger', icon: DollarSign, label: 'Staff Ledger', desc: 'Staff-wise salary dues & payments', color: 'bg-teal-600' },
-    { path: '/salary/reports', icon: BarChart3, label: 'Reports', desc: '6 reports with advanced filters', color: 'bg-red-600' },
+    { path: '/salary/reports', icon: BarChart3, label: 'Reports', desc: '7 reports with advanced filters', color: 'bg-red-600' },
   ];
 
   return (
     <div className="space-y-6" data-testid="salary-home">
       <div className="flex items-center gap-3">
-        <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600">
-          <Briefcase className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Salary Module</h1>
-          <p className="text-sm text-slate-500">Staff master, payroll, payments, ledgers & reports</p>
-        </div>
+        <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600"><Briefcase className="w-6 h-6 text-white" /></div>
+        <div><h1 className="text-2xl font-bold text-slate-900">Salary Module</h1><p className="text-sm text-slate-500">Staff master, payroll, payments, ledgers & reports</p></div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {modules.map(m => (
-          <button key={m.path} onClick={() => navigate(m.path)}
-            className="text-left p-5 rounded-xl border border-slate-200 bg-white hover:shadow-lg transition-all group" data-testid={`salary-nav-${m.label.toLowerCase().replace(/\s/g, '-')}`}>
-            <div className="flex items-center justify-between mb-3">
-              <div className={`p-2 rounded-lg ${m.color}`}>
-                <m.icon className="w-5 h-5 text-white" />
-              </div>
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
-            </div>
-            <h3 className="font-bold text-sm text-slate-900">{m.label}</h3>
-            <p className="text-xs text-slate-500 mt-1">{m.desc}</p>
-          </button>
-        ))}
+
+      {/* KPI Filters */}
+      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-end gap-3">
+        <div className="w-48"><label className="text-[10px] text-slate-500 block mb-1">Site</label>
+          <MultiSelectDropdown options={(sites||[]).map(s=>({value:s.id,label:s.name}))} selected={siteIds} onChange={setSiteIds} placeholder="All Sites" allLabel="All Sites" /></div>
+        {presets.map(p=><button key={p.label} type="button" onClick={p.fn} className="px-3 py-1.5 text-xs bg-slate-100 hover:bg-teal-100 rounded-lg">{p.label}</button>)}
+        <div><label className="text-[10px] text-slate-500 block mb-1">From</label><Input type="date" className="h-8 text-xs w-36" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} /></div>
+        <div><label className="text-[10px] text-slate-500 block mb-1">To</label><Input type="date" className="h-8 text-xs w-36" value={dateTo} onChange={e=>setDateTo(e.target.value)} /></div>
       </div>
+
+      {/* 4 KPIs */}
+      {kpis && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-5 text-white" data-testid="kpi-ctc">
+            <p className="text-xs opacity-80">Cost to Company</p><p className="text-2xl font-bold mt-1">{formatCurrency(kpis.cost_to_company)}</p>
+            <p className="text-[10px] opacity-60 mt-1">Total salary payments made</p></div>
+          <div className="bg-gradient-to-br from-red-500 to-pink-600 rounded-xl p-5 text-white" data-testid="kpi-dues">
+            <p className="text-xs opacity-80">Total Salary Dues</p><p className="text-2xl font-bold mt-1">{formatCurrency(kpis.total_dues)}</p>
+            <p className="text-[10px] opacity-60 mt-1">Pending dues only (advance not deducted)</p></div>
+          <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl p-5 text-white" data-testid="kpi-advance">
+            <p className="text-xs opacity-80">Advance Salary</p><p className="text-2xl font-bold mt-1">{formatCurrency(kpis.advance_salary)}</p>
+            <p className="text-[10px] opacity-60 mt-1">Over-payments to staff</p></div>
+          <div className="bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl p-5 text-white" data-testid="kpi-staff">
+            <p className="text-xs opacity-80">No. of Staff</p><p className="text-2xl font-bold mt-1">{kpis.staff_count}</p>
+            <p className="text-[10px] opacity-60 mt-1">Active staff in scope</p></div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{modules.map(m => (
+        <button key={m.path} onClick={() => navigate(m.path)} className="text-left p-5 rounded-xl border border-slate-200 bg-white hover:shadow-lg transition-all group" data-testid={`salary-nav-${m.label.toLowerCase().replace(/\s/g, '-')}`}>
+          <div className="flex items-center justify-between mb-3"><div className={`p-2 rounded-lg ${m.color}`}><m.icon className="w-5 h-5 text-white" /></div><ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" /></div>
+          <h3 className="font-bold text-sm text-slate-900">{m.label}</h3><p className="text-xs text-slate-500 mt-1">{m.desc}</p>
+        </button>
+      ))}</div>
     </div>
   );
 };
