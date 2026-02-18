@@ -13,11 +13,11 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const CompanyReportPage = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, company } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showAllKpis, setShowAllKpis] = useState(false);
-  const companyName = user?.company_name || 'Company';
+  const companyName = company?.name || 'Company';
 
   useEffect(() => {
     api.get('/api/simple-reports/company/detailed-analysis').then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
