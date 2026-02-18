@@ -278,6 +278,9 @@ const SimpleReportsPage = () => {
                             <th className="p-2 text-left">Site Name</th>
                             <th className="p-2 text-right">Bill Value</th>
                             <th className="p-2 text-right">Non-Supplier Cost</th>
+                            <th className="p-2 text-right">Other Cost</th>
+                            <th className="p-2 text-right">Income from Source</th>
+                            <th className="p-2 text-right">Transfer Net</th>
                             <th className="p-2 text-right">Total Cost</th>
                             <th className="p-2 text-right">Gross Received</th>
                             <th className="p-2 text-right">Cheque Received</th>
@@ -292,12 +295,15 @@ const SimpleReportsPage = () => {
                               <td className="p-2 font-medium text-slate-800">{s.site_name}{s.is_office && <span className="ml-1 text-xs px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded">Office</span>}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.total_bill_value)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.non_supplier_cost)}</td>
+                              <td className="p-2 text-right font-mono text-orange-700">{formatCurrency(s.other_cost)}</td>
+                              <td className="p-2 text-right font-mono text-emerald-700">{formatCurrency(s.income_from_source)}</td>
+                              <td className={`p-2 text-right font-mono font-semibold ${(s.transfer_net_effect || 0) >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{formatCurrency(s.transfer_net_effect || 0)}</td>
                               <td className="p-2 text-right font-mono font-bold">{formatCurrency(s.total_cost)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.gross_received)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(s.difference)}</td>
                               <td className="p-2 text-center">
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.status === 'green' ? 'bg-emerald-100 text-emerald-700' : s.status === 'yellow' ? 'bg-amber-100 text-amber-700' : s.status === 'red' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'}`} title={`Cheque Received - (Bill Value + Payment) = ${formatCurrency(s.status_value || 0)}`}>
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${s.status === 'green' ? 'bg-emerald-100 text-emerald-700' : s.status === 'yellow' ? 'bg-amber-100 text-amber-700' : s.status === 'red' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500'}`} title={`Adjusted Income - Adjusted Cost = ${formatCurrency(s.status_value || 0)}`}>
                                   {s.status_value != null ? formatCurrency(s.status_value) : s.status_label}
                                 </span>
                               </td>
