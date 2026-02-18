@@ -1000,7 +1000,7 @@ async def company_detailed_analysis(
     if active_site_ids:
         rec_q["site_id"] = {"$in": active_site_ids}
     all_receipts = await db.govt_receipts.find(rec_q, {"_id": 0,
-        "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
+        "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
         "retention_deduction": 1, "other_deduction": 1, "net_amount": 1}).to_list(50000)
 
     gr_gross      = round(sum(r.get("gross_amount", 0)        for r in all_receipts), 2)
