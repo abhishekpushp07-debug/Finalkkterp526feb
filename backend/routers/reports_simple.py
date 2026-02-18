@@ -1070,6 +1070,26 @@ async def company_detailed_analysis(
     pft = profit["profit"]
     cf = profit["cashflow_only"]
 
+    # ── NEW: Other Cost to Company (excludes supplier bills & party payments) ──
+    # Includes: interest, daily kharch, wallet expense, salary CTC, P2 commission, BG charges, other expenses
+    other_cost = (
+        exp.get("daily_kharch", 0)
+        + exp.get("roznamcha_expenses", 0)
+        + exp.get("p2_commission", 0)
+        + exp.get("bg_charges", 0)
+        + profit["cost_breakdown"].get("interest", 0)
+        + total_salary
+    )
+
+    # ── NEW: Other Income (from other_income module) ──
+    oi_q = {"company_id": cid, "status": "approved", "income_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: oi_q["site_id"] = {"$in": sites_filter}
+    other_income_entries = await db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1}).to_list(10000)
+    total_other_income = sum(e.get("total_amount", 0) for e in other_income_entries)
+    other_income_by_site = defaultdict(float)
+    for e in other_income_entries:
+        other_income_by_site[e.get("site_id", "")] += e.get("total_amount", 0)
+
     # ── 40 KPIs ──
     kpis = [
         {"no": 1, "label": "Total Revenue (Govt Receipts)", "value": rev["total"], "type": "currency"},
