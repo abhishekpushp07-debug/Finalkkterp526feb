@@ -19,6 +19,23 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
+async def ensure_unstaged(company_id: str, site_id: str, created_by: str = "system"):
+    """Create 'Unstaged' default stage for a site if it doesn't exist. Idempotent."""
+    existing = await db.wp_stage.find_one({"company_id": company_id, "site_id": site_id, "is_system": True, "stage_name": "Unstaged"})
+    if existing:
+        return existing
+    stage = {
+        "id": str(uuid_mod.uuid4()), "company_id": company_id, "site_id": site_id,
+        "stage_name": "Unstaged", "seq_no": 0, "is_active": True,
+        "is_default": True, "is_system": True, "is_deletable": False,
+        "color": "#94a3b8",
+        "created_by": created_by, "created_at": _now(), "updated_at": _now(),
+    }
+    await db.wp_stage.insert_one(stage)
+    stage.pop("_id", None)
+    return stage
+
+
 # ═══ PYDANTIC MODELS ═══
 
 class SiteConfigSave(BaseModel):
