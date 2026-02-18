@@ -132,6 +132,7 @@ async def real_stock_status(
         recv_q = {**tr_q, "destination_site_id": selected_site_id}
         recv_transfers = await db.site_transfers_v2.find(recv_q, {"_id": 0}).to_list(5000)
         for t in recv_transfers:
+            src_name = t.get("source_site_name", site_map.get(t.get("source_site_id", ""), "?"))
             for li in t.get("line_items", []):
                 iname = li.get("item_name", "")
                 if i_ids:
@@ -140,6 +141,8 @@ async def real_stock_status(
                         continue
                 transfer_received[iname]["qty"] += li.get("quantity", 0)
                 transfer_received[iname]["value"] += li.get("amount", 0)
+                transfer_received[iname]["from_sites"][src_name]["qty"] += li.get("quantity", 0)
+                transfer_received[iname]["from_sites"][src_name]["value"] += li.get("amount", 0)
 
     # ═══ BUILD RESPONSE ═══
 
