@@ -106,11 +106,13 @@ class TemplateCreate(BaseModel):
 
 @router.get("/site-stages-dropdown/{site_id}")
 async def site_stages_dropdown(site_id: str, user: dict = Depends(get_current_user)):
-    """Get stage list for dropdown in bill/challan/transfer forms. Returns simple id+name pairs."""
+    """Get stage list for dropdown in bill/challan/transfer forms. Unstaged (default) always first."""
     cid = user["company_id"]
+    # Ensure Unstaged exists
+    await ensure_unstaged(cid, site_id, user["id"])
     stages = await db.wp_stage.find(
         {"company_id": cid, "site_id": site_id, "is_active": True},
-        {"_id": 0, "id": 1, "stage_name": 1, "seq_no": 1}
+        {"_id": 0, "id": 1, "stage_name": 1, "seq_no": 1, "is_default": 1, "is_system": 1, "is_deletable": 1}
     ).sort("seq_no", 1).to_list(500)
     return {"stages": stages, "total": len(stages)}
 
