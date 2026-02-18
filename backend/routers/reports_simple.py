@@ -1547,14 +1547,29 @@ async def company_detailed_analysis(
                 {"label": "Status = 0 → SETTLED",     "value": ""},
             ]}])}); n += 1
 
-    # KPI #35 — Individual Aggregate (all party types)
-    all_party_count = await db.parties.count_documents({"company_id": cid, "status": "active"})
-    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active"})
-    kpis.append({"no": n, "group": "Parties", "label": f"Individual Aggregate — All Party Types ({all_party_count} parties, {len(all_pt)} types)", "value": all_party_count, "type": "number", "drilldown_type": "party_individual_aggregate",
-        "details": detail("Party Type → Individual → Site-wise Bills vs Payments",
-            "Bills + Payments modules (all party types)", "Shows every individual party across all party types with their bills, payments, status and remarks — grouped by party type first.",
+    # KPI #35 — Individual Aggregate (all party types EXCEPT supplier + salary staff)
+    all_party_count = await db.parties.count_documents({"company_id": cid, "status": "active", "party_type": {"$ne": "supplier"}})
+    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active", "party_type": {"$ne": "supplier"}})
+    sal_staff_count = await db.salary_staff.count_documents({"company_id": cid})
+    kpis.append({"no": n, "group": "Parties", "label": f"Individual Aggregate — Non-Supplier ({all_party_count} parties + {sal_staff_count} staff)", "value": all_party_count + sal_staff_count, "type": "number", "drilldown_type": "party_individual_aggregate",
+        "details": detail("Party Type → Individual → Site-wise Bills vs Payments (excludes suppliers; includes salary staff)",
+            "Bills + Payments + Salary modules (all party types except supplier)", "All individual parties (lender, staff, contractor etc.) with bills, payments and salary staff with due vs paid salary.",
             [],
-            [{"title": "Party Types Found", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)]}])}); n += 1
+            [{"title": "Party Types Included", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)] + [{"label": "Staff (Salary)", "value": sal_staff_count}]}])}); n += 1
+
+    # KPI #36 — Concurrent Supplier
+    kpis.append({"no": n, "group": "Suppliers", "label": "Concurrent Supplier Report (Site-wise)", "value": 0, "type": "number", "drilldown_type": "concurrent_suppliers",
+        "details": detail("Select sites → See all suppliers active on those sites with bill/payment/status",
+            "Bills + Payments modules (supplier party type)", "Site-filter driven supplier view. Select one/multiple/all sites to see which suppliers worked there and their outstanding status.",
+            [{"site": r["site_name"], "value": r["total_bill_value"]} for r in sorted(site_rows, key=lambda x: -x["total_bill_value"])],
+            [{"title": "How to Use", "rows": [{"label": "Select site(s) in the report", "value": ""}, {"label": "Grand total shows at top", "value": ""}]}])}); n += 1
+
+    # KPI #37 — Concurrent Party
+    kpis.append({"no": n, "group": "Parties", "label": "Concurrent Party Report (Site-wise)", "value": 0, "type": "number", "drilldown_type": "concurrent_parties",
+        "details": detail("Select sites → See all parties (all types) active on those sites with bill/payment/status",
+            "Bills + Payments modules (all party types)", "Site-filter driven all-party view. Select one/multiple/all sites to see who worked there and their outstanding status.",
+            [],
+            [{"title": "How to Use", "rows": [{"label": "Select site(s) in the report", "value": ""}, {"label": "Party type shown as sub-label", "value": ""}]}])}); n += 1
 
 
     # ── Grand totals ─────────────────────────────────────────────────
