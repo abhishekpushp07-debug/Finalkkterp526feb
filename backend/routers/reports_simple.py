@@ -1136,12 +1136,11 @@ async def company_detailed_analysis(
         site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(5000)
         s_payments = round(sum(p.get("amount", 0) for p in site_pays), 2)
 
-        # Other cost
+        # Other cost — site-specific only (P2 commission excluded: it's a company-level expense)
         s_dk     = sum(e.get("amount", 0) for e in dk_entries if e.get("site_id") == sid)
         s_sal    = sum(e.get("amount", 0) for e in sal_expenses_all if e.get("site_id") == sid)
         s_wallet = sum(e.get("amount", 0) for e in roz_entries if e.get("site_id") == sid)
-        s_p2     = sum(d.get("commission_amount", 0) for d in p2_deals_all if d.get("site_id") == sid)
-        s_other_cost = round(s_dk + s_sal + s_wallet + s_p2, 2)
+        s_other_cost = round(s_dk + s_sal + s_wallet, 2)  # P2 commission NOT included here
 
         # Transfer net
         s_sent = round(transfer_sent_by_site.get(sid, 0), 2)
