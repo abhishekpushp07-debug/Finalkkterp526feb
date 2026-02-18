@@ -698,6 +698,110 @@ async def report_designation_summary(month: Optional[str] = None, site_id: Optio
     return {"report_name": "Designation-wise Salary Summary", "tiles": {"total_designations": len(data)}, "data": data}
 
 
+@router.get("/reports/total-report")
+async def report_total(site_id: Optional[str] = None, staff_id: Optional[str] = None,
+                        date_from: Optional[str] = None, date_to: Optional[str] = None,
+                        user: dict = Depends(get_current_user)):
+    """Report 7: Total Report — Staff-wise salary due, payments, status, CTC."""
+    cid = user["company_id"]
+    EMPLOYER_PF_PCT = 12.0
+    EMPLOYER_ESI_PCT = 3.25
+
+    # Get staff (filtered by site)
+    sq = {"company_id": cid, "record_type": "staff_master", "status": "active"}
+    all_staff = await db.salary_staff.find(sq, {"_id": 0}).to_list(1000)
+    
+    # Filter by site
+    s_ids = [s.strip() for s in site_id.split(",") if s.strip()] if site_id else []
+    if s_ids:
+        all_staff = [s for s in all_staff if any(a.get("site_id") in s_ids for a in s.get("site_allocations", []))]
+    
+    # Filter by staff
+    st_ids = [s.strip() for s in staff_id.split(",") if s.strip()] if staff_id else []
+    if st_ids:
+        all_staff = [s for s in all_staff if s["id"] in st_ids]
+
+    # Get sites for name resolution
+    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
+    site_map = {s["id"]: s["name"] for s in sites}
+
+    data = []
+    total_due = 0; total_paid = 0; total_ctc = 0
+
+    for staff in all_staff:
+        sid = staff["id"]
+        # Get slips for this staff
+        slip_q = {"company_id": cid, "staff_id": sid}
+        slips = await db.salary_slips.find(slip_q, {"_id": 0}).to_list(500)
+        # Date filter on month
+        if date_from:
+            slips = [s for s in slips if s.get("month", "") >= date_from[:7]]
+        if date_to:
+            slips = [s for s in slips if s.get("month", "") <= date_to[:7]]
+
+        staff_due = sum(s.get("net_salary", 0) for s in slips)
+        staff_paid = sum(s.get("paid_amount", 0) for s in slips)
+        balance = round(staff_due - staff_paid, 2)
+        
+        # CTC per slip
+        staff_ctc = 0
+        for s in slips:
+            base = s.get("base_salary", 0)
+            gross = s.get("gross", 0)
+            emp_pf = base * EMPLOYER_PF_PCT / 100 if staff.get("pf_enabled") else 0
+            emp_esi = base * EMPLOYER_ESI_PCT / 100 if staff.get("esi_enabled") else 0
+            staff_ctc += gross + emp_pf + emp_esi
+
+        # Status
+        if balance > 0:
+            status = "Dues"
+            status_color = "red"
+        elif balance < 0:
+            status = "Advanced"
+            status_color = "amber"
+        else:
+            status = "Settled"
+            status_color = "green"
+
+        # Sites
+        alloc_sites = ", ".join(f"{site_map.get(a['site_id'], '?')} ({a['allocation_pct']}%)" for a in staff.get("site_allocations", []))
+
+        total_due += staff_due
+        total_paid += staff_paid
+        total_ctc += staff_ctc
+
+        data.append({
+            "staff_name": staff["name"],
+            "designation": staff.get("designation", ""),
+            "sites": alloc_sites,
+            "months": len(slips),
+            "total_salary_due": round(staff_due, 2),
+            "total_salary_paid": round(staff_paid, 2),
+            "balance": balance,
+            "status": status,
+            "status_color": status_color,
+            "remarks": f"₹{abs(balance):,.0f} {'due' if balance > 0 else 'advanced' if balance < 0 else 'clear'}",
+            "ctc": round(staff_ctc, 2),
+            "staff_id": sid,
+        })
+
+    data.sort(key=lambda x: abs(x["balance"]), reverse=True)
+    total_balance = round(total_due - total_paid, 2)
+
+    return {
+        "report_name": "Total Salary Report",
+        "tiles": {
+            "total_staff": len(data),
+            "total_salary_due": round(total_due, 2),
+            "total_salary_paid": round(total_paid, 2),
+            "total_balance": total_balance,
+            "balance_status": "Dues" if total_balance > 0 else "Advanced" if total_balance < 0 else "Settled",
+            "total_ctc": round(total_ctc, 2),
+        },
+        "data": data,
+    }
+
+
 # ═══════════════════════════════════════════
 # REPORT CATALOG
 # ═══════════════════════════════════════════
