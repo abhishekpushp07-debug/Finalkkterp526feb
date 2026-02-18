@@ -1273,7 +1273,8 @@ async def company_detailed_analysis(
         "total_cost": sum(r["total_cost"] for r in site_rows),
         "gross_received": sum(r["gross_received"] for r in site_rows),
         "cheque_received": sum(r["cheque_received"] for r in site_rows),
-        "difference": sum(r["difference"] for r in site_rows),
+        "retention_money": sum(r["retention_money"] for r in site_rows),
+        "difference": sum(r["retention_money"] for r in site_rows),
         "income_from_source": sum(r["income_from_source"] for r in site_rows),
     }
 
