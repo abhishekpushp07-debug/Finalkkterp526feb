@@ -107,6 +107,7 @@ const GROUP_STYLES = {
   Income:    { accent: '#16a34a', shadow: '22,163,74',   bg: 'linear-gradient(135deg,#f0fdf4,#dcfce7)',   icon: '✨' },
   Materials: { accent: '#9333ea', shadow: '147,51,234',  bg: 'linear-gradient(135deg,#fdf4ff,#fae8ff)',   icon: '🧱' },
   Suppliers: { accent: '#0f766e', shadow: '15,118,110',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🏭' },
+  Parties:   { accent: '#4f46e5', shadow: '79,70,229',   bg: 'linear-gradient(135deg,#eef2ff,#e0e7ff)',   icon: '👥' },
 };
 
 // ── Party Individual Aggregate Modal (KPI #35) ───────────────────────────────
