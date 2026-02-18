@@ -1200,6 +1200,19 @@ async def company_detailed_analysis(
             status = "red"
             status_label = "High Deficit"
 
+        # ── NEW: Other Cost for this site ──
+        site_other_cost = (
+            site_profit["expenses"].get("daily_kharch", 0)
+            + site_profit["expenses"].get("roznamcha_expenses", 0)
+            + site_profit["expenses"].get("p2_commission", 0)
+            + site_profit["expenses"].get("bg_charges", 0)
+            + site_profit["cost_breakdown"].get("interest", 0)
+            + site_salary
+        )
+
+        # ── NEW: Other Income for this site ──
+        site_other_income = round(other_income_by_site.get(sid, 0), 2)
+
         site_rows.append({
             "sl_no": idx + 1,
             "site_id": sid,
@@ -1207,10 +1220,12 @@ async def company_detailed_analysis(
             "is_office": is_office,
             "total_bill_value": round(total_bill_value, 2),
             "non_supplier_cost": round(non_supplier_cost, 2),
+            "other_cost": round(site_other_cost, 2),
             "total_cost": round(total_cost, 2),
             "gross_received": round(gross_received, 2),
             "cheque_received": round(cheque_received, 2),
             "difference": round(difference, 2),
+            "income_from_source": site_other_income,
             "status": status,
             "status_label": status_label,
             "status_value": round(status_value, 2),
