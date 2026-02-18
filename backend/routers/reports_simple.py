@@ -1312,6 +1312,7 @@ async def company_detailed_analysis(
         "kpis": kpis,
         "site_table": site_rows,
         "grand_totals": grand,
+        "other_cost_debug": other_cost_debug,
     }
 
 
