@@ -1262,6 +1262,31 @@ async def company_detailed_analysis(
             "extra_sections": extra_sections or [],
         }
 
+    # ── 13. Material Recent Rates (from supplier bills line items) ─────
+    recent_rates: dict = {}
+    bill_q2 = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
+               "bill_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        bill_q2["site_id"] = {"$in": active_site_ids}
+    rate_bills = await db.bills.find(bill_q2, {"_id": 0,
+        "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(10000)
+    for bill in sorted(rate_bills, key=lambda x: x.get("bill_date", ""), reverse=True):
+        bdate = bill.get("bill_date", "")
+        for li in bill.get("line_items", []):
+            iid = li.get("item_id")
+            if not iid or iid in recent_rates:
+                continue
+            recent_rates[iid] = {
+                "item_id":   iid,
+                "item_name": li.get("item_name", ""),
+                "rate":      li.get("rate", 0),
+                "unit":      li.get("unit", ""),
+                "site_id":   bill.get("site_id", ""),
+                "site_name": site_name_map.get(bill.get("site_id", ""), ""),
+                "date":      bdate,
+            }
+    material_rates = sorted(recent_rates.values(), key=lambda x: x["item_name"])
+
     # ── BUILD KPIs (dynamic) ──────────────────────────────────────────
     kpis = []
     n = 1
