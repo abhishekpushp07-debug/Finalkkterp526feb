@@ -1220,25 +1220,9 @@ async def company_detailed_analysis(
         )
         site_other_income = round(other_income_by_site.get(sid, 0), 2)
 
-        # Col: Status — now includes transfer net effect
+        # Col: Status calculated below with corrected formula
         transfer_income = site_transfer_net if site_transfer_net > 0 else 0
         transfer_expense = abs(site_transfer_net) if site_transfer_net < 0 else 0
-        
-        adjusted_income = cheque_received + transfer_income + site_other_income
-        adjusted_cost = total_bill_value + non_supplier_cost + transfer_expense
-        status_value = adjusted_income - adjusted_cost
-        if gross_received == 0 and total_cost == 0 and site_transfer_net == 0:
-            status = "neutral"
-            status_label = "No Activity"
-        elif status_value >= 0:
-            status = "green"
-            status_label = "Surplus"
-        elif abs(status_value) <= adjusted_cost * 0.2 if adjusted_cost else True:
-            status = "yellow"
-            status_label = "Deficit"
-        else:
-            status = "red"
-            status_label = "High Deficit"
 
         # Difference = retention money
         difference = retention_money
