@@ -422,15 +422,15 @@ const CompanyReportPage = () => {
 
                         <div style={{ paddingLeft: 10 }}>
                           <MetricGrid rows={[
-                            { l:'Bill Value',      v:s.total_bill_value,   c:'#1e293b' },
-                            { l:'Pmts/Parties',    v:s.non_supplier_cost,  c:'#1e293b' },
+                            { l:'Bill Value',      v:s.total_bill_value,   c:'#7c3aed' },
+                            { l:'Pmts/Parties',    v:s.non_supplier_cost,  c:'#0891b2' },
                             { l:'Other Cost',      v:s.other_cost,         c:'#d97706' },
                             { l:'Transfer Net',    v:tn,                   c:tn>0?'#059669':tn<0?'#dc2626':'#94a3b8' },
-                            { l:'Total Cost',      v:tc,                   c:'#1e293b' },
-                            { l:'Gross Received',  v:s.gross_received,     c:'#1e293b' },
-                            { l:'Income/Source',   v:s.income_from_source, c:'#059669' },
+                            { l:'Total Cost',      v:tc,                   c:'#e11d48' },
+                            { l:'Gross Received',  v:s.gross_received,     c:'#059669' },
+                            { l:'Income/Source',   v:s.income_from_source, c:'#16a34a' },
                             { l:'Cheque Recv',     v:s.cheque_received,    c:'#0284c7' },
-                            { l:'Retention',       v:s.retention_money,    c:'#94a3b8' },
+                            { l:'Retention',       v:s.retention_money,    c:'#f59e0b' },
                           ]} />
                         </div>
                       </div>
