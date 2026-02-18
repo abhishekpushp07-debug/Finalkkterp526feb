@@ -169,6 +169,31 @@ const CompanyReportPage = () => {
                     );
                   })}
                 </tbody>
+                <tfoot>
+                  {(() => {
+                    const g = data.grand_totals || {};
+                    const gtn = g.transfer_net_effect || 0;
+                    const gtc = (g.non_supplier_cost||0) + (g.other_cost||0);
+                    const gInc = (g.cheque_received||0) + (g.income_from_source||0) + (gtn>0?gtn:0);
+                    const gExp = gtc + (gtn<0?Math.abs(gtn):0);
+                    const gSt = gInc - gExp;
+                    return (
+                    <tr className="bg-slate-800 text-white font-bold text-xs">
+                      <td className="p-2" colSpan="2">GRAND TOTAL</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.total_bill_value)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.non_supplier_cost)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.other_cost)}</td>
+                      <td className={`p-2 text-right font-mono ${gtn>0?'text-emerald-300':gtn<0?'text-red-300':''}`}>{formatCurrency(gtn)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(gtc)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.gross_received)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.income_from_source)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.cheque_received)}</td>
+                      <td className="p-2 text-right font-mono">{formatCurrency(g.retention_money||0)}</td>
+                      <td className="p-2 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${gSt>=0?'bg-emerald-900 text-emerald-300':'bg-red-900 text-red-300'}`}>{formatCurrency(gSt)}</span></td>
+                    </tr>
+                    );
+                  })()}
+                </tfoot>
               </table>
             </div>
             <div className="px-4 py-3 bg-slate-50 border-t text-[10px] text-slate-500 space-y-1">
