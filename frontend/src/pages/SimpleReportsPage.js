@@ -315,6 +315,9 @@ const SimpleReportsPage = () => {
                               <td className="p-2" colSpan="2">GRAND TOTAL</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.total_bill_value)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.non_supplier_cost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.other_cost)}</td>
+                              <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.income_from_source)}</td>
+                              <td className={`p-2 text-right font-mono ${(reportData.grand_totals.transfer_net_effect || 0) >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>{formatCurrency(reportData.grand_totals.transfer_net_effect || 0)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.total_cost)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.gross_received)}</td>
                               <td className="p-2 text-right font-mono">{formatCurrency(reportData.grand_totals.cheque_received)}</td>
