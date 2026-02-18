@@ -1046,10 +1046,15 @@ async def company_detailed_analysis(
     supplier_outstanding = outstanding_res[0]["total_outstanding"] if outstanding_res else 0
     suppliers_with_dues = outstanding_res[0]["count"] if outstanding_res else 0
 
-    # Salary data
-    sal_q = {"company_id": cid, "salary_month": {"$gte": df[:7], "$lte": dt[:7]}}
-    salary_entries = await db.salary_entries.find(sal_q, {"_id": 0, "amount": 1}).to_list(10000)
-    total_salary = sum(s.get("amount", 0) for s in salary_entries)
+    # Salary data — PAID only (cost to company = payments made)
+    sal_payments_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: sal_payments_q["$or"] = [{"site_id": {"$in": sites_filter}}, {"site_id": {"$exists": False}}]
+    sal_pay_entries = await db.salary_payments.find(sal_payments_q, {"_id": 0, "amount": 1}).to_list(10000)
+    total_salary = sum(s.get("amount", 0) for s in sal_pay_entries)
+    # Also get salary expense entries (site-tagged for Part B)
+    sal_exp_q = {"company_id": cid, "expense_type": "salary", "expense_date": {"$gte": df, "$lte": dt}}
+    if sites_filter: sal_exp_q["site_id"] = {"$in": sites_filter}
+    sal_expenses_all = await db.expenses.find(sal_exp_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(10000)
 
     # FD/BG counts
     active_fds = await db.fd_master.count_documents({"company_id": cid, "status": "ACTIVE"})
