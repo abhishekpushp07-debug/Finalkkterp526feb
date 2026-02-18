@@ -1223,7 +1223,7 @@ async def company_detailed_analysis(
     loans_cursor = await db.loans.find(
         {"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "principal_amount": 1}).to_list(500)
     active_loans_count = len(loans_cursor)
-    total_loan_amount  = round(sum(l.get("principal_amount", 0) for l in loans_cursor), 2)
+    total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in loans_cursor), 2)
 
     interest_entries = await db.interest_entries.find(
         {"company_id": cid}, {"_id": 0, "interest_paid": 1}).to_list(5000)
