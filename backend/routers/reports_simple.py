@@ -1234,14 +1234,17 @@ async def company_detailed_analysis(
         site_received = round(transfer_received_by_site.get(sid, 0), 2)
         site_transfer_net = round(site_sent - site_received, 2)
 
-        # ── Other Cost + Other Income (needed for status) ──
-        site_other_cost = (
-            site_profit["expenses"].get("daily_kharch", 0)
-            + site_profit["expenses"].get("roznamcha_expenses", 0)
-            + site_profit["expenses"].get("p2_commission", 0)
-            + site_profit["expenses"].get("bg_charges", 0)
-            + site_profit["cost_breakdown"].get("interest", 0)
-        )
+        # ── Other Cost + Other Income (direct module queries, site+time filtered) ──
+        # Daily Kharch for this site
+        site_dk = sum(e.get("amount",0) for e in dk_entries if e.get("site_id")==sid)
+        # Salary for this site
+        site_sal = sum(e.get("amount",0) for e in sal_expenses_all if e.get("site_id")==sid)
+        # Wallet for this site
+        site_wallet = sum(e.get("amount",0) for e in roz_entries if e.get("site_id")==sid)
+        # P2 for this site
+        site_p2 = sum(d.get("commission_amount",0) for d in p2_deals_all if d.get("site_id")==sid)
+        # BG + interest are company-wide, not site-specific (split evenly or assign to office)
+        site_other_cost = round(site_dk + site_sal + site_wallet + site_p2, 2)
         site_other_income = round(other_income_by_site.get(sid, 0), 2)
 
         # Col: Status calculated below with corrected formula
