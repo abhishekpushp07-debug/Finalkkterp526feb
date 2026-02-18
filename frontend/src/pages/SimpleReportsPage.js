@@ -367,7 +367,7 @@ const SimpleReportsPage = () => {
                         <p className="font-mono text-[10px] text-slate-500">Income = Cheque Received + Income from Source</p>
                         <p className="font-mono text-[10px] text-slate-500">Expense = Total Cost + |Site Transfer Net| (absolute value)</p>
                       </div>
-                      <p className="text-[10px] text-slate-400">Total Cost = Bill Value + Payment to Parties + Other Cost + |Transfer Net| if red</p>
+                      <p className="text-[10px] text-slate-400">Total Cost = Bill Value + Payment to Parties + Other Cost (Transfer Net is NOT included in Total Cost)</p>
                     </div>
                   </div>
                 </div>
