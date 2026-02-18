@@ -227,7 +227,11 @@ const WP_MatrixPage = () => {
                         {rowSum}%
                       </td>
                       <td className="p-1" rowSpan={2}>
-                        <button onClick={() => handleDeleteStage(row.stage_id, row.stage_name || row.name)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                        {row.is_system ? (
+                          <span className="p-1 text-slate-300" title="System stage — cannot delete"><Lock className="w-3.5 h-3.5" /></span>
+                        ) : (
+                          <button onClick={() => handleDeleteStage(row.stage_id, row.stage_name || row.name)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                        )}
                       </td>
                     </tr>
                     {/* ACHIEVED ROW (how much was actually done) */}
