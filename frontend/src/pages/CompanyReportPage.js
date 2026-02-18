@@ -125,22 +125,114 @@ const CompanyReportPage = () => {
   };
 
   const exportPDF = () => {
-    // Print the live page — preserves all card colours and design exactly as seen
-    const style = document.createElement('style');
-    style.id = '__cr_print__';
-    style.innerHTML = `
-      @media print {
-        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        body > * { display: none !important; }
-        #root [data-testid="company-report-page"] { display: block !important; }
-        [data-testid="company-report-page"] { margin: 0 !important; }
-        [data-testid="company-report-page"] button { display: none !important; }
-      }
-    `;
-    document.head.appendChild(style);
-    window.print();
-    setTimeout(() => { const s = document.getElementById('__cr_print__'); if (s) s.remove(); }, 1500);
-    toast.success('Print dialog opened — save as PDF');
+    if (!data) return;
+    const fmt = v => '₹' + Math.abs(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }) + (v < 0 ? ' (-)' : '');
+    const g2 = data.grand_totals || {};
+    const gtn2 = g2.transfer_net_effect || 0;
+    const gtc2 = (g2.non_supplier_cost||0) + (g2.other_cost||0);
+    const gInc2 = (g2.cheque_received||0) + (g2.income_from_source||0) + (gtn2>0?gtn2:0);
+    const gExp2 = gtc2 + (gtn2<0?Math.abs(gtn2):0);
+    const gSt2 = gInc2 - gExp2;
+
+    const KPI_COLORS = ['#f0fdf4','#eff6ff','#f5f3ff','#fffbeb','#f0fdfa','#fff1f2','#fdf4ff','#f0f9ff'];
+    const KPI_ACCENTS = ['#16a34a','#2563eb','#7c3aed','#d97706','#0d9488','#e11d48','#a21caf','#0284c7'];
+    const SITE_COLORS = ['#eff6ff','#fdf4ff','#fff7ed','#f0fdfa','#fff1f2','#fefce8'];
+    const SITE_BORDERS = ['#93c5fd','#d8b4fe','#fdba74','#6ee7b7','#fda4af','#fde047'];
+
+    let kpiHtml = (data.kpis || []).map((k, i) => {
+      const bg = KPI_COLORS[i % KPI_COLORS.length];
+      const ac = KPI_ACCENTS[i % KPI_ACCENTS.length];
+      const v = k.type==='currency' ? fmt(k.value) : k.type==='percent' ? k.value+'%' : String(k.value);
+      const valColor = (k.type==='currency' && k.value < 0) ? '#dc2626' : ac;
+      return `<div style="background:${bg};border:1px solid ${ac}30;border-radius:12px;padding:12px;border-bottom:3px solid ${ac}40;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <p style="font-size:9px;color:#64748b;font-weight:600;margin:0;line-height:1.4;flex:1">${k.label}</p>
+          <span style="background:${ac};color:#fff;font-size:8px;font-weight:900;padding:2px 5px;border-radius:5px;min-width:18px;text-align:center">${k.no}</span>
+        </div>
+        <p style="font-size:15px;font-weight:900;color:${valColor};margin:0">${v}</p>
+      </div>`;
+    }).join('');
+
+    let siteHtml = (data.site_table || []).map((s, i) => {
+      const tn = s.transfer_net_effect || 0;
+      const tc = (s.non_supplier_cost||0)+(s.other_cost||0);
+      const inc = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
+      const exp = tc+(tn<0?Math.abs(tn):0);
+      const st = inc - exp;
+      const bg = SITE_COLORS[i % SITE_COLORS.length];
+      const bd = SITE_BORDERS[i % SITE_BORDERS.length];
+      const rows = [
+        ['Bill Value','#7c3aed',s.total_bill_value],['Pmts/Parties','#0891b2',s.non_supplier_cost],
+        ['Other Cost','#d97706',s.other_cost],['Transfer Net',tn>0?'#059669':tn<0?'#dc2626':'#94a3b8',tn],
+        ['Total Cost','#e11d48',tc],['Gross Received','#059669',s.gross_received],
+        ['Income/Source','#16a34a',s.income_from_source],['Cheque Recv','#0284c7',s.cheque_received],
+        ['Retention','#f59e0b',s.retention_money],
+      ];
+      return `<div style="background:${bg};border:1.5px solid ${bd};border-radius:14px;padding:16px;border-bottom:3px solid ${bd};border-left:4px solid ${bd};">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="background:${bd};color:#fff;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">${s.sl_no||i+1}</div>
+            <strong style="font-size:14px;color:#0f172a">${s.site_name}</strong>
+          </div>
+          <div style="background:${st>=0?'#f0fdf4':'#fff1f2'};border:1px solid ${st>=0?'#bbf7d0':'#fecdd3'};padding:5px 12px;border-radius:8px;font-weight:900;font-size:13px;color:${st>=0?'#059669':'#dc2626'}">${fmt(st)}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;">
+          ${rows.map((r,j) => `<div style="${j<6?'padding-bottom:7px;border-bottom:1px solid rgba(0,0,0,0.06)':''}"><p style="font-size:8px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 2px">${r[0]}</p><p style="font-size:11px;font-weight:800;color:${r[1]};margin:0">${fmt(r[2])}</p></div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Company Report — ${companyName}</title>
+    <style>
+      *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body{font-family:-apple-system,BlinkMacSystemFont,'Inter',Arial,sans-serif;margin:0;padding:0;background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%);min-height:100vh}
+      .wrap{max-width:800px;margin:0 auto;padding:24px}
+      .header{background:#fff;border-radius:16px;padding:20px;margin-bottom:24px;border:1px solid #e2e8f0;border-bottom:3px solid #e2e8f0}
+      .print-btn{background:#0d9488;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:16px}
+      .print-btn:hover{background:#0f766e}
+      @media print{.print-btn{display:none}body{background:#f8fafc}}
+      h1{font-size:22px;font-weight:900;color:#0f172a;margin:0}
+      .meta{font-size:10px;color:#94a3b8;margin-top:4px}
+      .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9}
+      .sum-box{padding:10px 12px;border-radius:10px}
+      .sum-label{font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 3px}
+      .sum-val{font-size:16px;font-weight:900;margin:0}
+      .section-title{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.12em;text-transform:uppercase;margin:24px 0 14px}
+      .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      .site-list{display:flex;flex-direction:column;gap:14px}
+    </style></head>
+    <body><div class="wrap">
+      <button class="print-btn" onclick="window.print()">🖨️ Save as PDF</button>
+      <div class="header">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#14b8a6,#0891b2);display:flex;align-items:center;justify-content:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </div>
+          <div>
+            <p style="font-size:10px;color:#0d9488;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 2px">${companyName}</p>
+            <h1>Company Report</h1>
+            <p class="meta">40-Point Analysis · Site Summary · ${data.period?.from} → ${data.period?.to}</p>
+          </div>
+        </div>
+        <div class="summary">
+          <div class="sum-box" style="background:rgba(5,150,105,0.06);border:1px solid rgba(5,150,105,0.15)"><p class="sum-label">Total Revenue</p><p class="sum-val" style="color:#059669">${fmt(g2.gross_received||0)}</p></div>
+          <div class="sum-box" style="background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.15)"><p class="sum-label">Total Cost</p><p class="sum-val" style="color:#dc2626">${fmt(gtc2)}</p></div>
+          <div class="sum-box" style="background:rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.06);border:1px solid rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.15)"><p class="sum-label">Net Status</p><p class="sum-val" style="color:${gSt2>=0?'#059669':'#dc2626'}">${fmt(gSt2)}</p></div>
+          <div class="sum-box" style="background:rgba(2,132,199,0.06);border:1px solid rgba(2,132,199,0.15)"><p class="sum-label">Active Sites</p><p class="sum-val" style="color:#0284c7">${data.site_table?.length||0}</p></div>
+        </div>
+      </div>
+      <p class="section-title">Part A · 40-Point Analysis</p>
+      <div class="kpi-grid">${kpiHtml}</div>
+      <p class="section-title">Part B · Site Summary</p>
+      <div class="site-list">${siteHtml}</div>
+      <p style="text-align:center;font-size:9px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.15em;margin-top:24px">${companyName} · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · Site Pe</p>
+    </div></body></html>`;
+
+    const pw = window.open('', '_blank');
+    if (!pw) { toast.error('Pop-up blocked — allow pop-ups and try again'); return; }
+    pw.document.write(html);
+    pw.document.close();
+    toast.success('PDF report opened in new tab');
   };
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
