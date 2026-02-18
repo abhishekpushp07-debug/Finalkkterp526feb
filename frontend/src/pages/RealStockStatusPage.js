@@ -86,19 +86,36 @@ const ItemRect = ({ item, unit, mainValue, mainLabel, sites, siteLabel, siteKey,
   );
 };
 
-// ═══ TRANSFER RECT ═══
-const TransferRect = ({ item, qty, value, isTotal }) => (
-  <div className={`bg-white rounded-xl border ${isTotal ? 'border-slate-400 bg-slate-50' : 'border-slate-200'} shadow-sm px-4 py-3 flex items-center justify-between`}>
-    <div className="flex items-center gap-2">
-      {isTotal ? <BarChart3 className="w-4 h-4 text-slate-600" /> : <Package className="w-4 h-4 text-slate-400" />}
-      <span className={`text-sm ${isTotal ? 'font-bold text-slate-800' : 'font-semibold text-slate-700'}`}>{item}</span>
+// ═══ TRANSFER RECT with site breakup ═══
+const TransferRect = ({ item, qty, value, isTotal, toSites, fromSites }) => {
+  const [expanded, setExpanded] = useState(false);
+  const sites = toSites || fromSites || [];
+  return (
+    <div className={`bg-white rounded-xl border ${isTotal ? 'border-slate-400 bg-slate-50' : 'border-slate-200'} shadow-sm overflow-hidden`}>
+      <button type="button" onClick={() => sites.length > 0 && setExpanded(!expanded)} className="w-full px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {isTotal ? <BarChart3 className="w-4 h-4 text-slate-600" /> : <Package className="w-4 h-4 text-slate-400" />}
+          <span className={`text-sm ${isTotal ? 'font-bold text-slate-800' : 'font-semibold text-slate-700'}`}>{item}</span>
+          {sites.length > 0 && <span className="text-[10px] text-slate-400">({sites.length} sites)</span>}
+        </div>
+        <div className="flex gap-6 text-right">
+          {qty !== undefined && <div><p className="text-[10px] text-slate-400">Qty</p><p className="text-xs font-bold">{typeof qty === 'number' ? qty.toLocaleString('en-IN') : qty}</p></div>}
+          <div><p className="text-[10px] text-slate-400">Value</p><p className={`text-sm font-bold ${isTotal ? 'text-slate-900' : 'text-slate-700'}`}>{formatCurrency(value)}</p></div>
+        </div>
+      </button>
+      {expanded && sites.length > 0 && (
+        <div className="px-4 pb-3 border-t border-slate-100 pt-2 space-y-1">
+          {sites.map((s, i) => (
+            <div key={i} className="flex items-center justify-between py-1">
+              <span className="text-xs text-slate-500">{toSites ? 'To' : 'From'}: {s.site}</span>
+              <span className="text-xs font-semibold">{s.qty?.toLocaleString('en-IN')} — {formatCurrency(s.value)}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
-    <div className="flex gap-6 text-right">
-      {qty !== undefined && <div><p className="text-[10px] text-slate-400">Qty</p><p className="text-xs font-bold">{qty.toLocaleString('en-IN')}</p></div>}
-      <div><p className="text-[10px] text-slate-400">Value</p><p className={`text-sm font-bold ${isTotal ? 'text-slate-900' : 'text-slate-700'}`}>{formatCurrency(value)}</p></div>
-    </div>
-  </div>
-);
+  );
+};
 
 // ═══ NET EFFECT RECT ═══
 const NetEffectRect = ({ item, sent, received, net, effect, isTotal }) => (
