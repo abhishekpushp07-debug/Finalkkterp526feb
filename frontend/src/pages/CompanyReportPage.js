@@ -140,22 +140,27 @@ const CompanyReportPage = () => {
           <Shield className="w-4 h-4 text-teal-600" />
           <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Part A: 40-Point Company Analysis</h2>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {displayed.map((k, idx) => {
-            const colors = [
-              'from-rose-500 to-pink-600', 'from-blue-500 to-indigo-600', 'from-emerald-500 to-teal-600', 'from-amber-500 to-orange-600',
-              'from-violet-500 to-purple-600', 'from-cyan-500 to-sky-600', 'from-red-500 to-rose-600', 'from-teal-500 to-emerald-600',
-              'from-fuchsia-500 to-pink-600', 'from-lime-500 to-green-600', 'from-orange-500 to-red-600', 'from-sky-500 to-blue-600',
-              'from-pink-500 to-fuchsia-600', 'from-indigo-500 to-violet-600', 'from-green-500 to-lime-600', 'from-yellow-500 to-amber-600',
+            const palettes = [
+              { bg: 'bg-blue-50', border: 'border-blue-200', num: 'bg-blue-500 text-white', val: 'text-blue-700', label: 'text-blue-600' },
+              { bg: 'bg-emerald-50', border: 'border-emerald-200', num: 'bg-emerald-500 text-white', val: 'text-emerald-700', label: 'text-emerald-600' },
+              { bg: 'bg-amber-50', border: 'border-amber-200', num: 'bg-amber-500 text-white', val: 'text-amber-700', label: 'text-amber-600' },
+              { bg: 'bg-violet-50', border: 'border-violet-200', num: 'bg-violet-500 text-white', val: 'text-violet-700', label: 'text-violet-600' },
+              { bg: 'bg-rose-50', border: 'border-rose-200', num: 'bg-rose-500 text-white', val: 'text-rose-700', label: 'text-rose-600' },
+              { bg: 'bg-teal-50', border: 'border-teal-200', num: 'bg-teal-500 text-white', val: 'text-teal-700', label: 'text-teal-600' },
+              { bg: 'bg-sky-50', border: 'border-sky-200', num: 'bg-sky-500 text-white', val: 'text-sky-700', label: 'text-sky-600' },
+              { bg: 'bg-orange-50', border: 'border-orange-200', num: 'bg-orange-500 text-white', val: 'text-orange-700', label: 'text-orange-600' },
             ];
-            const bg = colors[idx % colors.length];
+            const p = palettes[idx % palettes.length];
+            const isNeg = k.type === 'currency' && k.value < 0;
             return (
-            <div key={k.no} className={`bg-gradient-to-br ${bg} rounded-xl p-3 text-white hover:shadow-lg transition-all hover:-translate-y-0.5 hover:scale-[1.02]`}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center text-[9px] font-bold">{k.no}</span>
-                <p className="text-[10px] text-white/80 truncate">{k.label}</p>
+            <div key={k.no} className={`${p.bg} border ${p.border} rounded-xl p-3.5 hover:shadow-md transition-all`}>
+              <div className="flex items-center gap-2 mb-2">
+                <span className={`w-5 h-5 rounded-full ${p.num} flex items-center justify-center text-[9px] font-bold`}>{k.no}</span>
+                <p className={`text-[11px] ${p.label} font-medium truncate`}>{k.label}</p>
               </div>
-              <p className="text-sm font-bold">
+              <p className={`text-lg font-black ${isNeg ? 'text-red-600' : p.val}`}>
                 {k.type === 'currency' ? formatCurrency(k.value) : k.type === 'percent' ? `${k.value}%` : String(k.value)}
               </p>
             </div>
