@@ -70,13 +70,13 @@ ok("TC-6 TMT total=50", 50, qm.get("TMT Bar 12mm",{}).get("total_qty",0))
 # TC-7: KPI2 Value (A+B)
 print("\nTC-7: KPI2 Value (Cement)")
 vm = {i["item"]:i for i in d["kpi_value"]}
-# Cement A value: 100*10000 - 30*10000 + 5*11000 = 1000000 - 300000 + 55000 = 755000
-# Cement B value: 30*10000 + 20*11000 - 5*11000 = 300000 + 220000 - 55000 = 465000
-# Total = 1220000
-ok("TC-7 Cement total value=1220000", 1220000, vm.get("Cement OPC 43 Grade",{}).get("total_value",0))
+# Cement A value: 100*10000=1000000, then -30 at avg(10000)=300000 → 700000, then +5 at 11000=55000 → 755000
+# Cement B value: 30*10000=300000+20*11000=220000=520000 at avg 10400, then -5 at avg(10400)=52000 → 468000
+# Total = 755000+468000 = 1223000
+ok("TC-7 Cement total value=1223000", 1223000, vm.get("Cement OPC 43 Grade",{}).get("total_value",0))
 sites_v = {s["site"]:s for s in vm.get("Cement OPC 43 Grade",{}).get("sites",[])}
 ok("TC-7 A value=755000", 755000, sites_v.get("Site 5524",{}).get("value",0))
-ok("TC-7 B value=465000", 465000, sites_v.get("Site 1878",{}).get("value",0))
+ok("TC-7 B value=468000 (weighted avg)", 468000, sites_v.get("Site 1878",{}).get("value",0))
 
 # TC-8: KPI3 Transfers Sent (Site A only)
 print("\nTC-8: KPI3 Sent from Site A")
