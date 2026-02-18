@@ -1207,12 +1207,21 @@ async def company_detailed_analysis(
         gross_received = sum(r.get("gross_amount", 0) for r in site_receipts)
         cheque_received = sum(r.get("net_amount", 0) for r in site_receipts)
 
-        # Col 8: Difference (auto-derived)
-        difference = gross_received - cheque_received
+        # ── NEW: Transfer net effect for this site ──
+        site_sent = round(transfer_sent_by_site.get(sid, 0), 2)
+        site_received = round(transfer_received_by_site.get(sid, 0), 2)
+        site_transfer_net = round(site_sent - site_received, 2)
 
-        # Col 9: Status = cheque_received - (total_bill_value + non_supplier_cost)
-        #   Positive = surplus (healthy), Negative = deficit (attention needed)
-        status_value = cheque_received - (total_bill_value + non_supplier_cost)
+        # Col: Status — now includes transfer net effect
+        # If net positive (sent > received) → income to site
+        # If net negative (received > sent) → expense to site
+        transfer_income = site_transfer_net if site_transfer_net > 0 else 0
+        transfer_expense = abs(site_transfer_net) if site_transfer_net < 0 else 0
+        
+        # Status = cheque_received + transfer_income + other_income - (total_bill_value + non_supplier_cost + transfer_expense)
+        adjusted_income = cheque_received + transfer_income + site_other_income
+        adjusted_cost = total_bill_value + non_supplier_cost + transfer_expense
+        status_value = adjusted_income - adjusted_cost
         if gross_received == 0 and total_cost == 0:
             status = "neutral"
             status_label = "No Activity"
