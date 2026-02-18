@@ -1240,8 +1240,16 @@ async def company_detailed_analysis(
             status = "red"
             status_label = "High Deficit"
 
-        # Difference
-        difference = gross_received - cheque_received
+        # Difference = retention money
+        difference = retention_money
+
+        # Total Cost = bill_value + payment_to_parties + other_cost + abs(transfer_net if negative)
+        transfer_expense_abs = abs(site_transfer_net) if site_transfer_net < 0 else 0
+        total_cost = round(total_bill_value + payment_to_parties + site_other_cost + transfer_expense_abs, 2)
+
+        # Status = (cheque_received + transfer_net if green) - total_cost
+        transfer_income_val = site_transfer_net if site_transfer_net > 0 else 0
+        status_value = round((cheque_received + transfer_income_val) - total_cost, 2)
 
         site_rows.append({
             "sl_no": idx + 1,
@@ -1249,19 +1257,20 @@ async def company_detailed_analysis(
             "site_name": site["name"],
             "is_office": is_office,
             "total_bill_value": round(total_bill_value, 2),
-            "non_supplier_cost": round(non_supplier_cost, 2),
+            "non_supplier_cost": round(payment_to_parties, 2),
             "other_cost": round(site_other_cost, 2),
             "transfer_sent": site_sent,
             "transfer_received": site_received,
             "transfer_net_effect": site_transfer_net,
-            "total_cost": round(total_cost, 2),
+            "total_cost": total_cost,
             "gross_received": round(gross_received, 2),
             "cheque_received": round(cheque_received, 2),
-            "difference": round(difference, 2),
+            "retention_money": retention_money,
+            "difference": retention_money,
             "income_from_source": site_other_income,
-            "status": status,
-            "status_label": status_label,
-            "status_value": round(status_value, 2),
+            "status": "green" if status_value >= 0 else ("yellow" if total_cost > 0 and abs(status_value) <= total_cost * 0.2 else "red") if total_cost > 0 or gross_received > 0 else "neutral",
+            "status_label": "Surplus" if status_value >= 0 else "Deficit",
+            "status_value": status_value,
         })
 
     # Sort: execution sites first, office last
