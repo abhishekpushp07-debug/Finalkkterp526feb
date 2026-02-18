@@ -81,6 +81,12 @@ const Layout = () => {
       permission: null
     },
     {
+      path: '/other-income',
+      label: 'Other Income',
+      icon: TrendingUp,
+      permission: null
+    },
+    {
       path: '/outstanding/payables',
       label: 'Payables',
       icon: AlertTriangle,
