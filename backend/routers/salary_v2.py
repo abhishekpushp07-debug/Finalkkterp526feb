@@ -723,8 +723,16 @@ async def reports_catalog(user: dict = Depends(get_current_user)):
 # ═══════════════════════════════════════════
 
 @router.get("/dropdown/staff")
-async def staff_dropdown(user: dict = Depends(get_current_user)):
-    staff = await db.salary_staff.find({"company_id": user["company_id"], "record_type": "staff_master", "status": "active"}, {"_id": 0, "id": 1, "name": 1, "designation": 1}).to_list(1000)
+async def staff_dropdown(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Get staff list. If site_id provided, only staff connected to those sites."""
+    q = {"company_id": user["company_id"], "record_type": "staff_master", "status": "active"}
+    staff = await db.salary_staff.find(q, {"_id": 0, "id": 1, "name": 1, "designation": 1, "site_allocations": 1}).to_list(1000)
+    if site_id:
+        s_ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        staff = [s for s in staff if any(a.get("site_id") in s_ids for a in s.get("site_allocations", []))]
+    # Remove site_allocations from response to keep it clean
+    for s in staff:
+        s.pop("site_allocations", None)
     return {"staff": staff}
 
 
