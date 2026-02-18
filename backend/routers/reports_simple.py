@@ -1090,6 +1090,29 @@ async def company_detailed_analysis(
     for e in other_income_entries:
         other_income_by_site[e.get("site_id", "")] += e.get("total_amount", 0)
 
+    # ── NEW: Site-to-Site Transfer totals (for KPIs 43-45) ──
+    tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
+    if sites_filter:
+        tr_q["$or"] = [{"source_site_id": {"$in": sites_filter}}, {"destination_site_id": {"$in": sites_filter}}]
+    all_transfers = await db.site_transfers_v2.find(tr_q, {"_id": 0, "source_site_id": 1, "destination_site_id": 1, "total_amount": 1, "line_items": 1}).to_list(5000)
+    
+    total_transfer_sent = 0
+    total_transfer_received = 0
+    transfer_sent_by_site = defaultdict(float)
+    transfer_received_by_site = defaultdict(float)
+    for t in all_transfers:
+        val = t.get("total_amount", 0)
+        src = t.get("source_site_id", "")
+        dst = t.get("destination_site_id", "")
+        if not sites_filter or src in sites_filter:
+            total_transfer_sent += val
+            transfer_sent_by_site[src] += val
+        if not sites_filter or dst in sites_filter:
+            total_transfer_received += val
+            transfer_received_by_site[dst] += val
+    
+    transfer_net = round(total_transfer_sent - total_transfer_received, 2)
+
     # ── 40 KPIs ──
     kpis = [
         {"no": 1, "label": "Total Revenue (Govt Receipts)", "value": rev["total"], "type": "currency"},
