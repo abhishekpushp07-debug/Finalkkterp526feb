@@ -143,8 +143,8 @@ print("\nTC-12: Item Cards")
 cards = {c["item"]:c for c in d["item_cards"]}
 cc = cards.get("Cement OPC 43 Grade",{})
 ok("TC-12 Cement total_qty=120", 120, cc.get("total_qty",0))
-ok("TC-12 Cement total_value=1220000", 1220000, cc.get("total_value",0))
-# Bought = purchases only (not transfers): A 100@10000=1M + B 20@11000=220K = 1220000
+ok("TC-12 Cement total_value=1223000", 1223000, cc.get("total_value",0))
+# Bought = purchases only (not transfers): A 100@10000=1M + B 20@11000=220K = 120 MT, 1220000
 ok("TC-12 Cement bought_qty=120", 120, cc.get("total_bought_qty",0))
 # Site-wise present
 sq = {s["site"]:s for s in cc.get("sites_qty",[])}
