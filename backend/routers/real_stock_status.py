@@ -101,8 +101,8 @@ async def real_stock_status(
                 item_movement[key]["outward_value"] += val
 
     # ═══ SITE TRANSFERS (for single-site KPIs) ═══
-    transfer_sent = defaultdict(lambda: {"qty": 0, "value": 0})
-    transfer_received = defaultdict(lambda: {"qty": 0, "value": 0})
+    transfer_sent = defaultdict(lambda: {"qty": 0, "value": 0, "to_sites": defaultdict(lambda: {"qty": 0, "value": 0})})
+    transfer_received = defaultdict(lambda: {"qty": 0, "value": 0, "from_sites": defaultdict(lambda: {"qty": 0, "value": 0})})
 
     if single_site:
         selected_site_id = s_ids[0]
@@ -116,6 +116,7 @@ async def real_stock_status(
         sent_q = {**tr_q, "source_site_id": selected_site_id}
         sent_transfers = await db.site_transfers_v2.find(sent_q, {"_id": 0}).to_list(5000)
         for t in sent_transfers:
+            dest_name = t.get("destination_site_name", site_map.get(t.get("destination_site_id", ""), "?"))
             for li in t.get("line_items", []):
                 iname = li.get("item_name", "")
                 if i_ids:
@@ -124,6 +125,8 @@ async def real_stock_status(
                         continue
                 transfer_sent[iname]["qty"] += li.get("quantity", 0)
                 transfer_sent[iname]["value"] += li.get("amount", 0)
+                transfer_sent[iname]["to_sites"][dest_name]["qty"] += li.get("quantity", 0)
+                transfer_sent[iname]["to_sites"][dest_name]["value"] += li.get("amount", 0)
 
         # Received TO this site
         recv_q = {**tr_q, "destination_site_id": selected_site_id}
