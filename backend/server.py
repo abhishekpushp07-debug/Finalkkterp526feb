@@ -395,6 +395,9 @@ app.include_router(real_stock_router)
 from routers.other_income import router as other_income_router
 app.include_router(other_income_router)
 
+from routers.other_expenses import router as other_expenses_router
+app.include_router(other_expenses_router)
+
 from routers.salary_ctc_reports import router as salary_ctc_router
 app.include_router(salary_ctc_router)
 
