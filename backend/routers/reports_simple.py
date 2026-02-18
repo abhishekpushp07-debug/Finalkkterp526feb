@@ -1520,18 +1520,28 @@ async def company_detailed_analysis(
 
 
     # ── Grand totals ─────────────────────────────────────────────────
+    # P2 net receivables (pending_amount = net_receivable - received so far)
+    p2_deals_all_rec = await db.p2_deals.find(
+        {"company_id": cid}, {"_id": 0, "pending_amount": 1}).to_list(5000)
+    p2_receivables = round(sum(d.get("pending_amount", 0) for d in p2_deals_all_rec), 2)
+
     grand = {
-        "total_bill_value":    sum(r["total_bill_value"]   for r in site_rows),
-        "non_supplier_cost":   sum(r["non_supplier_cost"]  for r in site_rows),
-        "other_cost":          sum(r["other_cost"]         for r in site_rows),
-        "transfer_sent":       sum(r["transfer_sent"]      for r in site_rows),
-        "transfer_received":   sum(r["transfer_received"]  for r in site_rows),
-        "transfer_net_effect": sum(r["transfer_net_effect"]for r in site_rows),
-        "total_cost":          sum(r["total_cost"]         for r in site_rows),
-        "gross_received":      sum(r["gross_received"]     for r in site_rows),
-        "cheque_received":     sum(r["cheque_received"]    for r in site_rows),
-        "retention_money":     sum(r["retention_money"]    for r in site_rows),
-        "income_from_source":  sum(r["income_from_source"] for r in site_rows),
+        "total_bill_value":      sum(r["total_bill_value"]   for r in site_rows),
+        "non_supplier_cost":     sum(r["non_supplier_cost"]  for r in site_rows),
+        "other_cost":            sum(r["other_cost"]         for r in site_rows),
+        "transfer_sent":         sum(r["transfer_sent"]      for r in site_rows),
+        "transfer_received":     sum(r["transfer_received"]  for r in site_rows),
+        "transfer_net_effect":   sum(r["transfer_net_effect"]for r in site_rows),
+        "total_cost":            sum(r["total_cost"]         for r in site_rows),
+        "gross_received":        sum(r["gross_received"]     for r in site_rows),
+        "cheque_received":       sum(r["cheque_received"]    for r in site_rows),
+        "retention_money":       sum(r["retention_money"]    for r in site_rows),
+        "income_from_source":    sum(r["income_from_source"] for r in site_rows),
+        # 3 new company-level fields
+        "p2_receivables":        p2_receivables,
+        "bg_amount":             bg_total_val,
+        "total_loan_amount":     total_loan_amount,
+        "total_interest_paid":   total_interest_paid,
     }
 
     return {
