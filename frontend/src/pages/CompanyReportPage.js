@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
-import { ArrowLeft, BarChart3, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
 import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
