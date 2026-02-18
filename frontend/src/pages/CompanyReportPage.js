@@ -143,14 +143,14 @@ const CompanyReportPage = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {displayed.map((k, idx) => {
             const palettes = [
-              { bg: 'bg-blue-50', border: 'border-blue-200', num: 'bg-blue-500 text-white', val: 'text-blue-700', label: 'text-blue-600' },
-              { bg: 'bg-emerald-50', border: 'border-emerald-200', num: 'bg-emerald-500 text-white', val: 'text-emerald-700', label: 'text-emerald-600' },
-              { bg: 'bg-amber-50', border: 'border-amber-200', num: 'bg-amber-500 text-white', val: 'text-amber-700', label: 'text-amber-600' },
-              { bg: 'bg-violet-50', border: 'border-violet-200', num: 'bg-violet-500 text-white', val: 'text-violet-700', label: 'text-violet-600' },
-              { bg: 'bg-rose-50', border: 'border-rose-200', num: 'bg-rose-500 text-white', val: 'text-rose-700', label: 'text-rose-600' },
-              { bg: 'bg-teal-50', border: 'border-teal-200', num: 'bg-teal-500 text-white', val: 'text-teal-700', label: 'text-teal-600' },
-              { bg: 'bg-sky-50', border: 'border-sky-200', num: 'bg-sky-500 text-white', val: 'text-sky-700', label: 'text-sky-600' },
-              { bg: 'bg-orange-50', border: 'border-orange-200', num: 'bg-orange-500 text-white', val: 'text-orange-700', label: 'text-orange-600' },
+              { bg: 'bg-blue-50', border: 'border-blue-200', num: 'bg-blue-500 text-white', val: 'text-rose-600', label: 'text-blue-600' },
+              { bg: 'bg-emerald-50', border: 'border-emerald-200', num: 'bg-emerald-500 text-white', val: 'text-indigo-700', label: 'text-emerald-600' },
+              { bg: 'bg-amber-50', border: 'border-amber-200', num: 'bg-amber-500 text-white', val: 'text-teal-700', label: 'text-amber-600' },
+              { bg: 'bg-violet-50', border: 'border-violet-200', num: 'bg-violet-500 text-white', val: 'text-orange-600', label: 'text-violet-600' },
+              { bg: 'bg-rose-50', border: 'border-rose-200', num: 'bg-rose-500 text-white', val: 'text-blue-700', label: 'text-rose-600' },
+              { bg: 'bg-teal-50', border: 'border-teal-200', num: 'bg-teal-500 text-white', val: 'text-purple-700', label: 'text-teal-600' },
+              { bg: 'bg-sky-50', border: 'border-sky-200', num: 'bg-sky-500 text-white', val: 'text-emerald-700', label: 'text-sky-600' },
+              { bg: 'bg-orange-50', border: 'border-orange-200', num: 'bg-orange-500 text-white', val: 'text-cyan-700', label: 'text-orange-600' },
             ];
             const p = palettes[idx % palettes.length];
             const isNeg = k.type === 'currency' && k.value < 0;
