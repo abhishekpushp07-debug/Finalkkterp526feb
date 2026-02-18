@@ -89,33 +89,62 @@ const CompanyReportPage = () => {
 
   const kpis = data.kpis || [];
   const displayed = showAllKpis ? kpis : kpis.slice(0, 8);
+  const totalSites = data.site_table?.length || 0;
+  const g = data.grand_totals || {};
+  const gtn = g.transfer_net_effect || 0;
+  const gtc = (g.non_supplier_cost||0)+(g.other_cost||0);
+  const gInc = (g.cheque_received||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
+  const gExp = gtc+(gtn<0?Math.abs(gtn):0);
+  const gStatus = gInc - gExp;
 
   return (
-    <div className="space-y-5" data-testid="company-report-page">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}><ArrowLeft className="w-5 h-5" /></Button>
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600"><BarChart3 className="w-6 h-6 text-white" /></div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Company Report</h1>
-            <p className="text-sm text-slate-500">40-Point Analysis + Site Summary</p>
+    <div className="space-y-6" data-testid="company-report-page">
+      {/* Header Banner */}
+      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-900 rounded-2xl p-6 text-white relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-32 w-40 h-40 bg-cyan-500/10 rounded-full translate-y-1/2" />
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate('/dashboard')} className="p-2 hover:bg-white/10 rounded-lg transition"><ArrowLeft className="w-5 h-5" /></button>
+            <div className="p-3 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 shadow-lg shadow-teal-500/30"><BarChart3 className="w-7 h-7 text-white" /></div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Building2 className="w-4 h-4 text-teal-400" />
+                <span className="text-teal-300 text-sm font-medium">{companyName}</span>
+              </div>
+              <h1 className="text-2xl font-black tracking-tight">Company Report</h1>
+              <p className="text-slate-400 text-sm">40-Point Analysis + Site Summary</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="text-right mr-4">
+              <div className="flex items-center gap-1.5 text-slate-400 text-xs"><Calendar className="w-3.5 h-3.5" />Financial Period</div>
+              <p className="text-sm font-semibold text-white mt-0.5">{data.period?.from} → {data.period?.to}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={exportCSV} className="border-white/20 text-white hover:bg-white/10"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
+            <Button size="sm" variant="outline" onClick={exportPDF} className="border-white/20 text-white hover:bg-white/10"><FileText className="w-4 h-4 mr-1" />PDF</Button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400 bg-slate-100 px-3 py-1 rounded-full">{data.period?.from} → {data.period?.to}</span>
-          <Button size="sm" variant="outline" onClick={exportCSV} data-testid="export-excel"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
-          <Button size="sm" variant="outline" onClick={exportPDF} data-testid="export-pdf"><FileText className="w-4 h-4 mr-1" />PDF</Button>
+        {/* Quick summary bar */}
+        <div className="relative grid grid-cols-4 gap-4 mt-5 pt-4 border-t border-white/10">
+          <div><p className="text-[10px] text-slate-400 uppercase">Total Revenue</p><p className="text-lg font-bold text-emerald-400">{formatCurrency(g.gross_received||0)}</p></div>
+          <div><p className="text-[10px] text-slate-400 uppercase">Total Cost</p><p className="text-lg font-bold text-red-400">{formatCurrency(gtc)}</p></div>
+          <div><p className="text-[10px] text-slate-400 uppercase">Net Status</p><p className={`text-lg font-bold ${gStatus>=0?'text-emerald-400':'text-red-400'}`}>{formatCurrency(gStatus)}</p></div>
+          <div><p className="text-[10px] text-slate-400 uppercase">Sites</p><p className="text-lg font-bold text-cyan-400">{totalSites}</p></div>
         </div>
       </div>
 
       {/* Part A: KPIs */}
       <div>
-        <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part A: 40-Point Company Analysis</h2>
+        <div className="flex items-center gap-2 mb-3">
+          <Shield className="w-4 h-4 text-teal-600" />
+          <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">Part A: 40-Point Company Analysis</h2>
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {displayed.map(k => (
-            <div key={k.no} className="bg-white rounded-xl border border-slate-200 p-3 hover:shadow-sm transition-shadow">
+          {displayed.map((k, idx) => (
+            <div key={k.no} className="bg-white rounded-xl border border-slate-200 p-3 hover:shadow-md transition-all hover:-translate-y-0.5">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-[10px] font-bold text-slate-300">#{k.no}</span>
+                <span className="w-5 h-5 rounded-md bg-slate-100 flex items-center justify-center text-[9px] font-bold text-slate-400">{k.no}</span>
                 <p className="text-[10px] text-slate-500 truncate">{k.label}</p>
               </div>
               <p className={`text-sm font-bold ${k.type === 'currency' && k.value < 0 ? 'text-red-600' : k.color === 'green' ? 'text-emerald-600' : k.color === 'red' ? 'text-red-600' : 'text-slate-900'}`}>
