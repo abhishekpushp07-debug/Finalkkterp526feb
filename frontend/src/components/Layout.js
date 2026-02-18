@@ -87,6 +87,12 @@ const Layout = () => {
       permission: null
     },
     {
+      path: '/other-expenses',
+      label: 'Other Expenses',
+      icon: Wallet,
+      permission: null
+    },
+    {
       path: '/outstanding/payables',
       label: 'Payables',
       icon: AlertTriangle,
