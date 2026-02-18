@@ -91,10 +91,20 @@ async def other_expenses_summary(
 
     # 4. WALLET / ROZNAMCHA EXPENSES
     if not type_filter or "wallet_expense" in type_filter:
-        rq = {"company_id": cid, "entry_date": {"$gte": df, "$lte": dt}}
+        rq = {"company_id": cid}
         if s_ids:
             rq["site_id"] = {"$in": s_ids}
-        roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(50000)
+        roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1, "entry_date": 1, "expense_date": 1}).to_list(50000)
+        # Filter by date if set (handle both entry_date and expense_date fields, and missing dates)
+        if df or dt:
+            filtered = []
+            for e in roz_expenses:
+                d = e.get("entry_date") or e.get("expense_date") or ""
+                if not d:
+                    filtered.append(e)  # Include entries with no date (legacy)
+                elif (not df or d >= df) and (not dt or d <= dt):
+                    filtered.append(e)
+            roz_expenses = filtered
         roz_total = sum(e.get("amount", 0) for e in roz_expenses)
         roz_by_site = defaultdict(float)
         for e in roz_expenses:
