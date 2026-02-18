@@ -1188,25 +1188,31 @@ async def company_detailed_analysis(
 
     part_b_total_bills    = round(part_b_total_bills, 2)
     part_b_total_payments = round(part_b_total_payments, 2)
-    part_b_other_cost     = round(part_b_other_cost, 2)
+    part_b_other_cost     = round(part_b_other_cost, 2)  # DK + Salary + Wallet only (site-level)
+
+    # ── Company-level costs (not site-tagged) ─────────────────────────
+    # Total P2 commission from P2 module (company-wide)
+    total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
+    # Company Other Cost = site-level other costs + company P2 commission + interest paid
+    company_other_cost = round(part_b_other_cost + total_p2_commission + total_interest_paid, 2)
 
     # ── 9. Profit calculations ─────────────────────────────────────────
-    # Non-office totals for Gross Profit
-    bills_excl_office     = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
-    payments_excl_office  = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
-    other_cost_excl_office= sum(r["other_cost"]        for r in site_rows if not r["is_office"])
+    # Non-office totals for Gross Profit (site-level; company P2 + interest deducted separately)
+    bills_excl_office      = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
+    payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
+    other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
 
-    gross_profit = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office, 2)
-    gross_margin_pct = round((gross_profit / gr_net * 100) if gr_net else 0, 1)
+    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_p2_commission - total_interest_paid, 2)
+    gross_margin_pct= round((gross_profit / gr_net * 100) if gr_net else 0, 1)
 
-    net_profit = round(gr_net - part_b_total_bills - part_b_total_payments - part_b_other_cost, 2)
+    net_profit     = round(gr_net - part_b_total_bills - part_b_total_payments - company_other_cost, 2)
     net_margin_pct = round((net_profit / gr_net * 100) if gr_net else 0, 1)
 
     # ── 10. Bills as % of Net Receipt ─────────────────────────────────
     bills_pct_of_receipt = round((part_b_total_bills / gr_net * 100) if gr_net else 0, 1)
 
-    # ── 11. Total Expense (from Part B) ──────────────────────────────
-    total_expense = round(part_b_total_bills + part_b_total_payments + part_b_other_cost, 2)
+    # ── 11. Total Expense (from Part B + company-level) ───────────────
+    total_expense = round(part_b_total_bills + part_b_total_payments + company_other_cost, 2)
 
     # ── 12. FD / BG / Loans ──────────────────────────────────────────
     active_fds = await db.fd_master.find(
