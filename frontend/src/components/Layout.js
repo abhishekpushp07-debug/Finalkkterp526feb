@@ -82,7 +82,7 @@ const Layout = () => {
     },
     {
       path: '/other-income',
-      label: 'Other Income',
+      label: 'Income from Other Source',
       icon: TrendingUp,
       permission: null
     },
