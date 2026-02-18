@@ -107,6 +107,7 @@ const SimpleReportsPage = () => {
   const [report, setReport] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showAllKpis, setShowAllKpis] = useState(false);
   const [parties, setParties] = useState([]);
   const [items, setItems] = useState([]);
   const [banks, setBanks] = useState([]);
