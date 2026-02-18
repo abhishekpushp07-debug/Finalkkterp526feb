@@ -16,7 +16,82 @@ router = APIRouter(prefix="/api/other-income", tags=["Other Income"])
 
 def _now(): return datetime.now(timezone.utc).isoformat()
 
-INCOME_SOURCES = ["Service Income", "Rental Income", "Interest Income", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Other"]
+INCOME_SOURCES = ["Service Income", "Rental Income", "Interest Income", "FD Interest", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Other"]
+
+
+@router.get("/sync-fd-interest")
+async def sync_fd_interest(user: dict = Depends(get_current_user)):
+    """Auto-fetch FD interest and create entries in other_income. Idempotent."""
+    cid = user["company_id"]
+    fds = await db.fd_master.find({"company_id": cid}, {"_id": 0}).to_list(100)
+    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
+    site_map = {s["id"]: s["name"] for s in sites}
+
+    created = 0
+    skipped = 0
+    now_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    for fd in fds:
+        fd_id = fd.get("id", "")
+        principal = fd.get("principal_amount", 0)
+        rate = fd.get("interest_rate", 0)
+        start = fd.get("start_date", "")
+        maturity = fd.get("maturity_date", "")
+        site_id = fd.get("site_id", "")
+        fd_number = fd.get("fd_number", "")
+
+        if not principal or not rate or not start:
+            continue
+
+        # Calculate monthly interest: principal * rate / 100 / 12
+        monthly_interest = round(principal * rate / 100 / 12, 2)
+
+        # Generate entries for each month from start to min(maturity, today)
+        from datetime import date
+        try:
+            s_date = date.fromisoformat(start[:10])
+            end_limit = date.fromisoformat(min(maturity[:10] if maturity else now_date, now_date))
+        except:
+            continue
+
+        current = s_date
+        while current <= end_limit:
+            month_label = current.strftime("%Y-%m")
+            entry_date = f"{month_label}-28"
+
+            # Check if already synced for this FD + month
+            existing = await db.other_income.find_one({
+                "company_id": cid, "auto_source": "fd_interest",
+                "auto_source_id": fd_id, "auto_month": month_label
+            })
+            if existing:
+                skipped += 1
+            else:
+                entry_no = await get_next_number(cid, "other_income", "OI")
+                entry = {
+                    "id": str(uuid.uuid4()), "company_id": cid, "entry_no": entry_no,
+                    "site_id": site_id, "site_name": site_map.get(site_id, ""),
+                    "income_source": "FD Interest",
+                    "received_from": f"FD {fd_number} ({rate}% p.a.)",
+                    "income_date": entry_date,
+                    "payment_mode": "bank", "cash_amount": 0,
+                    "bank_amount": monthly_interest, "total_amount": monthly_interest,
+                    "reference_no": f"FD-{fd_number}-{month_label}",
+                    "remarks": f"Auto: FD {fd_number} monthly interest {month_label}",
+                    "status": "approved",
+                    "auto_source": "fd_interest", "auto_source_id": fd_id, "auto_month": month_label,
+                    "created_by": "system", "created_at": _now(), "updated_at": _now(),
+                }
+                await db.other_income.insert_one(entry)
+                created += 1
+
+            # Move to next month
+            if current.month == 12:
+                current = current.replace(year=current.year + 1, month=1)
+            else:
+                current = current.replace(month=current.month + 1)
+
+    return {"message": f"FD Interest sync complete: {created} new entries, {skipped} already existed", "created": created, "skipped": skipped}
 
 class OtherIncomeCreate(BaseModel):
     site_id: str
