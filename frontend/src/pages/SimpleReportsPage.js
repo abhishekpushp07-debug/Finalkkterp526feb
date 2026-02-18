@@ -268,7 +268,7 @@ const SimpleReportsPage = () => {
 
                 {/* Part B: Site Summary Table */}
                 <div>
-                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part B: Site Summary (9-Column)</h3>
+                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part B: Site Summary (12-Column)</h3>
                   <div className="bg-white border rounded-lg overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm">
