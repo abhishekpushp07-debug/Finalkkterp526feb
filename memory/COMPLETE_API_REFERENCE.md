@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://sitepe-preview.preview.emergentagent.com
-SWAGGER: https://sitepe-preview.preview.emergentagent.com/docs
-OPENAPI: https://sitepe-preview.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://multi-select-phase2.preview.emergentagent.com
+SWAGGER: https://multi-select-phase2.preview.emergentagent.com/docs
+OPENAPI: https://multi-select-phase2.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
