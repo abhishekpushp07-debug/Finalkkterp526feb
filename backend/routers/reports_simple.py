@@ -1436,15 +1436,16 @@ async def company_detailed_analysis(
     profit_bd_incl = [{"site": r["site_name"], "value": r["cheque_received"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
                       for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]))]
     kpis.append({"no": n, "group": "Profit", "label": "Net Profit (Office Included)", "value": net_profit, "type": "currency",
-        "details": detail("Net Receipt (all sites) − Bills (all sites incl. office) − Payments (all sites incl. office) − Other Cost (all sites incl. office)",
-            "Govt Receipts + Bills + Payments + Expenses", "True net profitability including all overhead and office costs.",
+        "details": detail("Net Receipt − Bills (all) − Payments (all) − Other Cost to Company (incl. P2 + Interest)",
+            "Govt Receipts + Bills + Payments + Expenses + P2 + Interest", "True net profitability including all costs, office, P2 commission and interest paid.",
             profit_bd_incl,
             [{"title": "Formula Components", "rows": [
-                {"label": "Net Govt Receipt (all sites)",   "value": gr_net},
-                {"label": "− Total Bills (incl. office)",   "value": -part_b_total_bills},
-                {"label": "− Total Payments (incl. office)","value": -part_b_total_payments},
-                {"label": "− Other Cost (incl. office)",    "value": -part_b_other_cost},
-                {"label": "= NET PROFIT",                   "value": net_profit},
+                {"label": "Net Govt Receipt (all sites)",           "value": gr_net},
+                {"label": "− Total Bills (incl. office)",           "value": -part_b_total_bills},
+                {"label": "− Total Payments (incl. office)",        "value": -part_b_total_payments},
+                {"label": "− Other Cost to Company",                "value": -company_other_cost},
+                {"label": "  (= site costs + P2 + interest)",       "value": ""},
+                {"label": "= NET PROFIT",                           "value": net_profit},
             ]}])}); n += 1
 
     kpis.append({"no": n, "group": "Profit", "label": "Net Margin %", "value": net_margin_pct, "type": "percent",
