@@ -1016,11 +1016,6 @@ async def company_detailed_analysis(
     if active_site_ids:
         bill_q["site_id"] = {"$in": active_site_ids}
     all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(50000)
-    total_bills_all = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in all_bills), 2)
-
-    # Non-office bills separately (for Gross Profit)
-    bills_non_office = round(sum(b.get("grand_total", b.get("total_amount", 0))
-                                 for b in all_bills if b.get("site_id") in non_office_ids), 2)
 
     # ── 3. Dynamic Payments by party_type ──────────────────────────────
     pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
@@ -1029,15 +1024,11 @@ async def company_detailed_analysis(
     all_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(50000)
 
     payments_by_type: dict = defaultdict(float)
-    payments_non_office_by_type: dict = defaultdict(float)
     for p in all_payments:
         pt = p.get("party_type") or "other"
         payments_by_type[pt] += p.get("amount", 0)
-        if p.get("site_id") in non_office_ids:
-            payments_non_office_by_type[pt] += p.get("amount", 0)
 
-    total_payments_all      = round(sum(payments_by_type.values()), 2)
-    total_payments_non_office = round(sum(payments_non_office_by_type.values()), 2)
+    total_payments_all = round(sum(payments_by_type.values()), 2)
 
     # ── 4. Supplier outstanding dues ──────────────────────────────────
     # Party-type dues: bills vs payments
