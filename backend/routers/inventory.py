@@ -87,26 +87,56 @@ async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[s
     return {"stocks": stocks, "total": len(stocks)}
 
 @router.get("/inventory/stock-ledger/{item_id}")
-async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    query = {"company_id": user["company_id"], "items.item_id": item_id}
-    if site_id: query["site_id"] = site_id
+async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, txn_type: Optional[str] = None, user: dict = Depends(get_current_user)):
+    # Find item to get name for matching
+    item = await db.items.find_one({"id": item_id, "company_id": user["company_id"]}, {"_id": 0})
+    item_name = item["name"] if item else ""
+    
+    # Search by BOTH item_id and item_name (some transactions use name only)
+    query = {"company_id": user["company_id"], "$or": [{"items.item_id": item_id}, {"items.item_name": item_name}]}
+    if site_id:
+        ids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
     if from_date: query["txn_date"] = {"$gte": from_date}
     if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
+    if txn_type: query["txn_type"] = txn_type
     txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(5000)
-    item = await db.items.find_one({"id": item_id}, {"_id": 0})
     _txn_sids = {t.get("site_id") for t in txns if t.get("site_id")}
     _txn_sm = {s["id"]: s for s in await db.sites.find({"id": {"$in": list(_txn_sids)}}, {"_id": 0}).to_list(500)} if _txn_sids else {}
+    
+    # Get total stock across all sites
+    stock_records = await db.inventory_stock.find({"company_id": user["company_id"], "$or": [{"item_id": item_id}, {"item_name": item_name}]}, {"_id": 0}).to_list(100)
+    total_stock = sum(s.get("quantity", 0) for s in stock_records)
+    
+    IN_TYPES = {"grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in", "bill_receive"}
+    OUT_TYPES = {"consumption", "transfer_out", "adjustment_minus", "return_out", "issue"}
+    
     entries = []
     running_qty = 0
     for t in txns:
         site = _txn_sm.get(t.get("site_id"))
         for line in t.get("items", []):
-            if line.get("item_id") == item_id:
-                inbound = line.get("quantity", 0) if t["txn_type"] in ("grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in") else 0
-                outbound = line.get("quantity", 0) if t["txn_type"] in ("consumption", "transfer_out", "adjustment_minus", "return_out") else 0
+            if line.get("item_id") == item_id or line.get("item_name") == item_name:
+                qty = abs(line.get("quantity", 0))
+                is_in = t["txn_type"] in IN_TYPES
+                is_out = t["txn_type"] in OUT_TYPES
+                inbound = qty if is_in else 0
+                outbound = qty if is_out else 0
                 running_qty += inbound - outbound
-                entries.append({"date": t["txn_date"], "txn_type": t["txn_type"], "txn_no": t.get("txn_no", ""), "site_name": site["name"] if site else None, "description": t.get("remarks", ""), "inbound": inbound, "outbound": outbound, "balance": running_qty, "rate": line.get("rate", 0), "checked_status": t.get("checked_status", "unchecked")})
-    return {"item": {"id": item_id, "name": item["name"] if item else "?", "unit": item["unit"] if item else "nos"}, "entries": entries, "closing_qty": running_qty}
+                entries.append({
+                    "date": t["txn_date"], "txn_type": t["txn_type"], "txn_no": t.get("txn_no", ""),
+                    "site_id": t.get("site_id", ""), "site_name": site["name"] if site else "",
+                    "description": t.get("remarks", ""),
+                    "qty_in": round(inbound, 3), "qty_out": round(outbound, 3),
+                    "running_balance": round(running_qty, 3),
+                    "rate": line.get("rate", 0),
+                    "amount": round(qty * line.get("rate", 0), 2),
+                    "checked_status": t.get("checked_status", "unchecked"),
+                })
+    return {
+        "item": {"id": item_id, "name": item_name, "unit": item.get("unit", "nos") if item else "nos", "total_stock": round(total_stock, 3)},
+        "ledger": entries, "closing_qty": round(running_qty, 3),
+    }
 
 # ── GRN ──
 
