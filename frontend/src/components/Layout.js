@@ -7,7 +7,7 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy
+  Shield, ClipboardList, Copy, Warehouse
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
