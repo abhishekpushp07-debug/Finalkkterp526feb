@@ -189,52 +189,74 @@ const CompanyReportPage = () => {
           const inc = isGrand ? gInc : ((s.cheque_received||0) + (s.income_from_source||0) + (tn>0?tn:0));
           const exp = isGrand ? gExp : (tc + (tn<0?Math.abs(tn):0));
           const st = isGrand ? gSt : (inc - exp);
-          const colors = ['bg-blue-500','bg-violet-500','bg-teal-500','bg-rose-500','bg-amber-500','bg-indigo-500','bg-cyan-500','bg-emerald-500'];
+          const colors = ['bg-blue-500','bg-violet-500','bg-teal-500','bg-rose-500','bg-amber-500','bg-indigo-500'];
 
-          return (
-            <div className={`relative overflow-hidden ${isGrand ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white' : 'bg-white'}`}
-              style={isGrand ? { borderRadius: '16px' } : { clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)' }}>
-              {!isGrand && <div className="absolute inset-0 border border-slate-200" style={{ clipPath: 'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px)' }} />}
-              <div className="p-5">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-4">
+          const DataItem = ({ label, val, color }) => (
+            <div className="py-2">
+              <p className={`text-[10px] uppercase tracking-wider ${isGrand ? 'text-slate-400' : 'text-slate-400'}`}>{label}</p>
+              <p className={`text-sm font-bold mt-0.5 ${color}`}>{formatCurrency(val || 0)}</p>
+            </div>
+          );
+
+          if (isGrand) {
+            return (
+              <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-6 text-white border border-slate-700 shadow-2xl shadow-slate-900/50">
+                <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-3">
-                    {isGrand ? (
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg"><BarChart3 className="w-5 h-5 text-white" /></div>
-                    ) : (
-                      <div className={`w-10 h-10 rounded-xl ${colors[i % colors.length]} flex items-center justify-center text-white text-lg font-black shadow-md`}>{(s.sl_no || i+1)}</div>
-                    )}
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-teal-500/30"><BarChart3 className="w-6 h-6" /></div>
                     <div>
-                      <p className={`text-lg font-black ${isGrand ? 'text-white' : 'text-slate-800'}`}>{isGrand ? 'GRAND TOTAL' : s.site_name}</p>
-                      {!isGrand && s.is_office && <span className="text-[9px] px-2 py-0.5 bg-amber-200 text-amber-800 rounded-full font-bold">Office</span>}
-                      {isGrand && <p className="text-teal-300 text-xs">All {totalSites} sites combined</p>}
+                      <p className="text-xl font-black">Grand Total — {companyName}</p>
+                      <p className="text-teal-400 text-xs mt-0.5">All {totalSites} sites combined • {data.period?.from} to {data.period?.to}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className={`text-[10px] ${isGrand ? 'text-slate-400' : 'text-slate-400'}`}>Status</p>
-                    <span className={`inline-block px-3 py-1 rounded-full text-sm font-black ${st >= 0 ? (isGrand ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-emerald-100 text-emerald-700 border border-emerald-200') : (isGrand ? 'bg-red-500/20 text-red-300 border border-red-400/30' : 'bg-red-100 text-red-700 border border-red-200')}`}>
-                      {formatCurrency(st)}
-                    </span>
+                    <p className="text-[10px] text-slate-500 uppercase">Net Status</p>
+                    <span className={`inline-block px-4 py-1.5 rounded-xl text-lg font-black mt-1 ${st>=0?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30':'bg-red-500/20 text-red-300 border border-red-500/30'}`}>{formatCurrency(st)}</span>
                   </div>
                 </div>
-                {/* Data Grid */}
-                <div className="grid grid-cols-3 gap-x-6 gap-y-3">
-                  {[
-                    { label: 'Bill Value', val: isGrand ? g.total_bill_value : s.total_bill_value, color: isGrand ? 'text-white' : 'text-slate-800' },
-                    { label: 'Payment to Parties', val: isGrand ? g.non_supplier_cost : s.non_supplier_cost, color: isGrand ? 'text-white' : 'text-slate-800' },
-                    { label: 'Other Cost', val: isGrand ? g.other_cost : s.other_cost, color: isGrand ? 'text-orange-300' : 'text-orange-600' },
-                    { label: 'Site Transfer Net', val: tn, color: tn > 0 ? (isGrand ? 'text-emerald-300' : 'text-emerald-600') : tn < 0 ? (isGrand ? 'text-red-300' : 'text-red-600') : (isGrand ? 'text-slate-400' : 'text-slate-400') },
-                    { label: 'Total Cost', val: tc, color: isGrand ? 'text-white' : 'text-slate-900', bold: true },
-                    { label: 'Gross Received', val: isGrand ? g.gross_received : s.gross_received, color: isGrand ? 'text-white' : 'text-slate-800' },
-                    { label: 'Income from Source', val: isGrand ? g.income_from_source : s.income_from_source, color: isGrand ? 'text-emerald-300' : 'text-emerald-600' },
-                    { label: 'Cheque Received', val: isGrand ? g.cheque_received : s.cheque_received, color: isGrand ? 'text-white' : 'text-slate-800' },
-                    { label: 'Retention Money', val: isGrand ? (g.retention_money||0) : (s.retention_money||0), color: isGrand ? 'text-slate-300' : 'text-slate-500' },
-                  ].map((item, j) => (
-                    <div key={j} className={`${j < 6 ? (isGrand ? 'border-b border-white/10' : 'border-b border-slate-100') : ''} pb-2`}>
-                      <p className={`text-[10px] ${isGrand ? 'text-slate-400' : 'text-slate-400'} uppercase tracking-wide`}>{item.label}</p>
-                      <p className={`text-sm ${item.bold ? 'font-black' : 'font-bold'} ${item.color}`}>{formatCurrency(item.val || 0)}</p>
+                <div className="grid grid-cols-3 gap-x-8 gap-y-1 border-t border-white/10 pt-4">
+                  <DataItem label="Bill Value" val={g.total_bill_value} color="text-white" />
+                  <DataItem label="Payment to Parties" val={g.non_supplier_cost} color="text-white" />
+                  <DataItem label="Other Cost" val={g.other_cost} color="text-orange-300" />
+                  <DataItem label="Site Transfer Net" val={gtn} color={gtn>0?'text-emerald-400':gtn<0?'text-red-400':'text-slate-500'} />
+                  <DataItem label="Total Cost" val={gtc} color="text-white font-black" />
+                  <DataItem label="Gross Received" val={g.gross_received} color="text-white" />
+                  <DataItem label="Income from Source" val={g.income_from_source} color="text-emerald-400" />
+                  <DataItem label="Cheque Received" val={g.cheque_received} color="text-cyan-300" />
+                  <DataItem label="Retention Money" val={g.retention_money} color="text-slate-400" />
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <div className="relative bg-white shadow-md hover:shadow-lg transition-shadow"
+              style={{ clipPath: 'polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px)' }}>
+              <div className="absolute inset-0 border border-slate-200" style={{ clipPath: 'polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px)' }} />
+              <div className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-xl ${colors[i % colors.length]} flex items-center justify-center text-white text-lg font-black shadow-md`}>{s.sl_no || i+1}</div>
+                    <div>
+                      <p className="text-lg font-black text-slate-800">{s.site_name}</p>
+                      {s.is_office && <span className="text-[9px] px-2 py-0.5 bg-amber-200 text-amber-800 rounded-full font-bold">Office</span>}
                     </div>
-                  ))}
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[9px] text-slate-400 uppercase">Status</p>
+                    <span className={`inline-block px-3 py-1 rounded-lg text-sm font-black ${st>=0?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-red-50 text-red-700 border border-red-200'}`}>{formatCurrency(st)}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-x-6 gap-y-1">
+                  <DataItem label="Bill Value" val={s.total_bill_value} color="text-slate-800" />
+                  <DataItem label="Payment to Parties" val={s.non_supplier_cost} color="text-slate-800" />
+                  <DataItem label="Other Cost" val={s.other_cost} color="text-orange-600" />
+                  <DataItem label="Site Transfer Net" val={tn} color={tn>0?'text-emerald-600':tn<0?'text-red-600':'text-slate-400'} />
+                  <DataItem label="Total Cost" val={tc} color="text-slate-900 font-black" />
+                  <DataItem label="Gross Received" val={s.gross_received} color="text-slate-800" />
+                  <DataItem label="Income from Source" val={s.income_from_source} color="text-emerald-600" />
+                  <DataItem label="Cheque Received" val={s.cheque_received} color="text-slate-800" />
+                  <DataItem label="Retention Money" val={s.retention_money} color="text-slate-500" />
                 </div>
               </div>
             </div>
