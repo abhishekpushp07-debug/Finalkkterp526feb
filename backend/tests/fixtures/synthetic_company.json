@@ -1,0 +1,136 @@
+{
+  "company": {
+    "id": "test-co-001",
+    "name": "TestCo Synthetic",
+    "company_code": "TEST",
+    "status": "active"
+  },
+  "sites": [
+    {"id": "site-A", "name": "Site Alpha",   "is_office": false, "status": "active"},
+    {"id": "site-B", "name": "Site Beta",    "is_office": false, "status": "active"},
+    {"id": "site-C", "name": "Site Gamma",   "is_office": false, "status": "active"},
+    {"id": "site-D", "name": "Office HQ",    "is_office": true,  "status": "active"},
+    {"id": "site-X", "name": "Inactive Site","is_office": false, "status": "inactive"}
+  ],
+  "parties": [
+    {"id": "sup-1",  "name": "Supplier One",   "party_type": "supplier",          "opening_balance": 100000, "opening_balance_type": "dr", "status": "active"},
+    {"id": "sup-2",  "name": "Supplier Two",   "party_type": "supplier",          "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
+    {"id": "lab-1",  "name": "Labour Co",      "party_type": "labour_contractor", "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
+    {"id": "sub-1",  "name": "Subcon Ltd",     "party_type": "subcontractor",     "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
+    {"id": "lend-1", "name": "Lender Corp",    "party_type": "lender",            "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"}
+  ],
+  "bills": [
+    {"id": "b1",  "company_id": "test-co-001", "site_id": "site-A", "party_id": "sup-1", "bill_type": "supplier_bill",      "bill_date": "2025-05-01", "total_amount": 1000000, "grand_total": 1180000, "tax_amount": 180000, "checked_status": "checked"},
+    {"id": "b2",  "company_id": "test-co-001", "site_id": "site-A", "party_id": "sup-1", "bill_type": "supplier_bill",      "bill_date": "2025-06-01", "total_amount": 800000,  "grand_total": 944000,  "tax_amount": 144000, "checked_status": "checked"},
+    {"id": "b3",  "company_id": "test-co-001", "site_id": "site-B", "party_id": "sup-2", "bill_type": "supplier_bill",      "bill_date": "2025-07-01", "total_amount": 600000,  "grand_total": 708000,  "tax_amount": 108000, "checked_status": "checked"},
+    {"id": "b4",  "company_id": "test-co-001", "site_id": "site-A", "party_id": "lab-1", "bill_type": "labour_bill",        "bill_date": "2025-05-15", "total_amount": 300000,  "grand_total": 300000,  "tax_amount": 0,      "checked_status": "checked"},
+    {"id": "b5",  "company_id": "test-co-001", "site_id": "site-B", "party_id": "sub-1", "bill_type": "subcontractor_bill", "bill_date": "2025-06-20", "total_amount": 200000,  "grand_total": 200000,  "tax_amount": 0,      "checked_status": "checked"},
+    {"id": "bT",  "company_id": "test-co-001", "site_id": "site-A", "party_id": "site-B","bill_type": "site_transfer_bill", "bill_date": "2025-07-10", "total_amount": 150000,  "grand_total": 150000,  "tax_amount": 0,      "checked_status": "checked"}
+  ],
+  "_expected_bills": {
+    "external_grand_total": 3332000,
+    "comment": "1180000+944000+708000+300000+200000 = 3332000 (bT excluded)",
+    "transfer_total": 150000
+  },
+  "payments": [
+    {"id": "p1", "company_id": "test-co-001", "site_id": "site-A", "party_id": "sup-1", "party_type": "supplier",          "payment_date": "2025-05-20", "amount": 500000, "is_cash": false},
+    {"id": "p2", "company_id": "test-co-001", "site_id": "site-B", "party_id": "sup-2", "party_type": "supplier",          "payment_date": "2025-07-25", "amount": 400000, "is_cash": false},
+    {"id": "p3", "company_id": "test-co-001", "site_id": "site-A", "party_id": "lab-1", "party_type": "labour_contractor", "payment_date": "2025-06-01", "amount": 250000, "is_cash": true}
+  ],
+  "_expected_payments": {
+    "total": 1150000,
+    "supplier": 900000,
+    "non_supplier": 250000
+  },
+  "govt_receipts": [
+    {"id": "r1", "company_id": "test-co-001", "site_id": "site-A", "receipt_date": "2025-06-30", "gross_amount": 2000000, "tds_deduction": 40000, "gst_deduction": 0, "retention_deduction": 100000, "other_deduction": 0, "net_amount": 1860000},
+    {"id": "r2", "company_id": "test-co-001", "site_id": "site-B", "receipt_date": "2025-07-31", "gross_amount": 1500000, "tds_deduction": 30000, "gst_deduction": 0, "retention_deduction": 75000,  "other_deduction": 0, "net_amount": 1395000}
+  ],
+  "_expected_receipts": {
+    "gross": 3500000,
+    "net": 3255000,
+    "tds": 70000,
+    "retention": 175000
+  },
+  "expenses": [
+    {"id": "e1", "company_id": "test-co-001", "site_id": "site-A", "expense_date": "2025-06-10", "expense_type": "fuel",   "category": "Fuel",  "amount": 30000},
+    {"id": "e2", "company_id": "test-co-001", "site_id": "site-B", "expense_date": "2025-07-05", "expense_type": "travel", "category": "Travel","amount": 15000},
+    {"id": "e3", "company_id": "test-co-001", "site_id": "site-A", "expense_date": "2025-06-20", "expense_type": "salary", "category": "Salary","amount": 999999, "_note": "WRONG SOURCE: should NOT be counted in DK"}
+  ],
+  "_expected_dk": {
+    "total": 45000,
+    "comment": "30000+15000 = 45000. e3 (salary) excluded from DK"
+  },
+  "salary_payments": [
+    {"id": "sp1", "company_id": "test-co-001", "staff_id": "staff-1", "amount": 60000,  "payment_date": "2025-06-30"},
+    {"id": "sp2", "company_id": "test-co-001", "staff_id": "staff-2", "amount": 55000,  "payment_date": "2025-07-31"},
+    {"id": "sp3", "company_id": "test-co-001", "staff_id": "staff-1", "amount": 60000,  "payment_date": "2025-08-31"}
+  ],
+  "_expected_salary": {
+    "total": 175000,
+    "comment": "60000+55000+60000 = 175000. From salary_payments. NOT from expenses."
+  },
+  "loans_v2": [
+    {"id": "loan-1", "company_id": "test-co-001", "lender_party_id": "lend-1", "principal_amount": 2000000, "status": "active"}
+  ],
+  "loan_schedule_v2": [
+    {"id": "ls1", "loan_id": "loan-1", "period_end_date": "2025-06-30", "interest_due_final": 20000, "interest_paid": 0},
+    {"id": "ls2", "loan_id": "loan-1", "period_end_date": "2025-07-31", "interest_due_final": 20000, "interest_paid": 0},
+    {"id": "ls3", "loan_id": "loan-1", "period_end_date": "2025-08-31", "interest_due_final": 20000, "interest_paid": 0}
+  ],
+  "_expected_interest": {
+    "total": 60000,
+    "comment": "20000+20000+20000 = 60000. From loan_schedule_v2. NOT interest_entries."
+  },
+  "bg_expenses": [
+    {"id": "bg1", "company_id": "test-co-001", "site_id": "site-A", "expense_date": "2025-06-15", "amount": 12000},
+    {"id": "bg2", "company_id": "test-co-001", "site_id": "site-B", "expense_date": "2025-07-20", "amount": 8000}
+  ],
+  "_expected_bg": {"total": 20000},
+  "roznamcha_expenses": [
+    {"id": "rz1", "company_id": "test-co-001", "site_id": "site-A", "entry_date": "2025-06-05", "amount": 5000, "category": "Food"},
+    {"id": "rz2", "company_id": "test-co-001", "site_id": "site-B", "expense_date": "2025-07-10", "amount": 3000, "category": "Stationary"}
+  ],
+  "_expected_roznamcha": {"total": 8000},
+  "p2_deals": [
+    {"id": "pd1", "company_id": "test-co-001", "site_id": "site-A", "deal_date": "2025-06-01", "bill_amount": 500000, "commission_amount": 25000, "net_receivable_amount": 475000, "status": "OPEN"},
+    {"id": "pd2", "company_id": "test-co-001", "site_id": "site-B", "deal_date": "2025-07-15", "bill_amount": 300000, "commission_amount": 15000, "net_receivable_amount": 285000, "status": "OPEN"}
+  ],
+  "_expected_p2": {"commission_total": 40000},
+  "other_income": [
+    {"id": "oi1", "company_id": "test-co-001", "site_id": "site-A", "income_date": "2025-07-01", "total_amount": 50000}
+  ],
+  "_expected_other_income": {"total": 50000},
+  "_expected_summary": {
+    "net_receipts": 3255000,
+    "other_income": 50000,
+    "total_revenue": 3305000,
+    "bills_external": 3332000,
+    "bills_transfers": 150000,
+    "payments_total": 1150000,
+    "payments_supplier": 900000,
+    "payments_nonsup": 250000,
+    "daily_kharch": 45000,
+    "salary": 175000,
+    "interest": 60000,
+    "bg_charges": 20000,
+    "roznamcha": 8000,
+    "p2_commission": 40000,
+    "overhead": 288000,
+    "_overhead_check": "45000+175000+8000+40000+20000 = 288000",
+    "gross_profit": 2672000,
+    "_gp_check": "3255000 - 3332000 - 250000 - 288000 = -615000 (loss)",
+    "net_profit": -675000,
+    "_np_check": "3305000 - 3332000 - 250000 - 288000 - 60000 = -625000... recalculate",
+    "_recalc_gp": "net_rev(3255000) - bills(3332000) - nsup(250000) - overhead(288000) = -615000",
+    "_recalc_np": "total_rev(3305000) - bills(3332000) - nsup(250000) - overhead(288000) - interest(60000) = -625000",
+    "total_outstanding": {
+      "sup1_due": "(1180000+944000) - 500000 + 100000(OB) = 1724000",
+      "sup2_due": "708000 - 400000 = 308000",
+      "lab1_due": "300000 - 250000 = 50000",
+      "sub1_due": "200000 - 0 = 200000",
+      "total": 2282000,
+      "note": "bT (site_transfer_bill) excluded from outstanding"
+    }
+  }
+}
