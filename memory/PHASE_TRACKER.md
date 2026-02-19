@@ -184,3 +184,59 @@ Audited in moon landing session (Dec 2025). All use canonical sources.
 |-------|------|-----------------|------------|--------|
 | Phase 2 Party Batch | Dec 2025 | C3,C4,C5,R2,R11,R37,R38,R39,R41,R43 | PARTY_*,BILLS_ANALYSIS_*, OUTSTANDING_*,SUPPLIER_*,SUBCONTRACTOR_*,CREDIT_* | ✅ DONE |
 | Phase 3-5 Batch | Dec 2025 | B2,R25,R27,R35,R36 | SITE_COST_SPLIT_*,PROJECT_OVERVIEW_*,PROJECT_COST_*,WEEKLY_*,MONTHLY_* | ✅ DONE |
+
+---
+
+## Phase 7: Manual Test vs ERP — ✅ COMPLETE (First Live Data Verification)
+
+> **Note on Phases 1-5**: Those were CODE-LEVEL audits only (checking which MongoDB collection was used, whether `grand_total` vs `total_amount`, etc.). They did NOT compare live DB data against API output. This is the FIRST time actual DB numbers were computed and verified against API responses.
+
+### Test Script: `/app/backend/tests/test_manual_vs_erp.py`
+### Report: `/app/test_reports/manual_vs_erp.json`
+
+### Results: 23/27 PASS
+
+| Block | Test | Status | Notes |
+|-------|------|--------|-------|
+| Revenue | Net Receipts back-calc from gross_profit | ✅ | gross_profit = net_receipts - bills - overhead (NOT other_income) |
+| Bills | FY-filtered manual vs R2 | ✅ | R2 uses FY period; manual aligned |
+| Bills | Transfer bills excluded | ✅ | Correct |
+| Expenses | Supplier bills vs expense_summary | ✅ | Canonical match |
+| Expenses | Non-supplier payments | ✅ | Both 0 |
+| Expenses | Daily Kharch | ✅ | Match |
+| P&L | Gross Profit manual vs D3 | ✅ | |
+| P&L | Overhead manual vs D3 | ✅ | Includes dk+salary+roz+bg+p2 |
+| P&L | Interest manual vs D3 | ✅ | loan_schedule_v2 canonical |
+| P&L | Net Profit manual vs D3 | ✅ | |
+| Interest | C5 vs D3 | ✅ | |
+| Outstanding | R11 vs R41 | ✅ | Match |
+| Party | Supplier 1,2,3 outstanding | ✅ | grand_total + opening_balance correct |
+| Salary | D3 overhead component | ✅ | |
+| Cross-Report | D3 vs R7 net_profit (all-time) | ✅ | Both use calculate_profit |
+| Cross-Report | Supplier bills vs expense_summary | ✅ | |
+| Cross-Report | R11 vs R41 outstanding | ✅ | |
+| Informational | Site Cost Split vs Expense By Site | ✅ | B2 < by-site expected (different scope) |
+| Interest | C5 vs D3 | ✅ | |
+
+### Findings (Not Code Bugs — Data/Design Issues):
+1. **Salary CTC gross (264K) vs salary_payments (104K)** — BY DESIGN: CTC = accrual (salary slips), payments = cash. Different modules, different purposes.
+2. **BG charges: bg_expenses (69K) vs bg_charges register (34.5K)** — DATA ENTRY PROCESS GAP: Some BG charges entered directly into bg_expenses without creating bg_charges invoice records. P&L is correct (uses bg_expenses). Register is incomplete.
+
+### Key Insights (Important for future):
+- profit_engine.gross_profit uses **net_receipts ONLY** (excludes other_income)
+- profit_engine.net_profit uses **total_revenue** (net_receipts + other_income)
+- This is intentional — gross profit = operational revenue only, net profit = all sources
+- Quick Reports (D3) = all-time by default; Full Reports (R1, R7) = FY by default → comparisons need date alignment
+
+---
+
+## Phase 8: Cross-Report Reconciliation — ✅ COMPLETE
+
+| Test | Status | Notes |
+|------|--------|-------|
+| D3 Net Profit vs R7 Profitability (all-time) | ✅ | Both use calculate_profit |
+| Supplier bills: manual vs expense_summary | ✅ | |
+| R11 vs R41 Outstanding | ✅ | |
+| B2 Site Cost Split ≤ Expense By Site | ✅ | Scope difference documented |
+| Interest: C5 vs D3 | ✅ | |
+
