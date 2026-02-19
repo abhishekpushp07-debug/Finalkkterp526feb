@@ -1,0 +1,2918 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/auth/signup/company",
+    "file": "auth.py",
+    "func": "signup_company"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/signup/employee",
+    "file": "auth.py",
+    "func": "signup_employee"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "file": "auth.py",
+    "func": "login"
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/me",
+    "file": "auth.py",
+    "func": "get_me"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/refresh",
+    "file": "auth.py",
+    "func": "refresh_token"
+  },
+  {
+    "method": "GET",
+    "path": "/api/saved-filters",
+    "file": "auth.py",
+    "func": "list_saved_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/api/saved-filters",
+    "file": "auth.py",
+    "func": "create_saved_filter"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/saved-filters/{filter_id}",
+    "file": "auth.py",
+    "func": "delete_saved_filter"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/widget-settings",
+    "file": "auth.py",
+    "func": "get_widget_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/user/widget-settings",
+    "file": "auth.py",
+    "func": "update_widget_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/pending",
+    "file": "auth.py",
+    "func": "get_pending_users"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users",
+    "file": "auth.py",
+    "func": "get_users"
+  },
+  {
+    "method": "POST",
+    "path": "/api/users/approve",
+    "file": "auth.py",
+    "func": "approve_user"
+  },
+  {
+    "method": "POST",
+    "path": "/api/users/{user_id}/reject",
+    "file": "auth.py",
+    "func": "reject_user"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/users/{user_id}",
+    "file": "auth.py",
+    "func": "update_user"
+  },
+  {
+    "method": "GET",
+    "path": "/api/designations",
+    "file": "auth.py",
+    "func": "get_designations"
+  },
+  {
+    "method": "POST",
+    "path": "/api/designations",
+    "file": "auth.py",
+    "func": "create_designation"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/designations/{designation_id}",
+    "file": "auth.py",
+    "func": "update_designation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/permissions",
+    "file": "auth.py",
+    "func": "get_permissions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/backups",
+    "file": "backup.py",
+    "func": "list_backups"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/run",
+    "file": "backup.py",
+    "func": "run_backup_now"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/restore",
+    "file": "backup.py",
+    "func": "restore_backup"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/restore-yesterday",
+    "file": "backup.py",
+    "func": "restore_yesterday"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/cleanup",
+    "file": "backup.py",
+    "func": "run_cleanup"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/wipe",
+    "file": "backup.py",
+    "func": "production_wipe"
+  },
+  {
+    "method": "GET",
+    "path": "/api/budget/monthly",
+    "file": "budget.py",
+    "func": "get_monthly_budget"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/budget/monthly/{budget_id}",
+    "file": "budget.py",
+    "func": "update_monthly_budget"
+  },
+  {
+    "method": "POST",
+    "path": "/api/budget/categories",
+    "file": "budget.py",
+    "func": "add_custom_category"
+  },
+  {
+    "method": "POST",
+    "path": "/api/budget/recalculate",
+    "file": "budget.py",
+    "func": "recalculate_auto"
+  },
+  {
+    "method": "GET",
+    "path": "/api/budget/categories",
+    "file": "budget.py",
+    "func": "list_categories"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/stats",
+    "file": "dashboard.py",
+    "func": "get_dashboard_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/recent-activity",
+    "file": "dashboard.py",
+    "func": "get_recent_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/analytics",
+    "file": "dashboard.py",
+    "func": "get_dashboard_analytics"
+  },
+  {
+    "method": "POST",
+    "path": "/api/export/report",
+    "file": "export.py",
+    "func": "export_report"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/fd",
+    "file": "fd_bg.py",
+    "func": "create_fd"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/fd",
+    "file": "fd_bg.py",
+    "func": "list_fds"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/fd/{fd_id}",
+    "file": "fd_bg.py",
+    "func": "get_fd"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/fd/{fd_id}/close",
+    "file": "fd_bg.py",
+    "func": "close_fd"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/bg",
+    "file": "fd_bg.py",
+    "func": "create_bg"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/bg",
+    "file": "fd_bg.py",
+    "func": "list_bgs"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/bg/{bg_id}",
+    "file": "fd_bg.py",
+    "func": "get_bg"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/bg/{bg_id}/close",
+    "file": "fd_bg.py",
+    "func": "close_bg"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/bg/{bg_id}/charges",
+    "file": "fd_bg.py",
+    "func": "add_bg_charge"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/bg/{bg_id}/charges",
+    "file": "fd_bg.py",
+    "func": "list_bg_charges"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-summary",
+    "file": "fd_bg_reports.py",
+    "func": "fd_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-maturity",
+    "file": "fd_bg_reports.py",
+    "func": "fd_maturity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-ledger",
+    "file": "fd_bg_reports.py",
+    "func": "fd_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/bg-summary",
+    "file": "fd_bg_reports.py",
+    "func": "bg_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/bg-charges",
+    "file": "fd_bg_reports.py",
+    "func": "bg_charges_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-bg-linked",
+    "file": "fd_bg_reports.py",
+    "func": "fd_bg_linked"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/catalog",
+    "file": "fd_bg_reports.py",
+    "func": "fd_bg_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans",
+    "file": "finance.py",
+    "func": "get_loans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans",
+    "file": "finance.py",
+    "func": "create_loan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans/{loan_id}/interest-entries",
+    "file": "finance.py",
+    "func": "get_interest_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans/{loan_id}/interest-entries",
+    "file": "finance.py",
+    "func": "create_interest_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/staff-advances",
+    "file": "finance.py",
+    "func": "get_staff_advances"
+  },
+  {
+    "method": "POST",
+    "path": "/api/staff-advances",
+    "file": "finance.py",
+    "func": "create_staff_advance"
+  },
+  {
+    "method": "POST",
+    "path": "/api/staff-advances/{advance_id}/settle",
+    "file": "finance.py",
+    "func": "settle_advance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/audit-logs",
+    "file": "finance.py",
+    "func": "get_audit_logs"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/dashboard",
+    "file": "inventory.py",
+    "func": "inventory_dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/items-company",
+    "file": "inventory.py",
+    "func": "items_company"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/stock",
+    "file": "inventory.py",
+    "func": "get_inventory_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/stock-ledger-multi",
+    "file": "inventory.py",
+    "func": "get_stock_ledger_multi"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/grn",
+    "file": "inventory.py",
+    "func": "create_grn"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/consumption",
+    "file": "inventory.py",
+    "func": "create_consumption"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/transfer",
+    "file": "inventory.py",
+    "func": "create_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/transfers",
+    "file": "inventory.py",
+    "func": "get_transfers"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/transfer/{transfer_id}/approve",
+    "file": "inventory.py",
+    "func": "approve_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/adjustment",
+    "file": "inventory.py",
+    "func": "create_adjustment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/transactions",
+    "file": "inventory.py",
+    "func": "get_stock_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/reports/valuation",
+    "file": "inventory.py",
+    "func": "inventory_valuation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/reports/movement",
+    "file": "inventory.py",
+    "func": "inventory_movement"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/inventory/stock/{stock_id}/reorder",
+    "file": "inventory.py",
+    "func": "set_reorder_level"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/filter-options",
+    "file": "kpi_site_transfer.py",
+    "func": "filter_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/1-summary",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/2-site-volume",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_site_volume"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/3-item-register",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_item_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/4-income",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_income"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/5-cost",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/6-valuation-impact",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_valuation_impact"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/7-ageing",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_ageing"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/8-stock-utilization",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_stock_utilization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/catalog",
+    "file": "kpi_site_transfer.py",
+    "func": "kpi_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/lenders",
+    "file": "loans.py",
+    "func": "get_lenders"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2",
+    "file": "loans.py",
+    "func": "list_loans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans-v2",
+    "file": "loans.py",
+    "func": "create_loan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/pnl-interest",
+    "file": "loans.py",
+    "func": "pnl_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}",
+    "file": "loans.py",
+    "func": "get_loan"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/loans-v2/{loan_id}",
+    "file": "loans.py",
+    "func": "update_loan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/schedule",
+    "file": "loans.py",
+    "func": "get_schedule"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/loans-v2/{loan_id}/schedule/{schedule_id}",
+    "file": "loans.py",
+    "func": "override_interest"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans-v2/{loan_id}/disbursements",
+    "file": "loans.py",
+    "func": "add_disbursement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/disbursements",
+    "file": "loans.py",
+    "func": "get_disbursements"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans-v2/{loan_id}/payments",
+    "file": "loans.py",
+    "func": "add_payment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/payments",
+    "file": "loans.py",
+    "func": "get_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/audit",
+    "file": "loans.py",
+    "func": "get_audit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/units",
+    "file": "masters.py",
+    "func": "get_units"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/units",
+    "file": "masters.py",
+    "func": "create_unit"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/units/{unit_id}",
+    "file": "masters.py",
+    "func": "update_unit"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/masters/units/{unit_id}",
+    "file": "masters.py",
+    "func": "delete_unit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/item-categories",
+    "file": "masters.py",
+    "func": "get_item_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/item-categories",
+    "file": "masters.py",
+    "func": "create_item_category"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/item-categories/{category_id}",
+    "file": "masters.py",
+    "func": "update_item_category"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/item-unit-mappings",
+    "file": "masters.py",
+    "func": "get_item_unit_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/item-unit-mappings",
+    "file": "masters.py",
+    "func": "create_item_unit_mapping"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/masters/item-unit-mappings/{mapping_id}",
+    "file": "masters.py",
+    "func": "delete_item_unit_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/item-supplier-mappings",
+    "file": "masters.py",
+    "func": "get_item_supplier_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/item-supplier-mappings",
+    "file": "masters.py",
+    "func": "create_item_supplier_mapping"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/item-supplier-mappings/{mapping_id}",
+    "file": "masters.py",
+    "func": "update_item_supplier_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/site-party-mappings",
+    "file": "masters.py",
+    "func": "get_site_party_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/site-party-mappings",
+    "file": "masters.py",
+    "func": "create_site_party_mapping"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/masters/site-party-mappings/{mapping_id}",
+    "file": "masters.py",
+    "func": "delete_site_party_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/expense-categories",
+    "file": "masters.py",
+    "func": "get_expense_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/expense-categories",
+    "file": "masters.py",
+    "func": "create_expense_category"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/expense-categories/{category_id}",
+    "file": "masters.py",
+    "func": "update_expense_category"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/vehicles",
+    "file": "masters.py",
+    "func": "get_vehicles"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/vehicles",
+    "file": "masters.py",
+    "func": "create_vehicle"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/vehicles/{vehicle_id}",
+    "file": "masters.py",
+    "func": "update_vehicle"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/labour-categories",
+    "file": "masters.py",
+    "func": "get_labour_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/labour-categories",
+    "file": "masters.py",
+    "func": "create_labour_category"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/equipment",
+    "file": "masters.py",
+    "func": "get_equipment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/equipment",
+    "file": "masters.py",
+    "func": "create_equipment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/cost-centers",
+    "file": "masters.py",
+    "func": "get_cost_centers"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/cost-centers",
+    "file": "masters.py",
+    "func": "create_cost_center"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/hsn-codes",
+    "file": "masters.py",
+    "func": "get_hsn_codes"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/hsn-codes",
+    "file": "masters.py",
+    "func": "create_hsn_code"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/departments",
+    "file": "masters.py",
+    "func": "get_departments"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/departments",
+    "file": "masters.py",
+    "func": "create_department"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/rate-contracts",
+    "file": "masters.py",
+    "func": "get_rate_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/rate-contracts",
+    "file": "masters.py",
+    "func": "create_rate_contract"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/items",
+    "file": "masters.py",
+    "func": "smart_item_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/suppliers",
+    "file": "masters.py",
+    "func": "smart_supplier_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/parties",
+    "file": "masters.py",
+    "func": "smart_party_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/vehicles",
+    "file": "masters.py",
+    "func": "smart_vehicle_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/units-for-item/{item_id}",
+    "file": "masters.py",
+    "func": "get_units_for_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/suppliers-for-item/{item_id}",
+    "file": "masters.py",
+    "func": "get_suppliers_for_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/rate",
+    "file": "masters.py",
+    "func": "get_smart_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/expense-categories",
+    "file": "masters.py",
+    "func": "get_expense_categories_for_select"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-expenses/summary",
+    "file": "other_expenses.py",
+    "func": "other_expenses_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-expenses/types",
+    "file": "other_expenses.py",
+    "func": "expense_types"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/sync-fd-interest",
+    "file": "other_income.py",
+    "func": "sync_fd_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/sources",
+    "file": "other_income.py",
+    "func": "get_sources"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/entries",
+    "file": "other_income.py",
+    "func": "list_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/other-income/entries",
+    "file": "other_income.py",
+    "func": "create_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/entries/{entry_id}",
+    "file": "other_income.py",
+    "func": "get_entry"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/other-income/entries/{entry_id}",
+    "file": "other_income.py",
+    "func": "update_entry"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/other-income/entries/{entry_id}",
+    "file": "other_income.py",
+    "func": "delete_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/source-wise",
+    "file": "other_income.py",
+    "func": "report_source_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/all-source",
+    "file": "other_income.py",
+    "func": "report_all_source"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/ledger",
+    "file": "other_income.py",
+    "func": "report_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/catalog",
+    "file": "other_income.py",
+    "func": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/outstanding/payables",
+    "file": "outstanding.py",
+    "func": "outstanding_payables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/outstanding/receivables",
+    "file": "outstanding.py",
+    "func": "outstanding_receivables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/outstanding/receivable-entries",
+    "file": "outstanding.py",
+    "func": "list_receivable_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/outstanding/receivable-entries",
+    "file": "outstanding.py",
+    "func": "create_receivable_entry"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/outstanding/receivable-entries/{entry_id}",
+    "file": "outstanding.py",
+    "func": "update_receivable_entry"
+  },
+  {
+    "method": "POST",
+    "path": "/api/p2/deals",
+    "file": "p2.py",
+    "func": "create_deal"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/deals",
+    "file": "p2.py",
+    "func": "list_deals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/deals/{deal_id}",
+    "file": "p2.py",
+    "func": "get_deal"
+  },
+  {
+    "method": "POST",
+    "path": "/api/p2/deals/{deal_id}/cancel",
+    "file": "p2.py",
+    "func": "cancel_deal"
+  },
+  {
+    "method": "POST",
+    "path": "/api/p2/receipts",
+    "file": "p2.py",
+    "func": "create_receipt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/receipts",
+    "file": "p2.py",
+    "func": "list_receipts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/dashboard",
+    "file": "p2.py",
+    "func": "p2_dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/supplier-summary",
+    "file": "p2.py",
+    "func": "p2_supplier_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/deal-summary",
+    "file": "p2_reports.py",
+    "func": "deal_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/pending",
+    "file": "p2_reports.py",
+    "func": "pending_deals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/receipts",
+    "file": "p2_reports.py",
+    "func": "receipts_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/commission-cost",
+    "file": "p2_reports.py",
+    "func": "commission_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/party-statement",
+    "file": "p2_reports.py",
+    "func": "party_statement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/catalog",
+    "file": "p2_reports.py",
+    "func": "p2_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/payment-types",
+    "file": "payment_types.py",
+    "func": "list_payment_types"
+  },
+  {
+    "method": "POST",
+    "path": "/api/payment-types",
+    "file": "payment_types.py",
+    "func": "create_payment_type"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/payment-types/{type_id}",
+    "file": "payment_types.py",
+    "func": "update_payment_type"
+  },
+  {
+    "method": "POST",
+    "path": "/api/payment-types/seed",
+    "file": "payment_types.py",
+    "func": "seed_payment_types"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profit-settings",
+    "file": "profit_settings.py",
+    "func": "get_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/profit-settings",
+    "file": "profit_settings.py",
+    "func": "update_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profit-settings/reconciliation",
+    "file": "profit_settings.py",
+    "func": "reconciliation_view"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profit-settings/site-profit",
+    "file": "profit_settings.py",
+    "func": "site_wise_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/real-stock-status",
+    "file": "real_stock_status.py",
+    "func": "real_stock_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/summary",
+    "file": "reports_comprehensive.py",
+    "func": "financial_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/bills-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "bills_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/payments-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "payments_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/receipts-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "receipts_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/expenses-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "expenses_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/cash-flow",
+    "file": "reports_comprehensive.py",
+    "func": "cash_flow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/profitability",
+    "file": "reports_comprehensive.py",
+    "func": "profitability"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/budget-variance",
+    "file": "reports_comprehensive.py",
+    "func": "budget_variance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/tax-summary",
+    "file": "reports_comprehensive.py",
+    "func": "tax_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/bank-reconciliation",
+    "file": "reports_comprehensive.py",
+    "func": "bank_reconciliation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/outstanding-payables",
+    "file": "reports_comprehensive.py",
+    "func": "outstanding_payables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/outstanding-receivables",
+    "file": "reports_comprehensive.py",
+    "func": "outstanding_receivables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/stock-summary",
+    "file": "reports_comprehensive.py",
+    "func": "stock_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/movement-summary",
+    "file": "reports_comprehensive.py",
+    "func": "movement_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/grn-register",
+    "file": "reports_comprehensive.py",
+    "func": "grn_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/consumption-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "consumption_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/transfer-register",
+    "file": "reports_comprehensive.py",
+    "func": "transfer_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/reorder-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "reorder_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/abc-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "abc_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/dead-stock",
+    "file": "reports_comprehensive.py",
+    "func": "dead_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/rate-variance",
+    "file": "reports_comprehensive.py",
+    "func": "rate_variance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/supplier-wise-purchase",
+    "file": "reports_comprehensive.py",
+    "func": "supplier_purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/site-wise-stock",
+    "file": "reports_comprehensive.py",
+    "func": "site_wise_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/expiry-tracking",
+    "file": "reports_comprehensive.py",
+    "func": "expiry_tracking"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/overview",
+    "file": "reports_comprehensive.py",
+    "func": "project_overview"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/site-performance",
+    "file": "reports_comprehensive.py",
+    "func": "site_performance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/cost-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "project_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/progress-tracking",
+    "file": "reports_comprehensive.py",
+    "func": "progress_tracking"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/resource-utilization",
+    "file": "reports_comprehensive.py",
+    "func": "resource_utilization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/material-consumption-vs-budget",
+    "file": "reports_comprehensive.py",
+    "func": "material_vs_budget"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/labour-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "labour_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/equipment-utilization",
+    "file": "reports_comprehensive.py",
+    "func": "equipment_utilization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/subcontractor-performance",
+    "file": "reports_comprehensive.py",
+    "func": "subcontractor_performance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/daily-progress",
+    "file": "reports_comprehensive.py",
+    "func": "daily_progress"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/weekly-summary",
+    "file": "reports_comprehensive.py",
+    "func": "weekly_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/monthly-review",
+    "file": "reports_comprehensive.py",
+    "func": "monthly_review"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/supplier-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "supplier_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/ledger/{party_id}",
+    "file": "reports_comprehensive.py",
+    "func": "party_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/subcontractor-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "subcontractor_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/labour-contractor-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "labour_contractor_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/outstanding-summary",
+    "file": "reports_comprehensive.py",
+    "func": "outstanding_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/payment-history",
+    "file": "reports_comprehensive.py",
+    "func": "payment_history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/credit-analysis",
+    "file": "reports_comprehensive.py",
+    "func": "credit_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/new-parties",
+    "file": "reports_comprehensive.py",
+    "func": "new_parties"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/inactive-parties",
+    "file": "reports_comprehensive.py",
+    "func": "inactive_parties"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/rate-comparison",
+    "file": "reports_comprehensive.py",
+    "func": "rate_comparison"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/compliance-status",
+    "file": "reports_comprehensive.py",
+    "func": "compliance_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/transaction-summary",
+    "file": "reports_comprehensive.py",
+    "func": "transaction_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/challan-register",
+    "file": "reports_comprehensive.py",
+    "func": "challan_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/checking-status",
+    "file": "reports_comprehensive.py",
+    "func": "checking_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/approval-workflow",
+    "file": "reports_comprehensive.py",
+    "func": "approval_workflow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/audit-trail",
+    "file": "reports_comprehensive.py",
+    "func": "audit_trail"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/user-activity",
+    "file": "reports_comprehensive.py",
+    "func": "user_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/data-quality",
+    "file": "reports_comprehensive.py",
+    "func": "data_quality"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/document-aging",
+    "file": "reports_comprehensive.py",
+    "func": "document_aging"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/exception-report",
+    "file": "reports_comprehensive.py",
+    "func": "exception_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/compliance-checklist",
+    "file": "reports_comprehensive.py",
+    "func": "compliance_checklist"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/kpi-dashboard",
+    "file": "reports_comprehensive.py",
+    "func": "kpi_dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/mismatch-report",
+    "file": "reports_comprehensive.py",
+    "func": "mismatch_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/summary-dashboard",
+    "file": "reports_comprehensive.py",
+    "func": "operations_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/catalog",
+    "file": "reports_comprehensive.py",
+    "func": "get_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/export/{section}/{report_slug}",
+    "file": "reports_comprehensive.py",
+    "func": "export_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/bills",
+    "file": "reports_detailed.py",
+    "func": "detailed_bills"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/payments",
+    "file": "reports_detailed.py",
+    "func": "detailed_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/receipts",
+    "file": "reports_detailed.py",
+    "func": "detailed_receipts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/challans",
+    "file": "reports_detailed.py",
+    "func": "detailed_challans"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/total-expense",
+    "file": "reports_detailed.py",
+    "func": "detailed_total_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/roznamcha",
+    "file": "reports_detailed.py",
+    "func": "detailed_roznamcha"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/salary-payments",
+    "file": "reports_detailed.py",
+    "func": "detailed_salary_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/other-income",
+    "file": "reports_detailed.py",
+    "func": "detailed_other_income"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/site-transfers",
+    "file": "reports_detailed.py",
+    "func": "detailed_site_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/p2-deals",
+    "file": "reports_detailed.py",
+    "func": "detailed_p2_deals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/loans",
+    "file": "reports_detailed.py",
+    "func": "detailed_loans"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/fd-bg",
+    "file": "reports_detailed.py",
+    "func": "detailed_fd_bg"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/inventory-transactions",
+    "file": "reports_detailed.py",
+    "func": "detailed_inventory_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/party-types",
+    "file": "reports_detailed.py",
+    "func": "party_type_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/expense-categories",
+    "file": "reports_detailed.py",
+    "func": "expense_categories_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/income-sources",
+    "file": "reports_detailed.py",
+    "func": "income_source_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/staff",
+    "file": "reports_detailed.py",
+    "func": "staff_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/items",
+    "file": "reports_detailed.py",
+    "func": "item_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/roznamcha-categories",
+    "file": "reports_detailed.py",
+    "func": "roznamcha_categories"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/catalog",
+    "file": "reports_detailed.py",
+    "func": "detailed_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/summary",
+    "file": "reports_expense.py",
+    "func": "expense_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/by-site",
+    "file": "reports_expense.py",
+    "func": "expense_by_site"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/by-category",
+    "file": "reports_expense.py",
+    "func": "expense_by_category"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/monthly-trend",
+    "file": "reports_expense.py",
+    "func": "expense_monthly_trend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/cash-vs-accrual",
+    "file": "reports_expense.py",
+    "func": "expense_cash_vs_accrual"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/top-expenses",
+    "file": "reports_expense.py",
+    "func": "top_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/by-party",
+    "file": "reports_expense.py",
+    "func": "expense_by_party"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/checking-status",
+    "file": "reports_expense.py",
+    "func": "expense_checking"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/daily",
+    "file": "reports_expense.py",
+    "func": "expense_daily"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/budget-vs-actual",
+    "file": "reports_expense.py",
+    "func": "expense_budget"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/catalog",
+    "file": "reports_expense.py",
+    "func": "expense_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/valuation",
+    "file": "reports_inventory.py",
+    "func": "stock_valuation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/movement",
+    "file": "reports_inventory.py",
+    "func": "stock_movement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/low-stock",
+    "file": "reports_inventory.py",
+    "func": "low_stock_alert"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/by-item",
+    "file": "reports_inventory.py",
+    "func": "stock_by_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/by-site",
+    "file": "reports_inventory.py",
+    "func": "stock_by_site"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/rate-history",
+    "file": "reports_inventory.py",
+    "func": "rate_history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/supplier-purchase",
+    "file": "reports_inventory.py",
+    "func": "supplier_purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/consumption",
+    "file": "reports_inventory.py",
+    "func": "consumption_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/dead-stock",
+    "file": "reports_inventory.py",
+    "func": "dead_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/transfers",
+    "file": "reports_inventory.py",
+    "func": "transfer_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/catalog",
+    "file": "reports_inventory.py",
+    "func": "inventory_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/dues-summary",
+    "file": "reports_legacy.py",
+    "func": "report_dues_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/bill-register",
+    "file": "reports_legacy.py",
+    "func": "report_bill_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/payment-register",
+    "file": "reports_legacy.py",
+    "func": "report_payment_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/expense-register",
+    "file": "reports_legacy.py",
+    "func": "report_expense_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/site-profit",
+    "file": "reports_legacy.py",
+    "func": "report_site_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/party-outstanding",
+    "file": "reports_legacy.py",
+    "func": "report_party_outstanding"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/bank-book",
+    "file": "reports_legacy.py",
+    "func": "report_bank_book"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/checking-summary",
+    "file": "reports_legacy.py",
+    "func": "report_checking_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/challan-register",
+    "file": "reports_legacy.py",
+    "func": "report_challan_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/export/excel",
+    "file": "reports_legacy.py",
+    "func": "export_report_excel"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/export/pdf",
+    "file": "reports_legacy.py",
+    "func": "export_report_pdf"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/due-summary",
+    "file": "reports_simple.py",
+    "func": "a1_supplier_due_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/transactions",
+    "file": "reports_simple.py",
+    "func": "a2_supplier_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/item-spend",
+    "file": "reports_simple.py",
+    "func": "a3_supplier_item_spend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/rate-compare",
+    "file": "reports_simple.py",
+    "func": "a4_supplier_rate_compare"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/unchecked",
+    "file": "reports_simple.py",
+    "func": "a5_supplier_unchecked"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/money-snapshot",
+    "file": "reports_simple.py",
+    "func": "b1_site_money_snapshot"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/cost-split",
+    "file": "reports_simple.py",
+    "func": "b2_site_cost_split"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/material-summary",
+    "file": "reports_simple.py",
+    "func": "b3_site_material_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/due-snapshot",
+    "file": "reports_simple.py",
+    "func": "b4_site_due_snapshot"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/unchecked-control",
+    "file": "reports_simple.py",
+    "func": "b5_site_unchecked_control"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/party-summary",
+    "file": "reports_simple.py",
+    "func": "c1_party_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/transactions",
+    "file": "reports_simple.py",
+    "func": "c2_party_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/staff-advance",
+    "file": "reports_simple.py",
+    "func": "c3_staff_advance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/labour-subcontract",
+    "file": "reports_simple.py",
+    "func": "c4_labour_subcontract"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/lender-interest",
+    "file": "reports_simple.py",
+    "func": "c5_lender_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/money-summary",
+    "file": "reports_simple.py",
+    "func": "d1_company_money_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/gross-profit",
+    "file": "reports_simple.py",
+    "func": "d2_gross_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/net-profit",
+    "file": "reports_simple.py",
+    "func": "d3_net_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/where-money-went",
+    "file": "reports_simple.py",
+    "func": "d4_where_money_went"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/cashflow",
+    "file": "reports_simple.py",
+    "func": "d5_cashflow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/summary",
+    "file": "reports_simple.py",
+    "func": "e1_payment_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/by-bank",
+    "file": "reports_simple.py",
+    "func": "e2_by_bank"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/by-party-type",
+    "file": "reports_simple.py",
+    "func": "e3_by_party_type"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/due-vs-paid",
+    "file": "reports_simple.py",
+    "func": "e4_due_vs_paid"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/recent",
+    "file": "reports_simple.py",
+    "func": "e5_recent_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/detailed-analysis",
+    "file": "reports_simple.py",
+    "func": "company_detailed_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/partb-drilldown",
+    "file": "reports_simple.py",
+    "func": "partb_drilldown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/party-individual-aggregate",
+    "file": "reports_simple.py",
+    "func": "party_individual_aggregate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/concurrent-suppliers",
+    "file": "reports_simple.py",
+    "func": "concurrent_suppliers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/concurrent-parties",
+    "file": "reports_simple.py",
+    "func": "concurrent_parties"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/supplier-aggregate",
+    "file": "reports_simple.py",
+    "func": "supplier_aggregate_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/catalog",
+    "file": "reports_simple.py",
+    "func": "simple_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/summary",
+    "file": "reports_site_transfer.py",
+    "func": "transfer_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/in-transit",
+    "file": "reports_site_transfer.py",
+    "func": "in_transit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/by-source",
+    "file": "reports_site_transfer.py",
+    "func": "by_source"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/by-destination",
+    "file": "reports_site_transfer.py",
+    "func": "by_destination"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/by-item",
+    "file": "reports_site_transfer.py",
+    "func": "by_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/register",
+    "file": "reports_site_transfer.py",
+    "func": "transfer_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/value-impact",
+    "file": "reports_site_transfer.py",
+    "func": "value_impact"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/warehouse-movement",
+    "file": "reports_site_transfer.py",
+    "func": "warehouse_movement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/delayed-receipts",
+    "file": "reports_site_transfer.py",
+    "func": "delayed_receipts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/exceptions",
+    "file": "reports_site_transfer.py",
+    "func": "transfer_exceptions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/catalog",
+    "file": "reports_site_transfer.py",
+    "func": "catalog"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/wallets",
+    "file": "roznamcha.py",
+    "func": "create_wallet"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/wallets",
+    "file": "roznamcha.py",
+    "func": "list_wallets"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/wallets/{wallet_id}",
+    "file": "roznamcha.py",
+    "func": "get_wallet"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/roznamcha/wallets/{wallet_id}",
+    "file": "roznamcha.py",
+    "func": "update_wallet"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/roznamcha/wallets/{wallet_id}/toggle",
+    "file": "roznamcha.py",
+    "func": "toggle_wallet"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/transfer",
+    "file": "roznamcha.py",
+    "func": "create_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/expense",
+    "file": "roznamcha.py",
+    "func": "create_expense_debit"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/adjustment",
+    "file": "roznamcha.py",
+    "func": "create_adjustment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/ledger/{wallet_id}",
+    "file": "roznamcha.py",
+    "func": "get_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/expenses",
+    "file": "roznamcha.py",
+    "func": "list_expenses"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/expenses/{expense_id}/check",
+    "file": "roznamcha.py",
+    "func": "check_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/expense-categories",
+    "file": "roznamcha.py",
+    "func": "get_expense_categories"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/wallet-balances",
+    "file": "roznamcha_reports.py",
+    "func": "wallet_balances"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/transfers-summary",
+    "file": "roznamcha_reports.py",
+    "func": "transfers_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/site-expenses",
+    "file": "roznamcha_reports.py",
+    "func": "site_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/staff-expenses",
+    "file": "roznamcha_reports.py",
+    "func": "staff_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/pending-expenses",
+    "file": "roznamcha_reports.py",
+    "func": "pending_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/catalog",
+    "file": "roznamcha_reports.py",
+    "func": "catalog"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary/entries",
+    "file": "salary.py",
+    "func": "create_salary_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary/entries",
+    "file": "salary.py",
+    "func": "list_salary_entries"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary/site-resolution/{staff_party_id}",
+    "file": "salary.py",
+    "func": "get_salary_site_resolution"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/site-wise",
+    "file": "salary_ctc_reports.py",
+    "func": "ctc_site_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/month-wise",
+    "file": "salary_ctc_reports.py",
+    "func": "ctc_month_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/period-wise",
+    "file": "salary_ctc_reports.py",
+    "func": "ctc_period_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/catalog",
+    "file": "salary_ctc_reports.py",
+    "func": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/home-kpis",
+    "file": "salary_v2.py",
+    "func": "salary_home_kpis"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/staff",
+    "file": "salary_v2.py",
+    "func": "create_staff"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/staff/{staff_id}",
+    "file": "salary_v2.py",
+    "func": "get_staff"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/salary-v2/staff/{staff_id}",
+    "file": "salary_v2.py",
+    "func": "update_staff"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/salary-v2/staff/{staff_id}",
+    "file": "salary_v2.py",
+    "func": "delete_staff"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/templates",
+    "file": "salary_v2.py",
+    "func": "list_templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/templates",
+    "file": "salary_v2.py",
+    "func": "create_template"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/salary-v2/templates/{template_id}",
+    "file": "salary_v2.py",
+    "func": "update_template"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/salary-v2/templates/{template_id}",
+    "file": "salary_v2.py",
+    "func": "delete_template"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/payroll/run",
+    "file": "salary_v2.py",
+    "func": "run_payroll"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/slips",
+    "file": "salary_v2.py",
+    "func": "list_slips"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/slips/{slip_id}",
+    "file": "salary_v2.py",
+    "func": "get_slip"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/salary-v2/slips/{slip_id}",
+    "file": "salary_v2.py",
+    "func": "update_slip"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/slips/{slip_id}/lock",
+    "file": "salary_v2.py",
+    "func": "lock_slip"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/slips/{slip_id}/unlock",
+    "file": "salary_v2.py",
+    "func": "unlock_slip"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/payments",
+    "file": "salary_v2.py",
+    "func": "create_salary_payment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/payments",
+    "file": "salary_v2.py",
+    "func": "list_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ledger/{staff_id}",
+    "file": "salary_v2.py",
+    "func": "staff_salary_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/salary-register",
+    "file": "salary_v2.py",
+    "func": "report_salary_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/site-cost-summary",
+    "file": "salary_v2.py",
+    "func": "report_site_cost_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/staff-ledger-summary",
+    "file": "salary_v2.py",
+    "func": "report_staff_ledger_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/payment-status",
+    "file": "salary_v2.py",
+    "func": "report_payment_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/components-breakdown",
+    "file": "salary_v2.py",
+    "func": "report_components_breakdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/designation-summary",
+    "file": "salary_v2.py",
+    "func": "report_designation_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/total-report",
+    "file": "salary_v2.py",
+    "func": "report_total"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/catalog",
+    "file": "salary_v2.py",
+    "func": "reports_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/dropdown/staff",
+    "file": "salary_v2.py",
+    "func": "staff_dropdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/dropdown/months",
+    "file": "salary_v2.py",
+    "func": "months_dropdown"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers",
+    "file": "site_transfers.py",
+    "func": "create_site_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/approve",
+    "file": "site_transfers.py",
+    "func": "approve_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/dispatch",
+    "file": "site_transfers.py",
+    "func": "dispatch_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/receive",
+    "file": "site_transfers.py",
+    "func": "receive_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/close",
+    "file": "site_transfers.py",
+    "func": "close_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/quick-complete",
+    "file": "site_transfers.py",
+    "func": "quick_complete_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers",
+    "file": "site_transfers.py",
+    "func": "list_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/available-stock/{site_id}",
+    "file": "site_transfers.py",
+    "func": "get_site_available_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/latest-purchase-rate/{item_id}",
+    "file": "site_transfers.py",
+    "func": "get_latest_purchase_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/{transfer_id}",
+    "file": "site_transfers.py",
+    "func": "get_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/income-from-transfers",
+    "file": "site_transfers.py",
+    "func": "income_from_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/cost-from-transfers",
+    "file": "site_transfers.py",
+    "func": "cost_from_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/transfer-summary",
+    "file": "site_transfers.py",
+    "func": "transfer_accounting_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/valuation-report",
+    "file": "site_transfers.py",
+    "func": "transfer_valuation_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/stock-count/sessions",
+    "file": "stock_count.py",
+    "func": "list_stock_counts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/stock-count/sessions/{session_id}",
+    "file": "stock_count.py",
+    "func": "get_stock_count"
+  },
+  {
+    "method": "POST",
+    "path": "/api/stock-count/sessions",
+    "file": "stock_count.py",
+    "func": "create_stock_count"
+  },
+  {
+    "method": "POST",
+    "path": "/api/stock-count/sessions/{session_id}/approve",
+    "file": "stock_count.py",
+    "func": "approve_stock_count"
+  },
+  {
+    "method": "GET",
+    "path": "/api/stock-count/site-stock/{site_id}",
+    "file": "stock_count.py",
+    "func": "get_site_stock_for_count"
+  },
+  {
+    "method": "GET",
+    "path": "/api/challans",
+    "file": "transactions.py",
+    "func": "get_challans"
+  },
+  {
+    "method": "GET",
+    "path": "/api/challans/{challan_id}",
+    "file": "transactions.py",
+    "func": "get_challan"
+  },
+  {
+    "method": "POST",
+    "path": "/api/challans",
+    "file": "transactions.py",
+    "func": "create_challan"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/challans/{challan_id}",
+    "file": "transactions.py",
+    "func": "update_challan"
+  },
+  {
+    "method": "POST",
+    "path": "/api/challans/{challan_id}/approve",
+    "file": "transactions.py",
+    "func": "approve_challan"
+  },
+  {
+    "method": "POST",
+    "path": "/api/challans/{challan_id}/convert-to-bill",
+    "file": "transactions.py",
+    "func": "convert_challan_to_bill"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bills",
+    "file": "transactions.py",
+    "func": "get_bills"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bills/{bill_id}",
+    "file": "transactions.py",
+    "func": "get_bill"
+  },
+  {
+    "method": "POST",
+    "path": "/api/bills",
+    "file": "transactions.py",
+    "func": "create_bill"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/bills/{bill_id}",
+    "file": "transactions.py",
+    "func": "update_bill"
+  },
+  {
+    "method": "GET",
+    "path": "/api/payments",
+    "file": "transactions.py",
+    "func": "get_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/payments/{payment_id}",
+    "file": "transactions.py",
+    "func": "get_payment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/payments",
+    "file": "transactions.py",
+    "func": "create_payment"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/payments/{payment_id}",
+    "file": "transactions.py",
+    "func": "update_payment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expenses",
+    "file": "transactions.py",
+    "func": "get_expenses"
+  },
+  {
+    "method": "POST",
+    "path": "/api/expenses",
+    "file": "transactions.py",
+    "func": "create_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expenses/{expense_id}",
+    "file": "transactions.py",
+    "func": "get_expense"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/expenses/{expense_id}",
+    "file": "transactions.py",
+    "func": "update_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/govt-receipts",
+    "file": "transactions.py",
+    "func": "get_govt_receipts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/govt-receipts",
+    "file": "transactions.py",
+    "func": "create_govt_receipt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checking/pending",
+    "file": "transactions.py",
+    "func": "get_pending_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checking/{module}/{entry_id}/verify",
+    "file": "transactions.py",
+    "func": "verify_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ledgers/{party_id}",
+    "file": "transactions.py",
+    "func": "get_party_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ledgers/{party_id}/export/{fmt}",
+    "file": "transactions.py",
+    "func": "export_party_ledger"
+  },
+  {
+    "method": "POST",
+    "path": "/api/upload",
+    "file": "uploads.py",
+    "func": "upload_file"
+  },
+  {
+    "method": "POST",
+    "path": "/api/{module}/{entity_id}/attachments",
+    "file": "uploads.py",
+    "func": "add_attachment"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/{module}/{entity_id}/attachments/{filename}",
+    "file": "uploads.py",
+    "func": "remove_attachment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/files/{company_id}/{filename}",
+    "file": "uploads.py",
+    "func": "serve_file"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/site-stages-dropdown/{site_id}",
+    "file": "work_programme.py",
+    "func": "site_stages_dropdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}",
+    "file": "work_programme.py",
+    "func": "check_stage_material"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/stage-materials/quick-add",
+    "file": "work_programme.py",
+    "func": "quick_add_stage_material"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/site-config",
+    "file": "work_programme.py",
+    "func": "get_site_config"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/work-programme/site-config",
+    "file": "work_programme.py",
+    "func": "save_site_config"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages",
+    "file": "work_programme.py",
+    "func": "list_stages"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/stages",
+    "file": "work_programme.py",
+    "func": "list_stages_by_path"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/schedule-summary",
+    "file": "work_programme.py",
+    "func": "schedule_summary"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/stages",
+    "file": "work_programme.py",
+    "func": "create_stage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}",
+    "file": "work_programme.py",
+    "func": "get_stage"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/work-programme/stages/{stage_id}",
+    "file": "work_programme.py",
+    "func": "update_stage"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/work-programme/stages/{stage_id}",
+    "file": "work_programme.py",
+    "func": "delete_stage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}/plan-monthly",
+    "file": "work_programme.py",
+    "func": "get_plan_monthly"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/work-programme/stages/{stage_id}/plan-monthly",
+    "file": "work_programme.py",
+    "func": "save_plan_monthly"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/timeline-grid",
+    "file": "work_programme.py",
+    "func": "get_timeline_grid"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}/achieved-monthly",
+    "file": "work_programme.py",
+    "func": "get_achieved_monthly"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/work-programme/stages/{stage_id}/achieved-monthly",
+    "file": "work_programme.py",
+    "func": "save_achieved_monthly"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/progress-snapshot",
+    "file": "work_programme.py",
+    "func": "progress_snapshot"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}/materials",
+    "file": "work_programme.py",
+    "func": "list_stage_materials"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/stages/{stage_id}/materials",
+    "file": "work_programme.py",
+    "func": "add_stage_material"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/work-programme/stages/{stage_id}/materials/{material_id}",
+    "file": "work_programme.py",
+    "func": "update_stage_material"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/work-programme/stages/{stage_id}/materials/{material_id}",
+    "file": "work_programme.py",
+    "func": "delete_stage_material"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/materials/recalc-executed",
+    "file": "work_programme.py",
+    "func": "recalc_executed_from_inventory"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/materials/manual-executed",
+    "file": "work_programme.py",
+    "func": "manual_executed_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/helpers/site-achieved-suggestion",
+    "file": "work_programme.py",
+    "func": "site_achieved_suggestion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/helpers/latest-rate",
+    "file": "work_programme.py",
+    "func": "helper_latest_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/inventory-match",
+    "file": "work_programme.py",
+    "func": "inventory_match"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/templates",
+    "file": "work_programme.py",
+    "func": "list_templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/templates",
+    "file": "work_programme.py",
+    "func": "create_template"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/apply-template/{template_id}",
+    "file": "work_programme.py",
+    "func": "apply_template"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/alerts",
+    "file": "work_programme.py",
+    "func": "get_alerts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/approvals",
+    "file": "work_programme.py",
+    "func": "list_approvals"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/auto-progress",
+    "file": "work_programme.py",
+    "func": "auto_progress"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/cascade-check",
+    "file": "work_programme.py",
+    "func": "cascade_check"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/run-alerts",
+    "file": "work_programme.py",
+    "func": "run_alerts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/catalog",
+    "file": "work_programme_reports.py",
+    "func": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S1-stock-vs-planned",
+    "file": "work_programme_reports.py",
+    "func": "s1_stock_vs_planned"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S2-upcoming-need",
+    "file": "work_programme_reports.py",
+    "func": "s2_upcoming_need"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S3-availability-risk",
+    "file": "work_programme_reports.py",
+    "func": "s3_availability_risk"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S4-movement-variance",
+    "file": "work_programme_reports.py",
+    "func": "s4_movement_variance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S5-excess-stock",
+    "file": "work_programme_reports.py",
+    "func": "s5_excess_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/T1-planned-vs-achieved",
+    "file": "work_programme_reports.py",
+    "func": "t1_planned_vs_achieved"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/T2-slippage",
+    "file": "work_programme_reports.py",
+    "func": "t2_slippage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/M1-target-vs-executed",
+    "file": "work_programme_reports.py",
+    "func": "m1_target_vs_executed"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/M2-material-by-stage",
+    "file": "work_programme_reports.py",
+    "func": "m2_material_by_stage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/M3-monthly-trend",
+    "file": "work_programme_reports.py",
+    "func": "m3_monthly_trend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/R1-stage-stock-summary",
+    "file": "work_programme_reports.py",
+    "func": "r1_stage_stock_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/R2-stage-material-inflow",
+    "file": "work_programme_reports.py",
+    "func": "r2_stage_material_inflow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/R3-stage-consumption-vs-target",
+    "file": "work_programme_reports.py",
+    "func": "r3_stage_consumption_vs_target"
+  }
+]
