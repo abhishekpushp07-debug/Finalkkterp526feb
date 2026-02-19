@@ -1,0 +1,351 @@
+{
+  "run_at": "2026-02-19T21:43:11.301829+00:00",
+  "total": 38,
+  "passed": 30,
+  "failed": 8,
+  "skipped": 0,
+  "results": [
+    {
+      "report": "A1:supplier-due-summary",
+      "field": "total_bills (must use grand_total)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": "bills = grand_total WHERE bill_type != site_transfer_bill"
+    },
+    {
+      "report": "B1:site-money-snapshot",
+      "field": "received (must use net_amount)",
+      "status": "PASS",
+      "expected": 6370000.0,
+      "actual": 6370000.0,
+      "diff": 0.0,
+      "note": "received = SUM(govt_receipts.net_amount)"
+    },
+    {
+      "report": "B2:site-cost-split",
+      "field": "material (must use grand_total, excl salary)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": "supplier_bill grand_total sum"
+    },
+    {
+      "report": "C1:party-summary",
+      "field": "total_bills (must use grand_total)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": "grand_total, excl site_transfer_bill"
+    },
+    {
+      "report": "C5:lender-interest",
+      "field": "total_interest_due (must use loan_schedule_v2)",
+      "status": "PASS",
+      "expected": 1787671.27,
+      "actual": 1787671.27,
+      "diff": 0.0,
+      "note": "CANONICAL: loan_schedule_v2.interest_due_final"
+    },
+    {
+      "report": "D2:gross-profit",
+      "field": "revenue (must use net_receipts)",
+      "status": "PASS",
+      "expected": 6370000.0,
+      "actual": 6370000.0,
+      "diff": 0.0,
+      "note": "revenue = net_amount only (not other_income in gross_profit)"
+    },
+    {
+      "report": "D3:net-profit",
+      "field": "gross_profit",
+      "status": "PASS",
+      "expected": -56213542.5,
+      "actual": -56213542.5,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "D3:net-profit",
+      "field": "overhead (must include salary+dk+roz+bg+p2)",
+      "status": "PASS",
+      "expected": 336042.5,
+      "actual": 336042.5,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "D3:net-profit",
+      "field": "interest (must use loan_schedule_v2)",
+      "status": "PASS",
+      "expected": 1787671.27,
+      "actual": 1787671.27,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "D3:net-profit",
+      "field": "net_profit",
+      "status": "PASS",
+      "expected": -57782463.8,
+      "actual": -57782463.8,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "D4:where-money-went",
+      "field": "Salaries (must use salary_payments)",
+      "status": "PASS",
+      "expected": 104042.5,
+      "actual": 104042.5,
+      "diff": 0.0,
+      "note": "CANONICAL: salary_payments collection"
+    },
+    {
+      "report": "D5:cashflow",
+      "field": "money_in (must use net_receipts+other_income)",
+      "status": "PASS",
+      "expected": 6588749.97,
+      "actual": 6588749.97,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "E1:payment-summary",
+      "field": "total_paid",
+      "status": "PASS",
+      "expected": 6800000.0,
+      "actual": 6800000.0,
+      "diff": 0.0,
+      "note": "SUM(payments.amount)"
+    },
+    {
+      "report": "R2:bills-analysis",
+      "field": "external_bills_total (must use grand_total, excl transfers)",
+      "status": "FAIL",
+      "expected": 62247500.0,
+      "actual": 57777500.0,
+      "diff": 4470000.0,
+      "note": "grand_total WHERE bill_type != site_transfer_bill"
+    },
+    {
+      "report": "R2:bills-analysis",
+      "field": "internal_transfers (site_transfer_bill separately)",
+      "status": "PASS",
+      "expected": 1415000.0,
+      "actual": 1415000.0,
+      "diff": 0.0,
+      "note": "site_transfer_bill shown separately"
+    },
+    {
+      "report": "R3:payments-analysis",
+      "field": "total_amount",
+      "status": "PASS",
+      "expected": 6800000.0,
+      "actual": 6800000.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "R5:expenses-analysis",
+      "field": "salary_total (must use salary_payments)",
+      "status": "PASS",
+      "expected": 104042.5,
+      "actual": 104042.5,
+      "diff": 0.0,
+      "note": "CANONICAL: salary_payments collection"
+    },
+    {
+      "report": "R5:expenses-analysis",
+      "field": "interest_accrued (must use loan_schedule_v2)",
+      "status": "FAIL",
+      "expected": 1787671.27,
+      "actual": 754520.56,
+      "diff": 1033150.71,
+      "note": "CANONICAL: loan_schedule_v2"
+    },
+    {
+      "report": "R5:expenses-analysis",
+      "field": "dk_total (non-salary expenses)",
+      "status": "PASS",
+      "expected": 70000.0,
+      "actual": 70000.0,
+      "diff": 0.0,
+      "note": "expenses WHERE expense_type != salary"
+    },
+    {
+      "report": "R7:profitability",
+      "field": "net_profit",
+      "status": "FAIL",
+      "expected": -57782463.8,
+      "actual": -52286396.42,
+      "diff": 5496067.38,
+      "note": ""
+    },
+    {
+      "report": "R7:profitability",
+      "field": "salary (must use salary_payments)",
+      "status": "PASS",
+      "expected": 104042.5,
+      "actual": 104042.5,
+      "diff": 0.0,
+      "note": "CANONICAL: salary_payments"
+    },
+    {
+      "report": "R7:profitability",
+      "field": "interest (must use loan_schedule_v2)",
+      "status": "FAIL",
+      "expected": 1787671.27,
+      "actual": 754520.56,
+      "diff": 1033150.71,
+      "note": ""
+    },
+    {
+      "report": "R11:outstanding-payables",
+      "field": "total_outstanding (must include opening_balance)",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": "grand_total - payments + opening_balance, excl site_transfer_bill"
+    },
+    {
+      "report": "R37:supplier-analysis",
+      "field": "total_purchases (must use grand_total)",
+      "status": "FAIL",
+      "expected": 62247500.0,
+      "actual": 57777500.0,
+      "diff": 4470000.0,
+      "note": "grand_total, excl site_transfer_bill"
+    },
+    {
+      "report": "R41:outstanding-summary",
+      "field": "total_payable (must include opening_balance, excl transfers)",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": "grand_total + opening_balance, excl site_transfer_bill"
+    },
+    {
+      "report": "CROSS: R11 vs R41",
+      "field": "outstanding totals must match",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "EXP:summary",
+      "field": "supplier_bills_accrual (must use grand_total, excl transfers)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": "CANONICAL: grand_total WHERE bill_type != site_transfer_bill"
+    },
+    {
+      "report": "EXP:summary",
+      "field": "non_supplier_payments_cash",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "EXP:summary",
+      "field": "total_expense",
+      "status": "PASS",
+      "expected": 64371213.77,
+      "actual": 64371213.77,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "EXP:by-site",
+      "field": "total across sites",
+      "status": "PASS",
+      "expected": 62583542.5,
+      "actual": 62583542.5,
+      "diff": 0.0,
+      "note": "by-site total should match company total expense (no interest, site-level)"
+    },
+    {
+      "report": "LEGACY:dues-summary",
+      "field": "total_billed (must use grand_total, excl transfers)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": "CANONICAL: grand_total WHERE bill_type != site_transfer_bill"
+    },
+    {
+      "report": "LEGACY:party-outstanding",
+      "field": "total_payable (must use grand_total)",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": "grand_total + opening_balance, excl site_transfer_bill"
+    },
+    {
+      "report": "LEGACY:site-profit",
+      "field": "total_profit (must use profit_engine)",
+      "status": "FAIL",
+      "expected": -57782463.8,
+      "actual": -55994792.53,
+      "diff": 1787671.27,
+      "note": "Must use calculate_profit_by_site (not total_amount/expenses)"
+    },
+    {
+      "report": "LEGACY:site-profit",
+      "field": "total_receipts (must use net_amount)",
+      "status": "PASS",
+      "expected": 6370000.0,
+      "actual": 6370000.0,
+      "diff": 0.0,
+      "note": "net_amount from govt_receipts"
+    },
+    {
+      "report": "CROSS: D3 vs R7",
+      "field": "net_profit (must match, both use profit_engine)",
+      "status": "PASS",
+      "expected": -57782463.8,
+      "actual": -57782463.8,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "report": "CROSS: D3 vs Legacy/site-profit",
+      "field": "net_profit",
+      "status": "FAIL",
+      "expected": -57782463.8,
+      "actual": -55994792.53,
+      "diff": 1787671.27,
+      "note": "Legacy now uses profit_engine too"
+    },
+    {
+      "report": "CROSS: R2 vs EXP/summary",
+      "field": "external bills total",
+      "status": "FAIL",
+      "expected": 57777500.0,
+      "actual": 62247500.0,
+      "diff": 4470000.0,
+      "note": ""
+    },
+    {
+      "report": "CROSS: R11 vs R41",
+      "field": "outstanding payable total",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": ""
+    }
+  ]
+}
