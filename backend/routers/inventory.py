@@ -74,11 +74,28 @@ async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depend
 
 
 @router.get("/inventory/items-company")
-async def items_company(search: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """Company-level item master — NOT filtered by site. Used for item dropdown in Stock Ledger."""
-    query: dict = {"company_id": user["company_id"]}
+async def items_company(search: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Company-level item master. If site_ids provided, returns only items that have stock in those sites."""
+    company_id = user["company_id"]
+
+    # If site filter is active, find item_ids present in those sites first
+    allowed_item_ids = None
+    if site_ids:
+        ids = [s.strip() for s in site_ids.split(",") if s.strip()]
+        if ids:
+            # Get distinct item_ids from inventory_stock for these sites
+            stock_records = await db.inventory_stock.find(
+                {"company_id": company_id, "site_id": {"$in": ids}},
+                {"_id": 0, "item_id": 1}
+            ).to_list(5000)
+            allowed_item_ids = list({r["item_id"] for r in stock_records if r.get("item_id")})
+
+    query: dict = {"company_id": company_id}
     if search:
         query["name"] = {"$regex": search, "$options": "i"}
+    if allowed_item_ids is not None:
+        query["id"] = {"$in": allowed_item_ids}
+
     items = await db.items.find(query, {"_id": 0, "id": 1, "name": 1, "unit": 1}).sort("name", 1).to_list(500)
     return {"items": [{"item_id": i["id"], "item_name": i["name"], "unit": i.get("unit", "")} for i in items], "total": len(items)}
 async def items_with_stock(site_id: Optional[str] = None, search: Optional[str] = None, user: dict = Depends(get_current_user)):
