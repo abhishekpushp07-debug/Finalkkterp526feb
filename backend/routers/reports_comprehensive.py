@@ -1880,7 +1880,6 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                     {"id": 5, "name": "Expenses Analysis", "endpoint": "/financial/expenses-analysis", "description": "Category-wise expense breakdown and trends"},
                     {"id": 6, "name": "Cash Flow Statement", "endpoint": "/financial/cash-flow", "description": "Inflows, outflows, and net cash position"},
                     {"id": 7, "name": "Profitability Analysis", "endpoint": "/financial/profitability", "description": "Profit margins by site, project, and period"},
-                    {"id": 8, "name": "Budget vs Actual", "endpoint": "/financial/budget-variance", "description": "Budget comparison and variance analysis"},
                     {"id": 9, "name": "Tax Summary", "endpoint": "/financial/tax-summary", "description": "GST and TDS summary"},
                     {"id": 10, "name": "Bank Reconciliation", "endpoint": "/financial/bank-reconciliation", "description": "Bank-wise transaction reconciliation"},
                     {"id": 11, "name": "Outstanding Payables", "endpoint": "/financial/outstanding-payables", "description": "Pending payments with aging analysis"},
