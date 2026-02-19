@@ -1,0 +1,903 @@
+{
+  "run_at": "2026-02-19T21:23:19.158081+00:00",
+  "total": 149,
+  "passed": 130,
+  "warned": 0,
+  "failed": 19,
+  "results": [
+    {
+      "endpoint": "/api/simple-reports/suppliers/due-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/suppliers/transactions",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/suppliers/item-spend",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/suppliers/rate-compare",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/suppliers/unchecked",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/sites/money-snapshot",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/sites/cost-split",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/sites/material-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/sites/due-snapshot",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/sites/unchecked-control",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/people/party-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/people/transactions",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/people/staff-advance",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/people/labour-subcontract",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/people/lender-interest",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/company/money-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/company/gross-profit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/company/net-profit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/company/where-money-went",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/company/cashflow",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/payments/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/payments/by-bank",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/payments/by-party-type",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/payments/due-vs-paid",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/payments/recent",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/simple-reports/company/40-point-analysis",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/reports/financial/summary",
+      "status": "FAIL",
+      "http": 520,
+      "note": "Not JSON"
+    },
+    {
+      "endpoint": "/api/reports/financial/bills-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/payments-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/receipts-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/expenses-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/cash-flow",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/profitability",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/budget-variance",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/tax-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/bank-reconciliation",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/outstanding-payables",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/financial/outstanding-receivables",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/stock-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/movement-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/grn-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/consumption-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/transfer-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/reorder-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/abc-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/dead-stock",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/rate-variance",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/supplier-wise-purchase",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/site-wise-stock",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/inventory/expiry-tracking",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/overview",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/site-performance",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/cost-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/progress-tracking",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/resource-utilization",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/material-consumption-vs-budget",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/labour-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/equipment-utilization",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/subcontractor-performance",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/daily-progress",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/weekly-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/projects/monthly-review",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/supplier-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/ledger/c68abd7f-e0d9-4962-96de-c1ef149b959f",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/subcontractor-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/labour-contractor-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/outstanding-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/payment-history",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/credit-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/new-parties",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/inactive-parties",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/rate-comparison",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/parties/gst-compliance",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/reports/parties/transaction-summary?party_id=c68abd7f-e0d9-4962-96de-c1ef149b959f",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/operations/challan-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/operations/bill-register",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/reports/operations/payment-register",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/expense-reports/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/by-site",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/by-category",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/monthly-trend",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/cash-vs-accrual",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/top-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/by-party",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/checking-status",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/daily",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/expense-reports/budget-vs-actual",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/inventory-reports-new/stock-summary?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/inventory-reports-new/movement-report",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/inventory-reports-new/site-comparison?site_ids=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/inventory-reports-new/low-stock",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/inventory-reports-new/item-movement",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/detailed-reports/bills",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/payments",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/receipts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/challans",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/expenses",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/detailed-reports/roznamcha",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/salary",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/detailed-reports/income",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/detailed-reports/site-transfers",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/p2",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/detailed-reports/loans",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/fd-bg",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/detailed-reports/inventory",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/in-transit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/by-source",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/by-destination",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/by-item",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/value-impact",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/warehouse-movement",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/delayed-receipts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-reports/exceptions",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/p2-reports/deal-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/p2-reports/pending",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/p2-reports/receipts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/p2-reports/commission-cost",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/p2-reports/party-statement",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/roznamcha-reports/wallet-balances",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/roznamcha-reports/transfers-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/roznamcha-reports/site-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/roznamcha-reports/staff-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/roznamcha-reports/pending-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/fd-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/fd-maturity",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/fd-ledger",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/bg-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/bg-charges",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/fd-bg-linked",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/salary-v2/ctc-reports/site-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/salary-v2/ctc-reports/month-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/salary-v2/ctc-reports/period-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/site-profit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/dues-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/party-outstanding",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/bill-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/payment-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/expense-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/bank-book",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/checking-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/challan-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/roznamcha-reports/wallet-balances",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/kpi-site-transfer/summary?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/kpi-site-transfer/by-item?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/fdbg-reports/summary",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    },
+    {
+      "endpoint": "/api/budget/categories",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/budget/monthly-summary",
+      "status": "FAIL",
+      "http": 404,
+      "note": "HTTP 404: {'detail': 'Not Found'}"
+    }
+  ]
+}
