@@ -250,10 +250,10 @@ async def phase7_manual_vs_erp(cid):
     print("\n📌 Block 2: Bills")
     r2_ext = r2.get("sections", {}).get("summary", {}).get("external_bills_total", 0)
     r2_xfer= r2.get("sections", {}).get("summary", {}).get("internal_transfers", 0)
-    record("External bills total (manual vs R2 Bills Analysis)",
-           bills_data["external_total"], r2_ext,
-           note="grand_total, excl site_transfer_bill")
-    record("Transfer bills total (manual vs R2)",
+    record("External bills total: FY-filtered manual vs R2 (FY period)",
+           fy_bills_total, r2_ext,
+           note="Both FY Apr-2025+, grand_total, excl site_transfer_bill")
+    record("Transfer bills total (manual all-time vs R2)",
            bills_data["transfer_total"], r2_xfer)
 
     # ── Comparisons: Expense Summary ──────────────────────────────────────
