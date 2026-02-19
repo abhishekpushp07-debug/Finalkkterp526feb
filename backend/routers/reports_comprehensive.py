@@ -554,38 +554,62 @@ async def bank_reconciliation(period: str = "fy", from_date: str = None, to_date
 
 
 @router.get("/financial/outstanding-payables")
-async def outstanding_payables(user: dict = Depends(get_current_user)):
-    """Report 11: Outstanding Payables"""
+async def outstanding_payables(
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Outstanding Payables — Bills owed to external parties (excl. site_transfer_bill).
+    Canonical: Due = SUM(bills.grand_total) - SUM(payments.amount) per party.
+    """
     cid = user["company_id"]
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find({"company_id": cid}, {"_id": 0}).to_list(10000)
-    pm = await _party_map(cid)
+    # Exclude site_transfer_bill (internal transfers — no external payable)
+    bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}
+    pq = {"company_id": cid}
+    if from_date: bq["bill_date"] = {"$gte": from_date}; pq["payment_date"] = {"$gte": from_date}
+    if to_date:
+        bq.setdefault("bill_date", {})["$lte"] = to_date
+        pq.setdefault("payment_date", {})["$lte"] = to_date
 
-    # Compute paid per party
-    paid_per_party = defaultdict(float)
+    bills    = await db.bills.find(bq, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1, "bill_type": 1}).to_list(10000)
+    payments = await db.payments.find(pq, {"_id": 0, "party_id": 1, "amount": 1, "party_type": 1}).to_list(10000)
+    pm       = await _party_map(cid)
+
+    paid_per_party   = defaultdict(float)
+    billed_per_party = defaultdict(lambda: {"total": 0.0, "bill_type": ""})
     for p in payments:
         paid_per_party[p.get("party_id", "")] += p.get("amount", 0)
-
-    billed_per_party = defaultdict(float)
     for b in bills:
-        billed_per_party[b.get("party_id", "")] += b.get("total_amount", 0)
+        pid = b.get("party_id", "")
+        amt = b.get("grand_total", b.get("total_amount", 0))
+        billed_per_party[pid]["total"]     += amt
+        billed_per_party[pid]["bill_type"]  = b.get("bill_type", "")
 
     outstanding = []
     for pid in set(list(billed_per_party.keys()) + list(paid_per_party.keys())):
-        billed = billed_per_party.get(pid, 0)
-        paid = paid_per_party.get(pid, 0)
-        bal = billed - paid
+        billed = billed_per_party[pid]["total"] if pid in billed_per_party else 0
+        paid   = paid_per_party.get(pid, 0)
+        bal    = billed - paid
         if bal > 0:
-            outstanding.append({"party_id": pid, "name": pm.get(pid, {}).get("name", "Unknown"), "type": pm.get(pid, {}).get("party_type", ""), "billed": billed, "paid": paid, "outstanding": bal})
+            pinfo = pm.get(pid, {})
+            outstanding.append({
+                "party_id":   pid,
+                "party_name": pinfo.get("name", "Unknown"),
+                "party_type": pinfo.get("party_type", billed_per_party[pid].get("bill_type", "")),
+                "billed":     round(billed, 2),
+                "paid":       round(paid, 2),
+                "outstanding": round(bal, 2),
+            })
 
     total_outstanding = sum(o["outstanding"] for o in outstanding)
 
     return {
         "report_name": "Outstanding Payables",
+        "period": {"from": from_date or "All Time", "to": to_date or "Today"},
         "sections": {
-            "summary": {"total_parties": len(outstanding), "total_outstanding": total_outstanding},
+            "summary": {"total_parties": len(outstanding), "total_outstanding": round(total_outstanding, 2)},
             "by_party": sorted(outstanding, key=lambda x: x["outstanding"], reverse=True),
-            "insights": [f"₹{total_outstanding:,.0f} payable to {len(outstanding)} parties"]
+            "insights": [f"₹{total_outstanding:,.0f} payable to {len(outstanding)} parties",
+                         "Excludes site-to-site transfers (internal)"]
         }
     }
 
