@@ -1455,8 +1455,8 @@ async def company_detailed_analysis(
     profit_bd_excl = [{"site": r["site_name"], "value": r["cheque_received"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
                       for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"])) if not r["is_office"]]
     kpis.append({"no": n, "group": "Profit", "label": "Gross Profit (Office Excluded)", "value": gross_profit, "type": "currency",
-        "details": detail("Net Receipt (all sites) − Bills (excl. office) − Payments (excl. office) − Other Cost (excl. office) − P2 Commission − Interest Paid",
-            "Govt Receipts + Bills + Payments + Expenses + P2 + Interest", "Profitability of field operations. Office site costs excluded. Company-level P2 commission and interest paid are deducted.",
+        "details": detail("Net Receipt (all sites) − Bills (excl. office) − Payments (excl. office) − Other Cost (excl. office) − P2 Commission − Interest Accrued",
+            "Govt Receipts + Bills + Payments + Expenses + P2 + Loan Module", "Profitability of field operations. Office site costs excluded. Company-level P2 commission and interest accrued are deducted.",
             profit_bd_excl,
             [{"title": "Formula Components", "rows": [
                 {"label": "Net Govt Receipt (all sites)",            "value": gr_net},
@@ -1464,13 +1464,13 @@ async def company_detailed_analysis(
                 {"label": "− Payments (excl. office site)",          "value": -round(payments_excl_office,2)},
                 {"label": "− Other Cost (excl. office, site-level)", "value": -round(other_cost_excl_office,2)},
                 {"label": "− P2 Commission (company)",               "value": -total_p2_commission},
-                {"label": "− Interest Paid (company)",               "value": -total_interest_paid},
+                {"label": "− Interest Accrued (Loan Module)",        "value": -total_interest_cost},
                 {"label": "= GROSS PROFIT",                          "value": gross_profit},
             ]}])}); n += 1
 
     kpis.append({"no": n, "group": "Profit", "label": "Gross Margin %", "value": gross_margin_pct, "type": "percent",
         "details": detail("Gross Profit ÷ Net Receipt × 100",
-            "Derived from Gross Profit and Net Receipt", "Percentage of net receipt retained as gross profit.",
+            "Derived from Gross Profit and Net Receipt", "Percentage of net government receipt retained as gross profit after field operational costs.",
             [],
             [{"title": "Calculation", "rows": [
                 {"label": "Gross Profit",  "value": gross_profit},
@@ -1478,24 +1478,27 @@ async def company_detailed_analysis(
                 {"label": "= Gross Margin %", "value": f"{gross_margin_pct}%"},
             ]}])}); n += 1
 
-    profit_bd_incl = [{"site": r["site_name"], "value": r["cheque_received"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
-                      for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]))]
-    kpis.append({"no": n, "group": "Profit", "label": "Net Profit (Office Included)", "value": net_profit, "type": "currency",
-        "details": detail("Net Receipt − Bills (all) − Payments (all) − Other Cost to Company (incl. P2 + Interest)",
-            "Govt Receipts + Bills + Payments + Expenses + P2 + Interest", "True net profitability including all costs, office, P2 commission and interest paid.",
+    profit_bd_incl = [{"site": r["site_name"], "value": r["cheque_received"] + r.get("income_from_source",0) - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
+                      for r in sorted(site_rows, key=lambda x: -(x["cheque_received"]+x.get("income_from_source",0)-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]))]
+    kpis.append({"no": n, "group": "Profit", "label": "Net Profit (All Income − All Cost)", "value": net_profit, "type": "currency",
+        "details": detail("(Net Govt Receipt + Other Income) − Bills (all) − Payments (all) − Other Cost to Company (incl. P2 + Interest Accrued)",
+            "Govt Receipts + Other Income + Bills + Payments + Expenses + P2 + Loan Module", "True net profitability including all income sources (govt + other) and all costs including office, P2 commission and interest accrued.",
             profit_bd_incl,
             [{"title": "Formula Components", "rows": [
                 {"label": "Net Govt Receipt (all sites)",           "value": gr_net},
+                {"label": "+ Other Income (all sources)",           "value": total_other_income},
+                {"label": "= Total Revenue",                        "value": total_revenue},
                 {"label": "− Total Bills (incl. office)",           "value": -part_b_total_bills},
                 {"label": "− Total Payments (incl. office)",        "value": -part_b_total_payments},
-                {"label": "− Other Cost to Company",                "value": -company_other_cost},
-                {"label": "  (= site costs + P2 + interest)",       "value": ""},
+                {"label": "− Other Cost (DK + Wallet + Salary)",    "value": -part_b_other_cost},
+                {"label": "− P2 Commission",                        "value": -total_p2_commission},
+                {"label": "− Interest Accrued (Loan Module)",       "value": -total_interest_cost},
                 {"label": "= NET PROFIT",                           "value": net_profit},
             ]}])}); n += 1
 
     kpis.append({"no": n, "group": "Profit", "label": "Net Margin %", "value": net_margin_pct, "type": "percent",
-        "details": detail("Net Profit ÷ Net Receipt × 100",
-            "Derived from Net Profit and Net Receipt", "Percentage of net receipt retained after all costs including office overhead.",
+        "details": detail("Net Profit ÷ Total Revenue × 100",
+            "Derived from Net Profit and Total Revenue (Govt Receipt + Other Income)", "Percentage of total revenue retained after all costs including office overhead, P2 and interest.",
             [],
             [{"title": "Calculation", "rows": [
                 {"label": "Net Profit",   "value": net_profit},
