@@ -411,131 +411,194 @@ const RealStockStatusPage = () => {
   const activeFilters = (siteIds.length ? 1 : 0) + (itemIds.length ? 1 : 0) + (dateFrom ? 1 : 0) + (dateTo ? 1 : 0);
 
   return (
-    <div className="space-y-5 max-w-5xl mx-auto" data-testid="real-stock-status-page">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><ArrowLeft className="w-5 h-5" /></Button>
-        <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600"><Warehouse className="w-6 h-6 text-white" /></div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Real Stock Status</h1>
-          <p className="text-sm text-slate-500">Live stock position, transfers & valuation — card view</p>
-        </div>
-      </div>
+    <div
+      className="-m-4 sm:-m-6 min-h-screen"
+      style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}
+      data-testid="real-stock-status-page"
+    >
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
 
-      {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-xs font-medium text-slate-600 block mb-1">Site</label>
-            <MultiSelectDropdown
-              options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
-              selected={siteIds} onChange={setSiteIds}
-              placeholder="All Sites" allLabel="All Sites"
-              data-testid="rss-site-filter"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-slate-600 block mb-1">Items</label>
-            <ItemMultiPicker selectedIds={itemIds} onChange={setItemIds} siteIds={siteIds} />
-          </div>
-        </div>
-        <button type="button" onClick={() => setShowAdvanced(!showAdvanced)} className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
-          <Filter className="w-3.5 h-3.5" /><span>Advanced Filters</span>
-          {activeFilters > 0 && <span className="px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 text-[10px] font-bold">{activeFilters}</span>}
-          {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        </button>
-        {showAdvanced && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
-            <div><label className="text-[10px] text-slate-500">Date From</label><Input type="date" className="h-8 text-xs" value={dateFrom} onChange={e => setDateFrom(e.target.value)} /></div>
-            <div><label className="text-[10px] text-slate-500">Date To</label><Input type="date" className="h-8 text-xs" value={dateTo} onChange={e => setDateTo(e.target.value)} /></div>
-            <div className="col-span-2 flex items-end gap-2">
-              <Button size="sm" className="h-8 text-xs bg-teal-600" onClick={loadReport}><RefreshCw className="w-3 h-3 mr-1" />Apply</Button>
-              <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => { setDateFrom(''); setDateTo(''); }}><X className="w-3 h-3 mr-1" />Clear</Button>
+        {/* ═══ HEADER ═══ */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#d97706" shadow="217,119,6">
+          <div style={{ padding: '18px 20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <button onClick={() => navigate(-1)}
+                style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', color: '#64748b', cursor: 'pointer' }}>
+                <ArrowLeft style={{ width: 15, height: 15 }} />
+              </button>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#f59e0b,#d97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(217,119,6,0.35)' }}>
+                <Warehouse style={{ width: 20, height: 20, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>Real Stock Status</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>Live stock position · transfers · valuation</p>
+              </div>
             </div>
           </div>
-        )}
-        {/* Filter chips */}
-        {data?.filters_applied && (
-          <div className="flex flex-wrap gap-1.5">
-            {siteIds.length > 0 && <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px]">Sites: {data.filters_applied.sites?.join(', ')}</span>}
-            {data.filters_applied.single_site && <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px]">Single site: Transfer KPIs visible</span>}
-            {dateFrom && <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px]">From: {dateFrom}</span>}
-            {dateTo && <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px]">To: {dateTo}</span>}
+        </FloatCard>
+
+        {/* ═══ FILTERS ═══ */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+          <div style={{ padding: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 10 }}>
+              <div>
+                <label style={{ fontSize: 10, fontWeight: 700, color: '#64748b', display: 'block', marginBottom: 6 }}>Site</label>
+                <MultiSelectDropdown
+                  options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
+                  selected={siteIds} onChange={setSiteIds}
+                  placeholder="All Sites" allLabel="All Sites"
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: 10, fontWeight: 700, color: '#64748b', display: 'block', marginBottom: 6 }}>Items</label>
+                <ItemMultiPicker selectedIds={itemIds} onChange={setItemIds} siteIds={siteIds} />
+              </div>
+            </div>
+
+            <button type="button" onClick={() => setShowAdvanced(!showAdvanced)}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#64748b', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+              <Filter style={{ width: 13, height: 13 }} />
+              <span>Advanced Filters</span>
+              {activeFilters > 0 && <span style={{ fontSize: 9, fontWeight: 800, padding: '1px 7px', borderRadius: 20, background: 'rgba(13,148,136,0.12)', color: '#0d9488' }}>{activeFilters}</span>}
+              {showAdvanced ? <ChevronUp style={{ width: 13, height: 13 }} /> : <ChevronDown style={{ width: 13, height: 13 }} />}
+            </button>
+
+            {showAdvanced && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, paddingTop: 12, marginTop: 10, borderTop: '1px solid #f1f5f9' }}>
+                <div><label style={{ fontSize: 9, color: '#94a3b8' }}>Date From</label><Input type="date" className="h-8 text-xs mt-1" value={dateFrom} onChange={e => setDateFrom(e.target.value)} /></div>
+                <div><label style={{ fontSize: 9, color: '#94a3b8' }}>Date To</label><Input type="date" className="h-8 text-xs mt-1" value={dateTo} onChange={e => setDateTo(e.target.value)} /></div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, gridColumn: 'span 2' }}>
+                  <Button size="sm" className="h-8 text-xs bg-teal-600" onClick={loadReport}><RefreshCw style={{ width: 12, height: 12, marginRight: 4 }} />Apply</Button>
+                  <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => { setDateFrom(''); setDateTo(''); }}><X style={{ width: 12, height: 12, marginRight: 4 }} />Clear</Button>
+                </div>
+              </div>
+            )}
+
+            {data?.filters_applied && (siteIds.length > 0 || dateFrom || dateTo) && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                {siteIds.length > 0 && <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(37,99,235,0.08)', color: '#2563eb' }}>Sites: {data.filters_applied.sites?.join(', ')}</span>}
+                {data.filters_applied.single_site && <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(124,58,237,0.08)', color: '#7c3aed' }}>Single site — Transfer KPIs visible</span>}
+                {dateFrom && <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(217,119,6,0.08)', color: '#d97706' }}>From: {dateFrom}</span>}
+                {dateTo && <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: 'rgba(217,119,6,0.08)', color: '#d97706' }}>To: {dateTo}</span>}
+              </div>
+            )}
+          </div>
+        </FloatCard>
+
+        {/* ═══ LOADING ═══ */}
+        {loading && (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
+            <Loader2 style={{ width: 32, height: 32, color: '#d97706', animation: 'spin 1s linear infinite' }} />
           </div>
         )}
-      </div>
 
-      {loading ? <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-amber-500" /></div> : data ? (
-        <>
-          {/* KPI Squares */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* KPI 1: Quantity */}
-            <BigSquare title="Stock Quantity" icon={Package} color="border-teal-200 bg-teal-50/50" badge={`${data.kpi_quantity?.length || 0} items`}>
-              {(data.kpi_quantity || []).map((item, i) => (
-                <ItemRect key={i} item={item.item} unit={item.unit} mainValue={`${item.total_qty.toLocaleString('en-IN')} ${item.unit}`} mainLabel="Total Qty" sites={item.sites} siteLabel="Qty" siteKey="qty" accentColor="text-teal-700" />
-              ))}
-            </BigSquare>
+        {/* ═══ KPI SECTIONS ═══ */}
+        {!loading && data && (
+          <>
+            <SectionLabel text="Part A · Stock Position" />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1,1fr)', gap: 16 }}>
+              {/* Stock Quantity */}
+              <KpiSection title="Stock Quantity" icon={Package} themeIdx={0}
+                badge={`${data.kpi_quantity?.length || 0} items`}>
+                {(data.kpi_quantity || []).map((item, i) => (
+                  <ItemRow key={i} item={item.item} unit={item.unit}
+                    mainValue={`${item.total_qty.toLocaleString('en-IN')} ${item.unit}`}
+                    mainLabel="Total Qty" sites={item.sites} siteKey="qty" themeIdx={0} />
+                ))}
+              </KpiSection>
 
-            {/* KPI 2: Value */}
-            <BigSquare title="Stock Value" icon={DollarSign} color="border-violet-200 bg-violet-50/50" badge={formatCurrency(data.total_stock_value)}>
-              {(data.kpi_value || []).map((item, i) => (
-                <ItemRect key={i} item={item.item} unit={item.unit} mainValue={formatCurrency(item.total_value)} mainLabel="Total Value" sites={item.sites} siteLabel="Value" siteKey="value" accentColor="text-violet-700" />
-              ))}
-            </BigSquare>
+              {/* Stock Value */}
+              <KpiSection title="Stock Value" icon={DollarSign} themeIdx={1}
+                badge={formatCurrency(data.total_stock_value)}>
+                {(data.kpi_value || []).map((item, i) => (
+                  <ItemRow key={i} item={item.item} unit={item.unit}
+                    mainValue={formatCurrency(item.total_value)}
+                    mainLabel="Total Value" sites={item.sites} siteKey="value" themeIdx={1} />
+                ))}
+              </KpiSection>
+            </div>
 
-            {/* KPI 3: Transfers Sent (single-site) — with destination site breakup */}
-            <BigSquare title={`Transfers Sent ${data.filters_applied?.single_site_name ? `(From ${data.filters_applied.single_site_name})` : ''}`} icon={ArrowUpRight} color="border-red-200 bg-red-50/50" visible={!!data.kpi_transfer_sent} badge={data.kpi_transfer_sent ? formatCurrency(data.kpi_transfer_sent.total_value) : ''}>
-              {(data.kpi_transfer_sent?.items || []).map((item, i) => (
-                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} toSites={item.to_sites} />
-              ))}
-              {data.kpi_transfer_sent && <TransferRect item="Total Sent" value={data.kpi_transfer_sent.total_value} isTotal />}
-            </BigSquare>
+            {/* Transfer KPIs (single-site only) */}
+            {(data.kpi_transfer_sent || data.kpi_transfer_received || data.kpi_net_effect) && (
+              <>
+                <SectionLabel text="Part B · Site Transfers" />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1,1fr)', gap: 16 }}>
+                  {data.kpi_transfer_sent && (
+                    <KpiSection title={`Transfers Sent${data.filters_applied?.single_site_name ? ` (From ${data.filters_applied.single_site_name})` : ''}`}
+                      icon={ArrowUpRight} themeIdx={2}
+                      badge={formatCurrency(data.kpi_transfer_sent.total_value)}>
+                      {(data.kpi_transfer_sent?.items || []).map((item, i) => (
+                        <TransferRow key={i} item={item.item} qty={item.qty} value={item.value} toSites={item.to_sites} themeIdx={2} />
+                      ))}
+                      <TransferRow item="Total Sent" value={data.kpi_transfer_sent.total_value} isTotal themeIdx={2} />
+                    </KpiSection>
+                  )}
 
-            {/* KPI 4: Transfers Received (single-site) — with source site breakup */}
-            <BigSquare title={`Transfers Received ${data.filters_applied?.single_site_name ? `(To ${data.filters_applied.single_site_name})` : ''}`} icon={ArrowDownLeft} color="border-emerald-200 bg-emerald-50/50" visible={!!data.kpi_transfer_received} badge={data.kpi_transfer_received ? formatCurrency(data.kpi_transfer_received.total_value) : ''}>
-              {(data.kpi_transfer_received?.items || []).map((item, i) => (
-                <TransferRect key={i} item={item.item} qty={item.qty} value={item.value} fromSites={item.from_sites} />
-              ))}
-              {data.kpi_transfer_received && <TransferRect item="Total Received" value={data.kpi_transfer_received.total_value} isTotal />}
-            </BigSquare>
+                  {data.kpi_transfer_received && (
+                    <KpiSection title={`Transfers Received${data.filters_applied?.single_site_name ? ` (To ${data.filters_applied.single_site_name})` : ''}`}
+                      icon={ArrowDownLeft} themeIdx={3}
+                      badge={formatCurrency(data.kpi_transfer_received.total_value)}>
+                      {(data.kpi_transfer_received?.items || []).map((item, i) => (
+                        <TransferRow key={i} item={item.item} qty={item.qty} value={item.value} fromSites={item.from_sites} themeIdx={3} />
+                      ))}
+                      <TransferRow item="Total Received" value={data.kpi_transfer_received.total_value} isTotal themeIdx={3} />
+                    </KpiSection>
+                  )}
 
-            {/* KPI 5: Net Effect (single-site) */}
-            <BigSquare title="Net Transfer Effect" icon={ArrowLeftRight} color="border-amber-200 bg-amber-50/50" visible={!!data.kpi_net_effect}>
-              {(data.kpi_net_effect?.items || []).map((item, i) => (
-                <NetEffectRect key={i} item={item.item} sent={item.sent_value} received={item.received_value} net={item.net} effect={item.effect} isTotal={item.is_total} />
-              ))}
-            </BigSquare>
+                  {data.kpi_net_effect && (
+                    <KpiSection title="Net Transfer Effect" icon={ArrowLeftRight} themeIdx={4}>
+                      {(data.kpi_net_effect?.items || []).map((item, i) => (
+                        <NetEffectRow key={i} item={item.item} sent={item.sent_value} received={item.received_value}
+                          net={item.net} effect={item.effect} isTotal={item.is_total} themeIdx={4} />
+                      ))}
+                    </KpiSection>
+                  )}
+                </div>
+              </>
+            )}
 
-            {/* KPI 6: Movement */}
-            <BigSquare title="Stock Movement" icon={RefreshCw} color="border-sky-200 bg-sky-50/50" badge={`${data.kpi_movement?.length || 0} items`}>
+            {/* Stock Movement */}
+            <SectionLabel text="Part C · Stock Movement" />
+            <KpiSection title="Stock Movement" icon={RefreshCw} themeIdx={5}
+              badge={`${data.kpi_movement?.length || 0} items`}>
               {(data.kpi_movement || []).map((item, i) => (
-                <div key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm px-4 py-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Package className="w-4 h-4 text-slate-400" />
-                      <span className="text-sm font-semibold text-slate-700">{item.item}</span>
-                      <span className="text-[10px] text-slate-400">{item.unit}</span>
+                <div key={i} style={{ background: '#fff', borderRadius: 12, border: '1px solid rgba(0,0,0,0.06)', padding: '11px 14px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Package style={{ width: 14, height: 14, color: '#94a3b8' }} />
+                      <span style={{ fontSize: 12, fontWeight: 700, color: '#1e293b' }}>{item.item}</span>
+                      <span style={{ fontSize: 9, color: '#94a3b8', background: '#f1f5f9', padding: '1px 6px', borderRadius: 4 }}>{item.unit}</span>
                     </div>
-                    <span className={`text-xs font-bold ${item.net_qty >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>Net: {item.net_qty > 0 ? '+' : ''}{item.net_qty.toLocaleString('en-IN')}</span>
+                    <span style={{ fontSize: 11, fontWeight: 800, color: item.net_qty >= 0 ? '#059669' : '#dc2626' }}>
+                      Net: {item.net_qty > 0 ? '+' : ''}{item.net_qty.toLocaleString('en-IN')}
+                    </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="bg-emerald-50 rounded-lg px-3 py-1.5"><p className="text-emerald-600">Inward</p><p className="font-bold text-emerald-700">{item.inward_qty.toLocaleString('en-IN')} | {formatCurrency(item.inward_value)}</p></div>
-                    <div className="bg-red-50 rounded-lg px-3 py-1.5"><p className="text-red-600">Outward</p><p className="font-bold text-red-700">{item.outward_qty.toLocaleString('en-IN')} | {formatCurrency(item.outward_value)}</p></div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div style={{ background: 'rgba(5,150,105,0.07)', borderRadius: 8, padding: '7px 10px' }}>
+                      <p style={{ fontSize: 9, color: '#059669', margin: '0 0 2px', fontWeight: 700 }}>Inward</p>
+                      <p style={{ fontSize: 11, fontWeight: 800, color: '#059669', margin: 0 }}>{item.inward_qty.toLocaleString('en-IN')} · {formatCurrency(item.inward_value)}</p>
+                    </div>
+                    <div style={{ background: 'rgba(220,38,38,0.07)', borderRadius: 8, padding: '7px 10px' }}>
+                      <p style={{ fontSize: 9, color: '#dc2626', margin: '0 0 2px', fontWeight: 700 }}>Outward</p>
+                      <p style={{ fontSize: 11, fontWeight: 800, color: '#dc2626', margin: 0 }}>{item.outward_qty.toLocaleString('en-IN')} · {formatCurrency(item.outward_value)}</p>
+                    </div>
                   </div>
                 </div>
               ))}
-            </BigSquare>
-          </div>
+            </KpiSection>
 
-          {/* Item Detail Cards */}
-          <div>
-            <h2 className="text-lg font-bold text-slate-800 mb-3">Item Details ({data.item_cards?.length || 0})</h2>
-            <div className="space-y-4">
-              {(data.item_cards || []).map((card, i) => <ItemCard key={i} card={card} />)}
-            </div>
-          </div>
-        </>
-      ) : null}
+            {/* Item Detail Cards */}
+            {data.item_cards?.length > 0 && (
+              <>
+                <SectionLabel text={`Part D · Item Details (${data.item_cards.length})`} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {data.item_cards.map((card, i) => <ItemDetailCard key={i} card={card} />)}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };
