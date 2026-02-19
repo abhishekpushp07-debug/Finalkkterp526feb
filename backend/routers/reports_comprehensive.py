@@ -538,29 +538,71 @@ async def outstanding_payables(user: dict = Depends(get_current_user)):
 
 
 @router.get("/financial/outstanding-receivables")
-async def outstanding_receivables(user: dict = Depends(get_current_user)):
-    """Report 12: Outstanding Receivables"""
+async def outstanding_receivables(
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Outstanding Receivables — based on Govt Receipts module.
+    Canonical:
+    - Gross Received = SUM(govt_receipts.gross_amount) — what client paid gross
+    - Net Received   = SUM(govt_receipts.net_amount)   — after TDS/GST/retention
+    - Retention Held = SUM(govt_receipts.retention_deduction) — held by client
+    - Gross Pending  = Gross Govt (KPI #1) - Gross Received (what's still due from client)
+    NOTE: Work order values from projects module are optional context.
+    """
     cid = user["company_id"]
-    projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    receipts = await db.govt_receipts.find({"company_id": cid}, {"_id": 0}).to_list(10000)
 
-    t_gross = sum(r.get("gross_amount", 0) for r in receipts)
-    t_net = sum(r.get("net_amount", 0) for r in receipts)
+    rq: dict = {"company_id": cid}
+    if from_date: rq["receipt_date"] = {"$gte": from_date}
+    if to_date:   rq.setdefault("receipt_date", {})["$lte"] = to_date
+
+    receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(10000)
+    sites    = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
+
+    t_gross     = sum(r.get("gross_amount", 0) for r in receipts)
+    t_net       = sum(r.get("net_amount",   0) for r in receipts)
+    t_tds       = sum(r.get("tds_deduction", 0) for r in receipts)
+    t_gst       = sum(r.get("gst_deduction", 0) for r in receipts)
     t_retention = sum(r.get("retention_deduction", 0) for r in receipts)
-    total_wo = sum(p.get("work_order_value", 0) for p in projects)
+    t_other_ded = sum(r.get("other_deduction", 0) for r in receipts)
 
-    by_project = []
-    for p in projects:
-        pr = [r for r in receipts if r.get("project_id") == p["id"]]
-        received = sum(r.get("net_amount", 0) for r in pr)
-        by_project.append({"project": p["name"], "work_order": p.get("work_order_value", 0), "received": received, "pending": p.get("work_order_value", 0) - received})
+    # Per-site breakdown
+    by_site = []
+    for site in sites:
+        sr = [r for r in receipts if r.get("site_id") == site["id"]]
+        gross    = sum(r.get("gross_amount", 0) for r in sr)
+        net      = sum(r.get("net_amount",   0) for r in sr)
+        ret      = sum(r.get("retention_deduction", 0) for r in sr)
+        by_site.append({
+            "site":      site["name"],
+            "is_office": site.get("is_office", False),
+            "receipts":  len(sr),
+            "gross":     gross,
+            "net":       net,
+            "retention": ret,
+        })
+    by_site.sort(key=lambda x: x["gross"], reverse=True)
 
     return {
-        "report_name": "Outstanding Receivables",
+        "report_name": "Receivables Summary",
+        "period": {"from": from_date or "All Time", "to": to_date or "Today"},
         "sections": {
-            "summary": {"total_work_orders": total_wo, "total_received": t_net, "pending": total_wo - t_net, "retention_held": t_retention},
-            "by_project": sorted(by_project, key=lambda x: x["pending"], reverse=True),
-            "insights": [f"Pending receivables: ₹{total_wo - t_net:,.0f}", f"Retention held: ₹{t_retention:,.0f}"]
+            "summary": {
+                "total_gross_received":     t_gross,
+                "total_tds":                t_tds,
+                "total_gst":                t_gst,
+                "total_retention_held":     t_retention,
+                "total_other_deductions":   t_other_ded,
+                "total_net_received":       t_net,
+                "total_receipts":           len(receipts),
+            },
+            "by_site":  by_site,
+            "insights": [
+                f"Total gross received from client: ₹{t_gross:,.0f}",
+                f"Net credited after deductions: ₹{t_net:,.0f}",
+                f"Retention money still held by client: ₹{t_retention:,.0f}",
+                f"TDS deducted: ₹{t_tds:,.0f}",
+            ]
         }
     }
 
