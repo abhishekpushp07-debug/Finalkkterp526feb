@@ -194,7 +194,8 @@ async def run_batch1(api_url, token, cid):
         excl_ok = False  # known: flag DISABLED, transfers in 'billed'
     row(6, "/simple-reports/sites/money-snapshot",
         c_ok, brk_ok, excl_ok, "govt_receipts.net_amount + bills.grand_total", http,
-        f"recv={api_recv:,.0f} canon={bl['net_receipts']:,.0f} | flag_B1={'ON' if flag_b1_state else 'OFF'}")
+        f"recv={api_recv:,.0f} canon={bl['net_receipts']:,.0f} | flag_B1={'ON' if flag_b1_state else 'OFF'}",
+        flag="B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2 [OFF]")
 
     # ── #7: B2 Site Cost Split ──────────────────────────────────────────────────
     http, d = await call("/api/simple-reports/sites/cost-split")
