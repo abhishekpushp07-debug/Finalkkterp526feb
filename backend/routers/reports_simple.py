@@ -1200,6 +1200,16 @@ async def company_detailed_analysis(
     for d in p2_deals_all:
         other_expense_by_site[d.get("site_id", "")] += d.get("commission_amount", 0)
 
+    # BG Charges (site-tagged — from FD/BG module, filtered by expense_date in period)
+    bg_q_site = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        bg_q_site["site_id"] = {"$in": active_site_ids}
+    bg_site_entries = await db.bg_expenses.find(
+        bg_q_site, {"_id": 0, "amount": 1, "site_id": 1}
+    ).to_list(5000)
+    for e in bg_site_entries:
+        other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+
     # Round
     for k in other_expense_by_site:
         other_expense_by_site[k] = round(other_expense_by_site[k], 2)
