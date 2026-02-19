@@ -639,7 +639,9 @@ async def detailed_catalog(user: dict = Depends(get_current_user)):
             {"id": "other-income",   "name": "Other Income",      "group": "Income",         "endpoint": "/other-income","description": "Other income — FD interest, rental, consultation, service"},
             # Operations
             {"id": "site-transfers", "name": "Site Transfers",    "group": "Operations",     "endpoint": "/site-transfers","description": "Material transfers between sites — from site, to site, items, value"},
-            {"id": "p2-deals",       "name": "P2 Deals",          "group": "Operations",     "endpoint": "/p2-deals",    "description": "P2 deal register — bill, commission, received, pending"},
+            {"id": "p2-deals",       "name": "P2 Deals",          "group": "Operations",     "endpoint": "/p2-deals",    "description": "P2 deal register with receipts and expenses — bill, commission, received, pending"},
+            {"id": "loans",          "name": "Loans",             "group": "Finance",        "endpoint": "/loans",       "description": "Loan master, disbursements, repayments and interest schedule (sidebar Loans module)"},
+            {"id": "fd-bg",          "name": "FD / BG",           "group": "Finance",        "endpoint": "/fd-bg",       "description": "Fixed deposits and bank guarantees — maturity, interest, linked BG"},
             # Inventory
             {"id": "inventory-transactions","name":"Inventory Transactions","group":"Inventory","endpoint":"/inventory-transactions","description":"Stock movements — GRN inward, consumption, transfers, adjustments"},
         ]
