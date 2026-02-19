@@ -339,9 +339,9 @@ async def verify_all(api, token, bl, sup_id, party_id, site_id):
     elif first_party:
         print("  ❌ R11:outstanding-payables | opening_balance MISSING from party response!")
 
-    # R37: Supplier Analysis
-    d = await g("/api/reports/parties/supplier-analysis")
-    chk("R37:supplier-analysis", "total_purchases (must use grand_total)",
+    # R37: Supplier Analysis — call all-time
+    d = await g("/api/reports/parties/supplier-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31")
+    chk("R37:supplier-analysis (all-time)", "total_purchases (must use grand_total)",
         bl["sup_bills_gt"],
         nav(d, "sections", "summary", "total_purchases"),
         note="grand_total, excl site_transfer_bill")
