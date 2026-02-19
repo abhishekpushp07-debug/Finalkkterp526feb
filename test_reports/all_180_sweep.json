@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-02-19T21:26:33.236461+00:00",
+  "run_at": "2026-02-19T21:26:59.948488+00:00",
   "total": 157,
-  "passed": 156,
+  "passed": 157,
   "warned": 0,
-  "failed": 1,
+  "failed": 0,
   "results": [
     {
       "endpoint": "/api/simple-reports/suppliers/due-summary",
@@ -942,10 +942,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/budget/monthly?month=2026-02",
-      "status": "FAIL",
-      "http": 400,
-      "note": "HTTP 400: {'detail': 'month must be YYYY-MM-DD (use 1st of month)'}"
+      "endpoint": "/api/budget/monthly?month=2026-02-01",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     }
   ]
 }
