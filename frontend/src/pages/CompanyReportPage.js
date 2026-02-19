@@ -108,6 +108,8 @@ const GROUP_STYLES = {
   Materials: { accent: '#9333ea', shadow: '147,51,234',  bg: 'linear-gradient(135deg,#fdf4ff,#fae8ff)',   icon: '🧱' },
   Suppliers: { accent: '#0f766e', shadow: '15,118,110',  bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)',   icon: '🏭' },
   Parties:   { accent: '#4f46e5', shadow: '79,70,229',   bg: 'linear-gradient(135deg,#eef2ff,#e0e7ff)',   icon: '👥' },
+  Loans:     { accent: '#b45309', shadow: '180,83,9',    bg: 'linear-gradient(135deg,#fffbeb,#fef3c7)',   icon: '🏦' },
+  Expense:   { accent: '#dc2626', shadow: '220,38,38',   bg: 'linear-gradient(135deg,#fff1f2,#ffe4e6)',   icon: '📊' },
 };
 
 // ── Party Individual Aggregate Modal (KPI #35) ───────────────────────────────
