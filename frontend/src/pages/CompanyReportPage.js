@@ -1519,6 +1519,7 @@ const CompanyReportPage = () => {
   const [selectedKpi, setSelectedKpi] = useState(null);
   const [showAllKpis, setShowAll] = useState(false);
   const [showSupplierAgg, setShowSupplierAgg] = useState(false);
+  const [partBDrill, setPartBDrill] = useState(null); // {field, siteId, siteName}
   const [showPartyAgg, setShowPartyAgg] = useState(false);
   const [showConcurrentSup, setShowConcurrentSup] = useState(false);
   const [showConcurrentParty, setShowConcurrentParty] = useState(false);
