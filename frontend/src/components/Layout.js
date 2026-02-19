@@ -284,9 +284,10 @@ const Layout = () => {
 
       {/* Sidebar */}
       <aside 
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-gradient-to-b from-slate-50/95 to-white/95 backdrop-blur-xl border-r border-slate-200/60 transform transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
+        style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)', borderRight: '1px solid rgba(13,148,136,0.12)', boxShadow: '4px 0 24px rgba(13,148,136,0.07)' }}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
