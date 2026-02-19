@@ -1056,6 +1056,18 @@ async def company_detailed_analysis(
         b_val = billed[0]["t"] if billed else 0
         p_val = paid[0]["t"] if paid else 0
         dues_by_type[pt] = round(max(0, b_val - p_val), 2)
+
+    # For lender party type: override dues with actual loan interest due (unpaid) from loans_v2
+    # Lenders don't have bills in the bills module — their "dues" = unpaid loan interest
+    if "lender" in dues_by_type or loan_ids_v2:
+        lender_int_agg = await db.loan_schedule_v2.aggregate([
+            {"$match": {"loan_id": {"$in": loan_ids_v2}, "status": {"$in": ["DUE", "PARTIAL"]}}},
+            {"$group": {"_id": None, "total_due": {"$sum": {"$subtract": ["$interest_due_final", "$interest_paid"]}}}}
+        ]).to_list(1)
+        loan_int_due = round(lender_int_agg[0]["total_due"] if lender_int_agg else 0, 2)
+        if loan_int_due > 0:
+            dues_by_type["lender"] = loan_int_due  # replace bills-based 0 with actual interest due
+
     total_dues_all = round(sum(dues_by_type.values()), 2)
 
     # ── 5. Daily Kharch (non-salary expenses) ─────────────────────────
