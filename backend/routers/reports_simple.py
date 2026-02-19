@@ -1965,30 +1965,55 @@ async def partb_drilldown(
         meta["columns"] = ["supplier", "bill_count", "total_value", "sites", "last_bill", "unchecked"]
 
     elif field == "non_supplier_cost":
-        # NON-SUPPLIER payments only (supplier payments settle supplier bills — shown in bill_value)
+        # ── PARTY AGGREGATE VIEW — group by party, show total payment per party ──
         pays = await db.payments.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
              "payment_date": {"$gte": df, "$lte": dt},
              "party_type": {"$ne": "supplier"}},
             {"_id": 0, "payment_no": 1, "payment_date": 1, "party_id": 1, "amount": 1,
-             "party_type": 1, "site_id": 1, "payment_mode": 1, "checked_status": 1}
-        ).sort("payment_date", -1).to_list(1000)
+             "party_type": 1, "site_id": 1, "payment_mode": 1}
+        ).sort("payment_date", -1).to_list(5000)
         party_ids = {p["party_id"] for p in pays if p.get("party_id")}
-        party_map = await get_party_names(party_ids)
+        party_map2 = await get_party_names(party_ids)
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-        rows = [{
-            "ref": p["payment_no"], "date": p["payment_date"],
-            "party": party_map.get(p.get("party_id", ""), "—"),
-            "site": site_map.get(p.get("site_id", ""), "—"),
-            "amount": p.get("amount", 0),
-            "type": p.get("party_type", "—").replace("_", " ").title(),
-            "mode": p.get("payment_mode", "—").title(),
-            "status": p.get("checked_status", "—"),
-        } for p in pays]
-        meta["label"] = "Non-Supplier Payments — Labour, Subcontractors, Staff (Suppliers excluded)"
-        meta["formula"] = "SUM(payments.amount) WHERE party_type ≠ supplier AND site IN target AND date IN period"
-        meta["total"] = round(sum(r["amount"] for r in rows), 2)
-        meta["columns"] = ["ref", "date", "party", "site", "amount", "type", "mode", "status"]
+
+        # Aggregate by party
+        party_agg: dict = {}
+        for p in pays:
+            pid = p.get("party_id", "")
+            ptype = p.get("party_type", "other").replace("_", " ").title()
+            key = pid or ptype
+            if key not in party_agg:
+                party_agg[key] = {
+                    "party": party_map2.get(pid, ptype),
+                    "type": ptype,
+                    "payment_count": 0,
+                    "total_paid": 0.0,
+                    "sites": set(),
+                    "last_payment": "",
+                }
+            party_agg[key]["payment_count"] += 1
+            party_agg[key]["total_paid"] += p.get("amount", 0)
+            party_agg[key]["sites"].add(site_map.get(p.get("site_id", ""), "—"))
+            if p.get("payment_date", "") > party_agg[key]["last_payment"]:
+                party_agg[key]["last_payment"] = p.get("payment_date", "")
+
+        rows = sorted([{
+            "party": v["party"],
+            "type": v["type"],
+            "payment_count": v["payment_count"],
+            "total_paid": round(v["total_paid"], 2),
+            "sites": ", ".join(sorted(v["sites"])),
+            "last_payment": v["last_payment"],
+        } for v in party_agg.values()], key=lambda x: -x["total_paid"])
+
+        meta["label"] = "Non-Supplier Payments — Party-wise Aggregate (Suppliers excluded)"
+        meta["formula"] = (
+            "GROUP BY party: SUM(payments.amount) WHERE party_type ≠ supplier\n"
+            "Suppliers excluded — they are covered by Bill Value"
+        )
+        meta["total"] = round(sum(r["total_paid"] for r in rows), 2)
+        meta["columns"] = ["party", "type", "payment_count", "total_paid", "sites", "last_payment"]
 
     elif field == "other_cost":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
