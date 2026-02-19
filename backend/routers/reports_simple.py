@@ -1059,9 +1059,11 @@ async def company_detailed_analysis(
 
     # For lender party type: override dues with actual loan interest due (unpaid) from loans_v2
     # Lenders don't have bills in the bills module — their "dues" = unpaid loan interest
-    if "lender" in dues_by_type or loan_ids_v2:
+    _lender_loan_ids = [l["id"] for l in await db.loans_v2.find(
+        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}).to_list(500)]
+    if _lender_loan_ids:
         lender_int_agg = await db.loan_schedule_v2.aggregate([
-            {"$match": {"loan_id": {"$in": loan_ids_v2}, "status": {"$in": ["DUE", "PARTIAL"]}}},
+            {"$match": {"loan_id": {"$in": _lender_loan_ids}, "status": {"$in": ["DUE", "PARTIAL"]}}},
             {"$group": {"_id": None, "total_due": {"$sum": {"$subtract": ["$interest_due_final", "$interest_paid"]}}}}
         ]).to_list(1)
         loan_int_due = round(lender_int_agg[0]["total_due"] if lender_int_agg else 0, 2)
