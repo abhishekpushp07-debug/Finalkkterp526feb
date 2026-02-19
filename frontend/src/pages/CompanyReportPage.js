@@ -1595,10 +1595,13 @@ const CompanyReportPage = () => {
             {/* Summary row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, paddingTop: 16, borderTop: '1px solid #f1f5f9' }}>
               {[
-                { label: 'Total Revenue', value: formatCurrency(g.gross_received||0), color: '#059669', shadow: '5,150,105' },
-                { label: 'Total Cost',    value: formatCurrency(gtc),                  color: '#dc2626', shadow: '220,38,38' },
-                { label: 'Net Status',   value: formatCurrency(gStatus),              color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38' },
-                { label: 'Active Sites', value: String(totalSites),                   color: '#0284c7', shadow: '2,132,199' },
+                { label: 'Total Revenue', value: formatCurrency(g.total_revenue||g.gross_received||0), color: '#059669', shadow: '5,150,105',
+                  sub: g.total_other_income > 0 ? `incl. ₹${Math.round((g.total_other_income||0)/100000*10)/10}L other income` : null },
+                { label: 'Total Expense', value: formatCurrency(g.total_expense||gtc), color: '#dc2626', shadow: '220,38,38',
+                  sub: `Bills + Pmts + Other` },
+                { label: 'Net Profit',   value: formatCurrency(g.net_profit !== undefined ? g.net_profit : gStatus), color: (g.net_profit||gStatus)>=0?'#059669':'#dc2626', shadow: (g.net_profit||gStatus)>=0?'5,150,105':'220,38,38',
+                  sub: 'Revenue − Expense' },
+                { label: 'Active Sites', value: String(totalSites), color: '#0284c7', shadow: '2,132,199', sub: null },
               ].map((item, i) => (
                 <div key={i} style={{
                   padding: '12px 14px', borderRadius: 12,
@@ -1608,6 +1611,7 @@ const CompanyReportPage = () => {
                 }}>
                   <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{item.label}</p>
                   <p style={{ fontSize: 17, fontWeight: 900, color: item.color, letterSpacing: '-0.02em' }}>{item.value}</p>
+                  {item.sub && <p style={{ fontSize: 8, color: '#94a3b8', margin: '3px 0 0', fontStyle: 'italic' }}>{item.sub}</p>}
                 </div>
               ))}
             </div>
