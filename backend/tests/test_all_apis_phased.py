@@ -171,7 +171,8 @@ async def run_phases(api, token, ids):
         # ══ PHASE 5: Salary Module ════════════════════════════════════════
         print("\n\u2550"*40 + "\nPHASE 5: Salary Module\n" + "═"*40)
         await g(5, "/api/salary-v2/home-kpis")
-        await g(5, "/api/salary-v2/staff")
+        await g(5, "/api/salary-v2/dropdown/staff")  # correct list route
+        await g(5, "/api/salary-v2/dropdown/months")
         await g(5, "/api/salary-v2/templates")
         await g(5, "/api/salary-v2/slips")
         await g(5, "/api/salary-v2/payments")
