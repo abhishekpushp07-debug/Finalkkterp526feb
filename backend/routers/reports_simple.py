@@ -2106,6 +2106,7 @@ async def partb_drilldown(
 
     elif field == "total_cost":
         # Show breakdown: Non-Supplier Payments + Other Expense components
+        # Show breakdown: Non-Supplier Payments + Other Expense components
         site_map3 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         # Non-supplier payments
         pays = await db.payments.find(
