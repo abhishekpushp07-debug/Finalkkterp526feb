@@ -485,6 +485,7 @@ test_plan:
     - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
   test_all: false
   test_priority: "high_first"
+  last_test_date: "2026-02-19"
 
 agent_communication:
   - agent: "testing"
