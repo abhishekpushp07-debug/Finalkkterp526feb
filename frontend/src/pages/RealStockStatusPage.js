@@ -311,16 +311,6 @@ const RealStockStatusPage = () => {
   const { sites } = useSite();
   const [siteIds, setSiteIds] = useState([]);
   const [itemIds, setItemIds] = useState([]);
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [allItems, setAllItems] = useState([]);
-
-  useEffect(() => {
-    api.get('/api/items').then(r => setAllItems(r.data?.items || [])).catch(() => {});
-  }, []);
 
   const loadReport = useCallback(async () => {
     setLoading(true);
