@@ -1226,7 +1226,7 @@ async def company_detailed_analysis(
     payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
 
-    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_p2_commission - total_interest_paid, 2)
+    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_p2_commission - total_interest_cost, 2)
     gross_margin_pct= round((gross_profit / gr_net * 100) if gr_net else 0, 1)
 
     net_profit     = round(gr_net - part_b_total_bills - part_b_total_payments - company_other_cost, 2)
