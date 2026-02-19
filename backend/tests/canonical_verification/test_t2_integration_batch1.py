@@ -35,14 +35,16 @@ TOL   = 2.0
 
 
 def row(num, endpoint, canonical_match, breakdown_ok, exclusion_ok, source, http, notes=""):
-    """Add a result row."""
-    all_ok = canonical_match and breakdown_ok and exclusion_ok and http == 200
+    """Add a result row. canonical_match=None means N/A (no amount to compare)."""
+    # canonical_match=None means N/A -> counts as OK
+    canon_ok = (canonical_match is None) or (canonical_match is True)
+    all_ok   = (http == 200) and bool(breakdown_ok) and bool(exclusion_ok) and canon_ok
     ROWS.append({
         "#": num,
         "endpoint": endpoint,
-        "canonical_match": "✅" if canonical_match else ("❌" if canonical_match is False else "⚠️ N/A"),
-        "breakdown_ok":    "✅" if breakdown_ok else ("❌" if breakdown_ok is False else "⚠️ N/A"),
-        "exclusion_ok":    "✅" if exclusion_ok else ("❌" if exclusion_ok is False else "⚠️ N/A"),
+        "canonical_match": "✅" if canonical_match is True else ("⚠️N/A" if canonical_match is None else "❌"),
+        "breakdown_ok":    "✅" if breakdown_ok else "❌",
+        "exclusion_ok":    "✅" if exclusion_ok else "❌",
         "source":          source,
         "http":            http,
         "notes":           notes,
