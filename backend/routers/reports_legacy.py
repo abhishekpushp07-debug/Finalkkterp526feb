@@ -309,9 +309,9 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
         data = [["Party", "Type", "Billed", "Paid", "Outstanding"]]
         for p in parties:
-            b_list = await db.bills.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "total_amount": 1}).to_list(1000)
+            b_list = await db.bills.find({"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
             p_list = await db.payments.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "amount": 1}).to_list(1000)
-            billed = sum(x.get("total_amount", 0) for x in b_list); paid = sum(x.get("amount", 0) for x in p_list)
+            billed = sum(x.get("grand_total", x.get("total_amount", 0)) for x in b_list); paid = sum(x.get("amount", 0) for x in p_list)
             opening = p.get("opening_balance", 0)
             if p.get("opening_balance_type") == "dr": opening = -opening
             outstanding = opening + billed - paid
