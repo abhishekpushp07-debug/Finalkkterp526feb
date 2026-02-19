@@ -1334,6 +1334,8 @@ const CompanyReportPage = () => {
   const [showPartyAgg, setShowPartyAgg] = useState(false);
   const [showConcurrentSup, setShowConcurrentSup] = useState(false);
   const [showConcurrentParty, setShowConcurrentParty] = useState(false);
+  const [loanAggKpi, setLoanAggKpi] = useState(null);
+  const [expenseAggKpi, setExpenseAggKpi] = useState(null);
   const companyName = company?.name || 'Company';
 
   useEffect(() => {
