@@ -1254,8 +1254,8 @@ async def company_detailed_analysis(
     active_loans_count = len(loans_cursor)
     total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in loans_cursor), 2)
 
-    interest_entries = interest_entries_early  # already fetched above
-    total_interest_paid = round(sum(e.get("interest_paid", 0) for e in interest_entries), 2)
+    interest_entries = interest_entries_early  # already fetched above (old module)
+    # total_interest_paid already set above
 
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
     # ── Site name map (needed for all drilldowns below) ──────────────
