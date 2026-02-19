@@ -1083,7 +1083,9 @@ async def company_detailed_analysis(
     roz_q = {"company_id": cid}
     if active_site_ids:
         roz_q["site_id"] = {"$in": active_site_ids}
-    roz_entries = await db.roznamcha_expenses.find(roz_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(50000)
+    roz_entries = await db.roznamcha_expenses.find(
+        roz_q, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}
+    ).to_list(50000)
     total_wallet = round(sum(e.get("amount", 0) for e in roz_entries), 2)
 
     # ── 7. Salary paid ────────────────────────────────────────────────
