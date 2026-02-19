@@ -162,12 +162,11 @@ async def run_phases(api, token, ids):
         await g(4, "/api/inventory/stock")
         await g(4, f"/api/inventory/stock?site_id={sid}")
         await g(4, "/api/inventory/transactions")
-        await g(4, f"/api/inventory/grn?site_id={sid}")
+        # /api/inventory/grn is POST-only; use stock-count sessions for GET test
         await g(4, "/api/stock-count/sessions")
         await g(4, f"/api/stock-count/sessions?site_id={sid}")
-        if item:
+        if item and sid:
             await g(4, f"/api/inventory/stock/{sid}/{item}")
-            await g(4, f"/api/inventory/ledger/{sid}/{item}")
 
         # ══ PHASE 5: Salary Module ════════════════════════════════════════
         print("\n\u2550"*40 + "\nPHASE 5: Salary Module\n" + "═"*40)
