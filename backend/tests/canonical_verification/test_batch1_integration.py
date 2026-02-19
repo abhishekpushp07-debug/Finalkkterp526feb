@@ -39,7 +39,8 @@ def row(num, endpoint, c_match, brk_ok, excl_ok, source, http, notes="", flag=No
     excl_ok = True | False
     """
     c_ok   = (c_match is None) or (c_match is True)
-    status = "PASS" if (http == 200 and c_ok and bool(brk_ok) and bool(excl_ok)) else "FAIL"
+    e_ok   = (excl_ok is None) or (excl_ok is True)  # None = N/A = pass
+    status = "PASS" if (http == 200 and c_ok and bool(brk_ok) and e_ok) else "FAIL"
     flag_str = f" [flag={flag}]" if flag else ""
     ROWS.append({
         "#":          num,
