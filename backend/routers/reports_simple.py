@@ -1249,13 +1249,19 @@ async def company_detailed_analysis(
     bg_count    = len(active_bgs)
     bg_total_val= round(sum(b.get("bg_amount", 0) for b in active_bgs), 2)
 
-    loans_cursor = await db.loans.find(
-        {"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "principal_amount": 1}).to_list(500)
-    active_loans_count = len(loans_cursor)
-    total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in loans_cursor), 2)
+    # Active Loans — use NEW loans_v2 module as primary, fall back to old if empty
+    loans_v2_cursor = await db.loans_v2.find(
+        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "loan_name": 1, "principal_amount": 1}).to_list(500)
+    loans_old_cursor = await db.loans.find(
+        {"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "principal_amount": 1, "lender_name": 1}).to_list(500)
+    # Combine both collections
+    all_active_loans = loans_v2_cursor + loans_old_cursor
+    active_loans_count = len(all_active_loans)
+    total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in all_active_loans), 2)
+    loans_cursor = all_active_loans  # keep reference for drilldown
 
+    # Interest due from loan_schedule_v2 (already computed above as total_interest_cost)
     interest_entries = interest_entries_early  # already fetched above (old module)
-    # total_interest_paid already set above
 
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
     # ── Site name map (needed for all drilldowns below) ──────────────
