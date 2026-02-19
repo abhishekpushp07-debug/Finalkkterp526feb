@@ -1891,9 +1891,11 @@ async def partb_drilldown(
         meta["columns"] = ["ref", "date", "party", "site", "amount", "type", "status"]
 
     elif field == "non_supplier_cost":
+        # NON-SUPPLIER payments only (supplier payments settle supplier bills — shown in bill_value)
         pays = await db.payments.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
-             "payment_date": {"$gte": df, "$lte": dt}},
+             "payment_date": {"$gte": df, "$lte": dt},
+             "party_type": {"$ne": "supplier"}},
             {"_id": 0, "payment_no": 1, "payment_date": 1, "party_id": 1, "amount": 1,
              "party_type": 1, "site_id": 1, "payment_mode": 1, "checked_status": 1}
         ).sort("payment_date", -1).to_list(1000)
