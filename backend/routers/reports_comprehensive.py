@@ -166,7 +166,7 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
                 f"Supplier bills (accrual): ₹{profit['expenses']['supplier_bills']:,.0f}",
                 f"Non-supplier payments (cash): ₹{profit['expenses']['non_supplier_payments']:,.0f}",
                 f"Daily kharch: ₹{profit['expenses']['daily_kharch']:,.0f}",
-                f"Challans: ₹{profit['diagnostic']['challan_total_NOT_expense']:,.0f} (NOT counted as expense)",
+                f"Challans: ₹{profit.get('diagnostic', {}).get('challan_total_NOT_expense', 0):,.0f} (NOT counted as expense)",
                 f"Net profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}%)"
             ]
         }
