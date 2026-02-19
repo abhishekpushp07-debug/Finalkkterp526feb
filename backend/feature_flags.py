@@ -43,6 +43,10 @@ FLAG_REGISTRY: dict = {
     "LEGACY_PARTY_OUTSTANDING_CANONICAL_V2":  ("ENABLED",  "Legacy party-outstanding: grand_total + opening_balance + excl site_transfer_bill", "2025-12-01"),
     "LEGACY_BILL_REGISTER_TOTAL_V2":          ("ENABLED",  "Legacy bill-register: total uses grand_total", "2025-12-01"),
     "LEGACY_EXPORT_DUES_CANONICAL_V2":        ("ENABLED",  "Legacy Excel/PDF dues export: grand_total + excl site_transfer_bill", "2025-12-01"),
+    # ── Ambiguous resolutions (Dec 2025) ─────────────────────────────────────
+    "RESOURCE_UTILIZATION_BOTH_BASIS_V2":     ("ENABLED",  "R29: both cash(payments) AND accrual(bills.grand_total) shown", "2025-12-01"),
+    "MATERIAL_VS_BUDGET_BILLS_CANONICAL_V2":  ("ENABLED",  "R30: bills.grand_total (canonical) instead of challans.total_amount", "2025-12-01"),
+
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 }
