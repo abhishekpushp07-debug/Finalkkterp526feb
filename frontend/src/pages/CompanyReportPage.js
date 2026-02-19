@@ -1967,18 +1967,18 @@ const CompanyReportPage = () => {
                     <MetricGrid
                       onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
                       rows={[
-                        { l:'Bill Value',             v:g2.total_bill_value,          c:'#7c3aed', field:'bill_value' },
-                        { l:'Non-Supplier Pmts',      v:g2.non_supplier_cost,         c:'#0891b2', field:'non_supplier_cost' },
-                        { l:'Other Expense',          v:g2.other_cost,                c:'#d97706', field:'other_cost' },
-                        { l:'Total Cost',             v:g2.total_cost||0,             c:'#e11d48', field:'total_cost' },
-                        { l:'Total Expense',          v:g2.total_expense||0,          c:'#dc2626', field:'total_expense' },
-                        { l:'Gross Received',         v:g2.gross_received,            c:'#059669', field:'gross_received' },
-                        { l:'Income from Source',     v:g2.income_from_source,        c:'#16a34a', field:'income_from_source' },
-                        { l:'Cheque Received',        v:g2.cheque_received,           c:'#0284c7', field:'cheque_received' },
-                        { l:'Retention Money',        v:g2.retention_money,           c:'#94a3b8', field:'retention_money' },
-                        { l:'P2 Receivables',         v:g2.p2_receivables||0,         c:'#7c3aed', field:'p2_receivables' },
-                        { l:'BG Amount',              v:g2.bg_amount||0,              c:'#ca8a04', field:'bg_amount' },
-                        { l:'Interest Accrued',       v:g2.total_interest_accrued||0, c:'#e11d48', field:'interest_accrued' },
+                        { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
+                        { l:'Non-Supplier Pmts',      v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
+                        { l:'Other Expense',          v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
+                        { l:'Total Cost',             v:g2.total_cost||0,                                           c:'#e11d48', field:'total_cost' },
+                        { l:'Total Expense',          v:g2.total_expense||0,                                        c:'#dc2626', field:'total_expense' },
+                        { l:'Gross Received',         v:g2.gross_received,                                          c:'#059669', field:'gross_received' },
+                        { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
+                        { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
+                        { l:'Retention Money',        v:g2.retention_money,                                         c:'#94a3b8', field:'retention_money' },
+                        { l:'P2 Receivables',         v:g2.p2_receivables||0,                                       c:'#7c3aed', field:'p2_receivables' },
+                        { l:'BG Amount',              v:g2.bg_amount||0,                                            c:'#ca8a04', field:'bg_amount' },
+                        { l:'Interest Accrued',       v:g2.total_interest_accrued||0,                               c:'#e11d48', field:'interest_accrued' },
                       ]}
                     />
                   </div>
