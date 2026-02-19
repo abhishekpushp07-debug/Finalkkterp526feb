@@ -1,0 +1,239 @@
+{
+  "run_at": "2026-02-19T22:04:23.848101+00:00",
+  "total": 21,
+  "passed": 12,
+  "failed": 9,
+  "rows": [
+    {
+      "#": 1,
+      "endpoint": "/simple-reports/suppliers/due-summary",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills.grand_total excl transfers",
+      "http": 200,
+      "notes": "api=62,247,500 can=62,247,500",
+      "status": "PASS"
+    },
+    {
+      "#": 2,
+      "endpoint": "/simple-reports/suppliers/transactions",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills+payments",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 3,
+      "endpoint": "/simple-reports/suppliers/item-spend",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "challans (delivery)",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 4,
+      "endpoint": "/simple-reports/suppliers/rate-compare",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "challans",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 5,
+      "endpoint": "/simple-reports/suppliers/unchecked",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills+payments",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 6,
+      "endpoint": "/simple-reports/sites/money-snapshot",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "govt_receipts.net_amount",
+      "http": 200,
+      "notes": "api=6370000.0 can=6,370,000",
+      "status": "PASS"
+    },
+    {
+      "#": 7,
+      "endpoint": "/simple-reports/sites/cost-split",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills.grand_total+DK(no salary)",
+      "http": 200,
+      "notes": "material=62247500.0",
+      "status": "PASS"
+    },
+    {
+      "#": 8,
+      "endpoint": "/simple-reports/sites/material-summary",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "inventory_stock",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 9,
+      "endpoint": "/simple-reports/sites/due-snapshot",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills+payments",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 10,
+      "endpoint": "/simple-reports/sites/unchecked-control",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "counts",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 11,
+      "endpoint": "/simple-reports/people/party-summary",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills.grand_total excl transfers",
+      "http": 200,
+      "notes": "api=62247500.0 can=62,247,500",
+      "status": "PASS"
+    },
+    {
+      "#": 12,
+      "endpoint": "/simple-reports/people/transactions",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills+payments",
+      "http": 200,
+      "notes": "",
+      "status": "FAIL"
+    },
+    {
+      "#": 13,
+      "endpoint": "/simple-reports/people/staff-advance",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "salary_payments (FROZEN)",
+      "http": 200,
+      "notes": "api=104042.5 can=104,042",
+      "status": "PASS"
+    },
+    {
+      "#": 14,
+      "endpoint": "/simple-reports/people/labour-subcontract",
+      "canonical_match": "\u26a0\ufe0f N/A",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "bills+payments+OB",
+      "http": 200,
+      "notes": "opening_balance present=True",
+      "status": "FAIL"
+    },
+    {
+      "#": 15,
+      "endpoint": "/simple-reports/people/lender-interest",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "loan_schedule_v2 (FROZEN)",
+      "http": 200,
+      "notes": "api=1787671.27 can=1,787,671.27",
+      "status": "PASS"
+    },
+    {
+      "#": 16,
+      "endpoint": "/simple-reports/company/money-summary",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "govt_receipts.net_amount",
+      "http": 200,
+      "notes": "api=6370000.0 can=6,370,000",
+      "status": "PASS"
+    },
+    {
+      "#": 17,
+      "endpoint": "/simple-reports/company/gross-profit",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "profit_engine",
+      "http": 200,
+      "notes": "revenue=6370000.0 net_receipts=6,370,000",
+      "status": "PASS"
+    },
+    {
+      "#": 18,
+      "endpoint": "/simple-reports/company/net-profit",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "profit_engine (GOLD STANDARD)",
+      "http": 200,
+      "notes": "np=-57782463.800000004 oh=336042.5 int=1787671.27",
+      "status": "PASS"
+    },
+    {
+      "#": "18d",
+      "endpoint": "/simple-reports/company/net-profit?debug=1",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "debug mode verify",
+      "http": 200,
+      "notes": "recon_diff=0.0 oh_diff=0.0",
+      "status": "PASS"
+    },
+    {
+      "#": 19,
+      "endpoint": "/simple-reports/company/where-money-went",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "salary_payments (FROZEN)",
+      "http": 200,
+      "notes": "salary_row=104042.5",
+      "status": "PASS"
+    },
+    {
+      "#": 20,
+      "endpoint": "/simple-reports/company/cashflow",
+      "canonical_match": "\u2705",
+      "breakdown_ok": "\u2705",
+      "exclusion_ok": "\u2705",
+      "source": "net_receipts+other_income",
+      "http": 200,
+      "notes": "api=6588749.97 can=6,588,750",
+      "status": "PASS"
+    }
+  ]
+}
