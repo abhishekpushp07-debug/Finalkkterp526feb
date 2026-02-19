@@ -13,11 +13,11 @@
     {"id": "site-X", "name": "Inactive Site","is_office": false, "status": "inactive"}
   ],
   "parties": [
-    {"id": "sup-1",  "name": "Supplier One",   "party_type": "supplier",          "opening_balance": 100000, "opening_balance_type": "dr", "status": "active"},
-    {"id": "sup-2",  "name": "Supplier Two",   "party_type": "supplier",          "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
-    {"id": "lab-1",  "name": "Labour Co",      "party_type": "labour_contractor", "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
-    {"id": "sub-1",  "name": "Subcon Ltd",     "party_type": "subcontractor",     "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
-    {"id": "lend-1", "name": "Lender Corp",    "party_type": "lender",            "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"}
+    {"id": "sup-1",  "company_id": "test-co-001", "name": "Supplier One",   "party_type": "supplier",          "opening_balance": 100000, "opening_balance_type": "dr", "status": "active"},
+    {"id": "sup-2",  "company_id": "test-co-001", "name": "Supplier Two",   "party_type": "supplier",          "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
+    {"id": "lab-1",  "company_id": "test-co-001", "name": "Labour Co",      "party_type": "labour_contractor", "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
+    {"id": "sub-1",  "company_id": "test-co-001", "name": "Subcon Ltd",     "party_type": "subcontractor",     "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"},
+    {"id": "lend-1", "company_id": "test-co-001", "name": "Lender Corp",    "party_type": "lender",            "opening_balance": 0,      "opening_balance_type": "dr", "status": "active"}
   ],
   "bills": [
     {"id": "b1",  "company_id": "test-co-001", "site_id": "site-A", "party_id": "sup-1", "bill_type": "supplier_bill",      "bill_date": "2025-05-01", "total_amount": 1000000, "grand_total": 1180000, "tax_amount": 180000, "checked_status": "checked"},
