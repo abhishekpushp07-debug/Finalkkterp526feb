@@ -201,7 +201,7 @@ async def sweep(api_url, token, site_id, party_id):
         await g("/api/detailed-reports/p2-deals")        # correct route
         await g("/api/detailed-reports/loans")
         await g("/api/detailed-reports/fd-bg")
-        await g("/api/detailed-reports/inventory")
+        await g("/api/detailed-reports/inventory-transactions")  # correct route
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== SITE TRANSFER REPORTS ===")
