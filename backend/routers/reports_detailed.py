@@ -632,7 +632,7 @@ async def detailed_catalog(user: dict = Depends(get_current_user)):
             {"id": "receipts",       "name": "Govt Receipts",     "group": "Core Financial", "endpoint": "/receipts",    "description": "Govt receipts — gross, TDS, GST, retention, net cheque"},
             {"id": "challans",       "name": "Challans",          "group": "Core Financial", "endpoint": "/challans",    "description": "Delivery challans with line items, party, conversion status"},
             # Expense Modules
-            {"id": "total-expense",  "name": "Total Expense",     "group": "Expenses",       "endpoint": "/total-expense","description": "All expense types — DK + Salary + Roznamcha + P2 + Interest + BG (Other Expenses module)"},
+            {"id": "other-expenses",  "name": "Other Expenses",    "group": "Expenses",       "endpoint": "/total-expense", "description": "All expense types — DK + Salary + Roznamcha + P2 + Loan Interest + BG (matches sidebar Other Expenses module)"},
             {"id": "roznamcha",      "name": "Roznamcha / Wallet","group": "Expenses",       "endpoint": "/roznamcha",   "description": "Wallet expense entries — wallet, site, category, paid to"},
             {"id": "salary-payments","name": "Salary Payments",   "group": "Expenses",       "endpoint": "/salary-payments","description": "Staff salary payments — staff, month, mode, amount"},
             # Income
