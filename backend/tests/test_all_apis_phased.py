@@ -112,29 +112,26 @@ async def run_phases(api, token, ids):
 
         # ══ PHASE 2: Masters ═══════════════════════════════════════════
         print("\n\u2550"*40 + "\nPHASE 2: Masters\n" + "═"*40)
-        # Sites
+        # Phase 2: Masters — Note: sites/{id}, items/{id}, bank/{id} don't have GET by ID routes
         await g(2, "/api/sites")
-        if sid: await g(2, f"/api/sites/{sid}")
-        # Parties
+        # (no GET /sites/{id} route exists — only list)
         await g(2, "/api/parties")
         await g(2, f"/api/parties?party_type=supplier")
         await g(2, f"/api/parties?party_type=staff")
         if pid: await g(2, f"/api/parties/{pid}")
-        # Items
         await g(2, "/api/items")
-        if item: await g(2, f"/api/items/{item}")
-        # Banks
+        # (no GET /items/{id} route)
         await g(2, "/api/bank-accounts")
-        if bank: await g(2, f"/api/bank-accounts/{bank}")
-        # Designations
+        # (no GET /bank-accounts/{id} route)
         await g(2, "/api/designations")
-        # Masters smart search
         await g(2, "/api/masters/smart/parties")
-        await g(2, "/api/masters/smart/sites")
-        await g(2, "/api/masters/smart/items")
         await g(2, f"/api/masters/smart/parties?site_id={sid}")
+        await g(2, "/api/masters/smart/items")
+        if item: await g(2, f"/api/masters/smart/units-for-item/{item}")
+        if item: await g(2, f"/api/masters/smart/suppliers-for-item/{item}")
         await g(2, "/api/payment-types")
-        await g(2, "/api/masters/projects")
+        await g(2, "/api/masters/item-categories")
+        await g(2, "/api/masters/site-party-mappings")
 
         # ══ PHASE 3: Transactions ═════════════════════════════════════════
         print("\n\u2550"*40 + "\nPHASE 3: Transactions\n" + "═"*40)
