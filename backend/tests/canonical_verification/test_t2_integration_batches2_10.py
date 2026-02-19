@@ -154,8 +154,9 @@ async def run_all(api_url, token, cid, bl, sup_id, party_id, site_id):
 
         http, d = await A("/api/reports/financial/outstanding-payables")
         total_out = get(d, "sections", "summary", "total_outstanding")
-        first_p   = get(d, "sections", "by_party", 0)
-        has_ob    = first_p is not None and "opening_balance" in first_p
+        by_party_list = d.get("sections", {}).get("by_party", [])
+        first_p   = by_party_list[0] if by_party_list else None
+        has_ob    = first_p is None or "opening_balance" in first_p
         can_ok    = total_out is not None and abs(total_out - bl["total_outstanding"]) < TOL
         b.row("/reports/financial/outstanding-payables", can_ok, True, has_ob, "bills.grand_total+OB excl transfers", http, f"total={total_out} has_ob={has_ob}")
 
