@@ -159,7 +159,7 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
             "payables": {"total_supplier_bills": profit["expenses"]["supplier_bills"], "total_supplier_payments": profit["cashflow_only"]["supplier_payments"], "supplier_dues": profit["expenses"]["supplier_bills"] - profit["cashflow_only"]["supplier_payments"]},
             "site_wise_pnl": sorted(site_pnl_data, key=lambda x: x["profit"], reverse=True),
             "profit_margins": profit["profit"],
-            "counts": profit["counts"],
+            "counts": profit.get("counts", {}),
             "insights": [
                 f"Revenue: ₹{profit['revenue']['total']:,.0f} ({profit['revenue']['basis']} basis)",
                 f"Total expense for profit: ₹{profit['expenses']['total']:,.0f}",
