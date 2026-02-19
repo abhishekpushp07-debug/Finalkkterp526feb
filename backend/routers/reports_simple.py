@@ -2203,6 +2203,46 @@ async def partb_drilldown(
         meta["total"] = round(sum(r["amount"] for r in rows), 2)
         meta["columns"] = ["date", "desc", "site", "amount", "category"]
 
+    elif field == "total_expense":
+        # Total Expense = Bill Value + Total Cost
+        # Show summary with reconciliation breakdown
+        site_map4 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        # Bills
+        bills_te = await db.bills.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "bill_no": 1, "bill_date": 1, "grand_total": 1, "total_amount": 1, "site_id": 1, "party_id": 1}
+        ).sort("bill_date", -1).to_list(1000)
+        pids_te = {b.get("party_id","") for b in bills_te}
+        pm_te = await get_party_names(pids_te)
+        # Non-supplier payments
+        pays_te = await db.payments.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "payment_date": {"$gte": df, "$lte": dt}, "party_type": {"$ne": "supplier"}},
+            {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "party_type": 1, "site_id": 1}
+        ).sort("payment_date", -1).to_list(1000)
+        # Other expenses
+        exps_te = await db.expenses.find(
+            {"company_id": cid, "site_id": {"$in": target_sites}, "expense_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "expense_date": 1, "amount": 1, "category": 1, "site_id": 1, "description": 1}
+        ).sort("expense_date", -1).to_list(1000)
+        rows = (
+            [{"date": b["bill_date"], "desc": f"Bill: {pm_te.get(b.get('party_id',''),'?')}",
+              "site": site_map4.get(b.get("site_id",""),"—"),
+              "amount": b.get("grand_total") or b.get("total_amount", 0), "category": "Supplier Bill"} for b in bills_te]
+          + [{"date": p["payment_date"], "desc": f"Pmt ({p.get('party_type','?').replace('_',' ').title()})",
+              "site": site_map4.get(p.get("site_id",""),"—"),
+              "amount": p.get("amount",0), "category": "Non-Supplier Payment"} for p in pays_te]
+          + [{"date": e["expense_date"], "desc": e.get("description") or e.get("category","Other"),
+              "site": site_map4.get(e.get("site_id",""),"—"),
+              "amount": e.get("amount",0), "category": "Other Expense"} for e in exps_te]
+        )
+        rows.sort(key=lambda x: x["date"], reverse=True)
+        meta["label"] = "Total Expense = Bill Value + Total Cost (Non-Sup Pmts + Other Expense)"
+        meta["formula"] = "Bills (excl. transfers) + Non-Supplier Payments + DK + Salary + Wallet + P2 Commission"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["date", "desc", "site", "amount", "category"]
+
     return {"meta": meta, "rows": rows, "count": len(rows)}
 
 
