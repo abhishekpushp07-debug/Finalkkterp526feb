@@ -170,12 +170,29 @@
 
 /* Sidebar */
 .sidebar-item {
-  @apply flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 font-medium;
-  @apply hover:bg-white/60 hover:text-sky-600 transition-all duration-200;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  color: #475569;
+  font-weight: 500;
+  font-size: 13px;
+  transition: all 0.18s cubic-bezier(.4,0,.2,1);
+}
+
+.sidebar-item:hover {
+  background: rgba(13,148,136,0.07);
+  color: #0d9488;
 }
 
 .sidebar-item.active {
-  @apply bg-white/80 text-sky-600 shadow-sm;
+  background: linear-gradient(135deg,rgba(13,148,136,0.12),rgba(13,148,136,0.06));
+  color: #0d9488;
+  font-weight: 700;
+  border-left: 3px solid #0d9488;
+  padding-left: 13px;
+  box-shadow: 0 2px 8px rgba(13,148,136,0.12);
 }
 
 /* Animation */
