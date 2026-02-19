@@ -1303,7 +1303,15 @@ async def company_detailed_analysis(
     bills_pct_of_receipt = round((part_b_total_bills / gr_net * 100) if gr_net else 0, 1)
 
     # ── 11. Total Expense (from Part B + company-level) ───────────────
+    # Company Total Expense = Bills + Non-Supplier Payments + Company Other Expense
+    # Company Other Expense = site-level (DK+Sal+Wallet+P2) + Loan Interest + BG Charges
     total_expense = round(part_b_total_bills + part_b_total_payments + company_other_cost, 2)
+
+    # Company-level Total Cost (Data #5 for company card) = Non-Supplier Payments + Company Other Expense
+    company_total_cost = round(part_b_total_payments + company_other_cost, 2)
+
+    # Company-level Total Expense (Data for company card) = Bills + Company Total Cost
+    company_total_expense = round(part_b_total_bills + company_total_cost, 2)
 
     # ── 12. FD / BG / Loans ──────────────────────────────────────────
     active_fds = await db.fd_master.find(
