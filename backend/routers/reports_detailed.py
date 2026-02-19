@@ -189,14 +189,23 @@ async def detailed_inventory_txns(
 @router.get("/catalog")
 async def detailed_catalog(user: dict = Depends(get_current_user)):
     return {
-        "total_reports": 6,
+        "total_reports": 12,
         "section_name": "Detailed Transaction Reports",
         "reports": [
-            {"id": "challans", "name": "Challan Details", "endpoint": "/challans", "description": "Every challan with full line items, pricing, vehicle, party details"},
-            {"id": "bills", "name": "Bill Details", "endpoint": "/bills", "description": "Every bill with line items, tax, discount, GST breakdown"},
-            {"id": "payments", "name": "Payment Details", "endpoint": "/payments", "description": "Every payment with party, bank, reference, mode details"},
-            {"id": "expenses", "name": "Expense Details", "endpoint": "/expenses", "description": "Every expense with category, description, party, mode"},
-            {"id": "receipts", "name": "Receipt Details", "endpoint": "/receipts", "description": "Every govt receipt with deductions, RA bill, bank details"},
-            {"id": "inventory-transactions", "name": "Inventory Transaction Details", "endpoint": "/inventory-transactions", "description": "Every stock transaction with items, quantities, rates"},
+            # Core Financial
+            {"id": "bills",        "name": "Bills",             "group": "Core Financial", "endpoint": "/bills",     "description": "Every supplier/subcontractor/labour bill — line items, GST, discount, party details"},
+            {"id": "payments",     "name": "Payments",          "group": "Core Financial", "endpoint": "/payments",  "description": "Every payment voucher — party type, bank, mode, reference"},
+            {"id": "receipts",     "name": "Govt Receipts",     "group": "Core Financial", "endpoint": "/receipts",  "description": "Every government receipt — gross, TDS, GST, retention, cheque details"},
+            {"id": "challans",     "name": "Challans",          "group": "Core Financial", "endpoint": "/challans",  "description": "Every delivery challan with line items, vehicle, party, conversion status"},
+            # Expense Modules
+            {"id": "expenses",        "name": "Daily Kharch",      "group": "Expenses",      "endpoint": "/expenses",     "description": "Daily expense entries — category, site, description, amount"},
+            {"id": "roznamcha",       "name": "Roznamcha / Wallet","group": "Expenses",      "endpoint": "/roznamcha",    "description": "Wallet expense entries — wallet name, site, category, paid to"},
+            {"id": "salary_payments", "name": "Salary Payments",   "group": "Expenses",      "endpoint": "/salary-payments", "description": "Staff salary payments — staff name, month, mode, amount"},
+            {"id": "other_income",    "name": "Other Income",      "group": "Income",         "endpoint": "/other-income", "description": "Other income entries — FD interest, rental, consultation, service"},
+            # Operations
+            {"id": "site_transfers",  "name": "Site Transfers",    "group": "Operations",    "endpoint": "/site-transfers", "description": "Material transfers between sites — items, quantities, rates, value"},
+            {"id": "p2_deals",        "name": "P2 Deals",          "group": "Operations",    "endpoint": "/p2-deals",    "description": "P2 deal register — bill, commission, received, pending, status"},
+            # Inventory
+            {"id": "inventory-transactions", "name": "Inventory Transactions", "group": "Inventory", "endpoint": "/inventory-transactions", "description": "Stock movements — GRN inward, consumption outward, transfers"},
         ]
     }
