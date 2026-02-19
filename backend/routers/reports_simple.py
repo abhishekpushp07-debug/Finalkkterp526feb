@@ -1802,6 +1802,7 @@ async def company_detailed_analysis(
         "total_loan_amount":     total_loan_amount,
         "total_interest_paid":   total_interest_paid,
         "total_interest_accrued": total_interest_cost,
+        "total_bg_charges":      total_bg_charges,
         "total_other_income":    total_other_income,
         "total_revenue":         total_revenue,     # gr_net + other_income
         "net_govt_receipt":      gr_net,
