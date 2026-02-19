@@ -132,38 +132,87 @@ const ItemMultiPicker = ({ selectedIds, onChange, siteIds = [] }) => {
 };
 
 
-// ═══ EXPANDABLE BIG SQUARE ═══
-const BigSquare = ({ title, icon: Icon, color, children, visible = true, badge }) => {
-  const [expanded, setExpanded] = useState(true);
+// ═══ THEME — matches Company Report exactly ═══════════════════════
+const KPI_SECTIONS = [
+  { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(145deg,#f0fdfa,#ccfbf1,#d1fae5)' },  // teal  — Stock Qty
+  { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe,#ddd6fe)' },  // violet — Stock Value
+  { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(145deg,#fff1f2,#ffe4e6,#fce7f3)' },  // rose  — Sent
+  { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7,#d1fae5)' },  // green — Received
+  { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(145deg,#fffbeb,#fef3c7,#fde68a)' },  // amber — Net
+  { accent: '#0284c7', shadow: '2,132,199',   bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe,#bae6fd)' },  // sky   — Movement
+];
+
+const FloatCard = ({ children, bg, accent, shadow, style = {}, onClick }) => {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <div
+      onClick={onClick}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        background: bg,
+        borderRadius: 16,
+        borderTop: '1.5px solid rgba(255,255,255,0.9)',
+        borderLeft: '1px solid rgba(255,255,255,0.7)',
+        borderRight: '1px solid rgba(255,255,255,0.3)',
+        borderBottom: `3px solid rgba(${shadow},0.22)`,
+        boxShadow: hovered
+          ? `0 4px 8px rgba(${shadow},0.13),0 16px 36px rgba(${shadow},0.20),0 32px 64px rgba(${shadow},0.12),0 1px 0 rgba(255,255,255,0.9) inset`
+          : `0 2px 4px rgba(${shadow},0.10),0 8px 20px rgba(${shadow},0.14),0 20px 48px rgba(${shadow},0.10),0 1px 0 rgba(255,255,255,0.9) inset`,
+        transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
+        transform: hovered ? 'translateY(-2px)' : 'none',
+        overflow: 'hidden',
+        cursor: onClick ? 'pointer' : 'default',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+const SectionLabel = ({ text }) => (
+  <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16, marginTop: 4 }}>
+    {text}
+  </p>
+);
+
+// ═══ EXPANDABLE KPI SECTION ═══════════════════════════════════════
+const KpiSection = ({ title, icon: Icon, themeIdx, children, visible = true, badge, defaultExpanded = true }) => {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const [showAll, setShowAll]   = useState(false);
   if (!visible) return null;
+  const t = KPI_SECTIONS[themeIdx] || KPI_SECTIONS[0];
   const items = React.Children.toArray(children);
-  const showToggle = items.length > 2;
-  const [showAll, setShowAll] = useState(false);
-  const displayed = showAll ? items : items.slice(0, 2);
+  const displayed = showAll ? items : items.slice(0, 3);
 
   return (
-    <div className={`rounded-2xl border-2 ${color} overflow-hidden`}>
+    <FloatCard bg={t.bg} accent={t.accent} shadow={t.shadow}>
       <button type="button" onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-5 py-3.5">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-white/80 shadow-sm"><Icon className="w-5 h-5" /></div>
-          <h3 className="text-sm font-bold text-slate-800">{title}</h3>
-          {badge && <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/70 text-slate-600">{badge}</span>}
+        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: 'none', border: 'none', cursor: 'pointer' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.7)', boxShadow: `0 2px 6px rgba(${t.shadow},0.18)` }}>
+            <Icon style={{ width: 16, height: 16, color: t.accent }} />
+          </div>
+          <span style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>{title}</span>
+          {badge && <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${t.shadow},0.12)`, color: t.accent }}>{badge}</span>}
         </div>
-        {expanded ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+        {expanded
+          ? <ChevronUp style={{ width: 15, height: 15, color: '#94a3b8' }} />
+          : <ChevronDown style={{ width: 15, height: 15, color: '#94a3b8' }} />}
       </button>
       {expanded && (
-        <div className="px-4 pb-4 space-y-2">
+        <div style={{ padding: '0 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {displayed}
-          {showToggle && (
+          {items.length > 3 && (
             <button type="button" onClick={() => setShowAll(!showAll)}
-              className="w-full text-center text-xs font-medium text-teal-700 hover:text-teal-900 py-1.5 bg-white/50 rounded-lg">
+              style={{ width: '100%', textAlign: 'center', fontSize: 11, fontWeight: 700, color: t.accent, padding: '8px', background: 'rgba(255,255,255,0.5)', borderRadius: 8, border: 'none', cursor: 'pointer' }}>
               {showAll ? 'Show Less' : `View All ${items.length} Items`}
             </button>
           )}
         </div>
       )}
-    </div>
+    </FloatCard>
   );
 };
 
