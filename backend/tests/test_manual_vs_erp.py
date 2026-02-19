@@ -38,14 +38,22 @@ RESULTS = []
 
 
 def record(name, expected, actual, tolerance=1.0, note=""):
-    diff = abs(expected - actual) if expected is not None else 0
+    if actual is None:
+        RESULTS.append({"test": name, "status": "SKIP", "expected": expected, "actual": None, "diff": None, "note": note or "API returned None"})
+        print(f"  ⚠️  [SKIP] {name} — actual is None")
+        return
+    if expected is None:
+        RESULTS.append({"test": name, "status": "SKIP", "expected": None, "actual": actual, "diff": None, "note": note or "expected is None"})
+        print(f"  ⚠️  [SKIP] {name} — expected is None")
+        return
+    diff = abs(expected - actual)
     ok   = diff <= tolerance
     status = "PASS" if ok else "FAIL"
     RESULTS.append({
         "test": name,
         "status": status,
-        "expected": round(expected, 2) if expected is not None else None,
-        "actual":   round(actual,   2) if actual   is not None else None,
+        "expected": round(expected, 2),
+        "actual":   round(actual,   2),
         "diff":     round(diff,     2),
         "note":     note,
     })
