@@ -336,6 +336,5 @@ async def expense_report_catalog(user: dict = Depends(get_current_user)):
             {"id": 7, "name": "Party-wise Expense", "endpoint": "/by-party", "description": "Expenses grouped by party (suppliers + others)"},
             {"id": 8, "name": "Verification Status", "endpoint": "/checking-status", "description": "Checked vs unchecked expense transactions"},
             {"id": 9, "name": "Daily Report", "endpoint": "/daily", "description": "Day-by-day expense register (all sources)"},
-            {"id": 10, "name": "Budget vs Actual", "endpoint": "/budget-vs-actual", "description": "Expense against project work order values"},
         ]
     }
