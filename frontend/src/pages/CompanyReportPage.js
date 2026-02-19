@@ -126,7 +126,7 @@ const PARTY_TYPE_STYLES = {
 const getPTStyle = pt => PARTY_TYPE_STYLES[pt?.toLowerCase()] || PARTY_TYPE_STYLES.default;
 
 // ── Shared hooks + components for Concurrent reports ─────────────────────────
-const { useCallback } = React;
+// useCallback already imported at top
 
 const useConcurrentData = (endpoint, period) => {
   const [data, setData]       = useState(null);
