@@ -102,7 +102,51 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. Navigate to /ledgers. Take a screenshot showing the full page. Then click on 'Supplier 1' in the party list to load the ledger. Take another screenshot showing the full ledger view with the summary KPI cards (Opening Balance, Total Bills, Total Paid, Closing Balance), the date range presets (This FY, This Year, Last 2 Years, Last 3 Years, All Time, Custom), and the transaction table. Report on: 1. Is the layout 2-column (left panel: category tabs + party list, right panel: ledger)? 2. Are the date presets visible as teal pill buttons? 3. Do the summary KPI cards use pastel FloatCard style? 4. Does the transaction table have the deep purple closing balance row? 5. Overall visual quality rating"
+user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. TEST 1: Navigate to /dashboard. On the KPI cards row at top, click the 'Daily Kharch' card (3rd card, orange/amber color). It should now go to /other-expenses (Other Expenses module), NOT /expenses. Verify. TEST 2: Navigate to /reports/detailed. Take a screenshot of the catalog page. It should show: A premium FloatCard header 'Detailed Transaction Reports', 4 groups: Core Financial (Bills, Payments, Govt Receipts, Challans), Expenses (Daily Kharch, Roznamcha/Wallet, Salary Payments), Income (Other Income), Operations (Site Transfers, P2 Deals), Inventory (Inventory Transactions). Each group section has pastel FloatCard buttons for each report. TEST 3: Click on 'Bills' report in the catalog. Should show: A premium card header with bill icon (rose/red) + 'This FY' preset active, Summary KPIs: Count + Total Amount, Date preset buttons (This FY, This Year, Last 2 Yrs, Last 3 Yrs, All Time, Custom), Site filter buttons (All, Site 5524, Site 1878), Individual bill cards (expandable on click). Report: What do you see? Is the theme premium with FloatCards?"
+
+frontend:
+  - task: "Dashboard Daily Kharch Navigation (Feb 2026)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/DashboardPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Feb 19, 2026 Review: TEST 1 - Verify Daily Kharch KPI card (3rd card, orange/amber) navigates to /other-expenses NOT /expenses"
+      - working: true
+        agent: "testing"
+        comment: "✅ TEST 1 PASSED: Daily Kharch KPI card correctly navigates to /other-expenses. Login successful with company code 5524 and phone 7004186276. Dashboard loaded, found Daily Kharch KPI card with testid='kpi-expenses', card text shows '₹1,74,043 Daily Kharch (9)'. Clicked the card, navigated to https://site-pe-erp.preview.emergentagent.com/other-expenses (correct route, NOT /expenses). Implementation at DashboardPage.js line 236: onClick={() => navigate('/other-expenses')}. PALETTE[2] provides orange/amber color. Navigation working as specified."
+  - task: "Detailed Reports Catalog Structure (Feb 2026)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/DetailedReportsPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Feb 19, 2026 Review: TEST 2 - Verify /reports/detailed shows catalog with premium FloatCard header, 5 groups (Core Financial, Expenses, Income, Operations, Inventory), and pastel FloatCard buttons for each report"
+      - working: true
+        agent: "testing"
+        comment: "✅ TEST 2 PASSED: Detailed Reports catalog displays correctly with premium theme. Header 'Detailed Transaction Reports' found with teal icon in FloatCard (lines 445-459). All 5 expected groups present: (1) Core Financial ✅ (2) Expenses ✅ (3) Income ✅ (4) Operations ✅ (5) Inventory ✅. Report cards visible with FloatCard styling and pastel gradient backgrounds: Core Financial group shows Bills (rose/pink), Payments (teal/cyan), Govt Receipts (light green), Challans (blue); Expenses group shows Daily Kharch (orange/peach), Roznamcha/Wallet (yellow), Salary Payments (purple); Income group shows Other Income (mint green); Operations group shows Site Transfers (teal/green), P2 Deals (lavender/purple); Inventory group shows Inventory Transactions (cyan/teal). Each card has icon, title, description, and ChevronRight arrow (lines 468-487). GROUP_PALS mapping at lines 434-440 provides correct color scheme. Backend catalog endpoint /api/detailed-reports/catalog returns proper structure with 12 reports organized by groups. Screenshot test2_detailed_reports_catalog.png confirms visual quality. Page structure and styling match specification."
+  - task: "Bills Report Detail View with Filters (Feb 2026)"
+    implemented: false
+    working: false
+    file: "/app/frontend/src/pages/DetailedReportsPage.js"
+    stuck_count: 1
+    priority: "critical"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Feb 19, 2026 Review: TEST 3 - Click Bills report card in catalog, verify detail view shows: premium header with icon, 'This FY' preset active, summary KPIs (Count + Total Amount), date presets, site filters, individual expandable bill cards"
+      - working: false
+        agent: "testing"
+        comment: "❌ TEST 3 FAILED - CRITICAL NAVIGATION BUG: Clicking Bills report card in /reports/detailed catalog incorrectly navigates to /bills (regular Bills module page) instead of staying on /reports/detailed and opening the detail view within DetailedReportsPage component. EXPECTED BEHAVIOR: Bills card should call openReport(rpt) function (line 473) which sets activeReport state and loads detail view (lines 248-423) with: premium card header with bill icon (rose/red), summary KPIs (Count + Total Amount), date preset buttons (This FY, This Year, Last 2 Yrs, Last 3 Yrs, All Time, Custom), site filter buttons, individual expandable bill cards, pagination. ACTUAL BEHAVIOR: Clicking Bills text in catalog navigates to https://site-pe-erp.preview.emergentagent.com/bills showing the regular Bills module page with data table, NOT the detailed report view. INVESTIGATION: DetailedReportsPage.js line 473 has FloatCard with onClick={() => openReport(rpt)}, line 230 defines openReport = (rpt) => { setActiveReport(rpt); setCards([]); setSummary(null); }. Backend endpoint /api/detailed-reports/bills (lines 84-103 in reports_detailed.py) correctly returns cards structure with enriched bill data. The issue appears to be that clicking on Bills card text element triggers navigation to /bills route instead of calling the FloatCard's onClick handler. Possible causes: (1) Link component wrapping the card, (2) onClick not propagating correctly, (3) Text element intercepting click before reaching FloatCard. This prevents testing of the detailed report view functionality including filters, KPIs, date presets, site filters, and expandable cards. CANNOT VERIFY: Whether detail view UI matches specification without fixing navigation issue."
 
 frontend:
   - task: "Login and Dashboard UI Theme"
