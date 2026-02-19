@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-19T23:24:10.076410+00:00",
+  "run_at": "2026-02-19T23:26:59.856743+00:00",
   "total": 10,
-  "passed": 1,
-  "failed": 9,
+  "passed": 8,
+  "failed": 2,
   "rows": [
     {
       "#": 1,
@@ -20,10 +20,10 @@
       "endpoint": "/simple-reports/suppliers/transactions",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "bills.grand_total + payments",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=0 [AMBIGUOUS: site_transfer in register?]"
     },
     {
@@ -31,10 +31,10 @@
       "endpoint": "/simple-reports/suppliers/item-spend",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "challans+bills line_items",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=0 [informational: item spend]"
     },
     {
@@ -42,10 +42,10 @@
       "endpoint": "/simple-reports/suppliers/rate-compare",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "challans.line_items.rate",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=0 [delivery rate register]"
     },
     {
@@ -53,10 +53,10 @@
       "endpoint": "/simple-reports/suppliers/unchecked",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "bills+payments+challans (unchecked)",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=0 [AMBIGUOUS: site_transfer in list?]"
     },
     {
@@ -86,10 +86,10 @@
       "endpoint": "/simple-reports/sites/material-summary",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "inventory_stock.value",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=0 [inventory only, not P&L]"
     },
     {
@@ -97,10 +97,10 @@
       "endpoint": "/simple-reports/sites/due-snapshot",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "bills.grand_total + payments",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=0 [AMBIGUOUS: site_transfer in due?]"
     },
     {
@@ -108,10 +108,10 @@
       "endpoint": "/simple-reports/sites/unchecked-control",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
-      "exclusion": "\u274c",
+      "exclusion": "\u26a0\ufe0fN/A",
       "source": "counts (no financial amounts)",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "rows=2"
     }
   ]
