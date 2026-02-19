@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-02-19T21:36:23.996383+00:00",
-  "total": 168,
-  "passed": 131,
-  "warned": 30,
-  "failed": 7,
+  "run_at": "2026-02-19T21:38:04.912675+00:00",
+  "total": 166,
+  "passed": 139,
+  "warned": 27,
+  "failed": 0,
   "results": [
     {
       "phase": 1,
@@ -49,13 +49,6 @@
     },
     {
       "phase": 2,
-      "endpoint": "/api/sites/63bccd10-6d26-4d2a-b368-1964586759dd",
-      "status": "FAIL",
-      "http": 405,
-      "note": "Method Not Allowed"
-    },
-    {
-      "phase": 2,
       "endpoint": "/api/parties",
       "status": "PASS",
       "http": 200,
@@ -91,24 +84,10 @@
     },
     {
       "phase": 2,
-      "endpoint": "/api/items/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
-      "status": "FAIL",
-      "http": 405,
-      "note": "Method Not Allowed"
-    },
-    {
-      "phase": 2,
       "endpoint": "/api/bank-accounts",
       "status": "PASS",
       "http": 200,
       "note": ""
-    },
-    {
-      "phase": 2,
-      "endpoint": "/api/bank-accounts/92208d55-b564-481d-9d01-fe1930239999",
-      "status": "FAIL",
-      "http": 405,
-      "note": "Method Not Allowed"
     },
     {
       "phase": 2,
@@ -126,10 +105,10 @@
     },
     {
       "phase": 2,
-      "endpoint": "/api/masters/smart/sites",
-      "status": "WARN",
-      "http": 404,
-      "note": "No data: Not Found"
+      "endpoint": "/api/masters/smart/parties?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "phase": 2,
@@ -140,7 +119,14 @@
     },
     {
       "phase": 2,
-      "endpoint": "/api/masters/smart/parties?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/masters/smart/units-for-item/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/smart/suppliers-for-item/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -154,10 +140,17 @@
     },
     {
       "phase": 2,
-      "endpoint": "/api/masters/projects",
-      "status": "WARN",
-      "http": 404,
-      "note": "No data: Not Found"
+      "endpoint": "/api/masters/item-categories",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/site-party-mappings",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "phase": 3,
@@ -287,13 +280,6 @@
     },
     {
       "phase": 4,
-      "endpoint": "/api/inventory/grn?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
-      "status": "FAIL",
-      "http": 405,
-      "note": "Method Not Allowed"
-    },
-    {
-      "phase": 4,
       "endpoint": "/api/stock-count/sessions",
       "status": "PASS",
       "http": 200,
@@ -314,13 +300,6 @@
       "note": "No data: Not Found"
     },
     {
-      "phase": 4,
-      "endpoint": "/api/inventory/ledger/63bccd10-6d26-4d2a-b368-1964586759dd/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
-      "status": "WARN",
-      "http": 404,
-      "note": "No data: Not Found"
-    },
-    {
       "phase": 5,
       "endpoint": "/api/salary-v2/home-kpis",
       "status": "PASS",
@@ -329,10 +308,17 @@
     },
     {
       "phase": 5,
-      "endpoint": "/api/salary-v2/staff",
-      "status": "FAIL",
-      "http": 405,
-      "note": "Method Not Allowed"
+      "endpoint": "/api/salary-v2/dropdown/staff",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/dropdown/months",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "phase": 5,
@@ -882,17 +868,17 @@
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme/stages",
-      "status": "FAIL",
-      "http": 422,
-      "note": "[{'type': 'missing', 'loc': ['query', 'site_id'], 'msg': 'Field required', 'input': None, 'url': 'https://errors.pydantic.dev/2.12/v/missing'}]"
+      "endpoint": "/api/work-programme/stages?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme/site-config",
-      "status": "FAIL",
-      "http": 422,
-      "note": "[{'type': 'missing', 'loc': ['query', 'site_id'], 'msg': 'Field required', 'input': None, 'url': 'https://errors.pydantic.dev/2.12/v/missing'}]"
+      "endpoint": "/api/work-programme/site-config?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "phase": 14,
