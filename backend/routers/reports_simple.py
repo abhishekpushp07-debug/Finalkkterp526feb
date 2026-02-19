@@ -1177,21 +1177,15 @@ async def company_detailed_analysis(
         s_bills = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in site_bills), 2)
 
         # Payments — NON-SUPPLIER ONLY
-        # Supplier payments are settlement of supplier bills (already shown as Bill Value)
-        # Total Cost = Non-Supplier Payments + Other Expense
+        # Supplier payments settle supplier bills (already in Bill Value) — not double-counted
         spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt},
                "party_type": {"$ne": "supplier"}}
         site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(5000)
         s_payments = round(sum(p.get("amount", 0) for p in site_pays), 2)
 
-        # Other Expense (matches "Other Expenses" sidebar module):
-        # DK + Salary + Wallet (site-tagged) + P2 Commission (site-tagged)
-        s_dk      = sum(e.get("amount", 0) for e in dk_entries if e.get("site_id") == sid)
-        s_sal     = sum(e.get("amount", 0) for e in sal_expenses_all if e.get("site_id") == sid)
-        s_wallet  = sum(e.get("amount", 0) for e in roz_entries if e.get("site_id") == sid)
-        s_p2_site = sum(d.get("commission_amount", 0) for d in p2_deals_all if d.get("site_id") == sid)
-        # Note: Loan interest and BG charges are company-level — included in company total only
-        s_other_expense = round(s_dk + s_sal + s_wallet + s_p2_site, 2)
+        # Other Expense — from pre-computed dict (same definition as Other Expenses sidebar module)
+        # Site-tagged: DK + Salary + Wallet + P2 Commission
+        s_other_expense = other_expense_by_site.get(sid, 0.0)
 
         # Transfer net
         s_sent = round(transfer_sent_by_site.get(sid, 0), 2)
@@ -1207,16 +1201,25 @@ async def company_detailed_analysis(
 
         s_income_src = round(other_income_by_site.get(sid, 0), 2)
 
-        # Total Cost = Non-Supplier Payments + Other Expense
+        # Data #5 — Total Cost = Non-Supplier Payments (Data #2) + Other Expense (Data #3)
         total_cost = round(s_payments + s_other_expense, 2)
 
-        t_inc = s_transfer_net if s_transfer_net > 0 else 0
-        t_exp = abs(s_transfer_net) if s_transfer_net < 0 else 0
-        status_val = round((s_cheque + s_income_src + t_inc) - (total_cost + t_exp), 2)
+        # Data #10 — Total Expense = Bill Value (Data #1) + Total Cost (Data #5)
+        s_total_expense = round(s_bills + total_cost, 2)
+
+        # Status formula (correct):
+        # Transfer Net GREEN (site received more than sent → income to site):
+        #   Status = (Cheque + IncomeSource + TransferNet) − Total Expense
+        # Transfer Net RED (site sent more than received → expense to site):
+        #   Status = (Cheque + IncomeSource) − (Total Expense + |TransferNet|)
+        if s_transfer_net >= 0:
+            status_val = round((s_cheque + s_income_src + s_transfer_net) - s_total_expense, 2)
+        else:
+            status_val = round((s_cheque + s_income_src) - (s_total_expense + abs(s_transfer_net)), 2)
 
         part_b_total_bills    += s_bills
         part_b_total_payments += s_payments
-        part_b_other_cost     += s_other_expense   # now = site-level other expense
+        part_b_other_cost     += s_other_expense
 
         site_rows.append({
             "sl_no": idx + 1,
@@ -1224,16 +1227,13 @@ async def company_detailed_analysis(
             "site_name": site["name"],
             "is_office": site.get("is_office", False),
             "total_bill_value":    s_bills,
-            "non_supplier_cost":   s_payments,      # non-supplier payments only
-            "other_cost":          s_other_expense, # DK + Sal + Wallet + P2 (site-level)
-            "other_expense_dk":    round(s_dk, 2),
-            "other_expense_sal":   round(s_sal, 2),
-            "other_expense_wallet": round(s_wallet, 2),
-            "other_expense_p2":    round(s_p2_site, 2),
+            "non_supplier_cost":   s_payments,       # Data #2: non-supplier payments only
+            "other_cost":          s_other_expense,  # Data #3: from Other Expenses module definition
             "transfer_sent":       s_sent,
             "transfer_received":   s_recv,
             "transfer_net_effect": s_transfer_net,
-            "total_cost":          total_cost,
+            "total_cost":          total_cost,        # Data #5: #2 + #3
+            "total_expense":       s_total_expense,   # Data #10: #1 + #5
             "gross_received":      s_gross_recv,
             "cheque_received":     s_cheque,
             "retention_money":     s_retention,
