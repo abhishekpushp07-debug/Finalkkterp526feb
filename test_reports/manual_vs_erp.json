@@ -1,0 +1,225 @@
+{
+  "run_at": "2026-02-19T20:53:30.504990+00:00",
+  "company": "5524",
+  "total": 27,
+  "passed": 20,
+  "failed": 5,
+  "results": [
+    {
+      "test": "Salary CTC gross vs salary_payments canonical total",
+      "status": "FAIL",
+      "expected": 104042.5,
+      "actual": 264000.0,
+      "diff": 159957.5,
+      "note": "CTC uses salary_slips.gross; salary_payments uses payment amounts. May differ if slips exist but payments not yet made."
+    },
+    {
+      "test": "Salary CTC: site-wise total == period total",
+      "status": "PASS",
+      "expected": 280987.5,
+      "actual": 280987.5,
+      "diff": 0.0,
+      "note": "Reconciliation: sum of site totals must equal period total"
+    },
+    {
+      "test": "BG charges: charges register total vs bg_summary total",
+      "status": "PASS",
+      "expected": 34500.0,
+      "actual": 34500.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "BG charges: canonical bg_expenses.amount vs bg-charges report",
+      "status": "FAIL",
+      "expected": 69000.0,
+      "actual": 34500.0,
+      "diff": 34500.0,
+      "note": "bg_expenses = canonical source for P&L; bg_charges = register of charges"
+    },
+    {
+      "test": "Roznamcha: canonical roznamcha_expenses.amount vs site-expenses tiles total",
+      "status": "FAIL",
+      "expected": 3000.0,
+      "actual": 1,
+      "diff": 2999.0,
+      "note": "roznamcha_expenses is the canonical P&L source"
+    },
+    {
+      "test": "Net Revenue (manual DB sum vs D3 gross_profit back-calc)",
+      "status": "FAIL",
+      "expected": 6588749.97,
+      "actual": 6103957.5,
+      "diff": 484792.47,
+      "note": "gross_profit + bills + non_sup + dk = revenue"
+    },
+    {
+      "test": "External bills total: FY-filtered manual vs R2 (FY period)",
+      "status": "PASS",
+      "expected": 57777500.0,
+      "actual": 57777500.0,
+      "diff": 0.0,
+      "note": "Both FY Apr-2025+, grand_total, excl site_transfer_bill"
+    },
+    {
+      "test": "Transfer bills total (manual all-time vs R2)",
+      "status": "PASS",
+      "expected": 1415000.0,
+      "actual": 1415000.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Supplier bills (manual vs expense_summary)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Non-supplier payments (manual vs expense_summary)",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0,
+      "diff": 0,
+      "note": ""
+    },
+    {
+      "test": "Daily Kharch (manual DB vs expense_summary)",
+      "status": "PASS",
+      "expected": 70000.0,
+      "actual": 70000.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Gross Profit (manual formula vs D3.tiles)",
+      "status": "FAIL",
+      "expected": -55728750.03,
+      "actual": -56213542.5,
+      "diff": 484792.47,
+      "note": ""
+    },
+    {
+      "test": "Overhead (manual vs D3.tiles)",
+      "status": "PASS",
+      "expected": 336042.5,
+      "actual": 336042.5,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Interest Accrued (manual loan_schedule_v2 vs D3.tiles)",
+      "status": "PASS",
+      "expected": 1787671.27,
+      "actual": 1787671.27,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Net Profit (manual formula vs D3.tiles)",
+      "status": "PASS",
+      "expected": -57782463.8,
+      "actual": -57782463.8,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Interest accrued (manual loan_schedule_v2 vs C5 report tile)",
+      "status": "PASS",
+      "expected": 1787671.27,
+      "actual": 1787671.27,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Outstanding total: R11 (financial) vs R41 (party summary)",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": "R11=financial/outstanding-payables, R41=parties/outstanding-summary"
+    },
+    {
+      "test": "Party 'Supplier 1' outstanding (manual vs R11)",
+      "status": "PASS",
+      "expected": 50500000.0,
+      "actual": 50500000.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Party 'Supplier 2' outstanding (manual vs R11)",
+      "status": "PASS",
+      "expected": 4800000.0,
+      "actual": 4800000.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Party 'Supplier 3' outstanding (manual vs R11)",
+      "status": "PASS",
+      "expected": 147500.0,
+      "actual": 147500.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Salary total (manual salary_payments vs D3.overhead component)",
+      "status": "PASS",
+      "expected": 104042.5,
+      "actual": 104042.5,
+      "diff": 0.0,
+      "note": "overhead = dk + salary + roznamcha + bg + p2_commission"
+    },
+    {
+      "test": "Net Profit: D3 (all-time) vs R7 (all-time, profitability)",
+      "status": "PASS",
+      "expected": -57782463.8,
+      "actual": -57782463.8,
+      "diff": 0.0,
+      "note": "Both use calculate_profit, no date filter"
+    },
+    {
+      "test": "Net Profit: D3 (all-time) vs R1 (all-time, financial summary)",
+      "status": "SKIP",
+      "expected": -57782463.800000004,
+      "actual": null,
+      "diff": null,
+      "note": "API returned None"
+    },
+    {
+      "test": "Supplier bills: manual vs Expense Summary (all-time)",
+      "status": "PASS",
+      "expected": 62247500.0,
+      "actual": 62247500.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Supplier bills: manual vs R1 Financial Summary (all-time)",
+      "status": "SKIP",
+      "expected": 62247500.0,
+      "actual": null,
+      "diff": null,
+      "note": "API returned None"
+    },
+    {
+      "test": "Outstanding payables: R11 vs R41 (should match \u2014 no date filter)",
+      "status": "PASS",
+      "expected": 55447500.0,
+      "actual": 55447500.0,
+      "diff": 0.0,
+      "note": ""
+    },
+    {
+      "test": "Interest: C5 (loan_schedule_v2) vs D3 interest tile",
+      "status": "PASS",
+      "expected": 1787671.27,
+      "actual": 1787671.27,
+      "diff": 0.0,
+      "note": ""
+    }
+  ]
+}
