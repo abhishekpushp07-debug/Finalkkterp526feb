@@ -47,6 +47,11 @@ FLAG_REGISTRY: dict = {
     "RESOURCE_UTILIZATION_BOTH_BASIS_V2":     ("ENABLED",  "R29: both cash(payments) AND accrual(bills.grand_total) shown", "2025-12-01"),
     "MATERIAL_VS_BUDGET_BILLS_CANONICAL_V2":  ("ENABLED",  "R30: bills.grand_total (canonical) instead of challans.total_amount", "2025-12-01"),
 
+    # ── Batch 1 Fixes: A1 + B1 site_transfer_bill exclusion (default DISABLED = OFF) ──
+    "A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2":  ("DISABLED", "A1: exclude site_transfer_bill from supplier due summary bills query", "2025-12-01"),
+    "B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2": ("DISABLED", "B1: exclude site_transfer_bill from site money snapshot billed amount", "2025-12-01"),
+    # ── Global kill switch ──────────────────────────────────────────────────────
+    "REPORT_CANONICAL_V2_GLOBAL":            ("DISABLED", "Global kill switch: if DISABLED, ALL canonical v2 changes fall back to old behavior", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 }
