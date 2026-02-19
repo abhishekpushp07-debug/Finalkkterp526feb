@@ -1610,6 +1610,142 @@ async def company_detailed_analysis(
             [],
             [{"title": "How to Use", "rows": [{"label": "Select site(s) in the report", "value": ""}, {"label": "Party type shown as sub-label", "value": ""}]}])}); n += 1
 
+    # ── KPI #40 — Loan Aggregate Report ──────────────────────────────────────
+    active_loans_v2 = await db.loans_v2.find(
+        {"company_id": cid, "status": "active"},
+        {"_id": 0}
+    ).to_list(500)
+
+    # Enrich each loan with schedule summary
+    loan_summaries = []
+    bank_ids_loan   = {l["lender_bank_id"]  for l in active_loans_v2 if l.get("lender_bank_id")}
+    party_ids_loan  = {l["lender_party_id"] for l in active_loans_v2 if l.get("lender_party_id")}
+    bank_name_map2  = {b["id"]: b["name"] for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_loan)}},  {"_id":0,"id":1,"name":1}).to_list(100)} if bank_ids_loan  else {}
+    party_name_map2 = {p["id"]: p["name"] for p in await db.parties.find(     {"id": {"$in": list(party_ids_loan)}}, {"_id":0,"id":1,"name":1}).to_list(100)} if party_ids_loan else {}
+
+    for loan in active_loans_v2:
+        lid = loan["id"]
+        lt  = loan.get("lender_type", "PARTY")
+        lender_disp = (bank_name_map2.get(loan.get("lender_bank_id",""), "Unknown Bank") if lt == "BANK"
+                       else party_name_map2.get(loan.get("lender_party_id",""), loan.get("lender_name","Unknown")))
+
+        sched_sum = await db.loan_schedule_v2.aggregate([
+            {"$match": {"loan_id": lid}},
+            {"$group": {
+                "_id": None,
+                "total_accrued":  {"$sum": "$interest_due_final"},
+                "total_paid":     {"$sum": "$interest_paid"},
+                "due_unpaid":     {"$sum": {"$cond": [{"$in": ["$status",["DUE","PARTIAL"]]},
+                                             {"$subtract": ["$interest_due_final","$interest_paid"]}, 0]}},
+                "periods_due":    {"$sum": {"$cond": [{"$in": ["$status",["DUE","PARTIAL"]]}, 1, 0]}},
+                "periods_total":  {"$sum": 1},
+            }}
+        ]).to_list(1)
+        sm = sched_sum[0] if sched_sum else {}
+
+        disb_agg = await db.loan_disbursements_v2.aggregate([
+            {"$match": {"loan_id": lid}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ]).to_list(1)
+        pay_agg = await db.loan_payments_v2.aggregate([
+            {"$match": {"loan_id": lid}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount_total"}, "prin": {"$sum": "$allocation_principal"}}}
+        ]).to_list(1)
+        disb_total = round((disb_agg[0]["total"] if disb_agg else 0) or loan.get("principal_amount", 0), 2)
+        pay_total  = round(pay_agg[0]["total"] if pay_agg else 0, 2)
+        prin_repaid = round(pay_agg[0]["prin"]  if pay_agg else 0, 2)
+
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        # Next due date from schedule
+        nxt = await db.loan_schedule_v2.find_one(
+            {"loan_id": lid, "status": {"$in": ["DUE","UPCOMING"]}, "due_date": {"$gte": today_str}},
+            {"_id": 0, "due_date": 1, "interest_due_final": 1},
+            sort=[("due_date", 1)]
+        )
+
+        loan_summaries.append({
+            "loan_id":            lid,
+            "loan_no":            loan.get("loan_no",""),
+            "loan_name":          loan.get("loan_name",""),
+            "lender_name":        lender_disp,
+            "lender_type":        lt,
+            "start_date":         loan.get("start_date",""),
+            "principal_amount":   loan.get("principal_amount", 0),
+            "interest_rate":      loan.get("interest_rate", 0),
+            "interest_frequency": loan.get("interest_frequency","MONTHLY"),
+            "day_count_convention": loan.get("day_count_convention","ACTUAL/365"),
+            "tenure_months":      loan.get("tenure_months"),
+            "repayment_type":     loan.get("repayment_type","INTEREST_ONLY"),
+            "principal_disbursed":  disb_total,
+            "principal_outstanding": round(max(0, disb_total - prin_repaid), 2),
+            "principal_repaid":     prin_repaid,
+            "total_interest_accrued": round(sm.get("total_accrued",0), 2),
+            "interest_due_unpaid":    round(sm.get("due_unpaid",0), 2),
+            "interest_paid_total":    round(sm.get("total_paid",0), 2),
+            "payments_made_total":    pay_total,
+            "periods_due":            sm.get("periods_due", 0),
+            "periods_total":          sm.get("periods_total", 0),
+            "next_due_date":          nxt["due_date"] if nxt else None,
+            "next_due_amount":        nxt["interest_due_final"] if nxt else 0,
+            "status":                 loan.get("status","active"),
+            "notes":                  loan.get("notes",""),
+        })
+
+    total_outstanding_all = sum(l["principal_outstanding"] for l in loan_summaries)
+    total_int_due_all     = sum(l["interest_due_unpaid"]   for l in loan_summaries)
+
+    kpis.append({"no": n, "group": "Loans", "label": f"Loan Aggregate Report ({len(loan_summaries)} active loans)", "value": len(loan_summaries), "type": "number", "drilldown_type": "loan_aggregate",
+        "details": detail(f"All active loans from Loan Module — principal, interest schedule, outstanding, next due",
+            "Loan Module v2 (loans_v2 + loan_schedule_v2)", f"{len(loan_summaries)} active loan(s). Total outstanding principal: ₹{total_outstanding_all:,.0f}. Total interest due unpaid: ₹{total_int_due_all:,.0f}.",
+            [],
+            [{"title": "Summary", "rows": [
+                {"label": "Active Loans",             "value": len(loan_summaries)},
+                {"label": "Total Principal Outstanding","value": total_outstanding_all},
+                {"label": "Total Interest Due Unpaid", "value": total_int_due_all},
+            ]}]),
+        "loan_summaries": loan_summaries}); n += 1
+
+    # ── KPI #41 — Aggregate All Expense ──────────────────────────────────────
+    # Components (already computed above):
+    # 2. total bills excl transfer = part_b_total_bills
+    # 3. total payments all        = total_payments_all
+    # 4. P2 commission             = total_p2_commission
+    # 5. interest accrued          = total_interest_cost
+    # 6. daily kharch              = total_daily_kharch
+    # 7. wallet/roznamcha          = total_wallet
+    # 8. salary                    = total_salary
+    agg_expense_total = round(
+        part_b_total_bills + total_payments_all + total_p2_commission +
+        total_interest_cost + total_daily_kharch + total_wallet + total_salary, 2
+    )
+    expense_breakdown = {
+        "total":          agg_expense_total,
+        "bills":          round(part_b_total_bills, 2),
+        "payments":       round(total_payments_all, 2),
+        "p2_commission":  round(total_p2_commission, 2),
+        "interest":       round(total_interest_cost, 2),
+        "daily_kharch":   round(total_daily_kharch, 2),
+        "wallet":         round(total_wallet, 2),
+        "salary":         round(total_salary, 2),
+        "period":         {"from": df, "to": dt},
+    }
+    kpis.append({"no": n, "group": "Expense", "label": f"Aggregate All Expense Report", "value": agg_expense_total, "type": "currency", "drilldown_type": "expense_aggregate",
+        "details": detail("Total Bills + Payments + P2 Commission + Interest + Daily Kharch + Wallet + Salary",
+            "Bills + Payments + P2 + Loans + Expenses + Roznamcha + Salary modules",
+            "Complete company expense breakdown across all 7 expense categories for the period.",
+            [{"site": r["site_name"], "value": r["total_bill_value"]+r["non_supplier_cost"]+r["other_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]))],
+            [{"title": "Expense Breakdown", "rows": [
+                {"label": "2. Supplier Bills (excl. transfer)", "value": round(part_b_total_bills, 2)},
+                {"label": "3. Payments to All Parties",         "value": round(total_payments_all, 2)},
+                {"label": "4. P2 Commission",                   "value": round(total_p2_commission, 2)},
+                {"label": "5. Interest Accrued (Loan)",         "value": round(total_interest_cost, 2)},
+                {"label": "6. Daily Kharch",                    "value": round(total_daily_kharch, 2)},
+                {"label": "7. Wallet / Roznamcha",              "value": round(total_wallet, 2)},
+                {"label": "8. Salary Expense",                  "value": round(total_salary, 2)},
+                {"label": "= 1. TOTAL EXPENSE",                 "value": agg_expense_total},
+            ]}]),
+        "expense_breakdown": expense_breakdown}); n += 1
+
 
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
