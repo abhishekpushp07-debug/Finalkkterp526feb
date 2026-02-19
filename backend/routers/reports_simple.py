@@ -769,27 +769,89 @@ async def d5_cashflow(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D5: Cashflow Simple"""
+    """Cash Flow — actual cash in / cash out.
+    Canonical sources:
+    - Cash IN:  govt_receipts.net_amount (actual cash received)
+    - Cash OUT: payments.amount (all party types, actual cash paid)
+                salary_payments.amount (from Salary Module)
+                expenses.amount WHERE type != salary (Daily Kharch cash)
+                roznamcha_expenses.amount (wallet cash)
+                bg_expenses.amount (BG charge payments)
+    """
     cid = user["company_id"]
     s_filter = parse_multi(site_ids)
 
-    rq = {"company_id": cid}
-    pq = {"company_id": cid}
-    if s_filter: rq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
+    # Cash IN
+    rq: dict = {"company_id": cid}
+    if s_filter: rq["site_id"] = {"$in": s_filter}
     apply_date_range(rq, "receipt_date", date_from, date_to)
-    apply_date_range(pq, "payment_date", date_from, date_to)
-
     receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(10000)
-    payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(10000)
-    expenses = await db.expenses.find({"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}, {"_id": 0, "amount": 1}).to_list(10000)
 
-    money_in = sum(r.get("net_amount", 0) for r in receipts)
-    money_out = sum(p.get("amount", 0) for p in payments) + sum(e.get("amount", 0) for e in expenses)
-    net = money_in - money_out
+    # Also include Other Income received
+    oiq: dict = {"company_id": cid}
+    if s_filter: oiq["site_id"] = {"$in": s_filter}
+    apply_date_range(oiq, "income_date", date_from, date_to)
+    other_income_docs = await db.other_income.find(oiq, {"_id": 0, "total_amount": 1}).to_list(10000)
+
+    # Cash OUT — all payment types
+    pq: dict = {"company_id": cid}
+    if s_filter: pq["site_id"] = {"$in": s_filter}
+    apply_date_range(pq, "payment_date", date_from, date_to)
+    payments = await db.payments.find(pq, {"_id": 0, "amount": 1, "party_type": 1}).to_list(10000)
+
+    # Salary payments (Salary Module)
+    spq: dict = {"company_id": cid}
+    apply_date_range(spq, "payment_date", date_from, date_to)
+    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
+
+    # Daily Kharch (non-salary expenses)
+    eq: dict = {"company_id": cid, "expense_type": {"$ne": "salary"}}
+    if s_filter: eq["site_id"] = {"$in": s_filter}
+    apply_date_range(eq, "expense_date", date_from, date_to)
+    dk_exps = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(10000)
+
+    # Roznamcha / Wallet
+    rzq: dict = {"company_id": cid}
+    if s_filter: rzq["site_id"] = {"$in": s_filter}
+    roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(10000)
+    if date_from or date_to:
+        def _in(d):
+            ed = d.get("entry_date") or d.get("expense_date") or ""
+            return (not date_from or ed >= date_from) and (not date_to or ed <= date_to)
+        roz_docs = [r for r in roz_docs if _in(r)]
+
+    # BG Charges
+    bgq: dict = {"company_id": cid}
+    if s_filter: bgq["site_id"] = {"$in": s_filter}
+    apply_date_range(bgq, "expense_date", date_from, date_to)
+    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
+
+    # Totals
+    money_in   = round(sum(r.get("net_amount", 0) for r in receipts), 2)
+    other_in   = round(sum(d.get("total_amount", 0) for d in other_income_docs), 2)
+    total_in   = money_in + other_in
+
+    pay_out    = round(sum(p.get("amount", 0) for p in payments), 2)
+    sal_out    = round(sum(p.get("amount", 0) for p in sal_pmts), 2)
+    dk_out     = round(sum(e.get("amount", 0) for e in dk_exps), 2)
+    roz_out    = round(sum(r.get("amount", 0) for r in roz_docs), 2)
+    bg_out     = round(sum(b.get("amount", 0) for b in bg_docs), 2)
+    total_out  = round(pay_out + sal_out + dk_out + roz_out + bg_out, 2)
+    net_cash   = round(total_in - total_out, 2)
 
     return {
-        "tiles": {"money_in": money_in, "money_out": money_out, "net_cash": net},
-        "table": [{"item": "Govt Receipts", "amount": money_in}, {"item": "Payments Made", "amount": sum(p.get("amount", 0) for p in payments)}, {"item": "Expenses", "amount": sum(e.get("amount", 0) for e in expenses)}, {"item": "Net Cash", "amount": net}]
+        "tiles": {"money_in": total_in, "money_out": total_out, "net_cash": net_cash,
+                  "govt_receipts": money_in, "other_income": other_in},
+        "table": [
+            {"item": "Govt Receipts (Net)",       "category": "Cash In",  "amount": money_in},
+            {"item": "Other Income Received",      "category": "Cash In",  "amount": other_in},
+            {"item": "Payments to Parties",        "category": "Cash Out", "amount": pay_out},
+            {"item": "Salary Payments",            "category": "Cash Out", "amount": sal_out},
+            {"item": "Daily Kharch",               "category": "Cash Out", "amount": dk_out},
+            {"item": "Roznamcha / Wallet",         "category": "Cash Out", "amount": roz_out},
+            {"item": "BG Charges",                 "category": "Cash Out", "amount": bg_out},
+            {"item": "Net Cash Flow",              "category": "Net",      "amount": net_cash},
+        ]
     }
 
 
