@@ -803,7 +803,7 @@ async def roznamcha_categories(user: dict = Depends(get_current_user)):
 @router.get("/catalog")
 async def detailed_catalog(user: dict = Depends(get_current_user)):
     return {
-        "total_reports": 11,
+        "total_reports": 13,
         "section_name": "Detailed Transaction Reports",
         "reports": [
             # Core Financial
