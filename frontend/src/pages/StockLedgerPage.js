@@ -17,8 +17,9 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-// Searchable Item Picker — shows items FROM STOCK (not random items master)
-const StockItemPicker = ({ value, onChange, siteFilter }) => {
+// CompanyItemPicker — items from company master (NOT site-filtered)
+// Site filter only affects the ledger query, NOT this dropdown
+const CompanyItemPicker = ({ value, onChange }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [items, setItems] = useState([]);
@@ -32,38 +33,49 @@ const StockItemPicker = ({ value, onChange, siteFilter }) => {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const loadItems = useCallback(async () => {
+  const loadItems = useCallback(async (q = '') => {
     setLoading(true);
     try {
       const params = {};
-      if (siteFilter) params.site_id = siteFilter;
-      if (query) params.search = query;
-      const r = await api.get('/api/inventory/items-with-stock', { params });
+      if (q) params.search = q;
+      // Always fetch from company-level item master — NO site filter
+      const r = await api.get('/api/inventory/items-company', { params });
       setItems(r.data?.items || []);
     } catch { setItems([]); }
     finally { setLoading(false); }
-  }, [siteFilter, query]);
+  }, []);
 
-  useEffect(() => { if (open) loadItems(); }, [open, loadItems]);
+  // Load all items when dropdown opens
+  useEffect(() => { if (open) loadItems(query); }, [open]);
+
+  // Debounced search
   useEffect(() => {
-    const t = setTimeout(() => { if (open && query) loadItems(); }, 300);
+    const t = setTimeout(() => { if (open) loadItems(query); }, 300);
     return () => clearTimeout(t);
   }, [query]);
 
+  // Resolve label for pre-selected item
   useEffect(() => {
     if (value && !selectedLabel) {
-      api.get('/api/inventory/items-with-stock').then(r => {
+      api.get('/api/inventory/items-company').then(r => {
         const found = (r.data?.items || []).find(i => i.item_id === value);
-        if (found) setSelectedLabel(`${found.item_name} (${found.total_qty} ${found.unit})`);
+        if (found) setSelectedLabel(`${found.item_name} (${found.unit})`);
       }).catch(() => {});
     }
+    if (!value) setSelectedLabel('');
   }, [value]);
 
   const handleSelect = (item) => {
     onChange(item.item_id);
-    setSelectedLabel(`${item.item_name} (${item.total_qty} ${item.unit})`);
+    setSelectedLabel(`${item.item_name} (${item.unit})`);
     setOpen(false);
     setQuery('');
+  };
+
+  const handleClear = (e) => {
+    e.stopPropagation();
+    onChange('');
+    setSelectedLabel('');
   };
 
   return (
@@ -72,36 +84,44 @@ const StockItemPicker = ({ value, onChange, siteFilter }) => {
         className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring text-left"
         data-testid="ledger-item-select">
         <span className={`truncate ${value ? 'text-slate-800 font-medium' : 'text-muted-foreground'}`}>
-          {value ? selectedLabel || 'Selected' : 'Search item from stock...'}
+          {value ? (selectedLabel || 'Selected') : 'Search item from company database...'}
         </span>
-        <Search className="h-4 w-4 text-muted-foreground shrink-0 ml-2" />
+        <div className="flex items-center gap-1 shrink-0 ml-2">
+          {value && <button type="button" onClick={handleClear} className="hover:text-red-500 transition"><X className="h-3.5 w-3.5 text-muted-foreground" /></button>}
+          <Search className="h-4 w-4 text-muted-foreground" />
+        </div>
       </button>
       {open && (
-        <div className="absolute z-[9999] mt-1 w-full min-w-[300px] rounded-md border bg-white shadow-lg" style={{ zIndex: 9999 }}>
+        <div className="absolute z-[9999] mt-1 w-full min-w-[300px] rounded-md border bg-white shadow-lg">
           <div className="p-2 border-b">
             <div className="relative">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input type="text"
                 className="w-full h-8 pl-7 pr-2 text-sm border rounded-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                placeholder="Type to search items with stock..."
+                placeholder="Search all company items..."
                 value={query} onChange={e => setQuery(e.target.value)} autoFocus
                 onKeyDown={e => e.key === 'Escape' && setOpen(false)} />
             </div>
           </div>
-          <div className="max-h-[250px] overflow-y-auto p-1">
-            {loading ? <div className="py-4 text-center"><Loader2 className="h-4 w-4 animate-spin mx-auto" /></div>
-            : items.length === 0 ? <div className="py-4 text-center text-xs text-muted-foreground">No items with stock found</div>
-            : items.map(item => (
-              <button key={item.item_id || item.item_name} type="button"
-                className="w-full text-left px-3 py-2 rounded-sm text-sm hover:bg-accent flex items-center justify-between gap-2"
-                onClick={() => handleSelect(item)}>
-                <span className="font-medium truncate">{item.item_name}</span>
-                <span className="text-xs text-emerald-600 font-semibold shrink-0">{Math.round(item.total_qty)} {item.unit}</span>
-              </button>
-            ))}
+          <div className="max-h-[260px] overflow-y-auto p-1">
+            {loading
+              ? <div className="py-4 text-center"><Loader2 className="h-4 w-4 animate-spin mx-auto" /></div>
+              : items.length === 0
+                ? <div className="py-4 text-center text-xs text-muted-foreground">{query ? `No items matching "${query}"` : 'No items in company database'}</div>
+                : items.map(item => (
+                  <button key={item.item_id} type="button"
+                    className={`w-full text-left px-3 py-2 rounded-sm text-sm hover:bg-accent flex items-center justify-between gap-2 ${value === item.item_id ? 'bg-teal-50 text-teal-800' : ''}`}
+                    onClick={() => handleSelect(item)}>
+                    <span className="font-medium truncate">{item.item_name}</span>
+                    <span className="text-xs text-slate-400 shrink-0">{item.unit}</span>
+                  </button>
+                ))
+            }
           </div>
           <div className="border-t p-1.5 bg-slate-50">
-            <p className="text-[10px] text-center text-slate-400">Showing items with stock &gt; 0</p>
+            <p className="text-[10px] text-center text-slate-400">
+              Company item master · {items.length} item{items.length !== 1 ? 's' : ''} · Site filter only affects ledger results
+            </p>
           </div>
         </div>
       )}
