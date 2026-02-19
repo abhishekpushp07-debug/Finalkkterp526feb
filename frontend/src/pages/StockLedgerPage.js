@@ -154,12 +154,10 @@ const StockLedgerPage = () => {
   const [loading, setLoading] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  // When site filter changes, reset selected item (site-scoped items change)
+  // When site filter changes — do NOT reset item (item is company-level, not site-scoped)
   const handleSiteChange = (newSiteIds) => {
     setSiteIds(newSiteIds);
-    setSelectedItem('');
-    setLedgerData([]);
-    setItemDetails(null);
+    // Keep selectedItem unchanged — site filter only filters ledger results
   };
 
   const loadLedger = useCallback(async () => {
