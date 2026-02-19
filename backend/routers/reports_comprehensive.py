@@ -152,7 +152,7 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
                 "gross_profit": profit["profit"]["gross_profit"],
                 "net_profit": profit["profit"]["net_profit"],
                 "total_payments_cashflow": t_pay,
-                "challan_total_NOT_expense": profit["diagnostic"]["challan_total_NOT_expense"],
+                "challan_total_NOT_expense": profit.get("diagnostic", {}).get("challan_total_NOT_expense", 0),
             },
             "cost_breakdown": profit["cost_breakdown"],
             "cash_flow": {"inflow": profit["revenue"]["total"], "outflow": t_pay + profit["expenses"]["daily_kharch"], "net_flow": profit["revenue"]["total"] - t_pay - profit["expenses"]["daily_kharch"]},
