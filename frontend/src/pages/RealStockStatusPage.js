@@ -19,6 +19,114 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
+
+// ── ItemMultiPicker: always from COMPANY master, never site-filtered ──────────
+const ItemMultiPicker = ({ selectedIds, onChange }) => {
+  const [open, setOpen]       = useState(false);
+  const [query, setQuery]     = useState('');
+  const [items, setItems]     = useState([]);
+  const [loading, setLoading] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const h = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+
+  const load = useCallback(async (q = '') => {
+    setLoading(true);
+    try {
+      const r = await api.get('/api/inventory/items-company', { params: q ? { search: q } : {} });
+      setItems(r.data?.items || []);
+    } catch { setItems([]); } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { if (open) load(''); }, [open, load]);
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => load(query), 300);
+    return () => clearTimeout(t);
+  }, [query, open, load]);
+
+  const toggle = id => onChange(selectedIds.includes(id) ? selectedIds.filter(x => x !== id) : [...selectedIds, id]);
+  const isAll = selectedIds.length === 0;
+  const names = items.filter(i => selectedIds.includes(i.item_id)).map(i => i.item_name);
+
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" data-testid="rss-item-filter"
+        onClick={() => setOpen(o => !o)}
+        className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm hover:border-teal-400 text-left transition">
+        <div className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden">
+          {isAll
+            ? <span className="text-muted-foreground">All Items</span>
+            : <>
+                {names.slice(0, 2).map(n => <span key={n} className="shrink-0 bg-teal-100 text-teal-800 text-xs font-semibold px-2 py-0.5 rounded-full">{n}</span>)}
+                {selectedIds.length > 2 && <span className="text-xs text-slate-500 shrink-0">+{selectedIds.length - 2}</span>}
+              </>
+          }
+        </div>
+        <div className="flex items-center gap-1 shrink-0 ml-1">
+          {!isAll && <button type="button" onClick={e => { e.stopPropagation(); onChange([]); }}><X className="h-3.5 w-3.5 text-muted-foreground hover:text-red-500" /></button>}
+          <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+        </div>
+      </button>
+
+      {open && (
+        <div className="absolute w-full min-w-[280px] rounded-md border bg-white shadow-lg" style={{ zIndex: 9999, top: '100%', marginTop: 4 }}>
+          <div className="p-2 border-b">
+            <div className="relative">
+              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <input autoFocus type="text"
+                className="w-full h-8 pl-7 pr-2 text-sm border rounded-sm focus:outline-none focus:ring-1 focus:ring-teal-500"
+                placeholder="Search items..." value={query}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => e.key === 'Escape' && setOpen(false)} />
+            </div>
+          </div>
+          {/* Select All first */}
+          <div className="px-1.5 py-1 border-b">
+            <button type="button" onClick={() => { onChange([]); setOpen(false); }}
+              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm font-semibold transition ${isAll ? 'bg-teal-600 text-white' : 'hover:bg-slate-50 text-slate-700'}`}>
+              <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${isAll ? 'border-white bg-white' : 'border-slate-300'}`}>
+                {isAll && <Check className="w-2.5 h-2.5 text-teal-600" />}
+              </div>
+              Select All Items
+              <span className={`ml-auto text-xs ${isAll ? 'text-teal-100' : 'text-slate-400'}`}>{items.length} total</span>
+            </button>
+          </div>
+          <div className="max-h-52 overflow-y-auto p-1">
+            {loading
+              ? <div className="py-4 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-teal-500" /></div>
+              : items.length === 0
+                ? <p className="py-3 text-center text-xs text-muted-foreground">{query ? `No items matching "${query}"` : 'No items found'}</p>
+                : items.map(item => {
+                    const checked = selectedIds.includes(item.item_id);
+                    return (
+                      <button key={item.item_id} type="button" onClick={() => toggle(item.item_id)}
+                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition ${checked ? 'bg-teal-50 text-teal-800' : 'hover:bg-slate-50 text-slate-700'}`}>
+                        <div className={`w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 ${checked ? 'border-teal-500 bg-teal-500' : 'border-slate-300'}`}>
+                          {checked && <Check className="w-2.5 h-2.5 text-white" />}
+                        </div>
+                        <span className="flex-1 text-left font-medium truncate">{item.item_name}</span>
+                        <span className="text-xs text-slate-400 shrink-0">{item.unit}</span>
+                      </button>
+                    );
+                  })
+            }
+          </div>
+          <div className="border-t px-3 py-1.5 bg-slate-50 flex items-center justify-between">
+            <p className="text-[10px] text-slate-400">Company database · {items.length} items</p>
+            {selectedIds.length > 0 && <span className="text-[10px] font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded-full">{selectedIds.length} selected</span>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
 // ═══ EXPANDABLE BIG SQUARE ═══
 const BigSquare = ({ title, icon: Icon, color, children, visible = true, badge }) => {
   const [expanded, setExpanded] = useState(true);
