@@ -498,42 +498,222 @@ async def detailed_site_transfers(
 async def detailed_p2_deals(
     sites:     Optional[str] = None,
     party_ids: Optional[str] = None,
-    statuses:  Optional[str] = None,  # OPEN,CLOSED,PARTIAL
+    statuses:  Optional[str] = None,
+    txn_type:  Optional[str] = None,   # deals | receipts | expenses (default: deals)
     date_from: Optional[str] = None,
     date_to:   Optional[str] = None,
     keyword:   Optional[str] = None,
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
+    """P2 module — deals, receipts, and expenses with sub-type filter."""
     cid = user["company_id"]
-    q = {"company_id": cid}
-    if pm(sites):     q["site_id"]  = {"$in": pm(sites)}
-    if pm(party_ids): q["party_id"] = {"$in": pm(party_ids)}
-    if pm(statuses):  q["status"]   = {"$in": pm(statuses)}
-    date_q(q, "deal_date", date_from, date_to)
-    if keyword: q["$or"] = [{"deal_no": {"$regex": keyword, "$options": "i"}},
-                             {"party_name": {"$regex": keyword, "$options": "i"}}]
-
     site_map = await build_site_map(cid)
-    total = await db.p2_deals.count_documents(q)
-    docs  = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    for d in docs:
-        d["site_name"] = site_map.get(d.get("site_id",""), "—")
-    agg = await db.p2_deals.aggregate([
-        {"$match": q},
-        {"$group": {"_id": None,
-                    "total_bill":       {"$sum": "$bill_amount"},
-                    "total_commission": {"$sum": "$commission_amount"},
-                    "total_pending":    {"$sum": "$pending_amount"},
-                    "total_received":   {"$sum": "$received_total"}}}
-    ]).to_list(1)
-    sm = agg[0] if agg else {}
+    s_ids = pm(sites)
+
+    # Sub-type: deals / receipts / expenses
+    sub = (txn_type or "deals").strip().lower()
+
+    if sub == "receipts":
+        q = {"company_id": cid}
+        if s_ids: q["site_id"] = {"$in": s_ids}
+        if pm(party_ids): q["party_id"] = {"$in": pm(party_ids)}
+        date_q(q, "receipt_date", date_from, date_to)
+        if keyword: q["$or"] = [{"receipt_no": {"$regex": keyword, "$options": "i"}}]
+        total = await db.p2_receipts.count_documents(q)
+        docs  = await db.p2_receipts.find(q, {"_id": 0}).sort("receipt_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+        for d in docs:
+            d["site_name"] = site_map.get(d.get("site_id",""), "—")
+            d["txn_type_display"] = "P2 Receipt"
+        grand = await _summary_amount(q, db.p2_receipts, "amount_received")
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": grand, "count": total, "sub_type": "receipts"}}
+
+    elif sub == "expenses":
+        q = {"company_id": cid}
+        if s_ids: q["site_id"] = {"$in": s_ids}
+        date_q(q, "expense_date", date_from, date_to)
+        if keyword: q["$or"] = [{"description": {"$regex": keyword, "$options": "i"}}]
+        total = await db.p2_expenses.count_documents(q)
+        docs  = await db.p2_expenses.find(q, {"_id": 0}).sort("expense_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+        for d in docs:
+            d["site_name"] = site_map.get(d.get("site_id",""), "—")
+            d["txn_type_display"] = "P2 Expense"
+        grand = await _summary_amount(q, db.p2_expenses, "amount")
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": grand, "count": total, "sub_type": "expenses"}}
+
+    else:  # default: deals
+        q = {"company_id": cid}
+        if s_ids: q["site_id"] = {"$in": s_ids}
+        if pm(party_ids): q["party_id"] = {"$in": pm(party_ids)}
+        if pm(statuses):  q["status"]   = {"$in": pm(statuses)}
+        date_q(q, "deal_date", date_from, date_to)
+        if keyword: q["$or"] = [{"deal_no": {"$regex": keyword, "$options": "i"}},
+                                  {"party_name": {"$regex": keyword, "$options": "i"}}]
+        total = await db.p2_deals.count_documents(q)
+        docs  = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+        for d in docs:
+            d["site_name"] = site_map.get(d.get("site_id",""), "—")
+        agg = await db.p2_deals.aggregate([
+            {"$match": q},
+            {"$group": {"_id": None, "tb": {"$sum": "$bill_amount"}, "tc": {"$sum": "$commission_amount"},
+                        "tp": {"$sum": "$pending_amount"}, "tr": {"$sum": "$received_total"}}}
+        ]).to_list(1)
+        sm = agg[0] if agg else {}
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": round(sm.get("tb",0),2), "total_commission": round(sm.get("tc",0),2),
+                             "total_pending": round(sm.get("tp",0),2), "total_received": round(sm.get("tr",0),2),
+                             "count": total, "sub_type": "deals"}}
+
+
+# ── LOANS (sidebar Loans module — loans_v2 system) ────────────────────────────
+@router.get("/loans")
+async def detailed_loans(
+    loan_ids:   Optional[str] = None,   # filter by specific loan IDs
+    statuses:   Optional[str] = None,   # active,closed
+    txn_type:   Optional[str] = None,   # loans | disbursements | payments | schedule
+    date_from:  Optional[str] = None,
+    date_to:    Optional[str] = None,
+    keyword:    Optional[str] = None,
+    page: int = 1, limit: int = 25,
+    user: dict = Depends(get_current_user)
+):
+    """Loans module — master, disbursements, repayments, interest schedule."""
+    cid = user["company_id"]
+    sub = (txn_type or "loans").strip().lower()
+
+    # Build lender name map
+    async def lender_name(loan):
+        if loan.get("lender_party_id"):
+            p = await db.parties.find_one({"id": loan["lender_party_id"]}, {"_id": 0, "name": 1})
+            return p["name"] if p else "Party"
+        if loan.get("lender_bank_id"):
+            b = await db.bank_accounts.find_one({"id": loan["lender_bank_id"]}, {"_id": 0, "bank_name": 1})
+            return b["bank_name"] if b else "Bank"
+        return "Unknown"
+
+    if sub == "disbursements":
+        # Get loan IDs in scope
+        lq = {"company_id": cid}
+        if pm(statuses): lq["status"] = {"$in": pm(statuses)}
+        loans = await db.loans_v2.find(lq, {"_id": 0, "id": 1}).to_list(500)
+        ids = pm(loan_ids) or [l["id"] for l in loans]
+        q = {"loan_id": {"$in": ids}}
+        date_q(q, "date", date_from, date_to)
+        total = await db.loan_disbursements_v2.count_documents(q)
+        docs  = await db.loan_disbursements_v2.find(q, {"_id": 0}).sort("date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+        grand = await _summary_amount(q, db.loan_disbursements_v2, "amount")
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": grand, "count": total, "sub_type": "disbursements"}}
+
+    elif sub == "payments":
+        lq = {"company_id": cid}
+        if pm(statuses): lq["status"] = {"$in": pm(statuses)}
+        loans = await db.loans_v2.find(lq, {"_id": 0, "id": 1}).to_list(500)
+        ids = pm(loan_ids) or [l["id"] for l in loans]
+        q = {"loan_id": {"$in": ids}}
+        date_q(q, "date", date_from, date_to)
+        total = await db.loan_payments_v2.count_documents(q)
+        docs  = await db.loan_payments_v2.find(q, {"_id": 0}).sort("date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+        agg = await db.loan_payments_v2.aggregate([{"$match": q}, {"$group": {"_id": None, "tp": {"$sum": "$amount_total"}, "ti": {"$sum": "$allocation_interest"}, "tpr": {"$sum": "$allocation_principal"}}}]).to_list(1)
+        sm = agg[0] if agg else {}
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": round(sm.get("tp",0),2), "total_interest": round(sm.get("ti",0),2),
+                             "total_principal": round(sm.get("tpr",0),2), "count": total, "sub_type": "payments"}}
+
+    elif sub == "schedule":
+        lq = {"company_id": cid}
+        if pm(statuses): lq["status"] = {"$in": pm(statuses)}
+        loans = await db.loans_v2.find(lq, {"_id": 0, "id": 1}).to_list(500)
+        ids = pm(loan_ids) or [l["id"] for l in loans]
+        q: dict = {"loan_id": {"$in": ids}}
+        date_q(q, "period_end_date", date_from, date_to)
+        if keyword: q["status"] = {"$regex": keyword, "$options": "i"}
+        total = await db.loan_schedule_v2.count_documents(q)
+        docs  = await db.loan_schedule_v2.find(q, {"_id": 0}).sort("period_end_date", 1).skip((page-1)*limit).limit(limit).to_list(limit)
+        agg = await db.loan_schedule_v2.aggregate([{"$match": q}, {"$group": {"_id": None, "ta": {"$sum": "$interest_due_final"}, "tp": {"$sum": "$interest_paid"}}}]).to_list(1)
+        sm = agg[0] if agg else {}
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": round(sm.get("ta",0),2), "total_paid": round(sm.get("tp",0),2), "count": total, "sub_type": "schedule"}}
+
+    else:  # default: loan master
+        q = {"company_id": cid}
+        if pm(statuses): q["status"] = {"$in": pm(statuses)}
+        if keyword: q["$or"] = [{"id": {"$regex": keyword, "$options": "i"}}]
+        total = await db.loans_v2.count_documents(q)
+        docs  = await db.loans_v2.find(q, {"_id": 0}).sort("start_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+        for d in docs:
+            d["lender_name"] = await lender_name(d)
+            # Add summary from schedule
+            sched = await db.loan_schedule_v2.aggregate([
+                {"$match": {"loan_id": d["id"]}},
+                {"$group": {"_id": None, "total_accrued": {"$sum": "$interest_due_final"}, "total_paid": {"$sum": "$interest_paid"}, "periods": {"$sum": 1}}}
+            ]).to_list(1)
+            if sched:
+                d["total_interest_accrued"] = round(sched[0].get("total_accrued",0),2)
+                d["total_interest_paid"]    = round(sched[0].get("total_paid",0) or 0, 2)
+                d["schedule_periods"]       = sched[0].get("periods",0)
+        agg = await db.loans_v2.aggregate([{"$match": q}, {"$group": {"_id": None, "tl": {"$sum": "$loan_amount"}}}]).to_list(1)
+        grand = agg[0]["tl"] if agg else 0
+        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
+                "summary": {"total_amount": round(grand,2), "count": total, "sub_type": "loans"}}
+
+
+# ── FD / BG (from fd_bg module) ───────────────────────────────────────────────
+@router.get("/fd-bg")
+async def detailed_fd_bg(
+    instrument_type: Optional[str] = None,  # fd | bg | all
+    statuses:       Optional[str] = None,   # ACTIVE,MATURED,CLOSED for FD; ACTIVE,EXPIRED,ENCASHED for BG
+    sites:          Optional[str] = None,
+    date_from:      Optional[str] = None,
+    date_to:        Optional[str] = None,
+    keyword:        Optional[str] = None,
+    page: int = 1, limit: int = 25,
+    user: dict = Depends(get_current_user)
+):
+    """FD and BG instruments from the FD/BG module."""
+    cid = user["company_id"]
+    site_map = await build_site_map(cid)
+    s_ids    = pm(sites)
+    itype    = (instrument_type or "all").strip().lower()
+    all_rows = []
+
+    if itype in ("fd", "all"):
+        q = {"company_id": cid}
+        if pm(statuses): q["status"] = {"$in": pm(statuses)}
+        if s_ids: q["site_id"] = {"$in": s_ids}
+        date_q(q, "start_date", date_from, date_to)
+        if keyword: q["$or"] = [{"fd_no": {"$regex": keyword, "$options": "i"}}, {"bank_name": {"$regex": keyword, "$options": "i"}}]
+        fds = await db.fd_master.find(q, {"_id": 0}).sort("start_date", -1).to_list(5000)
+        for d in fds:
+            d["instrument_type"] = "FD"
+            d["site_name"] = site_map.get(d.get("site_id",""), "—")
+            d["amount"] = d.get("principal_amount", 0)
+        all_rows.extend(fds)
+
+    if itype in ("bg", "all"):
+        q = {"company_id": cid}
+        if pm(statuses): q["status"] = {"$in": pm(statuses)}
+        if s_ids: q["site_id"] = {"$in": s_ids}
+        date_q(q, "issue_date", date_from, date_to)
+        if keyword: q["$or"] = [{"bg_no": {"$regex": keyword, "$options": "i"}}, {"bank_name": {"$regex": keyword, "$options": "i"}}, {"beneficiary": {"$regex": keyword, "$options": "i"}}]
+        bgs = await db.bg_master.find(q, {"_id": 0}).sort("issue_date", -1).to_list(5000)
+        for d in bgs:
+            d["instrument_type"] = "BG"
+            d["site_name"] = site_map.get(d.get("site_id",""), "—")
+            d["amount"] = d.get("bg_amount", 0)
+        all_rows.extend(bgs)
+
+    # Sort by date desc (use start_date or issue_date)
+    all_rows.sort(key=lambda d: d.get("start_date") or d.get("issue_date",""), reverse=True)
+    total = len(all_rows)
+    docs  = all_rows[(page-1)*limit : page*limit]
+    fd_total  = sum(d.get("principal_amount",0) for d in all_rows if d["instrument_type"]=="FD")
+    bg_total  = sum(d.get("bg_amount",0)        for d in all_rows if d["instrument_type"]=="BG")
     return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount":    round(sm.get("total_bill",0),2),
-                        "total_commission":round(sm.get("total_commission",0),2),
-                        "total_pending":   round(sm.get("total_pending",0),2),
-                        "total_received":  round(sm.get("total_received",0),2),
-                        "count": total}}
+            "summary": {"total_amount": round(fd_total+bg_total,2), "fd_total": round(fd_total,2),
+                        "bg_total": round(bg_total,2), "count": total}}
 
 
 # ── 11. INVENTORY TRANSACTIONS (maps to Inventory module) ────────────────────
