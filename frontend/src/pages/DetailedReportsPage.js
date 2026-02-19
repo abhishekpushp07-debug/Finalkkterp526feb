@@ -43,12 +43,15 @@ const REPORT_META = {
   payments:               { icon: CreditCard,    palIdx: 6 },
   receipts:               { icon: TrendingUp,    palIdx: 3 },
   challans:               { icon: FileText,      palIdx: 8 },
-  'total-expense':        { icon: Wallet,        palIdx: 2 },
+  'other-expenses':       { icon: Wallet,        palIdx: 2 },
+  'total-expense':        { icon: Wallet,        palIdx: 2 }, // keep both keys
   roznamcha:              { icon: BookOpen,      palIdx: 5 },
   'salary-payments':      { icon: Users,         palIdx: 7 },
   'other-income':         { icon: IndianRupee,   palIdx: 3 },
   'site-transfers':       { icon: ArrowLeftRight,palIdx: 9 },
   'p2-deals':             { icon: BarChart3,     palIdx: 1 },
+  loans:                  { icon: PiggyBank,     palIdx: 8 },
+  'fd-bg':                { icon: IndianRupee,   palIdx: 5 },
   'inventory-transactions':{ icon: Package,      palIdx: 0 },
 };
 
