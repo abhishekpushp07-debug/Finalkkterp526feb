@@ -731,36 +731,110 @@ async def d4_where_money_went(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D4: Where Money Went (Top Costs)"""
+    """Where Money Went — canonical cost breakdown by category.
+    Uses: bills (all types for cost analysis), salary_payments (module), DK, roznamcha, p2, bg, interest.
+    """
     cid = user["company_id"]
     s_filter = parse_multi(site_ids)
 
-    bq = {"company_id": cid}
-    eq = {"company_id": cid}
-    if s_filter: bq["site_id"] = {"$in": s_filter}; eq["site_id"] = {"$in": s_filter}
+    costs: dict = defaultdict(lambda: {"amount": 0.0, "sites": set(), "unchecked": 0.0})
+
+    # Bills — ALL types (for cost analysis, show transfers separately)
+    bq: dict = {"company_id": cid}
+    if s_filter: bq["site_id"] = {"$in": s_filter}
     apply_date_range(bq, "bill_date", date_from, date_to)
-    apply_date_range(eq, "expense_date", date_from, date_to)
-
-    bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "total_amount": 1, "grand_total": 1, "site_id": 1, "checked_status": 1}).to_list(10000)
-    expenses = await db.expenses.find(eq, {"_id": 0, "category": 1, "amount": 1, "site_id": 1, "checked_status": 1}).to_list(10000)
-
-    costs = defaultdict(lambda: {"amount": 0, "sites": set(), "unchecked": 0})
-    type_labels = {"supplier_bill": "Material / Supplier", "labour_bill": "Labour", "subcontractor_bill": "Subcontractor"}
+    bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1,
+                                      "total_amount": 1, "site_id": 1, "checked_status": 1}).to_list(10000)
+    type_labels = {
+        "supplier_bill":     "Material / Supplier",
+        "labour_bill":       "Labour",
+        "subcontractor_bill":"Subcontractor",
+        "staff_claim":       "Staff Claims",
+        "office_expense":    "Office Expense",
+        "site_transfer_bill":"Site Transfers (Internal)",
+    }
     for b in bills:
         label = type_labels.get(b.get("bill_type"), b.get("bill_type", "Other Bills"))
         amt = b.get("grand_total", b.get("total_amount", 0))
         costs[label]["amount"] += amt
         costs[label]["sites"].add(b.get("site_id"))
-        if b.get("checked_status") != "checked": costs[label]["unchecked"] += amt
-    for e in expenses:
-        label = e.get("category", "Other Expense")
+        if b.get("checked_status") != "checked":
+            costs[label]["unchecked"] += amt
+
+    # Daily Kharch (non-salary)
+    eq: dict = {"company_id": cid, "expense_type": {"$ne": "salary"}}
+    if s_filter: eq["site_id"] = {"$in": s_filter}
+    apply_date_range(eq, "expense_date", date_from, date_to)
+    exps = await db.expenses.find(eq, {"_id": 0, "category": 1, "amount": 1,
+                                        "site_id": 1, "checked_status": 1}).to_list(10000)
+    for e in exps:
+        label = e.get("category", "Daily Kharch")
         costs[label]["amount"] += e.get("amount", 0)
         costs[label]["sites"].add(e.get("site_id"))
-        if e.get("checked_status") != "checked": costs[label]["unchecked"] += e.get("amount", 0)
+        if e.get("checked_status") != "checked":
+            costs[label]["unchecked"] += e.get("amount", 0)
 
-    rows = [{"cost_head": k, "amount": v["amount"], "sites_count": len(v["sites"]), "unchecked": v["unchecked"]} for k, v in costs.items()]
-    rows.sort(key=lambda x: x["amount"], reverse=True)
-    return {"table": rows}
+    # Salary — from Salary Module (salary_payments)
+    spq: dict = {"company_id": cid}
+    apply_date_range(spq, "payment_date", date_from, date_to)
+    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
+    sal_total = sum(p.get("amount", 0) for p in sal_pmts)
+    if sal_total > 0:
+        costs["Salaries"]["amount"] += sal_total
+        costs["Salaries"]["sites"].add("company")
+
+    # Roznamcha / Wallet
+    rzq: dict = {"company_id": cid}
+    if s_filter: rzq["site_id"] = {"$in": s_filter}
+    roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1,
+                                                        "entry_date": 1, "expense_date": 1, "site_id": 1}).to_list(10000)
+    if date_from or date_to:
+        def _in(d):
+            ed = d.get("entry_date") or d.get("expense_date") or ""
+            return (not date_from or ed >= date_from) and (not date_to or ed <= date_to)
+        roz_docs = [r for r in roz_docs if _in(r)]
+    roz_total = sum(r.get("amount", 0) for r in roz_docs)
+    if roz_total > 0:
+        costs["Roznamcha / Wallet"]["amount"] += roz_total
+        costs["Roznamcha / Wallet"]["sites"].update({r.get("site_id") for r in roz_docs})
+
+    # P2 Commission
+    p2q: dict = {"company_id": cid}
+    if s_filter: p2q["site_id"] = {"$in": s_filter}
+    apply_date_range(p2q, "deal_date", date_from, date_to)
+    p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(10000)
+    p2_total = sum(d.get("commission_amount", 0) for d in p2_docs)
+    if p2_total > 0:
+        costs["P2 Commission"]["amount"] += p2_total
+
+    # BG Charges
+    bgq: dict = {"company_id": cid}
+    if s_filter: bgq["site_id"] = {"$in": s_filter}
+    apply_date_range(bgq, "expense_date", date_from, date_to)
+    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
+    bg_total = sum(b.get("amount", 0) for b in bg_docs)
+    if bg_total > 0:
+        costs["BG Charges"]["amount"] += bg_total
+
+    # Loan Interest (accrued — company level)
+    if not s_filter:
+        from profit_engine import _loan_interest
+        interest = await _loan_interest(cid, date_from, date_to)
+        if interest > 0:
+            costs["Loan Interest (Accrued)"]["amount"] += interest
+
+    rows = sorted([{
+        "cost_head":   k,
+        "amount":      round(v["amount"], 2),
+        "sites_count": len(v["sites"]),
+        "unchecked":   round(v["unchecked"], 2),
+    } for k, v in costs.items()], key=lambda x: x["amount"], reverse=True)
+
+    grand_total = sum(r["amount"] for r in rows)
+    return {
+        "tiles": {"grand_total": round(grand_total, 2), "categories": len(rows)},
+        "table": rows,
+    }
 
 
 @router.get("/company/cashflow")
