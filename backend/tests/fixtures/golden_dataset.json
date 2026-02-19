@@ -1,0 +1,68 @@
+{
+  "company": {
+    "id": "golden-co-001",
+    "name": "Golden Test Co",
+    "company_code": "GOLDEN"
+  },
+  "sites": [
+    {"id": "site-a", "name": "Site-A", "is_office": false, "status": "active"},
+    {"id": "site-b", "name": "Site-B", "is_office": false, "status": "active"},
+    {"id": "site-c", "name": "Site-C (Office)", "is_office": true, "status": "active"}
+  ],
+  "parties": [
+    {"id": "sup-1", "name": "Supplier 1", "party_type": "supplier", "opening_balance": 100000, "opening_balance_type": "dr", "status": "active"},
+    {"id": "sup-2", "name": "Supplier 2", "party_type": "supplier", "opening_balance": 0, "status": "active"},
+    {"id": "lab-1", "name": "Labour Co", "party_type": "labour_contractor", "opening_balance": 0, "status": "active"},
+    {"id": "sub-1", "name": "Subcon Ltd", "party_type": "subcontractor", "opening_balance": 0, "status": "active"},
+    {"id": "lend-1", "name": "Lender Person", "party_type": "lender", "opening_balance": 0, "status": "active"}
+  ],
+  "bills": [
+    {"id": "b1", "company_id": "golden-co-001", "site_id": "site-a", "party_id": "sup-1", "bill_type": "supplier_bill", "bill_date": "2025-05-01", "total_amount": 1000000, "grand_total": 1100000, "tax_amount": 100000, "checked_status": "checked"},
+    {"id": "b2", "company_id": "golden-co-001", "site_id": "site-a", "party_id": "sup-1", "bill_type": "supplier_bill", "bill_date": "2025-06-01", "total_amount": 900000, "grand_total": 990000, "tax_amount": 90000, "checked_status": "checked"},
+    {"id": "b3", "company_id": "golden-co-001", "site_id": "site-b", "party_id": "sup-2", "bill_type": "supplier_bill", "bill_date": "2025-07-01", "total_amount": 800000, "grand_total": 880000, "tax_amount": 80000, "checked_status": "checked"},
+    {"id": "b4", "company_id": "golden-co-001", "site_id": "site-a", "party_id": "lab-1", "bill_type": "labour_bill", "bill_date": "2025-05-15", "total_amount": 400000, "grand_total": 400000, "tax_amount": 0, "checked_status": "checked"},
+    {"id": "b5", "company_id": "golden-co-001", "site_id": "site-b", "party_id": "sub-1", "bill_type": "subcontractor_bill", "bill_date": "2025-06-20", "total_amount": 300000, "grand_total": 300000, "tax_amount": 0, "checked_status": "checked"},
+    {"id": "b6", "company_id": "golden-co-001", "site_id": "site-a", "party_id": "site-b", "bill_type": "site_transfer_bill", "bill_date": "2025-07-10", "total_amount": 200000, "grand_total": 200000, "tax_amount": 0, "checked_status": "checked"}
+  ],
+  "payments": [
+    {"id": "p1", "company_id": "golden-co-001", "site_id": "site-a", "party_id": "sup-1", "party_type": "supplier", "payment_date": "2025-05-20", "amount": 800000, "is_cash": false},
+    {"id": "p2", "company_id": "golden-co-001", "site_id": "site-b", "party_id": "sup-2", "party_type": "supplier", "payment_date": "2025-07-25", "amount": 700000, "is_cash": false},
+    {"id": "p3", "company_id": "golden-co-001", "site_id": "site-a", "party_id": "lab-1", "party_type": "labour_contractor", "payment_date": "2025-06-01", "amount": 400000, "is_cash": true}
+  ],
+  "govt_receipts": [
+    {"id": "r1", "company_id": "golden-co-001", "site_id": "site-a", "receipt_date": "2025-06-30", "gross_amount": 3000000, "tds_deduction": 60000, "gst_deduction": 0, "retention_deduction": 0, "net_amount": 2940000},
+    {"id": "r2", "company_id": "golden-co-001", "site_id": "site-b", "receipt_date": "2025-07-31", "gross_amount": 2000000, "tds_deduction": 40000, "gst_deduction": 0, "retention_deduction": 0, "net_amount": 1960000}
+  ],
+  "salary_payments": [
+    {"id": "sp1", "company_id": "golden-co-001", "staff_id": "staff-1", "amount": 100000, "payment_date": "2025-06-30"},
+    {"id": "sp2", "company_id": "golden-co-001", "staff_id": "staff-2", "amount": 100000, "payment_date": "2025-07-31"}
+  ],
+  "loans_v2": [
+    {"id": "loan-1", "company_id": "golden-co-001", "lender_party_id": "lend-1", "principal_amount": 1000000, "status": "active"}
+  ],
+  "loan_schedule_v2": [
+    {"id": "ls1", "loan_id": "loan-1", "period_end_date": "2025-06-30", "interest_due_final": 15000, "interest_paid": 0},
+    {"id": "ls2", "loan_id": "loan-1", "period_end_date": "2025-07-31", "interest_due_final": 15000, "interest_paid": 0}
+  ],
+  "expected_outputs": {
+    "net_revenue": 4900000,
+    "gross_revenue": 5000000,
+    "supplier_bills_accrual": 2670000,
+    "labour_bills": 400000,
+    "subcon_bills": 300000,
+    "total_external_bills": 2670000,
+    "site_transfer_bills_excluded": 200000,
+    "salary": 200000,
+    "interest_accrued": 30000,
+    "outstanding_sup1": {
+      "billed": 2090000,
+      "paid": 800000,
+      "opening_balance": 100000,
+      "due": 1390000
+    },
+    "r2_bills_external_total": 2670000,
+    "r2_internal_transfers": 200000,
+    "c5_total_interest_due": 30000,
+    "c5_principal": 1000000
+  }
+}
