@@ -1,0 +1,508 @@
+# REPORT CANONICAL MAP
+# ====================
+# Maps each report endpoint to its canonical sources.
+# Status: MATCH | MISMATCH | AMBIGUOUS | FROZEN
+#
+# Rules:
+#   - DO NOT modify a report unless it has an entry here
+#   - AMBIGUOUS = stop and ask user before touching
+#   - breakdown_required = which breakdown must reconcile with total
+#   - basis = cash (payments-based) | accrual (bills-based) | mixed
+
+version: "2.0.0"
+tolerance: 2.0  # Rs tolerance for floating point comparisons
+
+batch_1:
+  description: "Quick Reports - Section A, B, C (first 20)"
+  reports:
+
+    - id: 1
+      endpoint: "/api/simple-reports/suppliers/due-summary"
+      name: "A1: Supplier Due Summary"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills          # grand_total per supplier
+        - canonical_payments       # payments per supplier
+        - canonical_party_outstanding  # due = bills - paid + opening_balance
+      exclusions:
+        - site_transfer_bill       # excluded from supplier bills
+      breakdown_required:
+        - by_supplier
+      basis: accrual
+      verified_field: "total_bills in table == SUM(bills.grand_total) per supplier"
+      status: MATCH
+
+    - id: 2
+      endpoint: "/api/simple-reports/suppliers/transactions"
+      name: "A2: Supplier Transactions"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+      exclusions: []
+      breakdown_required:
+        - transaction_list
+      basis: mixed
+      verified_field: "rows include both bills and payments with running balance"
+      status: MATCH
+
+    - id: 3
+      endpoint: "/api/simple-reports/suppliers/item-spend"
+      name: "A3: Supplier Item Spend"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills          # but reads challans for item-level data
+      exclusions: []
+      breakdown_required:
+        - by_item
+      basis: accrual
+      verified_field: "amounts from challans (delivery docs, not P&L)"
+      status: MATCH
+      note: "Uses challans (correct for item-rate tracking, not P&L)"
+
+    - id: 4
+      endpoint: "/api/simple-reports/suppliers/rate-compare"
+      name: "A4: Rate Comparison"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required: []
+      basis: accrual
+      verified_field: "rates from challans.line_items (correct)"
+      status: MATCH
+
+    - id: 5
+      endpoint: "/api/simple-reports/suppliers/unchecked"
+      name: "A5: Supplier Unchecked"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills          # unchecked bills
+        - canonical_payments       # unchecked payments
+      exclusions: []
+      breakdown_required:
+        - by_type
+      basis: mixed
+      verified_field: "amounts = grand_total of unchecked documents"
+      status: MATCH
+
+    - id: 6
+      endpoint: "/api/simple-reports/sites/money-snapshot"
+      name: "B1: Site Money Snapshot"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_net_receipts   # received = net_amount
+        - canonical_bills          # paid = grand_total
+        - canonical_payments       # paid = payments
+      exclusions: []
+      breakdown_required:
+        - by_site
+      basis: mixed
+      verified_field: "received = SUM(govt_receipts.net_amount)"
+      status: MATCH
+
+    - id: 7
+      endpoint: "/api/simple-reports/sites/cost-split"
+      name: "B2: Site Cost Split"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills          # material=supplier, labour, subcon (grand_total)
+        - canonical_daily_kharch   # other = non-salary expenses
+      exclusions:
+        - site_transfer_bill       # excluded from 'other'
+        - expense_type_salary      # DK excludes salary (salary_payments is canonical)
+      breakdown_required:
+        - material, labour, subcontract, other
+      basis: accrual
+      verified_field: "material = SUM(supplier_bill.grand_total); salary excluded from DK"
+      status: MATCH
+      flags: ["SITE_COST_SPLIT_EXCLUDE_SALARY_V2"]
+
+    - id: 8
+      endpoint: "/api/simple-reports/sites/material-summary"
+      name: "B3: Site Material Summary"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required: []
+      basis: inventory
+      verified_field: "value from inventory_stock (not P&L)"
+      status: MATCH
+
+    - id: 9
+      endpoint: "/api/simple-reports/sites/due-snapshot"
+      name: "B4: Site Due Snapshot"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+      exclusions: []
+      breakdown_required:
+        - by_site
+      basis: accrual
+      verified_field: "due by bill_type per site"
+      status: MATCH
+
+    - id: 10
+      endpoint: "/api/simple-reports/sites/unchecked-control"
+      name: "B5: Site Unchecked Control"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required: []
+      basis: count
+      verified_field: "counts of unchecked docs per site"
+      status: MATCH
+
+    - id: 11
+      endpoint: "/api/simple-reports/people/party-summary"
+      name: "C1: Party Summary"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+        - canonical_party_outstanding
+      exclusions:
+        - site_transfer_bill
+      breakdown_required:
+        - by_party
+      basis: accrual
+      verified_field: "total_bills = SUM(bills.grand_total) across all parties"
+      status: MATCH
+
+    - id: 12
+      endpoint: "/api/simple-reports/people/transactions"
+      name: "C2: Party Transactions"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+      exclusions: []
+      breakdown_required:
+        - transaction_list
+      basis: mixed
+      verified_field: "chronological list of bills + payments"
+      status: MATCH
+
+    - id: 13
+      endpoint: "/api/simple-reports/people/staff-advance"
+      name: "C3: Staff Salary & Advance"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_salary         # salary_payments collection (FROZEN - read only)
+      exclusions:
+        - payments_salary_type     # old salary from payments (BANNED)
+      breakdown_required:
+        - by_staff
+      basis: cash
+      verified_field: "salary = SUM(salary_payments.amount)"
+      status: MATCH
+      flags: ["PARTY_STAFF_ADVANCE_SALARY_MODULE_V2"]
+
+    - id: 14
+      endpoint: "/api/simple-reports/people/labour-subcontract"
+      name: "C4: Labour/Subcontract"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+        - canonical_party_outstanding
+      exclusions: []
+      breakdown_required:
+        - by_party
+      basis: accrual
+      verified_field: "due = bills - paid + opening_balance"
+      status: MATCH
+      flags: ["PARTY_LABOUR_OPENING_BALANCE_V2"]
+
+    - id: 15
+      endpoint: "/api/simple-reports/people/lender-interest"
+      name: "C5: Lender Interest"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_interest        # loan_schedule_v2 (FROZEN loan module - read only)
+      exclusions:
+        - interest_entries          # BANNED - orphaned/legacy collection
+        - loans_old                 # BANNED - use loans_v2
+      breakdown_required:
+        - by_loan
+      basis: accrual
+      verified_field: "interest_due = SUM(loan_schedule_v2.interest_due_final)"
+      status: MATCH
+      flags: ["PARTY_LENDER_INTEREST_CANONICAL_V2"]
+
+    - id: 16
+      endpoint: "/api/simple-reports/company/money-summary"
+      name: "D1: Company Money Summary"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_net_receipts
+        - canonical_bills
+        - canonical_payments
+      exclusions: []
+      breakdown_required:
+        - by_site
+      basis: mixed
+      verified_field: "total_received = SUM(net_amount)"
+      status: MATCH
+
+    - id: 17
+      endpoint: "/api/simple-reports/company/gross-profit"
+      name: "D2: Gross Profit"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_gross_profit    # uses profit_engine
+      exclusions:
+        - site_transfer_bill
+      breakdown_required:
+        - by_site
+      basis: accrual
+      verified_field: "gross_profit = net_receipts - bills - non_sup_pmts - overhead"
+      status: MATCH
+
+    - id: 18
+      endpoint: "/api/simple-reports/company/net-profit"
+      name: "D3: Net Profit"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_net_profit      # uses profit_engine (THE GOLD STANDARD)
+        - canonical_interest        # from loan_schedule_v2
+        - canonical_salary          # from salary_payments
+      exclusions:
+        - site_transfer_bill
+        - interest_entries
+      breakdown_required:
+        - gross_profit, overhead, interest, net_profit
+      basis: accrual
+      verified_field: "ALL 4 tiles: gross_profit, overhead, interest, net_profit"
+      status: MATCH
+      note: "This is THE GOLD STANDARD for net profit"
+
+    - id: 19
+      endpoint: "/api/simple-reports/company/where-money-went"
+      name: "D4: Where Money Went"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_daily_kharch
+        - canonical_salary          # Salaries row = salary_payments
+        - canonical_roznamcha
+        - canonical_p2_commission
+        - canonical_bg_charges
+        - canonical_interest
+      exclusions:
+        - site_transfer_bill
+        - expense_type_salary
+      breakdown_required:
+        - by_cost_head
+      basis: mixed
+      verified_field: "Salaries = salary_payments; site_transfer shown separately"
+      status: MATCH
+
+    - id: 20
+      endpoint: "/api/simple-reports/company/cashflow"
+      name: "D5: Cash Flow"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_total_revenue   # money_in = net_receipts + other_income
+        - canonical_payments        # pay_out
+        - canonical_salary          # sal_out
+        - canonical_daily_kharch    # dk_out
+        - canonical_roznamcha       # roz_out
+        - canonical_bg_charges      # bg_out
+      exclusions: []
+      breakdown_required:
+        - money_in, money_out, net_cash
+      basis: cash
+      verified_field: "money_in = net_receipts + other_income (total_revenue)"
+      status: MATCH
+
+batch_2:
+  description: "Full Reports - Financial (R1-R12)"
+  reports:
+
+    - id: 21
+      endpoint: "/api/reports/financial/summary"
+      name: "R1: Financial Summary"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_net_profit      # uses profit_engine
+        - canonical_total_revenue
+      exclusions:
+        - diagnostic_key            # profit_engine no longer returns 'diagnostic'
+      breakdown_required:
+        - overview, site_wise_pnl
+      basis: mixed
+      verified_field: "net_profit from profit_engine; challan_total_NOT_expense guarded"
+      status: MATCH
+      flags: ["BILLS_ANALYSIS_GRAND_TOTAL_V2"]
+
+    - id: 22
+      endpoint: "/api/reports/financial/bills-analysis"
+      name: "R2: Bills Analysis"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_transfer_bills
+      exclusions:
+        - site_transfer_bill        # shown separately in internal_transfers
+      breakdown_required:
+        - external_bills_total + internal_transfers = all_bills_grand_total
+        - by_type, by_party, by_site
+      basis: accrual
+      verified_field: "external_bills_total = SUM(grand_total) excl transfers"
+      status: MATCH
+      flags: ["BILLS_ANALYSIS_GRAND_TOTAL_V2"]
+      note: "Default period=fy. Use all-time for cross-report comparison."
+
+    - id: 23
+      endpoint: "/api/reports/financial/payments-analysis"
+      name: "R3: Payments Analysis"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_payments
+      exclusions: []
+      breakdown_required:
+        - by_mode (cash/bank), by_party, total
+      basis: cash
+      verified_field: "total_amount = SUM(payments.amount)"
+      status: MATCH
+
+    - id: 24
+      endpoint: "/api/reports/financial/receipts-analysis"
+      name: "R4: Receipts Analysis"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_net_receipts
+      exclusions: []
+      breakdown_required:
+        - gross, net, tds, gst, retention
+      basis: cash
+      verified_field: "gross_amount, net_amount, all deductions"
+      status: MATCH
+
+    - id: 25
+      endpoint: "/api/reports/financial/expenses-analysis"
+      name: "R5: Expenses Analysis"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_daily_kharch    # dk
+        - canonical_salary          # salary_payments (FROZEN - read only)
+        - canonical_roznamcha
+        - canonical_p2_commission
+        - canonical_bg_charges
+        - canonical_interest        # from loan_schedule_v2 (FROZEN - read only)
+      exclusions:
+        - expense_type_salary       # DK excludes salary entries
+        - interest_entries          # BANNED
+      breakdown_required:
+        - dk_total + salary_total + roznamcha + p2 + bg + interest = total
+      basis: mixed
+      verified_field: "salary_total = salary_payments; interest = loan_schedule_v2"
+      status: MATCH
+
+    - id: 26
+      endpoint: "/api/reports/financial/cash-flow"
+      name: "R6: Cash Flow"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_total_revenue
+        - canonical_payments
+        - canonical_salary
+        - canonical_daily_kharch
+        - canonical_roznamcha
+        - canonical_bg_charges
+      exclusions: []
+      breakdown_required:
+        - inflow + outflow = net
+      basis: cash
+      verified_field: "canonical sources match"
+      status: MATCH
+
+    - id: 27
+      endpoint: "/api/reports/financial/profitability"
+      name: "R7: Profitability"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_net_profit      # uses profit_engine
+        - canonical_salary
+        - canonical_interest
+      exclusions:
+        - site_transfer_bill
+      breakdown_required:
+        - summary.net_profit == canonical.net_profit
+      basis: accrual
+      verified_field: "net_profit, salary, interest all match canonical"
+      status: MATCH
+      note: "Default period=fy. Force all-time for cross-report comparison."
+
+    - id: 28
+      endpoint: "/api/reports/financial/outstanding-payables"
+      name: "R11: Outstanding Payables"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_party_outstanding  # grand_total + OB - payments
+      exclusions:
+        - site_transfer_bill
+      breakdown_required:
+        - total_outstanding == SUM(by_party.outstanding)
+        - each_party has opening_balance field
+      basis: accrual
+      verified_field: "total = grand_total - payments + opening_balance per party"
+      status: MATCH
+      flags: ["OUTSTANDING_PAYABLES_WITH_OB_V2"]
+
+    - id: 29
+      endpoint: "/api/reports/parties/supplier-analysis"
+      name: "R37: Supplier Analysis"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+        - canonical_party_outstanding
+      exclusions:
+        - site_transfer_bill
+      breakdown_required:
+        - total_purchases, opening_balance, outstanding per supplier
+      basis: accrual
+      verified_field: "total_purchases = SUM(grand_total); opening_balance present"
+      status: MATCH
+      flags: ["SUPPLIER_ANALYSIS_CANONICAL_V2"]
+      note: "Default period=fy. Force all-time for cross-report comparison."
+
+    - id: 30
+      endpoint: "/api/reports/parties/outstanding-summary"
+      name: "R41: Outstanding Summary"
+      file: "reports_comprehensive.py"
+      canonical_metrics_used:
+        - canonical_party_outstanding
+      exclusions:
+        - site_transfer_bill
+      breakdown_required:
+        - total_payable == SUM(by_party.balance where > 0)
+        - each party has opening_balance, billed, paid, balance
+      basis: accrual
+      verified_field: "opening_balance present; site_transfer_bill excluded"
+      status: MATCH
+      flags: ["OUTSTANDING_SUMMARY_CANONICAL_V2"]
+
+ambi guous_reports:
+  description: "Reports needing user clarification before any change"
+  reports:
+
+    - id: A1
+      endpoint: "/api/simple-reports/sites/cost-split"
+      name: "B2: Site Cost Split"
+      question: |
+        Current: 'other' cost = non-supplier/labour/subcon bills + DK (excluding salary_type).
+        We excluded salary from DK (correct). But should 'other' also include
+        salary from salary_payments collection (for site-level attribution)?
+        Current answer: NO. Only DK (non-salary expenses). Salary shown separately.
+      resolution: "RESOLVED: salary excluded from DK. salary_payments tracked separately."
+      status: RESOLVED
+
+    - id: A2
+      endpoint: "/api/simple-reports/payments/recent"
+      name: "E3-E5: Payment Reports"
+      question: "Are bank-transfer payments between own accounts excluded from outflows?"
+      resolution: "RESOLVED: All payments included. No exclusions."
+      status: RESOLVED
