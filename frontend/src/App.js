@@ -77,6 +77,7 @@ import BackupPage from './pages/BackupPage';
 import OtherIncomePage from './pages/OtherIncomePage';
 import OtherExpensesPage from './pages/OtherExpensesPage';
 import CompanyReportPage from './pages/CompanyReportPage';
+import BudgetPage from './pages/BudgetPage';
 import WP_OverviewPage from './pages/WP_OverviewPage';
 import WP_MatrixPage from './pages/WP_MatrixPage';
 import WP_StageDetailPage from './pages/WP_StageDetailPage';
