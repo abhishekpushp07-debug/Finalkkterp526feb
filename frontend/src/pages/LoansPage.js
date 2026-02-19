@@ -438,19 +438,19 @@ const LoanDetail = ({ loanId, onBack }) => {
         <div>
           {/* Filters */}
           <div className="flex gap-2 mb-3 flex-wrap">
-            <Select value={periodFilter} onValueChange={v => setPeriodFilter(v)}>
+            <Select value={periodFilter} onValueChange={v => setPeriodFilter(v === "all" ? "" : v)}>
               <SelectTrigger className="w-28 text-xs rounded-lg h-8"><SelectValue placeholder="Period" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Time</SelectItem>
+                <SelectItem value="all">All Time</SelectItem>
                 <SelectItem value="1Y">Last 1 Year</SelectItem>
                 <SelectItem value="2Y">Last 2 Years</SelectItem>
                 <SelectItem value="3Y">Last 3 Years</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={statusFilter} onValueChange={v => setStatusFilter(v)}>
+            <Select value={statusFilter} onValueChange={v => setStatusFilter(v === "all" ? "" : v)}>
               <SelectTrigger className="w-28 text-xs rounded-lg h-8"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Status</SelectItem>
+                <SelectItem value="all">All Status</SelectItem>
                 {['DUE', 'PARTIAL', 'PAID', 'UPCOMING'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -624,10 +624,10 @@ const LoansPage = () => {
       <div className="flex gap-3 flex-wrap">
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search lender or loan…"
           className="border border-slate-200 rounded-xl px-3 py-2 text-sm flex-1 min-w-48 focus:outline-none focus:ring-2 focus:ring-teal-400" />
-        <Select value={statusFilter} onValueChange={v => setStatusFilter(v)}>
+        <Select value={statusFilter} onValueChange={v => setStatusFilter(v === "all" ? "" : v)}>
           <SelectTrigger className="w-32 text-sm rounded-xl"><SelectValue placeholder="Status" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All</SelectItem>
+            <SelectItem value="all">All</SelectItem>
             <SelectItem value="active">Active</SelectItem>
             <SelectItem value="closed">Closed</SelectItem>
           </SelectContent>
