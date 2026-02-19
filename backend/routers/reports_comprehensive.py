@@ -1505,25 +1505,30 @@ async def payment_history(party_id: str = None, period: str = "fy", from_date: s
 
 @router.get("/parties/credit-analysis")
 async def credit_analysis(user: dict = Depends(get_current_user)):
-    """Report 43: Credit Analysis"""
+    """Report 43: Credit Analysis — canonical grand_total, opening_balance, excludes site_transfer_bill"""
     cid = user["company_id"]
     parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find({"company_id": cid}, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(10000)
+    payments = await db.payments.find({"company_id": cid}, {"_id": 0, "party_id": 1, "amount": 1}).to_list(10000)
 
     paid_map = defaultdict(float)
     for p in payments:
         paid_map[p.get("party_id", "")] += p.get("amount", 0)
     billed_map = defaultdict(float)
+    billed_count = defaultdict(int)
     for b in bills:
-        billed_map[b.get("party_id", "")] += b.get("total_amount", 0)
+        pid = b.get("party_id", "")
+        billed_map[pid] += b.get("grand_total", b.get("total_amount", 0))
+        billed_count[pid] += 1
 
     credit_data = []
     for party in parties:
         pid = party["id"]
-        outstanding = billed_map.get(pid, 0) - paid_map.get(pid, 0)
+        ob_type = party.get("opening_balance_type", "")
+        ob = party.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
+        outstanding = billed_map.get(pid, 0) - paid_map.get(pid, 0) + ob
         if outstanding > 0:
-            credit_data.append({"name": party["name"], "type": party.get("party_type", ""), "outstanding": outstanding, "bills": int(len([b for b in bills if b.get("party_id") == pid]))})
+            credit_data.append({"name": party["name"], "type": party.get("party_type", ""), "billed": round(billed_map.get(pid, 0), 2), "paid": round(paid_map.get(pid, 0), 2), "opening_balance": round(ob, 2), "outstanding": round(outstanding, 2), "bill_count": billed_count.get(pid, 0)})
 
     return {
         "report_name": "Credit Analysis",
