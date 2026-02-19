@@ -1776,11 +1776,20 @@ async def company_detailed_analysis(
         "cheque_received":       sum(r["cheque_received"]    for r in site_rows),
         "retention_money":       sum(r["retention_money"]    for r in site_rows),
         "income_from_source":    sum(r["income_from_source"] for r in site_rows),
-        # 3 new company-level fields
+        # Company-level fields
         "p2_receivables":        p2_receivables,
         "bg_amount":             bg_total_val,
         "total_loan_amount":     total_loan_amount,
         "total_interest_paid":   total_interest_paid,
+        "total_interest_accrued": total_interest_cost,
+        "total_other_income":    total_other_income,
+        "total_revenue":         total_revenue,     # gr_net + other_income
+        "net_govt_receipt":      gr_net,
+        "company_other_cost":    company_other_cost,
+        "total_expense":         total_expense,
+        "net_profit":            net_profit,
+        "gross_profit":          gross_profit,
+        "p2_commission":         total_p2_commission,
     }
 
     return {
