@@ -12,19 +12,21 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const SECTION_META = {
-  quick_suppliers: { icon: Truck, color: 'from-orange-500 to-orange-700', bg: 'bg-orange-50 border-orange-200', label: 'Quick Reports' },
-  quick_sites: { icon: Building2, color: 'from-sky-500 to-sky-700', bg: 'bg-sky-50 border-sky-200', label: 'Quick Reports' },
-  quick_people: { icon: Users, color: 'from-violet-500 to-violet-700', bg: 'bg-violet-50 border-violet-200', label: 'Quick Reports' },
-  quick_company: { icon: TrendingUp, color: 'from-teal-500 to-teal-700', bg: 'bg-teal-50 border-teal-200', label: 'Quick Reports' },
-  quick_payments: { icon: CreditCard, color: 'from-rose-500 to-rose-700', bg: 'bg-rose-50 border-rose-200', label: 'Quick Reports' },
-  financial: { icon: IndianRupee, color: 'from-teal-600 to-teal-800', bg: 'bg-teal-50 border-teal-200', label: 'Full Reports' },
-  inventory_comp: { icon: Package, color: 'from-sky-600 to-sky-800', bg: 'bg-sky-50 border-sky-200', label: 'Full Reports' },
-  projects: { icon: Building2, color: 'from-violet-600 to-violet-800', bg: 'bg-violet-50 border-violet-200', label: 'Full Reports' },
-  parties: { icon: Users, color: 'from-orange-600 to-orange-800', bg: 'bg-orange-50 border-orange-200', label: 'Full Reports' },
-  operations: { icon: ClipboardCheck, color: 'from-rose-600 to-rose-800', bg: 'bg-rose-50 border-rose-200', label: 'Full Reports' },
-  expense: { icon: Wallet, color: 'from-amber-600 to-amber-800', bg: 'bg-amber-50 border-amber-200', label: 'Expense Reports' },
-  inventory_new: { icon: Package, color: 'from-emerald-600 to-emerald-800', bg: 'bg-emerald-50 border-emerald-200', label: 'Inventory Reports' },
+import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
+
+const SECTION_COLORS = {
+  quick_suppliers: PALETTE[2],  // orange
+  quick_sites:     PALETTE[6],  // cyan
+  quick_people:    PALETTE[1],  // violet
+  quick_company:   PALETTE[0],  // teal
+  quick_payments:  PALETTE[4],  // rose
+  financial:       PALETTE[0],  // teal
+  inventory_comp:  PALETTE[6],  // cyan
+  projects:        PALETTE[1],  // violet
+  parties:         PALETTE[2],  // orange
+  operations:      PALETTE[4],  // rose
+  expense:         PALETTE[5],  // yellow
+  inventory_new:   PALETTE[3],  // emerald
 };
 
 const ReportsHubPage = () => {
