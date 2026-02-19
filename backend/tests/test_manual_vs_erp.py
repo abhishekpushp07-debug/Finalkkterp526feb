@@ -237,7 +237,9 @@ async def phase7_manual_vs_erp(cid):
 
     # Manual P&L (matches profit_engine: overhead includes p2_commission)
     manual_overhead     = dk + salary_total + roz + bg + p2_comm
-    manual_gross_profit = rev["total"] - bills_data["external_total"] - pmts_data["non_supplier"] - dk
+    # CANONICAL: gross_profit uses net_receipts ONLY (not other_income)
+    # net_profit uses total_revenue (net_receipts + other_income)
+    manual_gross_profit = rev["net"] - bills_data["external_total"] - pmts_data["non_supplier"] - manual_overhead
     manual_net_profit   = rev["total"] - bills_data["external_total"] - pmts_data["non_supplier"] - manual_overhead - interest
 
     # NOTE: R2 uses period=fy (April 1 onwards). Use FY bills for comparison.
