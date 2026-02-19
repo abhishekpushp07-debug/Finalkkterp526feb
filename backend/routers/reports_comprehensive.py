@@ -335,12 +335,17 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
     bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
     bg_total = sum(b.get("amount", 0) for b in bg_docs)
 
-    total = dk_total + sal_total + roz_total + p2_total + bg_total
+    # Loan Interest (accrued, from Loans Module — company-level)
+    from profit_engine import _loan_interest
+    interest_total = await _loan_interest(cid, sd_str, ed_str) if not site_id else 0.0
+
+    total = dk_total + sal_total + roz_total + p2_total + bg_total + interest_total
     by_cat = _group_by(dk_exp, "category", "amount")
-    if sal_total > 0: by_cat["Salary (Module)"] = {"count": len(sal_docs), "amount": sal_total}
-    if roz_total > 0: by_cat["Roznamcha / Wallet"] = {"count": len(roz_all), "amount": roz_total}
-    if p2_total > 0:  by_cat["P2 Commission"] = {"count": len(p2_docs), "amount": p2_total}
-    if bg_total > 0:  by_cat["BG Charges"] = {"count": len(bg_docs), "amount": bg_total}
+    if sal_total > 0:       by_cat["Salary (Module)"]          = {"count": len(sal_docs), "amount": sal_total}
+    if roz_total > 0:       by_cat["Roznamcha / Wallet"]        = {"count": len(roz_all),  "amount": roz_total}
+    if p2_total > 0:        by_cat["P2 Commission"]             = {"count": len(p2_docs),  "amount": p2_total}
+    if bg_total > 0:        by_cat["BG Charges"]                = {"count": len(bg_docs),  "amount": bg_total}
+    if interest_total > 0:  by_cat["Loan Interest (Accrued)"]   = {"count": 1,             "amount": interest_total}
 
     by_site = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
     for e in dk_exp:
