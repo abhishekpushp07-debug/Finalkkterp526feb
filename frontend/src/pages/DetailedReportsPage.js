@@ -87,6 +87,12 @@ const TRANSFER_STATUSES = [
   { value:'rejected',  label:'Rejected'  },
 ];
 const P2_STATUSES      = [{ value:'OPEN',label:'Open' },{ value:'CLOSED',label:'Closed' },{ value:'PARTIAL',label:'Partial' }];
+const P2_TXN_TYPES     = [{ value:'deals',label:'Deals' },{ value:'receipts',label:'Receipts (Money In)' },{ value:'expenses',label:'Expenses (Money Out)' }];
+const LOAN_TXN_TYPES   = [{ value:'loans',label:'Loan Master' },{ value:'disbursements',label:'Disbursements' },{ value:'payments',label:'Repayments' },{ value:'schedule',label:'Interest Schedule' }];
+const LOAN_STATUSES    = [{ value:'active',label:'Active' },{ value:'closed',label:'Closed' }];
+const FD_STATUSES      = [{ value:'ACTIVE',label:'Active' },{ value:'MATURED',label:'Matured' },{ value:'CLOSED',label:'Closed' }];
+const BG_STATUSES      = [{ value:'ACTIVE',label:'Active' },{ value:'EXPIRED',label:'Expired' },{ value:'ENCASHED',label:'Encashed' }];
+const FD_BG_TYPES      = [{ value:'all',label:'FD + BG (All)' },{ value:'fd',label:'Fixed Deposits only' },{ value:'bg',label:'Bank Guarantees only' }];
 const EXPENSE_TYPES    = [
   { value:'daily_kharch', label:'Daily Kharch' },
   { value:'salary',       label:'Salary'       },
