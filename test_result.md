@@ -194,15 +194,18 @@ frontend:
         comment: "The Challans page maintains the same design pattern as Bills and Payments pages with a consistent header and layout. The page shows 'No challans found' as there's no data present, but the overall structure follows the application's design system. The page includes filtering options at the top similar to other pages in the application."
   - task: "Ledgers Page UI"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/LedgersPage.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "testing"
         comment: "Need to verify the Ledgers page UI layout, date presets styling, KPI cards style, transaction table, and overall visual quality"
+      - working: true
+        agent: "testing"
+        comment: "Successfully tested the Ledgers page UI. The page has a 2-column layout with left panel containing category tabs (Suppliers, Subcontractors, etc.) and party list, and right panel showing the ledger content. The date presets (This FY, This Year, Last 2 Years, Last 3 Years, All Time, Custom) are displayed as teal pill buttons at the top. The 4 KPI summary cards (Opening Balance, Total Bills, Total Paid, Closing Balance) use pastel FloatCard style with gradient backgrounds - light blue for Opening Balance, light pink for Total Bills, light green for Total Paid, and light purple for Closing Balance. The transaction table includes a deep purple closing balance row at the bottom. Overall visual quality is excellent with consistent styling, clean modern design, and good use of color and spacing."
 
 metadata:
   created_by: "testing_agent"
