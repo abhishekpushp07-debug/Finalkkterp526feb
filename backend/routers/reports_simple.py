@@ -1307,13 +1307,11 @@ async def company_detailed_analysis(
     total_bg_charges = round(sum(e.get("amount", 0) for e in bg_expense_entries), 2)
 
     # ── Company Other Expense = site-level other expense + company-level items ──────────
-    # Site-level: DK + Salary + Wallet + P2/site (already summed into part_b_other_cost)
-    # Company-level: Loan Interest Accrued + BG Charges
-    # Note: P2 commission is already included per-site above, so total_p2_commission
-    #       from p2_deals_all = same as sum(s_p2_site for all sites). No double count.
+    # Company Other Expense = site-level OE + company-level items
+    # site-level: DK + Salary (allocated) + Wallet + P2/site → in part_b_other_cost
+    # company-level: Loan Interest Accrued + BG Charges + salary for staff with no site allocation
     total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
-    company_other_cost = round(part_b_other_cost + total_interest_cost + total_bg_charges, 2)
-    # Note: P2 is now inside part_b_other_cost (per-site), so we don't add it again
+    company_other_cost = round(part_b_other_cost + total_interest_cost + total_bg_charges + salary_company_level, 2)
 
     # ── 9. Profit calculations ─────────────────────────────────────────
     # Non-office totals for Gross Profit
