@@ -1385,7 +1385,9 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
     return Object.values(r).some(v => String(v).toLowerCase().includes(q));
   });
 
-  const MONEY_KEYS = new Set(['amount','gross','net','tds','gst','retention','sent','received']);
+  const MONEY_KEYS = new Set(['amount','gross','net','tds','gst','retention','sent','received',
+    'total_value','total_paid','total_amount','interest','paid','bill','commission',
+    'net_receivable','pending','received_total']);
 
   return (
     <div style={{ position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
