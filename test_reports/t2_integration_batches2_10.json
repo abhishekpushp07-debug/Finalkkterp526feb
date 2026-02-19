@@ -1,0 +1,1481 @@
+{
+  "run_at": "2026-02-19T22:07:42.131340+00:00",
+  "grand_total": 129,
+  "grand_pass": 124,
+  "grand_fail": 5,
+  "batches": [
+    {
+      "batch": "batch2",
+      "desc": "Quick Reports E + 40-Point",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/simple-reports/payments/summary",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments.amount",
+          "http": 200,
+          "notes": "api=6800000.0 can=6,800,000",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/simple-reports/payments/by-bank",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/simple-reports/payments/by-party-type",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/simple-reports/payments/due-vs-paid",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills+payments+OB",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/simple-reports/payments/recent",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/simple-reports/company/detailed-analysis",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "41 KPIs",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/simple-reports/catalog",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "catalog",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch3",
+      "desc": "Full Reports: Financial",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/reports/financial/summary",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/reports/financial/bills-analysis (all-time)",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total excl transfers",
+          "http": 200,
+          "notes": "ext=62247500.0 xfr=1415000.0",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/reports/financial/payments-analysis",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments.amount",
+          "http": 200,
+          "notes": "api=6800000.0",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/reports/financial/receipts-analysis",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "govt_receipts.net_amount",
+          "http": 200,
+          "notes": "api=6370000.0",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/reports/financial/expenses-analysis (all-time)",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "salary_payments+loan_schedule_v2",
+          "http": 200,
+          "notes": "sal=104042.5 int=1787671.27",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/reports/financial/cash-flow",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "mixed",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/reports/financial/profitability (all-time)",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "np=-57782463.800000004",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/reports/financial/budget-variance",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "removed",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 9,
+          "endpoint": "/reports/financial/tax-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.tax_amount",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 10,
+          "endpoint": "/reports/financial/bank-reconciliation",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments+receipts",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 11,
+          "endpoint": "/reports/financial/outstanding-payables",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u274c",
+          "source": "bills.grand_total+OB excl transfers",
+          "http": 200,
+          "notes": "total=55447500.0 has_ob=False",
+          "status": "FAIL"
+        },
+        {
+          "#": 12,
+          "endpoint": "/reports/financial/outstanding-receivables",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "govt_receipts",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch4",
+      "desc": "Full Reports: Inventory",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/api/reports/inventory/stock-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/api/reports/inventory/movement-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/api/reports/inventory/grn-register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/api/reports/inventory/consumption-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/api/reports/inventory/transfer-register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/api/reports/inventory/reorder-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/api/reports/inventory/abc-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/api/reports/inventory/dead-stock",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 9,
+          "endpoint": "/api/reports/inventory/rate-variance",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 10,
+          "endpoint": "/api/reports/inventory/supplier-wise-purchase",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 11,
+          "endpoint": "/api/reports/inventory/site-wise-stock",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 12,
+          "endpoint": "/api/reports/inventory/expiry-tracking",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory collections",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch5",
+      "desc": "Full Reports: Projects",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/reports/projects/overview",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total excl transfers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/reports/projects/site-performance",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/reports/projects/cost-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total excl transfers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/api/reports/projects/progress-tracking",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments/challans",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/api/reports/projects/resource-utilization",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments/challans",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/api/reports/projects/material-consumption-vs-budget",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments/challans",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/api/reports/projects/labour-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments/challans",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/api/reports/projects/equipment-utilization",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments/challans",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 9,
+          "endpoint": "/reports/projects/subcontractor-performance",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB",
+          "http": 200,
+          "notes": "ob=present",
+          "status": "PASS"
+        },
+        {
+          "#": 10,
+          "endpoint": "/api/reports/projects/daily-progress",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total excl transfers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 11,
+          "endpoint": "/api/reports/projects/weekly-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total excl transfers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 12,
+          "endpoint": "/api/reports/projects/monthly-review",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total excl transfers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch6",
+      "desc": "Full Reports: Party",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/reports/parties/supplier-analysis (all-time)",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB",
+          "http": 200,
+          "notes": "tp=62247500.0 ob=True",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/reports/parties/ledger/{sup_id}",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total date-filtered",
+          "http": 200,
+          "notes": "total_debit=47830000.0",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/reports/parties/subcontractor-analysis (all-time)",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB",
+          "http": 200,
+          "notes": "ob=True",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/reports/parties/labour-contractor-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/reports/parties/outstanding-summary",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB excl transfers",
+          "http": 200,
+          "notes": "total=55447500.0 ob=True",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/api/reports/parties/payment-history",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "parties/payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/api/reports/parties/new-parties",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "parties/payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/api/reports/parties/inactive-parties",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "parties/payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 9,
+          "endpoint": "/api/reports/parties/rate-comparison",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "parties/payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 10,
+          "endpoint": "/reports/parties/credit-analysis",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB excl transfers",
+          "http": 200,
+          "notes": "ob=True",
+          "status": "PASS"
+        },
+        {
+          "#": 11,
+          "endpoint": "/reports/parties/transaction-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills+payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch7",
+      "desc": "Full Reports: Operations",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/api/reports/operations/challan-register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/api/reports/operations/checking-status",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/api/reports/operations/data-quality",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/api/reports/operations/exception-report",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/api/reports/operations/approval-workflow",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/api/reports/operations/document-aging",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/api/reports/operations/kpi-dashboard",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "operational",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch8",
+      "desc": "Expense Reports",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/expense-reports/summary",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "bills=62247500.0",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/expense-reports/by-site",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine by site",
+          "http": 200,
+          "notes": "total=62583542.5",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/expense-reports/by-category",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/expense-reports/monthly-trend",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills+payments+DK",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/expense-reports/cash-vs-accrual",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/expense-reports/top-expenses",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills+payments+DK",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/expense-reports/by-party",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/expense-reports/checking-status",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills+payments",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 9,
+          "endpoint": "/expense-reports/daily",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills+payments+DK",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 10,
+          "endpoint": "/expense-reports/budget-vs-actual",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "removed",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch9",
+      "desc": "Inventory + Detailed + Legacy",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/api/inventory-reports/valuation",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/api/inventory-reports/movement",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/api/inventory-reports/low-stock",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/api/inventory-reports/by-item",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/api/inventory-reports/by-site",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/api/inventory-reports/consumption",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/api/inventory-reports/dead-stock",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "inventory",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/detailed-reports/bills",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u274c",
+          "exclusion_ok": "\u2705",
+          "source": "bills",
+          "http": 200,
+          "notes": "",
+          "status": "FAIL"
+        },
+        {
+          "#": 9,
+          "endpoint": "/detailed-reports/payments",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u274c",
+          "exclusion_ok": "\u2705",
+          "source": "payments",
+          "http": 200,
+          "notes": "",
+          "status": "FAIL"
+        },
+        {
+          "#": 10,
+          "endpoint": "/detailed-reports/total-expense",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 11,
+          "endpoint": "/detailed-reports/salary-payments",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u274c",
+          "exclusion_ok": "\u2705",
+          "source": "salary_payments (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "FAIL"
+        },
+        {
+          "#": 12,
+          "endpoint": "/detailed-reports/other-income",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u274c",
+          "exclusion_ok": "\u2705",
+          "source": "other_income",
+          "http": 200,
+          "notes": "",
+          "status": "FAIL"
+        },
+        {
+          "#": 13,
+          "endpoint": "/detailed-reports/loans",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "loans_v2+schedule (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 14,
+          "endpoint": "/detailed-reports/fd-bg",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master+bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 15,
+          "endpoint": "/reports/dues-summary",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB excl transfers",
+          "http": 200,
+          "notes": "tb=62247500.0 ob=True",
+          "status": "PASS"
+        },
+        {
+          "#": 16,
+          "endpoint": "/reports/party-outstanding",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "bills.grand_total+OB excl transfers",
+          "http": 200,
+          "notes": "tp=55447500.0",
+          "status": "PASS"
+        },
+        {
+          "#": 17,
+          "endpoint": "/reports/site-profit",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "profit_engine (no interest at site level)",
+          "http": 200,
+          "notes": "tp=-55994792.53 exp=-55,994,793",
+          "status": "PASS"
+        },
+        {
+          "#": 18,
+          "endpoint": "/api/reports/bill-register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "registers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 19,
+          "endpoint": "/api/reports/payment-register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "registers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 20,
+          "endpoint": "/api/reports/bank-book",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "registers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 21,
+          "endpoint": "/api/reports/checking-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "registers",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "batch": "batch10",
+      "desc": "Module Reports (ST/P2/FD/BG/Roz/Sal/KPI/WP)",
+      "rows": [
+        {
+          "#": 1,
+          "endpoint": "/api/site-transfer-reports/summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 2,
+          "endpoint": "/api/site-transfer-reports/in-transit",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 3,
+          "endpoint": "/api/site-transfer-reports/by-source",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 4,
+          "endpoint": "/api/site-transfer-reports/by-destination",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 5,
+          "endpoint": "/api/site-transfer-reports/by-item",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 6,
+          "endpoint": "/api/site-transfer-reports/register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 7,
+          "endpoint": "/api/site-transfer-reports/value-impact",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 8,
+          "endpoint": "/api/site-transfer-reports/warehouse-movement",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 9,
+          "endpoint": "/api/site-transfer-reports/delayed-receipts",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 10,
+          "endpoint": "/api/site-transfer-reports/exceptions",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2 (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 11,
+          "endpoint": "/api/p2-reports/deal-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "p2_deals (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 12,
+          "endpoint": "/api/p2-reports/pending",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "p2_deals (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 13,
+          "endpoint": "/api/p2-reports/receipts",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "p2_deals (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 14,
+          "endpoint": "/api/p2-reports/commission-cost",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "p2_deals (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 15,
+          "endpoint": "/p2-reports/commission-cost",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "p2_deals.commission_amount",
+          "http": 200,
+          "notes": "comm=90000.0",
+          "status": "PASS"
+        },
+        {
+          "#": 16,
+          "endpoint": "/api/fd-bg-reports/fd-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master/bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 17,
+          "endpoint": "/api/fd-bg-reports/fd-maturity",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master/bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 18,
+          "endpoint": "/api/fd-bg-reports/fd-ledger",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master/bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 19,
+          "endpoint": "/api/fd-bg-reports/bg-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master/bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 20,
+          "endpoint": "/api/fd-bg-reports/bg-charges",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master/bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 21,
+          "endpoint": "/api/fd-bg-reports/fd-bg-linked",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "fd_master/bg_master",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 22,
+          "endpoint": "/api/roznamcha-reports/wallet-balances",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "roznamcha (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 23,
+          "endpoint": "/api/roznamcha-reports/transfers-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "roznamcha (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 24,
+          "endpoint": "/api/roznamcha-reports/site-expenses",
+          "canonical_match": "\u2705",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "roznamcha_expenses (FROZEN)",
+          "http": 200,
+          "notes": "spent=3000.0 can=3,000",
+          "status": "PASS"
+        },
+        {
+          "#": 25,
+          "endpoint": "/api/roznamcha-reports/staff-expenses",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "roznamcha (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 26,
+          "endpoint": "/api/roznamcha-reports/pending-expenses",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "roznamcha (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 27,
+          "endpoint": "/api/salary-v2/ctc-reports/site-wise",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "salary_slips (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 28,
+          "endpoint": "/api/salary-v2/ctc-reports/month-wise",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "salary_slips (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 29,
+          "endpoint": "/api/salary-v2/ctc-reports/period-wise",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "salary_slips (FROZEN)",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 30,
+          "endpoint": "/api/site-transfer-kpi/1-summary",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 31,
+          "endpoint": "/api/site-transfer-kpi/2-site-volume",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 32,
+          "endpoint": "/api/site-transfer-kpi/3-item-register",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 33,
+          "endpoint": "/api/site-transfer-kpi/4-income",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 34,
+          "endpoint": "/api/site-transfer-kpi/5-cost",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 35,
+          "endpoint": "/api/site-transfer-kpi/6-valuation-impact",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 36,
+          "endpoint": "/api/site-transfer-kpi/7-ageing",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        },
+        {
+          "#": 37,
+          "endpoint": "/api/site-transfer-kpi/8-stock-utilization",
+          "canonical_match": "\u26a0\ufe0fN/A",
+          "breakdown_ok": "\u2705",
+          "exclusion_ok": "\u2705",
+          "source": "site_transfers_v2",
+          "http": 200,
+          "notes": "",
+          "status": "PASS"
+        }
+      ]
+    }
+  ]
+}
