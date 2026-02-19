@@ -192,27 +192,27 @@ async def phase7_manual_vs_erp(cid):
 
         # D3: Net Profit (has revenue in tiles)
         async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/simple-reports/company/net-profit", headers=headers) as r:
-            d3 = await r.json()
+            d3 = await r.json(content_type=None)
 
         # Expense summary (canonical)
         async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/expense-reports/summary", headers=headers) as r:
-            exp_summary = await r.json()
+            exp_summary = await r.json(content_type=None)
 
         # C5 Lender Interest
         async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/simple-reports/people/lender-interest", headers=headers) as r:
-            c5 = await r.json()
+            c5 = await r.json(content_type=None)
 
         # Bills Analysis
         async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/reports/financial/bills-analysis", headers=headers) as r:
-            r2 = await r.json()
+            r2 = await r.json(content_type=None)
 
         # Outstanding payables
         async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/reports/financial/outstanding-payables", headers=headers) as r:
-            r11 = await r.json()
+            r11 = await r.json(content_type=None)
 
         # Outstanding summary (R41)
         async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/reports/parties/outstanding-summary", headers=headers) as r:
-            r41 = await r.json()
+            r41 = await r.json(content_type=None)
 
     # ── Manual computations ────────────────────────────────────────────────
     bills_data   = await manual_bills(cid)
