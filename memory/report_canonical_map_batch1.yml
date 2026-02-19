@@ -1,0 +1,232 @@
+# REPORT CANONICAL MAP — Batch 1 (First 10 endpoints)
+# =========================================================
+# Version: 2.0.0
+# Rule: DO NOT modify any report unless it has an entry here.
+# If AMBIGUOUS: stop and ask user one-by-one.
+# Status: MATCH | MISMATCH | AMBIGUOUS | FROZEN
+#
+# CANONICAL SOURCES (R0 — absolute):
+#   bills     = bills.grand_total WHERE bill_type != 'site_transfer_bill'
+#   payments  = payments.amount
+#   receipts  = govt_receipts.net_amount
+#   salary    = salary_payments.amount  (FROZEN, read-only)
+#   interest  = loan_schedule_v2.interest_due_final  (FROZEN, read-only)
+#   dk        = expenses.amount WHERE expense_type != 'salary'
+
+version: "2.0.0"
+tolerance_rs: 2.0
+
+batch_1:
+  name: "Quick Reports — Sections A and B"
+  count: 10
+  reports:
+
+    - id: 1
+      endpoint: "/api/simple-reports/suppliers/due-summary"
+      func: "a1_supplier_due_summary"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills           # grand_total per party, excl site_transfer_bill
+        - canonical_payments        # payments per party
+        - canonical_party_outstanding  # due = bills - paid + opening_balance
+      exclusions:
+        - site_transfer_bill        # confirmed: already excluded (grand_total, no bill_type filter)
+      breakdown_required:
+        - per_supplier: bills, paid, due
+        - tiles.total_bills == SUM(table[*].bills)
+        - tiles.total_due == SUM(table[*].due)
+      basis: accrual
+      amount_field: grand_total  # with fallback to total_amount
+      opening_balance: included  # line 110: ob = opening_balance * sign
+      site_transfer_excluded: false  # BUG: bill query has no bill_type filter
+      status: MISMATCH
+      mismatch_detail: |
+        bills query at line 84-92 does NOT exclude site_transfer_bill.
+        bq = {company_id, party_id, site_id, date_range} — no bill_type filter.
+        site_transfer_bill counted in per-supplier dues.
+        Fix: add bq['bill_type'] = {'$ne': 'site_transfer_bill'}
+      flag_needed: "A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2"
+
+    - id: 2
+      endpoint: "/api/simple-reports/suppliers/transactions"
+      func: "a2_supplier_transactions"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills   # register: grand_total per bill
+        - canonical_payments
+      exclusions: []
+      breakdown_required:
+        - transaction list only (no total to reconcile)
+      basis: mixed
+      amount_field: grand_total  # line 167: b.get('grand_total', b.get('total_amount',0))
+      site_transfer_excluded: false  # no bill_type filter
+      status: AMBIGUOUS
+      mismatch_detail: |
+        No total field returned — just a register list.
+        site_transfer_bill rows will appear in list.
+        Is it OK to show transfer bills in transaction register?
+        If yes: MATCH. If no: add filter.
+      flag_needed: "A2_SUPPLIER_TXN_EXCLUDE_TRANSFERS_V2"
+
+    - id: 3
+      endpoint: "/api/simple-reports/suppliers/item-spend"
+      func: "a3_supplier_item_spend"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required:
+        - per item+supplier: amount
+      basis: mixed
+      amount_field: line_items.amount  # challan + bill line items
+      site_transfer_excluded: N/A  # uses line_items from challans+bills, not bill totals
+      status: MATCH
+      note: |
+        Uses challans + bills line_items for item-level rate/spend tracking.
+        This is correct for item analysis (not P&L).
+        No canonical P&L amount — informational only.
+      flag_needed: null
+
+    - id: 4
+      endpoint: "/api/simple-reports/suppliers/rate-compare"
+      func: "a4_supplier_rate_compare"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required: []
+      basis: informational
+      amount_field: challans.line_items.rate
+      site_transfer_excluded: N/A  # rate register — not P&L
+      status: MATCH
+      note: "Rate register from challans. Correct — delivery-based rate tracking."
+      flag_needed: null
+
+    - id: 5
+      endpoint: "/api/simple-reports/suppliers/unchecked"
+      func: "a5_supplier_unchecked"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills   # unchecked bills only
+      exclusions: []
+      breakdown_required:
+        - list of unchecked documents
+      basis: mixed
+      amount_field: grand_total  # line 275: d.get('grand_total', d.get('total_amount',...))
+      site_transfer_excluded: false  # no bill_type filter
+      status: AMBIGUOUS
+      mismatch_detail: |
+        site_transfer_bill can appear in unchecked list.
+        Is it correct to show unchecked site_transfer_bills in this list?
+        If no: add filter.
+      flag_needed: "A5_UNCHECKED_EXCLUDE_TRANSFERS_V2"
+
+    - id: 6
+      endpoint: "/api/simple-reports/sites/money-snapshot"
+      func: "b1_site_money_snapshot"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_net_receipts    # received = SUM(govt_receipts.net_amount)
+        - canonical_bills           # billed = SUM(grand_total)
+        - canonical_payments        # paid = SUM(payments.amount)
+      exclusions: []
+      breakdown_required:
+        - per_site: received, paid, due, net
+        - tiles.received == SUM(table[*].received)
+        - tiles.paid == SUM(table[*].paid)
+      basis: mixed
+      amount_field: grand_total  # line 314: grand_total fallback total_amount
+      site_transfer_excluded: false  # bills query at line 310 has no bill_type filter
+      status: MISMATCH
+      mismatch_detail: |
+        bills query at line 303-310 does NOT exclude site_transfer_bill.
+        'billed' per site includes site_transfer_bill amounts.
+        Fix: add bq['bill_type'] = {'$ne': 'site_transfer_bill'}
+        Also: tiles.received uses net_amount (correct)
+      flag_needed: "B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2"
+
+    - id: 7
+      endpoint: "/api/simple-reports/sites/cost-split"
+      func: "b2_site_cost_split"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills           # mat/lab/sub from grand_total
+        - canonical_daily_kharch    # other = non-salary expenses
+      exclusions:
+        - site_transfer_bill        # ALREADY FIXED: line 354 excludes it
+        - expense_type_salary       # ALREADY FIXED: line 346 excludes salary
+      breakdown_required:
+        - per_site: material, labour, subcontract, other
+        - tiles.material == SUM(table[*].material)
+      basis: accrual
+      amount_field: grand_total
+      site_transfer_excluded: true   # CONFIRMED: line 354 explicitly excludes it
+      status: MATCH
+      note: |
+        Both site_transfer_bill and expense_type=salary are correctly excluded.
+        Uses grand_total. CANONICAL COMPLIANT.
+      flag_needed: null
+
+    - id: 8
+      endpoint: "/api/simple-reports/sites/material-summary"
+      func: "b3_site_material_summary"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required: []
+      basis: inventory
+      amount_field: inventory_stock.value
+      site_transfer_excluded: N/A  # inventory stock — not P&L
+      status: MATCH
+      note: "Inventory stock values — informational. Not P&L."
+      flag_needed: null
+
+    - id: 9
+      endpoint: "/api/simple-reports/sites/due-snapshot"
+      func: "b4_site_due_snapshot"
+      file: "reports_simple.py"
+      canonical_metrics_used:
+        - canonical_bills
+        - canonical_payments
+        - canonical_party_outstanding
+      exclusions: []
+      breakdown_required:
+        - per_site_per_bill_type: billed, paid, due
+      basis: accrual
+      amount_field: grand_total  # verified in code
+      site_transfer_excluded: false  # needs investigation
+      status: AMBIGUOUS
+      mismatch_detail: |
+        Need to verify if site_due_snapshot separates site_transfer_bill
+        or includes it in 'due' amounts.
+      flag_needed: "B4_SITE_DUE_EXCLUDE_TRANSFERS_V2"
+
+    - id: 10
+      endpoint: "/api/simple-reports/sites/unchecked-control"
+      func: "b5_site_unchecked_control"
+      file: "reports_simple.py"
+      canonical_metrics_used: []
+      exclusions: []
+      breakdown_required:
+        - per_site: unchecked counts
+      basis: count
+      amount_field: N/A
+      site_transfer_excluded: N/A  # count only
+      status: MATCH
+      note: "Count of unchecked documents per site. No financial amounts."
+      flag_needed: null
+
+# =========================================================
+# SUMMARY for Batch 1
+# =========================================================
+batch_1_summary:
+  total: 10
+  status_counts:
+    MATCH: 4      # A3, A4, B2, B3, B5
+    MISMATCH: 2   # A1(site_transfer not excluded), B1(site_transfer not excluded)
+    AMBIGUOUS: 3  # A2, A5, B4 — need user clarification before fixing
+  fixes_required: 2
+  flags_needed: 5
+  ambiguous_count: 3
+  ambiguous_questions:
+    - A2: "Should site_transfer_bill transactions appear in supplier transaction register?"
+    - A5: "Should site_transfer_bill appear in unchecked list?"
+    - B4: "Should site_transfer_bill be included in site due snapshot?"
