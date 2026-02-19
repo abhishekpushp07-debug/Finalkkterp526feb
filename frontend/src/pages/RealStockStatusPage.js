@@ -20,8 +20,8 @@ const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 
-// ── ItemMultiPicker: always from COMPANY master, never site-filtered ──────────
-const ItemMultiPicker = ({ selectedIds, onChange }) => {
+// ── ItemMultiPicker: from COMPANY master, filtered by selected sites when provided ──
+const ItemMultiPicker = ({ selectedIds, onChange, siteIds = [] }) => {
   const [open, setOpen]       = useState(false);
   const [query, setQuery]     = useState('');
   const [items, setItems]     = useState([]);
@@ -37,12 +37,17 @@ const ItemMultiPicker = ({ selectedIds, onChange }) => {
   const load = useCallback(async (q = '') => {
     setLoading(true);
     try {
-      const r = await api.get('/api/inventory/items-company', { params: q ? { search: q } : {} });
+      const params = {};
+      if (q) params.search = q;
+      if (siteIds.length) params.site_ids = siteIds.join(',');
+      const r = await api.get('/api/inventory/items-company', { params });
       setItems(r.data?.items || []);
     } catch { setItems([]); } finally { setLoading(false); }
-  }, []);
+  }, [siteIds]);
 
+  // Reload items whenever site selection changes or picker opens
   useEffect(() => { if (open) load(''); }, [open, load]);
+  useEffect(() => { load(''); }, [siteIds, load]); // refresh on site change (clears stale items)
   useEffect(() => {
     if (!open) return;
     const t = setTimeout(() => load(query), 300);
