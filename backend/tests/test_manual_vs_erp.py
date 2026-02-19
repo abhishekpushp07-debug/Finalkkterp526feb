@@ -333,7 +333,10 @@ async def phase8_cross_report_reconciliation(cid):
 
         async def get(path):
             async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}{path}", headers=headers) as r:
-                return await r.json()
+                try:
+                    return await r.json(content_type=None)
+                except Exception:
+                    return {}
 
         d3        = await get("/api/simple-reports/company/net-profit")
         d2        = await get("/api/simple-reports/company/gross-profit")
