@@ -77,6 +77,9 @@ async def run_all_tests():
         await testdb[coll_name].delete_many({"company_id": CID})
         if docs:
             await testdb[coll_name].insert_many([{**d} for d in docs], ordered=False)
+    # loan_schedule_v2 has no company_id — delete by loan_id
+    loan_ids = [l["id"] for l in FIX["loans_v2"]]
+    await testdb.loan_schedule_v2.delete_many({"loan_id": {"$in": loan_ids}})
     print(f"  Seeded {sum(len(d) for _,d in SEED)} documents across {len(SEED)} collections.\n")
 
     # ── Run tests ────────────────────────────────────────────────────────────
