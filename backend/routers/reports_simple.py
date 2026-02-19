@@ -550,10 +550,19 @@ async def c3_staff_advance(
     if p_filter: aq["staff_party_id"] = {"$in": p_filter}
     advances = await db.staff_advances.find(aq, {"_id": 0}).to_list(5000)
 
-    pq = {"company_id": cid, "payment_type": {"$in": ["staff_salary", "staff_advance", "staff_reimbursement"]}}
-    if p_filter: pq["party_id"] = {"$in": p_filter}
-    if s_filter: pq["site_id"] = {"$in": s_filter}
-    salary_payments = await db.payments.find(pq, {"_id": 0}).to_list(5000)
+    # Canonical salary source: salary_payments collection (Salary Module)
+    spq = {"company_id": cid}
+    if p_filter: spq["staff_id"] = {"$in": p_filter}
+    salary_payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(5000)
+
+    # Also fetch salary_staff to resolve staff_id → party_id mapping
+    staff_docs = await db.salary_staff.find({"company_id": cid}, {"_id": 0, "id": 1, "party_id": 1, "site_allocations": 1}).to_list(1000)
+    staff_to_party = {s["id"]: s.get("party_id", s["id"]) for s in staff_docs}
+    staff_site_map = {}
+    for s in staff_docs:
+        allocs = s.get("site_allocations", [])
+        if allocs:
+            staff_site_map[s["id"]] = allocs[0].get("site_id", "")
 
     staff_data = defaultdict(lambda: {"salary_paid": 0, "advance_given": 0, "advance_pending": 0, "last_payment": "", "site": ""})
     for a in advances:
@@ -561,15 +570,19 @@ async def c3_staff_advance(
         staff_data[sid]["advance_given"] += a.get("amount", 0)
         staff_data[sid]["advance_pending"] += a.get("amount", 0) - a.get("settled_amount", 0)
     for p in salary_payments:
-        sid = p.get("party_id", "")
-        staff_data[sid]["salary_paid"] += p.get("amount", 0)
-        if p.get("payment_date", "") > staff_data[sid]["last_payment"]:
-            staff_data[sid]["last_payment"] = p["payment_date"]
-            staff_data[sid]["site"] = sm.get(p.get("site_id"), "")
+        raw_sid = p.get("staff_id", "")
+        # Map salary_staff.id → party_id for display
+        pid = staff_to_party.get(raw_sid, raw_sid)
+        staff_data[pid]["salary_paid"] += p.get("amount", 0)
+        if p.get("payment_date", "") > staff_data[pid]["last_payment"]:
+            staff_data[pid]["last_payment"] = p.get("payment_date", "")
+            site_id = staff_site_map.get(raw_sid, "")
+            if site_id:
+                staff_data[pid]["site"] = sm.get(site_id, "")
 
     rows = [{"staff": pm.get(k, {}).get("name", "Unknown"), "salary_paid": v["salary_paid"], "advance_given": v["advance_given"], "advance_pending": v["advance_pending"], "last_payment": v["last_payment"], "site": v["site"]} for k, v in staff_data.items()]
     rows.sort(key=lambda x: x["salary_paid"] + x["advance_given"], reverse=True)
-    return {"table": rows}
+    return {"tiles": {"total_salary": sum(r["salary_paid"] for r in rows), "total_advance_given": sum(r["advance_given"] for r in rows), "total_advance_pending": sum(r["advance_pending"] for r in rows)}, "table": rows}
 
 
 @router.get("/people/labour-subcontract")
