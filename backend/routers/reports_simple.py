@@ -1825,12 +1825,13 @@ async def company_detailed_analysis(
 
     grand = {
         "total_bill_value":      sum(r["total_bill_value"]   for r in site_rows),
-        "non_supplier_cost":     sum(r["non_supplier_cost"]  for r in site_rows),
-        "other_cost":            sum(r["other_cost"]         for r in site_rows),
+        "non_supplier_cost":     sum(r["non_supplier_cost"]  for r in site_rows),  # Data #2
+        "other_cost":            sum(r["other_cost"]         for r in site_rows),  # Data #3 (site-tagged OE)
         "transfer_sent":         sum(r["transfer_sent"]      for r in site_rows),
         "transfer_received":     sum(r["transfer_received"]  for r in site_rows),
         "transfer_net_effect":   sum(r["transfer_net_effect"]for r in site_rows),
-        "total_cost":            sum(r["total_cost"]         for r in site_rows),
+        "total_cost":            company_total_cost,           # Data #5: Non-SupPmt + CompanyOtherExp
+        "total_expense":         company_total_expense,        # Data for company card = Bills + Total Cost
         "gross_received":        sum(r["gross_received"]     for r in site_rows),
         "cheque_received":       sum(r["cheque_received"]    for r in site_rows),
         "retention_money":       sum(r["retention_money"]    for r in site_rows),
@@ -1843,10 +1844,10 @@ async def company_detailed_analysis(
         "total_interest_accrued": total_interest_cost,
         "total_bg_charges":      total_bg_charges,
         "total_other_income":    total_other_income,
-        "total_revenue":         total_revenue,     # gr_net + other_income
+        "total_revenue":         total_revenue,
         "net_govt_receipt":      gr_net,
         "company_other_cost":    company_other_cost,
-        "total_expense":         total_expense,
+        "total_expense_kpi":     total_expense,   # KPI #15 (bills + non-sup pmts + company other cost)
         "net_profit":            net_profit,
         "gross_profit":          gross_profit,
         "p2_commission":         total_p2_commission,
