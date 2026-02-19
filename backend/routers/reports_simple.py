@@ -1528,13 +1528,10 @@ async def company_detailed_analysis(
     bg_count    = len(active_bgs)
     bg_total_val= round(sum(b.get("bg_amount", 0) for b in active_bgs), 2)
 
-    # Active Loans — use NEW loans_v2 module as primary, fall back to old if empty
+    # Active Loans — use canonical loans_v2 module ONLY (no fallback to legacy db.loans)
     loans_v2_cursor = await db.loans_v2.find(
         {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "loan_name": 1, "principal_amount": 1}).to_list(500)
-    loans_old_cursor = await db.loans.find(
-        {"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "principal_amount": 1, "lender_name": 1}).to_list(500)
-    # Combine both collections
-    all_active_loans = loans_v2_cursor + loans_old_cursor
+    all_active_loans = loans_v2_cursor
     active_loans_count = len(all_active_loans)
     total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in all_active_loans), 2)
     loans_cursor = all_active_loans  # keep reference for drilldown
