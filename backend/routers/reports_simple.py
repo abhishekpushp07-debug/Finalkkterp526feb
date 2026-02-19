@@ -1710,39 +1710,44 @@ async def company_detailed_analysis(
     # 2. total bills excl transfer = part_b_total_bills
     # 3. total payments all        = total_payments_all
     # 4. P2 commission             = total_p2_commission
-    # 5. interest accrued          = total_interest_cost
-    # 6. daily kharch              = total_daily_kharch
-    # 7. wallet/roznamcha          = total_wallet
-    # 8. salary                    = total_salary
+    # 3. NON-SUPPLIER payments only (supplier bills already counted in #2)
+    payments_non_supplier = round(sum(v for pt, v in payments_by_type.items() if pt != "supplier"), 2)
+    supplier_payments_excl = round(payments_by_type.get("supplier", 0), 2)
+
+    # 4. p2_commission, 5. interest_cost, 6. dk, 7. wallet, 8. salary — already computed
+    # CORRECT formula: bills + non-supplier pays + p2 + interest + dk + wallet + salary
     agg_expense_total = round(
-        part_b_total_bills + total_payments_all + total_p2_commission +
+        part_b_total_bills + payments_non_supplier + total_p2_commission +
         total_interest_cost + total_daily_kharch + total_wallet + total_salary, 2
     )
     expense_breakdown = {
-        "total":          agg_expense_total,
-        "bills":          round(part_b_total_bills, 2),
-        "payments":       round(total_payments_all, 2),
-        "p2_commission":  round(total_p2_commission, 2),
-        "interest":       round(total_interest_cost, 2),
-        "daily_kharch":   round(total_daily_kharch, 2),
-        "wallet":         round(total_wallet, 2),
-        "salary":         round(total_salary, 2),
-        "period":         {"from": df, "to": dt},
+        "total":                    agg_expense_total,
+        "bills":                    round(part_b_total_bills, 2),
+        "payments_non_supplier":    payments_non_supplier,
+        "supplier_payments_excl":   supplier_payments_excl,   # info only, not in total
+        "p2_commission":            round(total_p2_commission, 2),
+        "interest":                 round(total_interest_cost, 2),
+        "daily_kharch":             round(total_daily_kharch, 2),
+        "wallet":                   round(total_wallet, 2),
+        "salary":                   round(total_salary, 2),
+        "period":                   {"from": df, "to": dt},
     }
-    kpis.append({"no": n, "group": "Expense", "label": f"Aggregate All Expense Report", "value": agg_expense_total, "type": "currency", "drilldown_type": "expense_aggregate",
-        "details": detail("Total Bills + Payments + P2 Commission + Interest + Daily Kharch + Wallet + Salary",
-            "Bills + Payments + P2 + Loans + Expenses + Roznamcha + Salary modules",
-            "Complete company expense breakdown across all 7 expense categories for the period.",
+    kpis.append({"no": n, "group": "Expense", "label": "Aggregate All Expense Report", "value": agg_expense_total, "type": "currency", "drilldown_type": "expense_aggregate",
+        "details": detail(
+            "Bills(excl.transfer) + Non-Supplier Payments + P2 Commission + Interest Accrued + Daily Kharch + Wallet + Salary",
+            "Bills + Payments(non-supplier) + P2 + Loans + Expenses + Roznamcha + Salary modules",
+            "Total company expense excluding double-counting: supplier bills and supplier payments are NOT both included. Bills cover the liability; supplier payments are excluded from this total.",
             [{"site": r["site_name"], "value": r["total_bill_value"]+r["non_supplier_cost"]+r["other_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]))],
-            [{"title": "Expense Breakdown", "rows": [
-                {"label": "2. Supplier Bills (excl. transfer)", "value": round(part_b_total_bills, 2)},
-                {"label": "3. Payments to All Parties",         "value": round(total_payments_all, 2)},
-                {"label": "4. P2 Commission",                   "value": round(total_p2_commission, 2)},
-                {"label": "5. Interest Accrued (Loan)",         "value": round(total_interest_cost, 2)},
-                {"label": "6. Daily Kharch",                    "value": round(total_daily_kharch, 2)},
-                {"label": "7. Wallet / Roznamcha",              "value": round(total_wallet, 2)},
-                {"label": "8. Salary Expense",                  "value": round(total_salary, 2)},
-                {"label": "= 1. TOTAL EXPENSE",                 "value": agg_expense_total},
+            [{"title": "Expense Breakdown (No Double Count)", "rows": [
+                {"label": "2. Bills (excl. site-to-site transfer)", "value": round(part_b_total_bills, 2)},
+                {"label": "3. Payments — Non-Supplier only",        "value": payments_non_supplier},
+                {"label": "4. P2 Commission (active deals)",        "value": round(total_p2_commission, 2)},
+                {"label": "5. Interest Accrued (loan module)",      "value": round(total_interest_cost, 2)},
+                {"label": "6. Daily Kharch",                        "value": round(total_daily_kharch, 2)},
+                {"label": "7. Wallet / Roznamcha",                  "value": round(total_wallet, 2)},
+                {"label": "8. Salary Expense",                      "value": round(total_salary, 2)},
+                {"label": "= 1. TOTAL EXPENSE",                     "value": agg_expense_total},
+                {"label": "ℹ Supplier Payments (excluded — already in Bills)", "value": supplier_payments_excl},
             ]}]),
         "expense_breakdown": expense_breakdown}); n += 1
 
