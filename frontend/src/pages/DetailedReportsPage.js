@@ -631,8 +631,17 @@ const buildParams = (reportId, filters, page) => {
     if (filters.statuses?.length)     p.statuses      = filters.statuses.join(',');
   }
   if (reportId === 'p2-deals') {
+    if (filters.p2_txn_type)          p.txn_type      = filters.p2_txn_type;
     if (filters.party_ids?.length)    p.party_ids     = filters.party_ids.join(',');
     if (filters.statuses?.length)     p.statuses      = filters.statuses.join(',');
+  }
+  if (reportId === 'loans') {
+    p.txn_type = filters.loan_txn_type || 'loans';
+    if (filters.loan_statuses?.length)p.statuses = filters.loan_statuses.join(',');
+  }
+  if (reportId === 'fd-bg') {
+    p.instrument_type = filters.fd_bg_type || 'all';
+    if (filters.statuses?.length)     p.statuses = filters.statuses.join(',');
   }
   if (reportId === 'inventory-transactions') {
     if (filters.item_ids?.length)     p.item_ids      = filters.item_ids.join(',');
