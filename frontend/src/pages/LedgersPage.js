@@ -1,91 +1,190 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { ledgerAPI, formatCurrency, formatDate } from '../services/api';
-import { 
-  BookOpen, Search, ArrowUpRight, ArrowDownRight, Filter, Loader2,
-  Download, FileSpreadsheet, FileText
-} from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '../components/ui/select';
-import { AdvancedFilters } from '../components/AdvancedFilters';
+  BookOpen, Search, ArrowUpRight, ArrowDownRight, Loader2,
+  FileSpreadsheet, FileText, Filter, CalendarDays, X, TrendingUp, TrendingDown,
+  ChevronRight, MapPin
+} from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
-api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+api.interceptors.request.use(c => {
+  const t = localStorage.getItem('token');
+  if (t) c.headers.Authorization = `Bearer ${t}`;
+  return c;
+});
 
+// ── Date range presets ────────────────────────────────────────────────────
+const today = () => new Date().toISOString().slice(0, 10);
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+const DATE_PRESETS = [
+  {
+    key: 'this_fy', label: 'This FY',
+    get: () => {
+      const now = new Date();
+      const fyStart = now.getMonth() >= 3   // April or later
+        ? new Date(now.getFullYear(), 3, 1)
+        : new Date(now.getFullYear() - 1, 3, 1);
+      return { from: fmtDate(fyStart), to: today() };
+    },
+  },
+  {
+    key: 'this_cy', label: 'This Year',
+    get: () => ({ from: `${new Date().getFullYear()}-01-01`, to: today() }),
+  },
+  {
+    key: 'last_2y', label: 'Last 2 Years',
+    get: () => {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 2);
+      return { from: fmtDate(d), to: today() };
+    },
+  },
+  {
+    key: 'last_3y', label: 'Last 3 Years',
+    get: () => {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 3);
+      return { from: fmtDate(d), to: today() };
+    },
+  },
+  { key: 'all', label: 'All Time', get: () => ({ from: '', to: '' }) },
+  { key: 'custom', label: 'Custom', get: () => null },
+];
+
+// ── Party category config ─────────────────────────────────────────────────
+const PARTY_CATS = [
+  { key: 'supplier',          label: 'Suppliers',       pal: PALETTE[0] },
+  { key: 'subcontractor',     label: 'Subcontractors',  pal: PALETTE[1] },
+  { key: 'labour_contractor', label: 'Labour',          pal: PALETTE[2] },
+  { key: 'staff',             label: 'Staff',           pal: PALETTE[3] },
+  { key: 'lender',            label: 'Lenders',         pal: PALETTE[5] },
+];
+
+// ── Tiny badge ────────────────────────────────────────────────────────────
+const TypeBadge = ({ type }) => {
+  const colors = {
+    bill:    { bg: 'rgba(225,29,72,0.1)',   color: '#e11d48' },
+    payment: { bg: 'rgba(5,150,105,0.1)',   color: '#059669' },
+  };
+  const c = colors[type] || { bg: '#f1f5f9', color: '#64748b' };
+  return (
+    <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20,
+      background: c.bg, color: c.color, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+      {type === 'bill'
+        ? <ArrowUpRight style={{ width: 9, height: 9 }} />
+        : <ArrowDownRight style={{ width: 9, height: 9 }} />}
+      {type === 'bill' ? 'Bill' : 'Payment'}
+    </span>
+  );
+};
+
+// ── Summary KPI card ──────────────────────────────────────────────────────
+const SummaryCard = ({ label, value, sub, pal, testId }) => (
+  <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
+    <div style={{ padding: '14px 16px' }} data-testid={testId}>
+      <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{label}</p>
+      <p style={{ fontSize: 18, fontWeight: 900, color: pal.accent, margin: 0, letterSpacing: '-0.02em' }}>{formatCurrency(Math.abs(value || 0))}</p>
+      {sub && <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0', fontWeight: 600 }}>{sub}</p>}
+    </div>
+  </FloatCard>
+);
+
+// ════════════════════════════════════════════════════════════════════════════
 const LedgersPage = () => {
   const { sites } = useSite();
-  const [parties, setParties] = useState([]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const [partyType, setPartyType] = useState('supplier');
-  const [selectedPartyId, setSelectedPartyId] = useState('');
-  const [search, setSearch] = useState('');
-  const [ledger, setLedger] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [partyLoading, setPartyLoading] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [dateRange, setDateRange] = useState({ from: '', to: '' });
-  const [selectedSiteIds, setSelectedSiteIds] = useState([]);
 
-  // Server-side party search
-  const searchParties = useCallback(async (query, type) => {
+  // Party selection
+  const [partyType, setPartyType]         = useState('supplier');
+  const [parties, setParties]             = useState([]);
+  const [partyLoading, setPartyLoading]   = useState(false);
+  const [search, setSearch]               = useState('');
+  const [selectedPartyId, setSelectedPartyId] = useState('');
+
+  // Filters
+  const [selectedSiteIds, setSelectedSiteIds] = useState([]);
+  const [preset, setPreset]               = useState('this_fy');
+  const [dateRange, setDateRange]         = useState(() => DATE_PRESETS[0].get());
+  const [customFrom, setCustomFrom]       = useState('');
+  const [customTo, setCustomTo]           = useState('');
+
+  // Ledger data
+  const [ledger, setLedger]               = useState(null);
+  const [loading, setLoading]             = useState(false);
+  const [exporting, setExporting]         = useState(false);
+
+  // ── Party search ───────────────────────────────────────────────────────
+  const searchParties = useCallback(async (q, type) => {
     setPartyLoading(true);
     try {
-      const params = { party_type: type, limit: 50 };
-      if (query) params.search = query;
-      const res = await api.get('/api/masters/smart/parties', { params });
-      setParties(res.data?.parties || []);
+      const r = await api.get('/api/masters/smart/parties', {
+        params: { party_type: type, limit: 80, ...(q ? { search: q } : {}) }
+      });
+      setParties(r.data?.parties || []);
     } catch { toast.error('Failed to load parties'); }
     finally { setPartyLoading(false); }
   }, []);
 
-  useEffect(() => { searchParties('', partyType); }, [partyType]);
-
-  // Debounced search
+  useEffect(() => { searchParties('', partyType); setLedger(null); setSelectedPartyId(''); }, [partyType]);
   useEffect(() => {
-    const t = setTimeout(() => searchParties(search, partyType), 200);
+    const t = setTimeout(() => searchParties(search, partyType), 220);
     return () => clearTimeout(t);
   }, [search, partyType]);
 
-  const getFilterParams = useCallback(() => {
-    const params = {};
-    if (dateRange.from) params.from_date = dateRange.from;
-    if (dateRange.to) params.to_date = dateRange.to;
-    if (selectedSiteIds.length > 0) params.site_ids = selectedSiteIds.join(',');
-    return params;
-  }, [dateRange, selectedSiteIds]);
+  // ── Preset selection ───────────────────────────────────────────────────
+  const selectPreset = (key) => {
+    setPreset(key);
+    const p = DATE_PRESETS.find(d => d.key === key);
+    if (key !== 'custom' && p) {
+      const range = p.get();
+      setDateRange(range);
+    }
+  };
 
-  const loadLedger = async (partyId) => {
+  const effectiveDateRange = preset === 'custom'
+    ? { from: customFrom, to: customTo }
+    : dateRange;
+
+  // ── Load ledger ────────────────────────────────────────────────────────
+  const loadLedger = useCallback(async (partyId) => {
     if (!partyId) return;
     setLoading(true);
     setSelectedPartyId(partyId);
     try {
-      const res = await ledgerAPI.getPartyLedger(partyId, getFilterParams());
-      setLedger(res.data);
-    } catch {
-      toast.error('Failed to load ledger');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const params = {};
+      if (effectiveDateRange.from) params.from_date = effectiveDateRange.from;
+      if (effectiveDateRange.to)   params.to_date   = effectiveDateRange.to;
+      if (selectedSiteIds.length)  params.site_ids  = selectedSiteIds.join(',');
+      const r = await ledgerAPI.getPartyLedger(partyId, params);
+      setLedger(r.data);
+    } catch { toast.error('Failed to load ledger'); }
+    finally { setLoading(false); }
+  }, [effectiveDateRange, selectedSiteIds]);
 
+  const refresh = () => loadLedger(selectedPartyId);
+
+  // ── Export ─────────────────────────────────────────────────────────────
   const handleExport = async (fmt) => {
     if (!selectedPartyId) return;
     setExporting(true);
     try {
-      const params = getFilterParams();
+      const params = {};
+      if (effectiveDateRange.from) params.from_date = effectiveDateRange.from;
+      if (effectiveDateRange.to)   params.to_date   = effectiveDateRange.to;
+      if (selectedSiteIds.length)  params.site_ids  = selectedSiteIds.join(',');
       const res = fmt === 'excel'
         ? await ledgerAPI.exportExcel(selectedPartyId, params)
         : await ledgerAPI.exportPdf(selectedPartyId, params);
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Ledger_${ledger?.party?.name?.replace(/\s+/g, '_') || 'export'}.${fmt === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.download = `Ledger_${ledger?.party?.name?.replace(/\s+/g,'_')||'export'}.${fmt==='excel'?'xlsx':'pdf'}`;
       a.click();
       window.URL.revokeObjectURL(url);
       toast.success(`Exported as ${fmt.toUpperCase()}`);
@@ -93,231 +192,402 @@ const LedgersPage = () => {
     finally { setExporting(false); }
   };
 
-  const toggleSite = (siteId) => {
-    setSelectedSiteIds(prev =>
-      prev.includes(siteId) ? prev.filter(s => s !== siteId) : [...prev, siteId]
-    );
-  };
+  const activeCat = PARTY_CATS.find(c => c.key === partyType) || PARTY_CATS[0];
+  const summary   = ledger?.summary || {};
+  const closing   = summary.closing_balance || 0;
+  const closingPos = closing >= 0;
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800" data-testid="ledgers-title">Ledgers</h1>
-        <p className="text-slate-500 mt-1">View party-wise transaction ledgers</p>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen"
+      style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
+      <div className="max-w-7xl mx-auto px-4 py-6">
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Party Selection Panel */}
-        <div className="lg:col-span-1 space-y-4">
-          <div className="glass-card p-4 space-y-4">
-            <Select value={partyType} onValueChange={(v) => { setPartyType(v); setLedger(null); setSelectedPartyId(''); }}>
-              <SelectTrigger data-testid="ledger-party-type"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="supplier">Suppliers</SelectItem>
-                <SelectItem value="subcontractor">Subcontractors</SelectItem>
-                <SelectItem value="labour_contractor">Labour Contractors</SelectItem>
-                <SelectItem value="staff">Staff</SelectItem>
-                <SelectItem value="lender">Lenders</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search party..." className="pl-10" data-testid="ledger-search" />
+        {/* ── PAGE HEADER ─────────────────────────────────────────────── */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#4f46e5" shadow="79,70,229"
+          style={{ marginBottom: 20 }}>
+          <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#4f46e5,#7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(79,70,229,0.35)' }}>
+              <BookOpen style={{ width: 20, height: 20, color: '#fff' }} />
             </div>
-
-            {/* Site Multi-Select Filter */}
             <div>
-              <p className="text-xs font-medium text-slate-500 mb-2">Filter by Site</p>
-              <div className="max-h-32 overflow-y-auto space-y-1 border border-slate-200 rounded-lg p-2" data-testid="site-filter">
-                <button
-                  onClick={() => setSelectedSiteIds([])}
-                  className={`w-full text-left px-2 py-1.5 rounded text-xs font-medium transition-colors ${selectedSiteIds.length === 0 ? 'bg-sky-100 text-sky-700' : 'hover:bg-slate-50 text-slate-600'}`}
-                  data-testid="site-filter-all"
-                >
-                  All Sites
-                </button>
-                {(sites || []).map(s => (
-                  <button
-                    key={s.id}
-                    onClick={() => toggleSite(s.id)}
-                    className={`w-full text-left px-2 py-1.5 rounded text-xs transition-colors ${selectedSiteIds.includes(s.id) ? 'bg-sky-100 text-sky-700 font-medium' : 'hover:bg-slate-50 text-slate-600'}`}
-                    data-testid={`site-filter-${s.id}`}
-                  >
-                    {s.name}
-                  </button>
-                ))}
-              </div>
-              {selectedSiteIds.length > 0 && (
-                <p className="text-xs text-sky-600 mt-1">{selectedSiteIds.length} site(s) selected</p>
-              )}
-            </div>
-
-            <div className="space-y-1 max-h-96 overflow-y-auto">
-              {partyLoading ? (
-                <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-slate-400" /></div>
-              ) : parties.map(p => (
-                <button
-                  key={p.id}
-                  onClick={() => loadLedger(p.id)}
-                  className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all ${
-                    selectedPartyId === p.id 
-                      ? 'bg-sky-100 text-sky-700 font-medium' 
-                      : 'hover:bg-slate-50 text-slate-700'
-                  }`}
-                  data-testid={`party-${p.id}`}
-                >
-                  {p.name}
-                  {p.code && <span className="text-xs text-slate-400 ml-2">{p.code}</span>}
-                </button>
-              ))}
-              {!partyLoading && parties.length === 0 && (
-                <p className="text-center text-sm text-slate-400 py-4">No parties found</p>
-              )}
+              <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }} data-testid="ledgers-title">
+                Ledgers
+              </h1>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
+                Party-wise transaction ledger · Bills, payments & running balance
+              </p>
             </div>
           </div>
-        </div>
+        </FloatCard>
 
-        {/* Ledger View */}
-        <div className="lg:col-span-3">
-          {!ledger && !loading && (
-            <div className="glass-card p-16 text-center">
-              <BookOpen className="w-20 h-20 mx-auto text-slate-300 mb-4" />
-              <h2 className="text-xl font-bold text-slate-800 mb-2">Select a Party</h2>
-              <p className="text-slate-500">Choose a party from the left to view their ledger</p>
-            </div>
-          )}
+        <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: 16, alignItems: 'start' }}>
 
-          {loading && (
-            <div className="glass-card p-16 flex items-center justify-center">
-              <div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" />
-            </div>
-          )}
+          {/* ══ LEFT PANEL ══════════════════════════════════════════════ */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
-          {ledger && !loading && (
-            <div className="space-y-4">
-              {/* Party Header + Filters + Export */}
-              <div className="glass-card p-6">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <h2 className="text-xl font-bold text-slate-800" data-testid="ledger-party-name">{ledger.party.name}</h2>
-                    <span className="text-sm text-slate-500 capitalize">{ledger.party.party_type.replace('_', ' ')}</span>
-                    {selectedSiteIds.length > 0 && (
-                      <p className="text-xs text-sky-600 mt-1">{selectedSiteIds.length} site(s) filtered</p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Input type="date" value={dateRange.from} onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))} className="w-36 h-9" placeholder="From" data-testid="ledger-date-from" />
-                    <Input type="date" value={dateRange.to} onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))} className="w-36 h-9" placeholder="To" data-testid="ledger-date-to" />
-                    <Button variant="outline" size="sm" onClick={() => loadLedger(selectedPartyId)} data-testid="apply-ledger-filter"><Filter className="w-4 h-4" /></Button>
-                    <div className="h-6 w-px bg-slate-200" />
-                    <Button variant="outline" size="sm" onClick={() => handleExport('excel')} disabled={exporting} data-testid="export-excel-btn">
-                      <FileSpreadsheet className="w-4 h-4 mr-1" />Excel
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleExport('pdf')} disabled={exporting} data-testid="export-pdf-btn">
-                      <FileText className="w-4 h-4 mr-1" />PDF
-                    </Button>
-                  </div>
+            {/* Category tabs */}
+            <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#4f46e5" shadow="79,70,229">
+              <div style={{ padding: '14px 14px 10px' }}>
+                <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>
+                  Party Category
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  {PARTY_CATS.map(cat => {
+                    const active = partyType === cat.key;
+                    return (
+                      <button key={cat.key}
+                        onClick={() => setPartyType(cat.key)}
+                        data-testid={`ledger-party-type-${cat.key}`}
+                        style={{
+                          width: '100%', textAlign: 'left', padding: '9px 12px',
+                          borderRadius: 10, border: 'none', cursor: 'pointer',
+                          background: active ? cat.pal.bg : 'transparent',
+                          borderLeft: active ? `3px solid ${cat.pal.accent}` : '3px solid transparent',
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                          transition: 'all 0.15s',
+                        }}>
+                        <span style={{ fontSize: 12, fontWeight: active ? 800 : 600, color: active ? cat.pal.accent : '#475569' }}>
+                          {cat.label}
+                        </span>
+                        {active && <ChevronRight style={{ width: 12, height: 12, color: cat.pal.accent }} />}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+            </FloatCard>
 
-              {/* Advanced Filters for Ledger */}
-              <AdvancedFilters
-                filters={dateRange}
-                onChange={(k, v) => setDateRange(prev => ({ ...prev, [k]: v }))}
-                onApply={() => loadLedger(selectedPartyId)}
-                config={[
-                  { key: 'amount_min', label: 'Amount Min', type: 'number', placeholder: 'Min' },
-                  { key: 'amount_max', label: 'Amount Max', type: 'number', placeholder: 'Max' },
-                  { key: 'type_filter', label: 'Type', type: 'select', options: [{value:'bill',label:'Bills Only'},{value:'payment',label:'Payments Only'}] },
-                ]}
-              />
+            {/* Search + Site filter */}
+            <FloatCard bg={activeCat.pal.bg} accent={activeCat.pal.accent} shadow={activeCat.pal.shadow}>
+              <div style={{ padding: '14px' }}>
+                {/* Search */}
+                <div style={{ position: 'relative', marginBottom: 12 }}>
+                  <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#94a3b8' }} />
+                  <input
+                    value={search} onChange={e => setSearch(e.target.value)}
+                    placeholder={`Search ${activeCat.label.toLowerCase()}...`}
+                    data-testid="ledger-search"
+                    style={{ width: '100%', height: 36, paddingLeft: 32, paddingRight: 12, fontSize: 12, border: `1.5px solid rgba(${activeCat.pal.shadow},0.2)`, borderRadius: 10, background: 'rgba(255,255,255,0.7)', outline: 'none', boxSizing: 'border-box' }}
+                    onFocus={e => e.target.style.borderColor = activeCat.pal.accent}
+                    onBlur={e => e.target.style.borderColor = `rgba(${activeCat.pal.shadow},0.2)`}
+                  />
+                  {search && (
+                    <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer' }}>
+                      <X style={{ width: 12, height: 12, color: '#94a3b8' }} />
+                    </button>
+                  )}
+                </div>
 
-              {/* Summary Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="glass-card p-4 text-center">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">Opening</p>
-                  <p className="text-lg font-bold text-slate-800 mt-1">{formatCurrency(Math.abs(ledger.summary.opening_balance))}</p>
-                  <span className="text-xs text-slate-500">{ledger.summary.opening_balance >= 0 ? 'Dr' : 'Cr'}</span>
-                </div>
-                <div className="glass-card p-4 text-center">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">Total Bills</p>
-                  <p className="text-lg font-bold text-red-600 mt-1">{formatCurrency(ledger.summary.total_debit)}</p>
-                </div>
-                <div className="glass-card p-4 text-center">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">Total Paid</p>
-                  <p className="text-lg font-bold text-emerald-600 mt-1">{formatCurrency(ledger.summary.total_credit)}</p>
-                </div>
-                <div className="glass-card p-4 text-center border-2 border-sky-200">
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">Closing</p>
-                  <p className="text-lg font-bold text-sky-700 mt-1" data-testid="closing-balance">{formatCurrency(Math.abs(ledger.summary.closing_balance))}</p>
-                  <span className="text-xs text-slate-500">{ledger.summary.closing_balance >= 0 ? 'Dr (We Owe)' : 'Cr (They Owe)'}</span>
-                </div>
-              </div>
-
-              {/* Transaction Table */}
-              <div className="glass-card overflow-hidden">
-                {ledger.entries.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-slate-500">No transactions found for this period</p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full table-glossy">
-                      <thead>
-                        <tr>
-                          <th>Date</th>
-                          <th>Type</th>
-                          <th>Ref No</th>
-                          <th>Site</th>
-                          <th>Description</th>
-                          <th className="text-right">Debit (Bills)</th>
-                          <th className="text-right">Credit (Payments)</th>
-                          <th className="text-right">Balance</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr className="bg-slate-50">
-                          <td colSpan="5" className="font-medium text-slate-600">Opening Balance</td>
-                          <td className="text-right">{ledger.summary.opening_balance >= 0 ? formatCurrency(ledger.summary.opening_balance) : '-'}</td>
-                          <td className="text-right">{ledger.summary.opening_balance < 0 ? formatCurrency(Math.abs(ledger.summary.opening_balance)) : '-'}</td>
-                          <td className="text-right font-medium">{formatCurrency(Math.abs(ledger.summary.opening_balance))}</td>
-                        </tr>
-                        {ledger.entries.map((entry, idx) => (
-                          <tr key={idx}>
-                            <td>{formatDate(entry.date)}</td>
-                            <td>
-                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${
-                                entry.type === 'bill' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
-                              }`}>
-                                {entry.type === 'bill' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                                {entry.type === 'bill' ? 'Bill' : 'Payment'}
-                              </span>
-                            </td>
-                            <td className="font-medium text-slate-800">{entry.ref_no}</td>
-                            <td className="text-xs text-slate-500">{entry.site_name || '-'}</td>
-                            <td className="text-sm text-slate-600 max-w-48 truncate">
-                              {entry.description}
-                              {entry.remarks && <p className="text-xs text-slate-400 italic mt-0.5 truncate">{entry.remarks}</p>}
-                            </td>
-                            <td className="text-right font-medium text-red-600">{entry.debit > 0 ? formatCurrency(entry.debit) : '-'}</td>
-                            <td className="text-right font-medium text-emerald-600">{entry.credit > 0 ? formatCurrency(entry.credit) : '-'}</td>
-                            <td className="text-right font-bold">{formatCurrency(Math.abs(entry.balance))}</td>
-                          </tr>
-                        ))}
-                        <tr className="bg-slate-100 font-bold">
-                          <td colSpan="5">Closing Balance</td>
-                          <td className="text-right text-red-600">{formatCurrency(ledger.summary.total_debit)}</td>
-                          <td className="text-right text-emerald-600">{formatCurrency(ledger.summary.total_credit)}</td>
-                          <td className="text-right text-sky-700">{formatCurrency(Math.abs(ledger.summary.closing_balance))}</td>
-                        </tr>
-                      </tbody>
-                    </table>
+                {/* Site filter */}
+                {sites && sites.length > 0 && (
+                  <div style={{ marginBottom: 10 }}>
+                    <p style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <MapPin style={{ width: 9, height: 9 }} />Site Filter
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }} data-testid="site-filter">
+                      <button onClick={() => setSelectedSiteIds([])} data-testid="site-filter-all"
+                        style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                          background: selectedSiteIds.length === 0 ? activeCat.pal.accent : 'rgba(255,255,255,0.7)',
+                          color: selectedSiteIds.length === 0 ? '#fff' : '#64748b' }}>
+                        All
+                      </button>
+                      {(sites || []).map(s => (
+                        <button key={s.id} onClick={() => setSelectedSiteIds(p => p.includes(s.id) ? p.filter(x => x !== s.id) : [...p, s.id])}
+                          data-testid={`site-filter-${s.id}`}
+                          style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                            background: selectedSiteIds.includes(s.id) ? activeCat.pal.accent : 'rgba(255,255,255,0.7)',
+                            color: selectedSiteIds.includes(s.id) ? '#fff' : '#64748b' }}>
+                          {s.name}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
+
+                {/* Party list */}
+                <div style={{ maxHeight: 380, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {partyLoading ? (
+                    <div style={{ display: 'flex', justifyContent: 'center', padding: '20px 0' }}>
+                      <Loader2 style={{ width: 20, height: 20, color: activeCat.pal.accent, animation: 'spin 1s linear infinite' }} />
+                    </div>
+                  ) : parties.length === 0 ? (
+                    <p style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8', padding: '16px 0' }}>No parties found</p>
+                  ) : parties.map(p => {
+                    const isSelected = selectedPartyId === p.id;
+                    return (
+                      <button key={p.id} onClick={() => loadLedger(p.id)} data-testid={`party-${p.id}`}
+                        style={{
+                          width: '100%', textAlign: 'left', padding: '9px 12px', borderRadius: 10, border: 'none', cursor: 'pointer',
+                          background: isSelected ? `rgba(${activeCat.pal.shadow},0.12)` : 'rgba(255,255,255,0.5)',
+                          borderLeft: isSelected ? `3px solid ${activeCat.pal.accent}` : '3px solid transparent',
+                          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                        }}>
+                        <span style={{ fontSize: 12, fontWeight: isSelected ? 800 : 600, color: isSelected ? activeCat.pal.accent : '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {p.name}
+                        </span>
+                        {p.code && <span style={{ fontSize: 9, color: '#94a3b8', flexShrink: 0, marginLeft: 6 }}>{p.code}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            </FloatCard>
+          </div>
+
+          {/* ══ RIGHT PANEL ═════════════════════════════════════════════ */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+            {/* Date Range Presets + Export */}
+            <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+              <div style={{ padding: '14px 16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                  {/* Presets */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <CalendarDays style={{ width: 14, height: 14, color: '#0d9488', flexShrink: 0 }} />
+                    {DATE_PRESETS.map(p => (
+                      <button key={p.key} onClick={() => selectPreset(p.key)}
+                        style={{ fontSize: 10, fontWeight: 800, padding: '5px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                          background: preset === p.key ? '#0d9488' : 'rgba(13,148,136,0.07)',
+                          color: preset === p.key ? '#fff' : '#0d9488',
+                          boxShadow: preset === p.key ? '0 2px 8px rgba(13,148,136,0.3)' : 'none',
+                          transition: 'all 0.15s' }}>
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Export + Apply */}
+                  {ledger && (
+                    <div style={{ display: 'flex', gap: 7, flexShrink: 0 }}>
+                      <button onClick={refresh}
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)' }}>
+                        <Filter style={{ width: 12, height: 12 }} />Apply
+                      </button>
+                      <button onClick={() => handleExport('excel')} disabled={exporting} data-testid="export-excel-btn"
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 8, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.2)', opacity: exporting ? 0.6 : 1 }}>
+                        <FileSpreadsheet style={{ width: 12, height: 12 }} />Excel
+                      </button>
+                      <button onClick={() => handleExport('pdf')} disabled={exporting} data-testid="export-pdf-btn"
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.2)', opacity: exporting ? 0.6 : 1 }}>
+                        <FileText style={{ width: 12, height: 12 }} />PDF
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Custom date range */}
+                {preset === 'custom' && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(13,148,136,0.1)' }}>
+                    <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, flexShrink: 0 }}>From</span>
+                    <input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)}
+                      data-testid="ledger-date-from"
+                      style={{ height: 34, padding: '0 10px', fontSize: 12, border: '1.5px solid rgba(13,148,136,0.2)', borderRadius: 8, outline: 'none' }} />
+                    <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, flexShrink: 0 }}>To</span>
+                    <input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)}
+                      data-testid="ledger-date-to"
+                      style={{ height: 34, padding: '0 10px', fontSize: 12, border: '1.5px solid rgba(13,148,136,0.2)', borderRadius: 8, outline: 'none' }} />
+                    <button onClick={refresh}
+                      style={{ height: 34, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#fff', background: '#0d9488', border: 'none', borderRadius: 8, cursor: 'pointer' }}>
+                      Go
+                    </button>
+                  </div>
+                )}
+
+                {/* Show active date range */}
+                {effectiveDateRange.from || effectiveDateRange.to ? (
+                  <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ fontSize: 9, fontWeight: 700, color: '#0d9488', padding: '2px 8px', borderRadius: 20, background: 'rgba(13,148,136,0.08)' }}>
+                      {effectiveDateRange.from || '—'} → {effectiveDateRange.to || 'Today'}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            </FloatCard>
+
+            {/* Empty state */}
+            {!ledger && !loading && (
+              <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent="#7c3aed" shadow="124,58,237">
+                <div style={{ padding: '60px 20px', textAlign: 'center' }}>
+                  <div style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', boxShadow: '0 8px 24px rgba(124,58,237,0.3)' }}>
+                    <BookOpen style={{ width: 28, height: 28, color: '#fff' }} />
+                  </div>
+                  <h2 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>Select a Party</h2>
+                  <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>
+                    Choose a {activeCat.label.toLowerCase().slice(0,-1)} from the left panel to view their ledger
+                  </p>
+                </div>
+              </FloatCard>
+            )}
+
+            {/* Loading */}
+            {loading && (
+              <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+                <div style={{ padding: '60px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                  <Loader2 style={{ width: 32, height: 32, color: '#0d9488', animation: 'spin 1s linear infinite' }} />
+                  <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>Loading ledger…</p>
+                </div>
+              </FloatCard>
+            )}
+
+            {/* Ledger content */}
+            {ledger && !loading && (
+              <>
+                {/* Party header */}
+                <FloatCard bg={activeCat.pal.bg} accent={activeCat.pal.accent} shadow={activeCat.pal.shadow}>
+                  <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${activeCat.pal.accent},rgba(${activeCat.pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 12px rgba(${activeCat.pal.shadow},0.3)` }}>
+                      <BookOpen style={{ width: 18, height: 18, color: '#fff' }} />
+                    </div>
+                    <div>
+                      <h2 style={{ fontSize: 17, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="ledger-party-name">
+                        {ledger.party.name}
+                      </h2>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                        <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${activeCat.pal.shadow},0.12)`, color: activeCat.pal.accent, textTransform: 'capitalize' }}>
+                          {ledger.party.party_type.replace(/_/g, ' ')}
+                        </span>
+                        {selectedSiteIds.length > 0 && (
+                          <span style={{ fontSize: 9, fontWeight: 700, color: '#64748b' }}>· {selectedSiteIds.length} site(s) filtered</span>
+                        )}
+                        {ledger.entries?.length > 0 && (
+                          <span style={{ fontSize: 9, fontWeight: 700, color: '#64748b' }}>· {ledger.entries.length} transactions</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </FloatCard>
+
+                {/* Summary KPI cards */}
+                <SectionLabel text="Account Summary" />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }}>
+                  <SummaryCard label="Opening Balance" value={summary.opening_balance}
+                    sub={summary.opening_balance >= 0 ? 'Dr — We Owe' : 'Cr — They Owe'}
+                    pal={PALETTE[6]} />
+                  <SummaryCard label="Total Bills (Dr)" value={summary.total_debit}
+                    sub="Purchases / services billed"
+                    pal={PALETTE[4]} />
+                  <SummaryCard label="Total Paid (Cr)" value={summary.total_credit}
+                    sub="Payments made"
+                    pal={PALETTE[3]} />
+                  <FloatCard
+                    bg={closingPos ? 'linear-gradient(145deg,#f0fdf4,#dcfce7)' : 'linear-gradient(145deg,#fff1f2,#ffe4e6)'}
+                    accent={closingPos ? '#059669' : '#e11d48'}
+                    shadow={closingPos ? '5,150,105' : '225,29,72'}>
+                    <div style={{ padding: '14px 16px' }} data-testid="closing-balance">
+                      <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Closing Balance</p>
+                      <p style={{ fontSize: 18, fontWeight: 900, color: closingPos ? '#059669' : '#e11d48', margin: 0, letterSpacing: '-0.02em' }}>
+                        {formatCurrency(Math.abs(closing))}
+                      </p>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3 }}>
+                        {closingPos
+                          ? <TrendingDown style={{ width: 10, height: 10, color: '#e11d48' }} />
+                          : <TrendingUp style={{ width: 10, height: 10, color: '#059669' }} />}
+                        <p style={{ fontSize: 9, color: '#94a3b8', margin: 0, fontWeight: 600 }}>
+                          {closing >= 0 ? 'Dr — We Owe Them' : 'Cr — They Owe Us'}
+                        </p>
+                      </div>
+                    </div>
+                  </FloatCard>
+                </div>
+
+                {/* Transaction Table */}
+                <SectionLabel text={`Transactions (${ledger.entries?.length || 0})`} />
+                <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#4f46e5" shadow="79,70,229">
+                  {!ledger.entries?.length ? (
+                    <div style={{ padding: '40px 20px', textAlign: 'center' }}>
+                      <p style={{ fontSize: 13, color: '#94a3b8' }}>No transactions found for this period</p>
+                    </div>
+                  ) : (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                        <thead>
+                          <tr style={{ background: 'linear-gradient(90deg,rgba(79,70,229,0.07),rgba(79,70,229,0.03))' }}>
+                            {['Date', 'Type', 'Ref No', 'Site', 'Description', 'Debit (Bills)', 'Credit (Paid)', 'Balance'].map((h, i) => (
+                              <th key={i} style={{
+                                padding: '10px 12px', fontSize: 9, fontWeight: 800, color: '#4f46e5',
+                                textTransform: 'uppercase', letterSpacing: '0.12em',
+                                textAlign: i >= 5 ? 'right' : 'left',
+                                borderBottom: '2px solid rgba(79,70,229,0.1)',
+                                whiteSpace: 'nowrap', position: 'sticky', top: 0,
+                                background: 'rgba(238,242,255,0.98)',
+                              }}>
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {/* Opening row */}
+                          <tr style={{ background: 'rgba(79,70,229,0.04)', borderBottom: '1px solid rgba(79,70,229,0.08)' }}>
+                            <td colSpan={5} style={{ padding: '9px 12px', fontSize: 11, fontWeight: 700, color: '#4f46e5' }}>
+                              Opening Balance
+                            </td>
+                            <td style={{ padding: '9px 12px', textAlign: 'right', fontSize: 11, fontWeight: 700, color: '#e11d48' }}>
+                              {summary.opening_balance > 0 ? formatCurrency(summary.opening_balance) : '—'}
+                            </td>
+                            <td style={{ padding: '9px 12px', textAlign: 'right', fontSize: 11, fontWeight: 700, color: '#059669' }}>
+                              {summary.opening_balance < 0 ? formatCurrency(Math.abs(summary.opening_balance)) : '—'}
+                            </td>
+                            <td style={{ padding: '9px 12px', textAlign: 'right', fontSize: 11, fontWeight: 800, color: '#0f172a' }}>
+                              {formatCurrency(Math.abs(summary.opening_balance))}
+                            </td>
+                          </tr>
+
+                          {/* Entries */}
+                          {ledger.entries.map((entry, idx) => (
+                            <tr key={idx}
+                              style={{ background: idx % 2 === 0 ? '#fff' : 'rgba(79,70,229,0.015)', borderBottom: '1px solid rgba(79,70,229,0.05)', transition: 'background 0.1s' }}
+                              onMouseEnter={e => e.currentTarget.style.background = 'rgba(79,70,229,0.04)'}
+                              onMouseLeave={e => e.currentTarget.style.background = idx % 2 === 0 ? '#fff' : 'rgba(79,70,229,0.015)'}
+                            >
+                              <td style={{ padding: '9px 12px', whiteSpace: 'nowrap', color: '#475569', fontSize: 11 }}>{formatDate(entry.date)}</td>
+                              <td style={{ padding: '9px 12px' }}><TypeBadge type={entry.type} /></td>
+                              <td style={{ padding: '9px 12px', fontWeight: 700, color: '#0f172a', fontSize: 11, whiteSpace: 'nowrap' }}>{entry.ref_no}</td>
+                              <td style={{ padding: '9px 12px', fontSize: 10, color: '#64748b', whiteSpace: 'nowrap' }}>{entry.site_name || '—'}</td>
+                              <td style={{ padding: '9px 12px', maxWidth: 240 }}>
+                                <p style={{ fontSize: 11, color: '#1e293b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.description}</p>
+                                {entry.remarks && <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0', fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.remarks}</p>}
+                              </td>
+                              <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#e11d48', fontFamily: 'monospace', fontSize: 12 }}>
+                                {entry.debit > 0 ? formatCurrency(entry.debit) : '—'}
+                              </td>
+                              <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#059669', fontFamily: 'monospace', fontSize: 12 }}>
+                                {entry.credit > 0 ? formatCurrency(entry.credit) : '—'}
+                              </td>
+                              <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 800, color: '#0f172a', fontFamily: 'monospace', fontSize: 12 }}>
+                                {formatCurrency(Math.abs(entry.balance))}
+                              </td>
+                            </tr>
+                          ))}
+
+                          {/* Closing row — deep purple */}
+                          <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
+                            <td colSpan={5} style={{ padding: '10px 12px', fontSize: 11, fontWeight: 900, color: 'rgba(255,255,255,0.7)', letterSpacing: '0.05em' }}>
+                              CLOSING BALANCE
+                            </td>
+                            <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 12, color: '#fca5a5' }}>
+                              {formatCurrency(summary.total_debit)}
+                            </td>
+                            <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 12, color: '#6ee7b7' }}>
+                              {formatCurrency(summary.total_credit)}
+                            </td>
+                            <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 900, fontSize: 13 }}>
+                              <span style={{ color: closingPos ? '#fca5a5' : '#6ee7b7' }}>
+                                {formatCurrency(Math.abs(closing))}
+                              </span>
+                              <span style={{ fontSize: 8, color: 'rgba(255,255,255,0.4)', display: 'block', letterSpacing: '0.06em' }}>
+                                {closing >= 0 ? 'DR (WE OWE)' : 'CR (THEY OWE)'}
+                              </span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </FloatCard>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
