@@ -193,8 +193,12 @@ async def calculate_profit(
     # ── LOAN INTEREST (accrual, loan_schedule_v2) ─────────────────────────────
     interest_accrued = await _loan_interest(company_id, date_from, date_to)
 
-    # ── BG CHARGES (company-level annual fees, no date filter needed) ────────
+    # ── BG CHARGES (site-tagged — from FD/BG module) ────────────────────────
+    # BG charges are site-tagged, date-filtered by expense_date
     bgq = {"company_id": company_id}
+    if sites:
+        bgq["site_id"] = {"$in": sites}
+    _dq(bgq, "expense_date", date_from, date_to)
     bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
     bg_charges = sum(b.get("amount", 0) for b in bg_docs)
 
