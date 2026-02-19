@@ -1710,6 +1710,16 @@ const CompanyReportPage = () => {
       {showConcurrentParty && <ConcurrentPartyModal onClose={() => setShowConcurrentParty(false)} period={data?.period} />}
       {loanAggKpi    && <LoanAggregateModal  kpi={loanAggKpi}    onClose={() => setLoanAggKpi(null)} />}
       {expenseAggKpi && <ExpenseAggregateModal kpi={expenseAggKpi} onClose={() => setExpenseAggKpi(null)} />}
+      {/* Part B Drilldown Modal */}
+      {partBDrill && (
+        <PartBDrillModal
+          field={partBDrill.field}
+          siteId={partBDrill.siteId}
+          siteName={partBDrill.siteName}
+          period={data?.period}
+          onClose={() => setPartBDrill(null)}
+        />
+      )}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
