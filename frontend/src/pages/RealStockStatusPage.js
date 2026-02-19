@@ -255,6 +255,7 @@ const ItemRow = ({ item, unit, mainValue, mainLabel, sites, siteKey, themeIdx })
 };
 
 // ═══ TRANSFER ROW ══════════════════════════════════════════════════
+const DEEP_PURPLE = 'linear-gradient(135deg,#1e1b4b,#312e81)';
 const TransferRow = ({ item, qty, value, isTotal, toSites, fromSites, themeIdx }) => {
   const [exp, setExp] = useState(false);
   const t = KPI_SECTIONS[themeIdx] || KPI_SECTIONS[0];
