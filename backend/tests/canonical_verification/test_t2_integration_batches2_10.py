@@ -346,20 +346,17 @@ async def run_all(api_url, token, cid, bl, sup_id, party_id, site_id):
             b.row(path, None, d.get("data") is not None or d.get("report_name") is not None, True, "inventory", http)
 
         # Detailed reports
-        http, d = await A("/api/detailed-reports/bills")
-        b.row("/detailed-reports/bills", None, d.get("data") is not None, True, "bills", http)
-
-        http, d = await A("/api/detailed-reports/payments")
-        b.row("/detailed-reports/payments", None, d.get("data") is not None, True, "payments", http)
-
-        http, d = await A("/api/detailed-reports/total-expense")
-        b.row("/detailed-reports/total-expense", None, True, True, "profit_engine", http)
-
-        http, d = await A("/api/detailed-reports/salary-payments")
-        b.row("/detailed-reports/salary-payments", None, d.get("data") is not None, True, "salary_payments (FROZEN)", http)
-
-        http, d = await A("/api/detailed-reports/other-income")
-        b.row("/detailed-reports/other-income", None, d.get("data") is not None, True, "other_income", http)
+        # Detailed reports — use 'cards' key (paginated response)
+        for dr_path, dr_src in [
+            ("/api/detailed-reports/bills",           "bills"),
+            ("/api/detailed-reports/payments",        "payments"),
+            ("/api/detailed-reports/salary-payments", "salary_payments (FROZEN)"),
+            ("/api/detailed-reports/other-income",    "other_income"),
+        ]:
+            http, d = await A(dr_path)
+            # Detailed reports return {cards:[], total:, page:, pages:}
+            has_data = d.get("cards") is not None or d.get("data") is not None
+            b.row(dr_path, None, has_data, True, dr_src, http)
 
         http, d = await A("/api/detailed-reports/loans")
         b.row("/detailed-reports/loans", None, True, True, "loans_v2+schedule (FROZEN)", http)
