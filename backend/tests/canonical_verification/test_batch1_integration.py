@@ -58,7 +58,7 @@ def row(num, endpoint, c_match, brk_ok, excl_ok, source, http, notes="", flag=No
         "status":     status,
         "notes":      notes + flag_str,
     })
-    icon = "✅" if status == "PASS" else "❌"
+    icon = "✅" if status == "PASS" else ("📋" if status == "KNOWN_ISSUE" else "❌")
     print(f"  {icon} [{status}] #{num} {endpoint}  {notes}")
 
 
