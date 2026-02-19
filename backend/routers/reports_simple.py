@@ -1907,28 +1907,62 @@ async def partb_drilldown(
     meta = {"field": field, "site_name": site_name, "period": {"from": df, "to": dt}}
 
     if field == "bill_value":
+        # ── SUPPLIER AGGREGATE VIEW ──────────────────────────────────────
+        # Group by supplier: show total bill value per supplier + bill count + sites covered
         bills = await db.bills.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
              "bill_type": {"$ne": "site_transfer_bill"},
              "bill_date": {"$gte": df, "$lte": dt}},
-            {"_id": 0, "bill_no": 1, "bill_date": 1, "party_id": 1, "grand_total": 1, "total_amount": 1,
-             "bill_type": 1, "site_id": 1, "checked_status": 1}
-        ).sort("bill_date", -1).to_list(1000)
+            {"_id": 0, "bill_no": 1, "bill_date": 1, "party_id": 1,
+             "grand_total": 1, "total_amount": 1, "site_id": 1, "checked_status": 1}
+        ).sort("bill_date", -1).to_list(5000)
+
+        site_map = {s["id"]: s["name"] for s in
+                    await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
         party_ids = {b["party_id"] for b in bills if b.get("party_id")}
         party_map = await get_party_names(party_ids)
-        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-        rows = [{
-            "ref": b["bill_no"], "date": b["bill_date"],
-            "party": party_map.get(b.get("party_id", ""), "—"),
-            "site": site_map.get(b.get("site_id", ""), "—"),
-            "amount": b.get("grand_total") or b.get("total_amount", 0),
-            "type": b.get("bill_type", "—").replace("_", " ").title(),
-            "status": b.get("checked_status", "—"),
-        } for b in bills]
-        meta["label"] = "Bill Value — Supplier Bills (excl. Site Transfer)"
-        meta["formula"] = "SUM(bills.grand_total) WHERE bill_type ≠ site_transfer_bill AND site IN target AND date IN period"
-        meta["total"] = round(sum(r["amount"] for r in rows), 2)
-        meta["columns"] = ["ref", "date", "party", "site", "amount", "type", "status"]
+
+        # Aggregate by supplier
+        from collections import defaultdict
+        supplier_agg: dict = {}   # party_id → {name, total, count, sites, last_bill}
+        for b in bills:
+            pid = b.get("party_id", "")
+            amt = b.get("grand_total") or b.get("total_amount", 0)
+            sname = site_map.get(b.get("site_id", ""), "—")
+            if pid not in supplier_agg:
+                supplier_agg[pid] = {
+                    "supplier": party_map.get(pid, "Unknown"),
+                    "bill_count": 0,
+                    "total_value": 0.0,
+                    "sites": set(),
+                    "last_bill": b.get("bill_date", ""),
+                    "unchecked": 0,
+                }
+            supplier_agg[pid]["bill_count"] += 1
+            supplier_agg[pid]["total_value"] += amt
+            supplier_agg[pid]["sites"].add(sname)
+            if b.get("checked_status") == "unchecked":
+                supplier_agg[pid]["unchecked"] += 1
+            if b.get("bill_date", "") > supplier_agg[pid]["last_bill"]:
+                supplier_agg[pid]["last_bill"] = b.get("bill_date", "")
+
+        rows = sorted([{
+            "supplier": v["supplier"],
+            "bill_count": v["bill_count"],
+            "total_value": round(v["total_value"], 2),
+            "sites": ", ".join(sorted(v["sites"])),
+            "last_bill": v["last_bill"],
+            "unchecked": v["unchecked"],
+        } for v in supplier_agg.values()], key=lambda x: -x["total_value"])
+
+        grand_total = round(sum(r["total_value"] for r in rows), 2)
+        meta["label"] = "Bill Value — Supplier-wise Aggregate"
+        meta["formula"] = (
+            f"GROUP BY supplier: SUM(bills.grand_total) WHERE bill_type ≠ site_transfer_bill"
+            f" AND site IN [{site_name}] AND date {df} → {dt}"
+        )
+        meta["total"] = grand_total
+        meta["columns"] = ["supplier", "bill_count", "total_value", "sites", "last_bill", "unchecked"]
 
     elif field == "non_supplier_cost":
         # NON-SUPPLIER payments only (supplier payments settle supplier bills — shown in bill_value)
