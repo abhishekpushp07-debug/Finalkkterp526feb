@@ -1501,9 +1501,10 @@ async def company_detailed_analysis(
             "Derived from Net Profit and Total Revenue (Govt Receipt + Other Income)", "Percentage of total revenue retained after all costs including office overhead, P2 and interest.",
             [],
             [{"title": "Calculation", "rows": [
-                {"label": "Net Profit",   "value": net_profit},
-                {"label": "Net Receipt",  "value": gr_net},
-                {"label": "= Net Margin %","value": f"{net_margin_pct}%"},
+                {"label": "Net Profit",      "value": net_profit},
+                {"label": "Total Revenue",   "value": total_revenue},
+                {"label": "  (Net Govt Receipt + Other Income)", "value": ""},
+                {"label": "= Net Margin %",  "value": f"{net_margin_pct}%"},
             ]}])}); n += 1
 
     # Group 6: Dynamic dues by party type
