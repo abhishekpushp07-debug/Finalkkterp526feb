@@ -519,6 +519,47 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
             </div>
           )}
 
+          {/* Loan Transaction Type */}
+          {reportId === 'loans' && (
+            <>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>View</label>
+                <div style={{ display:'flex',gap:5,flexWrap:'wrap' }}>
+                  {LOAN_TXN_TYPES.map(v=>(
+                    <button key={v.value} onClick={()=>setF('loan_txn_type',v.value)} style={{ ...accentBtn(filters.loan_txn_type===v.value), fontSize:10 }}>{v.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Loan Status</label>
+                <MultiSelectDropdown options={LOAN_STATUSES} selected={filters.loan_statuses||[]} onChange={v=>setF('loan_statuses',v)} placeholder="All" allLabel="All" />
+              </div>
+            </>
+          )}
+
+          {/* FD/BG Type + Status */}
+          {reportId === 'fd-bg' && (
+            <>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Instrument Type</label>
+                <div style={{ display:'flex',gap:5,flexWrap:'wrap' }}>
+                  {FD_BG_TYPES.map(v=>(
+                    <button key={v.value} onClick={()=>setF('fd_bg_type',v.value)} style={{ ...accentBtn(filters.fd_bg_type===v.value), fontSize:10 }}>{v.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>
+                  {filters.fd_bg_type==='bg' ? 'BG Status' : filters.fd_bg_type==='fd' ? 'FD Status' : 'Status'}
+                </label>
+                <MultiSelectDropdown
+                  options={filters.fd_bg_type==='bg' ? BG_STATUSES : filters.fd_bg_type==='fd' ? FD_STATUSES : [...FD_STATUSES,...BG_STATUSES]}
+                  selected={filters.statuses||[]} onChange={v=>setF('statuses',v)}
+                  placeholder="All" allLabel="All" />
+              </div>
+            </>
+          )}
+
           {/* Inventory Transaction Type */}
           {reportId === 'inventory-transactions' && (
             <div>
