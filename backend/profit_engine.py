@@ -191,7 +191,13 @@ async def calculate_profit(
     p2_commission = sum(d.get("commission_amount", 0) for d in p2_docs)
 
     # ── LOAN INTEREST (accrual, loan_schedule_v2) ─────────────────────────────
-    interest_accrued = await _loan_interest(company_id, date_from, date_to)
+    # Interest is a COMPANY-LEVEL cost (not site-attributed).
+    # When calculating per-site P&L (site_ids provided), interest = 0.
+    # Interest is included only at company level (site_ids=None).
+    if sites:
+        interest_accrued = 0.0   # not distributed to individual sites
+    else:
+        interest_accrued = await _loan_interest(company_id, date_from, date_to)
 
     # ── BG CHARGES (site-tagged — from FD/BG module) ────────────────────────
     # BG charges are site-tagged, date-filtered by expense_date
