@@ -206,6 +206,62 @@ frontend:
       - working: true
         agent: "testing"
         comment: "Successfully tested the Ledgers page UI. The page has a 2-column layout with left panel containing category tabs (Suppliers, Subcontractors, etc.) and party list, and right panel showing the ledger content. The date presets (This FY, This Year, Last 2 Years, Last 3 Years, All Time, Custom) are displayed as teal pill buttons at the top. The 4 KPI summary cards (Opening Balance, Total Bills, Total Paid, Closing Balance) use pastel FloatCard style with gradient backgrounds - light blue for Opening Balance, light pink for Total Bills, light green for Total Paid, and light purple for Closing Balance. The transaction table includes a deep purple closing balance row at the bottom. Overall visual quality is excellent with consistent styling, clean modern design, and good use of color and spacing."
+  - task: "Company Report Page - Header Summary Cards"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify header summary cards show 'Total Revenue', 'Total Expense', 'Net Profit' instead of old labels"
+      - working: true
+        agent: "testing"
+        comment: "VERIFIED: Header summary cards correctly display 'TOTAL REVENUE', 'TOTAL EXPENSE', and 'NET PROFIT' with proper values. The cards use pastel gradient backgrounds and show correct financial data (Total Revenue: ₹65,81,667, Total Expense: ₹6,55,99,063, Net Profit: -₹5,90,17,396). This is a successful implementation of the new header card labels."
+  - task: "Company Report Page - Part B Site Summary"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify Part B Site Summary section with Grand Total card and individual site cards"
+      - working: true
+        agent: "testing"
+        comment: "VERIFIED: Part B · Site Summary section is properly implemented and displays correctly. Found section header 'PART B · SITE SUMMARY', Grand Total card showing 'Mkt' (company) with metrics including BILL VALUE ₹5,77,77,500, and individual site cards (Site 1878 with BILL VALUE ₹4,95,30,000). The layout uses FloatCard style with teal accents and shows comprehensive site-level financial metrics including Bill Value, Payment to Parties, Other Cost, Site Transfer Net, Gross Received, etc."
+  - task: "Company Report Page - Bill Value Drilldown"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 1
+    priority: "critical"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to test Bill Value drilldown in Grand Total card and individual site cards - should open modal with table showing ref no, date, party, site, amount, type, status columns"
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL ISSUE: Bill Value drilldown is NOT WORKING. When clicking on 'BILL VALUE' text in the Grand Total card or individual site cards, the PartBDrillModal does not appear. Frontend code shows MetricGrid component at line 1684-1709 with onDrill handler that should call setPartBDrill(), and modal render at lines 1731-1737. Backend endpoint /api/simple-reports/company/partb-drilldown exists at line 1807 and returns proper data structure with columns: ref, date, party, site, amount, type, status. The issue appears to be that clicking the BILL VALUE text doesn't trigger the onDrill callback. The MetricGrid makes the entire div clickable (line 1690) when d.field is present, but the click event is not firing. Possible causes: 1) CSS/styling blocking clicks, 2) field property not set correctly in row data, 3) onDrill function not passed correctly to MetricGrid, 4) Event handler not attached properly. This is a blocking issue that prevents users from drilling down into Bill Value details."
+  - task: "Company Report Page - KPI #18 Label"
+    implemented: false
+    working: false
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify KPI #18 label changed to 'Net Profit (All Income − All Cost)'"
+      - working: false
+        agent: "testing"
+        comment: "FAIL: KPI #18 label is NOT updated. Expected label 'Net Profit (All Income − All Cost)' but found old labels 'Net Profit' and 'Net Status' in the KPI cards section. The backend at /app/backend/routers/reports_simple.py line 1483 correctly sets the label to 'Net Profit (All Income − All Cost)', but the frontend is not displaying this updated label. The KPI data is fetched from backend endpoint /api/simple-reports/company/detailed-analysis and should contain the updated label in the kpis array. Frontend displays KPIs at lines 1831-1876 using the label from k.label (line 1858). The issue is that the KPI label from backend is not being reflected in the UI. Need to verify: 1) Backend is returning the correct label in API response, 2) Frontend is correctly reading and displaying k.label without modification, 3) Check if there's any label transformation or mapping happening in the frontend code."
 
 metadata:
   created_by: "testing_agent"
