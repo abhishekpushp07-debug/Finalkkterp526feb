@@ -1,195 +1,703 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { loanAPI, bankAPI, formatCurrency, formatDate } from '../services/api';
-import { Plus, Landmark, Save, Loader2, ChevronDown, ChevronUp, DollarSign } from 'lucide-react';
+import { loanAPI, formatCurrency, formatDate } from '../services/api';
+import {
+  Plus, Landmark, ChevronDown, ChevronUp, Pencil, Check, X, ArrowLeft,
+  DollarSign, Calendar, TrendingDown, AlertCircle, Loader2,
+  CreditCard, FileText, Clock, RefreshCw, Building2
+} from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
-import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
+import axios from 'axios';
 
+const API = process.env.REACT_APP_BACKEND_URL;
+const api = axios.create({ baseURL: API });
+api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+
+const fmt = (v) => {
+  if (!v && v !== 0) return '₹0';
+  return '₹' + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 }) + (v < 0 ? ' (-)' : '');
+};
+
+const StatusBadge = ({ s }) => {
+  const styles = {
+    DUE:      'bg-red-100 text-red-700 border-red-200',
+    PARTIAL:  'bg-amber-100 text-amber-700 border-amber-200',
+    PAID:     'bg-emerald-100 text-emerald-700 border-emerald-200',
+    UPCOMING: 'bg-slate-100 text-slate-600 border-slate-200',
+    active:   'bg-emerald-100 text-emerald-700 border-emerald-200',
+    closed:   'bg-slate-100 text-slate-500 border-slate-200',
+  };
+  return <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${styles[s] || styles.UPCOMING}`}>{s}</span>;
+};
+
+// ── Create Loan Modal ──────────────────────────────────────────────────────
+const CreateLoanModal = ({ onClose, onCreated }) => {
+  const [step, setStep] = useState(1);
+  const [lenders, setLenders] = useState({ banks: [], parties: [] });
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    lender_type: 'PARTY', lender_bank_id: '', lender_party_id: '',
+    loan_name: '', start_date: new Date().toISOString().split('T')[0],
+    principal_amount: '', interest_rate: '', interest_frequency: 'MONTHLY',
+    repayment_type: 'INTEREST_ONLY', day_count_convention: 'ACTUAL/365',
+    tenure_months: '', notes: '',
+  });
+  const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
+
+  useEffect(() => {
+    loanAPI.getLenders().then(r => setLenders(r.data)).catch(() => {});
+  }, []);
+
+  const lenderName = form.lender_type === 'BANK'
+    ? lenders.banks.find(b => b.id === form.lender_bank_id)?.name || ''
+    : lenders.parties.find(p => p.id === form.lender_party_id)?.name || '';
+
+  const handleCreate = async () => {
+    if (!form.principal_amount || !form.interest_rate || !form.start_date) {
+      toast.error('Fill all required fields'); return;
+    }
+    setSaving(true);
+    try {
+      const payload = {
+        ...form,
+        principal_amount: parseFloat(form.principal_amount),
+        interest_rate: parseFloat(form.interest_rate),
+        tenure_months: form.tenure_months ? parseInt(form.tenure_months) : null,
+        lender_bank_id: form.lender_bank_id || null,
+        lender_party_id: form.lender_party_id || null,
+      };
+      const res = await loanAPI.createLoanV2(payload);
+      toast.success(`Loan created! ${res.data.schedules_generated} schedule periods generated.`);
+      onCreated();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || 'Failed to create loan');
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
+      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-slate-800 to-teal-800 p-5 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs text-teal-300 uppercase tracking-widest mb-1">Step {step} of 2</p>
+              <h2 className="text-lg font-black">{step === 1 ? 'Select Lender' : 'Loan Terms'}</h2>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg transition"><X className="w-5 h-5" /></button>
+          </div>
+          <div className="flex gap-1 mt-3">
+            {[1, 2].map(i => <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i <= step ? 'bg-teal-400' : 'bg-white/20'}`} />)}
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {step === 1 && (
+            <>
+              {/* Lender Type */}
+              <div>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Lender Type</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[['PARTY', 'Individual / Party', '👤'], ['BANK', 'Bank / Institution', '🏦']].map(([val, lbl, icon]) => (
+                    <button key={val} onClick={() => set('lender_type', val)}
+                      className={`p-3 rounded-xl border-2 text-left transition-all ${form.lender_type === val ? 'border-teal-500 bg-teal-50' : 'border-slate-200 hover:border-slate-300'}`}>
+                      <div className="text-xl mb-1">{icon}</div>
+                      <p className="text-xs font-bold text-slate-700">{lbl}</p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Lender Selection */}
+              {form.lender_type === 'BANK' ? (
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Select Bank *</Label>
+                  {lenders.banks.length === 0 ? (
+                    <p className="text-sm text-slate-400 py-2">No banks configured. Add bank accounts in Settings.</p>
+                  ) : (
+                    <Select value={form.lender_bank_id} onValueChange={v => set('lender_bank_id', v)}>
+                      <SelectTrigger className="rounded-xl"><SelectValue placeholder="Select bank…" /></SelectTrigger>
+                      <SelectContent>
+                        {lenders.banks.map(b => (
+                          <SelectItem key={b.id} value={b.id}>
+                            <div><p className="font-semibold">{b.name}</p>{b.account_number && <p className="text-xs text-slate-400">A/C: {b.account_number}</p>}</div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Select Lender Party *</Label>
+                  {lenders.parties.length === 0 ? (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-700">
+                      No lender parties found. Go to Parties and add a party with type "Lender".
+                    </div>
+                  ) : (
+                    <Select value={form.lender_party_id} onValueChange={v => set('lender_party_id', v)}>
+                      <SelectTrigger className="rounded-xl"><SelectValue placeholder="Search lender…" /></SelectTrigger>
+                      <SelectContent>
+                        {lenders.parties.map(p => (
+                          <SelectItem key={p.id} value={p.id}>
+                            <div><p className="font-semibold">{p.name}</p>{p.phone && <p className="text-xs text-slate-400">{p.phone}</p>}</div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+              )}
+
+              {lenderName && (
+                <div className="bg-teal-50 border border-teal-200 rounded-xl p-3 flex items-center gap-2">
+                  <Check className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                  <p className="text-sm font-semibold text-teal-700">{lenderName} selected</p>
+                </div>
+              )}
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div>
+                <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Loan Name</Label>
+                <Input value={form.loan_name || `${lenderName} Loan — ${form.start_date}`}
+                  onChange={e => set('loan_name', e.target.value)} className="rounded-xl" placeholder="Auto-generated" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Start Date *</Label>
+                  <Input type="date" value={form.start_date} onChange={e => set('start_date', e.target.value)} className="rounded-xl" />
+                </div>
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Principal (₹) *</Label>
+                  <Input type="number" value={form.principal_amount} onChange={e => set('principal_amount', e.target.value)} className="rounded-xl" placeholder="e.g. 10000000" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Interest Rate (% p.a.) *</Label>
+                  <Input type="number" step="0.01" value={form.interest_rate} onChange={e => set('interest_rate', e.target.value)} className="rounded-xl" placeholder="e.g. 12" />
+                </div>
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Frequency</Label>
+                  <Select value={form.interest_frequency} onValueChange={v => set('interest_frequency', v)}>
+                    <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {['MONTHLY', 'QUARTERLY', 'HALF_YEARLY', 'YEARLY'].map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Tenure (months)</Label>
+                  <Input type="number" value={form.tenure_months} onChange={e => set('tenure_months', e.target.value)} className="rounded-xl" placeholder="Optional" />
+                </div>
+                <div>
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Day Count</Label>
+                  <Select value={form.day_count_convention} onValueChange={v => set('day_count_convention', v)}>
+                    <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {['ACTUAL/365', 'ACTUAL/360', '30/360'].map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              {form.interest_rate && form.principal_amount && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  <p className="text-xs text-slate-500 mb-1">Estimated Monthly Interest</p>
+                  <p className="text-lg font-black text-slate-800">
+                    {fmt(parseFloat(form.principal_amount) * parseFloat(form.interest_rate) / 100 / 12)}
+                  </p>
+                  <p className="text-xs text-slate-400">= Principal × Rate/12</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 pb-5 flex gap-3">
+          {step === 2 && <Button variant="outline" onClick={() => setStep(1)} className="flex-1 rounded-xl"><ArrowLeft className="w-4 h-4 mr-1" />Back</Button>}
+          {step === 1 ? (
+            <Button onClick={() => setStep(2)} disabled={!(form.lender_bank_id || form.lender_party_id)}
+              className="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
+              Next: Set Terms →
+            </Button>
+          ) : (
+            <Button onClick={handleCreate} disabled={saving} className="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+              Create & Generate Schedule
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Loan Detail Panel ──────────────────────────────────────────────────────
+const LoanDetail = ({ loanId, onBack }) => {
+  const [loan, setLoan] = useState(null);
+  const [activeTab, setActiveTab] = useState('schedule');
+  const [schedule, setSchedule] = useState([]);
+  const [disbursements, setDisbursements] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [audit, setAudit] = useState([]);
+  const [periodFilter, setPeriodFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [editId, setEditId] = useState(null);
+  const [editVal, setEditVal] = useState('');
+  const [editReason, setEditReason] = useState('');
+  const [disbForm, setDisbForm] = useState({ date: new Date().toISOString().split('T')[0], amount: '', remarks: '' });
+  const [payForm, setPayForm] = useState({ date: new Date().toISOString().split('T')[0], amount_total: '', allocation_interest: '', remarks: '' });
+  const [showDisbForm, setShowDisbForm] = useState(false);
+  const [showPayForm, setShowPayForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const loadLoan = useCallback(async () => {
+    try {
+      const [lRes, sRes, dRes, pRes] = await Promise.all([
+        loanAPI.getLoanV2(loanId),
+        loanAPI.getSchedule(loanId, { period: periodFilter, status: statusFilter }),
+        loanAPI.getDisbursements(loanId),
+        loanAPI.getPayments(loanId),
+      ]);
+      setLoan(lRes.data);
+      setSchedule(sRes.data.schedule || []);
+      setDisbursements(dRes.data.disbursements || []);
+      setPayments(pRes.data.payments || []);
+    } catch { toast.error('Failed to load loan'); }
+    finally { setLoading(false); }
+  }, [loanId, periodFilter, statusFilter]);
+
+  useEffect(() => { loadLoan(); }, [loadLoan]);
+
+  const loadAudit = async () => {
+    const r = await loanAPI.getAudit(loanId);
+    setAudit(r.data.audit || []);
+  };
+
+  const handleOverride = async (schedId) => {
+    if (!editReason.trim()) { toast.error('Reason is required'); return; }
+    try {
+      await loanAPI.overrideInterest(loanId, schedId, {
+        interest_due_override: parseFloat(editVal),
+        reason: editReason,
+      });
+      toast.success('Interest due updated');
+      setEditId(null); setEditVal(''); setEditReason('');
+      loadLoan();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+  };
+
+  const handleDisburse = async () => {
+    if (!disbForm.amount) { toast.error('Enter amount'); return; }
+    try {
+      await loanAPI.addDisbursement(loanId, { ...disbForm, amount: parseFloat(disbForm.amount) });
+      toast.success('Disbursement recorded');
+      setShowDisbForm(false); setDisbForm({ date: new Date().toISOString().split('T')[0], amount: '', remarks: '' });
+      loadLoan();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+  };
+
+  const handlePay = async () => {
+    if (!payForm.amount_total) { toast.error('Enter amount'); return; }
+    try {
+      await loanAPI.addPayment(loanId, {
+        ...payForm,
+        amount_total: parseFloat(payForm.amount_total),
+        allocation_interest: payForm.allocation_interest ? parseFloat(payForm.allocation_interest) : undefined,
+      });
+      toast.success('Payment recorded & allocated to schedule');
+      setShowPayForm(false); setPayForm({ date: new Date().toISOString().split('T')[0], amount_total: '', allocation_interest: '', remarks: '' });
+      loadLoan();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+  };
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
+  if (!loan) return <div className="text-center py-20 text-slate-400">Loan not found</div>;
+
+  const stats = loan.stats || {};
+  const tabs = [
+    { id: 'schedule', label: 'Schedule', icon: Calendar },
+    { id: 'transactions', label: 'Transactions', icon: CreditCard },
+    { id: 'audit', label: 'Audit Trail', icon: FileText },
+  ];
+
+  return (
+    <div className="space-y-5 animate-slide-in">
+      {/* Back + Header */}
+      <div className="flex items-center gap-3">
+        <button onClick={onBack} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition">
+          <ArrowLeft className="w-4 h-4 text-slate-600" />
+        </button>
+        <div className="flex-1">
+          <h2 className="text-lg font-black text-slate-800">{loan.loan_name}</h2>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="text-sm text-slate-500">{loan.lender_display_name}</span>
+            <span className="text-slate-300">•</span>
+            <span className="text-sm text-slate-500">{loan.interest_rate}% p.a. {loan.interest_frequency}</span>
+            <StatusBadge s={loan.status} />
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { label: 'Principal', value: fmt(stats.principal_disbursed || loan.principal_amount), color: 'text-slate-800', bg: 'bg-slate-50 border-slate-200' },
+          { label: 'Outstanding', value: fmt(stats.principal_outstanding || loan.principal_amount), color: 'text-rose-700', bg: 'bg-rose-50 border-rose-200' },
+          { label: 'Interest Due', value: fmt(stats.interest_due_unpaid), color: 'text-amber-700', bg: 'bg-amber-50 border-amber-200' },
+          { label: 'Interest Paid', value: fmt(stats.interest_paid_total), color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' },
+        ].map(item => (
+          <div key={item.label} className={`rounded-xl p-3 border ${item.bg}`}>
+            <p className="text-[9px] uppercase tracking-wider text-slate-400 font-semibold mb-1">{item.label}</p>
+            <p className={`text-base font-black ${item.color}`}>{item.value}</p>
+          </div>
+        ))}
+      </div>
+
+      {stats.next_due_date && (
+        <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <p className="text-sm text-amber-700 font-semibold">Next interest due: <strong>{stats.next_due_date}</strong></p>
+          <button onClick={() => setShowPayForm(true)} className="ml-auto text-xs font-bold text-teal-700 bg-teal-100 hover:bg-teal-200 px-3 py-1 rounded-full transition">
+            Pay Now
+          </button>
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={() => setShowDisbForm(!showDisbForm)} className="rounded-xl">
+          <Plus className="w-3.5 h-3.5 mr-1" />Disbursement
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => setShowPayForm(!showPayForm)} className="rounded-xl">
+          <DollarSign className="w-3.5 h-3.5 mr-1" />Record Payment
+        </Button>
+        <Button size="sm" variant="outline" onClick={loadLoan} className="rounded-xl">
+          <RefreshCw className="w-3.5 h-3.5 mr-1" />Refresh
+        </Button>
+      </div>
+
+      {/* Disbursement form */}
+      {showDisbForm && (
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 className="text-sm font-bold text-slate-700">Add Disbursement</h4>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label className="text-xs text-slate-500 mb-1 block">Date</Label><Input type="date" value={disbForm.date} onChange={e => setDisbForm(p => ({ ...p, date: e.target.value }))} className="rounded-lg text-sm" /></div>
+            <div><Label className="text-xs text-slate-500 mb-1 block">Amount (₹)</Label><Input type="number" value={disbForm.amount} onChange={e => setDisbForm(p => ({ ...p, amount: e.target.value }))} className="rounded-lg text-sm" placeholder="Amount" /></div>
+          </div>
+          <Input value={disbForm.remarks} onChange={e => setDisbForm(p => ({ ...p, remarks: e.target.value }))} className="rounded-lg text-sm" placeholder="Remarks (optional)" />
+          <div className="flex gap-2">
+            <Button size="sm" onClick={handleDisburse} className="rounded-lg bg-teal-600 hover:bg-teal-700 text-white"><Check className="w-3.5 h-3.5 mr-1" />Save</Button>
+            <Button size="sm" variant="outline" onClick={() => setShowDisbForm(false)} className="rounded-lg">Cancel</Button>
+          </div>
+        </div>
+      )}
+
+      {/* Payment form */}
+      {showPayForm && (
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <h4 className="text-sm font-bold text-slate-700">Record Interest Payment</h4>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label className="text-xs text-slate-500 mb-1 block">Date</Label><Input type="date" value={payForm.date} onChange={e => setPayForm(p => ({ ...p, date: e.target.value }))} className="rounded-lg text-sm" /></div>
+            <div><Label className="text-xs text-slate-500 mb-1 block">Total Amount (₹)</Label><Input type="number" value={payForm.amount_total} onChange={e => setPayForm(p => ({ ...p, amount_total: e.target.value }))} className="rounded-lg text-sm" placeholder="Total paid" /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label className="text-xs text-slate-500 mb-1 block">Interest Allocation (₹)</Label><Input type="number" value={payForm.allocation_interest} onChange={e => setPayForm(p => ({ ...p, allocation_interest: e.target.value }))} className="rounded-lg text-sm" placeholder="Default = total" /></div>
+            <div><Label className="text-xs text-slate-500 mb-1 block">Remarks</Label><Input value={payForm.remarks} onChange={e => setPayForm(p => ({ ...p, remarks: e.target.value }))} className="rounded-lg text-sm" placeholder="Optional" /></div>
+          </div>
+          <p className="text-xs text-slate-400">Payment will be auto-allocated to oldest unpaid schedule period.</p>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={handlePay} className="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white"><Check className="w-3.5 h-3.5 mr-1" />Record & Allocate</Button>
+            <Button size="sm" variant="outline" onClick={() => setShowPayForm(false)} className="rounded-lg">Cancel</Button>
+          </div>
+        </div>
+      )}
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b border-slate-200">
+        {tabs.map(tab => (
+          <button key={tab.id} onClick={() => { setActiveTab(tab.id); if (tab.id === 'audit') loadAudit(); }}
+            className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold transition border-b-2 -mb-px ${activeTab === tab.id ? 'border-teal-500 text-teal-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+            <tab.icon className="w-3.5 h-3.5" />{tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Schedule Tab */}
+      {activeTab === 'schedule' && (
+        <div>
+          {/* Filters */}
+          <div className="flex gap-2 mb-3 flex-wrap">
+            <Select value={periodFilter} onValueChange={v => setPeriodFilter(v)}>
+              <SelectTrigger className="w-28 text-xs rounded-lg h-8"><SelectValue placeholder="Period" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Time</SelectItem>
+                <SelectItem value="1Y">Last 1 Year</SelectItem>
+                <SelectItem value="2Y">Last 2 Years</SelectItem>
+                <SelectItem value="3Y">Last 3 Years</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={v => setStatusFilter(v)}>
+              <SelectTrigger className="w-28 text-xs rounded-lg h-8"><SelectValue placeholder="Status" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Status</SelectItem>
+                {['DUE', 'PARTIAL', 'PAID', 'UPCOMING'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Schedule table */}
+          <div className="rounded-xl border border-slate-200 overflow-hidden">
+            <div className="grid grid-cols-12 gap-0 bg-slate-700 px-3 py-2 text-[10px] font-bold text-white uppercase tracking-wider">
+              <div className="col-span-3">Period</div>
+              <div className="col-span-2 text-right">System Calc</div>
+              <div className="col-span-3 text-right">Due (Final)</div>
+              <div className="col-span-2 text-right">Paid</div>
+              <div className="col-span-2 text-center">Status</div>
+            </div>
+            {schedule.length === 0 && (
+              <div className="text-center py-8 text-slate-400 text-sm">No schedule entries. Try refreshing.</div>
+            )}
+            {schedule.map((e, i) => (
+              <div key={e.id} className={`grid grid-cols-12 gap-0 px-3 py-2.5 border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'}`}>
+                <div className="col-span-3">
+                  <p className="text-xs font-semibold text-slate-700">{e.period_start_date?.slice(0, 7)}</p>
+                  <p className="text-[10px] text-slate-400">Due: {e.due_date}</p>
+                </div>
+                <div className="col-span-2 text-right">
+                  <p className="text-xs text-slate-500">{fmt(e.interest_due_system)}</p>
+                  {e.interest_due_override !== null && e.interest_due_override !== undefined && (
+                    <p className="text-[9px] text-amber-600">Overridden</p>
+                  )}
+                </div>
+                <div className="col-span-3 text-right">
+                  {editId === e.id ? (
+                    <div className="space-y-1">
+                      <Input value={editVal} onChange={ev => setEditVal(ev.target.value)}
+                        className="text-xs h-6 rounded px-1.5 text-right w-full" type="number" />
+                      <Input value={editReason} onChange={ev => setEditReason(ev.target.value)}
+                        className="text-xs h-6 rounded px-1.5 w-full" placeholder="Reason (required)" />
+                      <div className="flex gap-1 justify-end">
+                        <button onClick={() => handleOverride(e.id)} className="text-[9px] bg-teal-600 text-white px-2 py-0.5 rounded">Save</button>
+                        <button onClick={() => setEditId(null)} className="text-[9px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded">×</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-end gap-1">
+                      <p className="text-xs font-bold text-slate-800">{fmt(e.interest_due_final)}</p>
+                      {e.status !== 'PAID' && (
+                        <button onClick={() => { setEditId(e.id); setEditVal(e.interest_due_final); setEditReason(''); }}
+                          className="p-0.5 hover:bg-slate-200 rounded transition opacity-50 hover:opacity-100">
+                          <Pencil className="w-2.5 h-2.5 text-slate-500" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="col-span-2 text-right">
+                  <p className="text-xs text-emerald-600">{fmt(e.interest_paid)}</p>
+                </div>
+                <div className="col-span-2 flex items-center justify-center">
+                  <StatusBadge s={e.status} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-slate-400 mt-2 text-center">
+            Click <Pencil className="w-2.5 h-2.5 inline" /> to edit interest due (requires reason for audit)
+          </p>
+        </div>
+      )}
+
+      {/* Transactions Tab */}
+      {activeTab === 'transactions' && (
+        <div className="space-y-4">
+          <div>
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Disbursements</h4>
+            <div className="rounded-xl border border-slate-200 overflow-hidden">
+              {disbursements.length === 0 ? (
+                <p className="text-center py-6 text-slate-400 text-sm">No disbursements yet</p>
+              ) : disbursements.map((d, i) => (
+                <div key={d.id} className={`flex items-center justify-between px-4 py-3 border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                  <div><p className="text-sm font-semibold text-slate-800">{d.date}</p>{d.remarks && <p className="text-xs text-slate-400">{d.remarks}</p>}</div>
+                  <p className="text-sm font-black text-slate-800">+{fmt(d.amount)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Interest Payments</h4>
+            <div className="rounded-xl border border-slate-200 overflow-hidden">
+              {payments.length === 0 ? (
+                <p className="text-center py-6 text-slate-400 text-sm">No payments yet</p>
+              ) : payments.map((p, i) => (
+                <div key={p.id} className={`flex items-center justify-between px-4 py-3 border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">{p.date}</p>
+                    <p className="text-xs text-slate-400">Int: {fmt(p.allocation_interest)} | Principal: {fmt(p.allocation_principal)}</p>
+                    {p.remarks && <p className="text-xs text-slate-400">{p.remarks}</p>}
+                  </div>
+                  <p className="text-sm font-black text-rose-600">-{fmt(p.amount_total)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Audit Tab */}
+      {activeTab === 'audit' && (
+        <div className="rounded-xl border border-slate-200 overflow-hidden">
+          {audit.length === 0 ? (
+            <p className="text-center py-8 text-slate-400 text-sm">No manual overrides yet</p>
+          ) : audit.map((a, i) => (
+            <div key={a.id} className={`px-4 py-3 border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-xs text-slate-500">{a.changed_at?.slice(0, 16).replace('T', ' ')}</p>
+                  <p className="text-sm font-semibold text-slate-700">Interest: {fmt(a.old_value)} → {fmt(a.new_value)}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Reason: <span className="text-slate-700">{a.reason}</span></p>
+                </div>
+                <p className="text-xs text-slate-400">{a.changed_by_name}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ── Main Loans Page ────────────────────────────────────────────────────────
 const LoansPage = () => {
   const { hasPermission } = useAuth();
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [banks, setBanks] = useState([]);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [interestDialog, setInterestDialog] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [selectedLoan, setSelectedLoan] = useState(null);
-  const [interestEntries, setInterestEntries] = useState(null);
-  const [expandedLoan, setExpandedLoan] = useState(null);
-  const [form, setForm] = useState({ lender_party_id: '', principal_amount: 0, interest_rate: 0, start_date: new Date().toISOString().split('T')[0], end_date: '', repayment_terms: '', bank_account_id: '', remarks: '' });
-  const [intForm, setIntForm] = useState({ period_label: '', interest_due: 0, interest_paid: 0, remarks: '' });
+  const [showCreate, setShowCreate] = useState(false);
+  const [selectedLoanId, setSelectedLoanId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('active');
+  const [search, setSearch] = useState('');
 
-  useEffect(() => { loadData(); }, []);
-
-  const loadData = async () => {
+  const loadLoans = useCallback(async () => {
     setLoading(true);
     try {
-      const [loansRes, banksRes] = await Promise.all([loanAPI.getLoans(), bankAPI.getBankAccounts()]);
-      setLoans(loansRes.data.loans || []); setBanks(banksRes.data.bank_accounts || []);
-    } catch { toast.error('Failed to load data'); }
+      const r = await loanAPI.getLoansV2({ status: statusFilter || undefined });
+      setLoans(r.data.loans || []);
+    } catch { toast.error('Failed to load loans'); }
     finally { setLoading(false); }
-  };
+  }, [statusFilter]);
 
-  const handleCreate = async () => {
-    if (!form.lender_party_id) { toast.error('Select a lender'); return; }
-    if (form.principal_amount <= 0) { toast.error('Enter principal amount'); return; }
-    setSaving(true);
-    try { await loanAPI.createLoan(form); toast.success('Loan created!'); setDialogOpen(false); loadData(); }
-    catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
-    finally { setSaving(false); }
-  };
+  useEffect(() => { loadLoans(); }, [loadLoans]);
 
-  const loadInterestEntries = async (loanId) => {
-    if (expandedLoan === loanId) { setExpandedLoan(null); setInterestEntries(null); return; }
-    try {
-      const res = await loanAPI.getInterestEntries(loanId);
-      setInterestEntries(res.data); setExpandedLoan(loanId);
-    } catch { toast.error('Failed to load entries'); }
-  };
+  if (selectedLoanId) return <LoanDetail loanId={selectedLoanId} onBack={() => { setSelectedLoanId(null); loadLoans(); }} />;
 
-  const openInterestDialog = (loan) => {
-    setSelectedLoan(loan);
-    setIntForm({ period_label: '', interest_due: 0, interest_paid: 0, remarks: '' });
-    setInterestDialog(true);
-  };
-
-  const handleCreateInterest = async () => {
-    if (!intForm.period_label) { toast.error('Enter period label'); return; }
-    if (intForm.interest_due <= 0 && intForm.interest_paid <= 0) { toast.error('Enter amounts'); return; }
-    setSaving(true);
-    try {
-      await loanAPI.createInterestEntry(selectedLoan.id, intForm);
-      toast.success('Interest entry added!'); setInterestDialog(false);
-      loadInterestEntries(selectedLoan.id);
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
-    finally { setSaving(false); }
-  };
-
-  const getStatusColor = (s) => ({ due: 'bg-red-100 text-red-700', paid: 'bg-emerald-100 text-emerald-700', advance: 'bg-sky-100 text-sky-700' }[s] || 'bg-slate-100 text-slate-700');
+  const filtered = loans.filter(l =>
+    !search || (l.loan_name?.toLowerCase().includes(search.toLowerCase()) || l.lender_display_name?.toLowerCase().includes(search.toLowerCase()))
+  );
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div><h1 className="text-2xl font-bold text-slate-800" data-testid="loans-title">Loans & Interest</h1><p className="text-slate-500 mt-1">Manage loans and track interest</p></div>
+    <div className="space-y-5 animate-slide-in" data-testid="loans-page">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800" data-testid="loans-title">Loans & Interest</h1>
+          <p className="text-slate-500 text-sm mt-0.5">Auto-scheduled interest, accrual accounting</p>
+        </div>
         {hasPermission('loan_manage') && (
-          <Button onClick={() => { setForm({ lender_party_id: '', principal_amount: 0, interest_rate: 0, start_date: new Date().toISOString().split('T')[0], end_date: '', repayment_terms: '', bank_account_id: '', remarks: '' }); setDialogOpen(true); }} className="btn-glossy-primary" data-testid="new-loan-btn"><Plus className="w-5 h-5 mr-2" />New Loan</Button>
+          <Button onClick={() => setShowCreate(true)} className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
+            <Plus className="w-4 h-4 mr-1" />New Loan
+          </Button>
         )}
       </div>
 
+      {/* Filters */}
+      <div className="flex gap-3 flex-wrap">
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search lender or loan…"
+          className="border border-slate-200 rounded-xl px-3 py-2 text-sm flex-1 min-w-48 focus:outline-none focus:ring-2 focus:ring-teal-400" />
+        <Select value={statusFilter} onValueChange={v => setStatusFilter(v)}>
+          <SelectTrigger className="w-32 text-sm rounded-xl"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">All</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="closed">Closed</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Loan cards */}
       {loading ? (
-        <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>
-      ) : loans.length === 0 ? (
-        <div className="glass-card p-16 text-center"><Landmark className="w-16 h-16 mx-auto text-slate-300 mb-4" /><p className="text-slate-500">No loans recorded</p></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-16 text-slate-400">
+          <Landmark className="w-12 h-12 mx-auto mb-3 opacity-30" />
+          <p className="text-lg font-semibold">No loans found</p>
+          <p className="text-sm mt-1">Create your first loan to start tracking interest</p>
+        </div>
       ) : (
-        <div className="space-y-4">
-          {loans.map(loan => (
-            <div key={loan.id} className="glass-card overflow-hidden" data-testid={`loan-card-${loan.id}`}>
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div><h3 className="text-lg font-bold text-slate-800">{loan.loan_no}</h3><p className="text-sm text-slate-500">{loan.lender_name || 'Lender'}</p></div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${loan.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}`}>{loan.status}</span>
+        <div className="space-y-3">
+          {filtered.map(loan => (
+            <div key={loan.id}
+              onClick={() => setSelectedLoanId(loan.id)}
+              className="bg-white border border-slate-200 rounded-2xl p-4 hover:border-teal-300 hover:shadow-md transition-all cursor-pointer group">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
+                    {loan.lender_type === 'BANK' ? <Building2 className="w-5 h-5 text-white" /> : <Landmark className="w-5 h-5 text-white" />}
+                  </div>
+                  <div>
+                    <p className="text-sm font-black text-slate-800 group-hover:text-teal-700 transition">{loan.loan_name}</p>
+                    <p className="text-xs text-slate-500">{loan.lender_display_name} · {loan.loan_no}</p>
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div><p className="text-slate-500">Principal</p><p className="text-lg font-bold text-slate-800">{formatCurrency(loan.principal_amount)}</p></div>
-                  <div><p className="text-slate-500">Interest Rate</p><p className="text-lg font-bold text-sky-600">{loan.interest_rate}% p.a.</p></div>
-                  <div><p className="text-slate-500">Start</p><p className="font-medium">{formatDate(loan.start_date)}</p></div>
-                  <div><p className="text-slate-500">End</p><p className="font-medium">{loan.end_date ? formatDate(loan.end_date) : 'Open'}</p></div>
-                </div>
-                <div className="flex items-center gap-3 mt-4 pt-4 border-t border-slate-100">
-                  <Button variant="outline" size="sm" onClick={() => loadInterestEntries(loan.id)} data-testid={`toggle-interest-${loan.id}`}>
-                    {expandedLoan === loan.id ? <ChevronUp className="w-4 h-4 mr-1" /> : <ChevronDown className="w-4 h-4 mr-1" />}
-                    Interest Entries
-                  </Button>
-                  {hasPermission('loan_manage') && (
-                    <Button variant="outline" size="sm" className="text-sky-600" onClick={() => openInterestDialog(loan)} data-testid={`add-interest-${loan.id}`}>
-                      <Plus className="w-4 h-4 mr-1" />Add Interest Entry
-                    </Button>
+                <div className="flex items-center gap-2">
+                  <StatusBadge s={loan.status} />
+                  {loan.next_due_date && loan.next_due_date <= new Date().toISOString().split('T')[0] && (
+                    <span className="text-[9px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full border border-red-200">OVERDUE</span>
                   )}
                 </div>
               </div>
 
-              {expandedLoan === loan.id && interestEntries && (
-                <div className="border-t border-slate-200 bg-slate-50/50">
-                  <div className="p-4 grid grid-cols-4 gap-4 text-center text-sm">
-                    <div><p className="text-slate-500">Total Due</p><p className="font-bold text-red-600">{formatCurrency(interestEntries.summary?.total_due)}</p></div>
-                    <div><p className="text-slate-500">Total Paid</p><p className="font-bold text-emerald-600">{formatCurrency(interestEntries.summary?.total_paid)}</p></div>
-                    <div><p className="text-slate-500">Balance</p><p className="font-bold text-slate-800">{formatCurrency(Math.abs(interestEntries.summary?.balance || 0))}</p></div>
-                    <div><p className="text-slate-500">Status</p><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(interestEntries.summary?.status)}`}>{interestEntries.summary?.status}</span></div>
-                  </div>
-                  {interestEntries.entries?.length > 0 && (
-                    <div className="overflow-x-auto">
-                      <table className="w-full table-glossy">
-                        <thead><tr><th>Entry</th><th>Period</th><th className="text-right">Due</th><th className="text-right">Paid</th><th className="text-right">Balance</th><th>Status</th></tr></thead>
-                        <tbody>
-                          {interestEntries.entries.map(e => (
-                            <tr key={e.id}>
-                              <td className="font-medium text-slate-800">{e.entry_no}</td>
-                              <td>{e.period_label}</td>
-                              <td className="text-right text-red-600">{formatCurrency(e.interest_due)}</td>
-                              <td className="text-right text-emerald-600">{formatCurrency(e.interest_paid)}</td>
-                              <td className="text-right font-medium">{formatCurrency(Math.abs(e.balance))}</td>
-                              <td><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(e.status)}`}>{e.status}</span></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                  {(!interestEntries.entries || interestEntries.entries.length === 0) && (
-                    <p className="text-center text-sm text-slate-400 py-4">No interest entries yet</p>
-                  )}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-slate-50 rounded-xl p-2.5">
+                  <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Principal</p>
+                  <p className="text-sm font-black text-slate-800">{fmt(loan.principal_amount)}</p>
                 </div>
-              )}
+                <div className="bg-amber-50 rounded-xl p-2.5">
+                  <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Interest Due</p>
+                  <p className={`text-sm font-black ${loan.interest_due_unpaid > 0 ? 'text-amber-700' : 'text-slate-500'}`}>{fmt(loan.interest_due_unpaid)}</p>
+                </div>
+                <div className="bg-emerald-50 rounded-xl p-2.5">
+                  <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Interest Paid</p>
+                  <p className="text-sm font-black text-emerald-700">{fmt(loan.interest_paid_total)}</p>
+                </div>
+                <div className="bg-rose-50 rounded-xl p-2.5">
+                  <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Next Due</p>
+                  <p className="text-sm font-black text-rose-700">{loan.next_due_date || '—'}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-slate-100">
+                <p className="text-xs text-slate-400">
+                  {loan.interest_rate}% p.a. · {loan.interest_frequency} · Since {loan.start_date}
+                </p>
+                <p className="text-xs font-bold text-teal-600 group-hover:underline">View Details →</p>
+              </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* New Loan Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>New Loan</DialogTitle></DialogHeader>
-          <div className="space-y-4"><div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 space-y-2"><Label>Lender *</Label><ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'lender' }} responseKey="parties" value={form.lender_party_id} onValueChange={(v) => setForm({ ...form, lender_party_id: v })} placeholder="Search lender..." testId="loan-lender" /></div>
-            <div className="space-y-2"><Label>Principal *</Label><Input type="number" step="0.01" value={form.principal_amount} onChange={(e) => setForm({ ...form, principal_amount: parseFloat(e.target.value) || 0 })} data-testid="loan-principal" /></div>
-            <div className="space-y-2"><Label>Rate (% p.a.) *</Label><Input type="number" step="0.01" value={form.interest_rate} onChange={(e) => setForm({ ...form, interest_rate: parseFloat(e.target.value) || 0 })} data-testid="loan-rate" /></div>
-            <div className="space-y-2"><Label>Start Date *</Label><Input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="input-glossy" required /></div>
-            <div className="space-y-2"><Label>End Date</Label><Input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} className="input-glossy" /></div>
-            <div className="col-span-2 space-y-2"><Label>Remarks</Label><Textarea value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} rows={2} /></div>
-          </div></div>
-          <DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button><Button onClick={handleCreate} disabled={saving} className="btn-glossy-primary" data-testid="save-loan-btn">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Interest Entry Dialog */}
-      <Dialog open={interestDialog} onOpenChange={setInterestDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Add Interest Entry</DialogTitle></DialogHeader>
-          <div className="space-y-4">
-            <div className="p-3 bg-slate-50 rounded-lg"><p className="text-sm text-slate-500">Loan: {selectedLoan?.loan_no}</p><p className="font-medium">{selectedLoan?.lender_name} - {formatCurrency(selectedLoan?.principal_amount)}</p></div>
-            <div className="space-y-2"><Label>Period (e.g. "Jan 2026", "Q1 FY26") *</Label><Input value={intForm.period_label} onChange={(e) => setIntForm({ ...intForm, period_label: e.target.value })} placeholder="Jan 2026" data-testid="interest-period" /></div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Interest Due (₹) *</Label><Input type="number" step="0.01" value={intForm.interest_due} onChange={(e) => setIntForm({ ...intForm, interest_due: parseFloat(e.target.value) || 0 })} data-testid="interest-due" /></div>
-              <div className="space-y-2"><Label>Interest Paid (₹) *</Label><Input type="number" step="0.01" value={intForm.interest_paid} onChange={(e) => setIntForm({ ...intForm, interest_paid: parseFloat(e.target.value) || 0 })} data-testid="interest-paid" /></div>
-            </div>
-            {(intForm.interest_due > 0 || intForm.interest_paid > 0) && (
-              <div className={`p-3 rounded-lg text-center ${intForm.interest_paid >= intForm.interest_due ? (intForm.interest_paid > intForm.interest_due ? 'bg-sky-50 border border-sky-200' : 'bg-emerald-50 border border-emerald-200') : 'bg-red-50 border border-red-200'}`}>
-                <p className="text-sm text-slate-500">Balance</p>
-                <p className="text-xl font-bold">{formatCurrency(Math.abs(intForm.interest_due - intForm.interest_paid))}</p>
-                <p className="text-xs">{intForm.interest_paid >= intForm.interest_due ? (intForm.interest_paid > intForm.interest_due ? 'Advance' : 'Fully Paid') : 'Amount Due'}</p>
-              </div>
-            )}
-            <div className="space-y-2"><Label>Remarks</Label><Input value={intForm.remarks} onChange={(e) => setIntForm({ ...intForm, remarks: e.target.value })} placeholder="Optional" /></div>
-          </div>
-          <DialogFooter><Button variant="outline" onClick={() => setInterestDialog(false)}>Cancel</Button><Button onClick={handleCreateInterest} disabled={saving} className="btn-glossy-primary" data-testid="save-interest-btn">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Save Entry</>}</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {showCreate && <CreateLoanModal onClose={() => setShowCreate(false)} onCreated={() => { setShowCreate(false); loadLoans(); }} />}
     </div>
   );
 };
