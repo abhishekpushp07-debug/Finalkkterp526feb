@@ -307,8 +307,8 @@ async def phase7_manual_vs_erp(cid):
     # ── Comparisons: Salary ───────────────────────────────────────────────
     print("\n📌 Block 8: Salary")
     record("Salary total (manual salary_payments vs D3.overhead component)",
-           salary_total, d3["tiles"]["overhead"] - dk - roz - bg, tolerance=2.0,
-           note="overhead = dk + salary + roznamcha + bg")
+           salary_total, d3["tiles"]["overhead"] - dk - roz - bg - p2_comm, tolerance=2.0,
+           note="overhead = dk + salary + roznamcha + bg + p2_commission")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
