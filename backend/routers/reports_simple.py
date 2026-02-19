@@ -1312,24 +1312,27 @@ async def company_detailed_analysis(
         total_interest_paid  = round(sm.get("paid",  0), 2)
         total_interest_cost  = interest_accrued_v2
 
-    # BG Charges (company-level, not site-tagged)
+    # BG Charges — now site-tagged (in other_expense_by_site), keep for grand_totals reporting
+    # total_bg_charges is used for KPI labels/display; NOT added separately to company_other_cost
     bg_expense_entries = await db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(1000)
     total_bg_charges = round(sum(e.get("amount", 0) for e in bg_expense_entries), 2)
 
-    # ── Company Other Expense = site-level other expense + company-level items ──────────
-    # Company Other Expense = site-level OE + company-level items
-    # site-level: DK + Salary (allocated) + Wallet + P2/site → in part_b_other_cost
-    # company-level: Loan Interest Accrued + BG Charges + salary for staff with no site allocation
+    # ── Company Other Expense = site-level OE + company-level items ──────────────────────
+    # site-level (in part_b_other_cost): DK + Salary(allocated) + Wallet + P2 + BG (all site-tagged)
+    # company-level: Loan Interest Accrued + salary_company_level (staff with no site allocation)
+    # NOTE: BG is now site-tagged → already inside part_b_other_cost, NOT added here separately
     total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
-    company_other_cost = round(part_b_other_cost + total_interest_cost + total_bg_charges + salary_company_level, 2)
+    company_other_cost = round(part_b_other_cost + total_interest_cost + salary_company_level, 2)
 
-    # ── 9. Profit calculations ─────────────────────────────────────────
+    # ── 9. Profit calculations ─────────────────────────────────────────────────────────────
     # Non-office totals for Gross Profit
     bills_excl_office      = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
     payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
+    # BG is now inside other_cost (site-tagged) → if BG is at office site, it's excluded from gross_profit
+    # → more correct: office site costs (including its BG) excluded from field gross profit
 
-    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - total_bg_charges - salary_company_level, 2)
+    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - salary_company_level, 2)
     gross_margin_pct= round((gross_profit / gr_net * 100) if gr_net else 0, 1)
 
     # Total revenue = Net Govt Receipt + Other Income (correct P&L basis)
