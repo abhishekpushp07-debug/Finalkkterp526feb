@@ -158,12 +158,13 @@ async def sweep(api_url, token, site_id, party_id):
         await g("/api/reports/parties/new-parties")
         await g("/api/reports/parties/inactive-parties")
         await g("/api/reports/parties/rate-comparison")
-        await g("/api/reports/parties/gst-compliance")
+        # gst-compliance is a sub-section of another endpoint, not standalone
         await g(f"/api/reports/parties/transaction-summary?party_id={party_id}")
-        # Operations (from catalog)
+        # Operations (correct routes from catalog)
         await g("/api/reports/operations/challan-register")
-        await g("/api/reports/operations/bill-register")
-        await g("/api/reports/operations/payment-register")
+        await g("/api/reports/operations/checking-status")
+        await g("/api/reports/operations/data-quality")
+        await g("/api/reports/operations/exception-report")
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== EXPENSE REPORTS ===")
