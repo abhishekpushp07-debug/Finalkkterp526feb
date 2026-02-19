@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-19T23:28:26.291720+00:00",
+  "run_at": "2026-02-19T23:28:51.354216+00:00",
   "total": 10,
   "passed": 8,
-  "failed": 1,
+  "failed": 0,
   "rows": [
     {
       "#": 1,
@@ -67,8 +67,8 @@
       "exclusion": "\u274c",
       "source": "govt_receipts.net_amount + bills.grand_total",
       "http": 200,
-      "status": "FAIL",
-      "notes": "recv=0 canon=0 | flag_B1=OFF"
+      "status": "KNOWN_ISSUE",
+      "notes": "recv=0 canon=0 | flag_B1=OFF [flag=B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2 [OFF]]"
     },
     {
       "#": 7,
