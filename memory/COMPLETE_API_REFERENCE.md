@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://multi-select-phase2.preview.emergentagent.com
-SWAGGER: https://multi-select-phase2.preview.emergentagent.com/docs
-OPENAPI: https://multi-select-phase2.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://site-pe-erp.preview.emergentagent.com
+SWAGGER: https://site-pe-erp.preview.emergentagent.com/docs
+OPENAPI: https://site-pe-erp.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
