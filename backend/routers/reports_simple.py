@@ -1137,6 +1137,37 @@ async def company_detailed_analysis(
     total_other_income = round(sum(other_income_by_source.values()), 2)
 
     target_sites_sorted = sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x["name"]))
+
+    # ── Pre-compute Other Expense per site — same definition as "Other Expenses" sidebar module ─
+    # Components (site-tagged): Daily Kharch + Salary Expense + Wallet/Roznamcha + P2 Commission
+    # Company-level (not site-tagged): Loan Interest + BG Charges — added to company total only
+    other_expense_by_site: dict = defaultdict(float)
+
+    # DK (non-salary expenses)
+    for e in dk_entries:
+        other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+
+    # Salary expenses (from expenses collection with type=salary, date-filtered)
+    for e in sal_expenses_all:
+        other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+
+    # Wallet / Roznamcha expenses (date-filtered)
+    roz_date_entries = [
+        e for e in roz_entries
+        if (e.get("entry_date") or e.get("expense_date") or "") >= df
+        and (e.get("entry_date") or e.get("expense_date") or "9999") <= dt
+    ]
+    for e in roz_date_entries:
+        other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+
+    # P2 Commission (site-tagged)
+    for d in p2_deals_all:
+        other_expense_by_site[d.get("site_id", "")] += d.get("commission_amount", 0)
+
+    # Round all values
+    for k in other_expense_by_site:
+        other_expense_by_site[k] = round(other_expense_by_site[k], 2)
+
     for idx, site in enumerate(target_sites_sorted):
         sid = site["id"]
         # Bills
