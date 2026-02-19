@@ -180,12 +180,12 @@ async def sweep(api_url, token, site_id, party_id):
         await g("/api/expense-reports/budget-vs-actual")
 
         # ══════════════════════════════════════════════════════════════════
-        print("\n=== INVENTORY REPORTS (New) ===")
-        await g(f"/api/inventory-reports-new/stock-summary?site_id={site_id}")
-        await g("/api/inventory-reports-new/movement-report")
-        await g(f"/api/inventory-reports-new/site-comparison?site_ids={site_id}")
-        await g("/api/inventory-reports-new/low-stock")
-        await g("/api/inventory-reports-new/item-movement")
+        print("\n=== INVENTORY REPORTS (api/inventory-reports) ===")
+        await g("/api/inventory-reports/stock-summary")
+        await g("/api/inventory-reports/movement-report")
+        await g(f"/api/inventory-reports/site-comparison?site_ids={site_id}")
+        await g("/api/inventory-reports/low-stock")
+        await g("/api/inventory-reports/item-movement")
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== DETAILED REPORTS ===")
