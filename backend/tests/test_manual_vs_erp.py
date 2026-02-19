@@ -442,6 +442,7 @@ async def phase6_module_hardening(cid):
 
         # Roznamcha reports
         roz_wallet = await get("/api/roznamcha-reports/wallet-balances")
+        roz_site   = await get("/api/roznamcha-reports/site-expenses")
 
     print("\n📌 Block 1: Salary CTC module sources")
     # CTC uses salary_slips — verify source is correct (NOT expenses)
