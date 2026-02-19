@@ -2062,6 +2062,76 @@ async def partb_drilldown(
         meta["total"] = round(sum(r["retention"] for r in rows), 2)
         meta["columns"] = ["ref", "date", "site", "gross", "retention"]
 
+    elif field == "p2_receivables":
+        # P2 pending receivables
+        p2_deals = await db.p2_deals.find(
+            {"company_id": cid},
+            {"_id": 0, "deal_no": 1, "deal_date": 1, "party_name": 1, "bill_amount": 1,
+             "commission_amount": 1, "net_receivable_amount": 1, "received_total": 1,
+             "pending_amount": 1, "status": 1, "site_id": 1}
+        ).sort("deal_date", -1).to_list(1000)
+        site_map2 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        rows = [{
+            "ref": d.get("deal_no", "—"), "date": d.get("deal_date", "—"),
+            "party": d.get("party_name", "—"),
+            "site": site_map2.get(d.get("site_id", ""), "—"),
+            "bill": d.get("bill_amount", 0),
+            "commission": d.get("commission_amount", 0),
+            "net_receivable": d.get("net_receivable_amount", 0),
+            "received": d.get("received_total", 0),
+            "pending": d.get("pending_amount", 0),
+            "status": d.get("status", "—"),
+        } for d in p2_deals]
+        meta["label"] = "P2 Receivables — Pending Amount from P2 Deals"
+        meta["formula"] = "SUM(p2_deals.pending_amount) = net_receivable − received_total"
+        meta["total"] = round(sum(r["pending"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "party", "site", "bill", "commission", "net_receivable", "received", "pending", "status"]
+
+    elif field == "bg_amount":
+        bgs = await db.bg_master.find(
+            {"company_id": cid, "status": "ACTIVE"},
+            {"_id": 0, "bg_no": 1, "issue_date": 1, "expiry_date": 1, "bg_amount": 1,
+             "bank_name": 1, "beneficiary": 1, "purpose": 1, "status": 1}
+        ).sort("issue_date", -1).to_list(1000)
+        rows = [{
+            "ref": b.get("bg_no", "—"), "date": b.get("issue_date", "—"),
+            "bank": b.get("bank_name", "—"), "beneficiary": b.get("beneficiary", "—"),
+            "purpose": b.get("purpose", "—"), "expiry": b.get("expiry_date", "—"),
+            "amount": b.get("bg_amount", 0), "status": b.get("status", "—"),
+        } for b in bgs]
+        meta["label"] = "Bank Guarantees — Active BG Amount Outstanding"
+        meta["formula"] = "SUM(bg_master.bg_amount) WHERE status = ACTIVE"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "bank", "beneficiary", "purpose", "expiry", "amount", "status"]
+
+    elif field == "total_cost":
+        # Show breakdown: Non-Supplier Payments + Other Expense components
+        site_map3 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        # Non-supplier payments
+        pays = await db.payments.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "payment_date": {"$gte": df, "$lte": dt},
+             "party_type": {"$ne": "supplier"}},
+            {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "party_type": 1, "site_id": 1}
+        ).sort("payment_date", -1).to_list(1000)
+        party_ids2 = set(p.get("party_id","") for p in pays)
+        pm2 = await get_party_names(party_ids2)
+        exps2 = await db.expenses.find(
+            {"company_id": cid, "site_id": {"$in": target_sites}, "expense_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "expense_date": 1, "amount": 1, "category": 1, "site_id": 1, "description": 1}
+        ).sort("expense_date", -1).to_list(1000)
+        rows = (
+            [{"date": p["payment_date"], "desc": f"Payment to {p.get('party_type','party').replace('_',' ').title()}",
+              "site": site_map3.get(p.get("site_id",""),"—"), "amount": p.get("amount",0), "category": "Non-Supplier Payment"} for p in pays]
+          + [{"date": e["expense_date"], "desc": e.get("description") or e.get("category","DK"),
+              "site": site_map3.get(e.get("site_id",""),"—"), "amount": e.get("amount",0), "category": "Other Expense"} for e in exps2]
+        )
+        rows.sort(key=lambda x: x["date"], reverse=True)
+        meta["label"] = "Total Cost = Non-Supplier Payments + Other Expense"
+        meta["formula"] = "Non-Supplier Payments (excl. suppliers, who are in Bill Value) + Other Expense (DK + Sal + Wallet + P2)"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["date", "desc", "site", "amount", "category"]
+
     return {"meta": meta, "rows": rows, "count": len(rows)}
 
 
