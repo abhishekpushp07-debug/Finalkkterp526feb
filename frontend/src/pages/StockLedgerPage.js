@@ -216,7 +216,7 @@ const StockLedgerPage = () => {
       <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-medium text-slate-600 block mb-1">1. Select Sites (filter first)</label>
+            <label className="text-xs font-medium text-slate-600 block mb-1">1. Select Sites (filters ledger results only)</label>
             <MultiSelectDropdown
               options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
               selected={siteIds} onChange={handleSiteChange}
@@ -225,8 +225,8 @@ const StockLedgerPage = () => {
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-slate-600 block mb-1">2. Select Item (from {siteIds.length ? 'selected sites' : 'all'} stock)</label>
-            <StockItemPicker value={selectedItem} onChange={setSelectedItem} siteFilter={siteIds.join(',')} />
+            <label className="text-xs font-medium text-slate-600 block mb-1">2. Select Item (from company database)</label>
+            <CompanyItemPicker value={selectedItem} onChange={setSelectedItem} />
           </div>
         </div>
 
