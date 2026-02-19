@@ -604,7 +604,7 @@ const RealStockStatusPage = () => {
               <>
                 <SectionLabel text={`Part D · Item Details (${data.item_cards.length})`} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  {data.item_cards.map((card, i) => <ItemDetailCard key={i} card={card} />)}
+                {data.item_cards.map((card, i) => <ItemDetailCard key={i} card={card} idx={i} />)}
                 </div>
               </>
             )}
