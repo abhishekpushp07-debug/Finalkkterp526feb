@@ -1681,14 +1681,31 @@ const CompanyReportPage = () => {
     </p>
   );
 
-  const MetricGrid = ({ rows, textColor = '#1e293b' }) => (
+  const MetricGrid = ({ rows, textColor = '#1e293b', onDrill }) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '12px 10px' }}>
-      {rows.map((d, j) => (
-        <div key={j} style={j < 6 ? { paddingBottom: 10, borderBottom: '1px solid rgba(0,0,0,0.06)' } : {}}>
-          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', marginBottom: 3, fontWeight: 600 }}>{d.l}</p>
-          <p style={{ fontSize: 12, fontWeight: 800, color: d.c || textColor }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v || 0)}</p>
-        </div>
-      ))}
+      {rows.map((d, j) => {
+        const clickable = onDrill && d.field;
+        return (
+          <div key={j}
+            onClick={clickable ? () => onDrill(d.field) : undefined}
+            style={{
+              ...(j < 6 ? { paddingBottom: 10, borderBottom: '1px solid rgba(0,0,0,0.06)' } : {}),
+              cursor: clickable ? 'pointer' : 'default',
+              borderRadius: clickable ? 8 : 0,
+              padding: clickable ? '6px 8px' : undefined,
+              transition: 'background 0.15s',
+            }}
+            onMouseEnter={e => { if (clickable) e.currentTarget.style.background = 'rgba(0,0,0,0.04)'; }}
+            onMouseLeave={e => { if (clickable) e.currentTarget.style.background = 'transparent'; }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3 }}>
+              <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: 600, margin: 0 }}>{d.l}</p>
+              {clickable && <ChevronRight style={{ width: 9, height: 9, color: '#94a3b8', flexShrink: 0 }} />}
+            </div>
+            <p style={{ fontSize: 12, fontWeight: 800, color: d.c || textColor, margin: 0 }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v || 0)}</p>
+          </div>
+        );
+      })}
     </div>
   );
 
