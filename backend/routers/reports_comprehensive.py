@@ -303,22 +303,47 @@ async def receipts_analysis(period: str = "fy", from_date: str = None, to_date: 
 
 
 @router.get("/financial/expenses-analysis")
-async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 5: Operational Expenses Analysis"""
+async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: str = None,
+                             site_id: str = None, user: dict = Depends(get_current_user)):
+    """Expenses Analysis — canonical sources: DK(non-salary)+salary_payments+roznamcha+p2+bg"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("expense_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    expenses = await db.expenses.find(q, {"_id": 0}).to_list(10000)
     sm = await _site_map(cid)
+    sd_str = sd.isoformat()[:10]; ed_str = ed.isoformat()[:10]
 
-    total = sum(e.get("amount", 0) for e in expenses)
-    by_cat = _group_by(expenses, "category", "amount")
-    cash = [e for e in expenses if e.get("is_cash")]
-    bank = [e for e in expenses if not e.get("is_cash")]
+    dkq = {"company_id": cid, **_date_filter("expense_date", sd, ed), "expense_type": {"$ne": "salary"}}
+    if site_id: dkq["site_id"] = site_id
+    dk_exp = await db.expenses.find(dkq, {"_id": 0}).to_list(10000)
+    dk_total = sum(e.get("amount", 0) for e in dk_exp)
+
+    sal_docs = await db.salary_payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0, "amount": 1}).to_list(10000)
+    sal_total = sum(p.get("amount", 0) for p in sal_docs)
+
+    rzq = {"company_id": cid}
+    if site_id: rzq["site_id"] = site_id
+    roz_all = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(10000)
+    roz_all = [r for r in roz_all if sd_str <= (r.get("entry_date") or r.get("expense_date","")) <= ed_str]
+    roz_total = sum(r.get("amount", 0) for r in roz_all)
+
+    p2q = {"company_id": cid, **_date_filter("deal_date", sd, ed)}
+    if site_id: p2q["site_id"] = site_id
+    p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(10000)
+    p2_total = sum(d.get("commission_amount", 0) for d in p2_docs)
+
+    bgq = {"company_id": cid, **_date_filter("expense_date", sd, ed)}
+    if site_id: bgq["site_id"] = site_id
+    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
+    bg_total = sum(b.get("amount", 0) for b in bg_docs)
+
+    total = dk_total + sal_total + roz_total + p2_total + bg_total
+    by_cat = _group_by(dk_exp, "category", "amount")
+    if sal_total > 0: by_cat["Salary (Module)"] = {"count": len(sal_docs), "amount": sal_total}
+    if roz_total > 0: by_cat["Roznamcha / Wallet"] = {"count": len(roz_all), "amount": roz_total}
+    if p2_total > 0:  by_cat["P2 Commission"] = {"count": len(p2_docs), "amount": p2_total}
+    if bg_total > 0:  by_cat["BG Charges"] = {"count": len(bg_docs), "amount": bg_total}
 
     by_site = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for e in expenses:
+    for e in dk_exp:
         sid = e.get("site_id", "unknown")
         by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
         by_site[sid]["count"] += 1
@@ -326,58 +351,79 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
 
     return {
         "report_name": "Operational Expenses Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
+        "period": {"from": sd_str, "to": ed_str},
         "sections": {
-            "summary": {"total_expenses": len(expenses), "total_amount": total, "avg_expense": _safe_div(total, len(expenses))},
+            "summary": {"total_amount": round(total, 2), "dk_total": round(dk_total, 2),
+                        "salary_total": round(sal_total, 2), "roznamcha_total": round(roz_total, 2),
+                        "p2_commission": round(p2_total, 2), "bg_charges": round(bg_total, 2)},
             "by_category": sorted([{"category": k, **v} for k, v in by_cat.items()], key=lambda x: x["amount"], reverse=True),
             "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
-            "by_mode": {"cash": {"count": len(cash), "amount": sum(e.get("amount", 0) for e in cash)}, "bank": {"count": len(bank), "amount": sum(e.get("amount", 0) for e in bank)}},
-            "top_expenses": [{"expense_no": e.get("expense_no"), "category": e.get("category"), "amount": e.get("amount", 0), "date": e.get("expense_date"), "description": e.get("description", "")} for e in sorted(expenses, key=lambda x: x.get("amount", 0), reverse=True)[:10]],
-            "monthly_trend": _monthly_bucket(expenses, "expense_date", "amount"),
-            "insights": [f"₹{total:,.0f} across {len(expenses)} expenses", f"Top category: {max(by_cat.items(), key=lambda x: x[1]['amount'])[0]}" if by_cat else "No expenses"]
+            "top_expenses": sorted([{"expense_no": e.get("expense_no"), "category": e.get("category"),
+                                      "amount": e.get("amount", 0), "date": e.get("expense_date")}
+                                     for e in dk_exp], key=lambda x: x.get("amount", 0), reverse=True)[:10],
+            "monthly_trend": _monthly_bucket(dk_exp, "expense_date", "amount"),
+            "insights": [f"Total Other Expense: Rs{total:,.0f}", f"Salary (Module): Rs{sal_total:,.0f}", f"DK: Rs{dk_total:,.0f}"]
         }
     }
 
 
 @router.get("/financial/cash-flow")
-async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 6: Cash Flow Statement"""
+async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = None,
+                    user: dict = Depends(get_current_user)):
+    """Cash Flow — canonical: IN=net receipts+other_income, OUT=payments+salary_payments+DK+roznamcha+bg"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
     q = {"company_id": cid}
+    sd_str = sd.isoformat()[:10]; ed_str = ed.isoformat()[:10]
 
     receipts = await db.govt_receipts.find({**q, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    oi_docs  = await db.other_income.find({**q, **_date_filter("income_date", sd, ed)}, {"_id": 0, "total_amount": 1}).to_list(10000)
     payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    sal_docs = await db.salary_payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0, "amount": 1}).to_list(10000)
+    dk_exp   = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed), "expense_type": {"$ne": "salary"}}, {"_id": 0}).to_list(10000)
+    roz_all  = await db.roznamcha_expenses.find(q, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(10000)
+    roz_all  = [r for r in roz_all if sd_str <= (r.get("entry_date") or r.get("expense_date","")) <= ed_str]
+    bg_docs  = await db.bg_expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0, "amount": 1}).to_list(10000)
 
-    inflow = sum(r.get("net_amount", 0) for r in receipts)
+    inflow_govt = sum(r.get("net_amount", 0) for r in receipts)
+    inflow_other = sum(d.get("total_amount", 0) for d in oi_docs)
+    inflow = inflow_govt + inflow_other
     pay_out = sum(p.get("amount", 0) for p in payments)
-    exp_out = sum(e.get("amount", 0) for e in expenses)
-    outflow = pay_out + exp_out
+    sal_out = sum(p.get("amount", 0) for p in sal_docs)
+    dk_out  = sum(e.get("amount", 0) for e in dk_exp)
+    roz_out = sum(r.get("amount", 0) for r in roz_all)
+    bg_out  = sum(b.get("amount", 0) for b in bg_docs)
+    outflow = pay_out + sal_out + dk_out + roz_out + bg_out
+    net = inflow - outflow
 
-    # Monthly cash flow
-    monthly = defaultdict(lambda: {"inflow": 0, "outflow": 0})
+    monthly = defaultdict(lambda: {"inflow": 0.0, "outflow": 0.0})
     for r in receipts:
         m = (r.get("receipt_date") or "")[:7]
         if m: monthly[m]["inflow"] += r.get("net_amount", 0)
-    for p in payments:
+    for p in list(payments) + list(sal_docs):
         m = (p.get("payment_date") or "")[:7]
         if m: monthly[m]["outflow"] += p.get("amount", 0)
-    for e in expenses:
+    for e in dk_exp:
         m = (e.get("expense_date") or "")[:7]
         if m: monthly[m]["outflow"] += e.get("amount", 0)
 
+    by_type = defaultdict(float)
+    for p in payments: by_type[p.get("party_type", "other")] += p.get("amount", 0)
+
     return {
         "report_name": "Cash Flow Statement",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
+        "period": {"from": sd_str, "to": ed_str},
         "sections": {
-            "summary": {"total_inflow": inflow, "total_outflow": outflow, "net_flow": inflow - outflow},
-            "inflows": {"govt_receipts": inflow},
-            "outflows": {"supplier_payments": sum(p.get("amount", 0) for p in payments if p.get("payment_type") == "supplier_payment"), "subcontractor_payments": sum(p.get("amount", 0) for p in payments if p.get("payment_type") == "subcontractor_payment"), "labour_payments": sum(p.get("amount", 0) for p in payments if p.get("payment_type") == "labour_payment"), "other_payments": sum(p.get("amount", 0) for p in payments if p.get("payment_type") not in ["supplier_payment", "subcontractor_payment", "labour_payment"]), "expenses": exp_out},
-            "monthly_trend": [{"month": k, **v, "net": v["inflow"] - v["outflow"]} for k, v in sorted(monthly.items())],
-            "insights": [f"Net {'inflow' if inflow > outflow else 'outflow'}: ₹{abs(inflow - outflow):,.0f}", f"Inflows: ₹{inflow:,.0f} | Outflows: ₹{outflow:,.0f}"]
+            "summary": {"total_inflow": round(inflow,2), "total_outflow": round(outflow,2), "net_flow": round(net,2)},
+            "inflows":  {"govt_receipts": round(inflow_govt,2), "other_income": round(inflow_other,2)},
+            "outflows": {"payments_to_parties": round(pay_out,2), "by_party_type": {k: round(v,2) for k,v in by_type.items()},
+                         "salary_payments": round(sal_out,2), "daily_kharch": round(dk_out,2),
+                         "roznamcha": round(roz_out,2), "bg_charges": round(bg_out,2)},
+            "monthly_trend": [{"month": k, **v, "net": v["inflow"]-v["outflow"]} for k,v in sorted(monthly.items())],
+            "insights": [f"Net flow: Rs{net:,.0f}", f"In: Rs{inflow:,.0f}  Out: Rs{outflow:,.0f}"]
         }
     }
+
 
 
 @router.get("/financial/profitability")
