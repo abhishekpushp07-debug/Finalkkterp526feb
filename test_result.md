@@ -397,15 +397,16 @@ frontend:
 metadata:
   created_by: "testing_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: true
 
 test_plan:
   current_focus:
-    - "Ledgers Page - Site Filter Functionality (Feb 2026 Review)"
+    - "Bills Report Detail View with Filters (Feb 2026)"
   stuck_tasks:
     - "Company Report Page - KPI #18 Label"
     - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
+    - "Bills Report Detail View with Filters (Feb 2026)"
   test_all: false
   test_priority: "high_first"
 
