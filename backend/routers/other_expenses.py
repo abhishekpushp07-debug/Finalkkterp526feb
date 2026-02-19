@@ -191,14 +191,23 @@ async def other_expenses_summary(
             "by_site": [{"site": k, "amount": round(v, 2)} for k, v in sorted(p2_by_site.items(), key=lambda x: x[1], reverse=True)],
         }
 
-    # 6. BG CHARGES
+    # 6. BG CHARGES (site-tagged — from FD/BG module)
     if not type_filter or "bg_charges" in type_filter:
-        bg_q = {"company_id": cid}
-        bg_expenses = await db.bg_expenses.find(bg_q, {"_id": 0, "amount": 1}).to_list(5000)
-        bg_total = sum(e.get("amount", 0) for e in bg_expenses)
+        bg_q = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
+        if s_ids:
+            bg_q["site_id"] = {"$in": s_ids}
+        bg_expense_docs = await db.bg_expenses.find(
+            bg_q, {"_id": 0, "amount": 1, "site_id": 1}
+        ).to_list(5000)
+        bg_total = sum(e.get("amount", 0) for e in bg_expense_docs)
+        bg_by_site_data = defaultdict(float)
+        for e in bg_expense_docs:
+            bg_by_site_data[site_map.get(e.get("site_id",""), "?")] += e.get("amount",0)
         results["bg_charges"] = {
-            "label": "BG Charges", "source": "FD/BG Module",
-            "total": round(bg_total, 2), "count": len(bg_expenses),
+            "label": "BG Charges", "source": "FD/BG Module (site-tagged)",
+            "total": round(bg_total, 2), "count": len(bg_expense_docs),
+            "by_site": [{"site": k, "amount": round(v,2)} for k,v in
+                        sorted(bg_by_site_data.items(), key=lambda x: x[1], reverse=True)],
         }
 
     # GRAND TOTAL
