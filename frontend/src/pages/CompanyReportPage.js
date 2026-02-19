@@ -1910,7 +1910,8 @@ const CompanyReportPage = () => {
         {data.site_table?.length > 0 && (() => {
           const g2   = data.grand_totals || {};
           const gtn2 = g2.transfer_net_effect || 0;
-          const gtc2 = (g2.non_supplier_cost||0)+(g2.other_cost||0);
+          // Use backend-computed total_cost (non-supplier pmts + other expense)
+          const gtc2 = g2.total_cost || ((g2.non_supplier_cost||0)+(g2.other_cost||0));
           const gInc2= (g2.cheque_received||0)+(g2.income_from_source||0)+(gtn2>0?gtn2:0);
           const gExp2= gtc2+(gtn2<0?Math.abs(gtn2):0);
           const gSt2 = gInc2 - gExp2;
