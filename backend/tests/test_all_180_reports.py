@@ -275,8 +275,8 @@ async def sweep(api_url, token, site_id, party_id):
         await g("/api/site-transfer-kpi/8-stock-utilization")
 
         # ══════════════════════════════════════════════════════════════════
-        print("\n=== FD/BG REPORTS (via fd_bg_reports) ===")
-        await g("/api/fdbg-reports/summary")
+        print("\n=== FD/BG REPORTS (fdbg correct prefix) ===")
+        await g("/api/fd-bg-reports/fd-summary")
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== BUDGET MODULE ===")
