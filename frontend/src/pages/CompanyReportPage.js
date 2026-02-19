@@ -1357,6 +1357,7 @@ const FIELD_COLORS = {
   bg_amount: { accent: '#ca8a04', shadow: '202,138,4', grad: 'linear-gradient(135deg,#ca8a04,#a16207)' },
   interest_accrued: { accent: '#e11d48', shadow: '225,29,72', grad: 'linear-gradient(135deg,#e11d48,#be123c)' },
   total_cost: { accent: '#dc2626', shadow: '220,38,38', grad: 'linear-gradient(135deg,#dc2626,#b91c1c)' },
+  total_expense: { accent: '#7f1d1d', shadow: '127,29,29', grad: 'linear-gradient(135deg,#7f1d1d,#991b1b)' },
 };
 
 const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
