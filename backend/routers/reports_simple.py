@@ -1190,16 +1190,35 @@ async def company_detailed_analysis(
     part_b_total_payments = round(part_b_total_payments, 2)
     part_b_other_cost     = round(part_b_other_cost, 2)  # DK + Salary + Wallet only (site-level)
 
-    # ── Interest paid — needed for company_other_cost (fetch early) ───
+    # ── Interest cost — use ACCRUED interest due from new loan module (v2) ───
+    # Fetch from loan_schedule_v2 (new module) — interest_due_final for period_end within FY
+    loan_ids_v2 = [l["id"] for l in await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}).to_list(500)]
+    interest_accrued_v2 = 0.0
+    if loan_ids_v2:
+        sched_q = {"loan_id": {"$in": loan_ids_v2}, "period_end_date": {"$gte": df, "$lte": dt}}
+        int_agg = await db.loan_schedule_v2.aggregate([
+            {"$match": sched_q},
+            {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}, "paid": {"$sum": "$interest_paid"}}}
+        ]).to_list(1)
+        sm = int_agg[0] if int_agg else {}
+        interest_accrued_v2 = round(sm.get("total", 0), 2)
+        total_interest_paid_v2 = round(sm.get("paid", 0), 2)
+    else:
+        total_interest_paid_v2 = 0.0
+
+    # Also keep old interest_entries for backward compat
     interest_entries_early = await db.interest_entries.find(
         {"company_id": cid}, {"_id": 0, "interest_paid": 1}).to_list(5000)
-    total_interest_paid = round(sum(e.get("interest_paid", 0) for e in interest_entries_early), 2)
+    total_interest_paid_old = round(sum(e.get("interest_paid", 0) for e in interest_entries_early), 2)
+
+    # Use accrued interest (new v2) as the primary P&L cost; fallback to paid (old)
+    total_interest_cost = interest_accrued_v2 if interest_accrued_v2 > 0 else total_interest_paid_old
+    total_interest_paid = total_interest_paid_v2 if loan_ids_v2 else total_interest_paid_old
 
     # ── Company-level costs (not site-tagged) ─────────────────────────
-    # Total P2 commission from P2 module (company-wide)
     total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
-    # Company Other Cost = site-level other costs + company P2 commission + interest paid
-    company_other_cost = round(part_b_other_cost + total_p2_commission + total_interest_paid, 2)
+    # Company Other Cost = site-level other costs + P2 commission + interest ACCRUED (not just paid)
+    company_other_cost = round(part_b_other_cost + total_p2_commission + total_interest_cost, 2)
 
     # ── 9. Profit calculations ─────────────────────────────────────────
     # Non-office totals for Gross Profit (site-level; company P2 + interest deducted separately)
