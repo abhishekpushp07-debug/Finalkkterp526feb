@@ -11,8 +11,9 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 
-import { FloatCard, SectionLabel, PageWrapperWide, PALETTE, StatTile } from '../components/Theme.jsx';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
