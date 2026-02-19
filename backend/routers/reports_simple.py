@@ -1329,9 +1329,6 @@ async def company_detailed_analysis(
     total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in all_active_loans), 2)
     loans_cursor = all_active_loans  # keep reference for drilldown
 
-    # Interest due from loan_schedule_v2 (already computed above as total_interest_cost)
-    interest_entries = interest_entries_early  # already fetched above (old module)
-
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
     # ── Site name map (needed for all drilldowns below) ──────────────
     site_name_map = {s["id"]: s["name"] for s in all_sites}
