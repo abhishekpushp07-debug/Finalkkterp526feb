@@ -31,6 +31,12 @@ FLAG_REGISTRY: dict = {
     "OUTSTANDING_SUMMARY_CANONICAL_V2":       ("ENABLED",  "R41: grand_total + site_transfer_bill excluded + opening_balance", "2025-12-01"),
     "CREDIT_ANALYSIS_CANONICAL_V2":           ("ENABLED",  "R43: grand_total + site_transfer_bill excluded + opening_balance", "2025-12-01"),
     "OUTSTANDING_PAYABLES_WITH_OB_V2":        ("ENABLED",  "R11: opening_balance from party records added", "2025-12-01"),
+    # ── Phase 3-5: Project/Site/Expense fixes (Dec 2025) ─────────────────────
+    "SITE_COST_SPLIT_EXCLUDE_SALARY_V2":      ("ENABLED",  "B2: expenses excludes salary; site_transfer_bill excluded from other", "2025-12-01"),
+    "PROJECT_OVERVIEW_GRAND_TOTAL_V2":        ("ENABLED",  "R25: grand_total, site_transfer_bill excluded", "2025-12-01"),
+    "PROJECT_COST_ANALYSIS_CANONICAL_V2":     ("ENABLED",  "R27: grand_total + site_transfer_bill excluded + salary excluded from DK", "2025-12-01"),
+    "WEEKLY_SUMMARY_CANONICAL_V2":            ("ENABLED",  "R35: grand_total + site_transfer_bill excluded + salary excluded from DK", "2025-12-01"),
+    "MONTHLY_REVIEW_CANONICAL_V2":            ("ENABLED",  "R36: grand_total + site_transfer_bill excluded + salary excluded from DK", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 }
