@@ -265,8 +265,14 @@ async def sweep(api_url, token, site_id, party_id):
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== SITE TRANSFER KPI ===")
-        await g(f"/api/kpi-site-transfer/summary?site_id={site_id}")
-        await g(f"/api/kpi-site-transfer/by-item?site_id={site_id}")
+        await g("/api/site-transfer-kpi/1-summary")
+        await g("/api/site-transfer-kpi/2-site-volume")
+        await g("/api/site-transfer-kpi/3-item-register")
+        await g("/api/site-transfer-kpi/4-income")
+        await g("/api/site-transfer-kpi/5-cost")
+        await g("/api/site-transfer-kpi/6-valuation-impact")
+        await g("/api/site-transfer-kpi/7-ageing")
+        await g("/api/site-transfer-kpi/8-stock-utilization")
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== FD/BG REPORTS (via fd_bg_reports) ===")
