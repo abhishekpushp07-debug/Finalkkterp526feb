@@ -5,7 +5,8 @@ import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
   FileText, Receipt, CreditCard, Wallet, AlertCircle, TrendingUp, ArrowRight,
-  Plus, CheckCircle, Clock, BarChart3, Filter, X, ChevronRight, Package, Settings
+  Plus, CheckCircle, Clock, BarChart3, Filter, X, ChevronRight, Package, Settings,
+  Landmark
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -16,12 +17,47 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts';
+import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const BOLD_COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#ef4444'];
+const CHART_COLORS = ['#0d9488','#7c3aed','#e11d48','#d97706','#0284c7','#059669','#9333ea','#ea580c'];
+
+// ── Premium KPI Card ──
+const KpiCard = ({ icon: Icon, value, label, sub, pal, onClick, testId }) => {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <div onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      data-testid={testId}
+      style={{
+        background: pal.bg,
+        borderRadius: 16,
+        borderTop: '1.5px solid rgba(255,255,255,0.9)',
+        borderLeft: '1px solid rgba(255,255,255,0.7)',
+        borderRight: '1px solid rgba(255,255,255,0.3)',
+        borderBottom: `3px solid rgba(${pal.shadow},0.25)`,
+        boxShadow: hovered
+          ? `0 4px 8px rgba(${pal.shadow},0.15),0 16px 36px rgba(${pal.shadow},0.22),0 32px 64px rgba(${pal.shadow},0.12)`
+          : `0 2px 4px rgba(${pal.shadow},0.10),0 8px 20px rgba(${pal.shadow},0.14),0 1px 0 rgba(255,255,255,0.9) inset`,
+        transform: hovered ? 'translateY(-2px)' : 'none',
+        transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
+        cursor: 'pointer', padding: 16, position: 'relative', overflow: 'hidden',
+      }}>
+      {/* Radial glow */}
+      <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${pal.shadow},0.12), transparent 70%)`, pointerEvents: 'none' }} />
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 10px rgba(${pal.shadow},0.3)` }}>
+          <Icon style={{ width: 16, height: 16, color: '#fff' }} />
+        </div>
+        {sub && <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${pal.shadow},0.12)`, color: pal.accent }}>{sub}</span>}
+      </div>
+      <p style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: '-0.03em', lineHeight: 1 }}>{value}</p>
+      <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p>
+    </div>
+  );
+};
 
 const DashboardPage = () => {
   const navigate = useNavigate();
