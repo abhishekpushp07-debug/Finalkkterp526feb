@@ -212,12 +212,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Login and Dashboard UI Theme"
-    - "Bills Page UI"
-    - "Payments Page UI"
-    - "Challans Page UI"
+    - "Ledgers Page UI"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "sequential"
 
 agent_communication:
