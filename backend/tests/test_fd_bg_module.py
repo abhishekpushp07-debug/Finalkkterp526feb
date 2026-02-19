@@ -7,7 +7,7 @@ import httpx
 import os
 import time
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://site-pe-erp.preview.emergentagent.com")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://profit-engine-73.preview.emergentagent.com")
 API = f"{BASE_URL}/api"
 
 # ═══════════════════════════════════════
