@@ -1341,6 +1341,8 @@ const FIELD_ICONS = {
   bill_value: Receipt, non_supplier_cost: CreditCard, other_cost: Wallet,
   gross_received: IndianRupee, cheque_received: IndianRupee, income_from_source: TrendingUp,
   transfer_net: ArrowLeftRight, retention_money: Shield,
+  p2_receivables: TrendingUp, bg_amount: Shield, interest_accrued: Layers,
+  total_cost: Wallet,
 };
 const FIELD_COLORS = {
   bill_value: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
@@ -1351,6 +1353,10 @@ const FIELD_COLORS = {
   income_from_source: { accent: '#16a34a', shadow: '22,163,74', grad: 'linear-gradient(135deg,#16a34a,#15803d)' },
   transfer_net: { accent: '#f59e0b', shadow: '245,158,11', grad: 'linear-gradient(135deg,#f59e0b,#d97706)' },
   retention_money: { accent: '#64748b', shadow: '100,116,139', grad: 'linear-gradient(135deg,#64748b,#475569)' },
+  p2_receivables: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
+  bg_amount: { accent: '#ca8a04', shadow: '202,138,4', grad: 'linear-gradient(135deg,#ca8a04,#a16207)' },
+  interest_accrued: { accent: '#e11d48', shadow: '225,29,72', grad: 'linear-gradient(135deg,#e11d48,#be123c)' },
+  total_cost: { accent: '#dc2626', shadow: '220,38,38', grad: 'linear-gradient(135deg,#dc2626,#b91c1c)' },
 };
 
 const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
