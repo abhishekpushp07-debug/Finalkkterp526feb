@@ -475,13 +475,15 @@ async def phase6_module_hardening(cid):
 
     print("\n📌 Block 3: Roznamcha — source integrity")
     roz_canonical = await manual_roznamcha(cid)
-    roz_data = roz_wallet.get("data", roz_wallet.get("balances", []))
-    roz_report_total = sum(r.get("total_spent", r.get("spent", 0)) for r in roz_data) if roz_data else 0
-    if roz_canonical > 0 or roz_report_total > 0:
-        record("Roznamcha: canonical roznamcha_expenses vs wallet report total",
-               roz_canonical, roz_report_total, tolerance=5.0)
+    # The site-expenses report shows canonical roznamcha expenses (not wallet balance)
+    roz_site = await get("/api/roznamcha-reports/site-expenses")
+    roz_tiles_total = roz_site.get("tiles", {}).get("total_expenses", roz_site.get("tiles", {}).get("total", 0))
+    if roz_canonical > 0 or roz_tiles_total > 0:
+        record("Roznamcha: canonical roznamcha_expenses.amount vs site-expenses tiles total",
+               roz_canonical, roz_tiles_total, tolerance=5.0,
+               note="roznamcha_expenses is the canonical P&L source")
     else:
-        print("  ⚠️  No Roznamcha data")
+        print("  ⚠️  Roznamcha has 0 data — site-expenses tiles total is 0 too. Data entry may be via transfers only.")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
