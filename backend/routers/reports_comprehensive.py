@@ -1444,32 +1444,36 @@ async def labour_contractor_analysis(period: str = "fy", from_date: str = None, 
 
 @router.get("/parties/outstanding-summary")
 async def outstanding_summary(user: dict = Depends(get_current_user)):
-    """Report 41: Outstanding Summary"""
+    """Report 41: Outstanding Summary — canonical grand_total, excludes site_transfer_bill, includes opening_balance"""
     cid = user["company_id"]
     parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find({"company_id": cid}, {"_id": 0}).to_list(10000)
+    # Exclude internal site-to-site transfer bills (not external payables)
+    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(10000)
+    payments = await db.payments.find({"company_id": cid}, {"_id": 0, "party_id": 1, "amount": 1}).to_list(10000)
 
     paid_map = defaultdict(float)
     for p in payments:
         paid_map[p.get("party_id", "")] += p.get("amount", 0)
     billed_map = defaultdict(float)
     for b in bills:
-        billed_map[b.get("party_id", "")] += b.get("total_amount", 0)
+        # Canonical: grand_total (full amount incl. tax); fallback to total_amount
+        billed_map[b.get("party_id", "")] += b.get("grand_total", b.get("total_amount", 0))
 
     outstanding = []
     for party in parties:
         pid = party["id"]
-        bal = billed_map.get(pid, 0) - paid_map.get(pid, 0) + party.get("opening_balance", 0) * (1 if party.get("opening_balance_type") != "credit" else -1)
+        ob_type = party.get("opening_balance_type", "")
+        ob = party.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
+        bal = billed_map.get(pid, 0) - paid_map.get(pid, 0) + ob
         if abs(bal) > 0:
-            outstanding.append({"name": party["name"], "type": party.get("party_type", ""), "balance": bal, "status": "Payable" if bal > 0 else "Receivable"})
+            outstanding.append({"name": party["name"], "type": party.get("party_type", ""), "billed": round(billed_map.get(pid, 0), 2), "paid": round(paid_map.get(pid, 0), 2), "opening_balance": round(ob, 2), "balance": round(bal, 2), "status": "Payable" if bal > 0 else "Receivable"})
 
     return {
         "report_name": "Outstanding Summary",
         "sections": {
-            "summary": {"total_payable": sum(o["balance"] for o in outstanding if o["balance"] > 0), "total_receivable": abs(sum(o["balance"] for o in outstanding if o["balance"] < 0)), "parties_with_balance": len(outstanding)},
+            "summary": {"total_payable": round(sum(o["balance"] for o in outstanding if o["balance"] > 0), 2), "total_receivable": round(abs(sum(o["balance"] for o in outstanding if o["balance"] < 0)), 2), "parties_with_balance": len(outstanding)},
             "by_party": sorted(outstanding, key=lambda x: abs(x["balance"]), reverse=True),
-            "insights": [f"{len(outstanding)} parties with outstanding balances"]
+            "insights": [f"{len(outstanding)} parties with outstanding balances", "Excludes internal site-transfer bills"]
         }
     }
 
