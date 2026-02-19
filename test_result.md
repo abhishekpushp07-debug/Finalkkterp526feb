@@ -274,10 +274,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Company Report Page - Bill Value Drilldown"
     - "Company Report Page - KPI #18 Label"
   stuck_tasks:
-    - "Company Report Page - Bill Value Drilldown"
     - "Company Report Page - KPI #18 Label"
   test_all: false
   test_priority: "critical_first"
