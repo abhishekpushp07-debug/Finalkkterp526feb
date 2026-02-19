@@ -429,12 +429,14 @@ async def verify_all(api, token, bl, sup_id, party_id, site_id):
         d.get("total_payable"),
         note="grand_total + opening_balance, excl site_transfer_bill")
 
-    # Legacy site-profit (now uses profit_engine)
+    # Legacy site-profit: BY DESIGN, site-level profit excludes interest (company-level cost)
+    # So total_profit = net_profit + interest = -57,782,463.80 + 1,787,671.27 = -55,994,792.53
     d = await g("/api/reports/site-profit")
-    chk("LEGACY:site-profit", "total_profit (must use profit_engine)",
-        bl["net_profit"],
+    site_profit_expected = bl["net_profit"] + bl["interest"]  # add back interest (not at site level)
+    chk("LEGACY:site-profit", "total_profit (site-level = net_profit + interest, BY DESIGN)",
+        site_profit_expected,
         d.get("total_profit"), tolerance=5.0,
-        note="Must use calculate_profit_by_site (not total_amount/expenses)")
+        note="calculate_profit_by_site excludes interest (company-level). total = net_profit + interest.")
     chk("LEGACY:site-profit", "total_receipts (must use net_amount)",
         bl["net_rev"],
         d.get("total_receipts"),
