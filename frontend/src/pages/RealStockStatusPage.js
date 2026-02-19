@@ -5,7 +5,8 @@ import { formatCurrency } from '../services/api';
 import {
   ArrowLeft, Package, Loader2, ChevronDown, ChevronUp, Filter, X,
   ArrowUpRight, ArrowDownLeft, TrendingUp, TrendingDown, Minus,
-  Warehouse, DollarSign, ArrowLeftRight, BarChart3, RefreshCw
+  Warehouse, DollarSign, ArrowLeftRight, BarChart3, RefreshCw,
+  Search, Check, ChevronsUpDown
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
