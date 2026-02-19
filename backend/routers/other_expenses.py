@@ -98,21 +98,55 @@ async def other_expenses_summary(
             "by_lender": [{"lender": k, "amount": round(v, 2)} for k, v in sorted(by_lender.items(), key=lambda x: x[1], reverse=True)],
         }
 
-    # 3. SALARY EXPENSE
+    # 3. SALARY EXPENSE — from Salary Module (salary_payments + site_allocations)
+    # NOT from expenses WHERE type='salary' (legacy source)
     if not type_filter or "salary" in type_filter:
-        sal_q = {"company_id": cid, "expense_type": "salary"}
-        if s_ids:
-            sal_q["site_id"] = {"$in": s_ids}
-        sal_expenses = await db.expenses.find(sal_q, {"_id": 0, "amount": 1, "site_id": 1, "description": 1, "expense_date": 1}).to_list(50000)
-        sal_expenses = [e for e in sal_expenses if df <= e.get("expense_date", "9999") <= dt]
-        sal_total = sum(e.get("amount", 0) for e in sal_expenses)
-        sal_by_site = defaultdict(float)
-        for e in sal_expenses:
-            sal_by_site[site_map.get(e.get("site_id", ""), "?")] += e.get("amount", 0)
+        sal_pmt_q: dict = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+        sal_pmts = await db.salary_payments.find(
+            sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1, "payment_date": 1}
+        ).to_list(10000)
+
+        # Build staff → site allocation map
+        s_ids_in_pmts = {p["staff_id"] for p in sal_pmts if p.get("staff_id")}
+        staff_alloc: dict = {}
+        if s_ids_in_pmts:
+            staff_docs = await db.salary_staff.find(
+                {"id": {"$in": list(s_ids_in_pmts)}, "company_id": cid},
+                {"_id": 0, "id": 1, "name": 1, "site_allocations": 1}
+            ).to_list(500)
+            staff_alloc = {s["id"]: s for s in staff_docs}
+
+        sal_by_site: dict = defaultdict(float)
+        sal_total = 0.0
+        for pmt in sal_pmts:
+            amt = pmt.get("amount", 0) or 0
+            staff = staff_alloc.get(pmt.get("staff_id", ""))
+            allocs = staff.get("site_allocations", []) if staff else []
+
+            # Filter by selected site(s) if requested
+            if s_ids and allocs:
+                allocs = [a for a in allocs if a.get("site_id") in s_ids]
+                if not allocs:
+                    continue   # staff not in selected sites
+
+            if allocs:
+                total_pct = sum(a.get("allocation_pct", 0) for a in allocs) or 100
+                for alloc in allocs:
+                    sid_ = alloc.get("site_id", "")
+                    pct  = alloc.get("allocation_pct", 0) / total_pct
+                    portion = amt * pct
+                    sal_by_site[site_map.get(sid_, "?")] += portion
+                    sal_total += portion
+            else:
+                # No site allocation → company-level
+                sal_by_site["Company Level"] += amt
+                sal_total += amt
+
         results["salary"] = {
-            "label": "Salary Expense", "source": "Salary Module",
-            "total": round(sal_total, 2), "count": len(sal_expenses),
-            "by_site": [{"site": k, "amount": round(v, 2)} for k, v in sorted(sal_by_site.items(), key=lambda x: x[1], reverse=True)],
+            "label": "Salary Expense", "source": "Salary Module (salary_payments)",
+            "total": round(sal_total, 2), "count": len(sal_pmts),
+            "by_site": [{"site": k, "amount": round(v, 2)} for k, v in
+                        sorted(sal_by_site.items(), key=lambda x: x[1], reverse=True)],
         }
 
     # 4. WALLET / ROZNAMCHA EXPENSES
