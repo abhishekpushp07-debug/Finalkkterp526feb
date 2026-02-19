@@ -232,8 +232,8 @@ const DashboardPage = () => {
                 pal={PALETTE[4]} onClick={() => navigate('/bills')} testId="kpi-bills" />
               <KpiCard icon={CreditCard} value={formatCurrency(stats?.payments?.total_amount||0)} label={`Payments (${stats?.payments?.total||0})`}
                 sub={null} pal={PALETTE[3]} onClick={() => navigate('/payments')} testId="kpi-payments" />
-              <KpiCard icon={Wallet} value={formatCurrency(stats?.expenses?.total_amount||0)} label={`Expenses (${stats?.expenses?.total||0})`}
-                sub={null} pal={PALETTE[2]} onClick={() => navigate('/expenses')} testId="kpi-expenses" />
+              <KpiCard icon={Wallet} value={formatCurrency(stats?.expenses?.total_amount||0)} label={`Daily Kharch (${stats?.expenses?.total||0})`}
+                sub={null} pal={PALETTE[2]} onClick={() => navigate('/other-expenses')} testId="kpi-expenses" />
               <KpiCard icon={Landmark} value={formatCurrency(stats?.receipts?.total_amount||0)} label="Govt Receipts"
                 sub={null} pal={PALETTE[1]} onClick={() => navigate('/receipts')} testId="kpi-receipts" />
               <KpiCard icon={BarChart3} value="40" label="Company Report"
