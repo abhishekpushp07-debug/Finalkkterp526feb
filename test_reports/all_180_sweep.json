@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-02-19T21:23:19.158081+00:00",
-  "total": 149,
-  "passed": 130,
+  "run_at": "2026-02-19T21:25:10.663787+00:00",
+  "total": 155,
+  "passed": 149,
   "warned": 0,
-  "failed": 19,
+  "failed": 6,
   "results": [
     {
       "endpoint": "/api/simple-reports/suppliers/due-summary",
@@ -156,10 +156,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/simple-reports/company/40-point-analysis",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/simple-reports/company/detailed-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/reports/financial/summary",
@@ -438,12 +438,6 @@
       "note": ""
     },
     {
-      "endpoint": "/api/reports/parties/gst-compliance",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
-    },
-    {
       "endpoint": "/api/reports/parties/transaction-summary?party_id=c68abd7f-e0d9-4962-96de-c1ef149b959f",
       "status": "PASS",
       "http": 200,
@@ -456,16 +450,22 @@
       "note": ""
     },
     {
-      "endpoint": "/api/reports/operations/bill-register",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/reports/operations/checking-status",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
-      "endpoint": "/api/reports/operations/payment-register",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/reports/operations/data-quality",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/reports/operations/exception-report",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/expense-reports/summary",
@@ -528,31 +528,31 @@
       "note": ""
     },
     {
-      "endpoint": "/api/inventory-reports-new/stock-summary?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/inventory-reports/stock-summary",
       "status": "FAIL",
       "http": 404,
       "note": "HTTP 404: {'detail': 'Not Found'}"
     },
     {
-      "endpoint": "/api/inventory-reports-new/movement-report",
+      "endpoint": "/api/inventory-reports/movement-report",
       "status": "FAIL",
       "http": 404,
       "note": "HTTP 404: {'detail': 'Not Found'}"
     },
     {
-      "endpoint": "/api/inventory-reports-new/site-comparison?site_ids=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/inventory-reports/site-comparison?site_ids=63bccd10-6d26-4d2a-b368-1964586759dd",
       "status": "FAIL",
       "http": 404,
       "note": "HTTP 404: {'detail': 'Not Found'}"
     },
     {
-      "endpoint": "/api/inventory-reports-new/low-stock",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/inventory-reports/low-stock",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
-      "endpoint": "/api/inventory-reports-new/item-movement",
+      "endpoint": "/api/inventory-reports/item-movement",
       "status": "FAIL",
       "http": 404,
       "note": "HTTP 404: {'detail': 'Not Found'}"
@@ -582,10 +582,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/detailed-reports/expenses",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/detailed-reports/total-expense",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/detailed-reports/roznamcha",
@@ -594,16 +594,16 @@
       "note": ""
     },
     {
-      "endpoint": "/api/detailed-reports/salary",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/detailed-reports/salary-payments",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
-      "endpoint": "/api/detailed-reports/income",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/detailed-reports/other-income",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/detailed-reports/site-transfers",
@@ -612,10 +612,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/detailed-reports/p2",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/detailed-reports/p2-deals",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/detailed-reports/loans",
@@ -630,10 +630,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/detailed-reports/inventory",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/detailed-reports/inventory-transactions",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/site-transfer-reports/summary",
@@ -870,22 +870,58 @@
       "note": ""
     },
     {
-      "endpoint": "/api/kpi-site-transfer/summary?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/site-transfer-kpi/1-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
-      "endpoint": "/api/kpi-site-transfer/by-item?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/site-transfer-kpi/2-site-volume",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
-      "endpoint": "/api/fdbg-reports/summary",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/site-transfer-kpi/3-item-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-kpi/4-income",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-kpi/5-cost",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-kpi/6-valuation-impact",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-kpi/7-ageing",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/site-transfer-kpi/8-stock-utilization",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/fd-bg-reports/fd-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/budget/categories",
@@ -894,10 +930,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/budget/monthly-summary",
+      "endpoint": "/api/budget/monthly",
       "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "http": 422,
+      "note": "HTTP 422: {'detail': [{'type': 'missing', 'loc': ['query', 'month'], 'msg': 'Field require"
     }
   ]
 }
