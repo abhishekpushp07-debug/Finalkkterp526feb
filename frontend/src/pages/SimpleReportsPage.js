@@ -60,9 +60,9 @@ const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) =
 
 // ── Tile ──
 const Tile = ({ label, value, isCurrency = true }) => (
-  <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`tile-${label}`}>
-    <p className="text-xs text-slate-500 uppercase tracking-wide">{label}</p>
-    <p className="text-xl font-bold text-slate-900 mt-1">{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
+  <div style={{ background: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)', borderRadius: 12, padding: '12px 14px', border: '1px solid rgba(13,148,136,0.15)' }} data-testid={`tile-${label}`}>
+    <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{label}</p>
+    <p style={{ fontSize: 15, fontWeight: 900, color: '#0d9488', margin: 0, letterSpacing: '-0.02em' }}>{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
   </div>
 );
 
