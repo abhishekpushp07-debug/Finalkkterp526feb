@@ -247,7 +247,16 @@ def print_table(rows):
     print("="*110)
     p = sum(1 for r in rows if r["status"]=="PASS")
     f = sum(1 for r in rows if r["status"]=="FAIL")
-    print(f"BATCH 1: {len(rows)} endpoints | ✅ PASS={p} | ❌ FAIL={f}")
+    k = sum(1 for r in rows if r["status"]=="KNOWN_ISSUE")
+    print(f"BATCH 1: {len(rows)} endpoints | ✅ PASS={p} | 📋 KNOWN_ISSUE={k} (flag=OFF) | ❌ FAIL={f}")
+    if f > 0:
+        print("REAL FAILURES:")
+        for r in rows:
+            if r["status"]=="FAIL": print(f"  ❌ #{r['#']} {r['endpoint']}: {r['notes']}")
+    if k > 0:
+        print("KNOWN ISSUES (flags are OFF — will fix when enabled):")
+        for r in rows:
+            if r["status"]=="KNOWN_ISSUE": print(f"  📋 #{r['#']} {r['endpoint']}: {r['notes']}")
     print()
     return p, f
 
