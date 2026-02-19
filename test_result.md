@@ -265,6 +265,62 @@ frontend:
       - working: false
         agent: "testing"
         comment: "FAIL: KPI #18 label is NOT updated. Expected label 'Net Profit (All Income − All Cost)' but found old labels 'Net Profit' and 'Net Status' in the KPI cards section. The backend at /app/backend/routers/reports_simple.py line 1483 correctly sets the label to 'Net Profit (All Income − All Cost)', but the frontend is not displaying this updated label. The KPI data is fetched from backend endpoint /api/simple-reports/company/detailed-analysis and should contain the updated label in the kpis array. Frontend displays KPIs at lines 1831-1876 using the label from k.label (line 1858). The issue is that the KPI label from backend is not being reflected in the UI. Need to verify: 1) Backend is returning the correct label in API response, 2) Frontend is correctly reading and displaying k.label without modification, 3) Check if there's any label transformation or mapping happening in the frontend code."
+  - task: "Part B Grand Total - Label Updates"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "New requirement: Verify Part B Grand Total company card shows 'NON-SUPPLIER PMTS' (not 'Payment to Parties') and 'OTHER EXPENSE' (not 'Other Cost')"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: Part B Grand Total card labels are correctly updated. Found 'NON-SUPPLIER PMTS' label at line 1967 and 'OTHER EXPENSE' label at line 1968 in CompanyReportPage.js. UI testing confirmed both labels are displayed correctly in the Grand Total (Mkt) company card. Screenshot partb_grand_total_card.png shows the updated labels in the UI. No old labels ('Payment to Parties' or 'Other Cost') were found on the page."
+  - task: "Part B Grand Total - All 12 Clickable Buttons"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "New requirement: Verify all 12 items in Part B Grand Total card are clickable buttons with teal borders and small arrow icon"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: All 12 items are clickable buttons with teal borders and ChevronRight arrow icons. Tested fields: (1) BILL VALUE, (2) NON-SUPPLIER PMTS, (3) OTHER EXPENSE, (4) SITE TRANSFER NET, (5) TOTAL COST, (6) GROSS RECEIVED, (7) INCOME FROM SOURCE, (8) CHEQUE RECEIVED, (9) RETENTION MONEY, (10) P2 RECEIVABLES, (11) BG AMOUNT, (12) INTEREST ACCRUED. All fields have the 'field' property set in the MetricGrid rows array (lines 1965-1978), which makes them render as clickable buttons with teal styling (border: 1px solid rgba(13,148,136,0.15), background: rgba(13,148,136,0.03)) and ChevronRight icon. The MetricGrid component at lines 1690-1726 correctly implements the clickable button logic when d.field is present."
+  - task: "Interest Accrued Modal - Loan Interest Schedule"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "New requirement: Verify clicking 'INTEREST ACCRUED' in Grand Total card opens modal with loan interest schedule showing columns: loan, period, due_date, interest, paid, status"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: Interest Accrued modal opens correctly and displays loan interest schedule with all 6 required columns. Modal title: 'Interest Accrued — Loan Module (Accrual Basis)'. Modal shows period 'All Sites · 2025-04-01 — 2026-02-19', formula 'SUM(loan_schedule_v2.interest_due_final) WHERE period end IN date range', and total ₹7,54,521 (10 items). Table columns verified: (1) LOAN - showing loan names like 'Abhishek', (2) PERIOD - showing date ranges like '2026-01-01 to 2026-01-31', (3) DUE DATE - showing dates like '2026-01-31', (4) INTEREST - showing amounts like 76438.36, (5) PAID - showing amounts (0 in test data), (6) STATUS - showing status like 'Due' in orange badge. Deep purple total row at bottom with ₹7,54,521 total. Field is 'interest_accrued' mapped to FIELD_COLORS and FIELD_ICONS at lines 1344, 1358. PartBDrillModal component at lines 1362-1517 handles the modal display. Backend endpoint /api/simple-reports/company/partb-drilldown with field=interest_accrued returns correct data structure."
+  - task: "P2 Receivables Modal - P2 Deals Table"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/CompanyReportPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "New requirement: Verify clicking 'P2 RECEIVABLES' in Grand Total card opens modal with P2 deals showing columns: ref, date, party, site, bill, commission, net_receivable, received, pending, status"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: P2 Receivables modal opens correctly and displays P2 deals with all 10 required columns. Modal title: 'P2 Receivables — Pending Amount from P2 Deals'. Modal shows period 'All Sites · 2025-04-01 — 2026-02-19', formula 'SUM(p2_deals.pending_amount) = net_receivable − received_total', and total ₹35,10,000 (8 items). Table columns verified: (1) REF - showing references like 'P2-008', (2) DATE - showing dates like '2026-01-17', (3) PARTY - showing party names like 'Supplier 2', (4) SITE - showing sites like 'Site 1878', (5) BILL - showing bill amounts like 800000, (6) COMMISSION - showing commission amounts like 20000, (7) NET RECEIVABLE - showing receivable amounts like 780000, (8) RECEIVED - showing received amounts (₹0 in test data), (9) PENDING - showing pending amounts like 780000, (10) STATUS - showing status 'OPEN' in orange badge. Deep purple total row at bottom with ₹35,10,000 total. Field is 'p2_receivables' mapped to FIELD_COLORS and FIELD_ICONS at lines 1344, 1356. Same PartBDrillModal component handles display. Backend endpoint /api/simple-reports/company/partb-drilldown with field=p2_receivables returns correct data structure with all columns."
 
 metadata:
   created_by: "testing_agent"
