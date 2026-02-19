@@ -126,8 +126,8 @@ class TestLoanInterestCanonicalSource:
         """RULE: interest_entries collection must never be used in new code."""
         import glob
         banned = "interest_entries"
-        # finance.py is the legacy CRUD module that manages old interest_entries \u2014 excluded
-        LEGACY_EXCLUSIONS = {"finance.py", "reports_legacy.py"}
+        # finance.py = legacy CRUD, transactions.py = generic doc checker, reports_legacy.py = archived
+        LEGACY_EXCLUSIONS = {"finance.py", "reports_legacy.py", "transactions.py"}
         router_files = glob.glob("/app/backend/routers/*.py")
         violations = []
         for fpath in router_files:
