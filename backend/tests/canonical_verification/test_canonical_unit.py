@@ -242,6 +242,9 @@ async def run_all_tests():
     # ── Cleanup ────────────────────────────────────────────────────────────
     for coll_name, _ in SEED:
         await testdb[coll_name].delete_many({"company_id": CID})
+    # loan_schedule_v2 has no company_id field — must delete by loan_id
+    loan_ids_cleanup = [l["id"] for l in FIX["loans_v2"]]
+    await testdb.loan_schedule_v2.delete_many({"loan_id": {"$in": loan_ids_cleanup}})
     client.close()
 
     return RESULTS
