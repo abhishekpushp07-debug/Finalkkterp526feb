@@ -19,6 +19,7 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const ICONS = { suppliers: Truck, sites: Building2, people: Users, company: TrendingUp, payments: CreditCard };
 const COLORS = { suppliers: 'from-orange-600 to-orange-800', sites: 'from-sky-600 to-sky-800', people: 'from-violet-600 to-violet-800', company: 'from-teal-600 to-teal-800', payments: 'from-rose-600 to-rose-800' };
+const SECTION_PALS = { suppliers: PALETTE[2], sites: PALETTE[6], people: PALETTE[1], company: PALETTE[0], payments: PALETTE[4] };
 
 // ── Multi Select with search ──
 const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) => {
