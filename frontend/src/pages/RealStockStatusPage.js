@@ -309,24 +309,35 @@ const NetEffectRow = ({ item, sent, received, net, effect, isTotal, themeIdx }) 
   );
 };
 
-// ═══ ITEM DETAIL CARD (premium style) ═══════════════════════════
-const ItemDetailCard = ({ card }) => {
-  const t = KPI_SECTIONS[0]; // teal for inventory
+// ═══ ITEM DETAIL CARD (premium style, themed by index) ══════════
+const ITEM_THEMES = [
+  { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)',  grad: 'linear-gradient(135deg,#14b8a6,#0891b2)' },  // teal
+  { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe)',  grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },  // violet
+  { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7)',  grad: 'linear-gradient(135deg,#059669,#16a34a)' },  // emerald
+  { accent: '#0284c7', shadow: '2,132,199',   bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)',  grad: 'linear-gradient(135deg,#0284c7,#0369a1)' },  // sky
+  { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(145deg,#fffbeb,#fef3c7)',  grad: 'linear-gradient(135deg,#f59e0b,#d97706)' },  // amber
+  { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(145deg,#fff1f2,#ffe4e6)',  grad: 'linear-gradient(135deg,#e11d48,#be123c)' },  // rose
+];
+
+const DEEP_PURPLE = 'linear-gradient(135deg,#1e1b4b,#312e81)';
+
+const ItemDetailCard = ({ card, idx = 0 }) => {
+  const t = ITEM_THEMES[idx % ITEM_THEMES.length];
   return (
-    <FloatCard bg="linear-gradient(145deg,#fffbeb,#fef3c7,#fde68a)" accent="#d97706" shadow="217,119,6">
-      <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(217,119,6,0.1)' }}>
+    <FloatCard bg={t.bg} accent={t.accent} shadow={t.shadow}>
+      <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid rgba(${t.shadow},0.1)` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ padding: '7px', borderRadius: 10, background: 'linear-gradient(135deg,#f59e0b,#d97706)', boxShadow: '0 4px 10px rgba(217,119,6,0.3)' }}>
+          <div style={{ padding: '7px', borderRadius: 10, background: t.grad, boxShadow: `0 4px 10px rgba(${t.shadow},0.3)` }}>
             <Package style={{ width: 16, height: 16, color: '#fff' }} />
           </div>
           <div>
             <p style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: 0 }}>{card.item}</p>
-            {card.unit && <span style={{ fontSize: 9, color: '#b45309', background: 'rgba(217,119,6,0.12)', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>{card.unit}</span>}
+            {card.unit && <span style={{ fontSize: 9, color: t.accent, background: `rgba(${t.shadow},0.1)`, padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>{card.unit}</span>}
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px' }}>Stock Value</p>
-          <p style={{ fontSize: 17, fontWeight: 900, color: '#d97706', margin: 0, letterSpacing: '-0.02em' }}>{formatCurrency(card.total_value)}</p>
+          <p style={{ fontSize: 17, fontWeight: 900, color: t.accent, margin: 0, letterSpacing: '-0.02em' }}>{formatCurrency(card.total_value)}</p>
         </div>
       </div>
 
@@ -346,14 +357,15 @@ const ItemDetailCard = ({ card }) => {
           <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 8px' }}>Site-wise Present Quantity</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {card.sites_qty?.map((s, i) => (
-              <div key={i} style={{ padding: '6px 12px', background: 'rgba(13,148,136,0.07)', border: '1px solid rgba(13,148,136,0.2)', borderRadius: 10 }}>
-                <p style={{ fontSize: 9, color: '#0d9488', margin: '0 0 2px' }}>{s.site}</p>
+              <div key={i} style={{ padding: '6px 12px', background: `rgba(${t.shadow},0.07)`, border: `1px solid rgba(${t.shadow},0.2)`, borderRadius: 10 }}>
+                <p style={{ fontSize: 9, color: t.accent, margin: '0 0 2px' }}>{s.site}</p>
                 <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{s.qty.toLocaleString('en-IN')} {card.unit}</p>
               </div>
             ))}
-            <div style={{ padding: '6px 12px', background: '#0f172a', borderRadius: 10 }}>
-              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', margin: '0 0 2px' }}>Total</p>
-              <p style={{ fontSize: 12, fontWeight: 800, color: '#fff', margin: 0 }}>{card.total_qty.toLocaleString('en-IN')} {card.unit}</p>
+            {/* Total chip — deep purple */}
+            <div style={{ padding: '6px 12px', background: DEEP_PURPLE, borderRadius: 10, boxShadow: '0 2px 8px rgba(49,46,129,0.3)' }}>
+              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.55)', margin: '0 0 2px' }}>Total</p>
+              <p style={{ fontSize: 12, fontWeight: 900, color: '#fff', margin: 0 }}>{card.total_qty.toLocaleString('en-IN')} {card.unit}</p>
             </div>
           </div>
         </div>
@@ -368,9 +380,10 @@ const ItemDetailCard = ({ card }) => {
                 <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatCurrency(s.value)}</p>
               </div>
             ))}
-            <div style={{ padding: '6px 12px', background: '#0f172a', borderRadius: 10 }}>
-              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', margin: '0 0 2px' }}>Total</p>
-              <p style={{ fontSize: 12, fontWeight: 800, color: '#fff', margin: 0 }}>{formatCurrency(card.total_value)}</p>
+            {/* Total chip — deep purple */}
+            <div style={{ padding: '6px 12px', background: DEEP_PURPLE, borderRadius: 10, boxShadow: '0 2px 8px rgba(49,46,129,0.3)' }}>
+              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.55)', margin: '0 0 2px' }}>Total</p>
+              <p style={{ fontSize: 12, fontWeight: 900, color: '#fff', margin: 0 }}>{formatCurrency(card.total_value)}</p>
             </div>
           </div>
         </div>
