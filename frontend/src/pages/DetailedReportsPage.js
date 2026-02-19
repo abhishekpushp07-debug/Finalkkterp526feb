@@ -291,34 +291,23 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
     <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
       <div style={{ padding:'14px 16px', display:'flex', flexDirection:'column', gap:12 }}>
 
-        {/* Row 1: Date presets */}
-        <div style={{ display:'flex',alignItems:'center',gap:6,flexWrap:'wrap' }}>
-          <CalendarDays style={{ width:13,height:13,color:'#0d9488',flexShrink:0 }}/>
-          {DATE_PRESETS.map(p=>(
-            <button key={p.key} onClick={()=>{
-              setF('datePreset', p.key);
-              if (p.key !== 'custom') { const r=p.get(); setF('date_from',r?.from||''); setF('date_to',r?.to||''); }
-            }} style={accentBtn(filters.datePreset===p.key)}>
-              {p.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Custom date row */}
-        {filters.datePreset === 'custom' && (
-          <div style={{ display:'flex',gap:10,alignItems:'flex-end',flexWrap:'wrap' }}>
-            <div>
-              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>From</label>
-              <input type="date" value={filters.date_from||''} onChange={e=>setF('date_from',e.target.value)}
-                style={{ height:34,padding:'0 10px',fontSize:12,border:'1.5px solid rgba(13,148,136,0.2)',borderRadius:8,outline:'none' }}/>
-            </div>
-            <div>
-              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>To</label>
-              <input type="date" value={filters.date_to||''} onChange={e=>setF('date_to',e.target.value)}
-                style={{ height:34,padding:'0 10px',fontSize:12,border:'1.5px solid rgba(13,148,136,0.2)',borderRadius:8,outline:'none' }}/>
-            </div>
+        {/* Row 1: Period Dropdown */}
+        <div style={{ display:'flex',alignItems:'center',gap:10,flexWrap:'wrap' }}>
+          <label style={{ fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',flexShrink:0 }}>Period</label>
+          <div style={{ minWidth:220 }}>
+            <PeriodDropdown
+              value={filters.periodObj || { key: filters.datePreset, label: 'This FY', from: filters.date_from, to: filters.date_to }}
+              onChange={(r) => setFilters(f => ({ ...f, date_from: r.from||'', date_to: r.to||'', datePreset: r.key, periodObj: r }))}
+              accent={pal.accent}
+              shadow={pal.shadow}
+            />
           </div>
-        )}
+          {filters.date_from && (
+            <span style={{ fontSize:9,fontWeight:700,color:pal.accent,padding:'3px 10px',borderRadius:20,background:`rgba(${pal.shadow},0.08)` }}>
+              {filters.date_from} → {filters.date_to||'Today'}
+            </span>
+          )}
+        </div>
 
         {/* Row 2: Core filters */}
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))', gap:10 }}>
