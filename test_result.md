@@ -325,16 +325,19 @@ frontend:
 metadata:
   created_by: "testing_agent"
   version: "1.0"
-  test_sequence: 0
+  test_sequence: 1
   run_ui: true
 
 test_plan:
   current_focus:
-    - "Company Report Page - KPI #18 Label"
+    - "Part B Grand Total - Label Updates"
+    - "Part B Grand Total - All 12 Clickable Buttons"
+    - "Interest Accrued Modal - Loan Interest Schedule"
+    - "P2 Receivables Modal - P2 Deals Table"
   stuck_tasks:
     - "Company Report Page - KPI #18 Label"
   test_all: false
-  test_priority: "critical_first"
+  test_priority: "high_first"
 
 agent_communication:
   - agent: "testing"
