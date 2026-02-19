@@ -1333,9 +1333,9 @@ async def monthly_review(site_id: str = None, month: str = None, user: dict = De
         "report_name": f"Monthly Review - {sd.strftime('%B %Y')}",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "financial": {"income": sum(r.get("net_amount", 0) for r in receipts), "bills": sum(b.get("total_amount", 0) for b in bills), "expenses": sum(e.get("amount", 0) for e in expenses), "payments": sum(p.get("amount", 0) for p in payments)},
+            "financial": {"income": sum(r.get("net_amount", 0) for r in receipts), "bills": bill_total, "expenses": round(sum(e.get("amount", 0) for e in expenses), 2), "payments": round(sum(p.get("amount", 0) for p in payments), 2)},
             "activity": {"challans": len(challans), "bills": len(bills), "payments": len(payments), "expenses": len(expenses), "receipts": len(receipts)},
-            "insights": [f"Monthly income: ₹{sum(r.get('net_amount',0) for r in receipts):,.0f}", f"Monthly cost: ₹{sum(b.get('total_amount',0) for b in bills) + sum(e.get('amount',0) for e in expenses):,.0f}"]
+            "insights": [f"Monthly income: ₹{sum(r.get('net_amount',0) for r in receipts):,.0f}", f"Monthly bills (excl. transfers): ₹{bill_total:,.0f}", f"DK expenses: ₹{sum(e.get('amount',0) for e in expenses):,.0f}"]
         }
     }
 
