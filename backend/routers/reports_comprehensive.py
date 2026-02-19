@@ -1135,22 +1135,60 @@ async def progress_tracking(user: dict = Depends(get_current_user)):
 
 @router.get("/projects/resource-utilization")
 async def resource_utilization(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 29: Resource Utilization"""
+    """Report 29: Resource Utilization — BOTH cash (payments) AND accrual (bills).
+    Flag: RESOURCE_UTILIZATION_BOTH_BASIS_V2
+    canonical: bills.grand_total (accrual) + payments.amount (cash)
+    """
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
 
-    labour = sum(p.get("amount", 0) for p in payments if p.get("payment_type") == "labour_payment")
-    subcon = sum(p.get("amount", 0) for p in payments if p.get("payment_type") == "subcontractor_payment")
-    supplier = sum(p.get("amount", 0) for p in payments if p.get("payment_type") == "supplier_payment")
+    # CASH basis — payments by type
+    pmts = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    cash_labour  = sum(p.get("amount", 0) for p in pmts if p.get("payment_type") == "labour_payment")
+    cash_subcon  = sum(p.get("amount", 0) for p in pmts if p.get("payment_type") == "subcontractor_payment")
+    cash_supplier= sum(p.get("amount", 0) for p in pmts if p.get("payment_type") == "supplier_payment")
+    cash_total   = sum(p.get("amount", 0) for p in pmts)
+
+    # ACCRUAL basis — bills.grand_total (canonical), excluding site_transfer_bill
+    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    acc_labour   = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "labour_bill")
+    acc_subcon   = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "subcontractor_bill")
+    acc_supplier = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "supplier_bill")
+    acc_total    = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
 
     return {
         "report_name": "Resource Utilization",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"labour_cost": labour, "subcontractor_cost": subcon, "material_cost": supplier, "total": labour + subcon + supplier},
-            "breakdown": [{"type": "Labour", "amount": labour}, {"type": "Subcontractor", "amount": subcon}, {"type": "Material/Supplier", "amount": supplier}],
-            "insights": [f"Total resource cost: ₹{labour + subcon + supplier:,.0f}"]
+            "summary": {
+                "cash_total": round(cash_total, 2),
+                "accrual_total": round(acc_total, 2),
+            },
+            "cash_basis": {
+                "note": "Payments made (cash outflow)",
+                "labour": round(cash_labour, 2),
+                "subcontractor": round(cash_subcon, 2),
+                "material_supplier": round(cash_supplier, 2),
+                "total": round(cash_total, 2),
+                "source": "payments.amount"
+            },
+            "accrual_basis": {
+                "note": "Bills raised (accrual — canonical P&L)",
+                "labour": round(acc_labour, 2),
+                "subcontractor": round(acc_subcon, 2),
+                "material_supplier": round(acc_supplier, 2),
+                "total": round(acc_total, 2),
+                "source": "bills.grand_total WHERE bill_type != site_transfer_bill"
+            },
+            "breakdown": [
+                {"type": "Labour",            "cash": round(cash_labour, 2),   "accrual": round(acc_labour, 2)},
+                {"type": "Subcontractor",     "cash": round(cash_subcon, 2),   "accrual": round(acc_subcon, 2)},
+                {"type": "Material/Supplier", "cash": round(cash_supplier, 2), "accrual": round(acc_supplier, 2)},
+            ],
+            "insights": [
+                f"Cash paid: ₹{cash_total:,.0f}",
+                f"Bills accrued: ₹{acc_total:,.0f} (canonical P&L, excl. site transfers)"
+            ]
         }
     }
 
