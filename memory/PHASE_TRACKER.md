@@ -156,16 +156,16 @@ Audited in moon landing session (Dec 2025). All use canonical sources.
 
 ---
 
-## Phase 6: Module Hardening
+## Phase 6: Module Hardening ✅ COMPLETE
 
 | Module | Status | Notes |
 |--------|--------|-------|
 | Budget Module | ✅ COMPLETE | Fully built + tested |
-| FD/BG Reports | ✅ AUDITED | |
+| FD/BG Reports | ✅ AUDITED | Correct: fd_master, bg_master, bg_charges. bg_charges register may be incomplete data (not code bug) |
 | Site Transfer KPIs | ✅ AUDITED | |
-| Roznamcha Reports | ✅ AUDITED | |
-| Salary CTC Reports | ⬜ PENDING | |
-| Work Programme | ⬜ PENDING | |
+| Roznamcha Reports | ✅ AUDITED | site-expenses.tiles.total_spent = canonical amount |
+| Salary CTC Reports | ✅ AUDITED | Uses salary_slips (correct). CTC≠payments by design |
+| Work Programme | ✅ AUDITED | Uses WP-specific collections only, no P&L calculations |
 
 ---
 
