@@ -37,6 +37,12 @@ FLAG_REGISTRY: dict = {
     "PROJECT_COST_ANALYSIS_CANONICAL_V2":     ("ENABLED",  "R27: grand_total + site_transfer_bill excluded + salary excluded from DK", "2025-12-01"),
     "WEEKLY_SUMMARY_CANONICAL_V2":            ("ENABLED",  "R35: grand_total + site_transfer_bill excluded + salary excluded from DK", "2025-12-01"),
     "MONTHLY_REVIEW_CANONICAL_V2":            ("ENABLED",  "R36: grand_total + site_transfer_bill excluded + salary excluded from DK", "2025-12-01"),
+    # ── Phase 9-15: Legacy + Site Transfer + P2 + Roznamcha (Dec 2025) ──────────
+    "LEGACY_SITE_PROFIT_CANONICAL_V2":        ("ENABLED",  "Legacy site-profit: now uses profit_engine (grand_total, salary_payments, excl transfers)", "2025-12-01"),
+    "LEGACY_DUES_SUMMARY_CANONICAL_V2":       ("ENABLED",  "Legacy dues-summary: grand_total + opening_balance + excl site_transfer_bill", "2025-12-01"),
+    "LEGACY_PARTY_OUTSTANDING_CANONICAL_V2":  ("ENABLED",  "Legacy party-outstanding: grand_total + opening_balance + excl site_transfer_bill", "2025-12-01"),
+    "LEGACY_BILL_REGISTER_TOTAL_V2":          ("ENABLED",  "Legacy bill-register: total uses grand_total", "2025-12-01"),
+    "LEGACY_EXPORT_DUES_CANONICAL_V2":        ("ENABLED",  "Legacy Excel/PDF dues export: grand_total + excl site_transfer_bill", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 }
