@@ -1082,24 +1082,30 @@ async def project_cost(project_id: str = None, period: str = "fy", from_date: st
     """Report 27: Project Cost Analysis"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("bill_date", sd, ed)}
+    q = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}
     if project_id: q["project_id"] = project_id
     bills = await db.bills.find(q, {"_id": 0}).to_list(10000)
-    eq = {"company_id": cid, **_date_filter("expense_date", sd, ed)}
+    eq = {"company_id": cid, "expense_type": {"$ne": "salary"}, **_date_filter("expense_date", sd, ed)}
     if project_id: eq["project_id"] = project_id
     expenses = await db.expenses.find(eq, {"_id": 0}).to_list(10000)
 
-    by_type = _group_by(bills, "bill_type")
+    by_type = defaultdict(lambda: {"count": 0, "amount": 0})
+    for b in bills:
+        k = b.get("bill_type", "other")
+        by_type[k]["count"] += 1
+        by_type[k]["amount"] += b.get("grand_total", b.get("total_amount", 0))
     by_category = _group_by(expenses, "category", "amount")
 
+    total_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+    total_expenses = sum(e.get("amount", 0) for e in expenses)
     return {
         "report_name": "Project Cost Analysis",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_bills": sum(b.get("total_amount", 0) for b in bills), "total_expenses": sum(e.get("amount", 0) for e in expenses), "total_cost": sum(b.get("total_amount", 0) for b in bills) + sum(e.get("amount", 0) for e in expenses)},
+            "summary": {"total_bills": round(total_bills, 2), "total_expenses": round(total_expenses, 2), "total_cost": round(total_bills + total_expenses, 2)},
             "by_bill_type": [{"type": k, **v} for k, v in by_type.items()],
             "by_expense_category": [{"category": k, **v} for k, v in by_category.items()],
-            "insights": [f"Total cost: ₹{sum(b.get('total_amount',0) for b in bills) + sum(e.get('amount',0) for e in expenses):,.0f}"]
+            "insights": [f"Total cost: ₹{total_bills + total_expenses:,.0f} (site_transfer_bills excluded, salary from Salary Module)"]
         }
     }
 
