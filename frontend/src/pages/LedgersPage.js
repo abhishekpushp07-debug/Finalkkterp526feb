@@ -119,23 +119,32 @@ const LedgersPage = () => {
   const [loading, setLoading]             = useState(false);
   const [exporting, setExporting]         = useState(false);
 
-  // ── Party search ───────────────────────────────────────────────────────
-  const searchParties = useCallback(async (q, type) => {
+  // ── Party search — passes site filter so only parties with activity in selected sites show ──
+  const searchParties = useCallback(async (q, type, siteIds) => {
     setPartyLoading(true);
     try {
-      const r = await api.get('/api/masters/smart/parties', {
-        params: { party_type: type, limit: 80, ...(q ? { search: q } : {}) }
-      });
+      const params = { party_type: type, limit: 80 };
+      if (q)                  params.search   = q;
+      if (siteIds?.length)    params.site_ids = siteIds.join(',');
+      const r = await api.get('/api/masters/smart/parties', { params });
       setParties(r.data?.parties || []);
     } catch { toast.error('Failed to load parties'); }
     finally { setPartyLoading(false); }
   }, []);
 
-  useEffect(() => { searchParties('', partyType); setLedger(null); setSelectedPartyId(''); }, [partyType]);
+  // Re-load party list when category OR site filter changes
   useEffect(() => {
-    const t = setTimeout(() => searchParties(search, partyType), 220);
+    setSearch('');
+    setLedger(null);
+    setSelectedPartyId('');
+    searchParties('', partyType, selectedSiteIds);
+  }, [partyType, selectedSiteIds]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Debounced search — also passes current siteIds
+  useEffect(() => {
+    const t = setTimeout(() => searchParties(search, partyType, selectedSiteIds), 220);
     return () => clearTimeout(t);
-  }, [search, partyType]);
+  }, [search, partyType, selectedSiteIds]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Preset selection ───────────────────────────────────────────────────
   const selectPreset = (key) => {
