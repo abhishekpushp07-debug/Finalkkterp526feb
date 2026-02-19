@@ -405,11 +405,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Bills Report Detail View with Filters (Feb 2026)"
+    - "Company Report Page - KPI #18 Label"
+    - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
   stuck_tasks:
     - "Company Report Page - KPI #18 Label"
     - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
-    - "Bills Report Detail View with Filters (Feb 2026)"
   test_all: false
   test_priority: "high_first"
 
