@@ -1,0 +1,1185 @@
+{
+  "run_at": "2026-02-19T21:36:23.996383+00:00",
+  "total": 168,
+  "passed": 131,
+  "warned": 30,
+  "failed": 7,
+  "results": [
+    {
+      "phase": 1,
+      "endpoint": "/api/health",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 1,
+      "endpoint": "/api/auth/users",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 1,
+      "endpoint": "/api/auth/me",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 1,
+      "endpoint": "/api/auth/pending-employees",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 1,
+      "endpoint": "/api/companies",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/sites",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/sites/63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "FAIL",
+      "http": 405,
+      "note": "Method Not Allowed"
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/parties",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/parties?party_type=supplier",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/parties?party_type=staff",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/parties/3fe79287-58a9-4b64-94ce-b4e41daa793f",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/items",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/items/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
+      "status": "FAIL",
+      "http": 405,
+      "note": "Method Not Allowed"
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/bank-accounts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/bank-accounts/92208d55-b564-481d-9d01-fe1930239999",
+      "status": "FAIL",
+      "http": 405,
+      "note": "Method Not Allowed"
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/designations",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/smart/parties",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/smart/sites",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/smart/items",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/smart/parties?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/payment-types",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 2,
+      "endpoint": "/api/masters/projects",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/bills",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/bills?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/bills?party_id=c68abd7f-e0d9-4962-96de-c1ef149b959f",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/bills?bill_type=supplier_bill",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/bills/25698ef5-9ff1-47dd-b511-162f707a4458",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/payments",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/payments?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/payments/7b19e33b-cb25-4a49-b5a0-4884ce719096",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/challans",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/challans?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/govt-receipts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/govt-receipts/76e6d4ef-5a20-43b5-95d1-499f61fed7c9",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/expenses?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 3,
+      "endpoint": "/api/check-doc-types",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/inventory/stock",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/inventory/stock?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/inventory/transactions",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/inventory/grn?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "FAIL",
+      "http": 405,
+      "note": "Method Not Allowed"
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/stock-count/sessions",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/stock-count/sessions?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/inventory/stock/63bccd10-6d26-4d2a-b368-1964586759dd/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 4,
+      "endpoint": "/api/inventory/ledger/63bccd10-6d26-4d2a-b368-1964586759dd/6f3cf001-0742-40b2-bcdd-3f2c1de4d7a4",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/home-kpis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/staff",
+      "status": "FAIL",
+      "http": 405,
+      "note": "Method Not Allowed"
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/templates",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/slips",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/payments",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/reports/salary-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/reports/site-cost-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/reports/staff-ledger-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/reports/payment-status",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/reports/designation-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/reports/total-report",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/slips/fcf5cfab-05a7-4d61-8505-87a081af12fa",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/ctc-reports/site-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/ctc-reports/month-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 5,
+      "endpoint": "/api/salary-v2/ctc-reports/period-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/lenders",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/pnl-interest",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/5c48b6ea-5407-40ea-ae40-e0162455ad9d",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/5c48b6ea-5407-40ea-ae40-e0162455ad9d/schedule",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/5c48b6ea-5407-40ea-ae40-e0162455ad9d/disbursements",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/5c48b6ea-5407-40ea-ae40-e0162455ad9d/payments",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 6,
+      "endpoint": "/api/loans-v2/5c48b6ea-5407-40ea-ae40-e0162455ad9d/audit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha/wallets",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha/expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha/expense-categories",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha/wallets/63875d8d-56e8-4220-9658-a7b15f211eca",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha/ledger/63875d8d-56e8-4220-9658-a7b15f211eca",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha-reports/wallet-balances",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha-reports/transfers-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha-reports/site-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha-reports/staff-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 7,
+      "endpoint": "/api/roznamcha-reports/pending-expenses",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg/fd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg/bg",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg/fd/71e8ea69-bac1-4fe0-a638-a05a887955d1",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg/bg/ee789f94-ec36-4097-9a47-5d38356bc84c",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg/bg/ee789f94-ec36-4097-9a47-5d38356bc84c/charges",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg-reports/fd-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg-reports/fd-maturity",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg-reports/fd-ledger",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg-reports/bg-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg-reports/bg-charges",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 8,
+      "endpoint": "/api/fd-bg-reports/fd-bg-linked",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2/deals",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2/receipts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2/dashboard",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2/supplier-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2/deals/a619f786-c6ff-4a05-9692-3022374c2573",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2-reports/deal-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2-reports/pending",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2-reports/receipts",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 9,
+      "endpoint": "/api/p2-reports/commission-cost",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers/available-stock/63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers/accounting/income-from-transfers",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers/accounting/cost-from-transfers",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers/accounting/transfer-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers/accounting/valuation-report",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfers/7a5c3868-6054-4aae-913e-c35508156bff",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-reports/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-reports/in-transit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-reports/register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-reports/value-impact",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-kpi/1-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-kpi/2-site-volume",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-kpi/3-item-register",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 10,
+      "endpoint": "/api/site-transfer-kpi/7-ageing",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-income/entries",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-income/sources",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-income/reports/source-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-income/reports/all-source",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-income/reports/ledger",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-income/entries/0728a48b-baa4-4312-9722-d2587d6b9757",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 11,
+      "endpoint": "/api/other-expenses/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 12,
+      "endpoint": "/api/finance/loans",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 12,
+      "endpoint": "/api/finance/loan-summary",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 13,
+      "endpoint": "/api/outstanding/payables",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 13,
+      "endpoint": "/api/outstanding/receivables",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 13,
+      "endpoint": "/api/outstanding/summary",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme/stages",
+      "status": "FAIL",
+      "http": 422,
+      "note": "[{'type': 'missing', 'loc': ['query', 'site_id'], 'msg': 'Field required', 'input': None, 'url': 'https://errors.pydantic.dev/2.12/v/missing'}]"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme/site-config",
+      "status": "FAIL",
+      "http": 422,
+      "note": "[{'type': 'missing', 'loc': ['query', 'site_id'], 'msg': 'Field required', 'input': None, 'url': 'https://errors.pydantic.dev/2.12/v/missing'}]"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme/sites/63bccd10-6d26-4d2a-b368-1964586759dd/stages",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme/sites/63bccd10-6d26-4d2a-b368-1964586759dd/schedule-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme/sites/63bccd10-6d26-4d2a-b368-1964586759dd/timeline-grid",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme/site-stages-dropdown/63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/S1-stock-vs-planned?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/S2-upcoming-need?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/S3-availability-risk?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/S4-movement-variance?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/S5-excess-stock?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/T1-planned-vs-achieved?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/T2-slippage?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/M1-target-vs-executed?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/M2-material-by-stage?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/M3-monthly-trend?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/R1-stage-stock-summary?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/R2-stage-material-inflow?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 14,
+      "endpoint": "/api/work-programme-reports/R3-stage-consumption-vs-target?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/simple-reports/company/net-profit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/simple-reports/company/gross-profit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/simple-reports/company/detailed-analysis",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/reports/financial/profitability",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/reports/financial/outstanding-payables",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/reports/parties/ledger/c68abd7f-e0d9-4962-96de-c1ef149b959f",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/expense-reports/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/detailed-reports/bills",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/detailed-reports/total-expense",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/detailed-reports/loans",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/site-transfer-reports/summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/p2-reports/deal-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/fd-bg-reports/fd-summary",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/salary-v2/ctc-reports/site-wise",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 15,
+      "endpoint": "/api/reports/site-profit",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/payment-types",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/profit-settings",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/dashboard/summary",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/dashboard/kpis",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/budget/categories",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/budget/monthly?month=2026-02-01",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/backup/list",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/real-stock-status/current",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    },
+    {
+      "phase": 20,
+      "endpoint": "/api/audit-trail",
+      "status": "WARN",
+      "http": 404,
+      "note": "No data: Not Found"
+    }
+  ]
+}
