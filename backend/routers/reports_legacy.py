@@ -134,21 +134,24 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
 
 @router.get("/reports/party-outstanding")
 async def report_party_outstanding(party_type: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """CANONICAL FIX: grand_total + opening_balance + excludes site_transfer_bill.
+    Flag: LEGACY_PARTY_OUTSTANDING_CANONICAL_V2"""
     company_id = user["company_id"]
     party_q = {"company_id": company_id, "status": "active"}
     if party_type: party_q["party_type"] = party_type
     parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
     results = []
     for p in parties:
-        bills = await db.bills.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "total_amount": 1}).to_list(1000)
+        # CANONICAL: grand_total, exclude site_transfer_bill
+        bills    = await db.bills.find({"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
         payments = await db.payments.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "amount": 1}).to_list(1000)
-        billed = sum(b.get("total_amount", 0) for b in bills)
-        paid = sum(x.get("amount", 0) for x in payments)
-        opening = p.get("opening_balance", 0)
-        if p.get("opening_balance_type") == "dr": opening = -opening
+        billed  = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+        paid    = sum(x.get("amount", 0) for x in payments)
+        ob_type = p.get("opening_balance_type", "")
+        opening = p.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
         outstanding = opening + billed - paid
         if abs(outstanding) > 0:
-            results.append({"party_id": p["id"], "party_name": p["name"], "party_type": p.get("party_type", ""), "outstanding": outstanding})
+            results.append({"party_id": p["id"], "party_name": p["name"], "party_type": p.get("party_type", ""), "billed": billed, "paid": paid, "outstanding": outstanding})
     results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
     return {"parties": results, "total_payable": sum(r["outstanding"] for r in results if r["outstanding"] > 0), "total_receivable": abs(sum(r["outstanding"] for r in results if r["outstanding"] < 0))}
 
