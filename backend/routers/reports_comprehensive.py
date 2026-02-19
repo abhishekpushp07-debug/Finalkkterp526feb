@@ -1234,10 +1234,11 @@ async def subcontractor_performance(period: str = "fy", from_date: str = None, t
 
     data = []
     for s in subcons:
-        sb = sum(b.get("total_amount", 0) for b in bills if b.get("party_id") == s["id"])
+        sb = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("party_id") == s["id"])
         sp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == s["id"])
-        if sb or sp:
-            data.append({"name": s["name"], "billed": sb, "paid": sp, "outstanding": sb - sp})
+        ob = s.get("opening_balance", 0) * (1 if s.get("opening_balance_type") not in ("credit", "cr") else -1)
+        if sb or sp or abs(ob) > 0:
+            data.append({"name": s["name"], "billed": sb, "paid": sp, "opening_balance": ob, "outstanding": sb - sp + ob})
 
     return {
         "report_name": "Subcontractor Performance",
