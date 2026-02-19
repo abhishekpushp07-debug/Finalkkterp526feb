@@ -28,7 +28,7 @@ api.interceptors.request.use(c => {
 // selectedIds = ['a','b']  → multi-item
 // Items always come from COMPANY master — never filtered by site
 // ─────────────────────────────────────────────────────────────────────────────
-const ItemMultiPicker = ({ selectedIds, onChange }) => {
+const ItemMultiPicker = ({ selectedIds, onChange, siteIds = [] }) => {
   const [open,    setOpen]    = useState(false);
   const [query,   setQuery]   = useState('');
   const [items,   setItems]   = useState([]);
@@ -42,21 +42,25 @@ const ItemMultiPicker = ({ selectedIds, onChange }) => {
     return () => document.removeEventListener('mousedown', cb);
   }, []);
 
-  // load items from company master
+  // load items — from company master, filtered by selected sites if any
   const fetchItems = useCallback(async (q = '') => {
     setLoading(true);
     try {
-      const res = await api.get('/api/inventory/items-company', { params: q ? { search: q } : {} });
+      const params = {};
+      if (q) params.search = q;
+      if (siteIds.length) params.site_ids = siteIds.join(',');
+      const res = await api.get('/api/inventory/items-company', { params });
       setItems(res.data?.items || []);
     } catch {
       setItems([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [siteIds]);
 
-  // fetch on open
+  // fetch on open, and refresh when site selection changes
   useEffect(() => { if (open) fetchItems(''); }, [open, fetchItems]);
+  useEffect(() => { fetchItems(''); }, [siteIds, fetchItems]);
 
   // debounced search
   useEffect(() => {
