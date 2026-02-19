@@ -1682,27 +1682,37 @@ const CompanyReportPage = () => {
   );
 
   const MetricGrid = ({ rows, textColor = '#1e293b', onDrill }) => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '12px 10px' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '10px 10px' }}>
       {rows.map((d, j) => {
-        const clickable = onDrill && d.field;
-        return (
-          <div key={j}
-            onClick={clickable ? () => onDrill(d.field) : undefined}
-            style={{
-              ...(j < 6 ? { paddingBottom: 10, borderBottom: '1px solid rgba(0,0,0,0.06)' } : {}),
-              cursor: clickable ? 'pointer' : 'default',
-              borderRadius: clickable ? 8 : 0,
-              padding: clickable ? '6px 8px' : undefined,
-              transition: 'background 0.15s',
-            }}
-            onMouseEnter={e => { if (clickable) e.currentTarget.style.background = 'rgba(0,0,0,0.04)'; }}
-            onMouseLeave={e => { if (clickable) e.currentTarget.style.background = 'transparent'; }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3 }}>
-              <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: 600, margin: 0 }}>{d.l}</p>
-              {clickable && <ChevronRight style={{ width: 9, height: 9, color: '#94a3b8', flexShrink: 0 }} />}
+        const clickable = !!(onDrill && d.field);
+        const content = (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginBottom: 3 }}>
+              <p style={{ fontSize: 9, color: clickable ? '#0d9488' : '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: clickable ? 700 : 600, margin: 0 }}>{d.l}</p>
+              {clickable && <ChevronRight style={{ width: 8, height: 8, color: '#0d9488', flexShrink: 0 }} />}
             </div>
             <p style={{ fontSize: 12, fontWeight: 800, color: d.c || textColor, margin: 0 }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v || 0)}</p>
+          </>
+        );
+        if (clickable) {
+          return (
+            <button key={j} type="button" onClick={() => onDrill(d.field)}
+              style={{
+                padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(13,148,136,0.15)',
+                background: 'rgba(13,148,136,0.03)', cursor: 'pointer', textAlign: 'left',
+                transition: 'all 0.15s', width: '100%',
+                ...(j < 6 ? { borderBottom: '1px solid rgba(13,148,136,0.1)' } : {}),
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background='rgba(13,148,136,0.08)'; e.currentTarget.style.borderColor='rgba(13,148,136,0.3)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background='rgba(13,148,136,0.03)'; e.currentTarget.style.borderColor='rgba(13,148,136,0.15)'; }}
+            >
+              {content}
+            </button>
+          );
+        }
+        return (
+          <div key={j} style={{ padding: '8px 10px', ...(j < 6 ? { borderBottom: '1px solid rgba(0,0,0,0.06)' } : {}) }}>
+            {content}
           </div>
         );
       })}
