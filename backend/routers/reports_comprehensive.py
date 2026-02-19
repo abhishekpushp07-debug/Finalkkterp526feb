@@ -582,6 +582,9 @@ async def outstanding_payables(
     bills    = await db.bills.find(bq, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1, "bill_type": 1}).to_list(10000)
     payments = await db.payments.find(pq, {"_id": 0, "party_id": 1, "amount": 1, "party_type": 1}).to_list(10000)
     pm       = await _party_map(cid)
+    # Fetch party records to get opening_balance
+    parties_list = await db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(5000)
+    opening_map  = {p["id"]: p for p in parties_list}
 
     paid_per_party   = defaultdict(float)
     billed_per_party = defaultdict(lambda: {"total": 0.0, "bill_type": ""})
@@ -597,16 +600,20 @@ async def outstanding_payables(
     for pid in set(list(billed_per_party.keys()) + list(paid_per_party.keys())):
         billed = billed_per_party[pid]["total"] if pid in billed_per_party else 0
         paid   = paid_per_party.get(pid, 0)
-        bal    = billed - paid
+        prec   = opening_map.get(pid, {})
+        ob_type = prec.get("opening_balance_type", "")
+        ob     = prec.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
+        bal    = billed - paid + ob
         if bal > 0:
             pinfo = pm.get(pid, {})
             outstanding.append({
-                "party_id":   pid,
-                "party_name": pinfo.get("name", "Unknown"),
-                "party_type": pinfo.get("party_type", billed_per_party[pid].get("bill_type", "")),
-                "billed":     round(billed, 2),
-                "paid":       round(paid, 2),
-                "outstanding": round(bal, 2),
+                "party_id":       pid,
+                "party_name":     pinfo.get("name", "Unknown"),
+                "party_type":     pinfo.get("party_type", billed_per_party[pid].get("bill_type", "")),
+                "billed":         round(billed, 2),
+                "paid":           round(paid, 2),
+                "opening_balance": round(ob, 2),
+                "outstanding":    round(bal, 2),
             })
 
     total_outstanding = sum(o["outstanding"] for o in outstanding)
