@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-02-19T20:53:30.504990+00:00",
+  "run_at": "2026-02-19T20:56:18.721044+00:00",
   "company": "5524",
   "total": 27,
-  "passed": 20,
-  "failed": 5,
+  "passed": 23,
+  "failed": 2,
   "results": [
     {
       "test": "Salary CTC gross vs salary_payments canonical total",
@@ -39,19 +39,19 @@
     },
     {
       "test": "Roznamcha: canonical roznamcha_expenses.amount vs site-expenses tiles total",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": 3000.0,
-      "actual": 1,
-      "diff": 2999.0,
+      "actual": 3000.0,
+      "diff": 0.0,
       "note": "roznamcha_expenses is the canonical P&L source"
     },
     {
-      "test": "Net Revenue (manual DB sum vs D3 gross_profit back-calc)",
-      "status": "FAIL",
-      "expected": 6588749.97,
-      "actual": 6103957.5,
-      "diff": 484792.47,
-      "note": "gross_profit + bills + non_sup + dk = revenue"
+      "test": "Net Receipts (manual DB vs back-calc from gross_profit)",
+      "status": "PASS",
+      "expected": 6370000.0,
+      "actual": 6370000.0,
+      "diff": 0.0,
+      "note": "gross_profit = net_receipts - bills - non_sup - overhead (other_income is excluded from gross_profit)"
     },
     {
       "test": "External bills total: FY-filtered manual vs R2 (FY period)",
@@ -95,10 +95,10 @@
     },
     {
       "test": "Gross Profit (manual formula vs D3.tiles)",
-      "status": "FAIL",
-      "expected": -55728750.03,
+      "status": "PASS",
+      "expected": -56213542.5,
       "actual": -56213542.5,
-      "diff": 484792.47,
+      "diff": 0.0,
       "note": ""
     },
     {
