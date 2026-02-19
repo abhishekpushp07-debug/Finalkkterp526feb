@@ -599,6 +599,26 @@ const ExpenseAggregateModal = ({ kpi, onClose }) => {
               </span>
             </div>
           </div>
+
+          {/* 9th info card — excluded supplier payments */}
+          {(eb.supplier_payments_excl||0) > 0 && (
+            <div style={{borderRadius:14,background:'linear-gradient(145deg,#f8fafc,#f1f5f9)',border:'1.5px dashed #cbd5e1',padding:'12px 14px'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  <span style={{fontSize:16}}>ℹ️</span>
+                  <div>
+                    <p style={{fontSize:12,fontWeight:800,color:'#475569',margin:0}}>Supplier Payments (Info Only)</p>
+                    <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>Excluded from Total Expense — already counted in Bills above</p>
+                  </div>
+                </div>
+                <p style={{fontSize:15,fontWeight:900,color:'#64748b',margin:0}}>{fmt(eb.supplier_payments_excl)}</p>
+              </div>
+              <div style={{height:4,borderRadius:2,background:'#e2e8f0',overflow:'hidden'}}>
+                <div style={{height:'100%',width:'100%',borderRadius:2,background:'repeating-linear-gradient(90deg,#94a3b8 0,#94a3b8 8px,transparent 8px,transparent 16px)'}}/>
+              </div>
+              <p style={{fontSize:9,color:'#94a3b8',margin:'6px 0 0',textAlign:'center',fontStyle:'italic'}}>Supplier payments are the cash settlement of supplier bills — showing both would double-count the expense</p>
+            </div>
+          )}
           <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',paddingBottom:4}}>All active sites · {eb.period?.from} – {eb.period?.to}</p>
         </div>
       </div>
