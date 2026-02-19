@@ -1911,38 +1911,49 @@ async def partb_drilldown(
             "mode": p.get("payment_mode", "—").title(),
             "status": p.get("checked_status", "—"),
         } for p in pays]
-        meta["label"] = "Payment to Parties — Cash Payments Made"
-        meta["formula"] = "SUM(payments.amount) WHERE site IN target AND date IN period"
+        meta["label"] = "Non-Supplier Payments — Labour, Subcontractors, Staff (Suppliers excluded)"
+        meta["formula"] = "SUM(payments.amount) WHERE party_type ≠ supplier AND site IN target AND date IN period"
         meta["total"] = round(sum(r["amount"] for r in rows), 2)
         meta["columns"] = ["ref", "date", "party", "site", "amount", "type", "mode", "status"]
 
     elif field == "other_cost":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        # DK expenses (all categories)
         exps = await db.expenses.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
              "expense_date": {"$gte": df, "$lte": dt}},
             {"_id": 0, "expense_no": 1, "expense_date": 1, "amount": 1,
              "category": 1, "expense_type": 1, "site_id": 1, "description": 1}
         ).sort("expense_date", -1).to_list(1000)
+        # Wallet/Roznamcha
         roz = await db.roznamcha_expenses.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
              "expense_date": {"$gte": df, "$lte": dt}},
             {"_id": 0, "expense_date": 1, "amount": 1, "category": 1,
              "site_id": 1, "paid_to": 1, "wallet_name": 1}
         ).sort("expense_date", -1).to_list(1000)
+        # P2 Commission (site-tagged)
+        p2_comm = await db.p2_deals.find(
+            {"company_id": cid, "site_id": {"$in": target_sites}},
+            {"_id": 0, "deal_no": 1, "deal_date": 1, "commission_amount": 1, "site_id": 1, "party_name": 1}
+        ).sort("deal_date", -1).to_list(1000)
         rows = (
             [{"ref": e.get("expense_no", "DK"), "date": e["expense_date"],
               "desc": e.get("description") or e.get("category", "Daily Kharch"),
               "site": site_map.get(e.get("site_id", ""), "—"),
-              "amount": e.get("amount", 0), "source": "Daily Kharch"} for e in exps]
+              "amount": e.get("amount", 0), "source": e.get("expense_type","DK").replace("_"," ").title()} for e in exps]
           + [{"ref": "WALLET", "date": r["expense_date"],
               "desc": r.get("paid_to") or r.get("category", "Roznamcha"),
               "site": site_map.get(r.get("site_id", ""), "—"),
               "amount": r.get("amount", 0), "source": "Roznamcha"} for r in roz]
+          + [{"ref": p.get("deal_no","P2"), "date": p.get("deal_date","—"),
+              "desc": f"P2 Commission — {p.get('party_name','?')}",
+              "site": site_map.get(p.get("site_id",""),"—"),
+              "amount": p.get("commission_amount",0), "source": "P2 Commission"} for p in p2_comm]
         )
         rows.sort(key=lambda x: x["date"], reverse=True)
-        meta["label"] = "Other Cost — Daily Kharch + Roznamcha/Wallet Expenses"
-        meta["formula"] = "SUM(expenses.amount) + SUM(roznamcha_expenses.amount) WHERE site IN target AND date IN period"
+        meta["label"] = "Other Expense — DK + Salary + Roznamcha + P2 Commission (Other Expenses Module)"
+        meta["formula"] = "SUM(expenses) + SUM(roznamcha) + SUM(p2 commission) WHERE site IN target AND date IN period"
         meta["total"] = round(sum(r["amount"] for r in rows), 2)
         meta["columns"] = ["ref", "date", "desc", "site", "amount", "source"]
 
