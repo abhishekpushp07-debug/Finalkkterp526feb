@@ -485,8 +485,6 @@ async def phase6_module_hardening(cid):
 
     print("\n📌 Block 3: Roznamcha — source integrity")
     roz_canonical = await manual_roznamcha(cid)
-    # The site-expenses report shows canonical roznamcha expenses (not wallet balance)
-    roz_site = await get("/api/roznamcha-reports/site-expenses")
     roz_tiles_total = roz_site.get("tiles", {}).get("total_expenses", roz_site.get("tiles", {}).get("total", 0))
     if roz_canonical > 0 or roz_tiles_total > 0:
         record("Roznamcha: canonical roznamcha_expenses.amount vs site-expenses tiles total",
