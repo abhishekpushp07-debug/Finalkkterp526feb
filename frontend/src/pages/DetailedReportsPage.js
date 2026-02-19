@@ -590,6 +590,7 @@ const defaultFilters = () => {
            bill_types:[], party_ids:[], party_types:[], payment_modes:[], challan_status:[],
            expense_types:[], categories:[], staff_ids:[], month:'', income_sources:[],
            source_sites:[], dest_sites:[], statuses:[], item_ids:[], txn_types:[],
+           p2_txn_type:'deals', loan_txn_type:'loans', loan_statuses:[], fd_bg_type:'all',
            amount_min:null, amount_max:null, keyword:'' };
 };
 
