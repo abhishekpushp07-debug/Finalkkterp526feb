@@ -115,7 +115,117 @@ async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[s
         stocks = [s for s in stocks if s.get("quantity", 0) <= s.get("reorder_level", 0) and s.get("reorder_level", 0) > 0]
     return {"stocks": stocks, "total": len(stocks)}
 
-@router.get("/inventory/stock-ledger/{item_id}")
+@router.get("/inventory/stock-ledger-multi")
+async def get_stock_ledger_multi(
+    item_ids: Optional[str] = None,       # comma-separated item IDs; None = all items
+    site_id: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    txn_type: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Multi-item stock ledger — supports All / Single / Multiple item IDs."""
+    cid = user["company_id"]
+
+    # Resolve item IDs and their names
+    if item_ids and item_ids.strip().lower() not in ("", "all"):
+        ids_list = [i.strip() for i in item_ids.split(",") if i.strip()]
+        items_docs = await db.items.find({"id": {"$in": ids_list}, "company_id": cid}, {"_id": 0}).to_list(500)
+    else:
+        items_docs = await db.items.find({"company_id": cid}, {"_id": 0}).to_list(500)
+        ids_list = [i["id"] for i in items_docs]
+
+    id_to_item   = {i["id"]: i for i in items_docs}
+    id_to_name   = {i["id"]: i.get("name", "") for i in items_docs}
+    all_names    = list(id_to_name.values())
+
+    # Build ledger query
+    query: dict = {
+        "company_id": cid,
+        "$or": [{"items.item_id": {"$in": ids_list}}, {"items.item_name": {"$in": all_names}}]
+    }
+    if site_id:
+        sids = [s.strip() for s in site_id.split(",") if s.strip()]
+        query["site_id"] = {"$in": sids} if len(sids) > 1 else sids[0]
+    if from_date: query["txn_date"] = {"$gte": from_date}
+    if to_date:   query.setdefault("txn_date", {})["$lte"] = to_date
+    if txn_type:  query["txn_type"] = txn_type
+
+    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(20000)
+
+    # Bulk-fetch site names
+    site_ids_seen = {t.get("site_id") for t in txns if t.get("site_id")}
+    site_map = {s["id"]: s["name"] for s in
+                await db.sites.find({"id": {"$in": list(site_ids_seen)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+                } if site_ids_seen else {}
+
+    IN_TYPES  = {"grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in", "bill_receive"}
+    OUT_TYPES = {"consumption", "transfer_out", "adjustment_minus", "return_out", "issue"}
+
+    # Build per-item running balances
+    running: dict = {}   # item_id -> running qty
+    entries = []
+
+    for t in txns:
+        for line in t.get("items", []):
+            lid  = line.get("item_id", "")
+            lnm  = line.get("item_name", "")
+            # Match by id or name
+            matched_id = lid if lid in ids_list else None
+            if not matched_id:
+                matched_id = next((i for i in ids_list if id_to_name.get(i) == lnm), None)
+            if not matched_id:
+                continue
+            qty    = abs(line.get("quantity", 0))
+            is_in  = t["txn_type"] in IN_TYPES
+            is_out = t["txn_type"] in OUT_TYPES
+            inbound  = qty if is_in  else 0
+            outbound = qty if is_out else 0
+            running[matched_id] = running.get(matched_id, 0) + inbound - outbound
+            entries.append({
+                "item_id":   matched_id,
+                "item_name": id_to_name.get(matched_id, lnm),
+                "item_unit": id_to_item.get(matched_id, {}).get("unit", line.get("unit", "nos")),
+                "date":      t["txn_date"],
+                "txn_type":  t["txn_type"],
+                "txn_no":    t.get("txn_no", ""),
+                "site_id":   t.get("site_id", ""),
+                "site_name": site_map.get(t.get("site_id", ""), ""),
+                "description": t.get("remarks", ""),
+                "qty_in":    round(inbound, 3),
+                "qty_out":   round(outbound, 3),
+                "running_balance": round(running[matched_id], 3),
+                "rate":      line.get("rate", 0),
+                "amount":    round(qty * line.get("rate", 0), 2),
+                "checked_status": t.get("checked_status", "unchecked"),
+            })
+
+    # Stock summary per item
+    stock_agg = await db.inventory_stock.aggregate([
+        {"$match": {"company_id": cid, "$or": [{"item_id": {"$in": ids_list}}, {"item_name": {"$in": all_names}}]}},
+        {"$group": {"_id": {"$ifNull": ["$item_id", "$item_name"]}, "total_qty": {"$sum": "$quantity"}, "unit": {"$first": "$unit"}}}
+    ]).to_list(500)
+    stock_map = {s["_id"]: s for s in stock_agg}
+
+    items_summary = [
+        {
+            "item_id":    iid,
+            "item_name":  id_to_name.get(iid, iid),
+            "unit":       id_to_item.get(iid, {}).get("unit", stock_map.get(iid, {}).get("unit", "nos")),
+            "total_stock": round(stock_map.get(iid, {}).get("total_qty", 0), 3),
+        }
+        for iid in ids_list
+    ]
+
+    return {
+        "items_summary": items_summary,
+        "ledger":        entries,
+        "total_entries": len(entries),
+        "items_count":   len(ids_list),
+    }
+
+
+
 async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, txn_type: Optional[str] = None, user: dict = Depends(get_current_user)):
     # Find item to get name for matching
     item = await db.items.find_one({"id": item_id, "company_id": user["company_id"]}, {"_id": 0})
