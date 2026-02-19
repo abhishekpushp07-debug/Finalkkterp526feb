@@ -47,7 +47,7 @@ def row(num, endpoint, c_match, brk_ok, excl_ok, source, http, notes="", flag=No
         "endpoint":   endpoint,
         "canon":      "✅" if c_match is True else ("⚠️N/A" if c_match is None else "❌"),
         "breakdown":  "✅" if brk_ok else "❌",
-        "exclusion":  "✅" if excl_ok else "❌",
+        "exclusion":  "✅" if excl_ok is True else ("⚠️N/A" if excl_ok is None else "❌"),
         "source":     source,
         "http":       http,
         "status":     status,
