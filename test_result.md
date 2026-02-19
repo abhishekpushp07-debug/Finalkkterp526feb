@@ -358,7 +358,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
+    - "Ledgers Page - Site Filter Functionality (Feb 2026 Review)"
   stuck_tasks:
     - "Company Report Page - KPI #18 Label"
     - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
