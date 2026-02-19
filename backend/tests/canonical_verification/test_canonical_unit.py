@@ -67,19 +67,24 @@ async def run_all_tests():
         ("expenses",           FIX["expenses"]),
         ("salary_payments",    FIX["salary_payments"]),
         ("loans_v2",           FIX["loans_v2"]),
-        ("loan_schedule_v2",   FIX["loan_schedule_v2"]),
         ("bg_expenses",        FIX["bg_expenses"]),
         ("roznamcha_expenses", FIX["roznamcha_expenses"]),
         ("p2_deals",           FIX["p2_deals"]),
         ("other_income",       FIX["other_income"]),
     ]
+    # Step 1: delete everything by company_id (loan_schedule_v2 excluded)
     for coll_name, docs in SEED:
         await testdb[coll_name].delete_many({"company_id": CID})
-        if docs:
-            await testdb[coll_name].insert_many([{**d} for d in docs], ordered=False)
-    # loan_schedule_v2 has no company_id — delete by loan_id
+    # Step 2: loan_schedule_v2 has no company_id — clean up by loan_id BEFORE inserting
     loan_ids = [l["id"] for l in FIX["loans_v2"]]
     await testdb.loan_schedule_v2.delete_many({"loan_id": {"$in": loan_ids}})
+    # Step 3: insert all seed data
+    for coll_name, docs in SEED:
+        if docs:
+            await testdb[coll_name].insert_many([{**d} for d in docs], ordered=False)
+    # Step 4: insert loan_schedule_v2 (after cleanup above)
+    if FIX["loan_schedule_v2"]:
+        await testdb.loan_schedule_v2.insert_many([{**d} for d in FIX["loan_schedule_v2"]], ordered=False)
     print(f"  Seeded {sum(len(d) for _,d in SEED)} documents across {len(SEED)} collections.\n")
 
     # ── Run tests ────────────────────────────────────────────────────────────
