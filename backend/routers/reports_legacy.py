@@ -95,31 +95,35 @@ async def report_expense_register(site_id: Optional[str] = None, category: Optio
 
 @router.get("/reports/site-profit")
 async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """CANONICAL FIX: uses profit_engine for correct P&L per site.
+    Flags: LEGACY_SITE_PROFIT_CANONICAL_V2
+    """
     company_id = user["company_id"]
-    # Cache (120s TTL for profit report)
-    ck = cache_key("rpt:site-profit", company_id, fd=from_date, td=to_date)
+    ck = cache_key("rpt:site-profit-v2", company_id, fd=from_date, td=to_date)
     cached = await report_cache.get(ck)
     if cached:
         return cached
-    sites = await db.sites.find({"company_id": company_id, "status": "active"}, {"_id": 0}).to_list(100)
+
+    # Use canonical profit_engine — covers grand_total, excludes site_transfer_bill,
+    # uses salary_payments (not expenses), interest from loan_schedule_v2
+    from profit_engine import calculate_profit_by_site
+    site_data = await calculate_profit_by_site(company_id, date_from=from_date, date_to=to_date)
+
     results = []
-    for site in sites:
-        bq = {"company_id": company_id, "site_id": site["id"]}
-        eq = {"company_id": company_id, "site_id": site["id"]}
-        rq = {"company_id": company_id, "site_id": site["id"]}
-        if from_date: bq["bill_date"] = {"$gte": from_date}; eq["expense_date"] = {"$gte": from_date}; rq["receipt_date"] = {"$gte": from_date}
-        if to_date: bq.setdefault("bill_date", {})["$lte"] = to_date; eq.setdefault("expense_date", {})["$lte"] = to_date; rq.setdefault("receipt_date", {})["$lte"] = to_date
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1}).to_list(5000)
-        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(5000)
-        receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1, "gross_amount": 1}).to_list(5000)
-        total_bills = sum(b.get("total_amount", 0) for b in bills)
-        total_expenses = sum(e.get("amount", 0) for e in expenses)
-        total_receipts = sum(r.get("net_amount", 0) for r in receipts)
-        gross_receipts = sum(r.get("gross_amount", 0) for r in receipts)
-        total_cost = total_bills + total_expenses
-        profit = total_receipts - total_cost
-        if total_bills > 0 or total_expenses > 0 or total_receipts > 0:
-            results.append({"site_id": site["id"], "site_name": site["name"], "project_id": site.get("project_id"), "total_bills": total_bills, "total_expenses": total_expenses, "total_cost": total_cost, "gross_receipts": gross_receipts, "net_receipts": total_receipts, "profit": profit, "margin": (profit / total_receipts * 100) if total_receipts > 0 else 0})
+    for s in site_data:
+        if s["revenue"] > 0 or s["total_expense"] > 0:
+            results.append({
+                "site_id":        s["site_id"],
+                "site_name":      s["site_name"],
+                "project_id":     s.get("project_id"),
+                "total_bills":    s["supplier_bills"],
+                "total_expenses": s["daily_kharch"],
+                "total_cost":     s["total_expense"],
+                "gross_receipts": s["revenue"],
+                "net_receipts":   s["revenue"],
+                "profit":         s["net_profit"],
+                "margin":         s["net_margin_pct"],
+            })
     results.sort(key=lambda x: x["profit"], reverse=True)
     result = {"sites": results, "total_cost": sum(r["total_cost"] for r in results), "total_receipts": sum(r["net_receipts"] for r in results), "total_profit": sum(r["profit"] for r in results)}
     await report_cache.set(ck, result, ttl=120)
