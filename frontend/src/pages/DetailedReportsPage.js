@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { FloatCard, SectionLabel, PALETTE, PageWrapperWide } from '../components/Theme.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import PeriodDropdown from '../components/PeriodDropdown';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
