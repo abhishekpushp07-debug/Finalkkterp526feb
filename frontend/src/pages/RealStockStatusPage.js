@@ -310,66 +310,75 @@ const NetEffectRow = ({ item, sent, received, net, effect, isTotal, themeIdx }) 
   );
 };
 
-// ═══ ITEM DETAIL CARD (diamond corners) ═══
-const ItemCard = ({ card }) => (
-  <div className="relative bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden"
-    style={{ clipPath: 'polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px)' }}>
-    <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <Package className="w-5 h-5 text-white" />
-        <h3 className="text-base font-bold text-white">{card.item}</h3>
-        <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] text-white font-medium">{card.unit}</span>
-      </div>
-      <div className="text-right">
-        <p className="text-[10px] text-white/70">Stock Value</p>
-        <p className="text-lg font-bold text-white">{formatCurrency(card.total_value)}</p>
-      </div>
-    </div>
-    <div className="p-5 space-y-4">
-      {/* Section A: Total Bought */}
-      <div>
-        <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Total Bought (Selected Sites)</p>
-        <div className="flex gap-6">
-          <div><p className="text-xs text-slate-500">Quantity</p><p className="text-base font-bold text-slate-800">{card.total_bought_qty?.toLocaleString('en-IN')} {card.unit}</p></div>
-          <div><p className="text-xs text-slate-500">Value</p><p className="text-base font-bold text-slate-800">{formatCurrency(card.total_bought_value)}</p></div>
-          <div><p className="text-xs text-slate-500">Avg Rate</p><p className="text-base font-bold text-slate-800">{formatCurrency(card.avg_rate)}/{card.unit}</p></div>
+// ═══ ITEM DETAIL CARD (premium style) ═══════════════════════════
+const ItemDetailCard = ({ card }) => {
+  const t = KPI_SECTIONS[0]; // teal for inventory
+  return (
+    <FloatCard bg="linear-gradient(145deg,#fffbeb,#fef3c7,#fde68a)" accent="#d97706" shadow="217,119,6">
+      <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(217,119,6,0.1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ padding: '7px', borderRadius: 10, background: 'linear-gradient(135deg,#f59e0b,#d97706)', boxShadow: '0 4px 10px rgba(217,119,6,0.3)' }}>
+            <Package style={{ width: 16, height: 16, color: '#fff' }} />
+          </div>
+          <div>
+            <p style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: 0 }}>{card.item}</p>
+            {card.unit && <span style={{ fontSize: 9, color: '#b45309', background: 'rgba(217,119,6,0.12)', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>{card.unit}</span>}
+          </div>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px' }}>Stock Value</p>
+          <p style={{ fontSize: 17, fontWeight: 900, color: '#d97706', margin: 0, letterSpacing: '-0.02em' }}>{formatCurrency(card.total_value)}</p>
         </div>
       </div>
-      {/* Section B: Site-wise Quantity */}
-      <div>
-        <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Site-wise Present Quantity</p>
-        <div className="flex flex-wrap gap-2">
-          {card.sites_qty?.map((s, i) => (
-            <div key={i} className="px-3 py-1.5 bg-teal-50 border border-teal-200 rounded-lg">
-              <p className="text-[10px] text-teal-600">{s.site}</p>
-              <p className="text-sm font-bold text-teal-800">{s.qty.toLocaleString('en-IN')} {card.unit}</p>
+
+      <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {/* Total Bought */}
+        <div>
+          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 8px' }}>Total Bought (Selected Sites)</p>
+          <div style={{ display: 'flex', gap: 16 }}>
+            <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Quantity</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{card.total_bought_qty?.toLocaleString('en-IN')} {card.unit}</p></div>
+            <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Value</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatCurrency(card.total_bought_value)}</p></div>
+            <div><p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 2px' }}>Avg Rate</p><p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatCurrency(card.avg_rate)}/{card.unit}</p></div>
+          </div>
+        </div>
+
+        {/* Site-wise Quantity */}
+        <div>
+          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 8px' }}>Site-wise Present Quantity</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {card.sites_qty?.map((s, i) => (
+              <div key={i} style={{ padding: '6px 12px', background: 'rgba(13,148,136,0.07)', border: '1px solid rgba(13,148,136,0.2)', borderRadius: 10 }}>
+                <p style={{ fontSize: 9, color: '#0d9488', margin: '0 0 2px' }}>{s.site}</p>
+                <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{s.qty.toLocaleString('en-IN')} {card.unit}</p>
+              </div>
+            ))}
+            <div style={{ padding: '6px 12px', background: '#0f172a', borderRadius: 10 }}>
+              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', margin: '0 0 2px' }}>Total</p>
+              <p style={{ fontSize: 12, fontWeight: 800, color: '#fff', margin: 0 }}>{card.total_qty.toLocaleString('en-IN')} {card.unit}</p>
             </div>
-          ))}
-          <div className="px-3 py-1.5 bg-slate-800 rounded-lg">
-            <p className="text-[10px] text-slate-300">Total</p>
-            <p className="text-sm font-bold text-white">{card.total_qty.toLocaleString('en-IN')} {card.unit}</p>
+          </div>
+        </div>
+
+        {/* Site-wise Value */}
+        <div>
+          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700, margin: '0 0 8px' }}>Site-wise Present Value</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {card.sites_value?.map((s, i) => (
+              <div key={i} style={{ padding: '6px 12px', background: 'rgba(124,58,237,0.07)', border: '1px solid rgba(124,58,237,0.2)', borderRadius: 10 }}>
+                <p style={{ fontSize: 9, color: '#7c3aed', margin: '0 0 2px' }}>{s.site}</p>
+                <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{formatCurrency(s.value)}</p>
+              </div>
+            ))}
+            <div style={{ padding: '6px 12px', background: '#0f172a', borderRadius: 10 }}>
+              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', margin: '0 0 2px' }}>Total</p>
+              <p style={{ fontSize: 12, fontWeight: 800, color: '#fff', margin: 0 }}>{formatCurrency(card.total_value)}</p>
+            </div>
           </div>
         </div>
       </div>
-      {/* Section C: Site-wise Value */}
-      <div>
-        <p className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider mb-2">Site-wise Present Value</p>
-        <div className="flex flex-wrap gap-2">
-          {card.sites_value?.map((s, i) => (
-            <div key={i} className="px-3 py-1.5 bg-violet-50 border border-violet-200 rounded-lg">
-              <p className="text-[10px] text-violet-600">{s.site}</p>
-              <p className="text-sm font-bold text-violet-800">{formatCurrency(s.value)}</p>
-            </div>
-          ))}
-          <div className="px-3 py-1.5 bg-slate-800 rounded-lg">
-            <p className="text-[10px] text-slate-300">Total</p>
-            <p className="text-sm font-bold text-white">{formatCurrency(card.total_value)}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
+    </FloatCard>
+  );
+};
 
 // ═══ MAIN PAGE ═══
 const RealStockStatusPage = () => {
