@@ -177,7 +177,7 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
 
 @router.get("/financial/bills-analysis")
 async def bills_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 2: Bills Analysis"""
+    """Report 2: Bills Analysis — canonical grand_total, site_transfer_bill shown separately"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
     q = {"company_id": cid, **_date_filter("bill_date", sd, ed)}
@@ -186,24 +186,33 @@ async def bills_analysis(period: str = "fy", from_date: str = None, to_date: str
     pm = await _party_map(cid)
     sm = await _site_map(cid)
 
-    total = sum(b.get("total_amount", 0) for b in bills)
-    tax = sum(b.get("tax_amount", 0) for b in bills)
-    subtotal = sum(b.get("subtotal", 0) for b in bills)
+    # Exclude internal transfers for P&L totals; keep for type breakdown
+    external_bills = [b for b in bills if b.get("bill_type") != "site_transfer_bill"]
+    # Use canonical grand_total (includes tax & extra charges)
+    total = sum(b.get("grand_total", b.get("total_amount", 0)) for b in external_bills)
+    tax = sum(b.get("tax_amount", 0) for b in external_bills)
+    subtotal = sum(b.get("subtotal", 0) for b in external_bills)
+    transfers_total = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "site_transfer_bill")
 
-    by_type = _group_by(bills, "bill_type")
-    by_party = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
+    by_type = defaultdict(lambda: {"count": 0, "amount": 0})
     for b in bills:
+        k = b.get("bill_type", "other")
+        by_type[k]["count"] += 1
+        by_type[k]["amount"] += b.get("grand_total", b.get("total_amount", 0))
+
+    by_party = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
+    for b in external_bills:
         pid = b.get("party_id", "unknown")
         by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
         by_party[pid]["count"] += 1
-        by_party[pid]["amount"] += b.get("total_amount", 0)
+        by_party[pid]["amount"] += b.get("grand_total", b.get("total_amount", 0))
 
     by_site = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for b in bills:
+    for b in external_bills:
         sid = b.get("site_id", "unknown")
         by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
         by_site[sid]["count"] += 1
-        by_site[sid]["amount"] += b.get("total_amount", 0)
+        by_site[sid]["amount"] += b.get("grand_total", b.get("total_amount", 0))
 
     checked = len([b for b in bills if b.get("checked_status") == "checked"])
 
@@ -211,15 +220,15 @@ async def bills_analysis(period: str = "fy", from_date: str = None, to_date: str
         "report_name": "Bills Analysis Report",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_bills": len(bills), "total_amount": total, "avg_bill": _safe_div(total, len(bills)), "total_tax": tax, "subtotal": subtotal},
+            "summary": {"total_bills": len(bills), "external_bills_total": total, "internal_transfers": transfers_total, "avg_bill": _safe_div(total, len(external_bills)), "total_tax": tax, "subtotal": subtotal},
             "by_type": [{"type": k, **v} for k, v in by_type.items()],
             "by_party": sorted([{"party_id": k, **v} for k, v in by_party.items()], key=lambda x: x["amount"], reverse=True)[:20],
             "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
             "checked_status": {"checked": checked, "unchecked": len(bills) - checked},
             "tax_analysis": {"taxable": subtotal, "tax": tax, "effective_rate": _safe_div(tax * 100, subtotal)},
-            "top_bills": [{"bill_no": b.get("bill_no"), "party": pm.get(b.get("party_id"), {}).get("name", ""), "amount": b.get("total_amount", 0), "date": b.get("bill_date"), "type": b.get("bill_type")} for b in sorted(bills, key=lambda x: x.get("total_amount", 0), reverse=True)[:10]],
-            "monthly_trend": _monthly_bucket(bills, "bill_date"),
-            "insights": [f"Total {len(bills)} bills worth ₹{total:,.0f}", f"Tax component: ₹{tax:,.0f}", f"Checking: {checked}/{len(bills)} verified"]
+            "top_bills": [{"bill_no": b.get("bill_no"), "party": pm.get(b.get("party_id"), {}).get("name", ""), "amount": b.get("grand_total", b.get("total_amount", 0)), "date": b.get("bill_date"), "type": b.get("bill_type")} for b in sorted(external_bills, key=lambda x: x.get("grand_total", x.get("total_amount", 0)), reverse=True)[:10]],
+            "monthly_trend": _monthly_bucket(external_bills, "bill_date", "grand_total"),
+            "insights": [f"External bills: {len(external_bills)} worth ₹{total:,.0f} (excl. transfers)", f"Tax component: ₹{tax:,.0f}", f"Checking: {checked}/{len(bills)} verified"]
         }
     }
 
