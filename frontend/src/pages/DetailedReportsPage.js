@@ -483,8 +483,20 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
             </>
           )}
 
-          {/* P2 Status */}
+          {/* P2 Transaction Type */}
           {reportId === 'p2-deals' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>P2 View</label>
+              <div style={{ display:'flex',gap:5,flexWrap:'wrap' }}>
+                {P2_TXN_TYPES.map(v=>(
+                  <button key={v.value} onClick={()=>setF('p2_txn_type',v.value)} style={{ ...accentBtn(filters.p2_txn_type===v.value), fontSize:10 }}>{v.label}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* P2 Status (only for deals sub-type) */}
+          {reportId === 'p2-deals' && filters.p2_txn_type !== 'expenses' && (
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>P2 Status</label>
               <MultiSelectDropdown
