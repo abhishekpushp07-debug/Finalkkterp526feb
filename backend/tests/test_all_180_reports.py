@@ -281,7 +281,7 @@ async def sweep(api_url, token, site_id, party_id):
         # ══════════════════════════════════════════════════════════════════
         print("\n=== BUDGET MODULE ===")
         await g("/api/budget/categories")
-        await g("/api/budget/monthly-summary")
+        await g("/api/budget/monthly")
 
 
 async def main():
