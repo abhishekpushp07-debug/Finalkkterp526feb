@@ -2016,21 +2016,25 @@ const CompanyReportPage = () => {
                             const purchPct = s.cheque_received ? ((s.total_bill_value * 100) / s.cheque_received).toFixed(1) : '0.0';
                             const grossPctNum = parseFloat(grossPct);
                             const purchPctNum = parseFloat(purchPct);
+                            const drill = (field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name });
                             return (
-                              <MetricGrid rows={[
-                                { l:'Bill Value',      v:s.total_bill_value,   c:'#7c3aed' },
-                                { l:'Pmts/Parties',    v:s.non_supplier_cost,  c:'#0891b2' },
-                                { l:'Other Cost',      v:s.other_cost,         c:'#d97706' },
-                                { l:'Transfer Net',    v:tn,                   c:tn>0?'#059669':tn<0?'#dc2626':'#94a3b8' },
-                                { l:'Total Cost',      v:tc,                   c:'#e11d48' },
-                                { l:'Gross Received',  v:s.gross_received,     c:'#059669' },
-                                { l:'Income/Source',   v:s.income_from_source, c:'#16a34a' },
-                                { l:'Cheque Recv',     v:s.cheque_received,    c:'#0284c7' },
-                                { l:'Retention',       v:s.retention_money,    c:'#f59e0b' },
-                                { l:'Total Expense',   v:totalExp,             c:'#dc2626' },
-                                { l:'Gross Profit %',  v:grossPctNum, disp:`${grossPct}%`, c: grossPctNum >= 0 ? '#059669' : '#dc2626' },
-                                { l:'Purchase %',      v:purchPctNum, disp:`${purchPct}%`, c: purchPctNum <= 100 ? '#7c3aed' : '#dc2626' },
-                              ]} />
+                              <MetricGrid
+                                onDrill={drill}
+                                rows={[
+                                  { l:'Bill Value',      v:s.total_bill_value,   c:'#7c3aed', field:'bill_value' },
+                                  { l:'Pmts/Parties',    v:s.non_supplier_cost,  c:'#0891b2', field:'non_supplier_cost' },
+                                  { l:'Other Cost',      v:s.other_cost,         c:'#d97706', field:'other_cost' },
+                                  { l:'Transfer Net',    v:tn,                   c:tn>0?'#059669':tn<0?'#dc2626':'#94a3b8', field:'transfer_net' },
+                                  { l:'Total Cost (Pmts+Other)', v:tc,           c:'#e11d48' },
+                                  { l:'Gross Received',  v:s.gross_received,     c:'#059669', field:'gross_received' },
+                                  { l:'Income/Source',   v:s.income_from_source, c:'#16a34a', field:'income_from_source' },
+                                  { l:'Cheque Recv',     v:s.cheque_received,    c:'#0284c7', field:'cheque_received' },
+                                  { l:'Retention',       v:s.retention_money,    c:'#f59e0b', field:'retention_money' },
+                                  { l:'Total Expense (All)', v:totalExp,         c:'#dc2626' },
+                                  { l:'Gross Profit %',  v:grossPctNum, disp:`${grossPct}%`, c: grossPctNum >= 0 ? '#059669' : '#dc2626' },
+                                  { l:'Purchase %',      v:purchPctNum, disp:`${purchPct}%`, c: purchPctNum <= 100 ? '#7c3aed' : '#dc2626' },
+                                ]}
+                              />
                             );
                           })()}
                         </div>
