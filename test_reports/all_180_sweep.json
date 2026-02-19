@@ -1,9 +1,9 @@
 {
-  "run_at": "2026-02-19T21:25:10.663787+00:00",
-  "total": 155,
-  "passed": 149,
+  "run_at": "2026-02-19T21:26:33.236461+00:00",
+  "total": 157,
+  "passed": 156,
   "warned": 0,
-  "failed": 6,
+  "failed": 1,
   "results": [
     {
       "endpoint": "/api/simple-reports/suppliers/due-summary",
@@ -163,9 +163,9 @@
     },
     {
       "endpoint": "/api/reports/financial/summary",
-      "status": "FAIL",
-      "http": 520,
-      "note": "Not JSON"
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/reports/financial/bills-analysis",
@@ -528,22 +528,16 @@
       "note": ""
     },
     {
-      "endpoint": "/api/inventory-reports/stock-summary",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/inventory-reports/valuation",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
-      "endpoint": "/api/inventory-reports/movement-report",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
-    },
-    {
-      "endpoint": "/api/inventory-reports/site-comparison?site_ids=63bccd10-6d26-4d2a-b368-1964586759dd",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/inventory-reports/movement",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/inventory-reports/low-stock",
@@ -552,10 +546,28 @@
       "note": ""
     },
     {
-      "endpoint": "/api/inventory-reports/item-movement",
-      "status": "FAIL",
-      "http": 404,
-      "note": "HTTP 404: {'detail': 'Not Found'}"
+      "endpoint": "/api/inventory-reports/by-item",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/inventory-reports/by-site",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/inventory-reports/consumption",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
+    },
+    {
+      "endpoint": "/api/inventory-reports/dead-stock",
+      "status": "PASS",
+      "http": 200,
+      "note": ""
     },
     {
       "endpoint": "/api/detailed-reports/bills",
@@ -930,10 +942,10 @@
       "note": ""
     },
     {
-      "endpoint": "/api/budget/monthly",
+      "endpoint": "/api/budget/monthly?month=2026-02",
       "status": "FAIL",
-      "http": 422,
-      "note": "HTTP 422: {'detail': [{'type': 'missing', 'loc': ['query', 'month'], 'msg': 'Field require"
+      "http": 400,
+      "note": "HTTP 400: {'detail': 'month must be YYYY-MM-DD (use 1st of month)'}"
     }
   ]
 }
