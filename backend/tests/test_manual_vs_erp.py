@@ -222,11 +222,21 @@ async def phase7_manual_vs_erp(cid):
     dk           = await manual_dk(cid)
     bg           = await manual_bg_charges(cid)
     roz          = await manual_roznamcha(cid)
+    p2_comm      = await manual_p2_commission(cid)
 
-    # Manual P&L
+    # Manual P&L (matches profit_engine: overhead includes p2_commission)
+    manual_overhead     = dk + salary_total + roz + bg + p2_comm
     manual_gross_profit = rev["total"] - bills_data["external_total"] - pmts_data["non_supplier"] - dk
-    manual_overhead     = dk + salary_total + roz + bg
     manual_net_profit   = rev["total"] - bills_data["external_total"] - pmts_data["non_supplier"] - manual_overhead - interest
+
+    # NOTE: R2 uses period=fy (April 1 onwards). Use FY bills for comparison.
+    from datetime import datetime, timezone
+    fy_start = "2025-04-01"  # current FY start
+    fy_bills_raw = await db.bills.find(
+        {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": fy_start}},
+        {"_id": 0, "grand_total": 1, "total_amount": 1}
+    ).to_list(10000)
+    fy_bills_total = sum(b.get("grand_total", b.get("total_amount", 0)) for b in fy_bills_raw)
 
     # ── Comparisons: Revenue ──────────────────────────────────────────────
     record(
