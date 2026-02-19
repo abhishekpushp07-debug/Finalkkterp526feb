@@ -34,13 +34,15 @@ async def other_expenses_summary(
 
     results = {}
 
-    # 1. DAILY KHARCH
+    # 1. DAILY KHARCH — excludes salary entries (salary is tracked separately below)
     if not type_filter or "daily_kharch" in type_filter:
-        eq = {"company_id": cid, "site_id": {"$in": filter_sids}, "expense_date": {"$gte": df, "$lte": dt}}
+        eq = {"company_id": cid, "site_id": {"$in": filter_sids},
+              "expense_date": {"$gte": df, "$lte": dt},
+              "expense_type": {"$ne": "salary"}}   # ← exclude salary to avoid double-count
         expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(50000)
         by_site = defaultdict(float)
-        by_cat = defaultdict(float)
-        total = 0
+        by_cat  = defaultdict(float)
+        total   = 0
         for e in expenses:
             amt = e.get("amount", 0)
             total += amt
