@@ -315,20 +315,9 @@ async def expense_daily(
 
 # ── 10. Budget vs Actual ──
 @router.get("/budget-vs-actual")
-async def expense_budget(
-    date_from: Optional[str] = None, date_to: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    cid = user["company_id"]
-    site_data = await calculate_profit_by_site(cid, date_from=date_from, date_to=date_to)
-    projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    total_wo = sum(p.get("work_order_value", 0) for p in projects)
-    total_exp = sum(sd["total_expense"] for sd in site_data)
-    return {
-        "report_name": "Expense Budget vs Actual",
-        "summary": {"total_work_orders": total_wo, "total_expense": total_exp, "utilization_pct": _safe_div(total_exp * 100, total_wo)},
-        "by_site": [{"site": sd["site_name"], "expense": sd["total_expense"], "supplier_bills": sd["supplier_bills"], "payments": sd["non_supplier_payments"], "daily_kharch": sd["daily_kharch"]} for sd in site_data if sd["total_expense"] > 0]
-    }
+async def expense_budget(user: dict = Depends(get_current_user)):
+    """Removed — use the Budget Planner module in the sidebar."""
+    return {"removed": True, "message": "Budget tracking is in the Budget module (sidebar)."}
 
 
 # ── Catalog ──
