@@ -1,0 +1,105 @@
+"""
+Feature Flags — Site Pe ERP
+Every report/logic change is gated behind a flag.
+States: DISABLED | SHADOW | CANARY | ENABLED
+
+SHADOW  = run both old+new, log diff, return OLD (safe parallel testing)
+CANARY  = enabled for testing only, return NEW
+ENABLED = fully live, return NEW
+DISABLED = rollback, return OLD
+"""
+import os
+import logging
+from datetime import datetime, timezone
+
+logger = logging.getLogger("feature_flags")
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FLAG REGISTRY
+# Add every new report/logic change here before touching code.
+# Format: 'FLAG_NAME': ('STATE', 'description', 'date_added')
+# ─────────────────────────────────────────────────────────────────────────────
+FLAG_REGISTRY: dict = {
+    # ── Phase 1: Canonical Party Reports (Dec 2025) ─────────────────────────
+    "PARTY_LENDER_INTEREST_CANONICAL_V2":     ("ENABLED",  "C5: loans_v2 + loan_schedule_v2 instead of orphaned collections", "2025-12-01"),
+    "PARTY_STAFF_ADVANCE_SALARY_MODULE_V2":   ("ENABLED",  "C3: salary_payments collection instead of db.payments", "2025-12-01"),
+    "PARTY_LABOUR_OPENING_BALANCE_V2":        ("ENABLED",  "C4: opening_balance added to due calculation", "2025-12-01"),
+    "PARTY_LEDGER_DATE_FILTER_V2":            ("ENABLED",  "R38: date range now applied to bill/payment queries", "2025-12-01"),
+    "BILLS_ANALYSIS_GRAND_TOTAL_V2":          ("ENABLED",  "R2: grand_total instead of total_amount, site_transfer_bill excluded", "2025-12-01"),
+    "SUPPLIER_ANALYSIS_CANONICAL_V2":         ("ENABLED",  "R37: grand_total + opening_balance", "2025-12-01"),
+    "SUBCONTRACTOR_ANALYSIS_CANONICAL_V2":    ("ENABLED",  "R39: grand_total + opening_balance", "2025-12-01"),
+    "OUTSTANDING_SUMMARY_CANONICAL_V2":       ("ENABLED",  "R41: grand_total + site_transfer_bill excluded + opening_balance", "2025-12-01"),
+    "CREDIT_ANALYSIS_CANONICAL_V2":           ("ENABLED",  "R43: grand_total + site_transfer_bill excluded + opening_balance", "2025-12-01"),
+    "OUTSTANDING_PAYABLES_WITH_OB_V2":        ("ENABLED",  "R11: opening_balance from party records added", "2025-12-01"),
+    # ── Future flags (template) ──────────────────────────────────────────────
+    # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
+}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FREEZE LIST — modules that must never be modified
+# ─────────────────────────────────────────────────────────────────────────────
+FREEZE_LIST = [
+    "real_stock_status",
+    "salary_v2",
+    "salary",
+    "site_transfers",
+    "p2",
+    "roznamcha",
+    "transactions_bills",
+    "transactions_payments",
+    "company_report_kpis",
+    "ledgers",
+    "other_expenses",
+    "loans_v2",
+]
+
+
+def flag_enabled(flag_name: str, company_id: str = None) -> bool:
+    """
+    Returns True if the flag is ENABLED or CANARY.
+    SHADOW always returns False (old path) but logs diff context.
+    DISABLED always returns False.
+    """
+    entry = FLAG_REGISTRY.get(flag_name)
+    if entry is None:
+        logger.warning(f"[FeatureFlag] Unknown flag: {flag_name} — defaulting to DISABLED")
+        return False
+    state = entry[0]
+    if state == "ENABLED":
+        return True
+    if state == "CANARY":
+        return True  # In production, use hash(company_id) % 10 < 2 for 20% canary
+    if state == "SHADOW":
+        # Shadow: run but don't return new result — caller handles this
+        return False
+    # DISABLED
+    return False
+
+
+def flag_is_shadow(flag_name: str) -> bool:
+    """Returns True if flag is in SHADOW mode (run both, log diff)."""
+    entry = FLAG_REGISTRY.get(flag_name)
+    return entry is not None and entry[0] == "SHADOW"
+
+
+def is_frozen(module_name: str) -> bool:
+    """Returns True if a module is in the freeze list."""
+    return module_name in FREEZE_LIST
+
+
+def get_flag_status() -> dict:
+    """Return all flags and their current states — for admin/audit endpoint."""
+    return {
+        flag: {"state": entry[0], "description": entry[1], "added": entry[2]}
+        for flag, entry in FLAG_REGISTRY.items()
+    }
+
+
+def require_not_frozen(module_name: str):
+    """Raise an error if module is frozen. Call at the top of any mutation."""
+    if is_frozen(module_name):
+        raise PermissionError(
+            f"Module '{module_name}' is in the FREEZE LIST. "
+            f"No changes allowed. See /app/memory/ABSOLUTE_RULES.md"
+        )
