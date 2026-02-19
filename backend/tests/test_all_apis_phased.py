@@ -290,8 +290,8 @@ async def run_phases(api, token, ids):
 
         # ══ PHASE 14: Work Programme ══════════════════════════════════
         print("\n\u2550"*40 + "\nPHASE 14: Work Programme\n" + "═"*40)
-        await g(14, "/api/work-programme/stages")
-        await g(14, "/api/work-programme/site-config")
+        await g(14, f"/api/work-programme/stages?site_id={sid}")    # site_id required
+        await g(14, f"/api/work-programme/site-config?site_id={sid}") # site_id required
         if sid:
             await g(14, f"/api/work-programme/sites/{sid}/stages")
             await g(14, f"/api/work-programme/sites/{sid}/schedule-summary")
