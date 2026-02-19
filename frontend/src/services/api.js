@@ -134,10 +134,24 @@ export const checkingAPI = {
 
 // Loan API
 export const loanAPI = {
+  // Legacy (old module)
   getLoans: (status) => axios.get(`${API}/loans`, { params: { status } }),
   createLoan: (data) => axios.post(`${API}/loans`, data),
   getInterestEntries: (loanId) => axios.get(`${API}/loans/${loanId}/interest-entries`),
   createInterestEntry: (loanId, data) => axios.post(`${API}/loans/${loanId}/interest-entries`, data),
+  // New Loan Module v2
+  getLenders: () => axios.get(`${API}/loans-v2/lenders`),
+  getLoansV2: (params) => axios.get(`${API}/loans-v2`, { params }),
+  createLoanV2: (data) => axios.post(`${API}/loans-v2`, data),
+  getLoanV2: (id) => axios.get(`${API}/loans-v2/${id}`),
+  updateLoanV2: (id, data) => axios.put(`${API}/loans-v2/${id}`, data),
+  getSchedule: (id, params) => axios.get(`${API}/loans-v2/${id}/schedule`, { params }),
+  overrideInterest: (loanId, schedId, data) => axios.patch(`${API}/loans-v2/${loanId}/schedule/${schedId}`, data),
+  addDisbursement: (id, data) => axios.post(`${API}/loans-v2/${id}/disbursements`, data),
+  getDisbursements: (id) => axios.get(`${API}/loans-v2/${id}/disbursements`),
+  addPayment: (id, data) => axios.post(`${API}/loans-v2/${id}/payments`, data),
+  getPayments: (id) => axios.get(`${API}/loans-v2/${id}/payments`),
+  getAudit: (id) => axios.get(`${API}/loans-v2/${id}/audit`),
 };
 
 // Staff Advance API
