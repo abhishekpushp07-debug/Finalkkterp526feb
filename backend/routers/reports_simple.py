@@ -613,11 +613,13 @@ async def c4_labour_subcontract(
         pays = await db.payments.find(paq, {"_id": 0, "amount": 1}).to_list(5000)
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
         paid = sum(x.get("amount", 0) for x in pays)
+        ob = p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
+        due = billed - paid + ob
         last_bill = max((b.get("bill_date", "") for b in bills), default="")
         site_set = set(b.get("site_id") for b in bills)
         site_names = ", ".join(sm.get(s, "") for s in site_set if sm.get(s))
-        if billed or paid:
-            rows.append({"party": p["name"], "site": site_names, "bill": billed, "paid": paid, "due": billed - paid, "last_bill": last_bill})
+        if billed or paid or abs(due) > 0:
+            rows.append({"party": p["name"], "site": site_names, "bill": billed, "paid": paid, "due": due, "opening_balance": ob, "last_bill": last_bill})
 
     rows.sort(key=lambda x: x["due"], reverse=True)
     return {"table": rows}
