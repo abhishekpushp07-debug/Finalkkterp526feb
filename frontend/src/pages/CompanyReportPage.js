@@ -375,16 +375,6 @@ const ConcurrentPartyModal = ({ onClose, period }) => {
   );
 };
 
-
-
-          )}
-        </div>
-      </div>
-      {drill&&<DrillPanel drill={drill} onClose={()=>setDrill(null)} color={COLOR} titleKey="party_name" typeKey="party_type"/>}
-    </div>
-  );
-};
-
 // ── Loan Aggregate Modal (KPI #40) ────────────────────────────────────────────
 const LoanAggregateModal = ({ kpi, onClose }) => {
   const loans = kpi?.loan_summaries || [];
