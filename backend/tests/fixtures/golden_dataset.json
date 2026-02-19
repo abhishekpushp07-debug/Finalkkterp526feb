@@ -47,10 +47,10 @@
   "expected_outputs": {
     "net_revenue": 4900000,
     "gross_revenue": 5000000,
-    "supplier_bills_accrual": 2670000,
+    "supplier_bills_accrual": 2970000,
     "labour_bills": 400000,
     "subcon_bills": 300000,
-    "total_external_bills": 2670000,
+    "total_external_bills": 3670000,
     "site_transfer_bills_excluded": 200000,
     "salary": 200000,
     "interest_accrued": 30000,
@@ -60,7 +60,7 @@
       "opening_balance": 100000,
       "due": 1390000
     },
-    "r2_bills_external_total": 2670000,
+    "r2_bills_external_total": 3670000,
     "r2_internal_transfers": 200000,
     "c5_total_interest_due": 30000,
     "c5_principal": 1000000
