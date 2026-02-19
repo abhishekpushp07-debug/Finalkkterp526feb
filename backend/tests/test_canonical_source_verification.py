@@ -490,19 +490,20 @@ async def verify_all(api, token, bl, sup_id, party_id, site_id):
     np_d3  = nav(d_d3, "tiles", "net_profit")
     np_r7  = nav(d_r7, "sections", "summary", "net_profit")
     np_lsp = d_lsp.get("total_profit")
+    site_profit_expected = bl["net_profit"] + bl["interest"]  # site sum + interest
 
-    chk("CROSS: D3 vs R7", "net_profit (must match, both use profit_engine)",
+    chk("CROSS: D3 vs R7 (all-time)", "net_profit (must match, both use profit_engine)",
         np_d3, np_r7, tolerance=2.0)
-    chk("CROSS: D3 vs Legacy/site-profit", "net_profit",
-        np_d3, np_lsp, tolerance=5.0,
-        note="Legacy now uses profit_engine too")
+    chk("CROSS: D3 vs Legacy/site-profit", "site-profit total = net_profit + interest (no interest at site level)",
+        site_profit_expected, np_lsp, tolerance=5.0,
+        note="BY DESIGN: calculate_profit_by_site excludes interest")
 
-    # Bills total must agree across multiple endpoints
-    d_r2   = await g("/api/reports/financial/bills-analysis")
+    # Bills total must agree across multiple endpoints (both all-time)
+    d_r2   = await g("/api/reports/financial/bills-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31")
     d_exp  = await g("/api/expense-reports/summary")
     bills_r2  = nav(d_r2, "sections", "summary", "external_bills_total")
     bills_exp = nav(d_exp, "summary", "supplier_bills_accrual")
-    chk("CROSS: R2 vs EXP/summary", "external bills total",
+    chk("CROSS: R2 (all-time) vs EXP/summary (all-time)", "external bills total",
         bills_r2, bills_exp, tolerance=2.0)
 
     # Outstanding total must agree across R11 and R41
