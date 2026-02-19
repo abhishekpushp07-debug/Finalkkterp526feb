@@ -264,15 +264,34 @@ async def detailed_total_expense(
             d["site_name"] = site_map.get(d.get("site_id",""), "—")
             all_rows.append(d)
 
-    # Salary expenses (from expenses where type=salary)
+    # Salary — from Salary Module (salary_payments + site_allocations)
     if "salary" in e_types:
-        salq = {"company_id": cid, "expense_type": "salary"}
-        if s_ids: salq["site_id"] = {"$in": s_ids}
-        date_q(salq, "expense_date", date_from, date_to)
-        docs = await db.expenses.find(salq, {"_id": 0}).to_list(10000)
-        for d in docs:
-            d["expense_module"] = "Salary"
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
+        sal_pmt_q2: dict = {"company_id": cid}
+        date_q(sal_pmt_q2, "payment_date", date_from, date_to)
+        sal_pmts2 = await db.salary_payments.find(
+            sal_pmt_q2, {"_id": 0, "id": 1, "pay_no": 1, "staff_id": 1, "staff_name": 1,
+                         "amount": 1, "payment_date": 1, "month": 1, "payment_mode": 1}
+        ).to_list(10000)
+        # Build staff site allocation map
+        staff_ids2 = {p["staff_id"] for p in sal_pmts2 if p.get("staff_id")}
+        staff_alloc2: dict = {}
+        if staff_ids2:
+            sd = await db.salary_staff.find(
+                {"id": {"$in": list(staff_ids2)}, "company_id": cid},
+                {"_id": 0, "id": 1, "site_allocations": 1}
+            ).to_list(500)
+            staff_alloc2 = {s["id"]: s.get("site_allocations", []) for s in sd}
+        for pmt in sal_pmts2:
+            allocs = staff_alloc2.get(pmt.get("staff_id",""), [])
+            # Apply site filter if requested
+            if s_ids and allocs:
+                allocs = [a for a in allocs if a.get("site_id") in s_ids]
+                if not allocs:
+                    continue
+            # Determine primary site
+            primary_site = allocs[0].get("site_id","") if allocs else ""
+            d = {**pmt, "expense_module": "Salary", "expense_date": pmt.get("payment_date",""),
+                 "site_name": site_map.get(primary_site, "Company Level"), "amount": pmt.get("amount",0)}
             all_rows.append(d)
 
     # Roznamcha/Wallet
