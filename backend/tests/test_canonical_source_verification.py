@@ -280,13 +280,14 @@ async def verify_all(api, token, bl, sup_id, party_id, site_id):
     print("B. FULL REPORTS — Canonical Source Verification")
     print("="*60)
 
-    # R2: Bills Analysis
-    d = await g("/api/reports/financial/bills-analysis")
-    chk("R2:bills-analysis", "external_bills_total (must use grand_total, excl transfers)",
+    # R2: Bills Analysis — call with all-time to avoid FY default date filter
+    # NOTE: R2 default period=fy. Must force all-time for comparison with all-time baseline.
+    d = await g("/api/reports/financial/bills-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31")
+    chk("R2:bills-analysis (all-time)", "external_bills_total (must use grand_total, excl transfers)",
         bl["ext_gt"],
         nav(d, "sections", "summary", "external_bills_total"),
         note="grand_total WHERE bill_type != site_transfer_bill")
-    chk("R2:bills-analysis", "internal_transfers (site_transfer_bill separately)",
+    chk("R2:bills-analysis (all-time)", "internal_transfers (site_transfer_bill separately)",
         bl["xfer"],
         nav(d, "sections", "summary", "internal_transfers"),
         note="site_transfer_bill shown separately")
@@ -297,31 +298,31 @@ async def verify_all(api, token, bl, sup_id, party_id, site_id):
         bl["total_pmts"],
         nav(d, "sections", "summary", "total_amount"))
 
-    # R5: Expenses Analysis
-    d = await g("/api/reports/financial/expenses-analysis")
-    chk("R5:expenses-analysis", "salary_total (must use salary_payments)",
+    # R5: Expenses Analysis — call with all-time
+    d = await g("/api/reports/financial/expenses-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31")
+    chk("R5:expenses-analysis (all-time)", "salary_total (must use salary_payments)",
         bl["sal_total"],
         nav(d, "sections", "summary", "salary_total"),
         note="CANONICAL: salary_payments collection")
-    chk("R5:expenses-analysis", "interest_accrued (must use loan_schedule_v2)",
+    chk("R5:expenses-analysis (all-time)", "interest_accrued (must use loan_schedule_v2)",
         bl["interest"],
         nav(d, "sections", "summary", "interest_accrued"),
         note="CANONICAL: loan_schedule_v2")
-    chk("R5:expenses-analysis", "dk_total (non-salary expenses)",
+    chk("R5:expenses-analysis (all-time)", "dk_total (non-salary expenses)",
         bl["dk_total"],
         nav(d, "sections", "summary", "dk_total"),
         note="expenses WHERE expense_type != salary")
 
-    # R7: Profitability
-    d = await g("/api/reports/financial/profitability")
-    chk("R7:profitability", "net_profit",
+    # R7: Profitability — call with all-time
+    d = await g("/api/reports/financial/profitability?period=all&from_date=2020-01-01&to_date=2099-12-31")
+    chk("R7:profitability (all-time)", "net_profit",
         bl["net_profit"],
         nav(d, "sections", "summary", "net_profit"), tolerance=2.0)
-    chk("R7:profitability", "salary (must use salary_payments)",
+    chk("R7:profitability (all-time)", "salary (must use salary_payments)",
         bl["sal_total"],
         nav(d, "sections", "summary", "salary"),
         note="CANONICAL: salary_payments")
-    chk("R7:profitability", "interest (must use loan_schedule_v2)",
+    chk("R7:profitability (all-time)", "interest (must use loan_schedule_v2)",
         bl["interest"],
         nav(d, "sections", "summary", "interest"), tolerance=0.5)
 
