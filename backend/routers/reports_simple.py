@@ -1099,10 +1099,43 @@ async def company_detailed_analysis(
     part_b_total_bills      = 0.0
     part_b_total_payments   = 0.0
     part_b_other_cost       = 0.0
-    sal_exp_q = {"company_id": cid, "expense_type": "salary", "expense_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        sal_exp_q["site_id"] = {"$in": active_site_ids}
-    sal_expenses_all = await db.expenses.find(sal_exp_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(10000)
+
+    # Salary from Salary Module (salary_payments + site_allocations)
+    # salary_payments has staff_id → salary_staff.site_allocations → {site_id, allocation_pct}
+    # This is the canonical source — NOT expenses WHERE type=salary (old/legacy)
+    sal_pmt_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    sal_pmts_all = await db.salary_payments.find(
+        sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1}
+    ).to_list(10000)
+
+    # Build staff → site allocation map
+    staff_ids_in_pmts = {p["staff_id"] for p in sal_pmts_all if p.get("staff_id")}
+    staff_alloc_map: dict = {}   # staff_id → [{site_id, allocation_pct}]
+    if staff_ids_in_pmts:
+        staff_docs = await db.salary_staff.find(
+            {"id": {"$in": list(staff_ids_in_pmts)}, "company_id": cid},
+            {"_id": 0, "id": 1, "site_allocations": 1}
+        ).to_list(500)
+        for s in staff_docs:
+            staff_alloc_map[s["id"]] = s.get("site_allocations", [])
+
+    # Distribute salary to sites by allocation_pct
+    salary_by_site: dict = defaultdict(float)
+    salary_company_level = 0.0  # staff with no site allocation → company-level cost
+    for pmt in sal_pmts_all:
+        amt = pmt.get("amount", 0) or 0
+        allocs = staff_alloc_map.get(pmt.get("staff_id", ""), [])
+        if not allocs:
+            salary_company_level += amt
+        else:
+            total_pct = sum(a.get("allocation_pct", 0) for a in allocs) or 100
+            for alloc in allocs:
+                sid_ = alloc.get("site_id", "")
+                pct  = alloc.get("allocation_pct", 0) / total_pct
+                salary_by_site[sid_] += amt * pct
+    for k in salary_by_site:
+        salary_by_site[k] = round(salary_by_site[k], 2)
+    salary_company_level = round(salary_company_level, 2)
 
     p2_q = {"company_id": cid}
     if active_site_ids:
