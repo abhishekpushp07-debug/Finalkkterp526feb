@@ -1349,15 +1349,16 @@ async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: 
 
 @router.get("/parties/ledger/{party_id}")
 async def party_ledger(party_id: str, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 38: Party Ledger"""
+    """Report 38: Party Ledger — date-filtered, canonical grand_total"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
     party = await db.parties.find_one({"id": party_id, "company_id": cid}, {"_id": 0})
     if not party:
         raise HTTPException(status_code=404, detail="Party not found")
 
-    bills = await db.bills.find({"company_id": cid, "party_id": party_id}, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find({"company_id": cid, "party_id": party_id}, {"_id": 0}).to_list(10000)
+    # Apply date range to both queries (bug fix: previously missing)
+    bills = await db.bills.find({"company_id": cid, "party_id": party_id, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    payments = await db.payments.find({"company_id": cid, "party_id": party_id, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
 
     entries = []
     opening = party.get("opening_balance", 0)
@@ -1365,7 +1366,9 @@ async def party_ledger(party_id: str, period: str = "fy", from_date: str = None,
         opening = -opening
 
     for b in bills:
-        entries.append({"date": b.get("bill_date", ""), "type": "Bill", "ref": b.get("bill_no", ""), "debit": b.get("total_amount", 0), "credit": 0})
+        # Use canonical grand_total (includes tax/charges); fallback to total_amount
+        amt = b.get("grand_total", b.get("total_amount", 0))
+        entries.append({"date": b.get("bill_date", ""), "type": "Bill", "ref": b.get("bill_no", ""), "debit": amt, "credit": 0})
     for p in payments:
         entries.append({"date": p.get("payment_date", ""), "type": "Payment", "ref": p.get("payment_no", ""), "debit": 0, "credit": p.get("amount", 0)})
 
@@ -1381,7 +1384,7 @@ async def party_ledger(party_id: str, period: str = "fy", from_date: str = None,
         "sections": {
             "summary": {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": balance},
             "entries": entries,
-            "insights": [f"Closing balance: ₹{balance:,.0f}"]
+            "insights": [f"Closing balance: ₹{balance:,.0f}", f"Period: {sd.isoformat()[:10]} → {ed.isoformat()[:10]}"]
         }
     }
 
