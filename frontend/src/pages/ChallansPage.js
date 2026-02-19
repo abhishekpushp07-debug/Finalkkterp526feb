@@ -11,6 +11,8 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
+import { FloatCard } from '../components/Theme.jsx';
+
 const ChallansPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
