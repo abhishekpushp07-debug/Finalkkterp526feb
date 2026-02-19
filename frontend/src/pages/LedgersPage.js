@@ -291,25 +291,40 @@ const LedgersPage = () => {
                 {sites && sites.length > 0 && (
                   <div style={{ marginBottom: 10 }}>
                     <p style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <MapPin style={{ width: 9, height: 9 }} />Site Filter
+                      <MapPin style={{ width: 9, height: 9 }} />
+                      Site Filter
+                      {selectedSiteIds.length > 0 && (
+                        <span style={{ fontSize: 8, fontWeight: 900, padding: '1px 6px', borderRadius: 20, background: activeCat.pal.accent, color: '#fff', marginLeft: 4 }}>
+                          Active
+                        </span>
+                      )}
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }} data-testid="site-filter">
                       <button onClick={() => setSelectedSiteIds([])} data-testid="site-filter-all"
-                        style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                        style={{ fontSize: 10, fontWeight: 700, padding: '4px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
                           background: selectedSiteIds.length === 0 ? activeCat.pal.accent : 'rgba(255,255,255,0.7)',
-                          color: selectedSiteIds.length === 0 ? '#fff' : '#64748b' }}>
+                          color: selectedSiteIds.length === 0 ? '#fff' : '#64748b',
+                          boxShadow: selectedSiteIds.length === 0 ? `0 2px 6px rgba(${activeCat.pal.shadow},0.3)` : 'none',
+                        }}>
                         All
                       </button>
                       {(sites || []).map(s => (
                         <button key={s.id} onClick={() => setSelectedSiteIds(p => p.includes(s.id) ? p.filter(x => x !== s.id) : [...p, s.id])}
                           data-testid={`site-filter-${s.id}`}
-                          style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                          style={{ fontSize: 10, fontWeight: 700, padding: '4px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
                             background: selectedSiteIds.includes(s.id) ? activeCat.pal.accent : 'rgba(255,255,255,0.7)',
-                            color: selectedSiteIds.includes(s.id) ? '#fff' : '#64748b' }}>
+                            color: selectedSiteIds.includes(s.id) ? '#fff' : '#64748b',
+                            boxShadow: selectedSiteIds.includes(s.id) ? `0 2px 6px rgba(${activeCat.pal.shadow},0.3)` : 'none',
+                          }}>
                           {s.name}
                         </button>
                       ))}
                     </div>
+                    {selectedSiteIds.length > 0 && (
+                      <p style={{ fontSize: 9, color: activeCat.pal.accent, margin: '5px 0 0', fontWeight: 600 }}>
+                        Showing {activeCat.label.toLowerCase()} with activity in selected site{selectedSiteIds.length > 1 ? 's' : ''}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -320,7 +335,19 @@ const LedgersPage = () => {
                       <Loader2 style={{ width: 20, height: 20, color: activeCat.pal.accent, animation: 'spin 1s linear infinite' }} />
                     </div>
                   ) : parties.length === 0 ? (
-                    <p style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8', padding: '16px 0' }}>No parties found</p>
+                    <div style={{ textAlign: 'center', padding: '20px 8px' }}>
+                      <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 4px' }}>
+                        {selectedSiteIds.length > 0
+                          ? `No ${activeCat.label.toLowerCase()} found for selected site${selectedSiteIds.length > 1 ? 's' : ''}`
+                          : `No ${activeCat.label.toLowerCase()} found`}
+                      </p>
+                      {selectedSiteIds.length > 0 && (
+                        <button onClick={() => setSelectedSiteIds([])}
+                          style={{ fontSize: 10, color: activeCat.pal.accent, background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+                          Show all sites
+                        </button>
+                      )}
+                    </div>
                   ) : parties.map(p => {
                     const isSelected = selectedPartyId === p.id;
                     return (
@@ -330,7 +357,11 @@ const LedgersPage = () => {
                           background: isSelected ? `rgba(${activeCat.pal.shadow},0.12)` : 'rgba(255,255,255,0.5)',
                           borderLeft: isSelected ? `3px solid ${activeCat.pal.accent}` : '3px solid transparent',
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                        }}>
+                          transition: 'all 0.12s',
+                        }}
+                        onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = `rgba(${activeCat.pal.shadow},0.06)`; }}
+                        onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = 'rgba(255,255,255,0.5)'; }}
+                      >
                         <span style={{ fontSize: 12, fontWeight: isSelected ? 800 : 600, color: isSelected ? activeCat.pal.accent : '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {p.name}
                         </span>
