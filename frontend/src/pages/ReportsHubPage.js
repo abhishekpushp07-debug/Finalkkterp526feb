@@ -111,86 +111,105 @@ const ReportsHubPage = () => {
     return g;
   }, [allReports]);
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-slate-400" /></div>;
+  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '80px 0' }}><Loader2 style={{ width: 32, height: 32, color: '#0d9488', animation: 'spin 1s linear infinite' }} /></div>;
 
   return (
-    <div className="space-y-6" data-testid="reports-hub">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Reports Hub</h1>
-          <p className="text-sm text-slate-500 mt-1">{allReports.length} reports across {Object.keys(stats).length} sections — search anything</p>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          {Object.entries(stats).map(([group, count]) => (
-            <span key={group} className="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">{group}: {count}</span>
-          ))}
-        </div>
-      </div>
+    <PageWrapperWide data-testid="reports-hub">
+      {/* Header card */}
+      <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+        <div style={{ padding: '20px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
+                <BarChart3 style={{ width: 20, height: 20, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>Reports Hub</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>{allReports.length} reports across {Object.keys(stats).length} sections</p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {Object.entries(stats).map(([group, count]) => (
+                <span key={group} style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(13,148,136,0.08)', color: '#0d9488', border: '1px solid rgba(13,148,136,0.15)' }}>
+                  {group}: {count}
+                </span>
+              ))}
+            </div>
+          </div>
 
-      {/* Search */}
-      <div className="relative max-w-xl">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-        <Input
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Search all 105 reports... (e.g. profit, stock, supplier, cash)"
-          className="pl-12 h-12 text-base border-slate-300 focus:border-sky-500"
-          data-testid="reports-hub-search"
-        />
-        {search && (
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400">{filtered.length} results</span>
-        )}
-      </div>
+          {/* Search */}
+          <div style={{ position: 'relative' }}>
+            <Search style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', width: 16, height: 16, color: '#94a3b8' }} />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search all reports... (e.g. profit, stock, supplier, cash flow)"
+              data-testid="reports-hub-search"
+              style={{
+                width: '100%', height: 42, paddingLeft: 40, paddingRight: search ? 80 : 16,
+                fontSize: 13, border: '1px solid rgba(13,148,136,0.2)', borderRadius: 12,
+                background: 'rgba(13,148,136,0.04)', outline: 'none', color: '#0f172a',
+                boxSizing: 'border-box',
+              }}
+              onFocus={e => e.target.style.borderColor = '#0d9488'}
+              onBlur={e => e.target.style.borderColor = 'rgba(13,148,136,0.2)'}
+            />
+            {search && <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>{filtered.length} results</span>}
+          </div>
+        </div>
+      </FloatCard>
 
       {/* Results */}
       {Object.keys(grouped).length === 0 ? (
-        <div className="text-center py-16">
-          <BarChart3 className="w-12 h-12 mx-auto text-slate-300 mb-3" />
-          <p className="text-slate-500">No reports match "{search}"</p>
-          <button onClick={() => setSearch('')} className="text-sm text-sky-600 mt-2 hover:underline">Clear search</button>
+        <div style={{ textAlign: 'center', padding: '60px 0' }}>
+          <BarChart3 style={{ width: 48, height: 48, margin: '0 auto 12px', color: '#cbd5e1' }} />
+          <p style={{ color: '#64748b', fontSize: 14 }}>No reports match "{search}"</p>
+          <button onClick={() => setSearch('')} style={{ fontSize: 12, color: '#0d9488', marginTop: 8, background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>Clear search</button>
         </div>
       ) : (
-        Object.entries(grouped).map(([group, sections]) => (
-          <div key={group} className="space-y-4">
-            <h2 className="text-lg font-bold text-slate-800 border-b border-slate-200 pb-2" data-testid={`hub-group-${group}`}>{group}</h2>
-            {Object.entries(sections).map(([sectionLabel, reports]) => {
-              const meta = SECTION_META[reports[0]?.section] || { icon: BarChart3, color: 'from-slate-500 to-slate-700', bg: 'bg-slate-50 border-slate-200' };
-              const Icon = meta.icon;
-              return (
-                <div key={sectionLabel} className="space-y-2">
-                  <div className="flex items-center gap-2 ml-1">
-                    <div className={`w-6 h-6 rounded flex items-center justify-center bg-gradient-to-br ${meta.color}`}>
-                      <Icon className="w-3.5 h-3.5 text-white" />
+        Object.entries(grouped).map(([group, sections], gi) => {
+          const groupPal = PALETTE[gi % PALETTE.length];
+          return (
+            <div key={group}>
+              <SectionLabel text={group} />
+              {Object.entries(sections).map(([sectionLabel, reports]) => {
+                const secKey = reports[0]?.section;
+                const pal = SECTION_COLORS[secKey] || PALETTE[0];
+                const Icon = SECTION_META[secKey]?.icon || BarChart3;
+                return (
+                  <div key={sectionLabel} style={{ marginBottom: 20 }}>
+                    {/* Section header */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                      <div style={{ width: 26, height: 26, borderRadius: 8, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <Icon style={{ width: 14, height: 14, color: '#fff' }} />
+                      </div>
+                      <span style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>{sectionLabel}</span>
+                      <span style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>({reports.length})</span>
                     </div>
-                    <span className="text-sm font-semibold text-slate-700">{sectionLabel}</span>
-                    <span className="text-xs text-slate-400">({reports.length})</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 ml-1">
-                    {reports.map(r => (
-                      <button
-                        key={r.id}
-                        onClick={() => navigate(r.path)}
-                        className={`text-left p-3 rounded-lg border ${meta.bg} hover:shadow-md transition-all group`}
-                        data-testid={`hub-report-${r.id}`}
-                      >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-medium text-slate-800 text-sm truncate">{r.name}</h3>
-                            <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{r.description}</p>
+
+                    {/* Report cards grid */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
+                      {reports.map(r => (
+                        <FloatCard key={r.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow} onClick={() => navigate(r.path)}
+                          data-testid={`hub-report-${r.id}`}>
+                          <div style={{ padding: '12px 14px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <p style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', margin: 0, lineHeight: 1.4 }}>{r.name}</p>
+                              <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.description}</p>
+                            </div>
+                            <ChevronRight style={{ width: 13, height: 13, color: pal.accent, flexShrink: 0, marginTop: 2 }} />
                           </div>
-                          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform flex-shrink-0 mt-0.5" />
-                        </div>
-                      </button>
-                    ))}
+                        </FloatCard>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        ))
+                );
+              })}
+            </div>
+          );
+        })
       )}
-    </div>
+    </PageWrapperWide>
   );
 };
 
