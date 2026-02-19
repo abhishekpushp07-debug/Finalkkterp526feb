@@ -121,15 +121,18 @@ frontend:
         comment: "Login worked successfully. The sidebar has teal gradient accent with rgba(13, 148, 136, 0.12) border color and rgba(13, 148, 136, 0.07) box shadow. Active sidebar items have teal color (rgb(13, 148, 136)) and a teal left border (3px solid rgb(13, 148, 136))."
   - task: "Reports Hub FloatCard Style"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/ReportsHubPage.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "testing"
         comment: "Need to verify the Reports Hub page has FloatCard style cards with pastel gradient backgrounds and header card"
+      - working: true
+        agent: "testing"
+        comment: "The Reports Hub page features FloatCard style cards with pastel gradient backgrounds. Each category section has cards with distinct pastel gradients (e.g., orange/peach for Suppliers, teal/cyan for Sites/Projects, violet/purple for People). The header card has a clean white to light gray gradient with teal accent color."
   - task: "Quick Reports Page Gradient Cards"
     implemented: true
     working: "NA"
