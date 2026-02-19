@@ -312,6 +312,11 @@ async def b1_site_money_snapshot(
         apply_date_range(pq, "payment_date", date_from, date_to)
 
         receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(10000)
+        # CANONICAL FIX: exclude site_transfer_bill (internal, not external P&L)
+        # Flag: B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2
+        from feature_flags import flag_enabled
+        if flag_enabled("B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2"):
+            bq["bill_type"] = {"$ne": "site_transfer_bill"}
         bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
         payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(10000)
 
