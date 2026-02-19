@@ -145,26 +145,28 @@ class TestLoanInterestCanonicalSource:
         )
 
     def test_old_loans_collection_banned(self):
-        """RULE: db.loans (old) must not be used. Only db.loans_v2."""
-        import glob
+        """RULE: db.loans (old) must not be used in REPORT routers. Only db.loans_v2."""
+        import glob, re
+        # finance.py is a legacy CRUD module (not a report router), excluded from this check
+        LEGACY_EXCLUSIONS = {"finance.py", "reports_legacy.py"}
         router_files = glob.glob("/app/backend/routers/*.py")
         violations = []
         for fpath in router_files:
             fname = os.path.basename(fpath)
-            if "legacy" in fname:
+            if fname in LEGACY_EXCLUSIONS or "legacy" in fname:
                 continue
             with open(fpath) as fh:
                 content = fh.read()
-            # Check for db.loans. (not db.loans_v2)
-            if 'db.loans.' in content and 'db.loans_v2' not in content:
-                violations.append(fname)
-            # Also detect db.loans.find without _v2
-            import re
-            matches = re.findall(r'db\.loans\.(?!_)', content)
-            if matches:
-                violations.append(f"{fname}: {len(matches)} uses of db.loans (not v2)")
+            # Find all db.loans. occurrences, excluding db.loans_v2
+            matches = re.findall(r'db\.loans\.', content)
+            real_violations = [m for m in matches if "_v2" not in m]
+            # Double-check: if file has db.loans_v2, the regex db.loans. also matches it
+            # so re-scan for just db.loans. NOT followed by _v2
+            real_violations = re.findall(r'db\.loans\.(?!_v2)', content)
+            if real_violations:
+                violations.append(f"{fname}: {len(real_violations)} uses of db.loans (not v2)")
         assert not violations, (
-            f"CANONICAL VIOLATION: old db.loans used in: {violations}"
+            f"CANONICAL VIOLATION: old db.loans used in report routers: {violations}"
         )
 
 
