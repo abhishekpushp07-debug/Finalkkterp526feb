@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { paymentAPI, formatCurrency, formatDate } from '../services/api';
-import { Plus, Filter, CreditCard, Eye, Edit, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { Plus, Filter, CreditCard, Eye, Edit, ChevronLeft, ChevronRight, Download, Receipt, Wallet } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
