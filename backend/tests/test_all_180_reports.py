@@ -284,7 +284,7 @@ async def sweep(api_url, token, site_id, party_id):
         print("\n=== BUDGET MODULE ===")
         await g("/api/budget/categories")
         from datetime import datetime
-        cm = datetime.now().strftime("%Y-%m")
+        cm = datetime.now().strftime("%Y-%m-01")  # budget/monthly expects YYYY-MM-DD
         await g(f"/api/budget/monthly?month={cm}")
 
 
