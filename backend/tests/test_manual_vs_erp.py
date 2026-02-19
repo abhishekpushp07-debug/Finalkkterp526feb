@@ -133,7 +133,11 @@ async def manual_dk(cid):
     return sum(e.get("amount", 0) for e in exps)
 
 
-async def manual_bg_charges(cid):
+async def manual_p2_commission(cid, date_from=None, date_to=None):
+    """P2 Commission = SUM(p2_deals.commission_amount)"""
+    q = {"company_id": cid}
+    docs = await db.p2_deals.find(q, {"_id": 0, "commission_amount": 1}).to_list(10000)
+    return sum(d.get("commission_amount", 0) for d in docs)
     """BG Charges = SUM(bg_expenses.amount)"""
     docs = await db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(10000)
     return sum(d.get("amount", 0) for d in docs)
