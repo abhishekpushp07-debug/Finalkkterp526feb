@@ -1330,9 +1330,12 @@ async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: 
 
     data = []
     for s in suppliers:
-        sb = sum(b.get("total_amount", 0) for b in bills if b.get("party_id") == s["id"])
+        # Canonical: grand_total (includes tax/charges), fallback to total_amount
+        sb = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("party_id") == s["id"])
         sp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == s["id"])
-        data.append({"id": s["id"], "name": s["name"], "billed": sb, "paid": sp, "outstanding": sb - sp, "gstin": s.get("gstin", "")})
+        ob = s.get("opening_balance", 0) * (1 if s.get("opening_balance_type") != "cr" else -1)
+        due = sb - sp + ob
+        data.append({"id": s["id"], "name": s["name"], "billed": sb, "paid": sp, "opening_balance": ob, "outstanding": due, "gstin": s.get("gstin", "")})
 
     active = [d for d in data if d["billed"] > 0]
     return {
