@@ -147,7 +147,11 @@ const DashboardPage = () => {
   };
 
   if (loading && !stats) {
-    return <div className="flex items-center justify-center h-96"><div className="animate-spin w-10 h-10 border-4 border-rose-500 border-t-transparent rounded-full" /></div>;
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 400 }}>
+        <div style={{ width: 40, height: 40, borderRadius: '50%', border: '4px solid rgba(13,148,136,0.2)', borderTopColor: '#0d9488', animation: 'spin 0.8s linear infinite' }} />
+      </div>
+    );
   }
 
   const partyTypeOpts = [
