@@ -361,12 +361,7 @@ const RealStockStatusPage = () => {
           </div>
           <div>
             <label className="text-xs font-medium text-slate-600 block mb-1">Items</label>
-            <MultiSelectDropdown
-              options={allItems.map(i => ({ value: i.id, label: i.name }))}
-              selected={itemIds} onChange={setItemIds}
-              placeholder="All Items" allLabel="All Items"
-              data-testid="rss-item-filter"
-            />
+            <ItemMultiPicker selectedIds={itemIds} onChange={setItemIds} />
           </div>
         </div>
         <button type="button" onClick={() => setShowAdvanced(!showAdvanced)} className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
