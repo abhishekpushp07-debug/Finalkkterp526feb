@@ -1400,13 +1400,11 @@ async def subcontractor_analysis(period: str = "fy", from_date: str = None, to_d
 
     data = []
     for s in subcons:
-        sb = sum(b.get("total_amount", 0) for b in bills if b.get("party_id") == s["id"])
+        sb = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("party_id") == s["id"])
         sp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == s["id"])
-        if sb or sp:
-            data.append({"name": s["name"], "billed": sb, "paid": sp, "outstanding": sb - sp})
-
-    return {
-        "report_name": "Subcontractor Analysis",
+        ob = s.get("opening_balance", 0) * (1 if s.get("opening_balance_type") != "cr" else -1)
+        if sb or sp or abs(ob) > 0:
+            data.append({"name": s["name"], "billed": sb, "paid": sp, "opening_balance": ob, "outstanding": sb - sp + ob})
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
             "summary": {"total": len(subcons), "active": len(data), "total_billed": sum(d["billed"] for d in data), "total_paid": sum(d["paid"] for d in data)},
