@@ -1319,7 +1319,7 @@ async def company_detailed_analysis(
     payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
 
-    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - total_bg_charges, 2)
+    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - total_bg_charges - salary_company_level, 2)
     gross_margin_pct= round((gross_profit / gr_net * 100) if gr_net else 0, 1)
 
     # Total revenue = Net Govt Receipt + Other Income (correct P&L basis)
