@@ -1005,13 +1005,14 @@ async def smart_supplier_search(
 async def smart_party_search(
     search: Optional[str] = Query(None),
     party_type: Optional[str] = None,
-    site_id: Optional[str] = None,
-    limit: int = 20,
+    site_id: Optional[str] = None,   # kept for backward compat
+    site_ids: Optional[str] = None,  # comma-separated: filter parties that have transactions in those sites
+    limit: int = 80,
     user: dict = Depends(get_current_user)
 ):
     """
-    Smart party search. Uses MongoDB regex for scalable search.
-    Returns top N alphabetically when no search query provided.
+    Smart party search. Returns parties filtered by type + optionally by site activity.
+    If site_ids provided, only returns parties that have bills or payments in those sites.
     """
     import re as re_mod
     cid = user["company_id"]
@@ -1019,6 +1020,31 @@ async def smart_party_search(
     if party_type:
         base_query["party_type"] = party_type
 
+    # ── Site filtering: only parties with activity in the selected sites ──────────
+    resolved_site_ids = []
+    if site_ids:
+        resolved_site_ids = [s.strip() for s in site_ids.split(",") if s.strip()]
+    elif site_id:
+        resolved_site_ids = [site_id]
+
+    if resolved_site_ids:
+        # Find party_ids that have bills or payments in those sites
+        bill_pids  = await db.bills.distinct(
+            "party_id",
+            {"company_id": cid, "site_id": {"$in": resolved_site_ids},
+             "party_id": {"$exists": True, "$ne": None}}
+        )
+        pay_pids   = await db.payments.distinct(
+            "party_id",
+            {"company_id": cid, "site_id": {"$in": resolved_site_ids},
+             "party_id": {"$exists": True, "$ne": None}}
+        )
+        active_ids = list(set(bill_pids) | set(pay_pids))
+        if not active_ids:
+            return {"parties": []}   # no parties for those sites
+        base_query["id"] = {"$in": active_ids}
+
+    # ── Search ────────────────────────────────────────────────────────────────────
     search_str = (search or "").strip()
     if not search_str:
         parties = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
@@ -1040,16 +1066,6 @@ async def smart_party_search(
                 p["score"] = 10
         parties.sort(key=lambda x: (-x.get("score", 0), x["name"]))
         parties = parties[:limit]
-
-    # Site association enrichment
-    if site_id:
-        site_mappings = await db.site_party_mappings.find(
-            {"company_id": cid, "site_id": site_id, "is_active": True},
-            {"_id": 0, "party_id": 1}
-        ).to_list(1000)
-        site_party_ids = {m["party_id"] for m in site_mappings}
-        for p in parties:
-            p["is_site_associated"] = p["id"] in site_party_ids
 
     return {"parties": parties}
 
