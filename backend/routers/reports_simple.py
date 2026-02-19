@@ -1820,7 +1820,8 @@ async def company_detailed_analysis(
     grand = {
         "total_bill_value":      sum(r["total_bill_value"]   for r in site_rows),
         "non_supplier_cost":     sum(r["non_supplier_cost"]  for r in site_rows),  # Data #2
-        "other_cost":            sum(r["other_cost"]         for r in site_rows),  # Data #3 (site-tagged OE)
+        "other_cost":            company_other_cost,   # Data #3: FULL = site OE + Interest + BG (matches Other Expenses sidebar)
+        "other_cost_site_only":  sum(r["other_cost"]   for r in site_rows),  # site-tagged portion only
         "transfer_sent":         sum(r["transfer_sent"]      for r in site_rows),
         "transfer_received":     sum(r["transfer_received"]  for r in site_rows),
         "transfer_net_effect":   sum(r["transfer_net_effect"]for r in site_rows),
