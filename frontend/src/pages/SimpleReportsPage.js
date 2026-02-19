@@ -414,30 +414,52 @@ const SimpleReportsPage = () => {
   }
 
   // ── Home ──
-  if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
+  if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: '#0d9488', animation: 'spin 1s linear infinite' }} /></div>;
 
   return (
-    <div className="space-y-6" data-testid="simple-reports-home">
-      <div><h1 className="text-2xl font-bold text-slate-900">Reports</h1><p className="text-sm text-slate-500">Simple reports for your business</p></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {catalog.sections.map(sec => {
+    <PageWrapperWide data-testid="simple-reports-home">
+      {/* Header */}
+      <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+        <div style={{ padding: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
+              <TrendingUp style={{ width: 20, height: 20, color: '#fff' }} />
+            </div>
+            <div>
+              <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>Quick Reports</h1>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>Simple, fast reports for day-to-day insights</p>
+            </div>
+          </div>
+        </div>
+      </FloatCard>
+      <SectionLabel text="Report Categories" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>
+        {catalog.sections.map((sec, si) => {
           const Icon = ICONS[sec.id] || TrendingUp;
+          const pal = SECTION_PALS[sec.id] || PALETTE[si % PALETTE.length];
           return (
-            <button key={sec.id} onClick={() => setSection(sec)} className="text-left group rounded-xl overflow-hidden border bg-white hover:shadow-lg transition-all" data-testid={`section-${sec.id}`}>
-              <div className={`bg-gradient-to-r ${COLORS[sec.id]} p-5`}>
-                <div className="flex items-center justify-between"><Icon className="w-8 h-8 text-white/90" /><span className="text-2xl font-bold text-white/90">{sec.reports.length}</span></div>
-                <h2 className="text-lg font-bold text-white mt-3">{sec.name}</h2>
+            <FloatCard key={sec.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow} onClick={() => setSection(sec)}
+              data-testid={`section-${sec.id}`}>
+              <div style={{ padding: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                  <div style={{ width: 38, height: 38, borderRadius: 10, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 10px rgba(${pal.shadow},0.25)` }}>
+                    <Icon style={{ width: 18, height: 18, color: '#fff' }} />
+                  </div>
+                  <span style={{ fontSize: 22, fontWeight: 900, color: pal.accent, letterSpacing: '-0.03em' }}>{sec.reports.length}</span>
+                </div>
+                <h2 style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: '0 0 8px' }}>{sec.name}</h2>
+                {sec.reports.slice(0, 3).map(r => <p key={r.id} style={{ fontSize: 10, color: '#64748b', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</p>)}
+                {sec.reports.length > 3 && <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>+{sec.reports.length - 3} more</p>}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginTop: 12, gap: 4 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: pal.accent }}>View All</span>
+                  <ChevronRight style={{ width: 13, height: 13, color: pal.accent }} />
+                </div>
               </div>
-              <div className="p-4">
-                {sec.reports.slice(0, 3).map(r => <p key={r.id} className="text-xs text-slate-600 truncate mb-1">{r.name}</p>)}
-                {sec.reports.length > 3 && <p className="text-xs text-slate-400">+{sec.reports.length - 3} more</p>}
-                <div className="flex items-center justify-end mt-3 text-sm font-medium text-slate-600 group-hover:text-slate-900">View All <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" /></div>
-              </div>
-            </button>
+            </FloatCard>
           );
         })}
       </div>
-    </div>
+    </PageWrapperWide>
   );
 };
 
