@@ -137,10 +137,10 @@ const DashboardPage = () => {
   const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null;
     return (
-      <div className="bg-slate-900/95 border border-slate-700 rounded-xl p-3 shadow-xl">
-        <p className="font-semibold text-white mb-1 text-xs">{label}</p>
+      <div style={{ background: '#0f172a', borderRadius: 12, padding: '10px 14px', fontSize: 11, color: '#fff' }}>
+        <p style={{ fontWeight: 700, marginBottom: 4 }}>{label}</p>
         {payload.map((entry, i) => (
-          <p key={i} className="text-xs" style={{ color: entry.color }}>{entry.name}: {formatCurrency(entry.value)}</p>
+          <p key={i} style={{ color: entry.color }}>{entry.name}: {formatCurrency(entry.value)}</p>
         ))}
       </div>
     );
