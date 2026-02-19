@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
-         Calendar, Shield, X, Info, Database, Layers, TrendingUp, TrendingDown } from 'lucide-react';
+         Calendar, Shield, X, Info, Database, Layers, TrendingUp, TrendingDown,
+         ChevronRight, Receipt, CreditCard, Wallet, IndianRupee, ArrowLeftRight,
+         Search } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
 
