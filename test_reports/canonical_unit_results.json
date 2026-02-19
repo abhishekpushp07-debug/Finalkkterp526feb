@@ -1,0 +1,137 @@
+{
+  "total": 26,
+  "passed": 22,
+  "failed": 4,
+  "results": [
+    {
+      "name": "T1.1 canonical_net_receipts = SUM(govt_receipts.net_amount)",
+      "status": "PASS",
+      "note": "got=3255000, expected=3255000"
+    },
+    {
+      "name": "T1.2 canonical_other_income",
+      "status": "PASS",
+      "note": "got=50000"
+    },
+    {
+      "name": "T1.3 canonical_total_revenue = net_receipts + other_income",
+      "status": "PASS",
+      "note": "got=3305000, expected=3305000"
+    },
+    {
+      "name": "T1.4 canonical_bills EXCLUDES site_transfer_bill, uses grand_total",
+      "status": "PASS",
+      "note": "got=3332000, expected=3332000. If got 3482000 then transfer NOT excluded!"
+    },
+    {
+      "name": "T1.5 canonical_transfer_bills = only site_transfer_bill",
+      "status": "PASS",
+      "note": "got=150000, expected=150000"
+    },
+    {
+      "name": "T1.6 RECONCILE: ext_bills + transfer_bills == ALL bills grand_total",
+      "status": "PASS",
+      "note": "ext(3332000) + xfer(150000) = 3482000, all_gt=3482000"
+    },
+    {
+      "name": "T1.7 canonical_payments total",
+      "status": "PASS",
+      "note": "got=1150000"
+    },
+    {
+      "name": "T1.8 canonical_payments supplier",
+      "status": "PASS",
+      "note": "got=900000"
+    },
+    {
+      "name": "T1.9 canonical_payments non_supplier",
+      "status": "PASS",
+      "note": "got=250000"
+    },
+    {
+      "name": "T1.10 RECONCILE: supplier + non_supplier == total",
+      "status": "PASS",
+      "note": "sup(900000) + nsup(250000) = 1150000, total=1150000"
+    },
+    {
+      "name": "T1.11 canonical_daily_kharch EXCLUDES expense_type='salary' (trap=999999)",
+      "status": "PASS",
+      "note": "got=45000, expected=45000. trap_value=999999. If got>=999999 -> BROKEN!"
+    },
+    {
+      "name": "T1.12 canonical_salary uses salary_payments (NOT expenses)",
+      "status": "PASS",
+      "note": "got=175000, expected=175000"
+    },
+    {
+      "name": "T1.13 canonical_salary != salary_trap from expenses (999999)",
+      "status": "PASS",
+      "note": "CRITICAL: Salary read from expenses! got=175000, trap=999999"
+    },
+    {
+      "name": "T1.14 canonical_interest uses loan_schedule_v2 (NOT interest_entries)",
+      "status": "FAIL",
+      "note": "got=120000, expected=60000"
+    },
+    {
+      "name": "T1.15 canonical_bg_charges = SUM(bg_expenses.amount)",
+      "status": "PASS",
+      "note": "got=20000"
+    },
+    {
+      "name": "T1.16 canonical_roznamcha = SUM(roznamcha_expenses.amount)",
+      "status": "PASS",
+      "note": "got=8000"
+    },
+    {
+      "name": "T1.17 canonical_p2_commission = SUM(p2_deals.commission_amount)",
+      "status": "PASS",
+      "note": "got=40000"
+    },
+    {
+      "name": "T1.18 canonical_overhead total == breakdown sum (dk+sal+roz+p2+bg)",
+      "status": "PASS",
+      "note": "total=288000, bd_sum=288000, expected=288000"
+    },
+    {
+      "name": "T1.19 canonical_gross_profit = net_receipts - bills - nsup - overhead",
+      "status": "PASS",
+      "note": "got=-615000, expected=-615000.0"
+    },
+    {
+      "name": "T1.20 canonical_net_profit = total_revenue - bills - nsup - overhead - interest",
+      "status": "FAIL",
+      "note": "got=-685000, expected=-625000.0"
+    },
+    {
+      "name": "T1.21 DESIGN INVARIANT: net_profit == gross_profit + other_income - interest",
+      "status": "PASS",
+      "note": "np_(-685000) vs gp(-615000) + oi(50000) - int(120000) = -685000"
+    },
+    {
+      "name": "T1.22 canonical_party_outstanding uses grand_total + OB, excl site_transfer_bill",
+      "status": "FAIL",
+      "note": "got=0.0, expected=2282000.0"
+    },
+    {
+      "name": "T1.23 FULL SNAPSHOT: all internal reconciliations pass",
+      "status": "PASS",
+      "note": "rev_ok=True pmt_ok=True np_ok=True"
+    },
+    {
+      "name": "T1.24 Site filter: site-A bills == 1480000 (b1+b4)",
+      "status": "FAIL",
+      "note": "got=2424000, expected=1480000"
+    },
+    {
+      "name": "T1.25 Date filter: June 2025 bills == 1144000 (b2+b5)",
+      "status": "PASS",
+      "note": "got=1144000, expected=1144000"
+    },
+    {
+      "name": "T1.26 CRITICAL: canonical_salary != expenses.salary (trap), == salary_payments",
+      "status": "PASS",
+      "note": "canonical=175000, correct_source=175000, wrong_source_trap=999999"
+    }
+  ]
+}
