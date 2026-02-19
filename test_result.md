@@ -344,12 +344,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Part B Grand Total - Label Updates"
-    - "Part B Grand Total - All 12 Clickable Buttons"
-    - "Interest Accrued Modal - Loan Interest Schedule"
-    - "P2 Receivables Modal - P2 Deals Table"
+    - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
   stuck_tasks:
     - "Company Report Page - KPI #18 Label"
+    - "Part B Drilldown - Supplier Aggregate Format (Feb 2026 Review)"
   test_all: false
   test_priority: "high_first"
 
