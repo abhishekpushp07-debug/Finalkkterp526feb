@@ -1195,25 +1195,51 @@ async def resource_utilization(period: str = "month", from_date: str = None, to_
 
 @router.get("/projects/material-consumption-vs-budget")
 async def material_vs_budget(project_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 30: Material Consumption vs Budget"""
+    """Report 30: Material Consumption vs Budget.
+    Flag: MATERIAL_VS_BUDGET_BILLS_CANONICAL_V2
+    FIXED: Uses bills.grand_total (canonical) instead of challans.total_amount.
+    Challans = delivery receipts (informational, not P&L).
+    Bills = canonical P&L cost (grand_total, excl site_transfer_bill).
+    """
     cid = user["company_id"]
     projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    challans = await db.challans.find({"company_id": cid}, {"_id": 0}).to_list(10000)
+    # CANONICAL: bills.grand_total, exclude site_transfer_bill
+    bills = await db.bills.find(
+        {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}},
+        {"_id": 0, "project_id": 1, "site_id": 1, "bill_type": 1, "grand_total": 1, "total_amount": 1}
+    ).to_list(10000)
 
     result = []
     for p in projects:
         if project_id and p["id"] != project_id:
             continue
-        mat_cost = sum(c.get("total_amount", 0) for c in challans if c.get("project_id") == p["id"])
+        # Supplier bills = material cost (canonical)
+        p_bills  = [b for b in bills if b.get("project_id") == p["id"]]
+        mat_cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in p_bills if b.get("bill_type") == "supplier_bill")
+        all_cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in p_bills)
         wo = p.get("work_order_value", 0)
-        result.append({"project": p["name"], "work_order": wo, "material_cost": mat_cost, "material_pct": _safe_div(mat_cost * 100, wo)})
+        result.append({
+            "project": p["name"],
+            "work_order": wo,
+            "material_cost": round(mat_cost, 2),
+            "total_bills": round(all_cost, 2),
+            "material_pct": round(_safe_div(mat_cost * 100, wo), 2),
+            "source": "bills.grand_total (canonical, supplier_bill type)"
+        })
 
     return {
         "report_name": "Material Consumption vs Budget",
         "sections": {
-            "summary": {"projects_analyzed": len(result)},
+            "summary": {
+                "projects_analyzed": len(result),
+                "total_material_cost": round(sum(r["material_cost"] for r in result), 2),
+                "source_note": "bills.grand_total WHERE bill_type=supplier_bill (canonical P&L). NOT challans."
+            },
             "by_project": result,
-            "insights": [f"Material consumption tracked for {len(result)} projects"]
+            "insights": [
+                f"Material consumption (canonical bills) for {len(result)} projects",
+                "Uses grand_total from bills collection (P&L canonical source)"
+            ]
         }
     }
 
