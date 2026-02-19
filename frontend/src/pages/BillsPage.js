@@ -10,8 +10,9 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
+import { FloatCard } from '../components/Theme.jsx';
 
-import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
+const BillsPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const { hasPermission } = useAuth();
