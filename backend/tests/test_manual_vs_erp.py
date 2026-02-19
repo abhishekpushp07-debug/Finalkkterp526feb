@@ -471,14 +471,13 @@ async def phase6_module_hardening(cid):
 # ═══════════════════════════════════════════════════════════════════════════
 
 async def main():
-    # Set API URL from env or localhost
-    import subprocess
+    import subprocess, os as _os
     result = subprocess.run(
         ["grep", "REACT_APP_BACKEND_URL", "/app/frontend/.env"],
         capture_output=True, text=True
     )
     api_url = result.stdout.strip().split("=", 1)[-1] if result.stdout else "http://localhost:8001"
-    os.environ["API_URL"] = api_url
+    _os.environ["API_URL"] = api_url
 
     print(f"\n🔗 API: {api_url}")
     print(f"📦 DB:  {db_name}")
