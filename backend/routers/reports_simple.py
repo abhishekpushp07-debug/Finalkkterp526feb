@@ -1243,8 +1243,10 @@ async def company_detailed_analysis(
     gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_p2_commission - total_interest_cost, 2)
     gross_margin_pct= round((gross_profit / gr_net * 100) if gr_net else 0, 1)
 
-    net_profit     = round(gr_net - part_b_total_bills - part_b_total_payments - company_other_cost, 2)
-    net_margin_pct = round((net_profit / gr_net * 100) if gr_net else 0, 1)
+    # Total revenue = Net Govt Receipt + Other Income (correct P&L basis)
+    total_revenue   = round(gr_net + total_other_income, 2)
+    net_profit      = round(total_revenue - part_b_total_bills - part_b_total_payments - company_other_cost, 2)
+    net_margin_pct  = round((net_profit / total_revenue * 100) if total_revenue else 0, 1)
 
     # ── 10. Bills as % of Net Receipt ─────────────────────────────────
     bills_pct_of_receipt = round((part_b_total_bills / gr_net * 100) if gr_net else 0, 1)
