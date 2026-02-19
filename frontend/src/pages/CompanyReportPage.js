@@ -1986,11 +1986,10 @@ const CompanyReportPage = () => {
               <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {data.site_table.map((s, i) => {
                   const tn  = s.transfer_net_effect || 0;
-                  // tc = non-supplier payments + other expense (from backend total_cost)
-                  const tc  = s.total_cost || ((s.non_supplier_cost||0)+(s.other_cost||0));
-                  const inc = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
-                  const exp = tc+(tn<0?Math.abs(tn):0);
-                  const st  = s.status_value !== undefined ? s.status_value : (inc - exp);
+                  // Use backend-computed values for accuracy
+                  const tc  = s.total_cost    || 0;  // Data #5: Non-Sup Pmts + Other Expense
+                  const totalExpAll = s.total_expense || 0;  // Data #10: Bills + Total Cost
+                  const st  = s.status_value !== undefined ? s.status_value : 0;
                   const pal = SITE_PALETTE[i % SITE_PALETTE.length];
 
                   return (
