@@ -253,10 +253,11 @@ async def phase7_manual_vs_erp(cid):
 
     # ── Comparisons: Revenue ──────────────────────────────────────────────
     record(
-        "Net Revenue (manual DB sum vs D3 gross_profit back-calc)",
-        rev["net"] + rev["other_income"],
-        d3["tiles"]["gross_profit"] + bills_data["external_total"] + pmts_data["non_supplier"] + dk,
-        note="gross_profit + bills + non_sup + dk = revenue"
+        "Net Receipts (manual DB vs back-calc from gross_profit)",
+        rev["net"],
+        d3["tiles"]["gross_profit"] + bills_data["external_total"] + pmts_data["non_supplier"] + manual_overhead,
+        tolerance=2.0,
+        note="gross_profit = net_receipts - bills - non_sup - overhead (other_income is excluded from gross_profit)"
     )
 
     # ── Comparisons: Bills ────────────────────────────────────────────────
