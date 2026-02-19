@@ -73,7 +73,14 @@ async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depend
     return {"sites": list(site_summary.values()), "total_items": total_items, "total_value": total_value, "total_qty": total_qty, "recent_transactions": recent_txns}
 
 
-@router.get("/inventory/items-with-stock")
+@router.get("/inventory/items-company")
+async def items_company(search: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Company-level item master — NOT filtered by site. Used for item dropdown in Stock Ledger."""
+    query: dict = {"company_id": user["company_id"]}
+    if search:
+        query["name"] = {"$regex": search, "$options": "i"}
+    items = await db.items.find(query, {"_id": 0, "id": 1, "name": 1, "unit": 1}).sort("name", 1).to_list(500)
+    return {"items": [{"item_id": i["id"], "item_name": i["name"], "unit": i.get("unit", "")} for i in items], "total": len(items)}
 async def items_with_stock(site_id: Optional[str] = None, search: Optional[str] = None, user: dict = Depends(get_current_user)):
     """Get items that have stock > 0. For stock ledger item dropdown."""
     query = {"company_id": user["company_id"], "quantity": {"$gt": 0}}
