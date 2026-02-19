@@ -87,6 +87,12 @@ const Layout = () => {
       permission: null
     },
     {
+      path: '/budget',
+      label: 'Budget',
+      icon: IndianRupee,
+      permission: null
+    },
+    {
       path: '/other-expenses',
       label: 'Other Expenses',
       icon: Wallet,
