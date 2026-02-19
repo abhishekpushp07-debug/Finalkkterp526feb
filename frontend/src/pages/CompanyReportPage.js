@@ -1503,10 +1503,11 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                 <tfoot>
                   <tr style={{ background:'linear-gradient(135deg,#1e1b4b,#312e81)',borderTop:'2px solid rgba(255,255,255,0.1)' }}>
                     {(meta.columns||[]).map((col,i)=>{
-                      const isLast = col === (meta.columns||[]).slice(-1)[0];
                       const isMoney = MONEY_KEYS.has(col);
-                      if (i === 0) return <td key={i} style={{ padding:'9px 12px',fontWeight:900,color:'rgba(255,255,255,0.6)',fontSize:9,letterSpacing:'0.08em' }}>TOTAL</td>;
-                      if (isLast || (isMoney && col === 'amount')) return <td key={i} style={{ padding:'9px 12px',textAlign:'right',fontWeight:900,color:'#fff',fontSize:13,fontFamily:'monospace' }}>{formatCurrency(meta.total)}</td>;
+                      // Find the primary money column to show the grand total
+                      const primaryMoneyCol = (meta.columns||[]).find(c => MONEY_KEYS.has(c));
+                      if (i === 0) return <td key={i} style={{ padding:'9px 12px',fontWeight:900,color:'rgba(255,255,255,0.6)',fontSize:9,letterSpacing:'0.08em' }}>GRAND TOTAL</td>;
+                      if (isMoney && col === primaryMoneyCol) return <td key={i} style={{ padding:'9px 12px',textAlign:'right',fontWeight:900,color:'#fff',fontSize:13,fontFamily:'monospace' }}>{formatCurrency(meta.total)}</td>;
                       return <td key={i} style={{ padding:'9px 12px' }}></td>;
                     })}
                   </tr>
