@@ -313,7 +313,7 @@ const StockLedgerPage = () => {
             <label className="text-xs font-medium text-slate-600 block mb-1">
               Items <span className="text-slate-400 font-normal">(All / Single / Multi — company database)</span>
             </label>
-            <ItemMultiPicker selectedIds={selectedItemIds} onChange={setSelectedItemIds} />
+            <ItemMultiPicker selectedIds={selectedItemIds} onChange={setSelectedItemIds} siteIds={siteIds} />
           </div>
         </div>
 
