@@ -53,7 +53,7 @@ async def report_bill_register(site_id: Optional[str] = None, party_type: Option
     for b in bills:
         b["site_name"] = _sm.get(b.get("site_id"))
         b["party_name"] = _pm.get(b.get("party_id"))
-    return {"bills": bills, "total": sum(b.get("total_amount", 0) for b in bills), "count": len(bills)}
+    return {"bills": bills, "total": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills), "count": len(bills)}
 
 @router.get("/reports/payment-register")
 async def report_payment_register(site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
