@@ -217,177 +217,177 @@ const SimpleReportsPage = () => {
   // ── Report Detail ──
   if (report && section) {
     const Icon = ICONS[section.id] || TrendingUp;
+    const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <div className="space-y-4" data-testid="simple-report-detail">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={() => { setReport(null); setReportData(null); }} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
-            <div className={`p-2 rounded-lg bg-gradient-to-br ${COLORS[section.id]}`}><Icon className="w-5 h-5 text-white" /></div>
-            <div><h1 className="text-lg font-bold text-slate-900">{report.name}</h1><p className="text-xs text-slate-500">{section.name}</p></div>
-          </div>
-          {reportData && (
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => handleExport('excel')} data-testid="export-excel-btn"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
-              <Button size="sm" variant="outline" onClick={() => handleExport('pdf')} data-testid="export-pdf-btn"><FileText className="w-4 h-4 mr-1" />PDF</Button>
+      <PageWrapperWide data-testid="simple-report-detail">
+        {/* Header */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
+          <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <button onClick={() => { setReport(null); setReportData(null); }} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="back-btn"><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${pal.shadow},0.3)` }}>
+                <Icon style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{report.name}</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{section.name}</p>
+              </div>
             </div>
-          )}
-        </div>
+            {reportData && (
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}>
+                  <FileSpreadsheet style={{ width: 13, height: 13 }} />Excel
+                </button>
+                <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}>
+                  <FileText style={{ width: 13, height: 13 }} />PDF
+                </button>
+              </div>
+            )}
+          </div>
+        </FloatCard>
 
-        {/* Section-specific filters */}
-        <div className="flex flex-wrap gap-3 items-end bg-white border rounded-lg p-3" data-testid="report-filters">
-          {getFiltersForSection()}
-          <Button size="sm" className="h-9" onClick={() => loadReport(report)} data-testid="apply-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
-        </div>
+        {/* Filters */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="report-filters">
+            {getFiltersForSection()}
+            <Button size="sm" className="h-9" onClick={() => loadReport(report)} data-testid="apply-btn" style={{ background: pal.accent, color: '#fff', border: 'none' }}>
+              <Filter style={{ width: 14, height: 14, marginRight: 4 }} />Apply
+            </Button>
+          </div>
+        </FloatCard>
 
-        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
-         : reportData ? (
-          <div className="space-y-4">
+        {loading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
+            <Loader2 style={{ width: 28, height: 28, color: pal.accent, animation: 'spin 1s linear infinite' }} />
+          </div>
+        ) : reportData ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* 40-Point Analysis + Site Table (special layout) */}
             {reportData.kpis ? (
               <>
-                {/* Period badge */}
-                <div className="flex items-center gap-2 text-xs text-slate-500">
-                  <span className="px-2 py-1 bg-slate-100 rounded">Period: {reportData.period?.from} to {reportData.period?.to}</span>
-                  <span className="px-2 py-1 bg-slate-100 rounded">{reportData.site_count} Sites</span>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Period: {reportData.period?.from} → {reportData.period?.to}</span>
+                  <span style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(37,99,235,0.08)', color: '#2563eb' }}>{reportData.site_count} Sites</span>
                 </div>
 
-                {/* Part A: 40 KPIs — collapsible after 4 */}
-                <div>
-                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part A: 40-Point Company Analysis</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                    {(showAllKpis ? reportData.kpis : reportData.kpis.slice(0, 4)).map(k => (
-                      <div key={k.no} className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg hover:shadow-sm transition-shadow" data-testid={`kpi-${k.no}`}>
-                        <span className="text-xs font-bold text-slate-400 w-6 text-right shrink-0">#{k.no}</span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs text-slate-500 truncate">{k.label}</p>
-                          <p className={`text-sm font-bold ${k.type === 'currency' && k.value < 0 ? 'text-red-600' : k.color === 'green' ? 'text-emerald-600' : k.color === 'red' ? 'text-red-600' : 'text-slate-900'}`}>
-                            {k.type === 'currency' ? `₹${Math.abs(k.value).toLocaleString('en-IN', {maximumFractionDigits: 0})}${k.value < 0 ? ' (-)' : ''}` : k.type === 'percent' ? `${k.value}%` : String(k.value)}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
+                {/* Part A: 40 KPIs */}
+                <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+                  <div style={{ padding: '14px 16px 10px', borderBottom: '1px solid rgba(13,148,136,0.08)' }}>
+                    <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: 0 }}>Part A · 40-Point Company Analysis</p>
                   </div>
-                  {reportData.kpis.length > 4 && (
-                    <button type="button" onClick={() => setShowAllKpis(!showAllKpis)}
-                      className="mt-2 w-full text-center py-2 text-sm font-medium text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors" data-testid="kpi-view-more">
-                      {showAllKpis ? `Show Less (4 of ${reportData.kpis.length})` : `View More (${reportData.kpis.length - 4} more KPIs)`}
-                    </button>
-                  )}
-                </div>
+                  <div style={{ padding: '14px 16px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 }}>
+                      {(showAllKpis ? reportData.kpis : reportData.kpis.slice(0, 8)).map((k, ki) => {
+                        const kPal = PALETTE[ki % PALETTE.length];
+                        const valColor = k.type === 'currency' && k.value < 0 ? '#dc2626' : kPal.accent;
+                        const displayVal = k.type === 'currency' ? `₹${Math.abs(k.value||0).toLocaleString('en-IN',{maximumFractionDigits:0})}${k.value<0?' (-)':''}` : k.type === 'percent' ? `${k.value}%` : String(k.value);
+                        return (
+                          <div key={k.no} style={{ background: kPal.bg, borderRadius: 12, padding: '10px 12px', border: `1px solid rgba(${kPal.shadow},0.15)` }} data-testid={`kpi-${k.no}`}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
+                              <p style={{ fontSize: 10, color: '#64748b', margin: 0, lineHeight: 1.4, flex: 1 }}>{k.label}</p>
+                              <span style={{ fontSize: 9, fontWeight: 900, padding: '1px 5px', borderRadius: 5, background: kPal.accent, color: '#fff', flexShrink: 0, marginLeft: 4 }}>#{k.no}</span>
+                            </div>
+                            <p style={{ fontSize: 14, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {reportData.kpis.length > 8 && (
+                      <button type="button" onClick={() => setShowAllKpis(!showAllKpis)}
+                        style={{ width: '100%', textAlign: 'center', marginTop: 12, padding: '8px', fontSize: 11, fontWeight: 700, color: '#0d9488', background: 'rgba(13,148,136,0.06)', borderRadius: 8, border: 'none', cursor: 'pointer' }} data-testid="kpi-view-more">
+                        {showAllKpis ? `Show Less` : `View More (${reportData.kpis.length - 8} more KPIs)`}
+                      </button>
+                    )}
+                  </div>
+                </FloatCard>
 
                 {/* Part B: Site Summary Table */}
-                <div>
-                  <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wide mb-3">Part B: Site Summary (12-Column)</h3>
-                  <div className="bg-white border rounded-lg overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="bg-slate-800 text-white text-xs">
-                            <th className="p-2 text-left">#</th>
-                            <th className="p-2 text-left">Site Name</th>
-                            <th className="p-2 text-right">Bill Value</th>
-                            <th className="p-2 text-right">Payment to Parties</th>
-                            <th className="p-2 text-right">Other Cost</th>
-                            <th className="p-2 text-right">Site Transfer Net</th>
-                            <th className="p-2 text-right font-bold">Total Cost</th>
-                            <th className="p-2 text-right">Gross Received</th>
-                            <th className="p-2 text-right">Income from Source</th>
-                            <th className="p-2 text-right">Cheque Received</th>
-                            <th className="p-2 text-right">Retention Money</th>
-                            <th className="p-2 text-center">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {reportData.site_table?.map((s, i) => {
-                            const tn = s.transfer_net_effect || 0;
-                            const tnGreen = tn > 0;
-                            const tnRed = tn < 0;
-                            const tnAbs = Math.abs(tn);
-                            const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0);
-                            const income = (s.cheque_received||0)+(s.income_from_source||0)+(tnGreen?tn:0);
-                            const expense = totalCost+(tnRed?tnAbs:0);
-                            const status = income - expense;
-                            return (
-                            <tr key={s.site_id} className={`border-b border-slate-100 ${s.is_office?'bg-amber-50':i%2===0?'bg-white':'bg-slate-50/50'}`}>
-                              <td className="p-2 text-slate-500">{s.sl_no}</td>
-                              <td className="p-2 font-medium text-slate-800">{s.site_name}{s.is_office&&<span className="ml-1 text-xs px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded">Office</span>}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(s.total_bill_value)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(s.non_supplier_cost)}</td>
-                              <td className="p-2 text-right font-mono text-orange-700">{formatCurrency(s.other_cost)}</td>
-                              <td className={`p-2 text-right font-mono font-semibold ${tnGreen?'text-emerald-600':tnRed?'text-red-600':''}`}>{formatCurrency(tn)}</td>
-                              <td className="p-2 text-right font-mono font-bold">{formatCurrency(totalCost)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(s.gross_received)}</td>
-                              <td className="p-2 text-right font-mono text-emerald-700">{formatCurrency(s.income_from_source)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(s.cheque_received)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(s.retention_money||0)}</td>
-                              <td className="p-2 text-center"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${status>=0?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-700'}`}>{formatCurrency(status)}</span></td>
-                            </tr>);
-                          })}
-                          {/* Grand Total Row */}
-                          {reportData.grand_totals && (() => {
-                            const g = reportData.grand_totals;
-                            const gtn = g.transfer_net_effect || 0;
-                            const gtnGreen = gtn > 0;
-                            const gtnRed = gtn < 0;
-                            const gtnAbs = Math.abs(gtn);
-                            const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0);
-                            const gIncome = (g.cheque_received||0)+(g.income_from_source||0)+(gtnGreen?gtn:0);
-                            const gStatus = gIncome - (gTotalCost+(gtnRed?gtnAbs:0));
-                            return (
-                            <tr className="bg-slate-800 text-white font-bold text-xs">
-                              <td className="p-2" colSpan="2">GRAND TOTAL</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.total_bill_value)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.non_supplier_cost)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.other_cost)}</td>
-                              <td className={`p-2 text-right font-mono ${gtnGreen?'text-emerald-300':gtnRed?'text-red-300':''}`}>{formatCurrency(gtn)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(gTotalCost)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.gross_received)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.income_from_source)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.cheque_received)}</td>
-                              <td className="p-2 text-right font-mono">{formatCurrency(g.retention_money||0)}</td>
-                              <td className="p-2 text-center"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${gStatus>=0?'bg-emerald-900 text-emerald-300':'bg-red-900 text-red-300'}`}>{formatCurrency(gStatus)}</span></td>
-                            </tr>);
-                          })()}
-                        </tbody>
-                      </table>
-                    </div>
+                <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#1e1b4b" shadow="30,27,75">
+                  <div style={{ padding: '14px 16px 10px', borderBottom: '1px solid rgba(30,27,75,0.08)' }}>
+                    <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: 0 }}>Part B · Site Summary (12-Column)</p>
                   </div>
-
-                  {/* Status Calculation Formula */}
-                  <div className="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-4">
-                    <h4 className="text-xs font-bold text-slate-600 uppercase mb-2">Status Calculation Formula</h4>
-                    <div className="space-y-2 text-xs text-slate-600">
-                      <div className="p-2 bg-emerald-50 border border-emerald-200 rounded">
-                        <p className="font-semibold text-emerald-800">If Site Transfer Net is GREEN (income to site):</p>
-                        <p className="font-mono mt-1">Status = Income - Expense</p>
-                        <p className="font-mono text-[10px] text-slate-500">Income = Cheque Received + Income from Source + Site Transfer Net</p>
-                        <p className="font-mono text-[10px] text-slate-500">Expense = Total Cost</p>
-                      </div>
-                      <div className="p-2 bg-red-50 border border-red-200 rounded">
-                        <p className="font-semibold text-red-800">If Site Transfer Net is RED (expense to site):</p>
-                        <p className="font-mono mt-1">Status = Income - Expense</p>
-                        <p className="font-mono text-[10px] text-slate-500">Income = Cheque Received + Income from Source</p>
-                        <p className="font-mono text-[10px] text-slate-500">Expense = Total Cost + |Site Transfer Net| (absolute value)</p>
-                      </div>
-                      <p className="text-[10px] text-slate-400">Total Cost = Bill Value + Payment to Parties + Other Cost (Transfer Net is NOT included in Total Cost)</p>
-                    </div>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', fontSize: 11, borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)' }}>
+                          {['#','Site','Bill Value','Pmts/Parties','Other Cost','Transfer Net','Total Cost','Gross Received','Income/Src','Cheque Recv','Retention','Status'].map((h, i) => (
+                            <th key={i} style={{ padding: '8px 10px', fontSize: 8, fontWeight: 900, color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: i > 1 ? 'right' : 'left', whiteSpace: 'nowrap', borderBottom: '2px solid rgba(255,255,255,0.1)' }}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {reportData.site_table?.map((s, i) => {
+                          const tn = s.transfer_net_effect || 0;
+                          const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0);
+                          const income = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
+                          const status = income - (totalCost+(tn<0?Math.abs(tn):0));
+                          return (
+                            <tr key={s.site_id} style={{ background: s.is_office ? 'rgba(217,119,6,0.04)' : i % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)', borderBottom: '1px solid rgba(13,148,136,0.06)' }}>
+                              <td style={{ padding: '8px 10px', color: '#94a3b8', fontWeight: 600 }}>{s.sl_no}</td>
+                              <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0f172a' }}>{s.site_name}{s.is_office && <span style={{ marginLeft: 4, fontSize: 8, padding: '1px 5px', background: 'rgba(217,119,6,0.15)', color: '#d97706', borderRadius: 4 }}>Office</span>}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.total_bill_value)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.non_supplier_cost)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#d97706' }}>{formatCurrency(s.other_cost)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700, color: tn > 0 ? '#059669' : tn < 0 ? '#dc2626' : '#94a3b8' }}>{formatCurrency(tn)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }}>{formatCurrency(totalCost)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.gross_received)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#059669' }}>{formatCurrency(s.income_from_source)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.cheque_received)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.retention_money||0)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: status >= 0 ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', color: status >= 0 ? '#059669' : '#dc2626' }}>{formatCurrency(status)}</span></td>
+                            </tr>
+                          );
+                        })}
+                        {reportData.grand_totals && (() => {
+                          const g = reportData.grand_totals;
+                          const gtn = g.transfer_net_effect || 0;
+                          const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0);
+                          const gIncome = (g.cheque_received||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
+                          const gStatus = gIncome - (gTotalCost+(gtn<0?Math.abs(gtn):0));
+                          return (
+                            <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
+                              <td style={{ padding: '9px 10px', color: 'rgba(255,255,255,0.5)', fontWeight: 900, fontSize: 8 }} colSpan="2">GRAND TOTAL</td>
+                              {[g.total_bill_value,g.non_supplier_cost,g.other_cost,gtn,gTotalCost,g.gross_received,g.income_from_source,g.cheque_received,g.retention_money||0].map((v,i) => (
+                                <td key={i} style={{ padding: '9px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 11, color: i===3?(v>0?'#6ee7b7':v<0?'#fca5a5':'rgba(255,255,255,0.6)'):'#fff' }}>{formatCurrency(v)}</td>
+                              ))}
+                              <td style={{ padding: '9px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 900, padding: '2px 8px', borderRadius: 20, background: gStatus >= 0 ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)', color: gStatus >= 0 ? '#6ee7b7' : '#fca5a5' }}>{formatCurrency(gStatus)}</span></td>
+                            </tr>
+                          );
+                        })()}
+                      </tbody>
+                    </table>
                   </div>
-                </div>
+                </FloatCard>
               </>
             ) : (
               <>
                 {/* Standard tiles + table rendering */}
                 {reportData.tiles && (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    {Object.entries(reportData.tiles).map(([k, v]) => <Tile key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && !k.includes('count') && !k.includes('days') && !k.includes('pct')} />)}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10 }}>
+                    {Object.entries(reportData.tiles).map(([k, v], ti) => {
+                      const tPal = PALETTE[ti % PALETTE.length];
+                      const isCur = typeof v === 'number' && !k.includes('count') && !k.includes('days') && !k.includes('pct');
+                      return (
+                        <FloatCard key={k} bg={tPal.bg} accent={tPal.accent} shadow={tPal.shadow} data-testid={`tile-${k}`}>
+                          <div style={{ padding: '12px 14px' }}>
+                            <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px' }}>{k.replace(/_/g, ' ')}</p>
+                            <p style={{ fontSize: 15, fontWeight: 900, color: tPal.accent, margin: 0, letterSpacing: '-0.02em' }}>{isCur ? formatCurrency(v||0) : (typeof v === 'number' ? v.toLocaleString('en-IN') : v)}</p>
+                          </div>
+                        </FloatCard>
+                      );
+                    })}
                   </div>
                 )}
-                {reportData.table && <div className="bg-white border rounded-lg overflow-hidden"><ReportTable data={reportData.table} /></div>}
+                {reportData.table && (
+                  <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+                    <div style={{ overflowX: 'auto' }}><ReportTable data={reportData.table} /></div>
+                  </FloatCard>
+                )}
               </>
             )}
           </div>
         ) : null}
-      </div>
+      </PageWrapperWide>
     );
   }
 
