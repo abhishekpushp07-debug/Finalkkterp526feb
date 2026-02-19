@@ -101,3 +101,59 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. Then take screenshots of: 1. The main dashboard (/dashboard) - check if the background and sidebar look premium with the teal gradient accent 2. The Reports Hub (/reports/hub) - check if it now has FloatCard style cards with pastel gradient backgrounds and the header card 3. The Quick Reports page (/reports) - check the section cards with pastel gradients"
+
+frontend:
+  - task: "Login and Dashboard UI Theme"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/Layout.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify the login flow and check the dashboard background and sidebar with teal gradient accent"
+  - task: "Reports Hub FloatCard Style"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/ReportsHubPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify the Reports Hub page has FloatCard style cards with pastel gradient backgrounds and header card"
+  - task: "Quick Reports Page Gradient Cards"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/SimpleReportsPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify the Quick Reports page has section cards with pastel gradients"
+
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Login and Dashboard UI Theme"
+    - "Reports Hub FloatCard Style"
+    - "Quick Reports Page Gradient Cards"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "sequential"
+
+agent_communication:
+  - agent: "testing"
+    message: "Will test the login functionality and verify the UI theme changes across the dashboard and report pages as requested."
