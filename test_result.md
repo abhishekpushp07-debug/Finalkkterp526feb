@@ -192,6 +192,17 @@ frontend:
       - working: true
         agent: "testing"
         comment: "The Challans page maintains the same design pattern as Bills and Payments pages with a consistent header and layout. The page shows 'No challans found' as there's no data present, but the overall structure follows the application's design system. The page includes filtering options at the top similar to other pages in the application."
+  - task: "Ledgers Page UI"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/LedgersPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Need to verify the Ledgers page UI layout, date presets styling, KPI cards style, transaction table, and overall visual quality"
 
 metadata:
   created_by: "testing_agent"
