@@ -53,22 +53,46 @@ async def other_expenses_summary(
             "by_category": [{"category": k, "amount": round(v, 2)} for k, v in sorted(by_cat.items(), key=lambda x: x[1], reverse=True)],
         }
 
-    # 2. LOAN INTEREST
+    # 2. LOAN INTEREST — source: sidebar Loans module (loans_v2 + loan_schedule_v2)
     if not type_filter or "loan_interest" in type_filter:
-        loans = await db.loans.find({"company_id": cid, "status": {"$ne": "closed"}}, {"_id": 0, "id": 1, "lender_name": 1, "interest_rate": 1, "principal_amount": 1}).to_list(100)
-        iq = {"company_id": cid}
-        if df:
-            iq["period_label"] = {"$gte": df[:7]}
-        interest_entries = await db.interest_entries.find(iq, {"_id": 0}).to_list(5000)
-        total_interest = sum(e.get("interest_due", e.get("amount", 0)) for e in interest_entries)
+        loan_ids_v2 = [l["id"] for l in await db.loans_v2.find(
+            {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}
+        ).to_list(500)]
+
         by_lender = defaultdict(float)
-        loan_map = {l["id"]: l.get("lender_name", "?") for l in loans}
-        for e in interest_entries:
-            lname = loan_map.get(e.get("loan_id", ""), "Unknown")
-            by_lender[lname] += e.get("interest_due", e.get("amount", 0))
+        total_interest = 0.0
+        schedule_count = 0
+
+        if loan_ids_v2:
+            sched_q: dict = {"loan_id": {"$in": loan_ids_v2}}
+            if df:
+                sched_q["period_end_date"] = {"$gte": df}
+            if dt:
+                sched_q.setdefault("period_end_date", {})["$lte"] = dt
+            schedules = await db.loan_schedule_v2.find(sched_q, {"_id": 0, "loan_id": 1, "interest_due_final": 1}).to_list(5000)
+
+            # Build lender name map from loans_v2
+            lender_map: dict = {}
+            for loan in await db.loans_v2.find({"id": {"$in": loan_ids_v2}}, {"_id": 0, "id": 1, "lender_type": 1, "lender_party_id": 1, "lender_bank_id": 1}).to_list(500):
+                lid = loan.get("lender_party_id") or loan.get("lender_bank_id", "")
+                lname = "Unknown"
+                if loan.get("lender_party_id"):
+                    p = await db.parties.find_one({"id": lid}, {"_id": 0, "name": 1})
+                    lname = p["name"] if p else "Party"
+                elif loan.get("lender_bank_id"):
+                    b = await db.bank_accounts.find_one({"id": lid}, {"_id": 0, "bank_name": 1})
+                    lname = b["bank_name"] if b else "Bank"
+                lender_map[loan["id"]] = lname
+
+            for s in schedules:
+                amt = s.get("interest_due_final", 0) or 0
+                total_interest += amt
+                schedule_count += 1
+                by_lender[lender_map.get(s["loan_id"], "Unknown")] += amt
+
         results["loan_interest"] = {
-            "label": "Loan Interest", "source": "Loan Module",
-            "total": round(total_interest, 2), "count": len(interest_entries),
+            "label": "Loan Interest", "source": "Loan Module (loans_v2 / loan_schedule_v2)",
+            "total": round(total_interest, 2), "count": schedule_count,
             "by_lender": [{"lender": k, "amount": round(v, 2)} for k, v in sorted(by_lender.items(), key=lambda x: x[1], reverse=True)],
         }
 
