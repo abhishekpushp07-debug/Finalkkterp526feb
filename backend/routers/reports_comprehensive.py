@@ -360,7 +360,8 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
         "sections": {
             "summary": {"total_amount": round(total, 2), "dk_total": round(dk_total, 2),
                         "salary_total": round(sal_total, 2), "roznamcha_total": round(roz_total, 2),
-                        "p2_commission": round(p2_total, 2), "bg_charges": round(bg_total, 2)},
+                        "p2_commission": round(p2_total, 2), "bg_charges": round(bg_total, 2),
+                        "interest_accrued": round(interest_total, 2)},
             "by_category": sorted([{"category": k, **v} for k, v in by_cat.items()], key=lambda x: x["amount"], reverse=True),
             "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
             "top_expenses": sorted([{"expense_no": e.get("expense_no"), "category": e.get("category"),
