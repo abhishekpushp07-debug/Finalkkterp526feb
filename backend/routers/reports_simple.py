@@ -2016,45 +2016,71 @@ async def partb_drilldown(
         meta["columns"] = ["party", "type", "payment_count", "total_paid", "sites", "last_payment"]
 
     elif field == "other_cost":
+        # ── CATEGORY-WISE AGGREGATE — matches Other Expenses sidebar ────────────
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-        # DK expenses (all categories)
+
+        # DK + Salary expenses by category/type
         exps = await db.expenses.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
              "expense_date": {"$gte": df, "$lte": dt}},
-            {"_id": 0, "expense_no": 1, "expense_date": 1, "amount": 1,
-             "category": 1, "expense_type": 1, "site_id": 1, "description": 1}
-        ).sort("expense_date", -1).to_list(1000)
-        # Wallet/Roznamcha
+            {"_id": 0, "amount": 1, "category": 1, "expense_type": 1, "site_id": 1, "description": 1}
+        ).to_list(5000)
+
+        # Wallet/Roznamcha — date-filtered
         roz = await db.roznamcha_expenses.find(
-            {"company_id": cid, "site_id": {"$in": target_sites},
-             "expense_date": {"$gte": df, "$lte": dt}},
-            {"_id": 0, "expense_date": 1, "amount": 1, "category": 1,
-             "site_id": 1, "paid_to": 1, "wallet_name": 1}
-        ).sort("expense_date", -1).to_list(1000)
-        # P2 Commission (site-tagged)
+            {"company_id": cid, "site_id": {"$in": target_sites}},
+            {"_id": 0, "expense_date": 1, "entry_date": 1, "amount": 1, "category": 1, "site_id": 1}
+        ).to_list(5000)
+        roz = [r for r in roz
+               if df <= (r.get("entry_date") or r.get("expense_date") or "") <= dt]
+
+        # P2 Commission
         p2_comm = await db.p2_deals.find(
             {"company_id": cid, "site_id": {"$in": target_sites}},
-            {"_id": 0, "deal_no": 1, "deal_date": 1, "commission_amount": 1, "site_id": 1, "party_name": 1}
-        ).sort("deal_date", -1).to_list(1000)
-        rows = (
-            [{"ref": e.get("expense_no", "DK"), "date": e["expense_date"],
-              "desc": e.get("description") or e.get("category", "Daily Kharch"),
-              "site": site_map.get(e.get("site_id", ""), "—"),
-              "amount": e.get("amount", 0), "source": e.get("expense_type","DK").replace("_"," ").title()} for e in exps]
-          + [{"ref": "WALLET", "date": r["expense_date"],
-              "desc": r.get("paid_to") or r.get("category", "Roznamcha"),
-              "site": site_map.get(r.get("site_id", ""), "—"),
-              "amount": r.get("amount", 0), "source": "Roznamcha"} for r in roz]
-          + [{"ref": p.get("deal_no","P2"), "date": p.get("deal_date","—"),
-              "desc": f"P2 Commission — {p.get('party_name','?')}",
-              "site": site_map.get(p.get("site_id",""),"—"),
-              "amount": p.get("commission_amount",0), "source": "P2 Commission"} for p in p2_comm]
+            {"_id": 0, "commission_amount": 1, "site_id": 1, "party_name": 1}
+        ).to_list(1000)
+
+        # Aggregate by category/source
+        cat_agg: dict = {}
+
+        def add_cat(source, cat, amt, sid):
+            key = f"{source}::{cat}"
+            if key not in cat_agg:
+                cat_agg[key] = {"source": source, "category": cat,
+                                "entry_count": 0, "total_amount": 0.0, "sites": set()}
+            cat_agg[key]["entry_count"] += 1
+            cat_agg[key]["total_amount"] += amt
+            cat_agg[key]["sites"].add(site_map.get(sid, "—"))
+
+        for e in exps:
+            etype = e.get("expense_type", "daily_kharch")
+            source = "Daily Kharch" if etype != "salary" else "Salary"
+            cat = e.get("category") or e.get("description") or source
+            add_cat(source, cat, e.get("amount", 0), e.get("site_id", ""))
+
+        for r in roz:
+            add_cat("Roznamcha", r.get("category", "Wallet Expense"),
+                    r.get("amount", 0), r.get("site_id", ""))
+
+        for p in p2_comm:
+            add_cat("P2 Commission", f"Deal to {p.get('party_name','?')}",
+                    p.get("commission_amount", 0), p.get("site_id", ""))
+
+        rows = sorted([{
+            "source": v["source"],
+            "category": v["category"],
+            "entry_count": v["entry_count"],
+            "total_amount": round(v["total_amount"], 2),
+            "sites": ", ".join(sorted(v["sites"])),
+        } for v in cat_agg.values()], key=lambda x: -x["total_amount"])
+
+        meta["label"] = "Other Expense — Category-wise (Matches Other Expenses Sidebar)"
+        meta["formula"] = (
+            "DK + Salary (from expenses) + Roznamcha/Wallet + P2 Commission\n"
+            "Loan Interest & BG Charges are company-level (shown in company card only)"
         )
-        rows.sort(key=lambda x: x["date"], reverse=True)
-        meta["label"] = "Other Expense — DK + Salary + Roznamcha + P2 Commission (Other Expenses Module)"
-        meta["formula"] = "SUM(expenses) + SUM(roznamcha) + SUM(p2 commission) WHERE site IN target AND date IN period"
-        meta["total"] = round(sum(r["amount"] for r in rows), 2)
-        meta["columns"] = ["ref", "date", "desc", "site", "amount", "source"]
+        meta["total"] = round(sum(r["total_amount"] for r in rows), 2)
+        meta["columns"] = ["source", "category", "entry_count", "total_amount", "sites"]
 
     elif field == "gross_received":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
