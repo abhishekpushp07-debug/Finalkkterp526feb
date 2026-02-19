@@ -1,15 +1,21 @@
-import React, { useState, useEffect, useCallback } from 'react';
+/**
+ * Detailed Transaction Reports Page
+ * Canonical logic: /app/memory/canonical_logic.md
+ * Every report maps exactly to its sidebar module with proper ERP-aware filters.
+ */
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
   FileText, Receipt, CreditCard, Wallet, TrendingUp, Package,
-  ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter,
-  ChevronLeft, ArrowLeftRight, BookOpen, IndianRupee, BarChart3,
-  CalendarDays, X, Search, Users
+  ArrowLeft, ChevronRight, ChevronDown, ChevronUp, Loader2, Filter,
+  ArrowLeftRight, BookOpen, IndianRupee, BarChart3,
+  CalendarDays, X, Users, PiggyBank
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
 import { FloatCard, SectionLabel, PALETTE, PageWrapperWide } from '../components/Theme.jsx';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -19,159 +25,170 @@ api.interceptors.request.use(c => {
   return c;
 });
 
-// ── Report meta — icon + palette per report type ───────────────────────────
-const REPORT_META = {
-  bills:                { icon: Receipt,      palIdx: 4,  groupColor: '#e11d48' },
-  payments:             { icon: CreditCard,   palIdx: 6,  groupColor: '#0284c7' },
-  receipts:             { icon: TrendingUp,   palIdx: 3,  groupColor: '#059669' },
-  challans:             { icon: FileText,     palIdx: 8,  groupColor: '#2563eb' },
-  expenses:             { icon: Wallet,       palIdx: 2,  groupColor: '#d97706' },
-  roznamcha:            { icon: BookOpen,     palIdx: 5,  groupColor: '#ca8a04' },
-  salary_payments:      { icon: Users,        palIdx: 7,  groupColor: '#7c3aed' },
-  other_income:         { icon: IndianRupee,  palIdx: 3,  groupColor: '#16a34a' },
-  site_transfers:       { icon: ArrowLeftRight, palIdx: 9, groupColor: '#0d9488' },
-  p2_deals:             { icon: BarChart3,    palIdx: 1,  groupColor: '#9333ea' },
-  'inventory-transactions': { icon: Package, palIdx: 0,  groupColor: '#0d9488' },
-};
-
-// Date presets (Indian FY)
+/* ─────────── Date presets (Indian FY) ─────────── */
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const DATE_PRESETS = [
-  { key: 'this_fy',  label: 'This FY',     get: () => { const n=new Date(); const s=new Date(n.getMonth()>=3?n.getFullYear():n.getFullYear()-1,3,1); return {from:fmtD(s),to:today()}; } },
-  { key: 'this_cy',  label: 'This Year',   get: () => ({from:`${new Date().getFullYear()}-01-01`,to:today()}) },
-  { key: 'last_2y',  label: 'Last 2 Yrs', get: () => { const d=new Date(); d.setFullYear(d.getFullYear()-2); return {from:fmtD(d),to:today()}; } },
-  { key: 'last_3y',  label: 'Last 3 Yrs', get: () => { const d=new Date(); d.setFullYear(d.getFullYear()-3); return {from:fmtD(d),to:today()}; } },
-  { key: 'all',      label: 'All Time',   get: () => ({from:'',to:''}) },
-  { key: 'custom',   label: 'Custom',     get: () => null },
+  { key:'this_fy',  label:'This FY',     get:() => { const n=new Date(),s=new Date(n.getMonth()>=3?n.getFullYear():n.getFullYear()-1,3,1); return {from:fmtD(s),to:today()}; }},
+  { key:'this_cy',  label:'This Year',   get:() => ({from:`${new Date().getFullYear()}-01-01`,to:today()})},
+  { key:'last_2y',  label:'Last 2 Yrs', get:() => { const d=new Date(); d.setFullYear(d.getFullYear()-2); return {from:fmtD(d),to:today()}; }},
+  { key:'last_3y',  label:'Last 3 Yrs', get:() => { const d=new Date(); d.setFullYear(d.getFullYear()-3); return {from:fmtD(d),to:today()}; }},
+  { key:'all',      label:'All Time',   get:() => ({from:'',to:''})},
+  { key:'custom',   label:'Custom',     get:() => null},
 ];
 
-const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id']);
-const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','transport_charge','labour_charge','other_charge','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','amount_total']);
-
-// ── Single field cell ──────────────────────────────────────────────────────
-const FieldCell = ({ label, value, pal }) => {
-  if (value === null || value === undefined || value === '') return null;
-  const isMoney = MONEY_KEYS.has(label);
-  const displayVal = isMoney && typeof value === 'number'
-    ? formatCurrency(value)
-    : typeof value === 'boolean' ? (value ? 'Yes' : 'No')
-    : String(value);
-  return (
-    <div style={{ padding: '6px 0' }}>
-      <p style={{ fontSize: 8, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px', fontWeight: 700 }}>
-        {label.replace(/_/g, ' ')}
-      </p>
-      <p style={{ fontSize: 12, fontWeight: isMoney ? 800 : 600, color: isMoney ? (pal?.accent || '#0f172a') : '#1e293b', margin: 0 }}>
-        {displayVal}
-      </p>
-    </div>
-  );
+/* ─────────── Report meta (icon + palette per report) ─────────── */
+const REPORT_META = {
+  bills:                  { icon: Receipt,       palIdx: 4 },
+  payments:               { icon: CreditCard,    palIdx: 6 },
+  receipts:               { icon: TrendingUp,    palIdx: 3 },
+  challans:               { icon: FileText,      palIdx: 8 },
+  'total-expense':        { icon: Wallet,        palIdx: 2 },
+  roznamcha:              { icon: BookOpen,      palIdx: 5 },
+  'salary-payments':      { icon: Users,         palIdx: 7 },
+  'other-income':         { icon: IndianRupee,   palIdx: 3 },
+  'site-transfers':       { icon: ArrowLeftRight,palIdx: 9 },
+  'p2-deals':             { icon: BarChart3,     palIdx: 1 },
+  'inventory-transactions':{ icon: Package,      palIdx: 0 },
 };
 
-// ── Transaction Card ───────────────────────────────────────────────────────
+/* ─────────── Bill/Challan type options ─────────── */
+const BILL_TYPES = [
+  { value:'supplier_bill',     label:'Supplier Bill'     },
+  { value:'subcontractor_bill',label:'Subcontractor Bill'},
+  { value:'labour_bill',       label:'Labour Bill'       },
+  { value:'staff_claim',       label:'Staff Claim'       },
+  { value:'office_expense',    label:'Office Expense'    },
+  { value:'site_transfer_bill',label:'Site Transfer Bill'},
+];
+const PARTY_TYPES = [
+  { value:'supplier',           label:'Supplier'          },
+  { value:'subcontractor',      label:'Subcontractor'     },
+  { value:'labour_contractor',  label:'Labour Contractor' },
+  { value:'staff',              label:'Staff'             },
+  { value:'lender',             label:'Lender'            },
+  { value:'other',              label:'Other'             },
+];
+const PAYMENT_MODES = [
+  { value:'cash',  label:'Cash'  },
+  { value:'bank',  label:'Bank'  },
+  { value:'upi',   label:'UPI'   },
+  { value:'cheque',label:'Cheque'},
+  { value:'neft',  label:'NEFT'  },
+  { value:'rtgs',  label:'RTGS'  },
+];
+const TRANSFER_STATUSES = [
+  { value:'pending',   label:'Pending'   },
+  { value:'approved',  label:'Approved'  },
+  { value:'completed', label:'Completed' },
+  { value:'rejected',  label:'Rejected'  },
+];
+const P2_STATUSES      = [{ value:'OPEN',label:'Open' },{ value:'CLOSED',label:'Closed' },{ value:'PARTIAL',label:'Partial' }];
+const EXPENSE_TYPES    = [
+  { value:'daily_kharch', label:'Daily Kharch' },
+  { value:'salary',       label:'Salary'       },
+  { value:'roznamcha',    label:'Roznamcha'    },
+  { value:'p2_commission',label:'P2 Commission'},
+  { value:'loan_interest',label:'Loan Interest'},
+  { value:'bg_charges',   label:'BG Charges'   },
+];
+const CHALLAN_STATUSES = [
+  { value:'pending',  label:'Pending'   },
+  { value:'approved', label:'Approved'  },
+  { value:'converted',label:'Converted' },
+];
+const INV_TXN_TYPES    = [
+  { value:'GRN',        label:'GRN (Inward)'    },
+  { value:'Consumption',label:'Consumption'      },
+  { value:'Transfer',   label:'Transfer'         },
+  { value:'Adjustment', label:'Adjustment'       },
+];
+
+/* ─────────── Skip fields when rendering card detail ─────────── */
+const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id']);
+const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system']);
+
+/* ─────────── Transaction card ─────────── */
 const TxnCard = ({ card, reportId }) => {
-  const [expanded, setExpanded] = useState(false);
+  const [exp, setExp] = useState(false);
   const meta = REPORT_META[reportId] || REPORT_META.bills;
-  const pal = PALETTE[meta.palIdx] || PALETTE[0];
+  const pal  = PALETTE[meta.palIdx] || PALETTE[0];
   const Icon = meta.icon;
 
-  const fields = Object.entries(card).filter(([k]) => !SKIP_KEYS.has(k));
-  const mainFields = fields.filter(([, v]) => !Array.isArray(v) && typeof v !== 'object');
-  const lineItems = card.line_items || card.items || [];
+  const mainFields = Object.entries(card).filter(([k]) => !SKIP_KEYS.has(k) && !Array.isArray(card[k]) && typeof card[k] !== 'object');
+  const lineItems  = card.line_items || card.items || [];
 
-  const refNo  = card.challan_no || card.bill_no || card.payment_no || card.expense_no || card.receipt_no || card.transfer_no || card.pay_no || card.deal_no || card.txn_no || card.id?.slice(0,8) || '';
-  const date   = card.challan_date || card.bill_date || card.payment_date || card.expense_date || card.receipt_date || card.transfer_date || card.payment_date || card.deal_date || card.income_date || card.txn_date || '';
-  const amount = card.grand_total || card.total_amount || card.amount || card.net_amount || card.bill_amount || 0;
-  const party  = card.party_name || card.staff_name || card.source_site_name || card.counterparty_name || '';
-  const site   = card.site_name || (card.source_site_name && card.destination_site_name ? `${card.source_site_name} → ${card.destination_site_name}` : '') || '';
-  const isUnchecked = card.checked_status === 'unchecked';
+  const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||(card.id||'').slice(0,8)||'';
+  const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
+  const amount  = card.grand_total||card.total_amount||card.amount||card.net_amount||card.bill_amount||card.interest_due_final||0;
+  const party   = card.party_name||card.staff_name||card.counterparty_name||'';
+  const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||'';
+  const module  = card.expense_module||'';
+  const isUnchk = card.checked_status === 'unchecked';
 
   return (
-    <div style={{
-      borderRadius: 14,
-      background: '#fff',
-      borderLeft: `4px solid ${pal.accent}`,
-      borderTop: '1px solid rgba(0,0,0,0.06)',
-      borderRight: '1px solid rgba(0,0,0,0.06)',
-      borderBottom: `2px solid rgba(${pal.shadow},0.15)`,
-      boxShadow: `0 2px 8px rgba(${pal.shadow},0.08)`,
-      overflow: 'hidden',
-      transition: 'box-shadow 0.15s',
-    }}
-    onMouseEnter={e => e.currentTarget.style.boxShadow = `0 4px 16px rgba(${pal.shadow},0.15)`}
-    onMouseLeave={e => e.currentTarget.style.boxShadow = `0 2px 8px rgba(${pal.shadow},0.08)`}
-    >
-      {/* Card header — clickable to expand */}
-      <button type="button" onClick={() => setExpanded(!expanded)}
-        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: `0 3px 8px rgba(${pal.shadow},0.25)` }}>
-            <Icon style={{ width: 16, height: 16, color: '#fff' }} />
+    <div style={{ borderRadius:14, background:'#fff', borderLeft:`4px solid ${pal.accent}`, border:`1px solid rgba(${pal.shadow},0.12)`, borderLeft:`4px solid ${pal.accent}`, boxShadow:`0 2px 8px rgba(${pal.shadow},0.07)`, overflow:'hidden', transition:'box-shadow 0.15s' }}
+      onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 4px 16px rgba(${pal.shadow},0.14)`}
+      onMouseLeave={e=>e.currentTarget.style.boxShadow=`0 2px 8px rgba(${pal.shadow},0.07)`}>
+      <button type="button" onClick={()=>setExp(!exp)} style={{ width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',background:'none',border:'none',cursor:'pointer',textAlign:'left' }}>
+        <div style={{ display:'flex',alignItems:'center',gap:12,flex:1,minWidth:0 }}>
+          <div style={{ width:34,height:34,borderRadius:10,background:`linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,boxShadow:`0 3px 8px rgba(${pal.shadow},0.22)` }}>
+            <Icon style={{ width:15,height:15,color:'#fff' }}/>
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: 0 }}>{refNo}</p>
-            <p style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ flex:1,minWidth:0 }}>
+            <div style={{ display:'flex',alignItems:'center',gap:8 }}>
+              <p style={{ fontSize:13,fontWeight:800,color:'#0f172a',margin:0 }}>{refNo || '—'}</p>
+              {module && <span style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:`rgba(${pal.shadow},0.1)`,color:pal.accent }}>{module}</span>}
+            </div>
+            <p style={{ fontSize:10,color:'#64748b',margin:'2px 0 0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
               {date && formatDate(date)}
-              {site && <span> · {site}</span>}
-              {party && <span> · {party}</span>}
+              {site && <> · {site}</>}
+              {party && <> · {party}</>}
             </p>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, marginLeft: 12 }}>
-          <div style={{ textAlign: 'right' }}>
-            <p style={{ fontSize: 14, fontWeight: 900, color: pal.accent, margin: 0, letterSpacing: '-0.01em' }}>
-              {typeof amount === 'number' ? formatCurrency(amount) : amount}
-            </p>
+        <div style={{ display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:12 }}>
+          <div style={{ textAlign:'right' }}>
+            <p style={{ fontSize:14,fontWeight:900,color:pal.accent,margin:0 }}>{typeof amount==='number'?formatCurrency(amount):amount||'—'}</p>
             {card.checked_status && (
-              <span style={{ fontSize: 8, fontWeight: 800, padding: '1px 7px', borderRadius: 20,
-                background: isUnchecked ? 'rgba(217,119,6,0.1)' : 'rgba(5,150,105,0.1)',
-                color: isUnchecked ? '#d97706' : '#059669' }}>
-                {card.checked_status}
-              </span>
+              <span style={{ fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:20,background:isUnchk?'rgba(217,119,6,0.1)':'rgba(5,150,105,0.1)',color:isUnchk?'#d97706':'#059669' }}>{card.checked_status}</span>
             )}
           </div>
-          {expanded
-            ? <ChevronDown style={{ width: 14, height: 14, color: '#94a3b8' }} />
-            : <ChevronRight style={{ width: 14, height: 14, color: '#94a3b8' }} />}
+          {exp ? <ChevronUp style={{ width:13,height:13,color:'#94a3b8' }}/> : <ChevronRight style={{ width:13,height:13,color:'#94a3b8' }}/>}
         </div>
       </button>
 
-      {/* Expanded details */}
-      {expanded && (
-        <div style={{ padding: '12px 16px 16px', borderTop: `1px solid rgba(${pal.shadow},0.08)`, background: `rgba(${pal.shadow},0.02)` }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '8px 12px' }}>
-            {mainFields.map(([k, v]) => <FieldCell key={k} label={k} value={v} pal={pal} />)}
+      {exp && (
+        <div style={{ padding:'12px 16px 14px',borderTop:`1px solid rgba(${pal.shadow},0.07)`,background:`rgba(${pal.shadow},0.02)` }}>
+          <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:'8px 12px' }}>
+            {mainFields.map(([k,v])=> v!==null && v!==undefined && v!=='' && (
+              <div key={k} style={{ padding:'4px 0' }}>
+                <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 2px',fontWeight:700 }}>{k.replace(/_/g,' ')}</p>
+                <p style={{ fontSize:12,fontWeight:MONEY_KEYS.has(k)?800:600,color:MONEY_KEYS.has(k)?pal.accent:'#1e293b',margin:0 }}>
+                  {typeof v==='number'&&MONEY_KEYS.has(k)?formatCurrency(v):typeof v==='boolean'?(v?'Yes':'No'):String(v)}
+                </p>
+              </div>
+            ))}
           </div>
-
-          {/* Line items table */}
-          {lineItems.length > 0 && (
-            <div style={{ marginTop: 14 }}>
-              <p style={{ fontSize: 9, fontWeight: 800, color: pal.accent, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 8px' }}>
-                Line Items ({lineItems.length})
-              </p>
-              <div style={{ overflowX: 'auto', borderRadius: 10, border: `1px solid rgba(${pal.shadow},0.12)` }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
-                  <thead>
-                    <tr style={{ background: `rgba(${pal.shadow},0.06)` }}>
-                      {Object.keys(lineItems[0]).filter(k => !k.startsWith('_') && k !== 'item_id' && k !== 'id').map(k => (
-                        <th key={k} style={{ padding: '7px 10px', fontSize: 8, fontWeight: 800, color: pal.accent, textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: MONEY_KEYS.has(k) ? 'right' : 'left', whiteSpace: 'nowrap' }}>
-                          {k.replace(/_/g, ' ')}
-                        </th>
+          {lineItems.length>0 && (
+            <div style={{ marginTop:12 }}>
+              <p style={{ fontSize:9,fontWeight:800,color:pal.accent,textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 6px' }}>Line Items ({lineItems.length})</p>
+              <div style={{ overflowX:'auto',borderRadius:8,border:`1px solid rgba(${pal.shadow},0.1)` }}>
+                <table style={{ width:'100%',borderCollapse:'collapse',fontSize:11 }}>
+                  <thead><tr style={{ background:`rgba(${pal.shadow},0.05)` }}>
+                    {Object.keys(lineItems[0]).filter(k=>!k.startsWith('_')&&k!=='item_id'&&k!=='id').map(k=>(
+                      <th key={k} style={{ padding:'6px 10px',fontSize:8,fontWeight:800,color:pal.accent,textTransform:'uppercase',letterSpacing:'0.1em',textAlign:MONEY_KEYS.has(k)?'right':'left',whiteSpace:'nowrap' }}>{k.replace(/_/g,' ')}</th>
+                    ))}
+                  </tr></thead>
+                  <tbody>{lineItems.map((li,i)=>(
+                    <tr key={i} style={{ background:i%2===0?'#fff':`rgba(${pal.shadow},0.02)`,borderTop:`1px solid rgba(${pal.shadow},0.05)` }}>
+                      {Object.entries(li).filter(([k])=>!k.startsWith('_')&&k!=='item_id'&&k!=='id').map(([k,v])=>(
+                        <td key={k} style={{ padding:'6px 10px',color:MONEY_KEYS.has(k)?pal.accent:'#1e293b',fontWeight:MONEY_KEYS.has(k)?700:500,textAlign:MONEY_KEYS.has(k)?'right':'left' }}>
+                          {typeof v==='number'&&MONEY_KEYS.has(k)?formatCurrency(v):String(v??'')}
+                        </td>
                       ))}
                     </tr>
-                  </thead>
-                  <tbody>
-                    {lineItems.map((li, i) => (
-                      <tr key={i} style={{ background: i % 2 === 0 ? '#fff' : `rgba(${pal.shadow},0.02)`, borderTop: `1px solid rgba(${pal.shadow},0.06)` }}>
-                        {Object.entries(li).filter(([k]) => !k.startsWith('_') && k !== 'item_id' && k !== 'id').map(([k, v]) => (
-                          <td key={k} style={{ padding: '7px 10px', color: MONEY_KEYS.has(k) ? pal.accent : '#1e293b', fontWeight: MONEY_KEYS.has(k) ? 700 : 500, textAlign: MONEY_KEYS.has(k) ? 'right' : 'left' }}>
-                            {typeof v === 'number' && MONEY_KEYS.has(k) ? formatCurrency(v) : String(v ?? '')}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
+                  ))}</tbody>
                 </table>
               </div>
             </div>
@@ -182,240 +199,567 @@ const TxnCard = ({ card, reportId }) => {
   );
 };
 
-// ── MAIN PAGE ──────────────────────────────────────────────────────────────
+/* ─────────── FilterPanel — generic, configurable per-report ─────────── */
+const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Dynamic option lists
+  const [parties, setParties]         = useState([]);
+  const [categories, setCategories]   = useState([]);
+  const [staffList, setStaffList]     = useState([]);
+  const [itemList, setItemList]       = useState([]);
+  const [incomeSrcs, setIncomeSrcs]   = useState([]);
+  const [rozCats, setRozCats]         = useState([]);
+
+  // Load dynamic options based on report type
+  useEffect(() => {
+    const load = async () => {
+      try {
+        if (['bills','challans'].includes(reportId)) {
+          // Party type depends on bill_type selection; default suppliers
+          const ptypes = filters.bill_types?.length
+            ? filters.bill_types.map(bt => bt==='supplier_bill'?'supplier':bt==='subcontractor_bill'?'subcontractor':bt==='labour_bill'?'labour_contractor':bt==='staff_claim'?'staff':'')
+            : ['supplier'];
+          const unique = [...new Set(ptypes.filter(Boolean))];
+          const r = await api.get('/api/detailed-reports/filter-options/party-types', { params: { party_type: unique[0] } });
+          setParties(r.data.parties || []);
+        }
+        if (reportId === 'payments') {
+          const ptypes = filters.party_types?.length ? filters.party_types : [];
+          const r = await api.get('/api/detailed-reports/filter-options/party-types',
+            ptypes.length ? { params: { party_type: ptypes[0] } } : {});
+          setParties(r.data.parties || []);
+        }
+        if (reportId === 'p2-deals') {
+          const r = await api.get('/api/detailed-reports/filter-options/party-types');
+          setParties(r.data.parties || []);
+        }
+        if (reportId === 'total-expense') {
+          const r = await api.get('/api/detailed-reports/filter-options/expense-categories');
+          setCategories(r.data.categories || []);
+        }
+        if (reportId === 'roznamcha') {
+          const r = await api.get('/api/detailed-reports/filter-options/roznamcha-categories');
+          setRozCats(r.data.categories || []);
+        }
+        if (reportId === 'salary-payments') {
+          const r = await api.get('/api/detailed-reports/filter-options/staff');
+          setStaffList(r.data.staff || []);
+        }
+        if (reportId === 'other-income') {
+          const r = await api.get('/api/detailed-reports/filter-options/income-sources');
+          setIncomeSrcs(r.data.sources || []);
+        }
+        if (reportId === 'inventory-transactions') {
+          const r = await api.get('/api/detailed-reports/filter-options/items');
+          setItemList(r.data.items || []);
+        }
+      } catch (e) { /* silent */ }
+    };
+    load();
+  }, [reportId, filters.bill_types, filters.party_types]);
+
+  const siteOptions   = (sites||[]).map(s=>({ value:s.id, label:s.name }));
+  const partyOptions  = parties.map(p=>({ value:p.id, label:p.name }));
+  const staffOptions  = staffList.map(s=>({ value:s.id, label:`${s.name}${s.designation?` (${s.designation})`:''}` }));
+  const itemOptions   = itemList.map(i=>({ value:i.id, label:`${i.name}${i.unit?` (${i.unit})`:''}` }));
+  const catOptions    = categories.map(c=>({ value:c, label:c }));
+  const rozCatOptions = rozCats.map(c=>({ value:c, label:c }));
+  const srcOptions    = incomeSrcs.map(s=>({ value:s, label:s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) }));
+
+  const setF = (key, val) => setFilters(f => ({ ...f, [key]: val }));
+
+  const accentBtn = (active) => ({
+    fontSize:10, fontWeight:800, padding:'4px 12px', borderRadius:20, border:'none', cursor:'pointer',
+    background: active ? pal.accent : 'rgba(0,0,0,0.05)',
+    color: active ? '#fff' : '#64748b',
+    boxShadow: active ? `0 2px 6px rgba(${pal.shadow},0.25)` : 'none',
+    transition: 'all 0.12s',
+  });
+
+  return (
+    <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+      <div style={{ padding:'14px 16px', display:'flex', flexDirection:'column', gap:12 }}>
+
+        {/* Row 1: Date presets */}
+        <div style={{ display:'flex',alignItems:'center',gap:6,flexWrap:'wrap' }}>
+          <CalendarDays style={{ width:13,height:13,color:'#0d9488',flexShrink:0 }}/>
+          {DATE_PRESETS.map(p=>(
+            <button key={p.key} onClick={()=>{
+              setF('datePreset', p.key);
+              if (p.key !== 'custom') { const r=p.get(); setF('date_from',r?.from||''); setF('date_to',r?.to||''); }
+            }} style={accentBtn(filters.datePreset===p.key)}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Custom date row */}
+        {filters.datePreset === 'custom' && (
+          <div style={{ display:'flex',gap:10,alignItems:'flex-end',flexWrap:'wrap' }}>
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>From</label>
+              <input type="date" value={filters.date_from||''} onChange={e=>setF('date_from',e.target.value)}
+                style={{ height:34,padding:'0 10px',fontSize:12,border:'1.5px solid rgba(13,148,136,0.2)',borderRadius:8,outline:'none' }}/>
+            </div>
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>To</label>
+              <input type="date" value={filters.date_to||''} onChange={e=>setF('date_to',e.target.value)}
+                style={{ height:34,padding:'0 10px',fontSize:12,border:'1.5px solid rgba(13,148,136,0.2)',borderRadius:8,outline:'none' }}/>
+            </div>
+          </div>
+        )}
+
+        {/* Row 2: Core filters */}
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))', gap:10 }}>
+
+          {/* Sites — ALL reports */}
+          <div>
+            <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>
+              {reportId==='site-transfers' ? 'Any Site' : 'Site'}
+            </label>
+            <MultiSelectDropdown
+              options={siteOptions} selected={filters.site_ids||[]}
+              onChange={v=>setF('site_ids',v)}
+              placeholder="All Sites" allLabel="All Sites"
+            />
+          </div>
+
+          {/* Bill Type (bills + challans) */}
+          {['bills','challans'].includes(reportId) && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>
+                {reportId==='bills' ? 'Bill Type' : 'Challan Type'}
+              </label>
+              <MultiSelectDropdown
+                options={BILL_TYPES} selected={filters.bill_types||[]}
+                onChange={v=>setF('bill_types',v)}
+                placeholder="All Types" allLabel="All Types"
+              />
+            </div>
+          )}
+
+          {/* Party (bills, challans, payments, p2) */}
+          {['bills','challans','payments','p2-deals'].includes(reportId) && partyOptions.length > 0 && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Party</label>
+              <MultiSelectDropdown
+                options={partyOptions} selected={filters.party_ids||[]}
+                onChange={v=>setF('party_ids',v)}
+                placeholder="All Parties" allLabel="All Parties"
+              />
+            </div>
+          )}
+
+          {/* Party Type (payments) */}
+          {reportId === 'payments' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Party Type</label>
+              <MultiSelectDropdown
+                options={PARTY_TYPES} selected={filters.party_types||[]}
+                onChange={v=>setF('party_types',v)}
+                placeholder="All Types" allLabel="All Types"
+              />
+            </div>
+          )}
+
+          {/* Payment Mode (payments) */}
+          {reportId === 'payments' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Payment Mode</label>
+              <MultiSelectDropdown
+                options={PAYMENT_MODES} selected={filters.payment_modes||[]}
+                onChange={v=>setF('payment_modes',v)}
+                placeholder="All Modes" allLabel="All Modes"
+              />
+            </div>
+          )}
+
+          {/* Challan Status (challans) */}
+          {reportId === 'challans' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Challan Status</label>
+              <MultiSelectDropdown
+                options={CHALLAN_STATUSES} selected={filters.challan_status||[]}
+                onChange={v=>setF('challan_status',v)}
+                placeholder="All Statuses" allLabel="All Statuses"
+              />
+            </div>
+          )}
+
+          {/* Expense Type (total-expense) */}
+          {reportId === 'total-expense' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Expense Type</label>
+              <MultiSelectDropdown
+                options={EXPENSE_TYPES} selected={filters.expense_types||[]}
+                onChange={v=>setF('expense_types',v)}
+                placeholder="All Types" allLabel="All Types"
+              />
+            </div>
+          )}
+
+          {/* Category (roznamcha) */}
+          {reportId === 'roznamcha' && rozCatOptions.length > 0 && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Category</label>
+              <MultiSelectDropdown
+                options={rozCatOptions} selected={filters.categories||[]}
+                onChange={v=>setF('categories',v)}
+                placeholder="All Categories" allLabel="All Categories"
+              />
+            </div>
+          )}
+
+          {/* Staff (salary-payments) */}
+          {reportId === 'salary-payments' && staffOptions.length > 0 && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Staff</label>
+              <MultiSelectDropdown
+                options={staffOptions} selected={filters.staff_ids||[]}
+                onChange={v=>setF('staff_ids',v)}
+                placeholder="All Staff" allLabel="All Staff"
+              />
+            </div>
+          )}
+
+          {/* Month (salary-payments) */}
+          {reportId === 'salary-payments' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Salary Month</label>
+              <input type="month" value={filters.month||''} onChange={e=>setF('month',e.target.value)}
+                style={{ height:38,padding:'0 10px',fontSize:12,border:'1.5px solid #e2e8f0',borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}/>
+            </div>
+          )}
+
+          {/* Income Source (other-income) */}
+          {reportId === 'other-income' && srcOptions.length > 0 && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Income Source</label>
+              <MultiSelectDropdown
+                options={srcOptions} selected={filters.income_sources||[]}
+                onChange={v=>setF('income_sources',v)}
+                placeholder="All Sources" allLabel="All Sources"
+              />
+            </div>
+          )}
+
+          {/* From Site + To Site (site-transfers) */}
+          {reportId === 'site-transfers' && (
+            <>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>From Site</label>
+                <MultiSelectDropdown
+                  options={siteOptions} selected={filters.source_sites||[]}
+                  onChange={v=>setF('source_sites',v)}
+                  placeholder="Any From Site" allLabel="Any From Site"
+                />
+              </div>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>To Site</label>
+                <MultiSelectDropdown
+                  options={siteOptions} selected={filters.dest_sites||[]}
+                  onChange={v=>setF('dest_sites',v)}
+                  placeholder="Any To Site" allLabel="Any To Site"
+                />
+              </div>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Status</label>
+                <MultiSelectDropdown
+                  options={TRANSFER_STATUSES} selected={filters.statuses||[]}
+                  onChange={v=>setF('statuses',v)}
+                  placeholder="All Statuses" allLabel="All Statuses"
+                />
+              </div>
+            </>
+          )}
+
+          {/* P2 Status */}
+          {reportId === 'p2-deals' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>P2 Status</label>
+              <MultiSelectDropdown
+                options={P2_STATUSES} selected={filters.statuses||[]}
+                onChange={v=>setF('statuses',v)}
+                placeholder="All" allLabel="All"
+              />
+            </div>
+          )}
+
+          {/* Item (inventory-transactions) */}
+          {reportId === 'inventory-transactions' && itemOptions.length > 0 && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Item</label>
+              <MultiSelectDropdown
+                options={itemOptions} selected={filters.item_ids||[]}
+                onChange={v=>setF('item_ids',v)}
+                placeholder="All Items" allLabel="All Items"
+              />
+            </div>
+          )}
+
+          {/* Inventory Transaction Type */}
+          {reportId === 'inventory-transactions' && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Transaction Type</label>
+              <MultiSelectDropdown
+                options={INV_TXN_TYPES} selected={filters.txn_types||[]}
+                onChange={v=>setF('txn_types',v)}
+                placeholder="All Types" allLabel="All Types"
+              />
+            </div>
+          )}
+
+          {/* Checked Status — all reports that have checked_status */}
+          {!['total-expense','roznamcha','salary-payments','other-income','site-transfers','p2-deals','inventory-transactions'].includes(reportId) && (
+            <div>
+              <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Verification</label>
+              <div style={{ display:'flex',gap:5 }}>
+                {['all','checked','unchecked'].map(v=>(
+                  <button key={v} onClick={()=>setF('checked',v)} style={{ ...accentBtn(filters.checked===v), textTransform:'capitalize' }}>{v}</button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Advanced toggle */}
+        <div>
+          <button type="button" onClick={()=>setShowAdvanced(!showAdvanced)}
+            style={{ display:'flex',alignItems:'center',gap:6,fontSize:11,color:'#64748b',background:'none',border:'none',cursor:'pointer',padding:0 }}>
+            <Filter style={{ width:12,height:12 }}/>
+            Advanced Filters
+            {showAdvanced ? <ChevronUp style={{ width:12,height:12 }}/> : <ChevronDown style={{ width:12,height:12 }}/>}
+          </button>
+          {showAdvanced && (
+            <div style={{ display:'flex',gap:10,flexWrap:'wrap',marginTop:10,paddingTop:10,borderTop:'1px solid #f1f5f9' }}>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>Min Amount</label>
+                <input type="number" placeholder="0" value={filters.amount_min||''} onChange={e=>setF('amount_min',e.target.value||null)}
+                  style={{ width:120,height:34,padding:'0 10px',fontSize:12,border:'1.5px solid #e2e8f0',borderRadius:8,outline:'none' }}/>
+              </div>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>Max Amount</label>
+                <input type="number" placeholder="No limit" value={filters.amount_max||''} onChange={e=>setF('amount_max',e.target.value||null)}
+                  style={{ width:120,height:34,padding:'0 10px',fontSize:12,border:'1.5px solid #e2e8f0',borderRadius:8,outline:'none' }}/>
+              </div>
+              <div>
+                <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4 }}>Keyword / Ref No</label>
+                <input placeholder="Search..." value={filters.keyword||''} onChange={e=>setF('keyword',e.target.value)}
+                  style={{ width:180,height:34,padding:'0 10px',fontSize:12,border:'1.5px solid #e2e8f0',borderRadius:8,outline:'none' }}/>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Apply + Reset */}
+        <div style={{ display:'flex',gap:8 }}>
+          <button onClick={onApply}
+            style={{ display:'flex',alignItems:'center',gap:5,height:34,padding:'0 18px',fontSize:11,fontWeight:700,color:'#fff',borderRadius:8,cursor:'pointer',background:`linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.8))`,border:'none',boxShadow:`0 3px 8px rgba(${pal.shadow},0.25)` }}>
+            <Filter style={{ width:12,height:12 }}/>Apply Filters
+          </button>
+          <button onClick={()=>{ setFilters(defaultFilters()); setTimeout(onApply,50); }}
+            style={{ display:'flex',alignItems:'center',gap:5,height:34,padding:'0 14px',fontSize:11,fontWeight:700,color:'#64748b',borderRadius:8,cursor:'pointer',background:'#f1f5f9',border:'none' }}>
+            <X style={{ width:12,height:12 }}/>Reset
+          </button>
+          {/* Active filter summary */}
+          {filters.date_from && (
+            <span style={{ fontSize:9,fontWeight:700,color:pal.accent,padding:'4px 10px',borderRadius:20,background:`rgba(${pal.shadow},0.08)`,alignSelf:'center' }}>
+              📅 {filters.date_from} → {filters.date_to||'Today'}
+            </span>
+          )}
+        </div>
+      </div>
+    </FloatCard>
+  );
+};
+
+/* ─────────── Default filter state ─────────── */
+const defaultFilters = () => {
+  const fy = DATE_PRESETS[0].get();
+  return { datePreset:'this_fy', date_from:fy.from, date_to:fy.to, site_ids:[], checked:'all',
+           bill_types:[], party_ids:[], party_types:[], payment_modes:[], challan_status:[],
+           expense_types:[], categories:[], staff_ids:[], month:'', income_sources:[],
+           source_sites:[], dest_sites:[], statuses:[], item_ids:[], txn_types:[],
+           amount_min:null, amount_max:null, keyword:'' };
+};
+
+/* ─────────── Filters → API params mapper ─────────── */
+const buildParams = (reportId, filters, page) => {
+  const p = { page, limit: 25 };
+  if (filters.site_ids?.length)      p.sites       = filters.site_ids.join(',');
+  if (filters.date_from)             p.date_from   = filters.date_from;
+  if (filters.date_to)               p.date_to     = filters.date_to;
+  if (filters.amount_min != null)    p.amount_min  = filters.amount_min;
+  if (filters.amount_max != null)    p.amount_max  = filters.amount_max;
+  if (filters.keyword)               p.keyword     = filters.keyword;
+  if (filters.checked && filters.checked !== 'all') p.checked = filters.checked;
+
+  // Report-specific
+  if (['bills','challans'].includes(reportId)) {
+    if (filters.bill_types?.length)    p.bill_types   = filters.bill_types.join(',');
+    if (filters.party_ids?.length)     p.party_ids    = filters.party_ids.join(',');
+    if (filters.challan_status?.length)p.challan_status=filters.challan_status.join(',');
+  }
+  if (reportId === 'payments') {
+    if (filters.party_ids?.length)    p.party_ids     = filters.party_ids.join(',');
+    if (filters.party_types?.length)  p.party_types   = filters.party_types.join(',');
+    if (filters.payment_modes?.length)p.payment_modes = filters.payment_modes.join(',');
+  }
+  if (reportId === 'total-expense')   p.expense_types = filters.expense_types?.join(',') || '';
+  if (reportId === 'roznamcha')       { if (filters.categories?.length) p.categories = filters.categories.join(','); }
+  if (reportId === 'salary-payments') {
+    if (filters.staff_ids?.length)    p.staff_ids     = filters.staff_ids.join(',');
+    if (filters.month)                p.month         = filters.month;
+    if (filters.payment_modes?.length)p.payment_modes = filters.payment_modes.join(',');
+  }
+  if (reportId === 'other-income')    { if (filters.income_sources?.length) p.income_sources = filters.income_sources.join(','); }
+  if (reportId === 'site-transfers') {
+    if (filters.source_sites?.length) p.source_sites  = filters.source_sites.join(',');
+    if (filters.dest_sites?.length)   p.dest_sites    = filters.dest_sites.join(',');
+    if (!filters.source_sites?.length && !filters.dest_sites?.length && filters.site_ids?.length) p.any_sites = filters.site_ids.join(',');
+    if (filters.statuses?.length)     p.statuses      = filters.statuses.join(',');
+  }
+  if (reportId === 'p2-deals') {
+    if (filters.party_ids?.length)    p.party_ids     = filters.party_ids.join(',');
+    if (filters.statuses?.length)     p.statuses      = filters.statuses.join(',');
+  }
+  if (reportId === 'inventory-transactions') {
+    if (filters.item_ids?.length)     p.item_ids      = filters.item_ids.join(',');
+    if (filters.txn_types?.length)    p.txn_types     = filters.txn_types.join(',');
+  }
+  return p;
+};
+
+
+/* ─────────── MAIN PAGE ─────────── */
 const DetailedReportsPage = () => {
   const { sites } = useSite();
-  const [catalog, setCatalog]           = useState(null);
-  const [activeReport, setActiveReport] = useState(null);
-  const [cards, setCards]               = useState([]);
-  const [summary, setSummary]           = useState(null);
-  const [loading, setLoading]           = useState(false);
-  const [pagination, setPagination]     = useState({ page: 1, total: 0, pages: 0 });
-
-  // Filters
-  const [selectedSites, setSelectedSites] = useState([]);
-  const [preset, setPreset]             = useState('this_fy');
-  const [dateRange, setDateRange]       = useState(() => DATE_PRESETS[0].get());
-  const [customFrom, setCustomFrom]     = useState('');
-  const [customTo, setCustomTo]         = useState('');
-  const [partySearch, setPartySearch]   = useState('');
-  const [checkedFilter, setCheckedFilter] = useState('all');
+  const [catalog, setCatalog]       = useState(null);
+  const [activeRpt, setActiveRpt]   = useState(null);
+  const [cards, setCards]           = useState([]);
+  const [summary, setSummary]       = useState(null);
+  const [loading, setLoading]       = useState(false);
+  const [pagination, setPagination] = useState({ page:1, total:0, pages:0 });
+  const [filters, setFilters]       = useState(defaultFilters);
 
   useEffect(() => {
-    api.get('/api/detailed-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load'));
+    api.get('/api/detailed-reports/catalog').then(r=>setCatalog(r.data)).catch(()=>toast.error('Failed to load'));
   }, []);
 
-  const effectiveDates = preset === 'custom'
-    ? { from: customFrom, to: customTo }
-    : dateRange || { from: '', to: '' };
-
-  const loadCards = useCallback(async (rpt, page = 1) => {
+  const loadCards = useCallback(async (rpt, page=1, flt) => {
     if (!rpt) return;
     setLoading(true);
     try {
-      const params = { page, limit: 25 };
-      if (selectedSites.length) params.sites = selectedSites.join(',');
-      if (effectiveDates.from)  params.date_from = effectiveDates.from;
-      if (effectiveDates.to)    params.date_to   = effectiveDates.to;
-      if (checkedFilter !== 'all') params.checked = checkedFilter;
-      if (partySearch) params.parties = partySearch;
+      const params = buildParams(rpt.id, flt||filters, page);
       const res = await api.get(`/api/detailed-reports${rpt.endpoint}`, { params });
       setCards(res.data.cards || []);
       setSummary(res.data.summary || null);
-      setPagination({ page: res.data.page || 1, total: res.data.total || 0, pages: res.data.pages || 1 });
+      setPagination({ page: res.data.page||1, total: res.data.total||0, pages: res.data.pages||1 });
     } catch { toast.error('Failed to load'); }
     finally { setLoading(false); }
-  }, [selectedSites, effectiveDates, checkedFilter, partySearch]);
+  }, [filters]);
 
-  const openReport = (rpt) => { setActiveReport(rpt); setCards([]); setSummary(null); };
-  useEffect(() => { if (activeReport) loadCards(activeReport); }, [activeReport, loadCards]);
-
-  const selectPreset = (key) => {
-    setPreset(key);
-    if (key !== 'custom') {
-      const p = DATE_PRESETS.find(d => d.key === key);
-      if (p) setDateRange(p.get());
-    }
+  const openReport = (rpt) => {
+    const f = defaultFilters();
+    setFilters(f);
+    setActiveRpt(rpt);
+    setCards([]);
+    setSummary(null);
+    // auto-load after state settles
+    setTimeout(() => {
+      const params = buildParams(rpt.id, f, 1);
+      api.get(`/api/detailed-reports${rpt.endpoint}`, { params }).then(res => {
+        setCards(res.data.cards||[]);
+        setSummary(res.data.summary||null);
+        setPagination({ page:res.data.page||1, total:res.data.total||0, pages:res.data.pages||1 });
+      }).catch(()=>toast.error('Failed')).finally(()=>setLoading(false));
+    }, 50);
   };
 
+  const handleApply = () => loadCards(activeRpt, 1);
+
   if (!catalog) return (
-    <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
-      <Loader2 style={{ width: 28, height: 28, color: '#0d9488', animation: 'spin 1s linear infinite' }} />
+    <div style={{ display:'flex',justifyContent:'center',padding:'60px 0' }}>
+      <Loader2 style={{ width:28,height:28,color:'#0d9488',animation:'spin 1s linear infinite' }}/>
     </div>
   );
 
-  // ── Report detail view ────────────────────────────────────────────────────
-  if (activeReport) {
-    const meta = REPORT_META[activeReport.id] || REPORT_META.bills;
+  // ── Detail view ──────────────────────────────────────────────────────────
+  if (activeRpt) {
+    const meta = REPORT_META[activeRpt.id] || REPORT_META.bills;
     const pal  = PALETTE[meta.palIdx] || PALETTE[0];
     const Icon = meta.icon;
 
     return (
-      <PageWrapperWide data-testid="detailed-report-view">
+      <PageWrapperWide>
         {/* Header */}
         <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
-          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <button onClick={() => { setActiveReport(null); setCards([]); setSummary(null); }}
-                style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.7)', border: 'none', cursor: 'pointer' }}>
-                <ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} />
+          <div style={{ padding:'16px 20px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
+            <div style={{ display:'flex',alignItems:'center',gap:12 }}>
+              <button onClick={()=>{setActiveRpt(null);setCards([]);setSummary(null);}}
+                style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.6)',border:'none',cursor:'pointer' }}>
+                <ArrowLeft style={{ width:15,height:15,color:'#64748b' }}/>
               </button>
-              <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 12px rgba(${pal.shadow},0.3)` }}>
-                <Icon style={{ width: 18, height: 18, color: '#fff' }} />
+              <div style={{ width:38,height:38,borderRadius:12,background:`linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:`0 4px 12px rgba(${pal.shadow},0.3)` }}>
+                <Icon style={{ width:18,height:18,color:'#fff' }}/>
               </div>
               <div>
-                <h1 style={{ fontSize: 17, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h1>
-                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
-                  {activeReport.description} · {pagination.total} records
-                  {summary?.total_amount > 0 && <> · Total: <strong>{formatCurrency(summary.total_amount)}</strong></>}
-                </p>
+                <h1 style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:0 }}>{activeRpt.name}</h1>
+                <p style={{ fontSize:9,color:'#94a3b8',margin:'2px 0 0' }}>{activeRpt.description}</p>
               </div>
             </div>
-
-            {/* Summary KPIs */}
             {summary && (
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <div style={{ padding: '7px 14px', background: 'rgba(255,255,255,0.6)', borderRadius: 10, border: `1px solid rgba(${pal.shadow},0.15)` }}>
-                  <p style={{ fontSize: 8, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px', fontWeight: 700 }}>Count</p>
-                  <p style={{ fontSize: 14, fontWeight: 900, color: pal.accent, margin: 0 }}>{summary.count?.toLocaleString('en-IN')}</p>
-                </div>
-                {summary.total_amount > 0 && (
-                  <div style={{ padding: '7px 14px', background: 'rgba(255,255,255,0.6)', borderRadius: 10, border: `1px solid rgba(${pal.shadow},0.15)` }}>
-                    <p style={{ fontSize: 8, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px', fontWeight: 700 }}>Total Amount</p>
-                    <p style={{ fontSize: 14, fontWeight: 900, color: pal.accent, margin: 0 }}>{formatCurrency(summary.total_amount)}</p>
+              <div style={{ display:'flex',gap:10,flexWrap:'wrap' }}>
+                {[
+                  { label:'Count',          val: summary.count?.toLocaleString('en-IN'), show:true },
+                  { label:'Total Amount',   val: formatCurrency(summary.total_amount||0), show:(summary.total_amount||0)>0 },
+                  { label:'Net',            val: formatCurrency(summary.total_net||0),    show:(summary.total_net||0)>0 },
+                  { label:'Commission',     val: formatCurrency(summary.total_commission||0), show:(summary.total_commission||0)>0 },
+                  { label:'Pending',        val: formatCurrency(summary.total_pending||0),    show:(summary.total_pending||0)>0 },
+                  { label:'Unchecked',      val: summary.unchecked_count, show: summary.unchecked_count > 0 },
+                ].filter(x=>x.show).map((x,i)=>(
+                  <div key={i} style={{ padding:'6px 12px',background:'rgba(255,255,255,0.6)',borderRadius:10,border:`1px solid rgba(${pal.shadow},0.15)` }}>
+                    <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 1px',fontWeight:700 }}>{x.label}</p>
+                    <p style={{ fontSize:14,fontWeight:900,color:pal.accent,margin:0 }}>{x.val}</p>
                   </div>
-                )}
-                {summary.total_commission > 0 && (
-                  <div style={{ padding: '7px 14px', background: 'rgba(255,255,255,0.6)', borderRadius: 10, border: `1px solid rgba(${pal.shadow},0.15)` }}>
-                    <p style={{ fontSize: 8, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px', fontWeight: 700 }}>Commission</p>
-                    <p style={{ fontSize: 14, fontWeight: 900, color: '#7c3aed', margin: 0 }}>{formatCurrency(summary.total_commission)}</p>
-                  </div>
-                )}
-                {summary.total_pending > 0 && (
-                  <div style={{ padding: '7px 14px', background: 'rgba(255,255,255,0.6)', borderRadius: 10, border: `1px solid rgba(${pal.shadow},0.15)` }}>
-                    <p style={{ fontSize: 8, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 2px', fontWeight: 700 }}>Pending</p>
-                    <p style={{ fontSize: 14, fontWeight: 900, color: '#e11d48', margin: 0 }}>{formatCurrency(summary.total_pending)}</p>
-                  </div>
-                )}
+                ))}
               </div>
             )}
           </div>
         </FloatCard>
 
-        {/* Filters */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
-          <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {/* Date presets */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <CalendarDays style={{ width: 13, height: 13, color: '#0d9488', flexShrink: 0 }} />
-              {DATE_PRESETS.map(p => (
-                <button key={p.key} onClick={() => selectPreset(p.key)}
-                  style={{ fontSize: 10, fontWeight: 800, padding: '4px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                    background: preset === p.key ? '#0d9488' : 'rgba(13,148,136,0.07)',
-                    color: preset === p.key ? '#fff' : '#0d9488',
-                    boxShadow: preset === p.key ? '0 2px 6px rgba(13,148,136,0.25)' : 'none' }}>
-                  {p.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Custom dates + other filters */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
-              {preset === 'custom' && (
-                <>
-                  <div><label style={{ fontSize: 9, color: '#94a3b8', display: 'block', marginBottom: 4 }}>From</label>
-                    <input type="date" value={customFrom} onChange={e => setCustomFrom(e.target.value)}
-                      style={{ height: 34, padding: '0 10px', fontSize: 11, border: '1.5px solid rgba(13,148,136,0.2)', borderRadius: 8, outline: 'none' }} /></div>
-                  <div><label style={{ fontSize: 9, color: '#94a3b8', display: 'block', marginBottom: 4 }}>To</label>
-                    <input type="date" value={customTo} onChange={e => setCustomTo(e.target.value)}
-                      style={{ height: 34, padding: '0 10px', fontSize: 11, border: '1.5px solid rgba(13,148,136,0.2)', borderRadius: 8, outline: 'none' }} /></div>
-                </>
-              )}
-
-              {/* Site filter */}
-              <div>
-                <label style={{ fontSize: 9, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Sites</label>
-                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                  <button onClick={() => setSelectedSites([])}
-                    style={{ fontSize: 10, fontWeight: 700, padding: '4px 10px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                      background: selectedSites.length === 0 ? pal.accent : '#f1f5f9', color: selectedSites.length === 0 ? '#fff' : '#64748b' }}>
-                    All
-                  </button>
-                  {(sites||[]).map(s => (
-                    <button key={s.id} onClick={() => setSelectedSites(p => p.includes(s.id) ? p.filter(x=>x!==s.id) : [...p, s.id])}
-                      style={{ fontSize: 10, fontWeight: 700, padding: '4px 10px', borderRadius: 20, border: 'none', cursor: 'pointer',
-                        background: selectedSites.includes(s.id) ? pal.accent : '#f1f5f9', color: selectedSites.includes(s.id) ? '#fff' : '#64748b' }}>
-                      {s.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Checked filter */}
-              <div>
-                <label style={{ fontSize: 9, color: '#94a3b8', display: 'block', marginBottom: 4 }}>Status</label>
-                <div style={{ display: 'flex', gap: 5 }}>
-                  {['all','checked','unchecked'].map(v => (
-                    <button key={v} onClick={() => setCheckedFilter(v)}
-                      style={{ fontSize: 10, fontWeight: 800, padding: '4px 10px', borderRadius: 20, border: 'none', cursor: 'pointer', textTransform: 'capitalize',
-                        background: checkedFilter===v ? pal.accent : '#f1f5f9', color: checkedFilter===v ? '#fff' : '#64748b' }}>
-                      {v}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button onClick={() => loadCards(activeReport)}
-                style={{ display: 'flex', alignItems: 'center', gap: 5, height: 34, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)' }}>
-                <Filter style={{ width: 13, height: 13 }} />Apply
-              </button>
-            </div>
-
-            {/* Active period display */}
-            {(effectiveDates.from || effectiveDates.to) && (
-              <p style={{ fontSize: 9, color: '#0d9488', fontWeight: 700, margin: 0 }}>
-                📅 {effectiveDates.from || 'Start'} → {effectiveDates.to || 'Today'}
-              </p>
-            )}
-          </div>
-        </FloatCard>
+        {/* Filter panel */}
+        <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>
 
         {/* Cards */}
-        <SectionLabel text={`${activeReport.name} — ${pagination.total} Records`} />
+        <SectionLabel text={`${activeRpt.name} — ${pagination.total} Records`}/>
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
-            <Loader2 style={{ width: 28, height: 28, color: pal.accent, animation: 'spin 1s linear infinite' }} />
+          <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
+            <Loader2 style={{ width:28,height:28,color:pal.accent,animation:'spin 1s linear infinite' }}/>
           </div>
         ) : cards.length === 0 ? (
           <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
-            <div style={{ textAlign: 'center', padding: '48px 20px' }}>
-              <Icon style={{ width: 40, height: 40, color: pal.accent, margin: '0 auto 12px', opacity: 0.4 }} />
-              <p style={{ fontSize: 13, color: '#94a3b8' }}>No transactions found for this period</p>
+            <div style={{ textAlign:'center',padding:'48px 20px' }}>
+              <Icon style={{ width:36,height:36,color:pal.accent,margin:'0 auto 10px',opacity:0.3 }}/>
+              <p style={{ fontSize:13,color:'#94a3b8' }}>No transactions found</p>
             </div>
           </FloatCard>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {cards.map((card, i) => (
-              <TxnCard key={card.id || i} card={card} reportId={activeReport.id} />
-            ))}
+          <div style={{ display:'flex',flexDirection:'column',gap:10 }}>
+            {cards.map((card,i)=><TxnCard key={card.id||i} card={card} reportId={activeRpt.id}/>)}
           </div>
         )}
 
         {/* Pagination */}
         {pagination.pages > 1 && (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
-            <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <button disabled={pagination.page <= 1} onClick={() => loadCards(activeReport, pagination.page - 1)}
-                style={{ padding: '6px 14px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', background: pagination.page<=1?'#f1f5f9':'rgba(13,148,136,0.08)', color: pagination.page<=1?'#94a3b8':'#0d9488', border: 'none' }}>
-                ← Prev
-              </button>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>
-                Page {pagination.page} of {pagination.pages} · {pagination.total} total
-              </span>
-              <button disabled={pagination.page >= pagination.pages} onClick={() => loadCards(activeReport, pagination.page + 1)}
-                style={{ padding: '6px 14px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', background: pagination.page>=pagination.pages?'#f1f5f9':'rgba(13,148,136,0.08)', color: pagination.page>=pagination.pages?'#94a3b8':'#0d9488', border: 'none' }}>
-                Next →
-              </button>
+            <div style={{ padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between' }}>
+              <button disabled={pagination.page<=1} onClick={()=>loadCards(activeRpt, pagination.page-1)}
+                style={{ padding:'6px 14px',borderRadius:8,fontSize:11,fontWeight:700,cursor:'pointer',background:pagination.page<=1?'#f1f5f9':'rgba(13,148,136,0.08)',color:pagination.page<=1?'#94a3b8':'#0d9488',border:'none' }}>← Prev</button>
+              <span style={{ fontSize:11,fontWeight:700,color:'#475569' }}>Page {pagination.page}/{pagination.pages} · {pagination.total} total</span>
+              <button disabled={pagination.page>=pagination.pages} onClick={()=>loadCards(activeRpt, pagination.page+1)}
+                style={{ padding:'6px 14px',borderRadius:8,fontSize:11,fontWeight:700,cursor:'pointer',background:pagination.page>=pagination.pages?'#f1f5f9':'rgba(13,148,136,0.08)',color:pagination.page>=pagination.pages?'#94a3b8':'#0d9488',border:'none' }}>Next →</button>
             </div>
           </FloatCard>
         )}
@@ -423,72 +767,53 @@ const DetailedReportsPage = () => {
     );
   }
 
-  // ── Home — report catalog ──────────────────────────────────────────────────
+  // ── Catalog view ──────────────────────────────────────────────────────────
   const groups = {};
-  (catalog.reports || []).forEach(r => {
-    const g = r.group || 'Other';
-    if (!groups[g]) groups[g] = [];
-    groups[g].push(r);
-  });
-
-  const GROUP_PALS = {
-    'Core Financial': PALETTE[4],
-    'Expenses':       PALETTE[2],
-    'Income':         PALETTE[3],
-    'Operations':     PALETTE[0],
-    'Inventory':      PALETTE[9],
-  };
+  (catalog.reports||[]).forEach(r => { const g=r.group||'Other'; if(!groups[g])groups[g]=[]; groups[g].push(r); });
 
   return (
     <PageWrapperWide data-testid="detailed-reports-home">
-      {/* Header */}
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
-        <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
-            <FileText style={{ width: 20, height: 20, color: '#fff' }} />
+        <div style={{ padding:'18px 20px',display:'flex',alignItems:'center',gap:14 }}>
+          <div style={{ width:44,height:44,borderRadius:12,background:'linear-gradient(135deg,#14b8a6,#0891b2)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 14px rgba(20,184,166,0.35)' }}>
+            <FileText style={{ width:20,height:20,color:'#fff' }}/>
           </div>
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
-              Detailed Transaction Reports
-            </h1>
-            <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
-              Every field of every transaction · {catalog.reports?.length || 0} report types · Full line-item detail
+            <h1 style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0,letterSpacing:'-0.02em' }}>Detailed Transaction Reports</h1>
+            <p style={{ fontSize:10,color:'#94a3b8',margin:'3px 0 0' }}>
+              Every field of every ERP module · {catalog.reports?.length} report types · Multi-select filters · This FY default
             </p>
           </div>
         </div>
       </FloatCard>
 
-      {/* Report groups */}
-      {Object.entries(groups).map(([groupName, reports]) => {
-        const gPal = GROUP_PALS[groupName] || PALETTE[0];
-        return (
-          <div key={groupName}>
-            <SectionLabel text={groupName} />
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
-              {reports.map(rpt => {
-                const meta = REPORT_META[rpt.id] || REPORT_META.bills;
-                const pal  = PALETTE[meta.palIdx] || PALETTE[0];
-                const Icon = meta.icon;
-                return (
-                  <FloatCard key={rpt.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow} onClick={() => openReport(rpt)}
-                    data-testid={`detailed-card-${rpt.id}`}>
-                    <div style={{ padding: '16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
-                        <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 3px 8px rgba(${pal.shadow},0.25)` }}>
-                          <Icon style={{ width: 16, height: 16, color: '#fff' }} />
-                        </div>
-                        <ChevronRight style={{ width: 14, height: 14, color: pal.accent }} />
+      {Object.entries(groups).map(([gname, reports]) => (
+        <div key={gname}>
+          <SectionLabel text={gname}/>
+          <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:14 }}>
+            {reports.map(rpt => {
+              const meta = REPORT_META[rpt.id] || REPORT_META.bills;
+              const pal  = PALETTE[meta.palIdx] || PALETTE[0];
+              const Icon = meta.icon;
+              return (
+                <FloatCard key={rpt.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow}
+                  onClick={()=>openReport(rpt)} data-testid={`detailed-card-${rpt.id}`}>
+                  <div style={{ padding:'16px' }}>
+                    <div style={{ display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:12 }}>
+                      <div style={{ width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:`0 3px 8px rgba(${pal.shadow},0.22)` }}>
+                        <Icon style={{ width:16,height:16,color:'#fff' }}/>
                       </div>
-                      <p style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: '0 0 4px' }}>{rpt.name}</p>
-                      <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, lineHeight: 1.5 }}>{rpt.description}</p>
+                      <ChevronRight style={{ width:14,height:14,color:pal.accent }}/>
                     </div>
-                  </FloatCard>
-                );
-              })}
-            </div>
+                    <p style={{ fontSize:13,fontWeight:900,color:'#0f172a',margin:'0 0 4px' }}>{rpt.name}</p>
+                    <p style={{ fontSize:10,color:'#94a3b8',margin:0,lineHeight:1.5 }}>{rpt.description}</p>
+                  </div>
+                </FloatCard>
+              );
+            })}
           </div>
-        );
-      })}
+        </div>
+      ))}
     </PageWrapperWide>
   );
 };
