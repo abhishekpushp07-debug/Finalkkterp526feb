@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. Then take screenshots of: 1. The main dashboard (/dashboard) - check if the background and sidebar look premium with the teal gradient accent 2. The Reports Hub (/reports/hub) - check if it now has FloatCard style cards with pastel gradient backgrounds and the header card 3. The Quick Reports page (/reports) - check the section cards with pastel gradients"
+user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. Take screenshots of the following pages: 1. /dashboard - the main dashboard 2. /bills - bills list page 3. /payments - payments page 4. /challans - challans page. For each page take a full screenshot and describe exactly what the cards, header, table rows, and KPI tiles look like visually. Are they flat/boring white boxes or do they have the premium pastel gradient FloatCard style?"
 
 frontend:
   - task: "Login and Dashboard UI Theme"
