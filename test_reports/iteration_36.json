@@ -1,0 +1,97 @@
+{
+  "summary": "Verified 10 bug fixes in Quick Reports & Full Reports Party sections. All 24 backend API tests pass. Frontend UI testing confirms reports load correctly with proper data structure.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "verified_bug_fixes": {
+    "C5_Lender_Interest": {
+      "status": "FIXED",
+      "description": "Now uses loans_v2 + loan_schedule_v2 (not orphaned collections)",
+      "verified_data": {
+        "total_principal": 5000000,
+        "total_interest_due": 1787671.27,
+        "lender_name": "Abhishek",
+        "status": "active"
+      }
+    },
+    "C3_Staff_Advance": {
+      "status": "FIXED", 
+      "description": "Now uses salary_payments collection (not db.payments)",
+      "verified_tiles": {
+        "total_salary": 104043,
+        "total_advance_given": 5000,
+        "total_advance_pending": 5000
+      }
+    },
+    "C4_Labour_Subcontract": {
+      "status": "FIXED",
+      "description": "Now includes opening_balance column",
+      "verified_columns": ["party", "site", "bill", "paid", "due", "opening_balance", "last_bill"]
+    },
+    "R38_Party_Ledger": {
+      "status": "FIXED",
+      "description": "Date range now applied to bills and payments queries",
+      "verified_fields": ["opening_balance", "closing_balance", "entries with debit/credit/balance"]
+    },
+    "R2_Bills_Analysis": {
+      "status": "FIXED",
+      "description": "Uses grand_total, shows external_bills_total and internal_transfers separately",
+      "verified_summary": {
+        "total_bills": 10,
+        "external_bills_total": 57777500,
+        "internal_transfers": 1415000
+      }
+    },
+    "R37_Supplier_Analysis": {
+      "status": "FIXED",
+      "description": "Uses grand_total, includes opening_balance",
+      "verified_columns": ["id", "name", "billed", "paid", "opening_balance", "outstanding", "gstin"]
+    },
+    "R39_Subcontractor_Analysis": {
+      "status": "FIXED",
+      "description": "Uses grand_total, includes opening_balance",
+      "verified_columns": ["name", "billed", "paid", "opening_balance", "outstanding"]
+    },
+    "R41_Outstanding_Summary": {
+      "status": "FIXED",
+      "description": "Uses grand_total, includes opening_balance, status column shows Payable/Receivable",
+      "verified_columns": ["name", "type", "billed", "paid", "opening_balance", "balance", "status"]
+    },
+    "R43_Credit_Analysis": {
+      "status": "FIXED",
+      "description": "Uses grand_total, excludes site_transfer_bill"
+    },
+    "R11_Outstanding_Payables": {
+      "status": "FIXED",
+      "description": "Includes opening_balance per party",
+      "verified_columns": ["party_id", "party_name", "party_type", "billed", "paid", "opening_balance", "outstanding"]
+    }
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_reports_fixes.py",
+    "/app/test_reports/pytest/reports_fixes_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/tests/test_reports_fixes.py"
+  ],
+  "success_rate": {
+    "backend": "100% (24/24 tests passed)",
+    "frontend": "100% - All Quick Reports and Full Reports pages load correctly"
+  },
+  "test_credentials": {
+    "company_code": "5524",
+    "phone": "7004186276"
+  },
+  "seed_data_creation": "",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All 10 reported bug fixes verified working: C5 Lender Interest uses loans_v2+loan_schedule_v2 showing ₹50L principal with ₹17.8L interest due; C3 Staff Advance uses salary_payments showing ₹1.04L salary; C4 includes opening_balance; R2/R37/R39/R41/R43 use grand_total and include opening_balance; R38 Party Ledger applies date filter correctly. Quick Reports People section has all 5 reports. Full Reports has 60 reports across 5 categories."
+}
