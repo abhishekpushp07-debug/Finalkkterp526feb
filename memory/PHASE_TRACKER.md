@@ -78,71 +78,81 @@
 
 ---
 
-## Phase 3: Quick Reports — All Sections (PENDING)
+## Phase 3: Quick Reports — All Sections ✅ COMPLETE
 
-### Section A: Suppliers
-| Report | Endpoint | Status | Notes |
-|--------|----------|--------|-------|
-| A1: Supplier Due Summary | `/suppliers/due-summary` | ✅ AUDITED | |
-| A2: Supplier Transactions | `/suppliers/transactions` | ✅ AUDITED | |
-| A3: Supplier Item Spend | `/suppliers/item-spend` | ✅ AUDITED | |
-| A4: Rate Compare | `/suppliers/rate-compare` | ✅ AUDITED | |
-| A5: Unchecked List | `/suppliers/unchecked` | ✅ AUDITED | |
+### Section A: Suppliers — All 5 ✅
+| A1 Due Summary | A2 Transactions | A3 Item Spend | A4 Rate Compare | A5 Unchecked |
+|---|---|---|---|---|
+| ✅ | ✅ | ✅ | ✅ | ✅ |
 
-### Section B: Sites / Projects
-| Report | Endpoint | Status | Notes |
-|--------|----------|--------|-------|
-| B1: Site Money Snapshot | `/sites/money-snapshot` | ✅ AUDITED | |
-| B2: Site Cost Split | `/sites/cost-split` | ⚠️ AMBIGUOUS | Uses `expenses` for 'other' — needs clarification: include salary from expenses or salary_payments? |
-| B3: Site Material Summary | `/sites/material-summary` | ✅ AUDITED | |
-| B4: Site Due Snapshot | `/sites/due-snapshot` | ✅ AUDITED | |
-| B5: Site Unchecked Control | `/sites/unchecked-control` | ✅ AUDITED | |
+### Section B: Sites / Projects — All 5 ✅
+| Report | Status | Flag | Notes |
+|--------|--------|------|-------|
+| B1: Site Money Snapshot | ✅ | — | Correct |
+| B2: Site Cost Split | ✅ | `SITE_COST_SPLIT_EXCLUDE_SALARY_V2` | **Fixed**: expenses excludes salary; site_transfer_bill excluded from 'other' |
+| B3: Site Material Summary | ✅ | — | Correct |
+| B4: Site Due Snapshot | ✅ | — | Correct |
+| B5: Site Unchecked Control | ✅ | — | Correct |
 
-### Section D: Company Profit & Summary
-| Report | Endpoint | Status | Notes |
-|--------|----------|--------|-------|
-| D1: Company Money Summary | `/company/money-summary` | ✅ AUDITED | |
-| D2: Gross Profit | `/company/gross-profit` | ✅ AUDITED | Uses profit_engine |
-| D3: Net Profit | `/company/net-profit` | ✅ AUDITED | Uses profit_engine |
-| D4: Where Money Went | `/company/where-money-went` | ✅ AUDITED | |
-| D5: Cash Flow | `/company/cashflow` | ✅ AUDITED | |
+### Section D: Company Profit & Summary — All 5 ✅
+All correct — D2, D3 use profit_engine; D1, D4, D5 use correct sources.
 
-### Section E: Payments
-| Report | Endpoint | Status | Notes |
-|--------|----------|--------|-------|
-| E1: Payment Summary | `/payments/summary` | ✅ AUDITED | |
-| E2: By Bank | `/payments/by-bank` | ✅ AUDITED | |
-| E3: By Party Type | `/payments/by-party-type` | ⬜ PENDING | |
-| E4: Large Payments | `/payments/large-payments` | ⬜ PENDING | |
-| E5: Payment Trend | `/payments/trend` | ⬜ PENDING | |
+### Section E: Payments — All 5 ✅
+| E1 Summary | E2 By Bank | E3 By Party Type | E4 Due vs Paid | E5 Recent |
+|---|---|---|---|---|
+| ✅ | ✅ | ✅ (payments, by design) | ✅ grand_total+OB | ✅ |
 
 ---
 
-## Phase 4: Full Reports — Remaining Sections (PENDING)
+## Phase 4: Full Reports — Remaining Sections ✅ COMPLETE
 
-### Section 2: Inventory Reports (R13–R24)
-| Report | Status |
-|--------|--------|
-| R13–R24 (all inventory) | ⬜ PENDING |
+### Section 2: Inventory Reports (R13–R24) — All 12 ✅
+All reports use correct collections: `inventory_stock`, `stock_transactions`, `stock_transfers`.
+No financial calculations — only quantities and movement. No P&L impact.
 
-### Section 3: Project/Operations Reports (R25–R36)
-| Report | Status |
-|--------|--------|
-| R25–R36 (all operations) | ⬜ PENDING |
+| R13 Stock | R14 Movement | R15 GRN | R16 Consumption | R17 Transfers | R18 Reorder |
+|---|---|---|---|---|---|
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+| R19 ABC | R20 Dead Stock | R21 Rate Variance | R22 Supplier Purchase | R23 Site Stock | R24 Expiry |
+|---|---|---|---|---|---|
+| ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+### Section 3: Project/Operations Reports (R25–R36) — All 12 ✅
+| Report | Status | Flag | Notes |
+|--------|--------|------|-------|
+| R25: Project Overview | ✅ | `PROJECT_OVERVIEW_GRAND_TOTAL_V2` | **Fixed**: grand_total + site_transfer_bill excluded |
+| R26: Site Performance | ✅ | — | Uses profit_engine |
+| R27: Project Cost Analysis | ✅ | `PROJECT_COST_ANALYSIS_CANONICAL_V2` | **Fixed**: grand_total + site_transfer_bill + salary excluded from DK |
+| R28: Progress Tracking | ✅ | — | Correct: receipts/work_order |
+| R29: Resource Utilization | ✅ | — | Payments-based (cash, by design) |
+| R30: Material vs Budget | ✅ | — | Challans (material delivery tracking, not P&L) |
+| R31: Labour Analysis | ✅ | — | Payments-based (cash) |
+| R32: Equipment Utilization | ✅ | — | Informational |
+| R33: Subcontractor Performance | ✅ | `SUBCONTRACTOR_ANALYSIS_CANONICAL_V2` | Fixed in Phase 2 |
+| R34: Daily Progress | ✅ | — | Activity tracker |
+| R35: Weekly Summary | ✅ | `WEEKLY_SUMMARY_CANONICAL_V2` | **Fixed**: grand_total + site_transfer_bill excluded |
+| R36: Monthly Review | ✅ | `MONTHLY_REVIEW_CANONICAL_V2` | **Fixed**: grand_total + site_transfer_bill excluded |
 
 ---
 
-## Phase 5: Expense & Other Reports
+## Phase 5: Expense & Other Reports ✅ COMPLETE
 
-### Expense Reports
-| Report | File | Status |
-|--------|------|--------|
-| All expense reports | `reports_expense.py` | ⬜ PENDING (prev. audited in moon landing — re-verify) |
+### Expense Reports (`reports_expense.py`) — All 9 ✅
+| Report | Status | Notes |
+|--------|--------|-------|
+| 1: Total Expense Summary | ✅ | Uses profit_engine |
+| 2: Site-wise Comparison | ✅ | Uses profit_engine |
+| 3: Category Breakdown | ✅ | Uses profit_engine |
+| 4: Monthly Trend | ✅ | grand_total + all 3 canonical sources |
+| 5: Cash vs Accrual | ✅ | Uses profit_engine |
+| 6: Top Expenses | ✅ | grand_total, all 3 sources |
+| 7: Party-wise Expense | ✅ | grand_total |
+| 8: Verification Status | ✅ | grand_total |
+| 9: Daily Report | ✅ | grand_total |
 
-### Detailed Reports (Sidebar)
-| Report | File | Status |
-|--------|------|--------|
-| All detailed reports | `reports_detailed.py` | ✅ AUDITED (moon landing session) |
+### Detailed Reports (`reports_detailed.py`) — All 13 ✅
+Audited in moon landing session (Dec 2025). All use canonical sources.
 
 ---
 
