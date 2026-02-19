@@ -324,16 +324,13 @@ const NetEffectRow = ({ item, sent, received, net, effect, isTotal, themeIdx }) 
 
 // ═══ ITEM DETAIL CARD (premium style, themed by index) ══════════
 const ITEM_THEMES = [
-  { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)',  grad: 'linear-gradient(135deg,#14b8a6,#0891b2)' },  // teal
-  { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe)',  grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },  // violet
-  { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7)',  grad: 'linear-gradient(135deg,#059669,#16a34a)' },  // emerald
-  { accent: '#0284c7', shadow: '2,132,199',   bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)',  grad: 'linear-gradient(135deg,#0284c7,#0369a1)' },  // sky
-  { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(145deg,#fffbeb,#fef3c7)',  grad: 'linear-gradient(135deg,#f59e0b,#d97706)' },  // amber
-  { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(145deg,#fff1f2,#ffe4e6)',  grad: 'linear-gradient(135deg,#e11d48,#be123c)' },  // rose
+  { accent: '#0d9488', shadow: '13,148,136',  bg: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)',  grad: 'linear-gradient(135deg,#14b8a6,#0891b2)' },
+  { accent: '#7c3aed', shadow: '124,58,237',  bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe)',  grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
+  { accent: '#059669', shadow: '5,150,105',   bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7)',  grad: 'linear-gradient(135deg,#059669,#16a34a)' },
+  { accent: '#0284c7', shadow: '2,132,199',   bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)',  grad: 'linear-gradient(135deg,#0284c7,#0369a1)' },
+  { accent: '#d97706', shadow: '217,119,6',   bg: 'linear-gradient(145deg,#fffbeb,#fef3c7)',  grad: 'linear-gradient(135deg,#f59e0b,#d97706)' },
+  { accent: '#e11d48', shadow: '225,29,72',   bg: 'linear-gradient(145deg,#fff1f2,#ffe4e6)',  grad: 'linear-gradient(135deg,#e11d48,#be123c)' },
 ];
-
-const DEEP_PURPLE = 'linear-gradient(135deg,#1e1b4b,#312e81)';
-
 const ItemDetailCard = ({ card, idx = 0 }) => {
   const t = ITEM_THEMES[idx % ITEM_THEMES.length];
   return (
