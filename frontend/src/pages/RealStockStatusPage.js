@@ -366,7 +366,7 @@ const RealStockStatusPage = () => {
           </div>
           <div>
             <label className="text-xs font-medium text-slate-600 block mb-1">Items</label>
-            <ItemMultiPicker selectedIds={itemIds} onChange={setItemIds} />
+            <ItemMultiPicker selectedIds={itemIds} onChange={setItemIds} siteIds={siteIds} />
           </div>
         </div>
         <button type="button" onClick={() => setShowAdvanced(!showAdvanced)} className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
