@@ -69,13 +69,16 @@ async def detailed_challans(
     page: int = 1, limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
-    q = {"company_id": user["company_id"]}
+    cid = user["company_id"]
+    q = {"company_id": cid}
     apply_filters(q, sites, parties, checked, "challan_date", date_from, date_to)
     total = await db.challans.count_documents(q)
     docs = await db.challans.find(q, {"_id": 0}).sort("challan_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
     for d in docs:
-        await _enrich(d, user["company_id"])
-    return {"cards": docs, "total": total, "page": page, "pages": (total + limit - 1) // limit}
+        await _enrich(d, cid)
+    amt_agg = await db.challans.aggregate([{"$match": q}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1)
+    return {"cards": docs, "total": total, "page": page, "pages": max(1, (total+limit-1)//limit),
+            "summary": {"total_amount": round(amt_agg[0]["total"] if amt_agg else 0, 2), "count": total}}
 
 
 @router.get("/bills")
@@ -86,15 +89,18 @@ async def detailed_bills(
     page: int = 1, limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
-    q = {"company_id": user["company_id"]}
+    cid = user["company_id"]
+    q = {"company_id": cid}
     apply_filters(q, sites, parties, checked, "bill_date", date_from, date_to)
     if bill_type:
         q["bill_type"] = bill_type
     total = await db.bills.count_documents(q)
     docs = await db.bills.find(q, {"_id": 0}).sort("bill_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
     for d in docs:
-        await _enrich(d, user["company_id"])
-    return {"cards": docs, "total": total, "page": page, "pages": (total + limit - 1) // limit}
+        await _enrich(d, cid)
+    amt_agg = await db.bills.aggregate([{"$match": q}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1)
+    return {"cards": docs, "total": total, "page": page, "pages": max(1, (total+limit-1)//limit),
+            "summary": {"total_amount": round(amt_agg[0]["total"] if amt_agg else 0, 2), "count": total}}
 
 
 @router.get("/payments")
