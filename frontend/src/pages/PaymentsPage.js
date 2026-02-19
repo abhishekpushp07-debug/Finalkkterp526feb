@@ -11,6 +11,8 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
+import { FloatCard } from '../components/Theme.jsx';
+
 const PaymentsPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
