@@ -2031,18 +2031,18 @@ const CompanyReportPage = () => {
                               <MetricGrid
                                 onDrill={drill}
                                 rows={[
-                                  { l:'Bill Value',      v:s.total_bill_value,   c:'#7c3aed', field:'bill_value' },
-                                  { l:'Pmts/Parties',    v:s.non_supplier_cost,  c:'#0891b2', field:'non_supplier_cost' },
-                                  { l:'Other Cost',      v:s.other_cost,         c:'#d97706', field:'other_cost' },
-                                  { l:'Transfer Net',    v:tn,                   c:tn>0?'#059669':tn<0?'#dc2626':'#94a3b8', field:'transfer_net' },
-                                  { l:'Total Cost (Pmts+Other)', v:tc,           c:'#e11d48' },
-                                  { l:'Gross Received',  v:s.gross_received,     c:'#059669', field:'gross_received' },
-                                  { l:'Income/Source',   v:s.income_from_source, c:'#16a34a', field:'income_from_source' },
-                                  { l:'Cheque Recv',     v:s.cheque_received,    c:'#0284c7', field:'cheque_received' },
-                                  { l:'Retention',       v:s.retention_money,    c:'#f59e0b', field:'retention_money' },
-                                  { l:'Total Expense (All)', v:totalExp,         c:'#dc2626' },
-                                  { l:'Gross Profit %',  v:grossPctNum, disp:`${grossPct}%`, c: grossPctNum >= 0 ? '#059669' : '#dc2626' },
-                                  { l:'Purchase %',      v:purchPctNum, disp:`${purchPct}%`, c: purchPctNum <= 100 ? '#7c3aed' : '#dc2626' },
+                                  { l:'Bill Value',          v:s.total_bill_value,   c:'#7c3aed', field:'bill_value' },
+                                  { l:'Non-Supplier Pmts',   v:s.non_supplier_cost,  c:'#0891b2', field:'non_supplier_cost' },
+                                  { l:'Other Expense',       v:s.other_cost,         c:'#d97706', field:'other_cost' },
+                                  { l:'Transfer Net',        v:tn,                   c:tn>0?'#059669':tn<0?'#dc2626':'#94a3b8', field:'transfer_net' },
+                                  { l:'Total Cost',          v:tc,                   c:'#e11d48', field:'total_cost' },
+                                  { l:'Gross Received',      v:s.gross_received,     c:'#059669', field:'gross_received' },
+                                  { l:'Income/Source',       v:s.income_from_source, c:'#16a34a', field:'income_from_source' },
+                                  { l:'Cheque Recv',         v:s.cheque_received,    c:'#0284c7', field:'cheque_received' },
+                                  { l:'Retention',           v:s.retention_money,    c:'#f59e0b', field:'retention_money' },
+                                  { l:'Total Expense (All)', v:totalExp,             c:'#dc2626' },
+                                  { l:'Gross Profit %',      v:grossPctNum, disp:`${grossPct}%`, c: grossPctNum >= 0 ? '#059669' : '#dc2626' },
+                                  { l:'Purchase %',          v:purchPctNum, disp:`${purchPct}%`, c: purchPctNum <= 100 ? '#7c3aed' : '#dc2626' },
                                 ]}
                               />
                             );
