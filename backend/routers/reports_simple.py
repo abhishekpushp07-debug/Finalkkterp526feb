@@ -1214,7 +1214,7 @@ async def company_detailed_analysis(
 
     part_b_total_bills    = round(part_b_total_bills, 2)
     part_b_total_payments = round(part_b_total_payments, 2)
-    part_b_other_cost     = round(part_b_other_cost, 2)  # DK + Salary + Wallet only (site-level)
+    part_b_other_cost     = round(part_b_other_cost, 2)  # site-level Other Expense (DK+Sal+Wallet+P2/site)
 
     # ── Interest cost — use ACCRUED interest due from new loan module (v2) ───
     # Fetch from loan_schedule_v2 (new module) — interest_due_final for period_end within FY
@@ -1241,18 +1241,26 @@ async def company_detailed_analysis(
     total_interest_cost = interest_accrued_v2 if interest_accrued_v2 > 0 else total_interest_paid_old
     total_interest_paid = total_interest_paid_v2 if loan_ids_v2 else total_interest_paid_old
 
-    # ── Company-level costs (not site-tagged) ─────────────────────────
+    # BG Charges (company-level, not site-tagged)
+    bg_expense_entries = await db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(1000)
+    total_bg_charges = round(sum(e.get("amount", 0) for e in bg_expense_entries), 2)
+
+    # ── Company Other Expense = site-level other expense + company-level items ──────────
+    # Site-level: DK + Salary + Wallet + P2/site (already summed into part_b_other_cost)
+    # Company-level: Loan Interest Accrued + BG Charges
+    # Note: P2 commission is already included per-site above, so total_p2_commission
+    #       from p2_deals_all = same as sum(s_p2_site for all sites). No double count.
     total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
-    # Company Other Cost = site-level other costs + P2 commission + interest ACCRUED (not just paid)
-    company_other_cost = round(part_b_other_cost + total_p2_commission + total_interest_cost, 2)
+    company_other_cost = round(part_b_other_cost + total_interest_cost + total_bg_charges, 2)
+    # Note: P2 is now inside part_b_other_cost (per-site), so we don't add it again
 
     # ── 9. Profit calculations ─────────────────────────────────────────
-    # Non-office totals for Gross Profit (site-level; company P2 + interest deducted separately)
+    # Non-office totals for Gross Profit
     bills_excl_office      = sum(r["total_bill_value"]  for r in site_rows if not r["is_office"])
     payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
 
-    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_p2_commission - total_interest_cost, 2)
+    gross_profit    = round(gr_net - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - total_bg_charges, 2)
     gross_margin_pct= round((gross_profit / gr_net * 100) if gr_net else 0, 1)
 
     # Total revenue = Net Govt Receipt + Other Income (correct P&L basis)
