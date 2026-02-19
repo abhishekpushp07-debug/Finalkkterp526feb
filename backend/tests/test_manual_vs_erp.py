@@ -60,10 +60,14 @@ def record(name, expected, actual, tolerance=1.0, note=""):
 # ═══════════════════════════════════════════════════════════════════════════
 
 async def get_company_id():
-    company = await db.companies.find_one({"company_code": TEST_CODE}, {"_id": 0, "id": 1, "name": 1})
+    # Try company_code, then by name
+    company = (
+        await db.companies.find_one({"company_code": TEST_CODE}, {"_id": 0, "id": 1, "name": 1}) or
+        await db.companies.find_one({"name": "Mkt"}, {"_id": 0, "id": 1, "name": 1})
+    )
     if not company:
-        raise RuntimeError(f"Company with code {TEST_CODE} not found in DB")
-    print(f"\n🏢 Testing company: {company['name']} (id={company['id']})\n")
+        raise RuntimeError(f"Company {TEST_CODE} not found in DB")
+    print(f"\n\U0001f3e2 Testing company: {company['name']} (id={company['id']})\n")
     return company["id"]
 
 
