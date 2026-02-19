@@ -1529,9 +1529,9 @@ async def company_detailed_analysis(
             [],
             [{"title": f"{active_loans_count} Active Loan(s)", "rows": [{"label": f"Loan #{i+1}", "value": loan_item.get("principal_amount",0)} for i, loan_item in enumerate(loans_cursor)]}])}); n += 1
 
-    kpis.append({"no": n, "group": "Finance", "label": "Interest Paid (Loan Interest)", "value": total_interest_paid, "type": "currency",
-        "details": detail("SUM(interest_paid) from Interest Entries",
-            "Loan Interest Entries module", "Total interest actually paid on all loans during the period.",
+    kpis.append({"no": n, "group": "Finance", "label": "Interest Expense (Accrued — Loan Module)", "value": total_interest_cost, "type": "currency",
+        "details": detail("SUM(interest_due_final) from loan_schedule_v2 WHERE period_end within date range (accrual basis)",
+            "Loan Module v2 (loan_schedule_v2)", "Total interest accrued on all active loans during the period. Uses accrual basis (interest due, not just paid). Included in Total Other Cost and Gross/Net Profit calculations.",
             [])}); n += 1
 
     # Group 10: Other Income
