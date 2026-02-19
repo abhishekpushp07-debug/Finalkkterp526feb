@@ -2029,9 +2029,10 @@ const CompanyReportPage = () => {
 
                         <div style={{ paddingLeft: 10 }}>
                           {(() => {
-                            const totalExp = s.total_bill_value + tc + (tn < 0 ? Math.abs(tn) : 0);
+                            // Use backend-computed values — all formulas are correct server-side
+                            const totalExpAll = s.total_expense || 0; // Bills + Total Cost
                             const grossPct = s.cheque_received ? ((st * 100) / s.cheque_received).toFixed(1) : '0.0';
-                            const purchPct = s.cheque_received ? ((s.total_bill_value * 100) / s.cheque_received).toFixed(1) : '0.0';
+                            const purchPct = s.gross_received ? ((s.total_bill_value * 100) / s.gross_received).toFixed(1) : '0.0';
                             const grossPctNum = parseFloat(grossPct);
                             const purchPctNum = parseFloat(purchPct);
                             const drill = (field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name });
@@ -2048,7 +2049,7 @@ const CompanyReportPage = () => {
                                   { l:'Income/Source',       v:s.income_from_source, c:'#16a34a', field:'income_from_source' },
                                   { l:'Cheque Recv',         v:s.cheque_received,    c:'#0284c7', field:'cheque_received' },
                                   { l:'Retention',           v:s.retention_money,    c:'#f59e0b', field:'retention_money' },
-                                  { l:'Total Expense (All)', v:totalExp,             c:'#dc2626' },
+                                  { l:'Total Expense (All)', v:totalExpAll,          c:'#dc2626', field:'total_expense' },
                                   { l:'Gross Profit %',      v:grossPctNum, disp:`${grossPct}%`, c: grossPctNum >= 0 ? '#059669' : '#dc2626' },
                                   { l:'Purchase %',          v:purchPctNum, disp:`${purchPct}%`, c: purchPctNum <= 100 ? '#7c3aed' : '#dc2626' },
                                 ]}
