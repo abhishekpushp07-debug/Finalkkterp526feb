@@ -103,8 +103,8 @@ async def sweep(api_url, token, site_id, party_id):
         await g("/api/simple-reports/payments/by-party-type")
         await g("/api/simple-reports/payments/due-vs-paid")
         await g("/api/simple-reports/payments/recent")
-        # Company 40-point
-        await g("/api/simple-reports/company/40-point-analysis")
+        # Company 40-point (actual route)
+        await g("/api/simple-reports/company/detailed-analysis")
 
         # ══════════════════════════════════════════════════════════════════
         print("\n=== FULL REPORTS (Comprehensive) ===")
