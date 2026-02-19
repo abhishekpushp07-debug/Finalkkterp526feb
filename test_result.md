@@ -202,8 +202,9 @@ metadata:
 test_plan:
   current_focus:
     - "Login and Dashboard UI Theme"
-    - "Reports Hub FloatCard Style"
-    - "Quick Reports Page Gradient Cards"
+    - "Bills Page UI"
+    - "Payments Page UI"
+    - "Challans Page UI"
   stuck_tasks: []
   test_all: true
   test_priority: "sequential"
