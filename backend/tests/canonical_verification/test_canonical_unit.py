@@ -217,12 +217,12 @@ async def run_all_tests():
            rev_ok and pmt_ok and np_ok,
            f"rev_ok={rev_ok} pmt_ok={pmt_ok} np_ok={np_ok}")
 
-    # T1.24: Site filter
+    # T1.24: Site filter — site-A has b1(1180000) + b2(944000) + b4(300000) = 2424000
     siteA, _ = await oracle.canonical_bills(CID, site_ids=["site-A"])
-    # site-A: b1(1180000) + b4(300000) = 1480000
-    record("T1.24 Site filter: site-A bills == 1480000 (b1+b4)",
-           siteA == 1480000.0,
-           f"got={siteA}, expected=1480000")
+    # site-A bills: b1(supplier,2025-05) + b2(supplier,2025-06) + b4(labour,2025-05) = 2424000
+    record("T1.24 Site filter: site-A bills == 2424000 (b1+b2+b4, all excl transfers)",
+           siteA == 2424000.0,
+           f"got={siteA}, expected=2424000")
 
     # T1.25: Date filter
     # June 2025 bills: b2(944000, 2025-06-01) + b5(200000, 2025-06-20) = 1144000
