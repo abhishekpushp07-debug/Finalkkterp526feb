@@ -1943,20 +1943,23 @@ const CompanyReportPage = () => {
                   </div>
 
                   <div style={{ paddingLeft: 10 }}>
-                    <MetricGrid rows={[
-                      { l:'Bill Value',         v:g2.total_bill_value,   c:'#1e293b' },
-                      { l:'Payment to Parties', v:g2.non_supplier_cost,  c:'#1e293b' },
-                      { l:'Other Cost',         v:g2.other_cost,         c:'#d97706' },
-                      { l:'Site Transfer Net',  v:gtn2,                  c:gtn2>0?'#059669':gtn2<0?'#dc2626':'#94a3b8' },
-                      { l:'Total Cost',         v:gtc2,                  c:'#1e293b' },
-                      { l:'Gross Received',     v:g2.gross_received,     c:'#1e293b' },
-                      { l:'Income from Source', v:g2.income_from_source, c:'#059669' },
-                      { l:'Cheque Received',    v:g2.cheque_received,    c:'#0284c7' },
-                      { l:'Retention Money',    v:g2.retention_money,    c:'#94a3b8' },
-                      { l:'P2 Receivables',     v:g2.p2_receivables||0,  c:'#7c3aed' },
-                      { l:'BG Amount',          v:g2.bg_amount||0,       c:'#ca8a04' },
-                      { l:'Loan + Interest Paid', v:(g2.total_loan_amount||0)+(g2.total_interest_paid||0), c:'#e11d48' },
-                    ]} />
+                    <MetricGrid
+                      onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
+                      rows={[
+                        { l:'Bill Value',         v:g2.total_bill_value,   c:'#7c3aed', field:'bill_value' },
+                        { l:'Payment to Parties', v:g2.non_supplier_cost,  c:'#0891b2', field:'non_supplier_cost' },
+                        { l:'Other Cost',         v:g2.other_cost,         c:'#d97706', field:'other_cost' },
+                        { l:'Site Transfer Net',  v:gtn2,                  c:gtn2>0?'#059669':gtn2<0?'#dc2626':'#94a3b8', field:'transfer_net' },
+                        { l:'Total Cost (Pmts+Other)', v:gtc2,             c:'#e11d48' },
+                        { l:'Gross Received',     v:g2.gross_received,     c:'#059669', field:'gross_received' },
+                        { l:'Income from Source', v:g2.income_from_source, c:'#16a34a', field:'income_from_source' },
+                        { l:'Cheque Received',    v:g2.cheque_received,    c:'#0284c7', field:'cheque_received' },
+                        { l:'Retention Money',    v:g2.retention_money,    c:'#94a3b8', field:'retention_money' },
+                        { l:'P2 Receivables',     v:g2.p2_receivables||0,  c:'#7c3aed' },
+                        { l:'BG Amount',          v:g2.bg_amount||0,       c:'#ca8a04' },
+                        { l:'Interest Accrued',   v:g2.total_interest_accrued||0, c:'#e11d48' },
+                      ]}
+                    />
                   </div>
                 </div>
               </FloatCard>
