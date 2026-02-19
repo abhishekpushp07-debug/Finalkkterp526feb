@@ -1323,11 +1323,12 @@ async def monthly_review(site_id: str = None, month: str = None, user: dict = De
     if site_id: q["site_id"] = site_id
 
     challans = await db.challans.find({**q, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    bills = await db.bills.find({**q, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find({**q, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(10000)
     payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    expenses = await db.expenses.find({**q, "expense_type": {"$ne": "salary"}, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
     receipts = await db.govt_receipts.find({**q, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(10000)
 
+    bill_total = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills), 2)
     return {
         "report_name": f"Monthly Review - {sd.strftime('%B %Y')}",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
