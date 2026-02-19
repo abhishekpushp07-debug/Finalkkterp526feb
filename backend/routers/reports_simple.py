@@ -88,6 +88,11 @@ async def a1_supplier_due_summary(
     apply_date_range(bulk_pay_q, "payment_date", date_from, date_to)
     if checked and checked.lower() not in ("all", ""):
         bulk_bill_q["checked_status"] = checked.lower()
+    # CANONICAL FIX: exclude site_transfer_bill (internal, not external payable)
+    # Flag: A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2
+    from feature_flags import flag_enabled
+    if flag_enabled("A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2"):
+        bulk_bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
 
     all_bills = await db.bills.find(bulk_bill_q, {"_id": 0, "party_id": 1, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(50000)
     all_payments = await db.payments.find(bulk_pay_q, {"_id": 0, "party_id": 1, "amount": 1, "payment_date": 1}).to_list(50000)
