@@ -368,7 +368,8 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
                                       "amount": e.get("amount", 0), "date": e.get("expense_date")}
                                      for e in dk_exp], key=lambda x: x.get("amount", 0), reverse=True)[:10],
             "monthly_trend": _monthly_bucket(dk_exp, "expense_date", "amount"),
-            "insights": [f"Total Other Expense: Rs{total:,.0f}", f"Salary (Module): Rs{sal_total:,.0f}", f"DK: Rs{dk_total:,.0f}"]
+            "insights": [f"Total Other Expense: Rs{total:,.0f}", f"Salary (Module): Rs{sal_total:,.0f}",
+                         f"DK: Rs{dk_total:,.0f}", f"Interest Accrued: Rs{interest_total:,.0f}"]
         }
     }
 
