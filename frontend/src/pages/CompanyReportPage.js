@@ -1628,6 +1628,8 @@ const CompanyReportPage = () => {
                     else if (k.drilldown_type === 'party_individual_aggregate') { setShowPartyAgg(true); }
                     else if (k.drilldown_type === 'concurrent_suppliers') { setShowConcurrentSup(true); }
                     else if (k.drilldown_type === 'concurrent_parties') { setShowConcurrentParty(true); }
+                    else if (k.drilldown_type === 'loan_aggregate') { setLoanAggKpi(k); }
+                    else if (k.drilldown_type === 'expense_aggregate') { setExpenseAggKpi(k); }
                     else { setSelectedKpi(k); }
                   }}>
                   <div style={{ padding: '14px' }}>
