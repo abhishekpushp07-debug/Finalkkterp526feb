@@ -260,21 +260,33 @@ const TransferRow = ({ item, qty, value, isTotal, toSites, fromSites, themeIdx }
   const t = KPI_SECTIONS[themeIdx] || KPI_SECTIONS[0];
   const sites = toSites || fromSites || [];
   return (
-    <div style={{ background: isTotal ? `rgba(${t.shadow},0.05)` : '#fff', borderRadius: 12, border: isTotal ? `1px solid rgba(${t.shadow},0.2)` : '1px solid rgba(0,0,0,0.06)', boxShadow: '0 1px 4px rgba(0,0,0,0.05)', overflow: 'hidden' }}>
+    <div style={{
+      background: isTotal ? DEEP_PURPLE : '#fff',
+      borderRadius: 12,
+      border: isTotal ? '1px solid rgba(49,46,129,0.3)' : '1px solid rgba(0,0,0,0.06)',
+      boxShadow: isTotal ? '0 4px 12px rgba(49,46,129,0.25)' : '0 1px 4px rgba(0,0,0,0.05)',
+      overflow: 'hidden'
+    }}>
       <button type="button" onClick={() => sites.length > 0 && setExp(!exp)}
         style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', background: 'none', border: 'none', cursor: sites.length > 0 ? 'pointer' : 'default' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {isTotal ? <BarChart3 style={{ width: 14, height: 14, color: t.accent }} /> : <Package style={{ width: 14, height: 14, color: '#94a3b8' }} />}
-          <span style={{ fontSize: 12, fontWeight: isTotal ? 900 : 700, color: isTotal ? '#0f172a' : '#1e293b' }}>{item}</span>
-          {sites.length > 0 && <span style={{ fontSize: 9, color: '#94a3b8' }}>({sites.length} sites)</span>}
+          {isTotal ? <BarChart3 style={{ width: 14, height: 14, color: 'rgba(255,255,255,0.8)' }} /> : <Package style={{ width: 14, height: 14, color: '#94a3b8' }} />}
+          <span style={{ fontSize: 12, fontWeight: isTotal ? 900 : 700, color: isTotal ? '#fff' : '#1e293b' }}>{item}</span>
+          {sites.length > 0 && !isTotal && <span style={{ fontSize: 9, color: '#94a3b8' }}>({sites.length} sites)</span>}
         </div>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          {qty !== undefined && <div style={{ textAlign: 'right' }}><p style={{ fontSize: 9, color: '#94a3b8', margin: 0 }}>Qty</p><p style={{ fontSize: 11, fontWeight: 700, color: '#1e293b', margin: 0 }}>{typeof qty === 'number' ? qty.toLocaleString('en-IN') : qty}</p></div>}
-          <div style={{ textAlign: 'right' }}><p style={{ fontSize: 9, color: '#94a3b8', margin: 0 }}>Value</p><p style={{ fontSize: 13, fontWeight: 900, color: isTotal ? t.accent : '#1e293b', margin: 0 }}>{formatCurrency(value)}</p></div>
+          {qty !== undefined && <div style={{ textAlign: 'right' }}>
+            <p style={{ fontSize: 9, color: isTotal ? 'rgba(255,255,255,0.55)' : '#94a3b8', margin: 0 }}>Qty</p>
+            <p style={{ fontSize: 11, fontWeight: 700, color: isTotal ? '#e0e7ff' : '#1e293b', margin: 0 }}>{typeof qty === 'number' ? qty.toLocaleString('en-IN') : qty}</p>
+          </div>}
+          <div style={{ textAlign: 'right' }}>
+            <p style={{ fontSize: 9, color: isTotal ? 'rgba(255,255,255,0.55)' : '#94a3b8', margin: 0 }}>Value</p>
+            <p style={{ fontSize: 13, fontWeight: 900, color: isTotal ? '#fff' : '#1e293b', margin: 0 }}>{formatCurrency(value)}</p>
+          </div>
         </div>
       </button>
       {exp && sites.length > 0 && (
-        <div style={{ borderTop: '1px solid #f1f5f9', padding: '8px 14px 10px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ borderTop: '1px solid #f1f5f9', padding: '8px 14px 10px', display: 'flex', flexDirection: 'column', gap: 4, background: '#fff' }}>
           {sites.map((s, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
               <span style={{ fontSize: 11, color: '#64748b' }}>{toSites ? 'To' : 'From'}: {s.site}</span>
