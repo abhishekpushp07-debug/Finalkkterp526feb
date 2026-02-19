@@ -1290,16 +1290,16 @@ async def weekly_summary(site_id: str = None, user: dict = Depends(get_current_u
     if site_id: q["site_id"] = site_id
 
     challans = await db.challans.find({**q, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    bills = await db.bills.find({**q, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find({**q, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(10000)
     payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
+    expenses = await db.expenses.find({**q, "expense_type": {"$ne": "salary"}, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
 
     return {
         "report_name": "Weekly Summary",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans), "bills": len(bills), "bill_value": sum(b.get("total_amount", 0) for b in bills), "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments), "expenses": len(expenses), "expense_value": sum(e.get("amount", 0) for e in expenses)},
-            "insights": [f"Weekly: {len(challans)} challans, {len(bills)} bills, {len(payments)} payments, {len(expenses)} expenses"]
+            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans), "bills": len(bills), "bill_value": round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills), 2), "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments), "expenses": len(expenses), "expense_value": sum(e.get("amount", 0) for e in expenses)},
+            "insights": [f"Weekly: {len(challans)} challans (informational), {len(bills)} bills (P&L), {len(payments)} payments, {len(expenses)} expenses"]
         }
     }
 
