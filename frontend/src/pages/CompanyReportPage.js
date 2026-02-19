@@ -1336,6 +1336,181 @@ const KpiModal = ({ kpi, onClose }) => {
   );
 };
 
+// ── Part B Drilldown Modal ────────────────────────────────────────────────────
+const FIELD_ICONS = {
+  bill_value: Receipt, non_supplier_cost: CreditCard, other_cost: Wallet,
+  gross_received: IndianRupee, cheque_received: IndianRupee, income_from_source: TrendingUp,
+  transfer_net: ArrowLeftRight, retention_money: Shield,
+};
+const FIELD_COLORS = {
+  bill_value: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
+  non_supplier_cost: { accent: '#0891b2', shadow: '8,145,178', grad: 'linear-gradient(135deg,#0891b2,#0284c7)' },
+  other_cost: { accent: '#d97706', shadow: '217,119,6', grad: 'linear-gradient(135deg,#d97706,#b45309)' },
+  gross_received: { accent: '#059669', shadow: '5,150,105', grad: 'linear-gradient(135deg,#059669,#16a34a)' },
+  cheque_received: { accent: '#0284c7', shadow: '2,132,199', grad: 'linear-gradient(135deg,#0284c7,#0369a1)' },
+  income_from_source: { accent: '#16a34a', shadow: '22,163,74', grad: 'linear-gradient(135deg,#16a34a,#15803d)' },
+  transfer_net: { accent: '#f59e0b', shadow: '245,158,11', grad: 'linear-gradient(135deg,#f59e0b,#d97706)' },
+  retention_money: { accent: '#64748b', shadow: '100,116,139', grad: 'linear-gradient(135deg,#64748b,#475569)' },
+};
+
+const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    const params = { field };
+    if (siteId) params.site_id = siteId;
+    if (period?.from) params.date_from = period.from;
+    if (period?.to)   params.date_to   = period.to;
+    api.get('/api/simple-reports/company/partb-drilldown', { params })
+      .then(r => setData(r.data))
+      .catch(() => toast.error('Failed to load drilldown'))
+      .finally(() => setLoading(false));
+  }, [field, siteId, period]);
+
+  const fc = FIELD_COLORS[field] || FIELD_COLORS.bill_value;
+  const Icon = FIELD_ICONS[field] || Receipt;
+  const meta = data?.meta || {};
+  const rows = (data?.rows || []).filter(r => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    return Object.values(r).some(v => String(v).toLowerCase().includes(q));
+  });
+
+  const MONEY_KEYS = new Set(['amount','gross','net','tds','gst','retention','sent','received']);
+
+  return (
+    <div style={{ position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
+      onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{
+        width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'90vh',
+        background:'#f8fafc',borderRadius:'24px 24px 0 0',
+        display:'flex',flexDirection:'column',overflow:'hidden',
+        boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',
+        animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)',
+      }}>
+        <style>{`@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}`}</style>
+
+        {/* Header */}
+        <div style={{ background: fc.grad, padding:'18px 20px 14px', flexShrink:0 }}>
+          <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10 }}>
+            <div style={{ display:'flex',alignItems:'center',gap:10 }}>
+              <div style={{ width:36,height:36,borderRadius:10,background:'rgba(255,255,255,0.2)',display:'flex',alignItems:'center',justifyContent:'center' }}>
+                <Icon style={{ width:18,height:18,color:'#fff' }}/>
+              </div>
+              <div>
+                <p style={{ fontSize:14,fontWeight:900,color:'#fff',margin:0 }}>{meta.label || field}</p>
+                <p style={{ fontSize:9,color:'rgba(255,255,255,0.6)',margin:'2px 0 0',letterSpacing:'0.08em' }}>
+                  {siteName || 'All Sites'} · {meta.period?.from} → {meta.period?.to}
+                </p>
+              </div>
+            </div>
+            <button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}>
+              <X style={{ width:16,height:16,color:'#fff' }}/>
+            </button>
+          </div>
+
+          {/* Formula + Total */}
+          <div style={{ background:'rgba(255,255,255,0.12)',borderRadius:12,padding:'12px 14px',border:'1px solid rgba(255,255,255,0.2)' }}>
+            <p style={{ fontSize:9,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 4px' }}>Formula</p>
+            <p style={{ fontSize:11,color:'rgba(255,255,255,0.85)',fontFamily:'monospace',margin:'0 0 8px',lineHeight:1.5 }}>{meta.formula}</p>
+            {meta.total !== null && meta.total !== undefined && (
+              <div style={{ display:'flex',alignItems:'baseline',gap:8 }}>
+                <span style={{ fontSize:9,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.1em' }}>Total</span>
+                <span style={{ fontSize:22,fontWeight:900,color:'#fff',letterSpacing:'-0.02em' }}>{formatCurrency(meta.total)}</span>
+                <span style={{ fontSize:9,color:'rgba(255,255,255,0.4)' }}>({data?.count || 0} entries)</span>
+              </div>
+            )}
+          </div>
+
+          {/* Search */}
+          <div style={{ position:'relative',marginTop:10 }}>
+            <Search style={{ position:'absolute',left:10,top:'50%',transform:'translateY(-50%)',width:13,height:13,color:'rgba(255,255,255,0.5)' }}/>
+            <input value={search} onChange={e=>setSearch(e.target.value)}
+              placeholder="Search entries..."
+              style={{ width:'100%',height:34,paddingLeft:30,paddingRight:12,fontSize:12,background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.2)',borderRadius:8,color:'#fff',outline:'none',boxSizing:'border-box' }}
+            />
+          </div>
+          <div style={{ width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'12px auto 0' }}/>
+        </div>
+
+        {/* Table */}
+        <div style={{ flex:1,overflowY:'auto' }}>
+          {loading ? (
+            <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
+              <Loader2 style={{ width:28,height:28,color:fc.accent,animation:'spin 1s linear infinite' }}/>
+            </div>
+          ) : rows.length === 0 ? (
+            <div style={{ textAlign:'center',padding:'40px 20px',color:'#94a3b8',fontSize:13 }}>
+              {search ? `No entries matching "${search}"` : 'No transactions found for this period'}
+            </div>
+          ) : (
+            <table style={{ width:'100%',borderCollapse:'collapse',fontSize:11 }}>
+              <thead>
+                <tr style={{ background:`rgba(${fc.shadow},0.06)`,position:'sticky',top:0 }}>
+                  {(meta.columns||[]).map((col,i)=>(
+                    <th key={i} style={{
+                      padding:'8px 12px',fontSize:8,fontWeight:800,color:fc.accent,
+                      textTransform:'uppercase',letterSpacing:'0.12em',
+                      textAlign: MONEY_KEYS.has(col) ? 'right' : 'left',
+                      borderBottom:`2px solid rgba(${fc.shadow},0.12)`,
+                      whiteSpace:'nowrap',background:'rgba(248,250,252,0.98)',
+                    }}>
+                      {col.replace(/_/g,' ')}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, ri) => (
+                  <tr key={ri}
+                    style={{ background: ri%2===0?'#fff':`rgba(${fc.shadow},0.015)`, borderBottom:`1px solid rgba(${fc.shadow},0.05)` }}
+                    onMouseEnter={e=>e.currentTarget.style.background=`rgba(${fc.shadow},0.04)`}
+                    onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':`rgba(${fc.shadow},0.015)`}>
+                    {(meta.columns||[]).map((col,ci)=>{
+                      const val = row[col];
+                      const isMoney = MONEY_KEYS.has(col);
+                      const isStatus = col === 'status';
+                      return (
+                        <td key={ci} style={{ padding:'9px 12px', textAlign:isMoney?'right':'left', whiteSpace: isMoney?'nowrap':'normal' }}>
+                          {isMoney ? (
+                            <span style={{ fontWeight:700,color: val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{formatCurrency(val||0)}</span>
+                          ) : isStatus ? (
+                            <span style={{ fontSize:8,fontWeight:800,padding:'2px 8px',borderRadius:20,
+                              background: val==='checked'?'rgba(5,150,105,0.1)':'rgba(245,158,11,0.1)',
+                              color: val==='checked'?'#059669':'#d97706' }}>{val}</span>
+                          ) : (
+                            <span style={{ color:'#1e293b' }}>{String(val??'—')}</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+              {/* Total row */}
+              {meta.total !== null && meta.total !== undefined && (
+                <tfoot>
+                  <tr style={{ background:'linear-gradient(135deg,#1e1b4b,#312e81)',borderTop:'2px solid rgba(255,255,255,0.1)' }}>
+                    {(meta.columns||[]).map((col,i)=>{
+                      const isLast = col === (meta.columns||[]).slice(-1)[0];
+                      const isMoney = MONEY_KEYS.has(col);
+                      if (i === 0) return <td key={i} style={{ padding:'9px 12px',fontWeight:900,color:'rgba(255,255,255,0.6)',fontSize:9,letterSpacing:'0.08em' }}>TOTAL</td>;
+                      if (isLast || (isMoney && col === 'amount')) return <td key={i} style={{ padding:'9px 12px',textAlign:'right',fontWeight:900,color:'#fff',fontSize:13,fontFamily:'monospace' }}>{formatCurrency(meta.total)}</td>;
+                      return <td key={i} style={{ padding:'9px 12px' }}></td>;
+                    })}
+                  </tr>
+                </tfoot>
+              )}
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const CompanyReportPage = () => {
   const navigate = useNavigate();
   const { company } = useAuth();
