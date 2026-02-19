@@ -422,7 +422,10 @@ async def phase6_module_hardening(cid):
 
         async def get(path):
             async with session.get(f"{os.environ.get('API_URL', 'http://localhost:8001')}{path}", headers=headers) as r:
-                return await r.json()
+                try:
+                    return await r.json(content_type=None)
+                except Exception:
+                    return {}
 
         # Salary CTC
         ctc_site  = await get("/api/salary-v2/ctc-reports/site-wise")
