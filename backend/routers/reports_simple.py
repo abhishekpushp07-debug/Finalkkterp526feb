@@ -343,14 +343,15 @@ async def b2_site_cost_split(
         bq = {"company_id": cid, "site_id": site["id"]}
         apply_date_range(bq, "bill_date", date_from, date_to)
         bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1, "transport_charge": 1, "labour_charge": 1, "other_charge": 1}).to_list(10000)
-        eq = {"company_id": cid, "site_id": site["id"]}
+        eq = {"company_id": cid, "site_id": site["id"], "expense_type": {"$ne": "salary"}}  # CANONICAL: exclude salary (salary_payments is canonical source)
         apply_date_range(eq, "expense_date", date_from, date_to)
         expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
 
         mat = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "supplier_bill")
         lab = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "labour_bill")
         sub = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "subcontractor_bill")
-        other_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") not in ("supplier_bill", "labour_bill", "subcontractor_bill"))
+        # Exclude site_transfer_bill from other — internal transfers are not site costs
+        other_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") not in ("supplier_bill", "labour_bill", "subcontractor_bill", "site_transfer_bill"))
         exp_total = sum(e.get("amount", 0) for e in expenses)
         other = other_bills + exp_total
 
