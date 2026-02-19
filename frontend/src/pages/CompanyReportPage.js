@@ -1519,6 +1519,8 @@ const CompanyReportPage = () => {
       {/* Concurrent Supplier + Party Modals */}
       {showConcurrentSup && <ConcurrentSupplierModal onClose={() => setShowConcurrentSup(false)} period={data?.period} />}
       {showConcurrentParty && <ConcurrentPartyModal onClose={() => setShowConcurrentParty(false)} period={data?.period} />}
+      {loanAggKpi    && <LoanAggregateModal  kpi={loanAggKpi}    onClose={() => setLoanAggKpi(null)} />}
+      {expenseAggKpi && <ExpenseAggregateModal kpi={expenseAggKpi} onClose={() => setExpenseAggKpi(null)} />}}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
