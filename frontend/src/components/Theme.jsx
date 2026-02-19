@@ -33,7 +33,7 @@ export const PAGE_BG = 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 10
 export const DEEP_PURPLE = 'linear-gradient(135deg,#1e1b4b,#312e81)';
 
 // ── FloatCard ─────────────────────────────────────────────────────────────────
-export const FloatCard = ({ children, bg, accent, shadow, style = {}, onClick, className = '' }) => {
+export const FloatCard = ({ children, bg, accent, shadow, style = {}, onClick, className = '', ...rest }) => {
   const [hovered, setHovered] = useState(false);
   return (
     <div
@@ -41,6 +41,7 @@ export const FloatCard = ({ children, bg, accent, shadow, style = {}, onClick, c
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       className={className}
+      {...rest}
       style={{
         background: bg || HEADER_CARD.bg,
         borderRadius: 16,
