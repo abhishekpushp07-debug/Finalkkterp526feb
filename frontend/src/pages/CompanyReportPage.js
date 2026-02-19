@@ -1983,11 +1983,12 @@ const CompanyReportPage = () => {
               {/* Individual site cards */}
               <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {data.site_table.map((s, i) => {
-                  const tn = s.transfer_net_effect || 0;
-                  const tc = (s.non_supplier_cost||0)+(s.other_cost||0);
+                  const tn  = s.transfer_net_effect || 0;
+                  // tc = non-supplier payments + other expense (from backend total_cost)
+                  const tc  = s.total_cost || ((s.non_supplier_cost||0)+(s.other_cost||0));
                   const inc = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
                   const exp = tc+(tn<0?Math.abs(tn):0);
-                  const st  = inc - exp;
+                  const st  = s.status_value !== undefined ? s.status_value : (inc - exp);
                   const pal = SITE_PALETTE[i % SITE_PALETTE.length];
 
                   return (
