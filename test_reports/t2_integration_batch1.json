@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-19T22:04:23.848101+00:00",
+  "run_at": "2026-02-19T22:05:07.084695+00:00",
   "total": 21,
-  "passed": 12,
-  "failed": 9,
+  "passed": 21,
+  "failed": 0,
   "rows": [
     {
       "#": 1,
@@ -18,46 +18,46 @@
     {
       "#": 2,
       "endpoint": "/simple-reports/suppliers/transactions",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "bills+payments",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 3,
       "endpoint": "/simple-reports/suppliers/item-spend",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "challans (delivery)",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 4,
       "endpoint": "/simple-reports/suppliers/rate-compare",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "challans",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 5,
       "endpoint": "/simple-reports/suppliers/unchecked",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "bills+payments",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 6,
@@ -84,35 +84,35 @@
     {
       "#": 8,
       "endpoint": "/simple-reports/sites/material-summary",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "inventory_stock",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 9,
       "endpoint": "/simple-reports/sites/due-snapshot",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "bills+payments",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 10,
       "endpoint": "/simple-reports/sites/unchecked-control",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "counts",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 11,
@@ -128,13 +128,13 @@
     {
       "#": 12,
       "endpoint": "/simple-reports/people/transactions",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "bills+payments",
       "http": 200,
       "notes": "",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 13,
@@ -150,13 +150,13 @@
     {
       "#": 14,
       "endpoint": "/simple-reports/people/labour-subcontract",
-      "canonical_match": "\u26a0\ufe0f N/A",
+      "canonical_match": "\u26a0\ufe0fN/A",
       "breakdown_ok": "\u2705",
       "exclusion_ok": "\u2705",
       "source": "bills+payments+OB",
       "http": 200,
       "notes": "opening_balance present=True",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "#": 15,
