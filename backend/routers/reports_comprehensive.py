@@ -1035,13 +1035,14 @@ async def project_overview(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
     projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
     sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "project_id": 1, "grand_total": 1, "total_amount": 1}).to_list(10000)
     receipts = await db.govt_receipts.find({"company_id": cid}, {"_id": 0}).to_list(10000)
 
     proj_data = []
     for p in projects:
         pid = p["id"]
-        p_bills = sum(b.get("total_amount", 0) for b in bills if b.get("project_id") == pid)
+        # CANONICAL: grand_total, exclude site_transfer_bill
+        p_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("project_id") == pid)
         p_receipts = sum(r.get("net_amount", 0) for r in receipts if r.get("project_id") == pid)
         p_sites = [s for s in sites if s.get("project_id") == pid]
         proj_data.append({"id": pid, "name": p["name"], "client": p.get("client_name", ""), "work_order": p.get("work_order_value", 0), "spent": p_bills, "received": p_receipts, "sites": len(p_sites), "status": p.get("status", "active")})
