@@ -320,6 +320,9 @@ app.include_router(transactions_router)
 from routers.finance import router as finance_router
 app.include_router(finance_router)
 
+from routers.loans import router as loans_v2_router
+app.include_router(loans_v2_router)
+
 from routers.dashboard import router as dashboard_router
 app.include_router(dashboard_router)
 
