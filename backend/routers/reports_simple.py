@@ -2104,6 +2104,36 @@ async def partb_drilldown(
         meta["total"] = round(sum(r["amount"] for r in rows), 2)
         meta["columns"] = ["ref", "date", "bank", "beneficiary", "purpose", "expiry", "amount", "status"]
 
+    elif field == "interest_accrued":
+        # Loan schedule - interest accrued
+        loan_docs = await db.loans_v2.find({"company_id": cid}, {"_id": 0, "id": 1, "lender_type": 1, "lender_bank_id": 1, "lender_party_id": 1}).to_list(100)
+        lender_map = {}
+        for loan in loan_docs:
+            if loan.get("lender_bank_id"):
+                b = await db.bank_accounts.find_one({"id": loan["lender_bank_id"]}, {"_id": 0, "bank_name": 1, "account_no": 1})
+                lender_map[loan["id"]] = f"{b['bank_name']} ...{str(b.get('account_no',''))[-4:]}" if b else "Bank"
+            elif loan.get("lender_party_id"):
+                p = await db.parties.find_one({"id": loan["lender_party_id"]}, {"_id": 0, "name": 1})
+                lender_map[loan["id"]] = p["name"] if p else "Party"
+        loan_ids_v2drill = [l["id"] for l in loan_docs]
+        scheds = await db.loan_schedule_v2.find(
+            {"loan_id": {"$in": loan_ids_v2drill}, "period_end_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "loan_id": 1, "period_start_date": 1, "period_end_date": 1,
+             "due_date": 1, "interest_due_final": 1, "interest_paid": 1, "status": 1}
+        ).sort("period_end_date", -1).to_list(500)
+        rows = [{
+            "loan": lender_map.get(s["loan_id"], s["loan_id"][:8]),
+            "period": f"{s.get('period_start_date','?')} to {s.get('period_end_date','?')}",
+            "due_date": s.get("due_date", "—"),
+            "interest": s.get("interest_due_final", 0),
+            "paid": s.get("interest_paid", 0) or 0,
+            "status": s.get("status", "—").title(),
+        } for s in scheds]
+        meta["label"] = "Interest Accrued — Loan Module (Accrual Basis)"
+        meta["formula"] = "SUM(loan_schedule_v2.interest_due_final) WHERE period_end IN date range"
+        meta["total"] = round(sum(r["interest"] for r in rows), 2)
+        meta["columns"] = ["loan", "period", "due_date", "interest", "paid", "status"]
+
     elif field == "total_cost":
         # Show breakdown: Non-Supplier Payments + Other Expense components
         # Show breakdown: Non-Supplier Payments + Other Expense components
