@@ -330,6 +330,7 @@ async def phase8_cross_report_reconciliation(cid):
     print("\n" + "═"*60)
     print("PHASE 8: CROSS-REPORT RECONCILIATION")
     print("   Rule: Same metric from different endpoints MUST match.")
+    print("   Note: D3/Quick Reports = all-time. R1/R7/Full Reports = FY by default.")
     print("═"*60)
 
     import aiohttp
@@ -338,7 +339,7 @@ async def phase8_cross_report_reconciliation(cid):
             f"{os.environ.get('API_URL', 'http://localhost:8001')}/api/auth/login",
             json={"phone": TEST_PHONE, "company_code": TEST_CODE}
         ) as r:
-            token = (await r.json()).get("token", "")
+            token = (await r.json(content_type=None)).get("token", "")
 
         headers = {"Authorization": f"Bearer {token}"}
 
@@ -349,66 +350,60 @@ async def phase8_cross_report_reconciliation(cid):
                 except Exception:
                     return {}
 
-        d3        = await get("/api/simple-reports/company/net-profit")
-        d2        = await get("/api/simple-reports/company/gross-profit")
-        r1        = await get("/api/reports/financial/summary")
-        r7        = await get("/api/reports/financial/profitability")
-        exp_sum   = await get("/api/expense-reports/summary")
-        r11       = await get("/api/reports/financial/outstanding-payables")
-        r41       = await get("/api/reports/parties/outstanding-summary")
-        b2        = await get("/api/simple-reports/sites/cost-split")
+        # All-time versions of reports (no period filter)
+        d3          = await get("/api/simple-reports/company/net-profit")
+        r7_alltime  = await get("/api/reports/financial/profitability?period=all&from_date=2020-01-01&to_date=2099-12-31")
+        r1_alltime  = await get("/api/reports/financial/summary?period=all&from_date=2020-01-01&to_date=2099-12-31")
+        exp_sum     = await get("/api/expense-reports/summary")   # all-time
+        r11         = await get("/api/reports/financial/outstanding-payables")
+        r41         = await get("/api/reports/parties/outstanding-summary")
+        b2          = await get("/api/simple-reports/sites/cost-split")
+        exp_by_site = await get("/api/expense-reports/by-site")
+        c5          = await get("/api/simple-reports/people/lender-interest")
+        other_exp   = await get("/api/other-expenses/summary")
 
-    print("\n📌 Block 1: Net Profit must match across D3, R1, R7")
-    d3_np  = d3["tiles"]["net_profit"]
-    r1_np  = r1.get("sections", {}).get("overview", {}).get("net_profit", None)
-    r7_np  = r7.get("sections", {}).get("summary", {}).get("net_profit", None)
-    exp_total = exp_sum.get("summary", {}).get("total_expense", None)
+    bills_data  = await manual_bills(cid)
 
-    record("Net Profit: D3 (Quick) vs R1 (Full Financial Summary)",
+    print("\n📌 Block 1: Net Profit — D3 (all-time) vs R7 (all-time forced)")
+    d3_np  = d3.get("tiles", {}).get("net_profit", None)
+    r7_np  = r7_alltime.get("sections", {}).get("summary", {}).get("net_profit", None)
+    r1_np  = r1_alltime.get("sections", {}).get("overview", {}).get("net_profit", None)
+    record("Net Profit: D3 (all-time) vs R7 (all-time, profitability)",
+           d3_np, r7_np, tolerance=2.0,
+           note="Both use calculate_profit, no date filter")
+    record("Net Profit: D3 (all-time) vs R1 (all-time, financial summary)",
            d3_np, r1_np, tolerance=2.0)
-    record("Net Profit: D3 (Quick) vs R7 (Profitability)",
-           d3_np, r7_np, tolerance=2.0)
 
-    print("\n📌 Block 2: Supplier bills must match across D3, R2, Expense Summary")
-    bills_data = await manual_bills(cid)
-    d3_bills  = bills_data["external_total"]  # ground truth
-    r1_bills  = r1.get("sections", {}).get("overview", {}).get("supplier_bills_expense", None)
+    print("\n📌 Block 2: Supplier bills — manual vs Expense Summary")
+    r1_bills  = r1_alltime.get("sections", {}).get("overview", {}).get("supplier_bills_expense", None)
     exp_bills = exp_sum.get("summary", {}).get("supplier_bills_accrual", None)
-    record("Supplier bills: manual vs R1 (Financial Summary)",
-           d3_bills, r1_bills, tolerance=2.0)
-    record("Supplier bills: manual vs Expense Summary",
-           d3_bills, exp_bills, tolerance=2.0)
+    record("Supplier bills: manual vs Expense Summary (all-time)",
+           bills_data["external_total"], exp_bills, tolerance=2.0)
+    record("Supplier bills: manual vs R1 Financial Summary (all-time)",
+           bills_data["external_total"], r1_bills, tolerance=2.0)
 
-    print("\n📌 Block 3: Outstanding: R11 vs R41")
-    r11_total = r11.get("sections", {}).get("summary", {}).get("total_outstanding", 0)
+    print("\n📌 Block 3: Outstanding — R11 vs R41 (all-time)")
+    r11_total  = r11.get("sections", {}).get("summary", {}).get("total_outstanding", 0)
     r41_payable= r41.get("sections", {}).get("summary", {}).get("total_payable", 0)
-    # Note: R11 uses date-filtered (all time by default), R41 is all-time always
-    # So they should match if no date filter
-    record("Outstanding payables: R11 vs R41",
-           r11_total, r41_payable, tolerance=2.0,
-           note="Both all-time, no date filter")
+    record("Outstanding payables: R11 vs R41 (should match — no date filter)",
+           r11_total, r41_payable, tolerance=2.0)
 
-    print("\n📌 Block 4: Site Cost Split (B2) vs Expense By Site")
-    b2_total = sum(r.get("total", 0) for r in b2.get("table", []))
-    exp_by_site = await get("/api/expense-reports/by-site")
+    print("\n📌 Block 4: Site Cost Split vs Expense By Site (different scope — informational)")
+    b2_total       = sum(r.get("total", 0) for r in b2.get("table", []))
     exp_site_total = exp_by_site.get("total", 0)
-    # B2 uses bills+DK+other_bills, expense/by-site uses profit_engine (bills+non_sup+DK)
-    # They may differ because expense/by-site includes non-supplier payments
-    record("B2 Site Cost Split total vs Expense By Site (note: B2 excludes non-sup payments)",
-           b2_total, exp_site_total, tolerance=100,
-           note="B2=bills+DK, expense/by-site=bills+non_sup+DK (different scope)")
+    # B2 includes supplier bills + labour bills + DK (no non-sup payments)
+    # expense/by-site includes all 3 canonical sources (incl non-sup payments)
+    # So exp_site_total should be >= b2_total
+    if exp_site_total >= b2_total:
+        print(f"  ✅ [INFO] exp/by-site ({exp_site_total:,.0f}) >= b2_total ({b2_total:,.0f}) ✓ (exp includes non-sup payments)")
+    else:
+        record("exp/by-site should be >= B2 (has more sources)", b2_total, exp_site_total, tolerance=0)
 
-    print("\n📌 Block 5: Interest — C5 vs D3 overhead component vs Other Expenses")
-    c5 = await get("/api/simple-reports/people/lender-interest")
-    other_exp = await get("/api/other-expenses/summary")
-
+    print("\n📌 Block 5: Interest consistency — C5 vs D3 vs Other Expenses")
     interest_c5    = c5.get("tiles", {}).get("total_interest_due", 0)
-    interest_d3    = d3["tiles"]["interest"]
-    # Other expenses shows interest as top category
-    oe_tiles       = other_exp.get("tiles", {})
-    oe_grand_total = oe_tiles.get("grand_total", 0)
-
-    record("Interest: C5 report (loan_schedule_v2) vs D3 interest tile",
+    interest_d3    = d3.get("tiles", {}).get("interest", None)
+    oe_grand_total = other_exp.get("tiles", {}).get("grand_total", 0)
+    record("Interest: C5 (loan_schedule_v2) vs D3 interest tile",
            interest_c5, interest_d3, tolerance=0.5)
 
 
