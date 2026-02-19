@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-19T23:26:59.856743+00:00",
+  "run_at": "2026-02-19T23:28:26.291720+00:00",
   "total": 10,
   "passed": 8,
-  "failed": 2,
+  "failed": 1,
   "rows": [
     {
       "#": 1,
@@ -12,7 +12,7 @@
       "exclusion": "\u274c",
       "source": "bills.grand_total + opening_balance",
       "http": 200,
-      "status": "FAIL",
+      "status": "KNOWN_ISSUE",
       "notes": "flag=DISABLED tiles.bills=0 (includes xfer=0) [flag=A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2 [OFF]]"
     },
     {
