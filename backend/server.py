@@ -227,6 +227,19 @@ async def root():
 async def health_check():
     return {"status": "healthy"}
 
+
+@api_router.get("/admin/feature-flags")
+async def get_feature_flags():
+    """Admin: Get all feature flags and their states.
+    Reference: /app/memory/ABSOLUTE_RULES.md"""
+    from feature_flags import get_flag_status, FREEZE_LIST
+    return {
+        "flags": get_flag_status(),
+        "freeze_list": FREEZE_LIST,
+        "rules_doc": "/app/memory/ABSOLUTE_RULES.md",
+        "phase_tracker": "/app/memory/PHASE_TRACKER.md"
+    }
+
 @api_router.get("/openapi-spec")
 async def get_openapi_spec():
     """Serve OpenAPI spec under /api/ prefix for external access."""
