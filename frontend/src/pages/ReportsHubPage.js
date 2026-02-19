@@ -14,19 +14,34 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 
+const SECTION_META = {
+  quick_suppliers: { icon: Truck },
+  quick_sites:     { icon: Building2 },
+  quick_people:    { icon: Users },
+  quick_company:   { icon: TrendingUp },
+  quick_payments:  { icon: CreditCard },
+  financial:       { icon: IndianRupee },
+  inventory_comp:  { icon: Package },
+  projects:        { icon: Building2 },
+  parties:         { icon: Users },
+  operations:      { icon: ClipboardCheck },
+  expense:         { icon: Wallet },
+  inventory_new:   { icon: Package },
+};
+
 const SECTION_COLORS = {
-  quick_suppliers: PALETTE[2],  // orange
-  quick_sites:     PALETTE[6],  // cyan
-  quick_people:    PALETTE[1],  // violet
-  quick_company:   PALETTE[0],  // teal
-  quick_payments:  PALETTE[4],  // rose
-  financial:       PALETTE[0],  // teal
-  inventory_comp:  PALETTE[6],  // cyan
-  projects:        PALETTE[1],  // violet
-  parties:         PALETTE[2],  // orange
-  operations:      PALETTE[4],  // rose
-  expense:         PALETTE[5],  // yellow
-  inventory_new:   PALETTE[3],  // emerald
+  quick_suppliers: PALETTE[2],
+  quick_sites:     PALETTE[6],
+  quick_people:    PALETTE[1],
+  quick_company:   PALETTE[0],
+  quick_payments:  PALETTE[4],
+  financial:       PALETTE[0],
+  inventory_comp:  PALETTE[6],
+  projects:        PALETTE[1],
+  parties:         PALETTE[2],
+  operations:      PALETTE[4],
+  expense:         PALETTE[5],
+  inventory_new:   PALETTE[3],
 };
 
 const ReportsHubPage = () => {
