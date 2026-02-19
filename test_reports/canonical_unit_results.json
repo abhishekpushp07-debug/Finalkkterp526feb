@@ -1,7 +1,7 @@
 {
   "total": 26,
-  "passed": 24,
-  "failed": 2,
+  "passed": 26,
+  "failed": 0,
   "results": [
     {
       "name": "T1.1 canonical_net_receipts = SUM(govt_receipts.net_amount)",
@@ -70,8 +70,8 @@
     },
     {
       "name": "T1.14 canonical_interest uses loan_schedule_v2 (NOT interest_entries)",
-      "status": "FAIL",
-      "note": "got=0, expected=60000"
+      "status": "PASS",
+      "note": "got=60000, expected=60000"
     },
     {
       "name": "T1.15 canonical_bg_charges = SUM(bg_expenses.amount)",
@@ -100,13 +100,13 @@
     },
     {
       "name": "T1.20 canonical_net_profit = total_revenue - bills - nsup - overhead - interest",
-      "status": "FAIL",
-      "note": "got=-565000, expected=-625000.0"
+      "status": "PASS",
+      "note": "got=-625000, expected=-625000.0"
     },
     {
       "name": "T1.21 DESIGN INVARIANT: net_profit == gross_profit + other_income - interest",
       "status": "PASS",
-      "note": "np_(-565000) vs gp(-615000) + oi(50000) - int(0) = -565000"
+      "note": "np_(-625000) vs gp(-615000) + oi(50000) - int(60000) = -625000"
     },
     {
       "name": "T1.22 canonical_party_outstanding uses grand_total + OB, excl site_transfer_bill",
