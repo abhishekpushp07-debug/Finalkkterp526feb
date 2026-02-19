@@ -1803,6 +1803,232 @@ async def company_detailed_analysis(
     }
 
 
+# ── Part B Drilldown Endpoint ─────────────────────────────────────────────────
+@router.get("/company/partb-drilldown")
+async def partb_drilldown(
+    site_id: Optional[str] = None,   # None = company-level
+    field: str = "bill_value",       # which data point to drill into
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    user: dict = Depends(get_current_user)
+):
+    """Deep drilldown for any data point in Part B (site cards & company card)."""
+    cid = user["company_id"]
+
+    # Date range — default to current FY
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
+    df = date_from or fy_start
+    dt = date_to   or now.strftime("%Y-%m-%d")
+
+    # Resolve site
+    if site_id:
+        target_sites = [site_id]
+        site_doc = await db.sites.find_one({"company_id": cid, "id": site_id}, {"_id": 0, "name": 1, "is_office": 1})
+        site_name = site_doc["name"] if site_doc else site_id
+    else:
+        site_docs = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
+        target_sites = [s["id"] for s in site_docs]
+        site_name = "All Sites"
+
+    # Party name map
+    all_party_ids_q = set()
+    party_map = {}
+
+    async def get_party_names(ids):
+        if not ids:
+            return {}
+        docs = await db.parties.find({"id": {"$in": list(ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+        return {d["id"]: d["name"] for d in docs}
+
+    rows = []
+    meta = {"field": field, "site_name": site_name, "period": {"from": df, "to": dt}}
+
+    if field == "bill_value":
+        bills = await db.bills.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "bill_type": {"$ne": "site_transfer_bill"},
+             "bill_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "bill_no": 1, "bill_date": 1, "party_id": 1, "grand_total": 1, "total_amount": 1,
+             "bill_type": 1, "site_id": 1, "checked_status": 1}
+        ).sort("bill_date", -1).to_list(1000)
+        party_ids = {b["party_id"] for b in bills if b.get("party_id")}
+        party_map = await get_party_names(party_ids)
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        rows = [{
+            "ref": b["bill_no"], "date": b["bill_date"],
+            "party": party_map.get(b.get("party_id", ""), "—"),
+            "site": site_map.get(b.get("site_id", ""), "—"),
+            "amount": b.get("grand_total") or b.get("total_amount", 0),
+            "type": b.get("bill_type", "—").replace("_", " ").title(),
+            "status": b.get("checked_status", "—"),
+        } for b in bills]
+        meta["label"] = "Bill Value — Supplier Bills (excl. Site Transfer)"
+        meta["formula"] = "SUM(bills.grand_total) WHERE bill_type ≠ site_transfer_bill AND site IN target AND date IN period"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "party", "site", "amount", "type", "status"]
+
+    elif field == "non_supplier_cost":
+        pays = await db.payments.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "payment_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "payment_no": 1, "payment_date": 1, "party_id": 1, "amount": 1,
+             "party_type": 1, "site_id": 1, "payment_mode": 1, "checked_status": 1}
+        ).sort("payment_date", -1).to_list(1000)
+        party_ids = {p["party_id"] for p in pays if p.get("party_id")}
+        party_map = await get_party_names(party_ids)
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        rows = [{
+            "ref": p["payment_no"], "date": p["payment_date"],
+            "party": party_map.get(p.get("party_id", ""), "—"),
+            "site": site_map.get(p.get("site_id", ""), "—"),
+            "amount": p.get("amount", 0),
+            "type": p.get("party_type", "—").replace("_", " ").title(),
+            "mode": p.get("payment_mode", "—").title(),
+            "status": p.get("checked_status", "—"),
+        } for p in pays]
+        meta["label"] = "Payment to Parties — Cash Payments Made"
+        meta["formula"] = "SUM(payments.amount) WHERE site IN target AND date IN period"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "party", "site", "amount", "type", "mode", "status"]
+
+    elif field == "other_cost":
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        exps = await db.expenses.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "expense_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "expense_no": 1, "expense_date": 1, "amount": 1,
+             "category": 1, "expense_type": 1, "site_id": 1, "description": 1}
+        ).sort("expense_date", -1).to_list(1000)
+        roz = await db.roznamcha_expenses.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "expense_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "expense_date": 1, "amount": 1, "category": 1,
+             "site_id": 1, "paid_to": 1, "wallet_name": 1}
+        ).sort("expense_date", -1).to_list(1000)
+        rows = (
+            [{"ref": e.get("expense_no", "DK"), "date": e["expense_date"],
+              "desc": e.get("description") or e.get("category", "Daily Kharch"),
+              "site": site_map.get(e.get("site_id", ""), "—"),
+              "amount": e.get("amount", 0), "source": "Daily Kharch"} for e in exps]
+          + [{"ref": "WALLET", "date": r["expense_date"],
+              "desc": r.get("paid_to") or r.get("category", "Roznamcha"),
+              "site": site_map.get(r.get("site_id", ""), "—"),
+              "amount": r.get("amount", 0), "source": "Roznamcha"} for r in roz]
+        )
+        rows.sort(key=lambda x: x["date"], reverse=True)
+        meta["label"] = "Other Cost — Daily Kharch + Roznamcha/Wallet Expenses"
+        meta["formula"] = "SUM(expenses.amount) + SUM(roznamcha_expenses.amount) WHERE site IN target AND date IN period"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "desc", "site", "amount", "source"]
+
+    elif field == "gross_received":
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        recs = await db.govt_receipts.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "receipt_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "receipt_no": 1, "receipt_date": 1, "gross_amount": 1, "net_amount": 1,
+             "tds_deduction": 1, "gst_deduction": 1, "other_deduction": 1, "retention_deduction": 1,
+             "site_id": 1, "ra_bill_no": 1, "payment_mode": 1}
+        ).sort("receipt_date", -1).to_list(1000)
+        rows = [{
+            "ref": r["receipt_no"], "date": r["receipt_date"],
+            "ra_bill": r.get("ra_bill_no", "—"),
+            "site": site_map.get(r.get("site_id", ""), "—"),
+            "gross": r.get("gross_amount", 0),
+            "tds": r.get("tds_deduction", 0),
+            "gst": r.get("gst_deduction", 0),
+            "retention": r.get("retention_deduction", 0),
+            "net": r.get("net_amount", 0),
+            "mode": r.get("payment_mode", "—").title(),
+        } for r in recs]
+        meta["label"] = "Gross Received — Govt Receipts (Before Deductions)"
+        meta["formula"] = "SUM(govt_receipts.gross_amount) WHERE site IN target AND date IN period"
+        meta["total"] = round(sum(r["gross"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "ra_bill", "site", "gross", "tds", "gst", "retention", "net", "mode"]
+
+    elif field == "cheque_received":
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        recs = await db.govt_receipts.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "receipt_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "receipt_no": 1, "receipt_date": 1, "gross_amount": 1, "net_amount": 1,
+             "tds_deduction": 1, "gst_deduction": 1, "site_id": 1}
+        ).sort("receipt_date", -1).to_list(1000)
+        rows = [{
+            "ref": r["receipt_no"], "date": r["receipt_date"],
+            "site": site_map.get(r.get("site_id", ""), "—"),
+            "gross": r.get("gross_amount", 0),
+            "tds": r.get("tds_deduction", 0),
+            "net": r.get("net_amount", 0),
+        } for r in recs]
+        meta["label"] = "Cheque/Net Received — After TDS + GST Deductions"
+        meta["formula"] = "SUM(govt_receipts.net_amount) = gross_amount − tds − gst − retention − other"
+        meta["total"] = round(sum(r["net"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "site", "gross", "tds", "net"]
+
+    elif field == "income_from_source":
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        oi = await db.other_income.find(
+            {"company_id": cid, "site_id": {"$in": target_sites} if target_sites else None,
+             "income_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "income_date": 1, "income_source": 1, "total_amount": 1, "description": 1, "site_id": 1}
+        ).sort("income_date", -1).to_list(1000)
+        rows = [{
+            "date": r["income_date"],
+            "source": r.get("income_source", "—").replace("_", " ").title(),
+            "desc": r.get("description", "—"),
+            "site": site_map.get(r.get("site_id", ""), "—"),
+            "amount": r.get("total_amount", 0),
+        } for r in oi]
+        meta["label"] = "Income from Other Sources — FD Interest, Rental, Consultation, etc."
+        meta["formula"] = "SUM(other_income.total_amount) WHERE site IN target AND date IN period"
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["date", "source", "desc", "site", "amount"]
+
+    elif field == "transfer_net":
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        transfers = await db.site_transfers_v2.find(
+            {"company_id": cid,
+             "$or": [{"source_site_id": {"$in": target_sites}}, {"destination_site_id": {"$in": target_sites}}],
+             "transfer_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "transfer_no": 1, "transfer_date": 1, "source_site_id": 1,
+             "destination_site_id": 1, "total_amount": 1, "status": 1}
+        ).sort("transfer_date", -1).to_list(1000)
+        rows = [{
+            "ref": t.get("transfer_no", "—"),
+            "date": t["transfer_date"],
+            "from": site_map.get(t.get("source_site_id", ""), "—"),
+            "to": site_map.get(t.get("destination_site_id", ""), "—"),
+            "amount": t.get("total_amount", 0),
+            "status": t.get("status", "—").title(),
+        } for t in transfers]
+        meta["label"] = "Site Transfer Net — Materials sent/received between sites"
+        meta["formula"] = "SUM(sent) − SUM(received) per site. Positive = net income (more received), Negative = net expense (more sent)"
+        meta["total"] = None
+        meta["columns"] = ["ref", "date", "from", "to", "amount", "status"]
+
+    elif field == "retention_money":
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        recs = await db.govt_receipts.find(
+            {"company_id": cid, "site_id": {"$in": target_sites},
+             "receipt_date": {"$gte": df, "$lte": dt}},
+            {"_id": 0, "receipt_no": 1, "receipt_date": 1,
+             "retention_deduction": 1, "gross_amount": 1, "site_id": 1}
+        ).sort("receipt_date", -1).to_list(1000)
+        rows = [{
+            "ref": r["receipt_no"], "date": r["receipt_date"],
+            "site": site_map.get(r.get("site_id", ""), "—"),
+            "gross": r.get("gross_amount", 0),
+            "retention": r.get("retention_deduction", 0),
+        } for r in recs if (r.get("retention_deduction") or 0) > 0]
+        meta["label"] = "Retention Money — Amount withheld by client in receipts"
+        meta["formula"] = "SUM(govt_receipts.retention_deduction) WHERE site IN target"
+        meta["total"] = round(sum(r["retention"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "site", "gross", "retention"]
+
+    return {"meta": meta, "rows": rows, "count": len(rows)}
 
 
 
