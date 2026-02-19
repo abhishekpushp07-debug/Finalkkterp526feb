@@ -68,57 +68,83 @@ const BillsPage = () => {
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-slide-in" data-testid="bills-page">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Bills</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">Manage supplier, subcontractor, and labour bills</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={handleCSV} disabled={!bills.length} data-testid="export-csv-btn"><Download className="w-4 h-4 mr-1" />CSV</Button>
-          {hasPermission('bill_create') && <Button onClick={() => navigate('/bills/new')} className="btn-glossy-secondary" data-testid="new-bill-btn"><Plus className="w-4 h-4 mr-1" />New Bill</Button>}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
-        <MultiSelectDropdown
-          options={sites.map(s => ({ value: s.id, label: s.name }))}
-          selected={filters.site_ids}
-          onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
-          placeholder="All Sites"
-          allLabel="All Sites"
-          data-testid="filter-site"
-        />
-        <Select value={filters.bill_type || "all"} onValueChange={v => setFilters(f => ({ ...f, bill_type: v === "all" ? "" : v }))}>
-          <SelectTrigger className="h-9" data-testid="filter-type"><SelectValue placeholder="All Types" /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All Types</SelectItem><SelectItem value="supplier_bill">Supplier</SelectItem><SelectItem value="subcontractor_bill">Subcon</SelectItem><SelectItem value="labour_bill">Labour</SelectItem><SelectItem value="site_transfer_bill">Site Transfer</SelectItem></SelectContent>
-        </Select>
-        <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}>
-          <SelectTrigger className="h-9" data-testid="filter-checked"><SelectValue placeholder="Check Status" /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent>
-        </Select>
-        <Button variant="outline" className="h-9" onClick={loadBills}><Filter className="w-4 h-4 mr-1" />Apply</Button>
-        <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
-      </div>
-
-      {loading ? <SkeletonTable rows={8} cols={6} /> : (
-        <>
-          <ResponsiveTable columns={columns} data={bills} testIdPrefix="bills" emptyMessage="No bills found"
-            remarkKey="remarks"
-            onRowClick={r => navigate(`/bills/${r.id}`)}
-            footer={pagination.total > 0 && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-500">Showing {(pagination.page-1)*pagination.limit+1}-{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
-                <div className="flex items-center gap-2">
-                  <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
-                  <span className="text-slate-600">Page {pagination.page}/{pagination.pages}</span>
-                  <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
-                </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="bills-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
+        {/* Header */}
+        <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent="#e11d48" shadow="225,29,72">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#e11d48,#be123c)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(225,29,72,0.3)' }}>
+                <Receipt style={{ width: 18, height: 18, color: '#fff' }} />
               </div>
-            )}
-          />
-        </>
-      )}
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Bills</h1>
+                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Supplier, subcontractor, and labour bills</p>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={handleCSV} disabled={!bills.length} data-testid="export-csv-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 10, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', opacity: bills.length ? 1 : 0.5 }}>
+                <Download style={{ width: 13, height: 13 }} />CSV
+              </button>
+              {hasPermission('bill_create') && (
+                <button onClick={() => navigate('/bills/new')} data-testid="new-bill-btn"
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#e11d48,#be123c)', border: 'none', boxShadow: '0 4px 12px rgba(225,29,72,0.3)' }}>
+                  <Plus style={{ width: 13, height: 13 }} />New Bill
+                </button>
+              )}
+            </div>
+          </div>
+        </FloatCard>
+
+        {/* Filters */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '14px 16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              <MultiSelectDropdown
+                options={sites.map(s => ({ value: s.id, label: s.name }))}
+                selected={filters.site_ids}
+                onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
+                placeholder="All Sites" allLabel="All Sites"
+                data-testid="filter-site"
+              />
+              <Select value={filters.bill_type || "all"} onValueChange={v => setFilters(f => ({ ...f, bill_type: v === "all" ? "" : v }))}>
+                <SelectTrigger className="h-9" data-testid="filter-type"><SelectValue placeholder="All Types" /></SelectTrigger>
+                <SelectContent><SelectItem value="all">All Types</SelectItem><SelectItem value="supplier_bill">Supplier</SelectItem><SelectItem value="subcontractor_bill">Subcon</SelectItem><SelectItem value="labour_bill">Labour</SelectItem><SelectItem value="site_transfer_bill">Site Transfer</SelectItem></SelectContent>
+              </Select>
+              <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}>
+                <SelectTrigger className="h-9" data-testid="filter-checked"><SelectValue placeholder="Check Status" /></SelectTrigger>
+                <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent>
+              </Select>
+              <button onClick={loadBills}
+                style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)' }}>
+                <Filter style={{ width: 13, height: 13 }} />Apply
+              </button>
+              <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
+            </div>
+          </div>
+        </FloatCard>
+
+        {/* Table */}
+        {loading ? <SkeletonTable rows={8} cols={6} /> : (
+          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#e11d48" shadow="225,29,72">
+            <ResponsiveTable columns={columns} data={bills} testIdPrefix="bills" emptyMessage="No bills found"
+              remarkKey="remarks"
+              onRowClick={r => navigate(`/bills/${r.id}`)}
+              footer={pagination.total > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', fontSize: 11, color: '#64748b' }}>
+                  <span>Showing {(pagination.page-1)*pagination.limit+1}–{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
+                    <span style={{ fontWeight: 700 }}>Page {pagination.page}/{pagination.pages}</span>
+                    <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
+                  </div>
+                </div>
+              )}
+            />
+          </FloatCard>
+        )}
+      </div>
     </div>
   );
 };
