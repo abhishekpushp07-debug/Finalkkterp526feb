@@ -11,7 +11,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
-const BillsPage = () => {
+import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
   const navigate = useNavigate();
   const { sites } = useSite();
   const { hasPermission } = useAuth();
