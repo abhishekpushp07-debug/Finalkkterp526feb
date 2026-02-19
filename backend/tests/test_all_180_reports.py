@@ -193,12 +193,12 @@ async def sweep(api_url, token, site_id, party_id):
         await g("/api/detailed-reports/payments")
         await g("/api/detailed-reports/receipts")
         await g("/api/detailed-reports/challans")
-        await g("/api/detailed-reports/expenses")
+        await g("/api/detailed-reports/total-expense")   # correct route
         await g("/api/detailed-reports/roznamcha")
-        await g("/api/detailed-reports/salary")
-        await g("/api/detailed-reports/income")
+        await g("/api/detailed-reports/salary-payments") # correct route
+        await g("/api/detailed-reports/other-income")    # correct route
         await g("/api/detailed-reports/site-transfers")
-        await g("/api/detailed-reports/p2")
+        await g("/api/detailed-reports/p2-deals")        # correct route
         await g("/api/detailed-reports/loans")
         await g("/api/detailed-reports/fd-bg")
         await g("/api/detailed-reports/inventory")
