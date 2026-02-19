@@ -612,19 +612,31 @@ async def c4_labour_subcontract(
 
 @router.get("/people/lender-interest")
 async def c5_lender_interest(user: dict = Depends(get_current_user)):
-    """C5: Lender & Interest"""
+    """C5: Lender & Interest — canonical source: loans_v2 + loan_schedule_v2 (Loan Module)"""
     cid = user["company_id"]
     pm = await party_name_map(cid)
-    loans = await db.loans.find({"company_id": cid}, {"_id": 0}).to_list(100)
+
+    # Use canonical Loan Module collections
+    loans = await db.loans_v2.find({"company_id": cid}, {"_id": 0}).to_list(100)
 
     rows = []
     for loan in loans:
-        entries = await db.interest_entries.find({"company_id": cid, "loan_id": loan["id"]}, {"_id": 0}).to_list(500)
-        int_due = sum(e.get("interest_due", 0) for e in entries)
-        int_paid = sum(e.get("interest_paid", 0) for e in entries)
-        rows.append({"lender": pm.get(loan.get("lender_party_id"), {}).get("name", ""), "principal": loan.get("principal_amount", 0), "interest_due": int_due, "paid": int_paid, "due": int_due - int_paid, "status": loan.get("status", "")})
+        # Aggregate interest from loan_schedule_v2
+        sched = await db.loan_schedule_v2.find(
+            {"loan_id": loan["id"]}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1}
+        ).to_list(1000)
+        int_accrued = sum(e.get("interest_due_final", 0) for e in sched)
+        int_paid    = sum(e.get("interest_paid", 0) for e in sched)
+        rows.append({
+            "lender":        pm.get(loan.get("lender_party_id"), {}).get("name", ""),
+            "principal":     loan.get("principal_amount", 0),
+            "interest_due":  round(int_accrued, 2),
+            "paid":          round(int_paid, 2),
+            "due":           round(int_accrued - int_paid, 2),
+            "status":        loan.get("status", ""),
+        })
 
-    return {"table": rows}
+    return {"tiles": {"total_principal": sum(r["principal"] for r in rows), "total_interest_due": sum(r["interest_due"] for r in rows), "total_paid": sum(r["paid"] for r in rows), "total_outstanding": sum(r["due"] for r in rows)}, "table": rows}
 
 
 # ══════════════════════════════════════════════════════════════
