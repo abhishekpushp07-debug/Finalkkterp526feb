@@ -382,60 +382,63 @@ async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = No
 
 @router.get("/financial/profitability")
 async def profitability(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 7: Profitability Analysis — CORRECTED with profit engine"""
+    """Profitability Analysis — uses canonical profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
 
-    profit = await calculate_profit(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
+    profit   = await calculate_profit(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
     site_data = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
-    site_profit = [{"site_name": s["site_name"], "revenue": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_cost": s["total_expense"], "gross_profit": s["gross_profit"], "net_profit": s["net_profit"], "margin": s["net_margin_pct"]} for s in site_data]
+    site_profit = [{
+        "site_name":             s["site_name"],
+        "revenue":               s["revenue"],
+        "supplier_bills":        s["supplier_bills"],
+        "non_supplier_payments": s["non_supplier_payments"],
+        "daily_kharch":          s["daily_kharch"],
+        "salary":                s["salary"],
+        "interest":              s["interest"],
+        "other_expense":         s["other_expense"],
+        "total_expense":         s["total_expense"],
+        "gross_profit":          s["gross_profit"],
+        "net_profit":            s["net_profit"],
+        "margin":                s["net_margin_pct"],
+    } for s in site_data]
 
     return {
-        "report_name": "Profitability Analysis (Corrected)",
+        "report_name": "Profitability Analysis",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_income": profit["revenue"]["total"], "revenue_basis": profit["revenue"]["basis"], "supplier_bills": profit["expenses"]["supplier_bills"], "non_supplier_payments": profit["expenses"]["non_supplier_payments"], "daily_kharch": profit["expenses"]["daily_kharch"], "total_cost": profit["expenses"]["total"], "gross_profit": profit["profit"]["gross_profit"], "net_profit": profit["profit"]["net_profit"], "margin_pct": profit["profit"]["net_margin_pct"]},
+            "summary": {
+                "total_income":           profit["revenue"]["total"],
+                "net_govt_receipt":       profit["revenue"]["net_receipts"],
+                "other_income":           profit["revenue"]["other_income"],
+                "supplier_bills":         profit["expenses"]["supplier_bills"],
+                "non_supplier_payments":  profit["expenses"]["non_supplier_payments"],
+                "daily_kharch":           profit["expenses"]["daily_kharch"],
+                "salary":                 profit["expenses"]["salary"],
+                "interest":               profit["expenses"]["interest_accrued"],
+                "bg_charges":             profit["expenses"]["bg_charges"],
+                "other_expense":          profit["expenses"]["other_expense"],
+                "total_expense":          profit["expenses"]["total"],
+                "gross_profit":           profit["profit"]["gross_profit"],
+                "net_profit":             profit["profit"]["net_profit"],
+                "gross_margin_pct":       profit["profit"]["gross_margin_pct"],
+                "net_margin_pct":         profit["profit"]["net_margin_pct"],
+            },
             "cost_breakdown": profit["cost_breakdown"],
             "by_site": sorted(site_profit, key=lambda x: x["net_profit"], reverse=True),
-            "challan_diagnostic": {"challan_total": profit["diagnostic"]["challan_total_NOT_expense"], "note": "Challans are NOT included in expense/profit calculations"},
             "insights": [
-                f"Revenue: ₹{profit['revenue']['total']:,.0f}",
-                f"Net profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}% margin)",
-                f"Expense breakdown: Supplier bills ₹{profit['expenses']['supplier_bills']:,.0f} + Payments ₹{profit['expenses']['non_supplier_payments']:,.0f} + Daily kharch ₹{profit['expenses']['daily_kharch']:,.0f}",
+                f"Revenue: ₹{profit['revenue']['total']:,.0f} (Net Govt Receipt + Other Income)",
+                f"Net Profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}% margin)",
+                f"Interest accrued: ₹{profit['expenses']['interest_accrued']:,.0f} (Loan Module)",
             ]
         }
     }
 
 
 @router.get("/financial/budget-variance")
-async def budget_variance(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 8: Budget vs Actual Variance"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
-    expenses = await db.expenses.find({"company_id": cid, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(10000)
-
-    variance = []
-    for p in projects:
-        budget = p.get("work_order_value", 0)
-        actual_bills = sum(b.get("total_amount", 0) for b in bills if b.get("project_id") == p["id"])
-        actual_exp = sum(e.get("amount", 0) for e in expenses if e.get("project_id") == p["id"])
-        actual = actual_bills + actual_exp
-        variance.append({"project": p["name"], "budget": budget, "actual": actual, "variance": budget - actual, "utilization_pct": _safe_div(actual * 100, budget)})
-
-    total_budget = sum(v["budget"] for v in variance)
-    total_actual = sum(v["actual"] for v in variance)
-
-    return {
-        "report_name": "Budget vs Actual Variance",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_budget": total_budget, "total_actual": total_actual, "total_variance": total_budget - total_actual, "utilization_pct": _safe_div(total_actual * 100, total_budget)},
-            "by_project": variance,
-            "insights": [f"Overall utilization: {_safe_div(total_actual*100, total_budget):.1f}%", f"Variance: ₹{total_budget - total_actual:,.0f}"]
-        }
-    }
+async def budget_variance(user: dict = Depends(get_current_user)):
+    """Removed — budget vs actual is tracked in the Budget Planner module."""
+    return {"removed": True, "message": "Use the Budget module in the sidebar for budget vs actual tracking."}
 
 
 @router.get("/financial/tax-summary")
