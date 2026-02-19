@@ -607,6 +607,7 @@ const ExpenseAggregateModal = ({ kpi, onClose }) => {
 };
 
 
+const PartyAggModal = ({ onClose, period }) => {
   const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(true);
   const [search,  setSearch]  = useState('');
