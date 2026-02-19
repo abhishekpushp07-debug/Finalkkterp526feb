@@ -394,22 +394,41 @@ const SimpleReportsPage = () => {
   // ── Section Detail ──
   if (section) {
     const Icon = ICONS[section.id] || TrendingUp;
+    const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <div className="space-y-4" data-testid="simple-section-detail">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setSection(null)} className="p-1.5 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
-          <div className={`p-2.5 rounded-lg bg-gradient-to-br ${COLORS[section.id]}`}><Icon className="w-6 h-6 text-white" /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">{section.name}</h1><p className="text-sm text-slate-500">{section.reports.length} reports</p></div>
+      <PageWrapperWide data-testid="simple-section-detail">
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
+          <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button onClick={() => setSection(null)} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${pal.shadow},0.3)` }}>
+              <Icon style={{ width: 18, height: 18, color: '#fff' }} />
+            </div>
+            <div>
+              <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{section.name}</h1>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{section.reports.length} reports available</p>
+            </div>
+          </div>
+        </FloatCard>
+        <SectionLabel text="Available Reports" />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
+          {section.reports.map((r, ri) => {
+            const rPal = PALETTE[ri % PALETTE.length];
+            return (
+              <FloatCard key={r.id} bg={rPal.bg} accent={rPal.accent} shadow={rPal.shadow} onClick={() => openReport(section, r)}
+                data-testid={`report-${r.id}`}>
+                <div style={{ padding: '14px 16px' }}>
+                  <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: '0 0 4px', lineHeight: 1.4 }}>{r.name}</p>
+                  {r.description && <p style={{ fontSize: 9, color: '#94a3b8', margin: 0, lineHeight: 1.4 }}>{r.description}</p>}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginTop: 10, gap: 4 }}>
+                    <span style={{ fontSize: 9, fontWeight: 700, color: rPal.accent }}>Open</span>
+                    <ChevronRight style={{ width: 12, height: 12, color: rPal.accent }} />
+                  </div>
+                </div>
+              </FloatCard>
+            );
+          })}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {section.reports.map(r => (
-            <button key={r.id} onClick={() => openReport(section, r)} className="text-left p-5 rounded-lg border bg-white hover:shadow-md transition-all group" data-testid={`report-${r.id}`}>
-              <h3 className="font-semibold text-slate-800">{r.name}</h3>
-              <div className="flex items-center justify-end mt-3 text-sm text-slate-500 group-hover:text-slate-900">View <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" /></div>
-            </button>
-          ))}
-        </div>
-      </div>
+      </PageWrapperWide>
     );
   }
 
