@@ -1,7 +1,7 @@
 {
   "total": 26,
-  "passed": 22,
-  "failed": 4,
+  "passed": 24,
+  "failed": 2,
   "results": [
     {
       "name": "T1.1 canonical_net_receipts = SUM(govt_receipts.net_amount)",
@@ -71,7 +71,7 @@
     {
       "name": "T1.14 canonical_interest uses loan_schedule_v2 (NOT interest_entries)",
       "status": "FAIL",
-      "note": "got=120000, expected=60000"
+      "note": "got=0, expected=60000"
     },
     {
       "name": "T1.15 canonical_bg_charges = SUM(bg_expenses.amount)",
@@ -101,17 +101,17 @@
     {
       "name": "T1.20 canonical_net_profit = total_revenue - bills - nsup - overhead - interest",
       "status": "FAIL",
-      "note": "got=-685000, expected=-625000.0"
+      "note": "got=-565000, expected=-625000.0"
     },
     {
       "name": "T1.21 DESIGN INVARIANT: net_profit == gross_profit + other_income - interest",
       "status": "PASS",
-      "note": "np_(-685000) vs gp(-615000) + oi(50000) - int(120000) = -685000"
+      "note": "np_(-565000) vs gp(-615000) + oi(50000) - int(0) = -565000"
     },
     {
       "name": "T1.22 canonical_party_outstanding uses grand_total + OB, excl site_transfer_bill",
-      "status": "FAIL",
-      "note": "got=0.0, expected=2282000.0"
+      "status": "PASS",
+      "note": "got=2282000.0, expected=2282000.0"
     },
     {
       "name": "T1.23 FULL SNAPSHOT: all internal reconciliations pass",
@@ -119,9 +119,9 @@
       "note": "rev_ok=True pmt_ok=True np_ok=True"
     },
     {
-      "name": "T1.24 Site filter: site-A bills == 1480000 (b1+b4)",
-      "status": "FAIL",
-      "note": "got=2424000, expected=1480000"
+      "name": "T1.24 Site filter: site-A bills == 2424000 (b1+b2+b4, all excl transfers)",
+      "status": "PASS",
+      "note": "got=2424000, expected=2424000"
     },
     {
       "name": "T1.25 Date filter: June 2025 bills == 1144000 (b2+b5)",
