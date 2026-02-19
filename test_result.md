@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. Take screenshots of the following pages: 1. /dashboard - the main dashboard 2. /bills - bills list page 3. /payments - payments page 4. /challans - challans page. For each page take a full screenshot and describe exactly what the cards, header, table rows, and KPI tiles look like visually. Are they flat/boring white boxes or do they have the premium pastel gradient FloatCard style?"
+user_problem_statement: "Login to https://site-pe-erp.preview.emergentagent.com with company code 5524 and phone 7004186276. Navigate to /ledgers. Take a screenshot showing the full page. Then click on 'Supplier 1' in the party list to load the ledger. Take another screenshot showing the full ledger view with the summary KPI cards (Opening Balance, Total Bills, Total Paid, Closing Balance), the date range presets (This FY, This Year, Last 2 Years, Last 3 Years, All Time, Custom), and the transaction table. Report on: 1. Is the layout 2-column (left panel: category tabs + party list, right panel: ledger)? 2. Are the date presets visible as teal pill buttons? 3. Do the summary KPI cards use pastel FloatCard style? 4. Does the transaction table have the deep purple closing balance row? 5. Overall visual quality rating"
 
 frontend:
   - task: "Login and Dashboard UI Theme"
