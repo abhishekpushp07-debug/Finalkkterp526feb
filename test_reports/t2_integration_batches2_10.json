@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-19T22:07:42.131340+00:00",
-  "grand_total": 129,
-  "grand_pass": 124,
-  "grand_fail": 5,
+  "run_at": "2026-02-19T22:09:19.327184+00:00",
+  "grand_total": 128,
+  "grand_pass": 128,
+  "grand_fail": 0,
   "batches": [
     {
       "batch": "batch2",
@@ -206,11 +206,11 @@
           "endpoint": "/reports/financial/outstanding-payables",
           "canonical_match": "\u2705",
           "breakdown_ok": "\u2705",
-          "exclusion_ok": "\u274c",
+          "exclusion_ok": "\u2705",
           "source": "bills.grand_total+OB excl transfers",
           "http": 200,
-          "notes": "total=55447500.0 has_ob=False",
-          "status": "FAIL"
+          "notes": "total=55447500.0 has_ob=True",
+          "status": "PASS"
         },
         {
           "#": 12,
@@ -910,61 +910,50 @@
         },
         {
           "#": 8,
-          "endpoint": "/detailed-reports/bills",
+          "endpoint": "/api/detailed-reports/bills",
           "canonical_match": "\u26a0\ufe0fN/A",
-          "breakdown_ok": "\u274c",
+          "breakdown_ok": "\u2705",
           "exclusion_ok": "\u2705",
           "source": "bills",
           "http": 200,
           "notes": "",
-          "status": "FAIL"
+          "status": "PASS"
         },
         {
           "#": 9,
-          "endpoint": "/detailed-reports/payments",
+          "endpoint": "/api/detailed-reports/payments",
           "canonical_match": "\u26a0\ufe0fN/A",
-          "breakdown_ok": "\u274c",
+          "breakdown_ok": "\u2705",
           "exclusion_ok": "\u2705",
           "source": "payments",
           "http": 200,
           "notes": "",
-          "status": "FAIL"
+          "status": "PASS"
         },
         {
           "#": 10,
-          "endpoint": "/detailed-reports/total-expense",
+          "endpoint": "/api/detailed-reports/salary-payments",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
           "exclusion_ok": "\u2705",
-          "source": "profit_engine",
+          "source": "salary_payments (FROZEN)",
           "http": 200,
           "notes": "",
           "status": "PASS"
         },
         {
           "#": 11,
-          "endpoint": "/detailed-reports/salary-payments",
+          "endpoint": "/api/detailed-reports/other-income",
           "canonical_match": "\u26a0\ufe0fN/A",
-          "breakdown_ok": "\u274c",
-          "exclusion_ok": "\u2705",
-          "source": "salary_payments (FROZEN)",
-          "http": 200,
-          "notes": "",
-          "status": "FAIL"
-        },
-        {
-          "#": 12,
-          "endpoint": "/detailed-reports/other-income",
-          "canonical_match": "\u26a0\ufe0fN/A",
-          "breakdown_ok": "\u274c",
+          "breakdown_ok": "\u2705",
           "exclusion_ok": "\u2705",
           "source": "other_income",
           "http": 200,
           "notes": "",
-          "status": "FAIL"
+          "status": "PASS"
         },
         {
-          "#": 13,
+          "#": 12,
           "endpoint": "/detailed-reports/loans",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
@@ -975,7 +964,7 @@
           "status": "PASS"
         },
         {
-          "#": 14,
+          "#": 13,
           "endpoint": "/detailed-reports/fd-bg",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
@@ -986,7 +975,7 @@
           "status": "PASS"
         },
         {
-          "#": 15,
+          "#": 14,
           "endpoint": "/reports/dues-summary",
           "canonical_match": "\u2705",
           "breakdown_ok": "\u2705",
@@ -997,7 +986,7 @@
           "status": "PASS"
         },
         {
-          "#": 16,
+          "#": 15,
           "endpoint": "/reports/party-outstanding",
           "canonical_match": "\u2705",
           "breakdown_ok": "\u2705",
@@ -1008,7 +997,7 @@
           "status": "PASS"
         },
         {
-          "#": 17,
+          "#": 16,
           "endpoint": "/reports/site-profit",
           "canonical_match": "\u2705",
           "breakdown_ok": "\u2705",
@@ -1019,7 +1008,7 @@
           "status": "PASS"
         },
         {
-          "#": 18,
+          "#": 17,
           "endpoint": "/api/reports/bill-register",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
@@ -1030,7 +1019,7 @@
           "status": "PASS"
         },
         {
-          "#": 19,
+          "#": 18,
           "endpoint": "/api/reports/payment-register",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
@@ -1041,7 +1030,7 @@
           "status": "PASS"
         },
         {
-          "#": 20,
+          "#": 19,
           "endpoint": "/api/reports/bank-book",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
@@ -1052,7 +1041,7 @@
           "status": "PASS"
         },
         {
-          "#": 21,
+          "#": 20,
           "endpoint": "/api/reports/checking-summary",
           "canonical_match": "\u26a0\ufe0fN/A",
           "breakdown_ok": "\u2705",
