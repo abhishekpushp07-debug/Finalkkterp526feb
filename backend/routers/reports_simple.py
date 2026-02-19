@@ -732,11 +732,15 @@ async def d2_gross_profit(
 async def d3_net_profit(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     checked: Optional[str] = None,
+    debug: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D3: Corrected Net Profit (Company). Uses profit engine."""
-    p = await calculate_profit(user["company_id"], date_from=date_from, date_to=date_to, checked=checked or "all")
-    return {
+    """D3: Corrected Net Profit (Company). Uses profit engine.
+    Add ?debug=1 to see canonical sources + reconciliation proof."""
+    cid = user["company_id"]
+    p = await calculate_profit(cid, date_from=date_from, date_to=date_to, checked=checked or "all")
+
+    result = {
         "tiles": {"gross_profit": p["profit"]["gross_profit"], "overhead": p["cost_breakdown"]["overhead"], "interest": p["cost_breakdown"]["interest"], "net_profit": p["profit"]["net_profit"]},
         "table": [
             {"item": f"Revenue ({p['revenue']['basis'].title()} Receipts)", "amount": p["revenue"]["total"]},
@@ -751,6 +755,68 @@ async def d3_net_profit(
         ],
         "note": "Challans excluded. Supplier expense = Bills. Non-supplier expense = Payments."
     }
+
+    if debug == "1":
+        # Reconciliation proof
+        breakdown_sum = round(
+            p["expenses"]["supplier_bills"] + p["expenses"]["non_supplier_payments"] +
+            p["cost_breakdown"]["overhead"] + p["cost_breakdown"]["interest"], 2
+        )
+        np_from_formula = round(p["revenue"]["total"] - breakdown_sum, 2)
+        overhead_check = round(
+            p["expenses"]["daily_kharch"] + p["expenses"]["salary"] +
+            p["expenses"]["roznamcha"] + p["expenses"]["p2_commission"] +
+            p["expenses"]["bg_charges"], 2
+        )
+        result["debug"] = {
+            "canonical_used": [
+                "calculate_profit (profit_engine.py)",
+                "Source: bills.grand_total WHERE bill_type != site_transfer_bill",
+                "Source: salary_payments (Salary Module, FROZEN)",
+                "Source: loan_schedule_v2 (Loan Module, FROZEN)",
+                "Source: expenses WHERE expense_type != salary (Daily Kharch)",
+                "Source: bg_expenses (BG charges)",
+                "Source: roznamcha_expenses (Wallet)",
+                "Source: p2_deals.commission_amount (P2, FROZEN)",
+            ],
+            "filters_applied": {
+                "company_id": cid,
+                "date_from": date_from,
+                "date_to": date_to,
+                "checked": checked or "all",
+                "site_ids": "ALL (company-level)",
+            },
+            "data_sources": {
+                "bills": "bills collection",
+                "salary": "salary_payments collection (FROZEN)",
+                "interest": "loan_schedule_v2 collection (FROZEN)",
+                "dk": "expenses WHERE expense_type != salary",
+                "bg": "bg_expenses",
+                "roznamcha": "roznamcha_expenses",
+                "p2": "p2_deals",
+                "revenue": "govt_receipts.net_amount + other_income.total_amount",
+            },
+            "reconciliation": {
+                "total": p["profit"]["net_profit"],
+                "formula_check": np_from_formula,
+                "diff": round(abs(p["profit"]["net_profit"] - np_from_formula), 2),
+                "diff_ok": abs(p["profit"]["net_profit"] - np_from_formula) < 2.0,
+                "overhead_breakdown": {
+                    "dk": p["expenses"]["daily_kharch"],
+                    "salary": p["expenses"]["salary"],
+                    "roznamcha": p["expenses"]["roznamcha"],
+                    "p2_commission": p["expenses"]["p2_commission"],
+                    "bg_charges": p["expenses"]["bg_charges"],
+                    "sum": overhead_check,
+                    "reported_overhead": p["cost_breakdown"]["overhead"],
+                    "diff": round(abs(overhead_check - p["cost_breakdown"]["overhead"]), 2),
+                },
+            },
+            "counts": p.get("counts", {}),
+            "canonical_version": "2.0.0",
+        }
+
+    return result
 
 
 @router.get("/company/where-money-went")
