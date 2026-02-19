@@ -573,7 +573,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
           )}
 
           {/* Checked Status — all reports that have checked_status */}
-          {!['total-expense','roznamcha','salary-payments','other-income','site-transfers','p2-deals','inventory-transactions'].includes(reportId) && (
+          {!['total-expense','other-expenses','roznamcha','salary-payments','other-income','site-transfers','p2-deals','inventory-transactions','loans','fd-bg'].includes(reportId) && (
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Verification</label>
               <div style={{ display:'flex',gap:5 }}>
