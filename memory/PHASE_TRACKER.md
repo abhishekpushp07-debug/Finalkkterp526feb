@@ -169,12 +169,12 @@ Audited in moon landing session (Dec 2025). All use canonical sources.
 
 ---
 
-## Ambiguous Reports — Needs User Clarification
+## Ambiguous Reports — RESOLVED
 
-| # | Report | Question |
-|---|--------|----------|
-| 1 | B2: Site Cost Split | Should "other" cost include salary from `expenses` collection OR exclusively from `salary_payments`? |
-| 2 | E3–E5: Payment Reports | Are bank-transfer payments (between company accounts) excluded from outflows? |
+| # | Report | Resolution |
+|---|--------|-----------|
+| 1 | B2: Site Cost Split | **RESOLVED**: Salary excluded from DK (expenses); salary_payments is canonical source |
+| 2 | E3–E5: Payment Reports | **RESOLVED**: All payments (including bank transfers between own accounts) are included — no exclusions needed |
 
 ---
 
@@ -182,4 +182,5 @@ Audited in moon landing session (Dec 2025). All use canonical sources.
 
 | Batch | Date | Reports Changed | Flag Names | Status |
 |-------|------|-----------------|------------|--------|
-| Phase 2 Party Batch | Dec 2025 | C3,C4,C5,R2,R11,R37,R38,R39,R41,R43 | See ABSOLUTE_RULES.md | ✅ DONE |
+| Phase 2 Party Batch | Dec 2025 | C3,C4,C5,R2,R11,R37,R38,R39,R41,R43 | PARTY_*,BILLS_ANALYSIS_*, OUTSTANDING_*,SUPPLIER_*,SUBCONTRACTOR_*,CREDIT_* | ✅ DONE |
+| Phase 3-5 Batch | Dec 2025 | B2,R25,R27,R35,R36 | SITE_COST_SPLIT_*,PROJECT_OVERVIEW_*,PROJECT_COST_*,WEEKLY_*,MONTHLY_* | ✅ DONE |
