@@ -155,17 +155,17 @@ const SalaryEntryPage = () => {
         </div>
       </div>
 
-      {/* New Salary Form Modal */}
-      {showForm && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="salary-form-modal">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-slate-200">
-              <h2 className="text-lg font-bold text-slate-800">Record Salary Payment</h2>
-              <button onClick={() => { setShowForm(false); setSiteResolution(null); }} className="p-1.5 hover:bg-slate-100 rounded-lg">
-                <X className="w-5 h-5 text-slate-500" />
-              </button>
-            </div>
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+      {/* Record Salary Payment Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal
+        open={showForm}
+        onClose={() => { setShowForm(false); setSiteResolution(null); }}
+        title="Record Salary Payment"
+        subtitle="Staff salary entry — posts to site expense"
+        palette={PALETTE[1]}
+        size="md"
+        testId="salary-form-modal"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
               {/* Staff Selection */}
               <div>
                 <label className="text-sm font-medium text-slate-700 block mb-1.5">Staff Member *</label>
