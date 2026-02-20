@@ -242,8 +242,9 @@ async def run(api, h, ids):
             (403, f"/api/work-programme/sites{sg}/schedule-summary"),
             (404, f"/api/work-programme/sites{sg}/timeline-grid"),
             (405, f"/api/work-programme/sites{sg}/progress-snapshot"),
-            (406,  "/api/work-programme/site-config"),
-            (407,  "/api/work-programme/stages"),
+            # site-config + stages require site_id as query param
+            (406, f"/api/work-programme/site-config?site_id={site_id}"),
+            (407, f"/api/work-programme/stages?site_id={site_id}"),
         ]:
             http = await g(ep)
             row(num, ep.split("?")[0], "GET", http, [200,404], False)
