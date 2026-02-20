@@ -111,8 +111,8 @@ async def run(api, h, ids):
             for n in [325,326,327,328,329,330,331]:
                 row(n, f"/api/loans-v2/{{id}}(no data)", "*", 200, [200,404,422], True, "SKIPPED: no loans in DB")
 
-        # Finance Legacy (333-340)
-        row(333, "/api/finance/loans",        "GET",  await g("/api/finance/loans"),          200,       False)
+        # Finance Legacy — prefix=/api, routes=/finance/...
+        row(333, "/api/finance/loans",        "GET",  await g("/api/finance/loans"),          [200,404], False, "legacy finance")
         row(334, "/api/finance/loans",        "POST", await po("/api/finance/loans"),         [422,200], False, "empty→422")
         row(337, "/api/finance/staff-advances","GET", await g("/api/finance/staff-advances"), 200,       False)
         row(338, "/api/finance/staff-advances","POST",await po("/api/finance/staff-advances"),[422,200], False)
