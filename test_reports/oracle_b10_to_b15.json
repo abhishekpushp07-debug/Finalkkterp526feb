@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T14:25:49.422027+00:00",
+  "run_at": "2026-02-20T14:28:11.297697+00:00",
   "total": 90,
-  "passed": 79,
-  "failed": 11,
+  "passed": 88,
+  "failed": 2,
   "rows": [
     {
       "#": "B10-01",
@@ -13,7 +13,7 @@
       "source": "auth.users",
       "http": 200,
       "status": "FAIL",
-      "notes": "company_id=MISMATCH"
+      "notes": "company_id=MISMATCH (JWT vs response) api= cid=a1a09abb"
     },
     {
       "#": "B10-02",
@@ -337,13 +337,13 @@
     {
       "#": "B12-01",
       "ep": "/api/inventory/dashboard",
-      "canon": "\u274c",
+      "canon": "\u2705",
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "inventory_stock (summary)",
       "http": 200,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "total_items=1 total_value=100000000.0"
     },
     {
       "#": "B12-02",
@@ -360,12 +360,12 @@
       "#": "B12-03",
       "ep": "/api/inventory/stock",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "inventory_stock",
       "http": 200,
-      "status": "FAIL",
-      "notes": "items=0"
+      "status": "PASS",
+      "notes": "items=1"
     },
     {
       "#": "B12-04",
@@ -415,12 +415,12 @@
       "#": "B12-08",
       "ep": "/api/inventory/reports/movement",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "stock_transactions",
       "http": 200,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "keys=['summary']"
     },
     {
       "#": "B12-09",
@@ -611,14 +611,14 @@
     },
     {
       "#": "B13-11",
-      "ep": "/api/finance/loans (legacy=empty)",
+      "ep": "/api/finance/loans (legacy\u2192404 expected)",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
-      "source": "db.loans (old, 404 OK)",
+      "source": "db.loans (old, empty by design)",
       "http": 404,
       "status": "FAIL",
-      "notes": "legacy endpoint: Not Found"
+      "notes": "404=CORRECT: all loans migrated to loans_v2"
     },
     {
       "#": "B13-12",
@@ -836,9 +836,9 @@
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "all collections",
-      "http": 404,
-      "status": "FAIL",
-      "notes": ""
+      "http": 200,
+      "status": "PASS",
+      "notes": "has_data=True"
     },
     {
       "#": "B15-02",
@@ -847,8 +847,8 @@
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "mixed collections",
-      "http": 404,
-      "status": "FAIL",
+      "http": 200,
+      "status": "PASS",
       "notes": ""
     },
     {
@@ -858,20 +858,20 @@
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "mixed collections",
-      "http": 404,
-      "status": "FAIL",
+      "http": 200,
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": "B15-04",
       "ep": "/api/budget/categories count",
-      "canon": "\u274c",
+      "canon": "\u2705",
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "budget_categories",
-      "http": 404,
-      "status": "FAIL",
-      "notes": "api=0 oracle=12"
+      "http": 200,
+      "status": "PASS",
+      "notes": "api=12 oracle=12"
     },
     {
       "#": "B15-05",
@@ -880,8 +880,8 @@
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "monthly_budgets",
-      "http": 404,
-      "status": "FAIL",
+      "http": 200,
+      "status": "PASS",
       "notes": ""
     },
     {
@@ -952,13 +952,13 @@
     },
     {
       "#": "B15-12",
-      "ep": "/api/backup/list",
+      "ep": "/api/admin/backups (list)",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "backups",
-      "http": 404,
-      "status": "FAIL",
+      "http": 200,
+      "status": "PASS",
       "notes": ""
     },
     {
