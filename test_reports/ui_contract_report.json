@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T19:24:36.897935+00:00",
-  "baseline_at": "2026-02-20T18:57:25.058637+00:00",
+  "run_at": "2026-02-20T19:33:24.074348+00:00",
+  "baseline_at": "2026-02-20T19:26:39.678351+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -239,6 +239,13 @@
       "violations": [],
       "current_hash": "8224662df645bcd0",
       "baseline_hash": "8224662df645bcd0"
+    },
+    {
+      "page": "SalaryEntryPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "fc7a3b6c001a0feb",
+      "baseline_hash": "fc7a3b6c001a0feb"
     }
   ]
 }
