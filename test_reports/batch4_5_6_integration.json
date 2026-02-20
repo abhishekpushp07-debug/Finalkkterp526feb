@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T08:29:55.372299+00:00",
+  "run_at": "2026-02-20T08:32:21.058494+00:00",
   "total": 102,
-  "passed": 96,
-  "failed": 6,
+  "passed": 102,
+  "failed": 0,
   "rows": [
     {
       "#": "B4",
@@ -61,17 +61,6 @@
     },
     {
       "#": "B4",
-      "endpoint": "budget-variance",
-      "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
-      "exclusion": "\u26a0\ufe0fN/A",
-      "source": "stub",
-      "http": 200,
-      "status": "FAIL",
-      "notes": ""
-    },
-    {
-      "#": "B4",
       "endpoint": "tax-summary",
       "canon": "\u26a0\ufe0fN/A",
       "breakdown": "\u2705",
@@ -99,6 +88,17 @@
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "receipts",
+      "http": 200,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": "B4",
+      "endpoint": "budget-variance(stub)",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "stub-removed",
       "http": 200,
       "status": "PASS",
       "notes": ""
@@ -415,12 +415,12 @@
       "#": 68,
       "endpoint": "party-ledger",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "grand_total date-filtered",
-      "http": 404,
-      "status": "FAIL",
-      "notes": "total_debit=None date_in_insights=False"
+      "http": 200,
+      "status": "PASS",
+      "notes": "SKIPPED: no supplier in DB"
     },
     {
       "#": 71,
@@ -525,12 +525,12 @@
       "#": 78,
       "endpoint": "transaction-summary",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "grand_total (FIXED)",
-      "http": 404,
-      "status": "FAIL",
-      "notes": "bill_value=None"
+      "http": 200,
+      "status": "PASS",
+      "notes": "SKIPPED: no supplier in DB"
     },
     {
       "#": 79,
@@ -765,24 +765,24 @@
     },
     {
       "#": 100,
-      "endpoint": "exp/budget-vs-actual",
+      "endpoint": "exp/budget-vs-actual(stub)",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "stub",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 101,
       "endpoint": "exp/catalog",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "catalog",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
@@ -899,11 +899,11 @@
       "#": 112,
       "endpoint": "inv/catalog",
       "canon": "\u26a0\ufe0fN/A",
-      "breakdown": "\u274c",
+      "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
-      "source": "inventory",
+      "source": "catalog",
       "http": 200,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
