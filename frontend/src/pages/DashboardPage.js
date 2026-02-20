@@ -186,7 +186,7 @@ const DashboardPage = () => {
   ];
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {/* ── HEADER ── */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
