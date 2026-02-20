@@ -1,6 +1,5 @@
 {
-  "total": 525,
-  "extracted_at": "2026-02-20T14:50:15Z",
+  "total": 521,
   "routes": [
     {
       "method": "GET",
@@ -2593,17 +2592,7 @@
       "name": "swagger_ui_html"
     },
     {
-      "method": "HEAD",
-      "path": "/docs",
-      "name": "swagger_ui_html"
-    },
-    {
       "method": "GET",
-      "path": "/docs/oauth2-redirect",
-      "name": "swagger_ui_redirect"
-    },
-    {
-      "method": "HEAD",
       "path": "/docs/oauth2-redirect",
       "name": "swagger_ui_redirect"
     },
@@ -2613,17 +2602,7 @@
       "name": "openapi"
     },
     {
-      "method": "HEAD",
-      "path": "/openapi.json",
-      "name": "openapi"
-    },
-    {
       "method": "GET",
-      "path": "/redoc",
-      "name": "redoc_html"
-    },
-    {
-      "method": "HEAD",
       "path": "/redoc",
       "name": "redoc_html"
     }
