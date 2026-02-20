@@ -1,0 +1,102 @@
+{
+  "run_at": "2026-02-20T16:42:48.594806+00:00",
+  "phase": "Phase 2 \u2014 Ledgers",
+  "summary": {
+    "total": 15,
+    "pass": 15,
+    "warn": 0,
+    "fail": 0
+  },
+  "results": [
+    {
+      "test": "Ledgers.ThemeToken.PageWrapper",
+      "status": "PASS",
+      "detail": "data-testid=ledgers-page present (FF_THEME_LEDGERS_V1 ON)",
+      "ts": "2026-02-20T16:42:32.280283+00:00"
+    },
+    {
+      "test": "Ledgers.Title",
+      "status": "PASS",
+      "detail": "Ledgers title visible",
+      "ts": "2026-02-20T16:42:32.282587+00:00"
+    },
+    {
+      "test": "Ledgers.Visual_Snapshot",
+      "status": "PASS",
+      "detail": "Ledgers page snapshot saved",
+      "ts": "2026-02-20T16:42:32.461436+00:00"
+    },
+    {
+      "test": "Ledgers.CategoryTabs.AllPresent",
+      "status": "PASS",
+      "detail": "All 5 party category tabs found",
+      "ts": "2026-02-20T16:42:35.454308+00:00"
+    },
+    {
+      "test": "Ledgers.CategoryTabs.Switch",
+      "status": "PASS",
+      "detail": "Category tab switch works",
+      "ts": "2026-02-20T16:42:35.986816+00:00"
+    },
+    {
+      "test": "Ledgers.CategoryTabs.SwitchBack",
+      "status": "PASS",
+      "detail": "Category tab switch-back works",
+      "ts": "2026-02-20T16:42:36.325363+00:00"
+    },
+    {
+      "test": "Ledgers.SiteFilter.AllPresent",
+      "status": "PASS",
+      "detail": "All Sites button visible",
+      "ts": "2026-02-20T16:42:39.318464+00:00"
+    },
+    {
+      "test": "Ledgers.SiteFilter.SitePills",
+      "status": "PASS",
+      "detail": "2 site pill(s) found",
+      "ts": "2026-02-20T16:42:39.321418+00:00"
+    },
+    {
+      "test": "Ledgers.SiteFilter.SingleSelect",
+      "status": "PASS",
+      "detail": "Single site selected \u2014 behaves same as before",
+      "ts": "2026-02-20T16:42:39.756370+00:00"
+    },
+    {
+      "test": "Ledgers.SiteFilter.MultiSelect",
+      "status": "PASS",
+      "detail": "Multi-site selection works \u2014 superset behavior",
+      "ts": "2026-02-20T16:42:40.182779+00:00"
+    },
+    {
+      "test": "Ledgers.SiteFilter.ClearAll",
+      "status": "PASS",
+      "detail": "Select All resets site filter",
+      "ts": "2026-02-20T16:42:40.507671+00:00"
+    },
+    {
+      "test": "Ledgers.Search.Type",
+      "status": "PASS",
+      "detail": "Search box accepts input",
+      "ts": "2026-02-20T16:42:44.069035+00:00"
+    },
+    {
+      "test": "Ledgers.Search.Clear",
+      "status": "PASS",
+      "detail": "Search box cleared",
+      "ts": "2026-02-20T16:42:44.393408+00:00"
+    },
+    {
+      "test": "Ledgers.Visual.SubcontractorTab",
+      "status": "PASS",
+      "detail": "Subcontractor tab visual snapshot saved",
+      "ts": "2026-02-20T16:42:47.936759+00:00"
+    },
+    {
+      "test": "Ledgers.Visual.SiteFiltered",
+      "status": "PASS",
+      "detail": "Site-filtered ledger snapshot saved",
+      "ts": "2026-02-20T16:42:48.539227+00:00"
+    }
+  ]
+}
