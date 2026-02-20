@@ -198,13 +198,23 @@ const BGPage = () => {
         </form>
       </ReportModal>
 
-      {/* Add Charge Modal */}
-      {showCharge && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="charge-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-sm mx-4 p-6">
-            <h2 className="text-lg font-bold mb-1">Add BG Charge</h2>
-            <p className="text-xs text-red-500 mb-4">This is a SITE EXPENSE and impacts P&L.</p>
-            <form onSubmit={addCharge} className="space-y-3">
+      {/* Add Charge Modal — ReportModal */}
+      <ReportModal
+        open={!!showCharge}
+        onClose={() => setShowCharge(null)}
+        title="Add BG Charge"
+        subtitle="This is a SITE EXPENSE — impacts P&L"
+        palette={PALETTE[4]}
+        size="sm"
+        testId="charge-modal"
+        footer={
+          <>
+            <ReportModalBtn label="Cancel" variant="secondary" palette={PALETTE[4]} onClick={() => setShowCharge(null)} testId="charge-cancel-btn" />
+            <ReportModalBtn label="Add Charge" variant="primary" palette={PALETTE[4]} onClick={() => document.getElementById('charge-create-form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))} testId="submit-charge-btn" />
+          </>
+        }
+      >
+        <form id="charge-create-form" onSubmit={addCharge} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Type *</label><Select value={chargeForm.charge_type} onValueChange={v => setChargeForm(f => ({ ...f, charge_type: v }))}><SelectTrigger data-testid="charge-type"><SelectValue /></SelectTrigger><SelectContent>{CHARGE_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Date</label><Input type="date" value={chargeForm.charge_date} onChange={e => setChargeForm(f => ({ ...f, charge_date: e.target.value }))} /></div>
@@ -214,31 +224,32 @@ const BGPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">GST</label><Input type="number" value={chargeForm.gst_amount} onChange={e => setChargeForm(f => ({ ...f, gst_amount: e.target.value }))} /></div>
               </div>
               <div><label className="text-xs text-slate-500 block mb-1">Reference</label><Input value={chargeForm.payment_reference} onChange={e => setChargeForm(f => ({ ...f, payment_reference: e.target.value }))} /></div>
-              <div className="flex justify-end gap-3 pt-2"><Button type="button" variant="outline" onClick={() => setShowCharge(null)}>Cancel</Button><Button type="submit" className="bg-red-600 hover:bg-red-700" data-testid="submit-charge-btn">Add Charge</Button></div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </ReportModal>
 
-      {/* BG Detail Modal */}
-      {showDetail && detailData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="bg-detail-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-2xl mx-4 p-6 max-h-[85vh] overflow-y-auto">
-            <div className="flex justify-between mb-4">
-              <div><h2 className="text-lg font-bold">{detailData.bg.bg_number}</h2><p className="text-sm text-slate-500">{detailData.bg.site_name} &middot; {detailData.bg.bank_name}</p></div>
-              <div className="flex gap-2">
-                {detailData.bg.status === 'ACTIVE' && <>
-                  <Button size="sm" variant="outline" onClick={() => { setShowCharge(showDetail); }}>Add Charge</Button>
-                  <Button size="sm" variant="outline" className="text-red-600" onClick={() => closeBG(showDetail)}>Close BG</Button>
-                </>}
-                <button onClick={() => setShowDetail(null)}><X className="w-5 h-5 text-slate-500" /></button>
-              </div>
-            </div>
+      {/* BG Detail Modal — ReportModal */}
+      <ReportModal
+        open={!!(showDetail && detailData)}
+        onClose={() => setShowDetail(null)}
+        title={detailData?.bg?.bg_number || 'BG Detail'}
+        subtitle={detailData ? `${detailData.bg.site_name} · ${detailData.bg.bank_name}` : ''}
+        palette={PALETTE[1]}
+        size="lg"
+        testId="bg-detail-modal"
+        footer={detailData?.bg?.status === 'ACTIVE' ? (
+          <>
+            <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} onClick={() => { setShowCharge(showDetail); }} testId="bg-add-charge-btn" />
+            <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
+          </>
+        ) : null}
+      >
+        {detailData && (
+          <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              <div className="bg-slate-50 rounded-lg p-3"><p className="text-xs text-slate-500">BG Amount</p><p className="font-bold">{formatCurrency(detailData.bg.bg_amount)}</p></div>
-              <div className="bg-red-50 rounded-lg p-3"><p className="text-xs text-red-500">Total Charges</p><p className="font-bold text-red-700">{formatCurrency(detailData.bg.total_charges)}</p></div>
-              <div className="bg-slate-50 rounded-lg p-3"><p className="text-xs text-slate-500">Linked FD</p><p className="font-bold">{detailData.linked_fd ? detailData.linked_fd.fd_number : 'None'}</p></div>
-              <div className="bg-slate-50 rounded-lg p-3"><p className="text-xs text-slate-500">Status</p><p className="font-bold">{detailData.bg.status}</p></div>
+              <div style={{ background: 'rgba(124,58,237,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">BG Amount</p><p className="font-bold">{formatCurrency(detailData.bg.bg_amount)}</p></div>
+              <div style={{ background: 'rgba(225,29,72,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-red-500">Total Charges</p><p className="font-bold text-red-700">{formatCurrency(detailData.bg.total_charges)}</p></div>
+              <div style={{ background: 'rgba(5,150,105,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Linked FD</p><p className="font-bold">{detailData.linked_fd ? detailData.linked_fd.fd_number : 'None'}</p></div>
+              <div style={{ background: 'rgba(13,148,136,0.06)', borderRadius: 10, padding: '12px 14px' }}><p className="text-xs text-slate-500">Status</p><p className="font-bold">{detailData.bg.status}</p></div>
             </div>
             <h3 className="font-semibold text-slate-700 mb-2">Charges ({detailData.charges.length})</h3>
             {detailData.charges.length === 0 ? <p className="text-sm text-slate-400">No charges yet</p> : (
@@ -249,9 +260,9 @@ const BGPage = () => {
                 ))}</tbody>
               </table>
             )}
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </ReportModal>
     </div>
   );
 };
