@@ -571,7 +571,6 @@ const SiteTransferFormPage = () => {
         saving={matPopup.saving}
       />
       </div>
-    </div>
   );
 };
 

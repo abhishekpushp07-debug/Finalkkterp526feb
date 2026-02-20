@@ -187,8 +187,6 @@ const SiteTransferDetailPage = () => {
             </tr>
           </tfoot>
         </table>
-      </div>
-      </div>
   );
 };
 
