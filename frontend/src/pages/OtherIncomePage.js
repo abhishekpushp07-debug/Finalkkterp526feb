@@ -81,15 +81,17 @@ const OtherIncomePage = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(5,150,105,0.1)', boxShadow: '0 2px 4px rgba(5,150,105,0.06)', overflow: 'visible', padding: '12px 14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
           <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={siteFilter} onChange={setSiteFilter} placeholder="All Sites" allLabel="All Sites" />
-          <Select value={sourceFilter || 'all'} onValueChange={v => setSourceFilter(v === 'all' ? '' : v)}>
-            <SelectTrigger className="h-9"><SelectValue placeholder="All Sources" /></SelectTrigger>
-            <SelectContent><SelectItem value="all">All Sources</SelectItem>{SOURCES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-          </Select>
-          <Input type="date" className="h-9" value={dateFrom} onChange={e => setDateFrom(e.target.value)} placeholder="From" />
-          <Input type="date" className="h-9" value={dateTo} onChange={e => setDateTo(e.target.value)} placeholder="To" />
+          <MultiSelectDropdown options={SOURCES.map(s => ({ value: s, label: s }))} selected={sourceFilter ? [sourceFilter] : []} onChange={v => setSourceFilter(v.length === 1 ? v[0] : '')} placeholder="All Sources" allLabel="All Sources" />
+          <input type="date" className="h-9" value={dateFrom} onChange={e => setDateFrom(e.target.value)} placeholder="From"
+            style={{ height: 36, paddingLeft: 10, fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+          <input type="date" className="h-9" value={dateTo} onChange={e => setDateTo(e.target.value)} placeholder="To"
+            style={{ height: 36, paddingLeft: 10, fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+          <button onClick={load} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 8, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.2)' }}>
+            <Filter style={{ width: 12, height: 12 }} />Apply
+          </button>
         </div>
       </div>
 
