@@ -321,7 +321,6 @@ const WP_StageDetailPage = () => {
         </DialogContent>
       </Dialog>
       </div>
-    </div>
   );
 };
 
