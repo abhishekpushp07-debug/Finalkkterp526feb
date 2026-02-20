@@ -125,11 +125,17 @@ const FDPage = () => {
         />
       )}
 
-      {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="fd-form-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-md mx-4 p-6">
-            <div className="flex justify-between mb-4"><h2 className="text-lg font-bold">Create FD</h2><button onClick={() => setShowForm(false)}><X className="w-5 h-5 text-slate-500" /></button></div>
-            <form onSubmit={createFD} className="space-y-3">
+      {/* Create FD Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title="Create Fixed Deposit"
+        subtitle="Asset tracking — NOT an expense"
+        palette={PALETTE[6]}
+        size="md"
+        testId="fd-form-modal"
+      >
+        <form onSubmit={createFD} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="fd-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="fd-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name} - {b.account_name}</SelectItem>)}</SelectContent></Select></div>
@@ -143,25 +149,33 @@ const FDPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Start Date *</label><Input type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Maturity Date *</label><Input type="date" value={form.maturity_date} onChange={e => setForm(f => ({ ...f, maturity_date: e.target.value }))} data-testid="fd-maturity" /></div>
               </div>
-              <div className="flex justify-end gap-3 pt-2"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button><Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="create-fd-btn">Create FD</Button></div>
-            </form>
-          </div>
-        </div>
-      )}
+              <div className="flex justify-end gap-3 pt-2">
+                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+                <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="create-fd-btn">Create FD</Button>
+              </div>
+        </form>
+      </ReportModal>
 
-      {showClose && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="fd-close-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-sm mx-4 p-6">
-            <h2 className="text-lg font-bold mb-4">Close / Mature FD</h2>
-            <form onSubmit={closeFD} className="space-y-3">
+      {/* Close FD Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal
+        open={!!showClose}
+        onClose={() => setShowClose(null)}
+        title="Close / Mature FD"
+        subtitle="Record FD closure and interest received"
+        palette={PALETTE[3]}
+        size="sm"
+        testId="fd-close-modal"
+      >
+        <form onSubmit={closeFD} className="space-y-3">
               <div><label className="text-xs text-slate-500 block mb-1">Amount Received *</label><Input type="number" value={closeForm.amount_received} onChange={e => setCloseForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="close-amount" /></div>
               <div><label className="text-xs text-slate-500 block mb-1">Interest Earned</label><Input type="number" value={closeForm.interest_earned} onChange={e => setCloseForm(f => ({ ...f, interest_earned: e.target.value }))} data-testid="close-interest" /></div>
               <div><label className="text-xs text-slate-500 block mb-1">Close Date</label><Input type="date" value={closeForm.close_date} onChange={e => setCloseForm(f => ({ ...f, close_date: e.target.value }))} /></div>
-              <div className="flex justify-end gap-3 pt-2"><Button type="button" variant="outline" onClick={() => setShowClose(null)}>Cancel</Button><Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="submit-close-btn">Close FD</Button></div>
-            </form>
-          </div>
-        </div>
-      )}
+              <div className="flex justify-end gap-3 pt-2">
+                <Button type="button" variant="outline" onClick={() => setShowClose(null)}>Cancel</Button>
+                <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="submit-close-btn">Close FD</Button>
+              </div>
+        </form>
+      </ReportModal>
     </div>
   );
 };
