@@ -195,9 +195,9 @@ def get_coverage_type(route, covered):
     path = route["path"]
     method = route["method"]
 
-    # Check exempt
+    # Check exempt — exact match ONLY (no prefix match to avoid /api/ catching everything)
     for exempt_path, reason in EXEMPT_RULES.items():
-        if path == exempt_path or path.startswith(exempt_path):
+        if path == exempt_path:
             return "EXEMPT", reason, "N/A", "N/A"
 
     # Check oracle covered prefixes
