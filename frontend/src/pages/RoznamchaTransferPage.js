@@ -53,7 +53,7 @@ const RoznamchaTransferPage = () => {
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6" data-testid="roznamcha-transfer-page">
+    <div className="max-w-2xl mx-auto space-y-4" style={{ paddingTop: 24 }} data-testid="roznamcha-transfer-page">
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600"><Send className="w-6 h-6 text-white" /></div>
         <div>
