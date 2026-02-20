@@ -44,6 +44,11 @@ TIER2_PAGES = [
     "/app/frontend/src/pages/ChallansPage.js",
     "/app/frontend/src/pages/ReceiptsPage.js",
     "/app/frontend/src/pages/ExpensesPage.js",
+    "/app/frontend/src/pages/SiteTransfersPage.js",
+    "/app/frontend/src/pages/RealStockStatusPage.js",
+    "/app/frontend/src/pages/OtherIncomePage.js",
+    "/app/frontend/src/pages/OutstandingPayablesPage.js",
+    "/app/frontend/src/pages/OutstandingReceivablesPage.js",
 ]
 
 BASELINE_PATH = "/app/backend/tests/logs/ui_contract_baseline.json"
