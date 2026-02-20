@@ -250,16 +250,13 @@ const PartiesPage = () => {
               })}
             </div>
           )}
-        </div>
+          </div>
+        </FloatCard>
       </Tabs>
 
-      {/* Party Dialog */}
-      <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editParty ? 'Edit Party' : 'New Party'}</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Party Form Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal open={showDialog} onClose={() => setShowDialog(false)} title={editParty ? 'Edit Party' : 'New Party'} palette={PALETTE[0]} size="lg" testId="party-form-modal">
+        <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2">
                 <Label>Name *</Label>
