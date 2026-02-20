@@ -225,12 +225,11 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
           ) : (
             <Button onClick={handleCreate} disabled={saving} className="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
-              Create & Generate Schedule
+          Create & Generate Schedule
             </Button>
           )}
         </div>
-      </div>
-    </div>
+    </ReportModal>
   );
 };
 
