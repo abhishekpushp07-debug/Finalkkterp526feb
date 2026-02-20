@@ -301,8 +301,12 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
         for b in bills:
             site = {"name": _sm.get(b.get("site_id"))}; party = {"name": _pm.get(b.get("party_id"))}
-            data.append([b.get("bill_no",""), b.get("bill_date",""), b.get("bill_type","").replace("_"," ").title(), site["name"] if site else "", party["name"] if party else "", f"Rs {b.get('total_amount',0):,.0f}", b.get("checked_status","")])
-        data.append(["", "", "", "", "TOTAL", f"Rs {sum(b.get('total_amount',0) for b in bills):,.0f}", ""])
+            # CANONICAL FIX: grand_total includes tax+freight+other charges (Flag: LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2)
+            from feature_flags import flag_enabled
+            bill_amt = b.get("grand_total", b.get("total_amount", 0)) if flag_enabled("LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2") else b.get("total_amount", 0)
+            data.append([b.get("bill_no",""), b.get("bill_date",""), b.get("bill_type","").replace("_"," ").title(), site["name"] if site else "", party["name"] if party else "", f"Rs {bill_amt:,.0f}", b.get("checked_status","")])
+        total_amt = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills) if flag_enabled("LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2") else sum(b.get("total_amount", 0) for b in bills)
+        data.append(["", "", "", "", "TOTAL", f"Rs {total_amt:,.0f}", ""])
     elif report_type == "dues-summary":
         party_q = {"company_id": company_id, "status": "active"}
         if party_type: party_q["party_type"] = party_type
