@@ -454,7 +454,7 @@ const BudgetPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row, ri) => {
+                  {filteredRows.map((row, ri) => {
                     const isNeg = row.status < 0;
                     const pal = PALETTE[ri % PALETTE.length];
                     const rowBg = ri % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)';
