@@ -197,6 +197,23 @@ const ExpenseReportsPage = () => {
         <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
           config={[{key:'checked_status',label:'Check Status',type:'select',options:[{value:'checked',label:'Checked'},{value:'unchecked',label:'Unchecked'}]},{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />
 
+        <ReportFilterPanel
+          sites={sites || []}
+          selectedSites={filters.sites}
+          onSitesChange={v => setFilters(f => ({ ...f, sites: v }))}
+          showParty={true}
+          selectedParty={filters.party_id || ''}
+          onPartyChange={v => setFilters(f => ({ ...f, party_id: v }))}
+          showDate={true}
+          dateFrom={filters.date_from}
+          dateTo={filters.date_to}
+          onDateFromChange={v => setFilters(f => ({ ...f, date_from: v }))}
+          onDateToChange={v => setFilters(f => ({ ...f, date_to: v }))}
+          onApply={() => loadReport(activeReport)}
+          palette={PAL}
+          testId="expense-report-filter-panel"
+        />
+
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
             <Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} />
