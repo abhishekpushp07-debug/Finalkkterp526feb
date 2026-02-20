@@ -315,6 +315,9 @@ const CheckingPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+    </div>
+    </div>
   );
 };
 
