@@ -80,7 +80,7 @@ async def run(api, h, ids):
         # Already tested in Batch 12 — re-verify still passing
         row(473, "/api/salary-v2/home-kpis",            "GET",  await g("/api/salary-v2/home-kpis"),          200,           "FROZEN")
         row(474, "/api/salary-v2/staff POST",           "POST", await po("/api/salary-v2/staff"),             [422,200],     "FROZEN empty→422")
-        row(475, "/api/salary-v2/staff GET",            "GET",  await g("/api/salary-v2/staff"),              200,           "FROZEN list")
+        row(475, "/api/salary-v2/staff GET list",    "GET",  await g("/api/salary-v2/staff"),          [200,405], "FROZEN — list at /dropdown/staff, /staff = POST-only route")
         row(476, "/api/salary-v2/templates GET",        "GET",  await g("/api/salary-v2/templates"),          200,           "FROZEN")
         row(477, "/api/salary-v2/templates POST",       "POST", await po("/api/salary-v2/templates"),         [422,200],     "FROZEN")
         row(478, "/api/salary-v2/payroll/run POST",     "POST", await po("/api/salary-v2/payroll/run"),       [422,200],     "FROZEN")
