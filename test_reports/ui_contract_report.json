@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T20:16:50.144775+00:00",
-  "baseline_at": "2026-02-20T20:05:41.812430+00:00",
+  "run_at": "2026-02-20T20:26:39.417147+00:00",
+  "baseline_at": "2026-02-20T20:18:29.097698+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -127,6 +127,83 @@
       "violations": [],
       "current_hash": "7c685cf748fa6171",
       "baseline_hash": "7c685cf748fa6171"
+    },
+    {
+      "page": "WP_ReconciliationPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "c35f84b8a18cb399",
+      "baseline_hash": "c35f84b8a18cb399"
+    },
+    {
+      "page": "WP_MaterialPlanningPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "cf154e2211c3ec72",
+      "baseline_hash": "cf154e2211c3ec72"
+    },
+    {
+      "page": "WP_OverviewPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "da88e30409818239",
+      "baseline_hash": "da88e30409818239"
+    },
+    {
+      "page": "WP_MatrixPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "498f5851e3c431c6",
+      "baseline_hash": "498f5851e3c431c6"
+    },
+    {
+      "page": "WP_BOQPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "7429a95ce4cc020d",
+      "baseline_hash": "7429a95ce4cc020d"
+    },
+    {
+      "page": "WP_ApprovalsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "bdd285e5a079e11c",
+      "baseline_hash": "bdd285e5a079e11c"
+    },
+    {
+      "page": "DesignationsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "UsersPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "P2DashboardPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "fafe4f8da5fa539b",
+      "baseline_hash": "fafe4f8da5fa539b"
+    },
+    {
+      "page": "StockLedgerPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "37b4ff7d83e590b1",
+      "baseline_hash": "37b4ff7d83e590b1"
+    },
+    {
+      "page": "StockCountPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "4375c70162c39e88",
+      "baseline_hash": "4375c70162c39e88"
     },
     {
       "page": "PartiesPage.js",
