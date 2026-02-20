@@ -7,7 +7,8 @@ import {
   AlertTriangle, Warehouse, TrendingUp, BarChart3
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 
 const InventoryDashboardPage = () => {
