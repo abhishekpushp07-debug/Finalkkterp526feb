@@ -5,10 +5,17 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
+
+const ENTITY_TYPES = [
+  { value: 'challan', label: 'Challans' }, { value: 'bill', label: 'Bills' },
+  { value: 'payment', label: 'Payments' }, { value: 'expense', label: 'Expenses' },
+  { value: 'project', label: 'Projects' }, { value: 'site', label: 'Sites' },
+  { value: 'party', label: 'Parties' }, { value: 'interest_entry', label: 'Interest' },
+  { value: 'staff_advance', label: 'Advances' }, { value: 'receipt', label: 'Receipts' },
+];
 
 const AuditTrailPage = () => {
   const [logs, setLogs] = useState([]);
