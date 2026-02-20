@@ -82,7 +82,19 @@ const WP_ReportsPage = () => {
         </div>
       </FloatCard>
 
-      {!activeReport && catalog && (
+      {/* ReportFilterPanel — Date range only (site handled above by pill toggle) */}
+      <ReportFilterPanel
+        sites={[]}
+        showParty={false}
+        showDate={true}
+        dateFrom={wpDateFrom}
+        dateTo={wpDateTo}
+        onDateFromChange={setWpDateFrom}
+        onDateToChange={setWpDateTo}
+        onApply={() => activeReport && loadReport(activeReport)}
+        palette={PAL}
+        testId="wp-report-filter-panel"
+      />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
           {catalog.sections.map((sec, si) => {
             const pal = PALETTE[si % PALETTE.length];
