@@ -60,6 +60,17 @@ TIER2_PAGES = [
     "/app/frontend/src/pages/P2ReportsPage.js",
     "/app/frontend/src/pages/WP_ReportsPage.js",
     "/app/frontend/src/pages/ReportsCenterPage.js",
+    "/app/frontend/src/pages/CheckingPage.js",
+    "/app/frontend/src/pages/BGPage.js",
+    "/app/frontend/src/pages/FDPage.js",
+    "/app/frontend/src/pages/AuditTrailPage.js",
+    "/app/frontend/src/pages/SiteTransferKPIPage.js",
+    "/app/frontend/src/pages/InventoryDashboardPage.js",
+    "/app/frontend/src/pages/InventoryStockPage.js",
+    "/app/frontend/src/pages/LoansPage.js",
+    "/app/frontend/src/pages/StaffAdvancesPage.js",
+    "/app/frontend/src/pages/RoznamchaExpenseReviewPage.js",
+    "/app/frontend/src/pages/SalaryModulePage.js",
 ]
 
 BASELINE_PATH = "/app/backend/tests/logs/ui_contract_baseline.json"
