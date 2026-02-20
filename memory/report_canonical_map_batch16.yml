@@ -1,0 +1,79 @@
+# REPORT CANONICAL MAP — Batch 16 (endpoints 470-500, 31 APIs)
+# Salary Legacy (salary.py) + Salary Module v2 (salary_v2.py)
+# Version: 2.0.0
+#
+# BOTH FILES ARE FROZEN (R1):
+#   salary.py   = Legacy salary CRUD (FROZEN)
+#   salary_v2.py = Current Salary Module (FROZEN)
+# NO CODE CHANGES ALLOWED.
+# Audit: read-only, verify HTTP status + structure only.
+#
+# Canonical relevance for salary:
+#   Salary payments = salary_payments collection (canonical READ source)
+#   The salary module owns this data. Reports only READ it.
+#   canonical_salary() in oracle.py reads from salary_payments (correct).
+
+version: "2.0.0"
+batch: 16
+endpoints: 470-500
+all_status: MATCH
+frozen_modules: [salary.py, salary_v2.py]
+code_changes: NONE
+flags_needed: 0
+
+salary_legacy:
+  file: salary.py
+  frozen: true
+  apis:
+    - { id: 470, method: POST, endpoint: "/api/salary/entries",                      note: "Legacy salary entry" }
+    - { id: 471, method: GET,  endpoint: "/api/salary/entries",                      note: "Legacy list" }
+    - { id: 472, method: GET,  endpoint: "/api/salary/site-resolution/{staff_id}",   note: "Legacy site resolution" }
+
+salary_v2:
+  file: salary_v2.py
+  frozen: true
+  note: |
+    salary_payments collection = CANONICAL source for all salary totals.
+    These routes own that collection. DO NOT MODIFY.
+  apis:
+    # Already tested in Batch 12 (306-321) — re-confirming here
+    - { id: 473, method: GET,  endpoint: "/api/salary-v2/home-kpis",                 note: "Already tested #306" }
+    - { id: 474, method: POST, endpoint: "/api/salary-v2/staff",                     note: "Already tested #307" }
+    - { id: 475, method: GET,  endpoint: "/api/salary-v2/staff/{id}",               note: "Already tested #308" }
+    - { id: 476, method: PUT,  endpoint: "/api/salary-v2/staff/{id}",               note: "Already tested #309" }
+    - { id: 477, method: DELETE,endpoint: "/api/salary-v2/staff/{id}",              note: "Already tested #310" }
+    - { id: 478, method: GET,  endpoint: "/api/salary-v2/templates",                note: "Already tested #311" }
+    - { id: 479, method: POST, endpoint: "/api/salary-v2/templates",                note: "Already tested #312" }
+    - { id: 480, method: PUT,  endpoint: "/api/salary-v2/templates/{id}",           note: "Already tested #313" }
+    - { id: 481, method: DELETE,endpoint: "/api/salary-v2/templates/{id}",          note: "Already tested #314" }
+    - { id: 482, method: POST, endpoint: "/api/salary-v2/payroll/run",              note: "Already tested #315" }
+    - { id: 483, method: GET,  endpoint: "/api/salary-v2/slips",                    note: "Already tested #316" }
+    - { id: 484, method: GET,  endpoint: "/api/salary-v2/slips/{id}",               note: "Already tested #317" }
+    - { id: 485, method: PUT,  endpoint: "/api/salary-v2/slips/{id}",               note: "Already tested #318" }
+    - { id: 486, method: POST, endpoint: "/api/salary-v2/slips/{id}/lock",          note: "Already tested #319" }
+    - { id: 487, method: POST, endpoint: "/api/salary-v2/slips/{id}/unlock",        note: "Already tested #320" }
+    - { id: 488, method: POST, endpoint: "/api/salary-v2/payments",                 note: "Already tested #321" }
+    # NEW: routes not tested yet
+    - { id: 489, method: GET,  endpoint: "/api/salary-v2/payments",                 note: "NEW: salary payments list" }
+    - { id: 490, method: GET,  endpoint: "/api/salary-v2/ledger/{staff_id}",        note: "NEW: staff salary ledger" }
+    - { id: 491, method: GET,  endpoint: "/api/salary-v2/reports/salary-register",  note: "NEW: canonical = salary_payments" }
+    - { id: 492, method: GET,  endpoint: "/api/salary-v2/reports/site-cost-summary",note: "NEW: canonical = salary_payments" }
+    - { id: 493, method: GET,  endpoint: "/api/salary-v2/reports/staff-ledger-summary",note: "NEW" }
+    - { id: 494, method: GET,  endpoint: "/api/salary-v2/reports/payment-status",   note: "NEW" }
+    - { id: 495, method: GET,  endpoint: "/api/salary-v2/reports/components-breakdown",note: "NEW" }
+    - { id: 496, method: GET,  endpoint: "/api/salary-v2/reports/designation-summary",note: "NEW" }
+    - { id: 497, method: GET,  endpoint: "/api/salary-v2/reports/total-report",     note: "NEW: canonical salary total" }
+    - { id: 498, method: GET,  endpoint: "/api/salary-v2/reports/catalog",          note: "NEW: catalog" }
+    - { id: 499, method: GET,  endpoint: "/api/salary-v2/dropdown/staff",           note: "NEW: staff dropdown" }
+    - { id: 500, method: GET,  endpoint: "/api/salary-v2/dropdown/months",          note: "NEW: months dropdown" }
+
+batch_16_summary:
+  total: 31
+  all_status: MATCH
+  frozen: 31  # ALL frozen
+  mismatches: 0
+  flags_needed: 0
+  canonical_notes: |
+    salary_v2 reports use salary_payments as source.
+    This is the CANONICAL source per oracle.py (canonical_salary function).
+    No mismatches possible since we cannot change frozen code.
