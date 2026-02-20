@@ -104,17 +104,35 @@ const BGPage = () => {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-violet-200 rounded-lg p-4"><p className="text-xs text-violet-600 uppercase font-medium">Active BGs</p><p className="text-2xl font-bold text-violet-800">{activeBGs.length}</p></div>
-        <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500 uppercase font-medium">Total BG Amount</p><p className="text-xl font-bold text-slate-900">{formatCurrency(activeBGs.reduce((s, b) => s + (b.bg_amount || 0), 0))}</p></div>
-        <div className="bg-white border border-red-200 rounded-lg p-4"><p className="text-xs text-red-500 uppercase font-medium">Total Charges</p><p className="text-xl font-bold text-red-700">{formatCurrency(totalCharges)}</p></div>
-        <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500 uppercase font-medium">Total BGs</p><p className="text-2xl font-bold text-slate-900">{bgs.length}</p></div>
+        <FloatCard bg={PALETTE[1].bg} accent={PALETTE[1].accent} shadow={PALETTE[1].shadow}>
+          <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: PALETTE[1].accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Active BGs</p><p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeBGs.length}</p></div>
+        </FloatCard>
+        <FloatCard bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Total BG Amount</p><p style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{formatCurrency(activeBGs.reduce((s, b) => s + (b.bg_amount || 0), 0))}</p></div>
+        </FloatCard>
+        <FloatCard bg={PALETTE[4].bg} accent={PALETTE[4].accent} shadow={PALETTE[4].shadow}>
+          <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: PALETTE[4].accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Total Charges</p><p style={{ fontSize: 16, fontWeight: 900, color: PALETTE[4].accent, margin: 0 }}>{formatCurrency(totalCharges)}</p></div>
+        </FloatCard>
+        <FloatCard bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Total BGs</p><p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{bgs.length}</p></div>
+        </FloatCard>
       </div>
 
-      <div className="flex gap-3 items-end bg-white border border-slate-200 rounded-xl p-4 filter-bar">
-        <div><label className="text-xs text-slate-500 block mb-1">Site</label><Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}><SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
-        <div><label className="text-xs text-slate-500 block mb-1">Status</label><Select value={filters.status || 'all'} onValueChange={v => setFilters(f => ({ ...f, status: v === 'all' ? '' : v }))}><SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="CLOSED">Closed</SelectItem></SelectContent></Select></div>
-        <Button size="sm" className="h-9" onClick={load}><Filter className="w-4 h-4 mr-1" />Apply</Button>
-      </div>
+      <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+        <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
+          <div style={{ minWidth: 160 }}>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site</label>
+            <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.site_id ? [filters.site_id] : []} onChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : '' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
+          </div>
+          <div>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
+            <Select value={filters.status || 'all'} onValueChange={v => setFilters(f => ({ ...f, status: v === 'all' ? '' : v }))}><SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="All" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="CLOSED">Closed</SelectItem></SelectContent></Select>
+          </div>
+          <button onClick={load} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PALETTE[1].accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PALETTE[1].shadow},0.08)`, border: `1px solid rgba(${PALETTE[1].shadow},0.2)`, marginTop: 20 }}>
+            <Filter style={{ width: 13, height: 13 }} />Apply
+          </button>
+        </div>
+      </FloatCard>
 
       {loading ? <SkeletonTable rows={6} cols={5} /> : (
         <ResponsiveTable
