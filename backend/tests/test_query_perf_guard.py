@@ -142,7 +142,33 @@ async def run(api, h):
             t = await median_time(ep)
             record(name, ep, "legacy", t)
 
-        # ── Module Reports (Batch 7-9) — expanded to cover all module types ─────
+        # ── Batch 10-12 CRUD Module APIs ─────────────────────────────────────
+        print(f"\n📄 CRUD Module APIs (Batch 10-12 — 15 key endpoints)")
+        crud_eps = [
+            # Auth
+            ("AUTH1", "/api/auth/me"),
+            ("AUTH2", "/api/designations"),
+            ("AUTH3", "/api/saved-filters"),
+            # Masters
+            ("M1", "/api/masters/units"),
+            ("M2", "/api/masters/item-categories"),
+            ("M3", "/api/masters/smart/parties"),
+            ("M4", "/api/masters/smart/items"),
+            ("M5", "/api/masters/smart/suppliers"),
+            # Transactions (FROZEN)
+            ("T1", "/api/bills"),
+            ("T2", "/api/payments"),
+            ("T3", "/api/challans"),
+            ("T4", "/api/govt-receipts"),
+            # Inventory
+            ("INV1", "/api/inventory/stock"),
+            ("INV2", "/api/stock-count/sessions"),
+            # Salary (FROZEN)
+            ("SAL1", "/api/salary-v2/home-kpis"),
+        ]
+        for name, ep in crud_eps:
+            t = await median_time(ep)
+            record(name, ep, "module", t)
         print(f"\n📄 Module Reports (Batch 7-9 — 20 endpoints)")
         module_eps = [
             ("ST1",  "/api/site-transfer-reports/summary"),
