@@ -10,6 +10,7 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { toast } from 'sonner';
 import axios from 'axios';
