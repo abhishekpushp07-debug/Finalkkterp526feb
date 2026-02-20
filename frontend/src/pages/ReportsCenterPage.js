@@ -285,7 +285,7 @@ const ReportsCenterPage = () => {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3" data-testid="report-filters">
+        <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3" style={{ overflow: 'visible' }} data-testid="report-filters">
           <div>
             <label className="text-xs text-slate-500 block mb-1">Period</label>
             <Select value={filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))}>
@@ -300,15 +300,9 @@ const ReportsCenterPage = () => {
               </SelectContent>
             </Select>
           </div>
-          <div>
+          <div style={{ minWidth: 160 }}>
             <label className="text-xs text-slate-500 block mb-1">Site</label>
-            <Select value={filters.site_id} onValueChange={v => setFilters(f => ({ ...f, site_id: v }))}>
-              <SelectTrigger className="w-[160px] h-9"><SelectValue placeholder="All Sites" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Sites</SelectItem>
-                {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.site_id && filters.site_id !== 'all' ? [filters.site_id] : []} onChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
           </div>
           <div>
             <label className="text-xs text-slate-500 block mb-1">From</label>
