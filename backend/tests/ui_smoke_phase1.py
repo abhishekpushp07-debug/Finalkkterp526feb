@@ -50,7 +50,7 @@ async def test_dashboard_loads(page):
         await page.goto(BASE_URL + "/", wait_until="networkidle")
         await page.wait_for_timeout(1500)
 
-        kpi = page.locator('[data-testid="kpi-bills"], [data-testid="kpi-challans"]').first()
+        kpi = page.locator('[data-testid="kpi-bills"], [data-testid="kpi-challans"]').first
         kpi_visible = await kpi.is_visible()
 
         if kpi_visible:
