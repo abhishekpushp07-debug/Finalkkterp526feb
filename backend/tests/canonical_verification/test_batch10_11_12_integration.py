@@ -125,23 +125,37 @@ async def run(api, h, ids):
         row(219, "/api/designations/{id}",    "PUT",   await pu("/api/designations/fake-id"),   [422,404,200], False)
         row(220, "/api/permissions",          "GET",   await g("/api/permissions"),               200,           False)
 
-        # Masters CRUD (221-241) — GET endpoints
+        # Masters CRUD (221-241) — prefix=/api/masters
         for num, ep in [
-            (221, "/api/units"), (225, "/api/item-categories"), (228, "/api/item-unit-mappings"),
-            (231, "/api/item-supplier-mappings"), (234, "/api/site-party-mappings"),
-            (237, "/api/expense-categories"), (240, "/api/vehicles"),
+            (221, "/api/masters/units"), (225, "/api/masters/item-categories"),
+            (228, "/api/masters/item-unit-mappings"), (231, "/api/masters/item-supplier-mappings"),
+            (234, "/api/masters/site-party-mappings"), (237, "/api/masters/expense-categories"),
+            (240, "/api/masters/vehicles"),
         ]:
             http = await g(ep)
             row(num, ep, "GET", http, 200, False)
 
-        # POST to masters (empty body → 422)
         for num, ep in [
-            (222, "/api/units"), (226, "/api/item-categories"), (229, "/api/item-unit-mappings"),
-            (232, "/api/item-supplier-mappings"), (235, "/api/site-party-mappings"),
-            (238, "/api/expense-categories"), (241, "/api/vehicles"),
+            (222, "/api/masters/units"), (226, "/api/masters/item-categories"),
+            (229, "/api/masters/item-unit-mappings"), (232, "/api/masters/item-supplier-mappings"),
+            (235, "/api/masters/site-party-mappings"), (238, "/api/masters/expense-categories"),
+            (241, "/api/masters/vehicles"),
         ]:
             http = await po(ep)
-            row(num, ep, "POST", http, [422, 200], False, "empty body→422 expected")
+            row(num, ep, "POST", http, [422,200], False, "empty→422")
+
+        for num, ep in [
+            (223, "/api/masters/units/fake-id"), (227, "/api/masters/item-categories/fake-id"),
+            (233, "/api/masters/item-supplier-mappings/fake-id"), (239, "/api/masters/expense-categories/fake-id"),
+        ]:
+            http = await pu(ep)
+            row(num, ep, "PUT", http, [404,422,200], False)
+        for num, ep in [
+            (224, "/api/masters/units/fake-id"), (230, "/api/masters/item-unit-mappings/fake-id"),
+            (236, "/api/masters/site-party-mappings/fake-id"),
+        ]:
+            http = await de(ep)
+            row(num, ep, "DELETE", http, [404,422,200], False)
 
         # PUT/DELETE to masters (fake ID → 404 or 422)
         for num, ep in [
