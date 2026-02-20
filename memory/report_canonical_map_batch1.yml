@@ -230,3 +230,27 @@ batch_1_summary:
     - A2: "Should site_transfer_bill transactions appear in supplier transaction register?"
     - A5: "Should site_transfer_bill appear in unchecked list?"
     - B4: "Should site_transfer_bill be included in site due snapshot?"
+
+# =========================================================
+# AMBIGUOUS RESOLUTIONS (User answered Dec 2025)
+# =========================================================
+resolved_ambiguous:
+  - id: A2
+    question: "Should site_transfer_bill appear in supplier transaction register?"
+    user_answer: "YES — show it. Also add site multi-select filter with Select All."
+    action_taken: "Added Select All to MultiSelect component. site_transfer_bill stays in register (correct)."
+    status: RESOLVED_MATCH
+
+  - id: A5
+    question: "Should site_transfer_bill appear in unchecked list?"
+    user_answer: "NO — exclude it."
+    reason: "Same as site transfers — no external dues. Internal only."
+    action_taken: "Added bill_type != site_transfer_bill filter for bills in A5. Flag: A5_UNCHECKED_EXCLUDE_TRANSFERS_V2 (DISABLED)"
+    status: RESOLVED_MISMATCH_FIXED
+
+  - id: B4
+    question: "Should site_transfer_bill be in site due snapshot?"
+    user_answer: "NO — exclude it."
+    reason: "Destination site auto-records income from transfer, so no external dues arise."
+    action_taken: "Added bill_type != site_transfer_bill to B4 bills query. Flag: B4_SITE_DUE_EXCLUDE_TRANSFERS_V2 (DISABLED)"
+    status: RESOLVED_MISMATCH_FIXED
