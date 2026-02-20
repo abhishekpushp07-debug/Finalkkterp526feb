@@ -301,7 +301,7 @@ const ReportsCenterPage = () => {
           onDateFromChange={v => setFilters(f => ({ ...f, from_date: v }))}
           onDateToChange={v => setFilters(f => ({ ...f, to_date: v }))}
           onApply={() => loadReport(activeReport)}
-          palette={activePal}
+          palette={PALETTE[0]}
           testId="reports-center-filter-panel"
           extraFilters={
             <div>
