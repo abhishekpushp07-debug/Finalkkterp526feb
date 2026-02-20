@@ -78,68 +78,92 @@ const ItemsPage = () => {
   const filtered = items.filter(i => !search || i.name.toLowerCase().includes(search.toLowerCase()) || (i.code || '').toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800" data-testid="items-title">Items Master</h1>
-          <p className="text-slate-500 mt-1">Manage materials and services</p>
-        </div>
-        {hasPermission('master_item') && (
-          <Button onClick={openCreate} className="btn-glossy-primary" data-testid="new-item-btn">
-            <Plus className="w-5 h-5 mr-2" />New Item
-          </Button>
-        )}
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="items-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
-      <div className="glass-card p-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search items..." className="pl-10" data-testid="search-items" />
+        {/* Header */}
+        <FloatCard bg="linear-gradient(145deg,#f0fdf4,#d1fae5)" accent="#059669" shadow="5,150,105">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#059669,#16a34a)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(5,150,105,0.3)' }}>
+                <Package style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="items-title">Items Master</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{items.length} items · materials and services catalogue</p>
+              </div>
+            </div>
+            {hasPermission('master_item') && (
+              <button onClick={openCreate} data-testid="new-item-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#059669,#16a34a)', border: 'none' }}>
+                <Plus style={{ width: 13, height: 13 }} />New Item
+              </button>
+            )}
           </div>
-          <Select value={categoryFilter || "all"} onValueChange={(v) => setCategoryFilter(v === "all" ? "" : v)}>
-            <SelectTrigger data-testid="filter-category"><SelectValue placeholder="All Categories" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+        </FloatCard>
 
-      <div className="glass-card overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center h-48"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-16"><Package className="w-16 h-16 mx-auto text-slate-300 mb-4" /><p className="text-slate-500">No items found</p></div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full table-glossy">
-              <thead><tr><th>Code</th><th>Name</th><th>Unit</th><th>Category</th><th>HSN Code</th><th>Actions</th></tr></thead>
-              <tbody>
-                {filtered.map(item => (
-                  <tr key={item.id} data-testid={`item-row-${item.id}`}>
-                    <td className="font-medium text-slate-500">{item.code || '-'}</td>
-                    <td className="font-medium text-slate-800">{item.name}</td>
-                    <td><span className="px-2 py-0.5 rounded bg-slate-100 text-xs">{item.unit}</span></td>
-                    <td>{item.category || '-'}</td>
-                    <td className="text-sm text-slate-500">{item.hsn_code || '-'}</td>
-                    <td>
-                      {hasPermission('master_item') && (
-                        <Button size="sm" variant="ghost" onClick={() => openEdit(item)} data-testid={`edit-item-${item.id}`}><Edit className="w-4 h-4" /></Button>
-                      )}
-                    </td>
+        {/* Filters: Search + Category multi-select */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
+            <div style={{ flex: '1 1 200px', minWidth: 180, position: 'relative' }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Search</label>
+              <Search style={{ position: 'absolute', left: 8, bottom: 10, width: 14, height: 14, color: '#94a3b8' }} />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search items..."
+                data-testid="search-items"
+                style={{ width: '100%', height: 36, paddingLeft: 28, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} />
+            </div>
+            <div style={{ minWidth: 200 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Category</label>
+              <MultiSelectDropdown
+                options={CATEGORIES.map(c => ({ value: c, label: c }))}
+                selected={categoryFilters}
+                onChange={handleCategoryChange}
+                placeholder="All Categories" allLabel="All Categories"
+                data-testid="filter-category"
+              />
+            </div>
+          </div>
+        </FloatCard>
+
+        {/* Table */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#059669" shadow="5,150,105">
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: '#059669', animation: 'spin 1s linear infinite' }} /></div>
+          ) : filtered.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '48px 20px' }}><Package style={{ width: 48, height: 48, color: '#94a3b8', margin: '0 auto 12px' }} /><p style={{ color: '#94a3b8' }}>No items found</p></div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ background: 'rgba(5,150,105,0.06)' }}>
+                    {['Code','Name','Unit','Category','HSN Code','Actions'].map((h, i) => (
+                      <th key={h} style={{ padding: '8px 12px', fontSize: 9, fontWeight: 800, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: 'left', borderBottom: '2px solid rgba(5,150,105,0.1)' }}>{h}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody>
+                  {filtered.map(item => (
+                    <tr key={item.id} style={{ borderBottom: '1px solid rgba(5,150,105,0.06)' }} data-testid={`item-row-${item.id}`}>
+                      <td style={{ padding: '8px 12px', color: '#64748b', fontFamily: 'monospace' }}>{item.code || '-'}</td>
+                      <td style={{ padding: '8px 12px', fontWeight: 600, color: '#0f172a' }}>{item.name}</td>
+                      <td style={{ padding: '8px 12px' }}><span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 9, fontWeight: 700, background: 'rgba(5,150,105,0.08)', color: '#059669' }}>{item.unit}</span></td>
+                      <td style={{ padding: '8px 12px', color: '#64748b' }}>{item.category || '-'}</td>
+                      <td style={{ padding: '8px 12px', color: '#94a3b8', fontFamily: 'monospace' }}>{item.hsn_code || '-'}</td>
+                      <td style={{ padding: '8px 12px' }}>
+                        {hasPermission('master_item') && (
+                          <Button size="sm" variant="ghost" onClick={() => openEdit(item)} data-testid={`edit-item-${item.id}`}><Edit className="w-4 h-4" /></Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </FloatCard>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>{editItem ? 'Edit Item' : 'New Item'}</DialogTitle></DialogHeader>
+        {/* Create/Edit Item Modal — ReportModal wrapper only */}
+        <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title={editItem ? 'Edit Item' : 'New Item'} palette={PALETTE[3]} size="md" testId="item-form-modal">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Item name" data-testid="item-name" /></div>
@@ -161,15 +185,15 @@ const ItemsPage = () => {
               <div className="space-y-2"><Label>HSN Code</Label><Input value={form.hsn_code} onChange={(e) => setForm({ ...form, hsn_code: e.target.value })} placeholder="HSN code" data-testid="item-hsn" /></div>
               <div className="col-span-2 space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Optional description" /></div>
             </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleSave} disabled={saving} className="bg-emerald-600 hover:bg-emerald-700 text-white" data-testid="save-item-btn">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
+              </Button>
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-item-btn">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </ReportModal>
+      </div>
     </div>
   );
 };
