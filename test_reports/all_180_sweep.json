@@ -438,7 +438,7 @@
       "note": ""
     },
     {
-      "endpoint": "/api/reports/parties/transaction-summary?party_id=c68abd7f-e0d9-4962-96de-c1ef149b959f",
+      "endpoint": "/api/reports/parties/transaction-summary?party_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""

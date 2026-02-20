@@ -105,7 +105,7 @@
     },
     {
       "phase": 2,
-      "endpoint": "/api/masters/smart/parties?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/masters/smart/parties?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -161,14 +161,14 @@
     },
     {
       "phase": 3,
-      "endpoint": "/api/bills?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/bills?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
     },
     {
       "phase": 3,
-      "endpoint": "/api/bills?party_id=c68abd7f-e0d9-4962-96de-c1ef149b959f",
+      "endpoint": "/api/bills?party_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -196,7 +196,7 @@
     },
     {
       "phase": 3,
-      "endpoint": "/api/payments?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/payments?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -217,7 +217,7 @@
     },
     {
       "phase": 3,
-      "endpoint": "/api/challans?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/challans?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -245,7 +245,7 @@
     },
     {
       "phase": 3,
-      "endpoint": "/api/expenses?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/expenses?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -266,7 +266,7 @@
     },
     {
       "phase": 4,
-      "endpoint": "/api/inventory/stock?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/inventory/stock?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -287,7 +287,7 @@
     },
     {
       "phase": 4,
-      "endpoint": "/api/stock-count/sessions?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/stock-count/sessions?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -868,14 +868,14 @@
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme/stages?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme/stages?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme/site-config?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme/site-config?site_id=canonical-proof",
       "status": "PASS",
       "http": 200,
       "note": ""
@@ -910,91 +910,91 @@
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/S1-stock-vs-planned?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/S1-stock-vs-planned?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/S2-upcoming-need?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/S2-upcoming-need?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/S3-availability-risk?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/S3-availability-risk?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/S4-movement-variance?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/S4-movement-variance?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/S5-excess-stock?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/S5-excess-stock?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/T1-planned-vs-achieved?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/T1-planned-vs-achieved?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/T2-slippage?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/T2-slippage?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/M1-target-vs-executed?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/M1-target-vs-executed?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/M2-material-by-stage?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/M2-material-by-stage?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/M3-monthly-trend?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/M3-monthly-trend?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/R1-stage-stock-summary?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/R1-stage-stock-summary?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/R2-stage-material-inflow?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/R2-stage-material-inflow?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
     },
     {
       "phase": 14,
-      "endpoint": "/api/work-programme-reports/R3-stage-consumption-vs-target?site_id=63bccd10-6d26-4d2a-b368-1964586759dd",
+      "endpoint": "/api/work-programme-reports/R3-stage-consumption-vs-target?site_id=canonical-proof",
       "status": "WARN",
       "http": 404,
       "note": "No data: Not Found"
