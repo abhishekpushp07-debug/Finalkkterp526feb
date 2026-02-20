@@ -6,14 +6,13 @@ Read-only inspection confirmed:
   salary_payments = P&L cash tracking (used in oracle.py canonical_salary)
   salary_slips = salary module source (net_salary, paid_amount, designation, site_costs)
 
-Test data seeded: 10 staff, 30 slips (3 months), 27 payments
-Oracle: computed directly from seeded data
+Test data is seeded deterministically INSIDE this file via seed_deterministic_data().
+No external seed script needed. Seed + test + cleanup in one run.
 
-SEED COMMAND:
-  MONGO_URL=mongodb://localhost:27017 DB_NAME=test_database \\
-    python tests/canonical_verification/seed_salary_test_data.py
+Dataset: 10 staff × 3 months = 30 slips, 27 payments
+Oracle:  computed directly from seeded data (no guessing)
 
-TEST COMMAND:
+COMMAND:
   MONGO_URL=mongodb://localhost:27017 DB_NAME=test_database \\
     python tests/canonical_verification/test_batch16_salary_oracle.py
 """
