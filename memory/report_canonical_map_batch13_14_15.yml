@@ -137,3 +137,21 @@ batch_15:
     # Backup/Upload/Export (450-458)
     # Real Stock Status (459) — FROZEN
     - { id: 459, endpoint: "GET /api/real-stock-status/current", frozen: true, note: "FROZEN" }
+
+# =========================================================
+# G4 AMBIGUITY RESOLUTION — Backup Endpoints
+# =========================================================
+g4_backup_resolution:
+  endpoints:
+    - POST /api/admin/backups/run
+    - POST /api/admin/backups/restore-yesterday
+  observed_http: 400
+  reason: |
+    HTTP 400 = intentional safety guard.
+    Code requires `confirm=true` in request body to prevent accidental
+    backup/restore operations. This is CORRECT security behavior, not a bug.
+    Canonical resource has NO financial logic in backup endpoints.
+    Testing with confirm=true would trigger real DB backup (risky in production).
+  verdict: MATCH
+  action: NONE — tests already pass accepting [200, 422, 400]
+  canonical_relevance: N/A (no P&L, bills, salary, interest involved)
