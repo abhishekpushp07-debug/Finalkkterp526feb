@@ -63,6 +63,17 @@ TIER2_PAGES = [
     "frontend/src/pages/P2ReportsPage.js",
     "frontend/src/pages/WP_ReportsPage.js",
     "frontend/src/pages/ReportsCenterPage.js",
+    "frontend/src/pages/CheckingPage.js",
+    "frontend/src/pages/BGPage.js",
+    "frontend/src/pages/FDPage.js",
+    "frontend/src/pages/AuditTrailPage.js",
+    "frontend/src/pages/SiteTransferKPIPage.js",
+    "frontend/src/pages/InventoryDashboardPage.js",
+    "frontend/src/pages/InventoryStockPage.js",
+    "frontend/src/pages/LoansPage.js",
+    "frontend/src/pages/StaffAdvancesPage.js",
+    "frontend/src/pages/RoznamchaExpenseReviewPage.js",
+    "frontend/src/pages/SalaryModulePage.js",
 ]
 
 # Patterns that freeze the entire directory
