@@ -117,7 +117,7 @@ const SiteTransferReportsPage = () => {
 
   if (activeReport) {
     return (
-      <PageWrapperWide data-testid="site-transfer-report-detail">
+      <ReportShell title="..." palette={PALETTE[0]} breadcrumbs={['Reports', 'Site Transfer Reports']} testId="site-transfer-report-detail" icon={ArrowLeftRight}>
         <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent={PAL.accent} shadow={PAL.shadow}>
           <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -163,12 +163,12 @@ const SiteTransferReportsPage = () => {
             </div>
           </FloatCard>
         ) : null}
-      </PageWrapperWide>
+      </ReportShell>
     );
   }
 
   return (
-    <PageWrapperWide data-testid="site-transfer-reports-home">
+    <ReportShell title="Site-to-Site Reports" subtitle="Internal material movement" palette={PALETTE[0]} breadcrumbs={['Reports', 'Site Transfer Reports']} testId="site-transfer-reports-home" icon={ArrowLeftRight}>
       <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ArrowLeftRight style={{ width: 20, height: 20, color: '#fff' }} /></div>
@@ -195,7 +195,7 @@ const SiteTransferReportsPage = () => {
           );
         })}
       </div>
-    </PageWrapperWide>
+    </ReportShell>
   );
 };
 

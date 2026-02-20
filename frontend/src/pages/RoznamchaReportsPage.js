@@ -117,7 +117,7 @@ const RoznamchaReportsPage = () => {
 
   if (activeReport) {
     return (
-      <PageWrapperWide data-testid="roznamcha-report-detail">
+      <ReportShell title="..." palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-report-detail" icon={BookOpen}>
         <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent={PAL.accent} shadow={PAL.shadow}>
           <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -165,12 +165,12 @@ const RoznamchaReportsPage = () => {
             </div>
           </FloatCard>
         ) : null}
-      </PageWrapperWide>
+      </ReportShell>
     );
   }
 
   return (
-    <PageWrapperWide data-testid="roznamcha-reports-home">
+    <ReportShell title="Roznamcha Reports" subtitle="Cash register & imprest reports" palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-reports-home" icon={BookOpen}>
       <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><BookOpen style={{ width: 20, height: 20, color: '#fff' }} /></div>
@@ -197,7 +197,7 @@ const RoznamchaReportsPage = () => {
           );
         })}
       </div>
-    </PageWrapperWide>
+    </ReportShell>
   );
 };
 

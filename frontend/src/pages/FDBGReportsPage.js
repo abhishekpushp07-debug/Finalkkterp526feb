@@ -65,7 +65,7 @@ const FDBGReportsPage = () => {
   if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
 
   if (active) return (
-    <PageWrapperWide data-testid="fdbg-report-detail">
+    <ReportShell title="..." palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-report-detail" icon={Landmark}>
       <FloatCard bg="linear-gradient(145deg,#f0f9ff,#e0f2fe)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -122,11 +122,11 @@ const FDBGReportsPage = () => {
           <div style={{ padding: '16px' }}>{Object.entries(data).filter(([k]) => k !== 'report_name').map(([k, v]) => <Section key={k} title={k} data={v} />)}</div>
         </FloatCard>
       ) : null}
-    </PageWrapperWide>
+    </ReportShell>
   );
 
   return (
-    <PageWrapperWide data-testid="fdbg-reports-home">
+    <ReportShell title="FD & BG Reports" subtitle="Fixed Deposit & Bank Guarantee Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-reports-home" icon={Landmark}>
       <FloatCard bg="linear-gradient(145deg,#f0f9ff,#e0f2fe)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${PAL.shadow},0.3)` }}>
@@ -155,7 +155,7 @@ const FDBGReportsPage = () => {
           );
         })}
       </div>
-    </PageWrapperWide>
+    </ReportShell>
   );
 };
 export default FDBGReportsPage;
