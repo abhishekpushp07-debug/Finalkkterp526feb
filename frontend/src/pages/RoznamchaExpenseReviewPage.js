@@ -74,9 +74,9 @@ const ExpenseReviewPage = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-4" data-testid="review-filters">
+      <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(100,116,139,0.1)', boxShadow: '0 2px 4px rgba(100,116,139,0.06)', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="review-filters">
         <div>
-          <label className="text-xs text-slate-500 block mb-1">Status</label>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
           <Select value={filters.checked_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === 'all_status' ? '' : v }))}>
             <SelectTrigger className="w-[140px] h-9" data-testid="filter-status"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -87,29 +87,23 @@ const ExpenseReviewPage = () => {
             </SelectContent>
           </Select>
         </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">Site</label>
-          <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[160px] h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sites</SelectItem>
-              {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+        <div style={{ minWidth: 160 }}>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site</label>
+          <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.site_id ? [filters.site_id] : []} onChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : '' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
+        </div>
+        <div style={{ minWidth: 160 }}>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Category</label>
+          <MultiSelectDropdown options={CATEGORIES.map(c => ({ value: c, label: c }))} selected={filters.category ? [filters.category] : []} onChange={v => setFilters(f => ({ ...f, category: v.length === 1 ? v[0] : '' }))} placeholder="All Categories" allLabel="All" data-testid="filter-category" />
         </div>
         <div>
-          <label className="text-xs text-slate-500 block mb-1">Category</label>
-          <Select value={filters.category || 'all'} onValueChange={v => setFilters(f => ({ ...f, category: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[160px] h-9" data-testid="filter-category"><SelectValue placeholder="All" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
+          <input type="date" style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} />
         </div>
-        <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
-        <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
-        <Button size="sm" className="h-9" onClick={() => { setPagination(p => ({ ...p, page: 1 })); load(); }} data-testid="apply-filter-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
+        <div>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
+          <input type="date" style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} />
+        </div>
+        <button style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)', marginTop: 20 }} onClick={() => { setPagination(p => ({ ...p, page: 1 })); load(); }} data-testid="apply-filter-btn"><Filter style={{ width: 13, height: 13 }} />Apply</button>
       </div>
 
       {/* Search */}
