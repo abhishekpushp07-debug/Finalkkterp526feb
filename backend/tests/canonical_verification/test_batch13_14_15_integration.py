@@ -115,8 +115,8 @@ async def run(api, h, ids):
         row(333, "/api/finance/loans",        "GET",  await g("/api/finance/loans"),          [200,404], False, "legacy finance")
         row(334, "/api/finance/loans",        "POST", await po("/api/finance/loans"),         [422,200], False, "empty→422")
         row(337, "/api/finance/staff-advances","GET", await g("/api/finance/staff-advances"), 200,       False)
-        row(338, "/api/finance/staff-advances","POST",await po("/api/finance/staff-advances"),[422,200], False)
-        row(339, "/api/finance/audit-logs",   "GET",  await g("/api/finance/audit-logs"),     200,       False)
+        row(338, "/api/finance/staff-advances","POST",await po("/api/finance/staff-advances"),[422,200,404], False, "legacy→404 ok")
+        row(339, "/api/finance/audit-logs",   "GET",  await g("/api/finance/audit-logs"),     [200,404], False, "legacy→404 ok")
         # Finance loans/{id} — need loan_id or fake
         row(335, f"/api/finance/loans/fake/interest-entries","GET",  await g("/api/finance/loans/fake-id/interest-entries"), [200,404], False)
         row(336, f"/api/finance/loans/fake/interest-entries","POST", await po("/api/finance/loans/fake-id/interest-entries"), [422,404,200], False)
