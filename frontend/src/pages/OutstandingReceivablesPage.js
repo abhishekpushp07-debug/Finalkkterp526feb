@@ -222,7 +222,7 @@ const OutstandingReceivablesPage = () => {
                   <Select value={entryForm.party_type} onValueChange={v => setEntryForm(f => ({ ...f, party_type: v }))}>
                     <SelectTrigger data-testid="entry-party-type"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {receivableTypes.map(rt => <SelectItem key={rt.value} value={rt.value}>{rt.label}</SelectItem>)}
+                      {RECEIVABLE_TYPE_OPTS.map(rt => <SelectItem key={rt.value} value={rt.value}>{rt.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
