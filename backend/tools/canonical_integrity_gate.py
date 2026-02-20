@@ -103,6 +103,23 @@ def check_frozen_guard():
 
 
 # ────────────────────────────────────────────────────────────────────
+# CHECK 2b: ui_contract_guard — Tier-2 UI-guarded pages
+# ────────────────────────────────────────────────────────────────────
+def check_ui_contract():
+    print(f"\n{COLOR_Y}CHECK 2b: ui_contract_guard (Tier-2 UI pages){RST}")
+    result = subprocess.run(
+        ["python", f"{BASE}/tools/ui_contract_guard.py"],
+        capture_output=True, text=True
+    )
+    passed = result.returncode == 0
+    if passed:
+        ok("ui_contract_guard: 0 data contract violations in Tier-2 pages")
+    else:
+        fail("ui_contract_guard: API contract changed in UI-guarded page", result.stdout.strip().split("\n")[-1])
+    return passed
+
+
+# ────────────────────────────────────────────────────────────────────
 # CHECK 3: sha256 checksums vs stored baseline
 # ────────────────────────────────────────────────────────────────────
 def sha256(path):
