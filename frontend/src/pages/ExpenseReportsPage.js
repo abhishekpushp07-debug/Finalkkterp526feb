@@ -208,41 +208,21 @@ const ExpenseReportsPage = () => {
             </div>
           </FloatCard>
         ) : null}
-      </PageWrapperWide>
+      </ReportShell>
     );
   }
 
   return (
-    <PageWrapperWide data-testid="expense-reports-home">
-      <FloatCard bg="linear-gradient(145deg,#fff7ed,#fed7aa)" accent={PAL.accent} shadow={PAL.shadow}>
-        <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${PAL.shadow},0.3)` }}>
-            <Wallet style={{ width: 20, height: 20, color: '#fff' }} />
-          </div>
-          <div>
-            <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Expense Reports</h1>
-            <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{catalog.reports.length} dynamic, filterable expense reports</p>
-          </div>
-        </div>
-      </FloatCard>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
-        {catalog.reports.map((rpt, i) => {
-          const pal = PALETTE[i % PALETTE.length];
-          return (
-            <FloatCard key={rpt.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow} onClick={() => selectReport(rpt)} data-testid={`expense-report-card-${rpt.id}`}>
-              <div style={{ padding: '14px 16px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 9, fontFamily: 'monospace', color: '#94a3b8' }}>#{rpt.id}</span>
-                  <ChevronRight style={{ width: 14, height: 14, color: pal.accent }} />
-                </div>
-                <h3 style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: '0 0 4px' }}>{rpt.name}</h3>
-                <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, lineHeight: 1.4 }}>{rpt.description}</p>
-              </div>
-            </FloatCard>
-          );
-        })}
-      </div>
-    </PageWrapperWide>
+    <ReportShell
+      title="Expense Reports"
+      subtitle={`${catalog.reports.length} dynamic, filterable expense reports`}
+      icon={Wallet}
+      palette={PAL}
+      breadcrumbs={['Reports', 'Expense Reports']}
+      testId="expense-reports-home"
+    >
+      <ReportHomeGrid reports={catalog.reports} onSelect={selectReport} testIdPrefix="expense-report" />
+    </ReportShell>
   );
 };
 
