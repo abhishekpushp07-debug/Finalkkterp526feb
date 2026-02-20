@@ -1,24 +1,24 @@
 {
-  "run_at": "2026-02-20T17:06:33.430720+00:00",
+  "run_at": "2026-02-20T17:16:52.651587+00:00",
   "total": 26,
-  "passed": 26,
-  "failed": 0,
+  "passed": 22,
+  "failed": 4,
   "results": [
     {
       "test": "d3_net_profit",
       "field": "gross_profit",
-      "status": "PASS",
+      "status": "FAIL",
       "stored": -120432239.6,
-      "current": -120432239.6,
-      "diff": 0.0
+      "current": -73987238.6,
+      "diff": 46445001.0
     },
     {
       "test": "d3_net_profit",
       "field": "net_profit",
-      "status": "PASS",
+      "status": "FAIL",
       "stored": -120432239.6,
-      "current": -120432239.6,
-      "diff": 0.0
+      "current": -73987238.6,
+      "diff": 46445001.0
     },
     {
       "test": "d3_net_profit",
@@ -127,18 +127,18 @@
     {
       "test": "legacy_site_profit",
       "field": "total_profit",
-      "status": "PASS",
+      "status": "FAIL",
       "stored": -120432239.6,
-      "current": -120432239.6,
-      "diff": 0.0
+      "current": -73987238.6,
+      "diff": 46445001.0
     },
     {
       "test": "legacy_site_profit",
       "field": "total_receipts",
-      "status": "PASS",
+      "status": "FAIL",
       "stored": 0,
-      "current": 0,
-      "diff": 0.0
+      "current": 46445001.0,
+      "diff": 46445001.0
     },
     {
       "test": "roz_site_expenses",

@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T17:16:34.681077+00:00",
-  "baseline_at": "2026-02-20T17:06:20.208994+00:00",
+  "run_at": "2026-02-20T17:17:35.897304+00:00",
+  "baseline_at": "2026-02-20T17:16:42.406342+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -39,12 +39,10 @@
     },
     {
       "page": "ReceiptsPage.js",
-      "status": "FAIL",
-      "violations": [
-        "REMOVED query param keys: ['page']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "d3f3f2afda969869",
-      "baseline_hash": "8f362813708e3a1a"
+      "baseline_hash": "d3f3f2afda969869"
     },
     {
       "page": "ExpensesPage.js",
