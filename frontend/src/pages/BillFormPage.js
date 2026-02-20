@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartPartySelector, SmartUnitSelector } from '../components/SmartSelectors';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
@@ -229,7 +230,8 @@ const BillFormPage = () => {
   if (loadingData) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>;
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn">
           <ArrowLeft className="w-5 h-5" />
@@ -463,6 +465,8 @@ const BillFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };

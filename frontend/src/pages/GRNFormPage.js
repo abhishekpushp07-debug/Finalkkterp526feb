@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 
@@ -112,7 +113,8 @@ const GRNFormPage = () => {
   const total = form.items.reduce((s, l) => s + (parseFloat(l.amount) || 0), 0);
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/inventory')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-2xl font-bold text-slate-800">Goods Received Note (GRN)</h1><p className="text-slate-500">Record incoming materials at site</p></div>
@@ -242,6 +244,8 @@ const GRNFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };

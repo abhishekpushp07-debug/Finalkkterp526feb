@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { PALETTE } from '../components/Theme.jsx';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -80,7 +81,8 @@ const P2DealDetailPage = () => {
   const progressPct = deal.net_receivable_amount > 0 ? Math.min(100, Math.round((deal.received_total / deal.net_receivable_amount) * 100)) : 0;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6" data-testid="p2-deal-detail">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#ffe4e6 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="p2-deal-detail">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/p2')} className="p-2 hover:bg-slate-100 rounded-lg" data-testid="back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
@@ -187,6 +189,8 @@ const P2DealDetailPage = () => {
               </div>
             </form>
       </ReportModal>
+    </div>
+      </div>
     </div>
   );
 };

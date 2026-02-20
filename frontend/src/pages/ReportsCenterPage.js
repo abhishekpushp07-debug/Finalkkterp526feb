@@ -19,6 +19,7 @@ import axios from 'axios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import {
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
   PieChart, Pie, Cell
 } from 'recharts';
 
@@ -73,7 +74,8 @@ const DataTable = ({ data, maxRows = 20 }) => {
   const display = data.slice(0, maxRows);
 
   return (
-    <div className="overflow-x-auto">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <table className="w-full text-sm" data-testid="report-data-table">
         <thead>
           <tr className="border-b border-slate-200">
@@ -445,6 +447,8 @@ const ReportsCenterPage = () => {
             </button>
           );
         })}
+      </div>
+    </div>
       </div>
     </div>
   );

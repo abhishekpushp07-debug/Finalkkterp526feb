@@ -8,6 +8,7 @@ import {
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -42,7 +43,8 @@ const BillDetailPage = () => {
   const typeInfo = getTypeBadge(bill.bill_type);
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
@@ -136,6 +138,8 @@ const BillDetailPage = () => {
       <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
 
       <div className="glass-card p-4 text-sm text-slate-500"><p>Created: {formatDate(bill.created_at)}</p></div>
+    </div>
+      </div>
     </div>
   );
 };

@@ -9,6 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const ExpenseDetailPage = () => {
   const { id } = useParams();
@@ -66,7 +67,8 @@ const ExpenseDetailPage = () => {
   if (!expense) return null;
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fed7aa 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       {/* Header */}
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
@@ -199,6 +201,8 @@ const ExpenseDetailPage = () => {
       <div className="glass-card p-4 text-sm text-slate-500">
         <p>Created: {formatDate(expense.created_at)} {expense.created_by_name && `by ${expense.created_by_name}`}</p>
         {expense.checked_by_name && <p>Checked by: {expense.checked_by_name} on {formatDate(expense.checked_at)}</p>}
+      </div>
+    </div>
       </div>
     </div>
   );

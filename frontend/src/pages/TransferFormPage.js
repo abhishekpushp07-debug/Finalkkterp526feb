@@ -10,6 +10,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const TransferFormPage = () => {
   const navigate = useNavigate();
@@ -74,7 +75,8 @@ const TransferFormPage = () => {
   };
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/inventory')}>
           <ArrowLeft className="w-5 h-5" />
@@ -201,6 +203,8 @@ const TransferFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };

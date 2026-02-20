@@ -10,6 +10,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const AdjustmentFormPage = () => {
   const navigate = useNavigate();
@@ -41,7 +42,8 @@ const AdjustmentFormPage = () => {
   };
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/inventory')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-2xl font-bold text-slate-800">Stock Adjustment</h1><p className="text-slate-500">Physical count reconciliation</p></div>
@@ -92,6 +94,8 @@ const AdjustmentFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };

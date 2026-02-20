@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -52,7 +53,8 @@ const P2DealFormPage = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6" data-testid="p2-deal-form">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#ffe4e6 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="p2-deal-form">
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/p2')} className="p-2 hover:bg-slate-100 rounded-lg" data-testid="back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-rose-600 to-pink-700"><FileText className="w-5 h-5 text-white" /></div>
@@ -127,6 +129,8 @@ const P2DealFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };

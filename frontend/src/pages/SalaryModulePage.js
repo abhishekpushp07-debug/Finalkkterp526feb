@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import axios from 'axios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -56,7 +57,8 @@ const SalaryHomePage = () => {
   ];
 
   return (
-    <div className="space-y-6" data-testid="salary-home">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="salary-home">
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600"><Briefcase className="w-6 h-6 text-white" /></div>
         <div><h1 className="text-2xl font-bold text-slate-900">Salary Module</h1><p className="text-sm text-slate-500">Staff master, payroll, payments, ledgers & reports</p></div>
@@ -708,6 +710,8 @@ const SalaryPaymentsPage = () => {
           </table>
         </div>
       )}
+    </div>
+      </div>
     </div>
   );
 };

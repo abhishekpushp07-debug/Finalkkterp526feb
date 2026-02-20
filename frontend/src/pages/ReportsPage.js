@@ -12,6 +12,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const REPORT_SECTIONS = [
   { id: 'dues-summary', label: 'Dues Summary', icon: DollarSign, color: 'bg-red-100 text-red-700' },
@@ -407,7 +408,8 @@ const ReportsPage = () => {
   };
 
   return (
-    <div className="space-y-6 animate-slide-in">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div>
         <h1 className="text-2xl font-bold text-slate-800" data-testid="reports-title">Reports Center</h1>
         <p className="text-slate-500 mt-1">Dynamic reports across all modules</p>
@@ -496,6 +498,8 @@ const ReportsPage = () => {
 
       {/* Report Content */}
       {renderContent()}
+    </div>
+      </div>
     </div>
   );
 };

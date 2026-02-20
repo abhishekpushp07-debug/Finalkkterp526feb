@@ -23,6 +23,7 @@ import {
   DialogFooter,
 } from '../components/ui/dialog';
 import { toast } from 'sonner';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const ProjectsSitesPage = () => {
   const { hasPermission } = useAuth();
@@ -147,7 +148,8 @@ const ProjectsSitesPage = () => {
   }
 
   return (
-    <div className="space-y-6 animate-slide-in">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -377,6 +379,8 @@ const ProjectsSitesPage = () => {
           </form>
         </DialogContent>
       </Dialog>
+    </div>
+      </div>
     </div>
   );
 };

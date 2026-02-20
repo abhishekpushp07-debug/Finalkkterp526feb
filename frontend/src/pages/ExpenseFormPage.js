@@ -10,6 +10,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const CATEGORIES = [
   'Fuel & Transport', 'Site Consumables', 'Office Supplies', 'Repairs & Maintenance',
@@ -67,7 +68,8 @@ const ExpenseFormPage = () => {
   if (loadingData) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-3xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fed7aa 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/expenses')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit Expense' : 'New Expense'}</h1><p className="text-slate-500">{isEdit ? 'Update expense details' : 'Record a site or office expense'}</p></div>
@@ -114,6 +116,8 @@ const ExpenseFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
@@ -39,7 +40,8 @@ const WP_TemplatePage = () => {
   const nonOffice = (sites || []).filter(s => !s.is_office);
 
   return (
-    <div className="space-y-4 animate-slide-in max-w-4xl" data-testid="wp-templates">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="wp-templates">
       <div className="flex items-center gap-3 page-header">
         <Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-xl font-bold text-slate-900">Templates</h1><p className="text-sm text-slate-500">Save & reuse work programme plans</p></div>
@@ -68,6 +70,8 @@ const WP_TemplatePage = () => {
           <DialogFooter><Button variant="outline" onClick={() => setShowApply(null)}>Cancel</Button><Button onClick={applyTemplate} disabled={!applySiteId} className="bg-violet-600 hover:bg-violet-700">Apply</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+      </div>
     </div>
   );
 };

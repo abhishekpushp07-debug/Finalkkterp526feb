@@ -10,6 +10,7 @@ import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -99,7 +100,8 @@ const BackupPage = () => {
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-slate-400" /></div>;
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-5xl" data-testid="backup-page">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="backup-page">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -259,6 +261,8 @@ const BackupPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+      </div>
     </div>
   );
 };

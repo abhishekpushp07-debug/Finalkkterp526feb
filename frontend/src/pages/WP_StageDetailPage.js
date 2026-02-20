@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -60,7 +61,8 @@ const HistoryTab = ({ stageId }) => {
   }, [stageId]);
   if (!history) return <div className="p-4 text-center"><Loader2 className="w-5 h-5 animate-spin mx-auto" /></div>;
   return (
-    <div className="glass-card p-4 space-y-3">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <h3 className="font-bold text-slate-700">History & Approvals</h3>
       {history.approvals?.length > 0 && (
         <div className="space-y-2">
@@ -317,6 +319,8 @@ const WP_StageDetailPage = () => {
           <DialogFooter><Button variant="outline" onClick={() => setShowBoq(false)}>Cancel</Button><Button onClick={addBoq} disabled={!boqForm.item_name} className="bg-violet-600 hover:bg-violet-700">Add Item</Button></DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+      </div>
     </div>
   );
 };

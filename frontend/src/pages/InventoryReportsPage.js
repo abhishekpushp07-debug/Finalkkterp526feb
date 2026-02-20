@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { toast } from 'sonner';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 // Stock Valuation Report Tab
 const ValuationReportTab = ({ sites }) => {
@@ -43,7 +44,8 @@ const ValuationReportTab = ({ sites }) => {
   useEffect(() => { loadReport(); }, [loadReport]);
 
   return (
-    <div className="space-y-4">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex flex-wrap items-center justify-between gap-4" style={{ overflow: 'visible' }}>
         <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={selectedSite ? [selectedSite] : []} onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
         <Button variant="outline" size="sm">
@@ -284,6 +286,8 @@ const InventoryReportsPage = () => {
             <MovementReportTab sites={sites} />
           </TabsContent>
         </Tabs>
+      </div>
+    </div>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const ChallanDetailPage = () => {
   const { id } = useParams();
@@ -60,7 +61,8 @@ const ChallanDetailPage = () => {
   if (!challan) return null;
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/challans')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
@@ -147,6 +149,8 @@ const ChallanDetailPage = () => {
 
       <div className="glass-card p-4 text-sm text-slate-500">
         <p>Created: {formatDate(challan.created_at)} {challan.project_name && `| Project: ${challan.project_name}`}</p>
+      </div>
+    </div>
       </div>
     </div>
   );

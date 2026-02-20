@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -65,7 +66,8 @@ const ExpenseReviewPage = () => {
   const totalAmount = filtered.reduce((s, e) => s + (e.amount || 0), 0);
 
   return (
-    <div className="space-y-5" data-testid="expense-review-page">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="expense-review-page">
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600"><AlertCircle className="w-6 h-6 text-white" /></div>
         <div>
@@ -178,6 +180,8 @@ const ExpenseReviewPage = () => {
           )}
         </div>
       )}
+    </div>
+      </div>
     </div>
   );
 };

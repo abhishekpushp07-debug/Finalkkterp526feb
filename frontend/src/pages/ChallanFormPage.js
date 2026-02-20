@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 
@@ -208,7 +209,8 @@ const ChallanFormPage = () => {
   }
 
   return (
-    <div className="space-y-6 animate-slide-in max-w-4xl">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl mx-auto px-4 py-6">>
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button 
@@ -481,6 +483,8 @@ const ChallanFormPage = () => {
           </Button>
         </div>
       </form>
+    </div>
+      </div>
     </div>
   );
 };
