@@ -79,10 +79,12 @@ async def reconciliation_view(
         "profit": result["profit"],
         "cashflow_only_NOT_expense": result["cashflow_only"],
         "diagnostic_CHALLAN_NOT_EXPENSE": {
-            "challan_total": result["diagnostic"]["challan_total_NOT_expense"],
+            # CANONICAL FIX: profit_engine no longer returns 'diagnostic' key
+            # Flag: PROFIT_SETTINGS_RECONCILIATION_SAFE_ACCESS_V2
+            "challan_total": result.get("diagnostic", {}).get("challan_total_NOT_expense", 0),
             "note": "This amount is NOT included in any expense or profit calculation",
         },
-        "counts": result["counts"],
+        "counts": result.get("counts", {}),
     }
 
 
