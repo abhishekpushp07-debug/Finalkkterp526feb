@@ -102,7 +102,8 @@ const ChallansPage = () => {
           </div>
         </FloatCard>
 
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"
+          style={{ overflow: 'visible' }}>
           <div style={{ padding: '14px 16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
             <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={filters.site_ids} onChange={v => setFilters(f => ({ ...f, site_ids: v }))} placeholder="All Sites" allLabel="All Sites" />
             <Select value={filters.status || "all"} onValueChange={v => setFilters(f => ({ ...f, status: v === "all" ? "" : v }))}>
