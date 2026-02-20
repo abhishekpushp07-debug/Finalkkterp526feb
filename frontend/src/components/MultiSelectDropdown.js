@@ -1,15 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Check, ChevronsUpDown, Search, X } from 'lucide-react';
+import ReactDOM from 'react-dom';
+import { Check, ChevronsUpDown, Search } from 'lucide-react';
 
 /**
  * MultiSelectDropdown — Reusable multi-select with "Select All", search, and chip display.
+ * Uses React Portal for the dropdown so it NEVER gets clipped by parent overflow:hidden.
  *
  * Props:
  *   options: [{value: string, label: string}]
  *   selected: string[]  (array of selected values)
  *   onChange: (selectedValues: string[]) => void
  *   placeholder?: string
- *   label?: string
  *   allLabel?: string (default "All")
  *   className?: string
  *   searchable?: boolean (default true)
@@ -29,34 +30,74 @@ export const MultiSelectDropdown = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const ref = useRef(null);
+  const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
+  const triggerRef = useRef(null);
+  const dropdownRef = useRef(null);
+
+  // Calculate position and open
+  const handleOpen = () => {
+    if (!open && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setDropdownPos({
+        top: rect.bottom + window.scrollY + 2,
+        left: rect.left + window.scrollX,
+        width: Math.max(rect.width, 200),
+      });
+    }
+    setOpen(prev => !prev);
+  };
 
   // Close on outside click
   useEffect(() => {
-    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    if (!open) return;
+    const handler = (e) => {
+      if (
+        triggerRef.current && !triggerRef.current.contains(e.target) &&
+        dropdownRef.current && !dropdownRef.current.contains(e.target)
+      ) {
+        setOpen(false);
+        setQuery('');
+      }
+    };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
-  }, []);
+  }, [open]);
+
+  // Recalculate on scroll/resize while open
+  useEffect(() => {
+    if (!open) return;
+    const update = () => {
+      if (triggerRef.current) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        setDropdownPos({
+          top: rect.bottom + window.scrollY + 2,
+          left: rect.left + window.scrollX,
+          width: Math.max(rect.width, 200),
+        });
+      }
+    };
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+    };
+  }, [open]);
 
   const filtered = query
     ? options.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))
     : options;
 
-  const allSelected = selected.length === 0; // empty = "All"
+  const allSelected = selected.length === 0;
   const isSelected = (val) => selected.includes(val);
 
   const toggleValue = (val) => {
-    if (isSelected(val)) {
-      onChange(selected.filter(v => v !== val));
-    } else {
-      onChange([...selected, val]);
-    }
+    onChange(isSelected(val) ? selected.filter(v => v !== val) : [...selected, val]);
   };
 
-  const selectAll = () => onChange([]);
-  const clearAll = () => onChange([]);
+  const selectAll = () => { onChange([]); };
+  const clearAll = () => { onChange([]); };
 
-  // Display text
   const displayText = () => {
     if (allSelected) return allLabel;
     const labels = selected.map(v => options.find(o => o.value === v)?.label || v);
@@ -64,11 +105,120 @@ export const MultiSelectDropdown = ({
     return `${labels.slice(0, maxDisplay).join(', ')} +${labels.length - maxDisplay} more`;
   };
 
+  const dropdown = open ? (
+    <div
+      ref={dropdownRef}
+      style={{
+        position: 'absolute',
+        top: dropdownPos.top,
+        left: dropdownPos.left,
+        width: dropdownPos.width,
+        zIndex: 99999,
+        background: '#fff',
+        border: '1px solid #e2e8f0',
+        borderRadius: 8,
+        boxShadow: '0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08)',
+        overflow: 'hidden',
+      }}
+    >
+      {searchable && (
+        <div style={{ padding: '8px', borderBottom: '1px solid #f1f5f9' }}>
+          <div style={{ position: 'relative' }}>
+            <Search style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', width: 12, height: 12, color: '#94a3b8' }} />
+            <input
+              type="text"
+              style={{ width: '100%', height: 28, paddingLeft: 26, paddingRight: 8, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 6, outline: 'none', boxSizing: 'border-box', background: '#f8fafc' }}
+              placeholder="Search..."
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              autoFocus
+              onKeyDown={e => { if (e.key === 'Escape') { setOpen(false); setQuery(''); } }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div style={{ maxHeight: 220, overflowY: 'auto', padding: '4px' }}>
+        {/* Select All */}
+        <button
+          type="button"
+          onClick={selectAll}
+          style={{
+            width: '100%', textAlign: 'left', padding: '6px 8px',
+            borderRadius: 6, border: 'none', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 8, fontSize: 13,
+            background: allSelected ? 'rgba(13,148,136,0.08)' : 'transparent',
+            color: allSelected ? '#0d9488' : '#334155',
+            fontWeight: allSelected ? 700 : 400,
+          }}
+        >
+          <div style={{
+            width: 14, height: 14, borderRadius: 4, border: `1.5px solid ${allSelected ? '#0d9488' : '#cbd5e1'}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            background: allSelected ? '#0d9488' : '#fff',
+          }}>
+            {allSelected && <Check style={{ width: 9, height: 9, color: '#fff' }} />}
+          </div>
+          <span>{allLabel}</span>
+        </button>
+
+        {/* Options */}
+        {filtered.map(opt => {
+          const checked = isSelected(opt.value);
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => toggleValue(opt.value)}
+              style={{
+                width: '100%', textAlign: 'left', padding: '6px 8px',
+                borderRadius: 6, border: 'none', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: 8, fontSize: 13,
+                background: checked ? 'rgba(37,99,235,0.06)' : 'transparent',
+                color: checked ? '#1d4ed8' : '#334155',
+                fontWeight: checked ? 600 : 400,
+              }}
+              onMouseEnter={e => { if (!checked) e.currentTarget.style.background = '#f8fafc'; }}
+              onMouseLeave={e => { if (!checked) e.currentTarget.style.background = 'transparent'; }}
+            >
+              <div style={{
+                width: 14, height: 14, borderRadius: 4, border: `1.5px solid ${checked ? '#2563eb' : '#cbd5e1'}`,
+                display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                background: checked ? '#2563eb' : '#fff',
+              }}>
+                {checked && <Check style={{ width: 9, height: 9, color: '#fff' }} />}
+              </div>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opt.label}</span>
+            </button>
+          );
+        })}
+
+        {filtered.length === 0 && (
+          <p style={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', padding: '12px 0', margin: 0 }}>No options found</p>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div style={{ borderTop: '1px solid #f1f5f9', padding: '6px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: 10, color: '#94a3b8' }}>
+          {selected.length ? `${selected.length} selected` : 'All selected'}
+        </span>
+        <button
+          type="button"
+          onClick={() => { setOpen(false); setQuery(''); }}
+          style={{ fontSize: 10, color: '#64748b', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: '2px 6px', borderRadius: 4 }}
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  ) : null;
+
   return (
-    <div ref={ref} className={`relative ${className}`} data-testid={testId}>
+    <div ref={triggerRef} className={`relative ${className}`} data-testid={testId}>
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={handleOpen}
         className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
       >
         <span className={`truncate text-left ${allSelected ? 'text-muted-foreground' : 'text-slate-800'}`}>
@@ -88,67 +238,8 @@ export const MultiSelectDropdown = ({
         </div>
       </button>
 
-      {open && (
-        <div className="absolute z-[9999] mt-1 w-full min-w-[200px] rounded-md border bg-white shadow-lg" style={{ zIndex: 9999 }}>
-          {searchable && (
-            <div className="p-2 border-b">
-              <div className="relative">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <input
-                  type="text"
-                  className="w-full h-7 pl-7 pr-2 text-xs border rounded-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                  placeholder="Search..."
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  autoFocus
-                  onKeyDown={e => e.key === 'Escape' && setOpen(false)}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="max-h-[220px] overflow-y-auto p-1">
-            {/* Select All option */}
-            <button
-              type="button"
-              className={`w-full text-left px-2 py-1.5 rounded-sm text-sm flex items-center gap-2 ${allSelected ? 'bg-teal-50 text-teal-800 font-medium' : 'hover:bg-accent'}`}
-              onClick={selectAll}
-            >
-              <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${allSelected ? 'bg-teal-600 border-teal-600' : 'border-slate-300'}`}>
-                {allSelected && <Check className="w-3 h-3 text-white" />}
-              </div>
-              <span>{allLabel}</span>
-            </button>
-
-            {/* Individual options */}
-            {filtered.map(opt => {
-              const checked = isSelected(opt.value);
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`w-full text-left px-2 py-1.5 rounded-sm text-sm flex items-center gap-2 ${checked ? 'bg-blue-50 text-blue-800' : 'hover:bg-accent'}`}
-                  onClick={() => toggleValue(opt.value)}
-                >
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${checked ? 'bg-blue-600 border-blue-600' : 'border-slate-300'}`}>
-                    {checked && <Check className="w-3 h-3 text-white" />}
-                  </div>
-                  <span className="truncate">{opt.label}</span>
-                </button>
-              );
-            })}
-
-            {filtered.length === 0 && (
-              <p className="text-xs text-center text-muted-foreground py-3">No options found</p>
-            )}
-          </div>
-
-          <div className="border-t p-1.5 flex justify-between items-center">
-            <span className="text-[10px] text-slate-400">{selected.length ? `${selected.length} selected` : 'All selected'}</span>
-            <button type="button" className="text-[10px] text-slate-500 hover:text-slate-800" onClick={() => setOpen(false)}>Done</button>
-          </div>
-        </div>
-      )}
+      {/* Dropdown rendered via portal — completely outside parent DOM, bypasses overflow:hidden */}
+      {open && ReactDOM.createPortal(dropdown, document.body)}
     </div>
   );
 };
