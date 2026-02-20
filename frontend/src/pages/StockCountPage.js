@@ -283,66 +283,95 @@ const StockCountPage = () => {
 
   // ── List View ──
   return (
-    <div className="space-y-4" data-testid="stock-count-list">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">Physical Stock Count</h1>
-          <p className="text-sm text-slate-500">Count, compare and reconcile physical inventory</p>
-        </div>
-        <Button onClick={() => setView('create')} data-testid="new-count-btn">
-          <Plus className="w-4 h-4 mr-1" /> New Count
-        </Button>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#e0f2fe 50%,#f8fafc 100%)' }} data-testid="stock-count-list">
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
 
-      <div className="flex gap-3">
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[140px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="approved">Approved</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filterSite} onValueChange={setFilterSite}>
-          <SelectTrigger className="w-[180px]"><SelectValue placeholder="All Sites" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Sites</SelectItem>
-            {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
+        <FloatCard bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" accent="#059669" shadow="5,150,105">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#059669,#16a34a)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <ClipboardCheck style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Physical Stock Count</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Count, compare and reconcile physical inventory</p>
+              </div>
+            </div>
+            <button onClick={() => setView('create')} data-testid="new-count-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#059669,#16a34a)', border: 'none' }}>
+              <Plus style={{ width: 13, height: 13 }} />New Count
+            </button>
+          </div>
+        </FloatCard>
+
+        {/* Filters: Site (multi-select) + Status (single - only 4 options) */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
+            <div style={{ minWidth: 200 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Site</label>
+              <MultiSelectDropdown
+                options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
+                selected={filterSite ? [filterSite] : []}
+                onChange={v => { setFilterSite(v.length === 1 ? v[0] : ''); }}
+                placeholder="All Sites" allLabel="All Sites"
+                data-testid="filter-site"
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Status</label>
+              <Select value={filterStatus} onValueChange={v => { setFilterStatus(v); }}>
+                <SelectTrigger className="h-9 w-36" data-testid="filter-status"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="approved">Approved</SelectItem>
+                  <SelectItem value="rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <button onClick={loadSessions} data-testid="apply-stock-filters"
+              style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 8, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.2)', marginTop: 20 }}>
+              <Filter style={{ width: 13, height: 13 }} />Apply
+            </button>
+          </div>
+        </FloatCard>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: '#059669', animation: 'spin 1s linear infinite' }} /></div>
       ) : sessions.length === 0 ? (
-        <div className="text-center py-12 text-slate-400">
-          <PackageCheck className="w-10 h-10 mx-auto mb-2 opacity-50" />
-          <p>No stock count sessions found</p>
-        </div>
+        <FloatCard bg="linear-gradient(145deg,#f0fdf4,#e0f2fe)" accent="#059669" shadow="5,150,105">
+          <div style={{ textAlign: 'center', padding: '48px 20px' }}><PackageCheck style={{ width: 48, height: 48, color: '#94a3b8', margin: '0 auto 12px' }} /><p style={{ color: '#94a3b8' }}>No stock count sessions found</p></div>
+        </FloatCard>
       ) : (
-        <div className="space-y-2">
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#059669" shadow="5,150,105">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
           {sessions.map(s => (
-            <button key={s.id} onClick={() => openDetail(s)} className="w-full text-left bg-white border rounded-lg p-4 hover:shadow-md transition-all flex items-center gap-4" data-testid={`session-${s.id}`}>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-slate-900">{s.count_no}</span>
+            <button key={s.id} onClick={() => openDetail(s)}
+              style={{ width: '100%', textAlign: 'left', padding: '14px 16px', borderBottom: '1px solid rgba(5,150,105,0.06)', display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', background: 'none', border: 'none' }}
+              data-testid={`session-${s.id}`}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(5,150,105,0.04)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'none'}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontWeight: 700, color: '#0f172a', fontSize: 13 }}>{s.count_no}</span>
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(s.status)}`}>{s.status}</span>
                 </div>
-                <p className="text-sm text-slate-500 mt-0.5">{s.site_name} &middot; {s.count_date}</p>
+                <p style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>{s.site_name} · {s.count_date}</p>
               </div>
-              <div className="text-right flex-shrink-0">
-                <p className="text-sm text-slate-700">{s.total_items} items</p>
+              <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                <p style={{ fontSize: 12, color: '#334155' }}>{s.total_items} items</p>
                 {s.items_with_variance > 0 && (
-                  <p className="text-xs text-amber-600 flex items-center justify-end gap-1">
-                    <AlertTriangle className="w-3 h-3" /> {s.items_with_variance} variance
+                  <p style={{ fontSize: 10, color: '#ca8a04', display: 'flex', alignItems: 'center', gap: 3, justifyContent: 'flex-end' }}>
+                    <AlertTriangle style={{ width: 10, height: 10 }} /> {s.items_with_variance} variance
                   </p>
                 )}
               </div>
-              <ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0" />
+              <ChevronRight style={{ width: 16, height: 16, color: '#94a3b8', flexShrink: 0 }} />
             </button>
           ))}
-        </div>
+          </div>
+        </FloatCard>
+      )}
       )}
     </div>
   );
