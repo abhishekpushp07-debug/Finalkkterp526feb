@@ -1,7 +1,7 @@
 {
-  "run_at": "2026-02-20T14:43:14.666972+00:00",
-  "total": 90,
-  "passed": 90,
+  "run_at": "2026-02-20T14:44:50.068283+00:00",
+  "total": 93,
+  "passed": 93,
   "failed": 0,
   "rows": [
     {
@@ -654,6 +654,17 @@
       "notes": "Code inspection confirmed: loans.py uses db.loans_v2 exclusively"
     },
     {
+      "#": "B13-14-grep",
+      "ep": "STATIC: loans.py grep \u2014 loans_v2 used, db.loans(old)=0",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "grep /app/backend/routers/loans.py",
+      "http": 200,
+      "status": "PASS",
+      "notes": "old_loans_hits=0(must=0) loans_v2_hits=11(must>0)"
+    },
+    {
       "#": "B13-15",
       "ep": "ORACLE: interest uses loan_schedule_v2 (NOT interest_entries)",
       "canon": "\u2705",
@@ -663,6 +674,17 @@
       "http": 200,
       "status": "PASS",
       "notes": "Code inspection confirmed: loans.py uses db.loan_schedule_v2 for interest"
+    },
+    {
+      "#": "B13-15-grep",
+      "ep": "STATIC: loans.py grep \u2014 interest_entries NOT used (BANNED)",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "grep /app/backend/routers/loans.py",
+      "http": 200,
+      "status": "PASS",
+      "notes": "interest_entries_hits=0(must=0 \u2014 BANNED orphaned collection)"
     },
     {
       "#": "B14-01",
@@ -751,6 +773,17 @@
       "http": 200,
       "status": "PASS",
       "notes": "Code inspection confirmed: site_transfers.py uses db.site_transfers_v2"
+    },
+    {
+      "#": "B14-08-grep",
+      "ep": "STATIC: site_transfers.py grep \u2014 v2 used, old=0",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "grep /app/backend/routers/site_transfers.py",
+      "http": 200,
+      "status": "PASS",
+      "notes": "old_non_v2_hits=0(must=0) v2_hits=15(must>0)"
     },
     {
       "#": "B14-09",
