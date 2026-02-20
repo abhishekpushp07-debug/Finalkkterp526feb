@@ -93,43 +93,21 @@ const FDBGReportsPage = () => {
         </div>
       </FloatCard>
 
-        {/* ReportFilterPanel — Phase 2 */}
+        {/* ReportFilterPanel — Site + Date only (FD/BG are bank instruments, no party filter) */}
         <ReportFilterPanel
           sites={(sites || [])}
-          selectedSites={filters.site_ids_arr || (filters.site_ids ? [filters.site_ids] : [])}
-          onSitesChange={v => setFilters(f => ({...f, site_ids: v.join(','), site_ids_arr: v}))}
-          showParty={true}
-          selectedParty={filters.party_id || ''}
-          onPartyChange={v => setFilters(f => ({...f, party_id: v}))}
+          selectedSites={filters.site_ids ? filters.site_ids.split(',').filter(Boolean) : []}
+          onSitesChange={v => setFilters(f => ({...f, site_ids: v.join(',')}))}
+          showParty={false}
           showDate={true}
           dateFrom={filters.date_from}
           dateTo={filters.date_to}
           onDateFromChange={v => setFilters(f => ({...f, date_from: v}))}
           onDateToChange={v => setFilters(f => ({...f, date_to: v}))}
-          onApply={() => loadReport(active || activeReport)}
+          onApply={() => loadReport(active)}
           palette={PALETTE[6]}
-          testId="report-filter-panel"
+          testId="fdbg-report-filter-panel"
         />
-
-      <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
-        <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
-          <div style={{ minWidth: 160 }}>
-            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site</label>
-            <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.site_ids ? filters.site_ids.split(',').filter(Boolean) : []} onChange={v => setFilters(f => ({ ...f, site_ids: v.join(',') }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
-          </div>
-          <div>
-            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
-            <input type="date" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-          </div>
-          <div>
-            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
-            <input type="date" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-          </div>
-          <button onClick={() => loadReport(active)} data-testid="apply-filters-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PAL.accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PAL.shadow},0.08)`, border: `1px solid rgba(${PAL.shadow},0.2)`, marginTop: 20 }}>
-            <Filter style={{ width: 13, height: 13 }} />Apply
-          </button>
-        </div>
-      </FloatCard>
 
       {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
