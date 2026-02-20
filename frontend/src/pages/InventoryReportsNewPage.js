@@ -216,6 +216,7 @@ const InventoryReportsNewPage = () => {
         ))}
       </div>
       </div>
+    </div>
   );
 };
 
