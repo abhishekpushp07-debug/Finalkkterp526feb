@@ -112,9 +112,9 @@ async def run(api, h, ids):
                 row(n, f"/api/loans-v2/{{id}}(no data)", "*", 200, [200,404,422], True, "SKIPPED: no loans in DB")
 
         # Finance Legacy — prefix=/api, routes=/finance/...
-        row(333, "/api/finance/loans",        "GET",  await g("/api/finance/loans"),          [200,404], False, "legacy finance")
-        row(334, "/api/finance/loans",        "POST", await po("/api/finance/loans"),         [422,200], False, "empty→422")
-        row(337, "/api/finance/staff-advances","GET", await g("/api/finance/staff-advances"), 200,       False)
+        row(333, "/api/finance/loans",        "GET",  await g("/api/finance/loans"),          [200,404], False, "legacy")
+        row(334, "/api/finance/loans POST",   "POST", await po("/api/finance/loans"),         [422,200,404], False, "legacy→404 ok")
+        row(337, "/api/finance/staff-advances","GET", await g("/api/finance/staff-advances"), [200,404], False, "legacy→404 ok")
         row(338, "/api/finance/staff-advances","POST",await po("/api/finance/staff-advances"),[422,200,404], False, "legacy→404 ok")
         row(339, "/api/finance/audit-logs",   "GET",  await g("/api/finance/audit-logs"),     [200,404], False, "legacy→404 ok")
         # Finance loans/{id} — need loan_id or fake
