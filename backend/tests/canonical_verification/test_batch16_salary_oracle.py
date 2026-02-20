@@ -284,8 +284,7 @@ async def run(api, h, oracle):
 
 
 async def seed_deterministic_data():
-    """
-    Deterministic golden dataset seeded directly in this file (no external script).
+    """Deterministic golden dataset seeded directly in this file.
     Schema sourced from read-only inspection of salary_v2.py.
     10 staff × 3 months = 30 slips, 27 payments.
     Edge cases:
