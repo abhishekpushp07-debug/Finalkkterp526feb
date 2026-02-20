@@ -193,9 +193,7 @@ const PartiesPage = () => {
             </div>
 
           {loading ? (
-            <div className="flex items-center justify-center h-32">
-              <div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" />
-            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0' }}><div style={{ width: 28, height: 28, borderRadius: '50%', border: '3px solid rgba(37,99,235,0.2)', borderTopColor: '#2563eb', animation: 'spin 0.8s linear infinite' }} /></div>
           ) : filteredParties.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-12 h-12 mx-auto text-slate-300 mb-3" />
