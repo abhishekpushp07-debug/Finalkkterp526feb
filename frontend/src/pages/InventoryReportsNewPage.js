@@ -195,7 +195,8 @@ const InventoryReportsNewPage = () => {
   }
 
   return (
-    <div className="space-y-6" data-testid="inventory-reports-home">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }} data-testid="inventory-reports-home">
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Inventory Reports</h1>
         <p className="text-sm text-slate-500 mt-1">10 dynamic, filterable inventory reports</p>
