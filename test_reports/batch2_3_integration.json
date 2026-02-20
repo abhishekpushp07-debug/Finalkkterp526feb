@@ -1,0 +1,242 @@
+{
+  "run_at": "2026-02-20T08:15:26.621574+00:00",
+  "total": 21,
+  "passed": 16,
+  "failed": 1,
+  "known_issues": 4,
+  "batch2": [
+    {
+      "#": 11,
+      "endpoint": "/people/party-summary",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u274c",
+      "source": "bills.grand_total+OB",
+      "http": 200,
+      "status": "KNOWN_ISSUE",
+      "notes": "tb=0 sum=0 brk=OK [flag=C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2 [OFF]]"
+    },
+    {
+      "#": 12,
+      "endpoint": "/people/transactions",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "bills.grand_total+payments (register)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "rows=0 [transfers in register=OK by user decision]"
+    },
+    {
+      "#": 13,
+      "endpoint": "/people/staff-advance",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_payments (FROZEN)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "api=0 can=0 sum=0"
+    },
+    {
+      "#": 14,
+      "endpoint": "/people/labour-subcontract",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u274c",
+      "source": "bills.grand_total+OB",
+      "http": 200,
+      "status": "KNOWN_ISSUE",
+      "notes": "rows=0 ob=present [flag=C4_LABOUR_EXCLUDE_TRANSFERS_V2 [OFF]]"
+    },
+    {
+      "#": 15,
+      "endpoint": "/people/lender-interest",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "loan_schedule_v2 (FROZEN)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "api=0.00 can=0.00 sum=0.00"
+    },
+    {
+      "#": 16,
+      "endpoint": "/company/money-summary",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u274c",
+      "source": "govt_receipts.net_amount",
+      "http": 200,
+      "status": "KNOWN_ISSUE",
+      "notes": "recv=0 can=0 [flag=D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2 [OFF]]"
+    },
+    {
+      "#": 17,
+      "endpoint": "/company/gross-profit",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "profit_engine",
+      "http": 200,
+      "status": "PASS",
+      "notes": "rev=0 can=0 gp=0"
+    },
+    {
+      "#": 18,
+      "endpoint": "/company/net-profit",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "profit_engine (GOLD STANDARD)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "np=0 can=0"
+    },
+    {
+      "#": "18d",
+      "endpoint": "/company/net-profit?debug=1",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "debug mode proof",
+      "http": 200,
+      "status": "PASS",
+      "notes": "recon_diff=0.0 oh_diff=0.0 canonical_sources=8"
+    },
+    {
+      "#": 19,
+      "endpoint": "/company/where-money-went",
+      "canon": "\u274c",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "all canonical sources incl salary_payments",
+      "http": 200,
+      "status": "FAIL",
+      "notes": "gt=0 sum=0 sal=MISSING"
+    },
+    {
+      "#": 20,
+      "endpoint": "/company/cashflow",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "net_receipts + other_income + canonical payments",
+      "http": 200,
+      "status": "PASS",
+      "notes": "in=0 can_rev=0 net=0"
+    }
+  ],
+  "batch3": [
+    {
+      "#": 21,
+      "endpoint": "/payments/summary",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "payments.amount",
+      "http": 200,
+      "status": "PASS",
+      "notes": "api=0 can=0 bank+cash=0"
+    },
+    {
+      "#": 22,
+      "endpoint": "/payments/by-bank",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "payments.amount by bank",
+      "http": 200,
+      "status": "PASS",
+      "notes": "rows=0"
+    },
+    {
+      "#": 23,
+      "endpoint": "/payments/by-party-type",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "payments.amount by party_type",
+      "http": 200,
+      "status": "PASS",
+      "notes": "sum_types=0 can=0"
+    },
+    {
+      "#": 24,
+      "endpoint": "/payments/due-vs-paid",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u274c",
+      "source": "bills.grand_total+OB",
+      "http": 200,
+      "status": "KNOWN_ISSUE",
+      "notes": "due=0 paid=0 [flag=E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2 [OFF]]"
+    },
+    {
+      "#": 25,
+      "endpoint": "/payments/recent",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "payments (recent list)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "rows=0"
+    },
+    {
+      "#": 26,
+      "endpoint": "/company/detailed-analysis",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "profit_engine",
+      "http": 200,
+      "status": "PASS",
+      "notes": "33 KPIs (need >=30)"
+    },
+    {
+      "#": 27,
+      "endpoint": "/reports/financial/summary",
+      "canon": "\u26a0\ufe0fN/A",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "profit_engine",
+      "http": 200,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 28,
+      "endpoint": "/reports/financial/bills-analysis",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "bills.grand_total excl transfers (all-time)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "ext=0 xfr=0 can=0"
+    },
+    {
+      "#": 29,
+      "endpoint": "/reports/financial/payments-analysis",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "payments.amount",
+      "http": 200,
+      "status": "PASS",
+      "notes": "api=0 can=0"
+    },
+    {
+      "#": 30,
+      "endpoint": "/reports/financial/receipts-analysis",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u26a0\ufe0fN/A",
+      "source": "govt_receipts.net_amount",
+      "http": 200,
+      "status": "PASS",
+      "notes": "api=0 can=0"
+    }
+  ]
+}
