@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T18:57:08.046282+00:00",
-  "baseline_at": "2026-02-20T18:17:15.858904+00:00",
+  "run_at": "2026-02-20T18:57:31.376318+00:00",
+  "baseline_at": "2026-02-20T18:57:25.058637+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -144,12 +144,10 @@
     },
     {
       "page": "P2ReportsPage.js",
-      "status": "FAIL",
-      "violations": [
-        "REMOVED query param keys: ['party_type']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "f37e6ea07c14255f",
-      "baseline_hash": "e8fc3614b963fae4"
+      "baseline_hash": "f37e6ea07c14255f"
     },
     {
       "page": "WP_ReportsPage.js",
@@ -160,12 +158,10 @@
     },
     {
       "page": "ReportsCenterPage.js",
-      "status": "FAIL",
-      "violations": [
-        "REMOVED endpoints: ['/api/masters/smart/parties']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "7f2365311f8cd464",
-      "baseline_hash": "8ab9767486f76d48"
+      "baseline_hash": "7f2365311f8cd464"
     },
     {
       "page": "CheckingPage.js",
