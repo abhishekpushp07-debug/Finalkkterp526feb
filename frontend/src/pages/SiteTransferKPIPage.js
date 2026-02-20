@@ -194,58 +194,21 @@ const SiteTransferKPIPage = () => {
             </div>
             <div>
               <label className="text-[10px] text-slate-500 block mb-1">Source Site</label>
-              <Select value={filters.source_site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, source_site_id: v === 'all' ? '' : v }))}>
-                <SelectTrigger className="h-8 text-xs" data-testid="filter-source-site"><SelectValue placeholder="All" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Sites</SelectItem>
-                  {filterOpts.sites.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-[10px] text-slate-500 block mb-1">Destination Site</label>
-              <Select value={filters.dest_site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, dest_site_id: v === 'all' ? '' : v }))}>
-                <SelectTrigger className="h-8 text-xs" data-testid="filter-dest-site"><SelectValue placeholder="All" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Sites</SelectItem>
-                  {filterOpts.sites.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-[10px] text-slate-500 block mb-1">Item</label>
-              <Select value={filters.item_name || 'all'} onValueChange={v => setFilters(f => ({ ...f, item_name: v === 'all' ? '' : v }))}>
-                <SelectTrigger className="h-8 text-xs" data-testid="filter-item"><SelectValue placeholder="All Items" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Items</SelectItem>
-                  {filterOpts.items.map(i => <SelectItem key={i.value} value={i.value}>{i.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-[10px] text-slate-500 block mb-1">Status</label>
-              <Select value={filters.status || 'all'} onValueChange={v => setFilters(f => ({ ...f, status: v === 'all' ? '' : v }))}>
-                <SelectTrigger className="h-8 text-xs" data-testid="filter-status"><SelectValue placeholder="All" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  {filterOpts.statuses.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
             </div>
           </div>
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={clearFilters} data-testid="clear-filters-btn">
-              <X className="w-3 h-3 mr-1" />Clear All
-            </Button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+            <button style={{ display: 'flex', alignItems: 'center', gap: 5, height: 32, padding: '0 12px', fontSize: 11, fontWeight: 700, color: '#e11d48', borderRadius: 8, cursor: 'pointer', background: 'rgba(225,29,72,0.06)', border: '1px solid rgba(225,29,72,0.15)' }} onClick={clearFilters} data-testid="clear-filters-btn">
+              <X style={{ width: 12, height: 12 }} />Clear All
+            </button>
             {activeKPI && (
-              <Button size="sm" className="h-7 text-xs bg-teal-600 hover:bg-teal-700" onClick={() => loadKPI(activeKPI)} data-testid="apply-filters-btn">
-                <RefreshCw className="w-3 h-3 mr-1" />Apply & Refresh
-              </Button>
+              <button style={{ display: 'flex', alignItems: 'center', gap: 5, height: 32, padding: '0 12px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 8, cursor: 'pointer', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none' }} onClick={() => loadKPI(activeKPI)} data-testid="apply-filters-btn">
+                <RefreshCw style={{ width: 12, height: 12 }} />Apply
+              </button>
             )}
           </div>
         </div>
       )}
-    </div>
+    </FloatCard>
   );
 
   // ── KPI DETAIL VIEW ──
