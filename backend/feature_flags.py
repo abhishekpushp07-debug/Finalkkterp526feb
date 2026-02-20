@@ -56,9 +56,9 @@ FLAG_REGISTRY: dict = {
     "D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2": ("DISABLED", "D1: exclude site_transfer_bill from company money summary billed/due", "2025-12-01"),
     "E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2":     ("DISABLED", "E4: exclude site_transfer_bill from due-vs-paid bills query", "2025-12-01"),
     # ── Batch 4-6 Fixes: R78, R88, R90 grand_total (default DISABLED) ──────────
-    "R78_TRANSACTION_SUMMARY_GRAND_TOTAL_V2":  ("DISABLED", "R78: transaction_summary bill amounts use grand_total", "2025-12-01"),
-    "R88_KPI_DASHBOARD_GRAND_TOTAL_V2":        ("DISABLED", "R88: kpi_dashboard cost uses grand_total + salary excluded from DK", "2025-12-01"),
-    "R90_OPS_SUMMARY_GRAND_TOTAL_V2":          ("DISABLED", "R90: operations_summary total_billed uses grand_total + excl transfers", "2025-12-01"),
+    "R78_TRANSACTION_SUMMARY_GRAND_TOTAL_V2":  ("ENABLED",  "R78: transaction_summary bill amounts use grand_total (already live)", "2025-12-01"),
+    "R88_KPI_DASHBOARD_GRAND_TOTAL_V2":        ("ENABLED",  "R88: kpi_dashboard cost uses grand_total + salary excluded from DK (already live)", "2025-12-01"),
+    "R90_OPS_SUMMARY_GRAND_TOTAL_V2":          ("ENABLED",  "R90: operations_summary total_billed uses grand_total + excl transfers (already live)", "2025-12-01"),
     "A5_UNCHECKED_EXCLUDE_TRANSFERS_V2":     ("DISABLED", "A5: exclude site_transfer_bill from unchecked list (no external dues from transfers)", "2025-12-01"),
     "B4_SITE_DUE_EXCLUDE_TRANSFERS_V2":      ("DISABLED", "B4: exclude site_transfer_bill from site due snapshot (destination records income auto)", "2025-12-01"),
     # ── Global kill switch ──────────────────────────────────────────────────────
