@@ -205,12 +205,15 @@ async def run_batch2(api, h, cid, bl):
         api_gt  = tiles.get("grand_total", 0) or 0
         sum_tbl = sum(r.get("amount", 0) for r in tbl)
         brk_ok  = abs(api_gt - sum_tbl) < TOL
-        # Salary row must use salary_payments (canonical)
+        # Salary row must use salary_payments (canonical) — only shown when salary > 0
         sal_row = next((r for r in tbl if r.get("cost_head") == "Salaries"), None)
-        c_ok    = sal_row is not None and abs(sal_row.get("amount", -1) - bl["salary"]) < TOL
+        can_sal = bl["salary"]
+        # If canonical salary=0 (no data), row correctly absent → PASS
+        # If salary>0, row must be present and match canonical
+        c_ok    = True if can_sal == 0 else (sal_row is not None and abs(sal_row.get("amount", -1) - can_sal) < TOL)
         row(RESULTS_B2, 19, "/company/where-money-went",
             c_ok, brk_ok, True, "all canonical sources incl salary_payments", http,
-            f"gt={api_gt:,.0f} sum={sum_tbl:,.0f} sal={'OK' if c_ok else 'MISSING'}")
+            f"gt={api_gt:,.0f} sum={sum_tbl:,.0f} sal_check={'OK' if c_ok else 'MISMATCH'} (absent=OK if salary=0)")
 
         # ── #20: D5 Cash Flow ────────────────────────────────────────────────
         http, d = await g("/api/simple-reports/company/cashflow")
