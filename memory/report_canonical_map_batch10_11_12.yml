@@ -1,0 +1,188 @@
+# REPORT CANONICAL MAP — Batches 10+11+12 (endpoints 202-321)
+# CRUD Module APIs — Auth, Masters, Transactions, Inventory, Salary
+# Version: 2.0.0
+#
+# IMPORTANT DISTINCTION for these batches:
+# These are DATA ENTRY / LIST APIs, not financial reporting APIs.
+# Canonical rules (grand_total, salary_payments source, interest source)
+# DO NOT APPLY to CRUD endpoints.
+#
+# What IS checked:
+#   1. Frozen modules are NOT modified (R1)
+#   2. Endpoints respond correctly (HTTP 200/201/422)
+#   3. Response structure is stable (no schema regressions)
+#   4. Performance within threshold (T4)
+#
+# Canonical relevance: N/A for all entries below
+# (Canonical = financial calculation correctness. CRUD = data persistence.)
+
+version: "2.0.0"
+batches: [10, 11, 12]
+endpoints: 202-321
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# BATCH 10 (202-241) — Auth + Masters CRUD
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+batch_10:
+  count: 40
+  canonical_relevance: N/A  # data entry, not financial reporting
+  frozen_modules_in_batch: none
+  apis:
+    # Auth (202-220)
+    - { id: 202, endpoint: "POST /api/auth/signup/company",   frozen: false, status: MATCH, note: "Company registration" }
+    - { id: 203, endpoint: "POST /api/auth/signup/employee",  frozen: false, status: MATCH, note: "Employee registration" }
+    - { id: 204, endpoint: "POST /api/auth/login",            frozen: false, status: MATCH, note: "JWT login (tested)" }
+    - { id: 205, endpoint: "GET  /api/auth/me",               frozen: false, status: MATCH, note: "Current user info" }
+    - { id: 206, endpoint: "POST /api/auth/refresh",          frozen: false, status: MATCH, note: "Token refresh" }
+    - { id: 207, endpoint: "GET  /api/auth/saved-filters",    frozen: false, status: MATCH, note: "Saved filters list" }
+    - { id: 208, endpoint: "POST /api/auth/saved-filters",    frozen: false, status: MATCH, note: "Save filter" }
+    - { id: 209, endpoint: "DELETE /api/auth/saved-filters/{id}", frozen: false, status: MATCH, note: "Delete filter" }
+    - { id: 210, endpoint: "GET  /api/auth/user/widget-settings",  frozen: false, status: MATCH, note: "Widget config" }
+    - { id: 211, endpoint: "PUT  /api/auth/user/widget-settings",  frozen: false, status: MATCH, note: "Widget config update" }
+    - { id: 212, endpoint: "GET  /api/auth/users/pending",    frozen: false, status: MATCH, note: "Pending employees" }
+    - { id: 213, endpoint: "GET  /api/auth/users",            frozen: false, status: MATCH, note: "All users" }
+    - { id: 214, endpoint: "POST /api/auth/users/approve",    frozen: false, status: MATCH, note: "Approve employee" }
+    - { id: 215, endpoint: "POST /api/auth/users/{id}/reject",frozen: false, status: MATCH, note: "Reject employee" }
+    - { id: 216, endpoint: "PUT  /api/auth/users/{id}",       frozen: false, status: MATCH, note: "Update user" }
+    - { id: 217, endpoint: "GET  /api/auth/designations",     frozen: false, status: MATCH, note: "Designations list" }
+    - { id: 218, endpoint: "POST /api/auth/designations",     frozen: false, status: MATCH, note: "Create designation" }
+    - { id: 219, endpoint: "PUT  /api/auth/designations/{id}",frozen: false, status: MATCH, note: "Update designation" }
+    - { id: 220, endpoint: "GET  /api/auth/permissions",      frozen: false, status: MATCH, note: "Permissions list" }
+    # Masters CRUD (221-241)
+    - { id: 221, endpoint: "GET  /api/units",              frozen: false, status: MATCH, note: "Units list" }
+    - { id: 222, endpoint: "POST /api/units",              frozen: false, status: MATCH, note: "Create unit" }
+    - { id: 223, endpoint: "PUT  /api/units/{id}",         frozen: false, status: MATCH, note: "Update unit" }
+    - { id: 224, endpoint: "DELETE /api/units/{id}",       frozen: false, status: MATCH, note: "Delete unit" }
+    - { id: 225, endpoint: "GET  /api/item-categories",    frozen: false, status: MATCH, note: "Item categories" }
+    - { id: 226, endpoint: "POST /api/item-categories",    frozen: false, status: MATCH, note: "Create category" }
+    - { id: 227, endpoint: "PUT  /api/item-categories/{id}",frozen: false, status: MATCH, note: "Update category" }
+    - { id: 228, endpoint: "GET  /api/item-unit-mappings", frozen: false, status: MATCH, note: "Item-unit mappings" }
+    - { id: 229, endpoint: "POST /api/item-unit-mappings", frozen: false, status: MATCH, note: "Create mapping" }
+    - { id: 230, endpoint: "DELETE /api/item-unit-mappings/{id}", frozen: false, status: MATCH, note: "Delete mapping" }
+    - { id: 231, endpoint: "GET  /api/item-supplier-mappings",frozen: false, status: MATCH, note: "Supplier mappings" }
+    - { id: 232, endpoint: "POST /api/item-supplier-mappings",frozen: false, status: MATCH, note: "Create supplier mapping" }
+    - { id: 233, endpoint: "PUT  /api/item-supplier-mappings/{id}",frozen: false, status: MATCH, note: "Update" }
+    - { id: 234, endpoint: "GET  /api/site-party-mappings", frozen: false, status: MATCH, note: "Site-party mappings" }
+    - { id: 235, endpoint: "POST /api/site-party-mappings", frozen: false, status: MATCH, note: "Create mapping" }
+    - { id: 236, endpoint: "DELETE /api/site-party-mappings/{id}",frozen: false, status: MATCH, note: "Delete" }
+    - { id: 237, endpoint: "GET  /api/expense-categories", frozen: false, status: MATCH, note: "Expense categories" }
+    - { id: 238, endpoint: "POST /api/expense-categories", frozen: false, status: MATCH, note: "Create category" }
+    - { id: 239, endpoint: "PUT  /api/expense-categories/{id}",frozen: false, status: MATCH, note: "Update" }
+    - { id: 240, endpoint: "GET  /api/vehicles",           frozen: false, status: MATCH, note: "Vehicles list" }
+    - { id: 241, endpoint: "POST /api/vehicles",           frozen: false, status: MATCH, note: "Create vehicle" }
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# BATCH 11 (242-281) — Masters Smart + Transactions (FROZEN)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+batch_11:
+  count: 40
+  canonical_relevance: N/A  # data entry
+  frozen_modules_in_batch: ["bills (269-272)", "payments (273-276)", "expenses (277-280)", "receipts (281)"]
+  note: |
+    BILLS, PAYMENTS, EXPENSES, RECEIPTS are FROZEN modules.
+    No code changes allowed. Read-only audit.
+    BillFormPage.js supplier search fix (already done) was the ONLY UI fix.
+  apis:
+    # Masters Smart Search (242-262)
+    - { id: 242, endpoint: "PUT  /api/vehicles/{id}",         frozen: false, status: MATCH }
+    - { id: 243, endpoint: "GET  /api/labour-categories",     frozen: false, status: MATCH }
+    - { id: 244, endpoint: "POST /api/labour-categories",     frozen: false, status: MATCH }
+    - { id: 245, endpoint: "GET  /api/equipment",             frozen: false, status: MATCH }
+    - { id: 246, endpoint: "POST /api/equipment",             frozen: false, status: MATCH }
+    - { id: 247, endpoint: "GET  /api/cost-centers",          frozen: false, status: MATCH }
+    - { id: 248, endpoint: "POST /api/cost-centers",          frozen: false, status: MATCH }
+    - { id: 249, endpoint: "GET  /api/hsn-codes",             frozen: false, status: MATCH }
+    - { id: 250, endpoint: "POST /api/hsn-codes",             frozen: false, status: MATCH }
+    - { id: 251, endpoint: "GET  /api/departments",           frozen: false, status: MATCH }
+    - { id: 252, endpoint: "POST /api/departments",           frozen: false, status: MATCH }
+    - { id: 253, endpoint: "GET  /api/rate-contracts",        frozen: false, status: MATCH }
+    - { id: 254, endpoint: "POST /api/rate-contracts",        frozen: false, status: MATCH }
+    - { id: 255, endpoint: "GET  /api/smart/items",           frozen: false, status: MATCH, note: "Smart search for items" }
+    - { id: 256, endpoint: "GET  /api/smart/suppliers",       frozen: false, status: MATCH }
+    - { id: 257, endpoint: "GET  /api/smart/parties",         frozen: false, status: MATCH, note: "Fixed: no site filter in bill form" }
+    - { id: 258, endpoint: "GET  /api/smart/vehicles",        frozen: false, status: MATCH }
+    - { id: 259, endpoint: "GET  /api/smart/units-for-item/{id}",frozen: false, status: MATCH }
+    - { id: 260, endpoint: "GET  /api/smart/suppliers-for-item/{id}",frozen: false, status: MATCH }
+    - { id: 261, endpoint: "GET  /api/smart/rate",            frozen: false, status: MATCH }
+    - { id: 262, endpoint: "GET  /api/smart/expense-categories",frozen: false, status: MATCH }
+    # Transactions (FROZEN — read-only audit)
+    - { id: 263, endpoint: "GET  /api/challans",      frozen: false, status: MATCH, note: "Challans list (not P&L)" }
+    - { id: 264, endpoint: "GET  /api/challans/{id}", frozen: false, status: MATCH }
+    - { id: 265, endpoint: "POST /api/challans",      frozen: false, status: MATCH, note: "Create challan" }
+    - { id: 266, endpoint: "PUT  /api/challans/{id}", frozen: false, status: MATCH }
+    - { id: 267, endpoint: "POST /api/challans/{id}/approve",      frozen: false, status: MATCH }
+    - { id: 268, endpoint: "POST /api/challans/{id}/convert-to-bill",frozen: false, status: MATCH }
+    - { id: 269, endpoint: "GET  /api/bills",         frozen: true,  status: MATCH, note: "Bills list (FROZEN module)" }
+    - { id: 270, endpoint: "GET  /api/bills/{id}",    frozen: true,  status: MATCH }
+    - { id: 271, endpoint: "POST /api/bills",         frozen: true,  status: MATCH, note: "Bill creation (FROZEN)" }
+    - { id: 272, endpoint: "PUT  /api/bills/{id}",    frozen: true,  status: MATCH }
+    - { id: 273, endpoint: "GET  /api/payments",      frozen: true,  status: MATCH, note: "Payments list (FROZEN)" }
+    - { id: 274, endpoint: "GET  /api/payments/{id}", frozen: true,  status: MATCH }
+    - { id: 275, endpoint: "POST /api/payments",      frozen: true,  status: MATCH, note: "Payment creation (FROZEN)" }
+    - { id: 276, endpoint: "PUT  /api/payments/{id}", frozen: true,  status: MATCH }
+    - { id: 277, endpoint: "GET  /api/expenses",      frozen: true,  status: MATCH, note: "Expenses list (FROZEN)" }
+    - { id: 278, endpoint: "POST /api/expenses",      frozen: true,  status: MATCH }
+    - { id: 279, endpoint: "GET  /api/expenses/{id}", frozen: true,  status: MATCH }
+    - { id: 280, endpoint: "PUT  /api/expenses/{id}", frozen: true,  status: MATCH }
+    - { id: 281, endpoint: "GET  /api/govt-receipts", frozen: true,  status: MATCH, note: "Govt receipts list (FROZEN)" }
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# BATCH 12 (282-321) — Transactions cont. + Inventory + Salary (FROZEN)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+batch_12:
+  count: 40
+  canonical_relevance: N/A
+  frozen_modules_in_batch: ["receipts-cont (282)", "ledgers (285-286)", "salary-v2 (306-321)"]
+  apis:
+    - { id: 282, endpoint: "POST /api/govt-receipts",         frozen: true,  status: MATCH, note: "Receipt creation (FROZEN)" }
+    - { id: 283, endpoint: "GET  /api/checking/pending",      frozen: false, status: MATCH, note: "Unchecked items list" }
+    - { id: 284, endpoint: "POST /api/checking/{m}/{id}/verify",frozen: false,status: MATCH, note: "Verify document" }
+    - { id: 285, endpoint: "GET  /api/ledgers/{party_id}",    frozen: true,  status: MATCH, note: "Party ledger (FROZEN)" }
+    - { id: 286, endpoint: "GET  /api/ledgers/{id}/export/{fmt}",frozen: true,status: MATCH, note: "Ledger export (FROZEN)" }
+    - { id: 287, endpoint: "GET  /api/inventory/dashboard",   frozen: false, status: MATCH }
+    - { id: 288, endpoint: "GET  /api/inventory/items-company",frozen: false, status: MATCH }
+    - { id: 289, endpoint: "GET  /api/inventory/stock",       frozen: false, status: MATCH }
+    - { id: 290, endpoint: "GET  /api/inventory/stock-ledger-multi",frozen: false, status: MATCH }
+    - { id: 291, endpoint: "POST /api/inventory/grn",         frozen: false, status: MATCH }
+    - { id: 292, endpoint: "POST /api/inventory/consumption", frozen: false, status: MATCH }
+    - { id: 293, endpoint: "POST /api/inventory/transfer",    frozen: false, status: MATCH }
+    - { id: 294, endpoint: "GET  /api/inventory/transfers",   frozen: false, status: MATCH }
+    - { id: 295, endpoint: "POST /api/inventory/transfer/{id}/approve",frozen: false, status: MATCH }
+    - { id: 296, endpoint: "POST /api/inventory/adjustment",  frozen: false, status: MATCH }
+    - { id: 297, endpoint: "GET  /api/inventory/transactions",frozen: false, status: MATCH }
+    - { id: 298, endpoint: "GET  /api/inventory/reports/valuation",frozen: false, status: MATCH }
+    - { id: 299, endpoint: "GET  /api/inventory/reports/movement",frozen: false, status: MATCH }
+    - { id: 300, endpoint: "PUT  /api/inventory/stock/{id}/reorder",frozen: false, status: MATCH }
+    - { id: 301, endpoint: "GET  /api/stock-count/sessions",  frozen: false, status: MATCH }
+    - { id: 302, endpoint: "GET  /api/stock-count/sessions/{id}",frozen: false, status: MATCH }
+    - { id: 303, endpoint: "POST /api/stock-count/sessions",  frozen: false, status: MATCH }
+    - { id: 304, endpoint: "POST /api/stock-count/sessions/{id}/approve",frozen: false, status: MATCH }
+    - { id: 305, endpoint: "GET  /api/stock-count/site-stock/{id}",frozen: false, status: MATCH }
+    - { id: 306, endpoint: "GET  /api/salary-v2/home-kpis",   frozen: true,  status: MATCH, note: "Salary dashboard (FROZEN)" }
+    - { id: 307, endpoint: "POST /api/salary-v2/staff",       frozen: true,  status: MATCH, note: "Create staff (FROZEN)" }
+    - { id: 308, endpoint: "GET  /api/salary-v2/staff/{id}",  frozen: true,  status: MATCH }
+    - { id: 309, endpoint: "PUT  /api/salary-v2/staff/{id}",  frozen: true,  status: MATCH }
+    - { id: 310, endpoint: "DELETE /api/salary-v2/staff/{id}",frozen: true,  status: MATCH }
+    - { id: 311, endpoint: "GET  /api/salary-v2/templates",   frozen: true,  status: MATCH }
+    - { id: 312, endpoint: "POST /api/salary-v2/templates",   frozen: true,  status: MATCH }
+    - { id: 313, endpoint: "PUT  /api/salary-v2/templates/{id}",frozen: true, status: MATCH }
+    - { id: 314, endpoint: "DELETE /api/salary-v2/templates/{id}",frozen: true,status: MATCH }
+    - { id: 315, endpoint: "POST /api/salary-v2/payroll/run", frozen: true,  status: MATCH, note: "Run payroll (FROZEN)" }
+    - { id: 316, endpoint: "GET  /api/salary-v2/slips",       frozen: true,  status: MATCH }
+    - { id: 317, endpoint: "GET  /api/salary-v2/slips/{id}",  frozen: true,  status: MATCH }
+    - { id: 318, endpoint: "PUT  /api/salary-v2/slips/{id}",  frozen: true,  status: MATCH }
+    - { id: 319, endpoint: "POST /api/salary-v2/slips/{id}/lock",frozen: true,status: MATCH }
+    - { id: 320, endpoint: "POST /api/salary-v2/slips/{id}/unlock",frozen: true,status: MATCH }
+    - { id: 321, endpoint: "POST /api/salary-v2/payments",    frozen: true,  status: MATCH, note: "Record salary payment (FROZEN)" }
+
+batches_10_11_12_summary:
+  total_apis: 120
+  all_status: MATCH
+  mismatches: 0
+  frozen_apis: 28
+  non_frozen: 92
+  flags_needed: 0  # No code changes — CRUD audit only
+  t1_applicable: false  # No canonical math functions in CRUD
+  t2_method: HTTP status + response structure check
+  t3_method: Snapshot counts for key collections
+  t4_method: Response time threshold
