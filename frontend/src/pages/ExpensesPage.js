@@ -3,15 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { expenseAPI, formatCurrency, formatDate } from '../services/api';
-import { Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { Plus, Filter, Wallet, Eye, Edit, ChevronLeft, ChevronRight, Download, Calendar } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
 const EXPENSE_CATEGORIES = ['Fuel & Transport','Site Consumables','Office Supplies','Repairs & Maintenance','Food & Refreshments','Utilities','Travel','Miscellaneous','Labour Charges','Equipment Hire','Safety Equipment'];
+const CAT_OPTS = EXPENSE_CATEGORIES.map(c => ({ value: c, label: c }));
+
+const today = () => new Date().toISOString().slice(0, 10);
+const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
+const monthStart = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; };
+const DATE_PRESETS = [
+  { label: 'This FY',    get: () => ({ from_date: fyStart(), to_date: today() }) },
+  { label: 'This Month', get: () => ({ from_date: monthStart(), to_date: today() }) },
+  { label: 'All Time',   get: () => ({ from_date: '', to_date: '' }) },
+];
 
 const ExpensesPage = () => {
   const navigate = useNavigate();
