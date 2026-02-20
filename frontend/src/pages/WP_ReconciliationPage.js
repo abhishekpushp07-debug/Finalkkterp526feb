@@ -36,7 +36,7 @@ const WP_ReconciliationPage = () => {
   };
 
   return (
-    <div className="space-y-4 animate-slide-in max-w-5xl" data-testid="wp-reconciliation">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }} data-testid="wp-reconciliation">
       <div className="flex items-center gap-3 page-header">
         <Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-xl font-bold text-slate-900">Reconciliation</h1><p className="text-sm text-slate-500">Match achieved materials to inventory</p></div>

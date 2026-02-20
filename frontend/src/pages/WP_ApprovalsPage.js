@@ -25,7 +25,7 @@ const WP_ApprovalsPage = () => {
   };
 
   return (
-    <div className="space-y-4 animate-slide-in max-w-4xl" data-testid="wp-approvals">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }} data-testid="wp-approvals">
       <div className="flex items-center gap-3"><Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-xl font-bold text-slate-900">WP Approvals</h1><p className="text-sm text-slate-500">{approvals.length} pending</p></div></div>
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : approvals.length === 0 ? (
