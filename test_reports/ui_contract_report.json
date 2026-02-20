@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T20:31:21.504070+00:00",
-  "baseline_at": "2026-02-20T20:18:29.097698+00:00",
+  "run_at": "2026-02-20T20:34:00.515524+00:00",
+  "baseline_at": "2026-02-20T20:32:05.929658+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -134,6 +134,181 @@
       "violations": [],
       "current_hash": "c35f84b8a18cb399",
       "baseline_hash": "c35f84b8a18cb399"
+    },
+    {
+      "page": "WalletSetupPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "ae06028b2b11d738",
+      "baseline_hash": "ae06028b2b11d738"
+    },
+    {
+      "page": "WP_TemplatePage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "482afad2b23cd560",
+      "baseline_hash": "482afad2b23cd560"
+    },
+    {
+      "page": "ReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "686af9f4888eb0e8",
+      "baseline_hash": "686af9f4888eb0e8"
+    },
+    {
+      "page": "InventoryReportsNewPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "d103bced87cda2e3",
+      "baseline_hash": "d103bced87cda2e3"
+    },
+    {
+      "page": "ProjectsSitesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "BanksPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "BackupPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f3bc1f3e4b71ef70",
+      "baseline_hash": "f3bc1f3e4b71ef70"
+    },
+    {
+      "page": "TransferFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "SiteTransferFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "111b5069fb2549a3",
+      "baseline_hash": "111b5069fb2549a3"
+    },
+    {
+      "page": "ReceiptFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "P2DealFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "cc71128e54990b8d",
+      "baseline_hash": "cc71128e54990b8d"
+    },
+    {
+      "page": "GRNFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "31184a595ec513d6",
+      "baseline_hash": "31184a595ec513d6"
+    },
+    {
+      "page": "ExpenseFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "ConsumptionFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "AdjustmentFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f177e27aa61ac4f5",
+      "baseline_hash": "f177e27aa61ac4f5"
+    },
+    {
+      "page": "PaymentFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "6d2b5fb53aaac4e2",
+      "baseline_hash": "6d2b5fb53aaac4e2"
+    },
+    {
+      "page": "ChallanFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "e35933dabdc17473",
+      "baseline_hash": "e35933dabdc17473"
+    },
+    {
+      "page": "BillFormPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "e35933dabdc17473",
+      "baseline_hash": "e35933dabdc17473"
+    },
+    {
+      "page": "WP_StageDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "ec3e483ff66818bb",
+      "baseline_hash": "ec3e483ff66818bb"
+    },
+    {
+      "page": "SiteTransferDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "ea0bda0f04aeb19c",
+      "baseline_hash": "ea0bda0f04aeb19c"
+    },
+    {
+      "page": "P2DealDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "8763289e770145ef",
+      "baseline_hash": "8763289e770145ef"
+    },
+    {
+      "page": "ExpenseDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "PaymentDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "ChallanDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "BillDetailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
     },
     {
       "page": "WP_MaterialPlanningPage.js",
