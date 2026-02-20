@@ -342,8 +342,10 @@ async def run_b12(api, h, cid, s):
     print(f"  Oracle: stock_items={db_stock_count} transactions={db_txn_count} transfers={db_xfer_count} sessions={db_session_count}")
 
     http, d = await g("/api/inventory/dashboard")
-    run.row("B12-01", "/api/inventory/dashboard", d.get("summary") is not None or d.get("kpis") is not None, True, None,
-            "inventory_stock (summary)", http)
+    # inventory/dashboard returns: sites, total_items, total_value, total_qty, recent_transactions
+    has_data = d.get("total_items") is not None or d.get("sites") is not None
+    run.row("B12-01", "/api/inventory/dashboard", has_data, True, None,
+            "inventory_stock (summary)", http, f"total_items={d.get('total_items')} total_value={d.get('total_value')}")
 
     http, d = await g("/api/inventory/items-company")
     api_items = d.get("items", [])
