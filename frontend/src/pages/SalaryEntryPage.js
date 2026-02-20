@@ -271,10 +271,8 @@ const SalaryEntryPage = () => {
                   Record Salary
                 </Button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </ReportModal>
 
       {/* Filters */}
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 items-end bg-white border border-slate-200 rounded-xl p-3 sm:p-4" data-testid="salary-filters">
