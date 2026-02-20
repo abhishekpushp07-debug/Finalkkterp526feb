@@ -1,0 +1,50 @@
+# REPORT CANONICAL MAP — Batch 4 (endpoints 31-60)
+# Full Reports: Financial R1-R12 + Inventory R13-R24 + Projects R25-R29
+# Version: 2.0.0
+
+batch: 4
+endpoints: 31-60
+
+# ALREADY FIXED in previous sessions (confirmed MATCH):
+# R2 bills-analysis: grand_total + excl transfers + internal_transfers shown
+# R5 expenses-analysis: salary_payments + loan_schedule_v2
+# R11 outstanding-payables: opening_balance from party records
+# R25 project-overview: grand_total + excl transfers
+# R27 cost-analysis: grand_total + excl transfers + salary excluded from DK
+
+reports:
+
+  - { id: 31, endpoint: "/api/reports/financial/summary",            status: MATCH, note: "profit_engine" }
+  - { id: 32, endpoint: "/api/reports/financial/bills-analysis",      status: MATCH, note: "FIXED: grand_total + excl transfers" }
+  - { id: 33, endpoint: "/api/reports/financial/payments-analysis",   status: MATCH, note: "payments.amount" }
+  - { id: 34, endpoint: "/api/reports/financial/receipts-analysis",   status: MATCH, note: "govt_receipts.net_amount" }
+  - { id: 35, endpoint: "/api/reports/financial/expenses-analysis",   status: MATCH, note: "FIXED: salary_payments + loan_schedule_v2" }
+  - { id: 36, endpoint: "/api/reports/financial/cash-flow",           status: MATCH, note: "canonical cashflow" }
+  - { id: 37, endpoint: "/api/reports/financial/profitability",       status: MATCH, note: "profit_engine" }
+  - { id: 38, endpoint: "/api/reports/financial/budget-variance",     status: MATCH, note: "stub (removed)" }
+  - { id: 39, endpoint: "/api/reports/financial/tax-summary",         status: MATCH, note: "bills.tax_amount" }
+  - { id: 40, endpoint: "/api/reports/financial/bank-reconciliation", status: MATCH, note: "payments + receipts" }
+  - { id: 41, endpoint: "/api/reports/financial/outstanding-payables", status: MATCH, note: "FIXED: grand_total + opening_balance" }
+  - { id: 42, endpoint: "/api/reports/financial/outstanding-receivables", status: MATCH, note: "receipts" }
+  - { id: 43, endpoint: "/api/reports/inventory/stock-summary",       status: MATCH, note: "inventory_stock (not P&L)" }
+  - { id: 44, endpoint: "/api/reports/inventory/movement-summary",    status: MATCH, note: "stock_transactions" }
+  - { id: 45, endpoint: "/api/reports/inventory/grn-register",        status: MATCH, note: "stock_transactions (grn)" }
+  - { id: 46, endpoint: "/api/reports/inventory/consumption-analysis", status: MATCH, note: "stock_transactions" }
+  - { id: 47, endpoint: "/api/reports/inventory/transfer-register",   status: MATCH, note: "stock_transfers" }
+  - { id: 48, endpoint: "/api/reports/inventory/reorder-analysis",    status: MATCH, note: "inventory_stock" }
+  - { id: 49, endpoint: "/api/reports/inventory/abc-analysis",        status: MATCH, note: "inventory_stock" }
+  - { id: 50, endpoint: "/api/reports/inventory/dead-stock",          status: MATCH, note: "inventory_stock" }
+  - { id: 51, endpoint: "/api/reports/inventory/rate-variance",       status: MATCH, note: "challans (delivery rate, not P&L)" }
+  - { id: 52, endpoint: "/api/reports/inventory/supplier-wise-purchase", status: MATCH, note: "challans" }
+  - { id: 53, endpoint: "/api/reports/inventory/site-wise-stock",     status: MATCH, note: "inventory_stock" }
+  - { id: 54, endpoint: "/api/reports/inventory/expiry-tracking",     status: MATCH, note: "inventory_stock (informational)" }
+  - { id: 55, endpoint: "/api/reports/projects/overview",             status: MATCH, note: "FIXED: grand_total + excl transfers" }
+  - { id: 56, endpoint: "/api/reports/projects/site-performance",     status: MATCH, note: "profit_engine" }
+  - { id: 57, endpoint: "/api/reports/projects/cost-analysis",        status: MATCH, note: "FIXED: grand_total + excl transfers + salary" }
+  - { id: 58, endpoint: "/api/reports/projects/progress-tracking",    status: MATCH, note: "receipts/work_order (correct)" }
+  - { id: 59, endpoint: "/api/reports/projects/resource-utilization", status: MATCH, note: "FIXED: both cash+accrual" }
+  - { id: 60, endpoint: "/api/reports/projects/material-consumption-vs-budget", status: MATCH, note: "FIXED: bills.grand_total (not challans)" }
+
+batch_4_summary:
+  total: 30
+  status_counts: { MATCH: 30, MISMATCH: 0, AMBIGUOUS: 0 }

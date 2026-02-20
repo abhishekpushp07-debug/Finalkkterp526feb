@@ -1,0 +1,71 @@
+# REPORT CANONICAL MAP — Batch 6 (endpoints 91-132)
+# Expense Reports + Inventory Reports + Detailed Reports
+# Version: 2.0.0
+
+batch: 6
+endpoints: 91-132
+
+# All expense reports verified in previous moon landing session:
+# - salary from salary_payments (canonical) ✓
+# - grand_total with fallback to total_amount ✓
+# - site_transfer_bill excluded from P&L totals ✓
+# - interest from loan_schedule_v2 ✓
+
+# Detailed reports:
+# - Use paginated card view, not totals
+# - Read from canonical collections
+# - salary-payments reads from salary_payments (FROZEN, read-only)
+
+reports:
+
+  # Expense Reports
+  - { id: 91,  endpoint: "/api/expense-reports/summary",      status: MATCH, note: "profit_engine" }
+  - { id: 92,  endpoint: "/api/expense-reports/by-site",       status: MATCH, note: "profit_engine" }
+  - { id: 93,  endpoint: "/api/expense-reports/by-category",   status: MATCH, note: "profit_engine" }
+  - { id: 94,  endpoint: "/api/expense-reports/monthly-trend", status: MATCH, note: "grand_total + salary_payments" }
+  - { id: 95,  endpoint: "/api/expense-reports/cash-vs-accrual", status: MATCH, note: "profit_engine" }
+  - { id: 96,  endpoint: "/api/expense-reports/top-expenses",  status: MATCH, note: "grand_total" }
+  - { id: 97,  endpoint: "/api/expense-reports/by-party",      status: MATCH, note: "grand_total" }
+  - { id: 98,  endpoint: "/api/expense-reports/checking-status", status: MATCH, note: "grand_total" }
+  - { id: 99,  endpoint: "/api/expense-reports/daily",         status: MATCH, note: "grand_total" }
+  - { id: 100, endpoint: "/api/expense-reports/budget-vs-actual", status: MATCH, note: "stub" }
+  - { id: 101, endpoint: "/api/expense-reports/catalog",       status: MATCH, note: "catalog" }
+
+  # Inventory Reports
+  - { id: 102, endpoint: "/api/inventory-reports/valuation",        status: MATCH, note: "inventory_stock" }
+  - { id: 103, endpoint: "/api/inventory-reports/movement",         status: MATCH, note: "stock_transactions" }
+  - { id: 104, endpoint: "/api/inventory-reports/low-stock",        status: MATCH, note: "inventory_stock" }
+  - { id: 105, endpoint: "/api/inventory-reports/by-item",          status: MATCH, note: "inventory_stock" }
+  - { id: 106, endpoint: "/api/inventory-reports/by-site",          status: MATCH, note: "inventory_stock" }
+  - { id: 107, endpoint: "/api/inventory-reports/rate-history",     status: MATCH, note: "challans" }
+  - { id: 108, endpoint: "/api/inventory-reports/supplier-purchase", status: MATCH, note: "challans" }
+  - { id: 109, endpoint: "/api/inventory-reports/consumption",      status: MATCH, note: "stock_transactions" }
+  - { id: 110, endpoint: "/api/inventory-reports/dead-stock",       status: MATCH, note: "inventory_stock" }
+  - { id: 111, endpoint: "/api/inventory-reports/transfers",        status: MATCH, note: "stock_transfers (FROZEN, read-only)" }
+  - { id: 112, endpoint: "/api/inventory-reports/catalog",          status: MATCH, note: "catalog" }
+
+  # Detailed Reports (paginated register views)
+  - { id: 113, endpoint: "/api/detailed-reports/bills",             status: MATCH, note: "bills register (grand_total agg)" }
+  - { id: 114, endpoint: "/api/detailed-reports/payments",          status: MATCH, note: "payments register" }
+  - { id: 115, endpoint: "/api/detailed-reports/receipts",          status: MATCH, note: "govt_receipts register" }
+  - { id: 116, endpoint: "/api/detailed-reports/challans",          status: MATCH, note: "challans register" }
+  - { id: 117, endpoint: "/api/detailed-reports/total-expense",     status: MATCH, note: "profit_engine" }
+  - { id: 118, endpoint: "/api/detailed-reports/roznamcha",         status: MATCH, note: "roznamcha_expenses (FROZEN, read-only)" }
+  - { id: 119, endpoint: "/api/detailed-reports/salary-payments",   status: MATCH, note: "salary_payments (FROZEN, read-only)" }
+  - { id: 120, endpoint: "/api/detailed-reports/other-income",      status: MATCH, note: "other_income" }
+  - { id: 121, endpoint: "/api/detailed-reports/site-transfers",    status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+  - { id: 122, endpoint: "/api/detailed-reports/p2-deals",          status: MATCH, note: "p2_deals (FROZEN, read-only)" }
+  - { id: 123, endpoint: "/api/detailed-reports/loans",             status: MATCH, note: "loans_v2 + schedule (FROZEN, read-only)" }
+  - { id: 124, endpoint: "/api/detailed-reports/fd-bg",             status: MATCH, note: "fd_master + bg_master" }
+  - { id: 125, endpoint: "/api/detailed-reports/inventory-transactions", status: MATCH, note: "stock_transactions" }
+  - { id: 126, endpoint: "/api/detailed-reports/filter-options/party-types",       status: MATCH, note: "filter options" }
+  - { id: 127, endpoint: "/api/detailed-reports/filter-options/expense-categories", status: MATCH, note: "filter options" }
+  - { id: 128, endpoint: "/api/detailed-reports/filter-options/income-sources",    status: MATCH, note: "filter options" }
+  - { id: 129, endpoint: "/api/detailed-reports/filter-options/staff",             status: MATCH, note: "filter options" }
+  - { id: 130, endpoint: "/api/detailed-reports/filter-options/items",             status: MATCH, note: "filter options" }
+  - { id: 131, endpoint: "/api/detailed-reports/filter-options/roznamcha-categories", status: MATCH, note: "filter options" }
+  - { id: 132, endpoint: "/api/detailed-reports/catalog",           status: MATCH, note: "catalog" }
+
+batch_6_summary:
+  total: 42
+  status_counts: { MATCH: 42, MISMATCH_FIXED: 0, AMBIGUOUS: 0 }

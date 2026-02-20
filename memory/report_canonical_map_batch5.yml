@@ -1,0 +1,53 @@
+# REPORT CANONICAL MAP — Batch 5 (endpoints 61-90)
+# Full Reports: Projects R31-R36 + Parties R37-R48 + Operations R49-R60
+# Version: 2.0.0
+
+batch: 5
+endpoints: 61-90
+
+# ALREADY FIXED in previous sessions:
+# R35 weekly-summary: grand_total + excl transfers
+# R36 monthly-review: grand_total + excl transfers
+# R37 supplier-analysis: grand_total + opening_balance
+# R38 party-ledger: date filter + grand_total
+# R39 subcontractor-analysis: grand_total + opening_balance
+# R41 outstanding-summary: grand_total + excl transfers + opening_balance
+# R43 credit-analysis: grand_total + excl transfers + opening_balance
+
+reports:
+
+  - { id: 61, endpoint: "/api/reports/projects/labour-analysis",        status: MATCH, note: "payments (cash)" }
+  - { id: 62, endpoint: "/api/reports/projects/equipment-utilization",   status: MATCH, note: "informational" }
+  - { id: 63, endpoint: "/api/reports/projects/subcontractor-performance", status: MATCH, note: "FIXED: grand_total + OB" }
+  - { id: 64, endpoint: "/api/reports/projects/daily-progress",          status: MATCH, note: "activity register" }
+  - { id: 65, endpoint: "/api/reports/projects/weekly-summary",          status: MATCH, note: "FIXED: grand_total + excl transfers" }
+  - { id: 66, endpoint: "/api/reports/projects/monthly-review",          status: MATCH, note: "FIXED: grand_total + excl transfers" }
+  - { id: 67, endpoint: "/api/reports/parties/supplier-analysis",        status: MATCH, note: "FIXED: grand_total + OB" }
+  - { id: 68, endpoint: "/api/reports/parties/ledger/{party_id}",        status: MATCH, note: "FIXED: date filter + grand_total" }
+  - { id: 69, endpoint: "/api/reports/parties/subcontractor-analysis",   status: MATCH, note: "FIXED: grand_total + OB" }
+  - { id: 70, endpoint: "/api/reports/parties/labour-contractor-analysis", status: MATCH, note: "payments (cash)" }
+  - { id: 71, endpoint: "/api/reports/parties/outstanding-summary",      status: MATCH, note: "FIXED: grand_total + excl transfers + OB" }
+  - { id: 72, endpoint: "/api/reports/parties/payment-history",          status: MATCH, note: "payments.amount" }
+  - { id: 73, endpoint: "/api/reports/parties/credit-analysis",          status: MATCH, note: "FIXED: grand_total + excl transfers + OB" }
+  - { id: 74, endpoint: "/api/reports/parties/new-parties",              status: MATCH, note: "informational" }
+  - { id: 75, endpoint: "/api/reports/parties/inactive-parties",         status: MATCH, note: "informational" }
+  - { id: 76, endpoint: "/api/reports/parties/rate-comparison",          status: MATCH, note: "challans (delivery rate)" }
+  - { id: 77, endpoint: "/api/reports/parties/compliance-status",        status: MATCH, note: "informational" }
+  - { id: 78, endpoint: "/api/reports/parties/transaction-summary",      status: MISMATCH_FIXED, flag: "R78_TRANSACTION_SUMMARY_GRAND_TOTAL_V2 [DISABLED]", note: "FIXED: bill_value uses grand_total" }
+  - { id: 79, endpoint: "/api/reports/operations/challan-register",      status: MATCH, note: "challans (informational register)" }
+  - { id: 80, endpoint: "/api/reports/operations/checking-status",       status: MATCH, note: "counts (no P&L)" }
+  - { id: 81, endpoint: "/api/reports/operations/approval-workflow",     status: MATCH, note: "counts" }
+  - { id: 82, endpoint: "/api/reports/operations/audit-trail",           status: MATCH, note: "audit logs" }
+  - { id: 83, endpoint: "/api/reports/operations/user-activity",         status: MATCH, note: "activity register" }
+  - { id: 84, endpoint: "/api/reports/operations/data-quality",          status: MATCH, note: "zero-bill detection (not P&L sum)" }
+  - { id: 85, endpoint: "/api/reports/operations/document-aging",        status: MATCH, note: "aging analysis" }
+  - { id: 86, endpoint: "/api/reports/operations/exception-report",      status: MATCH, note: "total_amount for threshold-sorting only, not P&L" }
+  - { id: 87, endpoint: "/api/reports/operations/compliance-checklist",  status: MATCH, note: "informational" }
+  - { id: 88, endpoint: "/api/reports/operations/kpi-dashboard",         status: MISMATCH_FIXED, flag: "R88_KPI_DASHBOARD_GRAND_TOTAL_V2 [DISABLED]", note: "FIXED: cost uses grand_total + salary excluded from DK" }
+  - { id: 89, endpoint: "/api/reports/operations/mismatch-report",       status: MATCH, note: "total_amount used for comparison only (not summed for P&L)" }
+  - { id: 90, endpoint: "/api/reports/operations/summary-dashboard",     status: MISMATCH_FIXED, flag: "R90_OPS_SUMMARY_GRAND_TOTAL_V2 [DISABLED]", note: "FIXED: total_billed uses grand_total + excl transfers" }
+
+batch_5_summary:
+  total: 30
+  status_counts: { MATCH: 27, MISMATCH_FIXED: 3, AMBIGUOUS: 0 }
+  flags_added: [R78, R88, R90]
