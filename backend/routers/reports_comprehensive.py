@@ -2006,7 +2006,11 @@ async def kpi_dashboard(period: str = "month", from_date: str = None, to_date: s
     receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(10000)
 
     income = sum(r.get("net_amount", 0) for r in receipts)
-    cost = sum(b.get("total_amount", 0) for b in bills) + sum(e.get("amount", 0) for e in expenses)
+    # CANONICAL FIX: bills cost uses grand_total (includes tax/charges), excl salary from DK
+    # Flag: R88_KPI_DASHBOARD_GRAND_TOTAL_V2
+    bill_cost  = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
+    dk_cost    = sum(e.get("amount", 0) for e in expenses if e.get("expense_type") != "salary")
+    cost = bill_cost + dk_cost
     checked = sum(1 for d in challans + bills + payments + expenses if d.get("checked_status") == "checked")
     total_docs = len(challans) + len(bills) + len(payments) + len(expenses)
 
