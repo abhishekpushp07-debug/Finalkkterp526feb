@@ -50,7 +50,11 @@ FLAG_REGISTRY: dict = {
     # ── Batch 1 Fixes: A1 + B1 site_transfer_bill exclusion (default DISABLED = OFF) ──
     "A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2":  ("DISABLED", "A1: exclude site_transfer_bill from supplier due summary bills query", "2025-12-01"),
     "B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2": ("DISABLED", "B1: exclude site_transfer_bill from site money snapshot billed amount", "2025-12-01"),
-    # ── Batch 1 Ambiguous Resolutions: A5 + B4 (default DISABLED = OFF) ──
+    # ── Batch 2+3 Fixes: C1, C4, D1, E4 site_transfer_bill exclusion (default DISABLED) ──
+    "C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2":   ("DISABLED", "C1: exclude site_transfer_bill from party summary bills query", "2025-12-01"),
+    "C4_LABOUR_EXCLUDE_TRANSFERS_V2":          ("DISABLED", "C4: exclude site_transfer_bill from labour/subcontract bills query", "2025-12-01"),
+    "D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2": ("DISABLED", "D1: exclude site_transfer_bill from company money summary billed/due", "2025-12-01"),
+    "E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2":     ("DISABLED", "E4: exclude site_transfer_bill from due-vs-paid bills query", "2025-12-01"),
     "A5_UNCHECKED_EXCLUDE_TRANSFERS_V2":     ("DISABLED", "A5: exclude site_transfer_bill from unchecked list (no external dues from transfers)", "2025-12-01"),
     "B4_SITE_DUE_EXCLUDE_TRANSFERS_V2":      ("DISABLED", "B4: exclude site_transfer_bill from site due snapshot (destination records income auto)", "2025-12-01"),
     # ── Global kill switch ──────────────────────────────────────────────────────
