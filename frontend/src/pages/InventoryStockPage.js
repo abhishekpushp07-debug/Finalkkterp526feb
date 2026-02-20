@@ -32,7 +32,7 @@ const InventoryStockPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">>
+      <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div><h1 className="text-2xl font-bold text-slate-800" data-testid="stock-title">Current Stock</h1><p className="text-slate-500 mt-1">Real-time stock levels across all sites</p></div>
       </div>

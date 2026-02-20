@@ -62,7 +62,7 @@ const HistoryTab = ({ stageId }) => {
   if (!history) return <div className="p-4 text-center"><Loader2 className="w-5 h-5 animate-spin mx-auto" /></div>;
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">>
+      <div className="max-w-5xl mx-auto px-4 py-6">
       <h3 className="font-bold text-slate-700">History & Approvals</h3>
       {history.approvals?.length > 0 && (
         <div className="space-y-2">

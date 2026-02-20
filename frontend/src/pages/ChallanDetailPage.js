@@ -62,7 +62,7 @@ const ChallanDetailPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">>
+      <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/challans')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>

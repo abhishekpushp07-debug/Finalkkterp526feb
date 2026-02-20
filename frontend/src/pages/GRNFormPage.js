@@ -114,7 +114,7 @@ const GRNFormPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">>
+      <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/inventory')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-2xl font-bold text-slate-800">Goods Received Note (GRN)</h1><p className="text-slate-500">Record incoming materials at site</p></div>
