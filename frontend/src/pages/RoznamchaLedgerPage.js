@@ -223,12 +223,16 @@ const RoznamchaLedgerPage = () => {
         )}
       </div>
 
-      {/* Transfer Modal */}
-      {showTransfer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="transfer-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-md mx-4 p-6">
-            <h2 className="text-lg font-bold text-slate-900 mb-4">Wallet Transfer</h2>
-            <p className="text-xs text-slate-500 mb-3">This is NOT a company expense. Cash moves between wallets.</p>
+      {/* Wallet Transfer Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal
+        open={showTransfer}
+        onClose={() => setShowTransfer(false)}
+        title="Wallet Transfer"
+        subtitle="NOT a company expense — cash moves between wallets"
+        palette={PALETTE[1]}
+        size="sm"
+        testId="transfer-modal"
+      >
             <form onSubmit={handleTransfer} className="space-y-4">
               <div>
                 <label className="text-xs text-slate-500 block mb-1">To Wallet *</label>
@@ -249,16 +253,18 @@ const RoznamchaLedgerPage = () => {
                 <Button type="submit" className="bg-indigo-600 hover:bg-indigo-700" data-testid="submit-transfer-btn">Transfer</Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </ReportModal>
 
-      {/* Expense Modal */}
-      {showExpense && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm overflow-y-auto py-8" data-testid="expense-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-lg mx-4 p-6">
-            <h2 className="text-lg font-bold text-slate-900 mb-1">Record Expense</h2>
-            <p className="text-xs text-red-500 mb-4">This IS a company expense. Will count in profit reports.</p>
+      {/* Record Expense Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal
+        open={showExpense}
+        onClose={() => setShowExpense(false)}
+        title="Record Expense"
+        subtitle="This IS a company expense — counts in profit reports"
+        palette={PALETTE[4]}
+        size="md"
+        testId="expense-modal"
+      >
             <form onSubmit={handleExpense} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={expenseForm.amount} onChange={e => setExpenseForm(f => ({ ...f, amount: e.target.value }))} data-testid="expense-amount" /></div>
@@ -316,9 +322,7 @@ const RoznamchaLedgerPage = () => {
                 <Button type="submit" className="bg-red-600 hover:bg-red-700" data-testid="submit-expense-btn">Record Expense</Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </ReportModal>
     </div>
   );
 };
