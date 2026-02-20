@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { siteTransferAPI, formatCurrency, formatDate } from '../services/api';
 import {
-  Plus, Search, ArrowLeftRight, Eye, Loader2,
-  ChevronLeft, ChevronRight, Truck, CheckCircle2, Package, Clock, BarChart3
+  Plus, ArrowLeftRight, Eye, Loader2, Calendar,
+  ChevronLeft, ChevronRight, Truck, CheckCircle2, Package, Clock, BarChart3, Filter
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 
 const statusConfig = {
@@ -18,6 +18,17 @@ const statusConfig = {
   received: { label: 'Received', bg: 'bg-emerald-100 text-emerald-700', icon: Package },
   closed: { label: 'Closed', bg: 'bg-slate-100 text-slate-600', icon: CheckCircle2 },
 };
+
+const STATUS_OPTS = Object.entries(statusConfig).map(([k, v]) => ({ value: k, label: v.label }));
+
+const today = () => new Date().toISOString().slice(0, 10);
+const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
+const monthStart = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; };
+const DATE_PRESETS = [
+  { label: 'This FY',    get: () => ({ date_from: fyStart(), date_to: today() }) },
+  { label: 'This Month', get: () => ({ date_from: monthStart(), date_to: today() }) },
+  { label: 'All Time',   get: () => ({ date_from: '', date_to: '' }) },
+];
 
 const SiteTransfersPage = () => {
   const navigate = useNavigate();
