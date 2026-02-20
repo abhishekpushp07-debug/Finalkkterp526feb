@@ -152,7 +152,8 @@ const BillsPage = () => {
         </FloatCard>
 
         {/* ── Filters ── */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"
+          style={{ overflow: 'visible' }}>
           <div style={{ padding: '14px 16px' }}>
             {/* Row 1: Site + Bill Type + Party + Apply */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
