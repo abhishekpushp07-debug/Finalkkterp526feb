@@ -125,7 +125,21 @@ const ExpenseReportsPage = () => {
 
   if (activeReport) {
     return (
-      <PageWrapperWide data-testid="expense-report-detail">
+      <ReportShell
+        title={activeReport.name}
+        subtitle={activeReport.description}
+        icon={Wallet}
+        palette={PAL}
+        breadcrumbs={['Reports', 'Expense Reports', activeReport.name]}
+        onBack={goBack}
+        actions={reportData ? (
+          <>
+            <ReportExportBtn format="excel" onClick={() => handleExport('excel')} />
+            <ReportExportBtn format="pdf" onClick={() => handleExport('pdf')} />
+          </>
+        ) : null}
+        testId="expense-report-detail"
+      >
         {/* Header */}
         <FloatCard bg="linear-gradient(145deg,#fff7ed,#fed7aa)" accent={PAL.accent} shadow={PAL.shadow}>
           <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
