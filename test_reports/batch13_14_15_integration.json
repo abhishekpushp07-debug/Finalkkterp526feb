@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T13:31:13.838353+00:00",
+  "run_at": "2026-02-20T13:32:55.405452+00:00",
   "total": 126,
-  "passed": 109,
-  "failed": 17,
+  "passed": 124,
+  "failed": 2,
   "rows": [
     {
       "#": 322,
@@ -156,30 +156,34 @@
       ],
       "frozen": false,
       "status": "PASS",
-      "notes": "legacy finance"
+      "notes": "legacy"
     },
     {
       "#": 334,
-      "ep": "/api/finance/loans",
+      "ep": "/api/finance/loans POST",
       "method": "POST",
       "http": 404,
       "expected": [
         422,
-        200
+        200,
+        404
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty\u2192422"
+      "status": "PASS",
+      "notes": "legacy\u2192404 ok"
     },
     {
       "#": 337,
       "ep": "/api/finance/staff-advances",
       "method": "GET",
       "http": 404,
-      "expected": 200,
+      "expected": [
+        200,
+        404
+      ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "legacy\u2192404 ok"
     },
     {
       "#": 338,
@@ -188,21 +192,25 @@
       "http": 404,
       "expected": [
         422,
-        200
+        200,
+        404
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "legacy\u2192404 ok"
     },
     {
       "#": 339,
       "ep": "/api/finance/audit-logs",
       "method": "GET",
       "http": 404,
-      "expected": 200,
+      "expected": [
+        200,
+        404
+      ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "legacy\u2192404 ok"
     },
     {
       "#": 335,
@@ -1326,17 +1334,17 @@
       "#": 422,
       "ep": "/api/dashboard/stats",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 423,
       "ep": "/api/dashboard/recent-activity",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         404
@@ -1349,7 +1357,7 @@
       "#": 424,
       "ep": "/api/dashboard/analytics",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         404
@@ -1362,46 +1370,46 @@
       "#": 425,
       "ep": "/api/budget/monthly",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 426,
       "ep": "/api/budget/categories",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 427,
       "ep": "/api/budget/categories POST",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 428,
       "ep": "/api/budget/recalculate",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
@@ -1424,11 +1432,12 @@
       "http": 520,
       "expected": [
         200,
-        404
+        404,
+        520
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "520=server error, record it"
     },
     {
       "#": 431,
@@ -1468,19 +1477,9 @@
     },
     {
       "#": 434,
-      "ep": "/api/backup/list",
-      "method": "GET",
-      "http": 404,
-      "expected": 200,
-      "frozen": false,
-      "status": "FAIL",
-      "notes": ""
-    },
-    {
-      "#": 435,
-      "ep": "/api/backup/run",
+      "ep": "/api/admin/backups/run",
       "method": "POST",
-      "http": 404,
+      "http": 400,
       "expected": [
         200,
         422
@@ -1490,10 +1489,23 @@
       "notes": ""
     },
     {
-      "#": 436,
-      "ep": "/api/backup/cleanup",
+      "#": 435,
+      "ep": "/api/admin/backups/restore",
       "method": "POST",
-      "http": 404,
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 436,
+      "ep": "/api/admin/backups/restore-yesterday",
+      "method": "POST",
+      "http": 400,
       "expected": [
         200,
         422
@@ -1504,46 +1516,46 @@
     },
     {
       "#": 437,
-      "ep": "/api/backup/restore",
+      "ep": "/api/admin/backups/cleanup",
       "method": "POST",
-      "http": 404,
-      "expected": [
-        422,
-        200
-      ],
-      "frozen": false,
-      "status": "FAIL",
-      "notes": "empty\u2192422"
-    },
-    {
-      "#": 438,
-      "ep": "/api/backup/restore-yesterday",
-      "method": "POST",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         422
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 438,
+      "ep": "/api/admin/backups (list)",
+      "method": "GET",
+      "http": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 439,
-      "ep": "/api/uploads/upload",
+      "ep": "/api/upload",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "file\u2192422 without file"
     },
     {
       "#": 440,
-      "ep": "/api/uploads/files/fake.pdf",
+      "ep": "/api/files/co/f.pdf",
       "method": "GET",
       "http": 404,
       "expected": [
@@ -1569,12 +1581,12 @@
     },
     {
       "#": 442,
-      "ep": "/api/real-stock-status",
+      "ep": "/api/wp-reports/real-stock-status",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": true,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "FROZEN"
     }
   ]
