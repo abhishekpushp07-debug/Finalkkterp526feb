@@ -400,7 +400,7 @@ const LedgersPage = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
             {/* Date Range Presets + Export */}
-            <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+            <FloatCard bg={T.cardBg} accent={T.primary} shadow="13,148,136">
               <div style={{ padding: '14px 16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                   {/* Presets */}
