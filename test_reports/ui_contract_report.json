@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T18:16:01.178334+00:00",
-  "baseline_at": "2026-02-20T18:15:46.719428+00:00",
+  "run_at": "2026-02-20T18:25:08.609275+00:00",
+  "baseline_at": "2026-02-20T18:17:15.858904+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -162,6 +162,83 @@
       "violations": [],
       "current_hash": "8ab9767486f76d48",
       "baseline_hash": "8ab9767486f76d48"
+    },
+    {
+      "page": "CheckingPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "BGPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "72bfca44d1735408",
+      "baseline_hash": "72bfca44d1735408"
+    },
+    {
+      "page": "FDPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "97101688ff790046",
+      "baseline_hash": "97101688ff790046"
+    },
+    {
+      "page": "AuditTrailPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "d9bdfed2c94ec8fe",
+      "baseline_hash": "d9bdfed2c94ec8fe"
+    },
+    {
+      "page": "SiteTransferKPIPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "dafce6b02430d040",
+      "baseline_hash": "dafce6b02430d040"
+    },
+    {
+      "page": "InventoryDashboardPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "InventoryStockPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "LoansPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "StaffAdvancesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "741cc6ef522dd64d",
+      "baseline_hash": "741cc6ef522dd64d"
+    },
+    {
+      "page": "RoznamchaExpenseReviewPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "15e2d6a51a1db60a",
+      "baseline_hash": "15e2d6a51a1db60a"
+    },
+    {
+      "page": "SalaryModulePage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "8224662df645bcd0",
+      "baseline_hash": "8224662df645bcd0"
     }
   ]
 }
