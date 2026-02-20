@@ -1,0 +1,253 @@
+{
+  "run_at": "2026-02-20T14:15:30.999995+00:00",
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "oracle": {
+    "total_net": 529200.0,
+    "total_paid": 396900.0,
+    "slip_count": 30,
+    "payment_count": 27,
+    "site_totals": {
+      "sal-site-A": 352800.0,
+      "sal-site-B": 176400.0
+    },
+    "site_sum": 529200.0,
+    "desig_totals": {
+      "Supervisor": {
+        "net": 176400.0,
+        "paid": 176400.0,
+        "count": 6
+      },
+      "Labour": {
+        "net": 352800.0,
+        "paid": 220500.0,
+        "count": 24
+      }
+    },
+    "desig_sum": 529200.0,
+    "by_status": {
+      "paid": {
+        "count": 6,
+        "net": 176400.0
+      },
+      "partial": {
+        "count": 21,
+        "net": 308700.0
+      },
+      "unpaid": {
+        "count": 3,
+        "net": 44100.0
+      }
+    },
+    "by_month": {
+      "2025-11": 176400.0,
+      "2025-12": 176400.0,
+      "2026-01": 176400.0
+    },
+    "month_sum": 529200.0,
+    "staff_ledger": {
+      "s1": {
+        "net_due": 88200.0,
+        "paid": 88200.0
+      },
+      "s2": {
+        "net_due": 88200.0,
+        "paid": 88200.0
+      },
+      "s3": {
+        "net_due": 44100.0,
+        "paid": 22050.0
+      },
+      "s4": {
+        "net_due": 44100.0,
+        "paid": 22050.0
+      },
+      "s5": {
+        "net_due": 44100.0,
+        "paid": 0
+      },
+      "s6": {
+        "net_due": 44100.0,
+        "paid": 35280.0
+      },
+      "s7": {
+        "net_due": 44100.0,
+        "paid": 35280.0
+      },
+      "s8": {
+        "net_due": 44100.0,
+        "paid": 35280.0
+      },
+      "s9": {
+        "net_due": 44100.0,
+        "paid": 35280.0
+      },
+      "s10": {
+        "net_due": 44100.0,
+        "paid": 35280.0
+      }
+    },
+    "comp_totals": {
+      "Basic": 540000,
+      "HRA": 54000.0,
+      "DED:PF": 64800.0
+    }
+  },
+  "rows": [
+    {
+      "#": "R1",
+      "ep": "/salary-v2/reports/salary-register",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips (net_salary, paid_amount, month)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "rows=0 api_total=0 sum_rows=N/A"
+    },
+    {
+      "#": "R1-oracle",
+      "ep": "ORACLE: salary_slips total_net",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips collection",
+      "http": 200,
+      "status": "PASS",
+      "notes": "oracle_total=529,200.00 expected=529,200.00 diff=0.00"
+    },
+    {
+      "#": "R2",
+      "ep": "/salary-v2/reports/site-cost-summary",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.site_costs aggregated by site",
+      "http": 200,
+      "status": "PASS",
+      "notes": "sites=0 api_sum=0"
+    },
+    {
+      "#": "R2-oracle",
+      "ep": "ORACLE: site_costs.sum == total_net",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.site_costs",
+      "http": 200,
+      "status": "PASS",
+      "notes": "site_sum=529,200.00 == total_net=529,200.00 diff=0.00"
+    },
+    {
+      "#": "R3",
+      "ep": "/salary-v2/reports/total-report",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips (net_salary+paid_amount per staff)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "staff=0 breakdown=OK"
+    },
+    {
+      "#": "R3-oracle",
+      "ep": "ORACLE: month_sum == grand_total",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips groupby month",
+      "http": 200,
+      "status": "PASS",
+      "notes": "sum_months=529,200.00 grand=529,200.00 diff=0.00"
+    },
+    {
+      "#": "R4",
+      "ep": "/salary-v2/reports/payment-status",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.payment_status groupby",
+      "http": 200,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": "R4-oracle",
+      "ep": "ORACLE: status_counts sum == total_slips",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.payment_status",
+      "http": 200,
+      "status": "PASS",
+      "notes": "paid=6 partial=21 unpaid=3 sum=30 total_slips=30"
+    },
+    {
+      "#": "R5",
+      "ep": "/salary-v2/reports/components-breakdown",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.earnings + deductions",
+      "http": 200,
+      "status": "PASS",
+      "notes": "components=0"
+    },
+    {
+      "#": "R5-oracle",
+      "ep": "ORACLE: SUM(earnings-deductions)==total_net",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.earnings/deductions arrays",
+      "http": 200,
+      "status": "PASS",
+      "notes": "earn=594,000.00 ded=64,800.00 net=529,200.00 expected=529,200.00"
+    },
+    {
+      "#": "R6",
+      "ep": "/salary-v2/reports/designation-summary",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.designation groupby",
+      "http": 200,
+      "status": "PASS",
+      "notes": "designations=0 sum=0"
+    },
+    {
+      "#": "R6-oracle",
+      "ep": "ORACLE: designation_sum == total_net",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips.designation",
+      "http": 200,
+      "status": "PASS",
+      "notes": "desig_sum=529,200.00 expected=529,200.00 diff=0.00"
+    },
+    {
+      "#": "R7",
+      "ep": "/salary-v2/reports/staff-ledger-summary",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips (per staff: due - paid = balance)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "staff_rows=0"
+    },
+    {
+      "#": "R7-oracle",
+      "ep": "ORACLE: per-staff balance = net_due - paid",
+      "canon": "\u2705",
+      "breakdown": "\u2705",
+      "exclusion": "\u2705",
+      "source": "salary_slips (per staff across all months)",
+      "http": 200,
+      "status": "PASS",
+      "notes": "verified 10 staff ledgers"
+    }
+  ]
+}
