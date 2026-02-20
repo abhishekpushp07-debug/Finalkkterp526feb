@@ -11,6 +11,8 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
 import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
+import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
+import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
