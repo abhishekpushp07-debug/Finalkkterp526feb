@@ -283,6 +283,29 @@ async def run(api, h, oracle):
             notes=f"verified {len(oracle['staff_ledger'])} staff ledgers")
 
 
+
+def print_table():
+    p = sum(1 for r in ROWS if r["status"]=="PASS")
+    f = sum(1 for r in ROWS if r["status"]=="FAIL")
+    t = len(ROWS)
+    print(f"\n{'='*110}")
+    print("SALARY REPORTS ORACLE TEST — 7 Columns")
+    print(f"{'='*110}")
+    print(f"{'#':>8} | {'Endpoint':<43} | {'Canon':^7} | {'Break':^5} | {'Excl':^5} | {'HTTP':>4} | {'Status':^8}")
+    print("-"*110)
+    for r in ROWS:
+        ep = r["ep"][:43]
+        print(f"{str(r['#']):>8} | {ep:<43} | {r['canon']:^7} | {r['breakdown']:^5} | {r['exclusion']:^5} | {str(r['http']):>4} | {r['status']:^8}")
+        print(f"          Notes: {r['notes'][:90]}")
+    print(f"{'='*110}")
+    print(f"TOTAL: {t} | ✅ PASS={p} | ❌ FAIL={f}")
+    if f:
+        print("\nFAILURES:")
+        for r in ROWS:
+            if r["status"]=="FAIL": print(f"  ❌ #{r['#']} {r['ep']}: {r['notes']}")
+    return p, f
+
+
 async def seed_deterministic_data():
     """Deterministic golden dataset seeded directly in this file.
     Schema sourced from read-only inspection of salary_v2.py.
