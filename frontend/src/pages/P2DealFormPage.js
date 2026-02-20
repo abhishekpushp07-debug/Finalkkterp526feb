@@ -129,7 +129,6 @@ const P2DealFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

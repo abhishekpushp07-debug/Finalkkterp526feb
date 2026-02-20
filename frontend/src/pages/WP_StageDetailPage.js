@@ -319,7 +319,6 @@ const WP_StageDetailPage = () => {
           <DialogFooter><Button variant="outline" onClick={() => setShowBoq(false)}>Cancel</Button><Button onClick={addBoq} disabled={!boqForm.item_name} className="bg-violet-600 hover:bg-violet-700">Add Item</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
       </div>
     </div>
   );

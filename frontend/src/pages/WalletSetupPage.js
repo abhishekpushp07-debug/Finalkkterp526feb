@@ -200,7 +200,6 @@ const WalletSetupPage = () => {
           </div>
         </div>
       )}
-    </div>
       </div>
     </div>
   );

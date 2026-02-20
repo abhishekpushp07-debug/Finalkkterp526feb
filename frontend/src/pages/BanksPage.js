@@ -125,7 +125,6 @@ const BanksPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
       </div>
     </div>
   );

@@ -498,7 +498,6 @@ const ReportsPage = () => {
 
       {/* Report Content */}
       {renderContent()}
-    </div>
       </div>
     </div>
   );

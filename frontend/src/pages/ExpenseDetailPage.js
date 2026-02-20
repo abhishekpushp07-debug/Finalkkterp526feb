@@ -202,7 +202,6 @@ const ExpenseDetailPage = () => {
         <p>Created: {formatDate(expense.created_at)} {expense.created_by_name && `by ${expense.created_by_name}`}</p>
         {expense.checked_by_name && <p>Checked by: {expense.checked_by_name} on {formatDate(expense.checked_at)}</p>}
       </div>
-    </div>
       </div>
     </div>
   );

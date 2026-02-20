@@ -213,7 +213,6 @@ const InventoryReportsNewPage = () => {
           </button>
         ))}
       </div>
-    </div>
       </div>
     </div>
   );

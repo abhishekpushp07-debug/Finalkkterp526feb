@@ -261,7 +261,6 @@ const BackupPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
       </div>
     </div>
   );

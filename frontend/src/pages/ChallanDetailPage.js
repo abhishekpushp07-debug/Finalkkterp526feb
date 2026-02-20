@@ -150,7 +150,6 @@ const ChallanDetailPage = () => {
       <div className="glass-card p-4 text-sm text-slate-500">
         <p>Created: {formatDate(challan.created_at)} {challan.project_name && `| Project: ${challan.project_name}`}</p>
       </div>
-    </div>
       </div>
     </div>
   );

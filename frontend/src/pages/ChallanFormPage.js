@@ -483,7 +483,6 @@ const ChallanFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

@@ -138,7 +138,6 @@ const BillDetailPage = () => {
       <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
 
       <div className="glass-card p-4 text-sm text-slate-500"><p>Created: {formatDate(bill.created_at)}</p></div>
-    </div>
       </div>
     </div>
   );

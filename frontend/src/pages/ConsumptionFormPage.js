@@ -220,7 +220,6 @@ const ConsumptionFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

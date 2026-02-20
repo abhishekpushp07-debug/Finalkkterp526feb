@@ -70,7 +70,6 @@ const WP_TemplatePage = () => {
           <DialogFooter><Button variant="outline" onClick={() => setShowApply(null)}>Cancel</Button><Button onClick={applyTemplate} disabled={!applySiteId} className="bg-violet-600 hover:bg-violet-700">Apply</Button></DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
       </div>
     </div>
   );

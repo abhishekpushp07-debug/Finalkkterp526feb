@@ -203,7 +203,6 @@ const TransferFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

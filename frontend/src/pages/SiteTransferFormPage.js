@@ -570,7 +570,6 @@ const SiteTransferFormPage = () => {
         stageName={matPopup.stageName}
         saving={matPopup.saving}
       />
-    </div>
       </div>
     </div>
   );

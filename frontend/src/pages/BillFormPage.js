@@ -465,7 +465,6 @@ const BillFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

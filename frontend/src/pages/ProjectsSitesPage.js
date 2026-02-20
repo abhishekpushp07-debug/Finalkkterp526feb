@@ -379,7 +379,6 @@ const ProjectsSitesPage = () => {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
       </div>
     </div>
   );

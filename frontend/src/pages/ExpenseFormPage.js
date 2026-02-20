@@ -116,7 +116,6 @@ const ExpenseFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

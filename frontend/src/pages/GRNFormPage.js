@@ -244,7 +244,6 @@ const GRNFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );

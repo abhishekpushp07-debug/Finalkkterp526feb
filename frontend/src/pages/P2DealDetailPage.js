@@ -189,7 +189,6 @@ const P2DealDetailPage = () => {
               </div>
             </form>
       </ReportModal>
-    </div>
       </div>
     </div>
   );

@@ -71,7 +71,6 @@ const InventoryStockPage = () => {
           </div>
         )}
       </div>
-    </div>
       </div>
     </div>
   );

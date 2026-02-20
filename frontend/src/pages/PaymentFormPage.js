@@ -223,7 +223,6 @@ const PaymentFormPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
       </div>
     </div>
   );
