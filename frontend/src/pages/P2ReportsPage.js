@@ -2,19 +2,21 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { formatCurrency } from '../services/api';
 import { FileText, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
 import { ServerSelect } from '../components/ServerSelect';
+import { FloatCard, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+const PAL = PALETTE[4]; // rose for P2
 
 const Tile = ({ label, value, isCurrency = true }) => (
-  <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500 uppercase font-medium">{label}</p><p className="text-lg font-bold text-slate-900 mt-1">{isCurrency ? formatCurrency(value || 0) : String(value ?? 0)}</p></div>
+  <FloatCard bg={PAL.bg} accent={PAL.accent} shadow={PAL.shadow}>
+    <div style={{ padding: '10px 12px' }}><p style={{ fontSize: 9, color: PAL.accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>{label}</p><p style={{ fontSize: 15, fontWeight: 900, color: '#0f172a', margin: 0 }}>{isCurrency ? formatCurrency(value || 0) : String(value ?? 0)}</p></div>
+  </FloatCard>
 );
 const DataTable = ({ data }) => {
   if (!data?.length) return <p className="text-sm text-slate-400 py-4">No data</p>;
