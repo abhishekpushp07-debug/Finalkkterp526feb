@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/payments",
+  "captured_at": "2026-02-20T13:07:31.707511+00:00",
+  "values": {
+    "count": 0
+  }
+}

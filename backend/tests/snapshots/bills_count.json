@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/bills",
+  "captured_at": "2026-02-20T13:07:31.651616+00:00",
+  "values": {
+    "count": 1
+  }
+}
