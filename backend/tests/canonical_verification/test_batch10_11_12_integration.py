@@ -194,23 +194,22 @@ async def run(api, h, ids):
             http = await po(ep)
             row(num, ep, "POST", http, [422,200], False, "empty→422")
 
-        row(242, "/api/vehicles/update", "PUT", await pu("/api/vehicles/fake-id"), [404,422,200], False)
+        row(242, "/api/masters/vehicles/{id}", "PUT", await pu("/api/masters/vehicles/fake-id"), [404,422,200], False)
 
         for num, ep in [
-            (255, "/api/smart/items"),
-            (256, "/api/smart/suppliers"),
-            (257, "/api/smart/parties"),   # BillFormPage fix: no siteId filter
-            (258, "/api/smart/vehicles"),
-            (261, "/api/smart/rate"),
-            (262, "/api/smart/expense-categories"),
+            (255, "/api/masters/smart/items"),
+            (256, "/api/masters/smart/suppliers"),
+            (257, "/api/masters/smart/parties"),
+            (258, "/api/masters/smart/vehicles"),
+            (261, "/api/masters/smart/rate"),
+            (262, "/api/masters/smart/expense-categories"),
         ]:
             http = await g(ep)
             row(num, ep, "GET", http, 200, False)
 
-        # Smart endpoints with required params (use fake values → 200 with empty list)
         fitem = item_id if item_id else "fake-item"
-        row(259, "/api/smart/units-for-item",     "GET", await g(f"/api/smart/units-for-item/{fitem}"),     [200,404], False)
-        row(260, "/api/smart/suppliers-for-item", "GET", await g(f"/api/smart/suppliers-for-item/{fitem}"), [200,404], False)
+        row(259, "/api/masters/smart/units-for-item",     "GET", await g(f"/api/masters/smart/units-for-item/{fitem}"),     [200,404], False)
+        row(260, "/api/masters/smart/suppliers-for-item", "GET", await g(f"/api/masters/smart/suppliers-for-item/{fitem}"), [200,404], False)
 
         # Transactions — GET list (FROZEN modules, read-only)
         for num, ep, frozen in [
