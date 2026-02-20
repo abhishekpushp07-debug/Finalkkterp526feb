@@ -142,14 +142,29 @@ async def run(api, h):
             t = await median_time(ep)
             record(name, ep, "legacy", t)
 
-        # ── Module Reports (Site Transfer, P2, Roznamcha) ────────────────────────
-        print(f"\n📄 Module Reports (Batch 7-9)")
+        # ── Module Reports (Batch 7-9) — expanded to cover all module types ─────
+        print(f"\n📄 Module Reports (Batch 7-9 — 20 endpoints)")
         module_eps = [
             ("ST1",  "/api/site-transfer-reports/summary"),
+            ("ST2",  "/api/site-transfer-reports/register"),
+            ("ST3",  "/api/site-transfer-reports/value-impact"),
+            ("ST4",  "/api/site-transfer-reports/in-transit"),
             ("P2_1", "/api/p2-reports/deal-summary"),
+            ("P2_2", "/api/p2-reports/commission-cost"),
+            ("P2_3", "/api/p2-reports/pending"),
             ("ROZ1", "/api/roznamcha-reports/site-expenses"),
+            ("ROZ2", "/api/roznamcha-reports/wallet-balances"),
+            ("ROZ3", "/api/roznamcha-reports/transfers-summary"),
             ("FDB1", "/api/fd-bg-reports/fd-summary"),
+            ("FDB2", "/api/fd-bg-reports/bg-summary"),
+            ("FDB3", "/api/fd-bg-reports/bg-charges"),
+            ("FDB4", "/api/fd-bg-reports/fd-bg-linked"),
             ("CTC1", "/api/salary-v2/ctc-reports/site-wise"),
+            ("CTC2", "/api/salary-v2/ctc-reports/period-wise"),
+            ("KPI1", "/api/site-transfer-kpi/1-summary"),
+            ("KPI2", "/api/site-transfer-kpi/7-ageing"),
+            ("L_79", "/api/reports/bill-register"),
+            ("L_80", "/api/reports/challan-register"),
         ]
         for name, ep in module_eps:
             t = await median_time(ep)
