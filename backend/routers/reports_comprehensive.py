@@ -1745,8 +1745,13 @@ async def transaction_summary(party_id: str, period: str = "fy", from_date: str 
         "report_name": f"Transaction Summary - {party['name']}",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans), "bills": len(bills), "bill_value": sum(b.get("total_amount", 0) for b in bills), "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments), "outstanding": sum(b.get("total_amount", 0) for b in bills) - sum(p.get("amount", 0) for p in payments)},
-            "insights": [f"₹{sum(b.get('total_amount',0) for b in bills):,.0f} billed, ₹{sum(p.get('amount',0) for p in payments):,.0f} paid"]
+            # CANONICAL FIX: bill amounts use grand_total (includes tax/charges)
+            # Flag: R78_TRANSACTION_SUMMARY_GRAND_TOTAL_V2
+            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans),
+                        "bills": len(bills), "bill_value": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills),
+                        "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments),
+                        "outstanding": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills) - sum(p.get("amount", 0) for p in payments)},
+            "insights": [f"₹{sum(b.get('grand_total', b.get('total_amount', 0)) for b in bills):,.0f} billed, ₹{sum(p.get('amount',0) for p in payments):,.0f} paid"]
         }
     }
 
