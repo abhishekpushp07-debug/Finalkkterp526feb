@@ -1,0 +1,120 @@
+/**
+ * Site Pe ERP — Design System Theme Tokens
+ * Single source of truth for all visual variables.
+ * Applied site-wide when FF_UI_THEME_V1 = true.
+ *
+ * USAGE in JS: var(--sp-color-primary)
+ * USAGE in Tailwind: Use inline style={{ color: 'var(--sp-color-primary)' }}
+ *
+ * STATUS: SKELETON — tokens defined, NOT yet wired to components.
+ *         Phase 1 will wire these to Dashboard. Each phase wires next module.
+ */
+
+:root {
+  /* ── Brand Colors ─────────────────────────────────────────────────────── */
+  --sp-color-primary:        #0d9488;   /* teal-600 — main brand */
+  --sp-color-primary-light:  #ccfbf1;   /* teal-100 */
+  --sp-color-primary-dark:   #0f766e;   /* teal-700 */
+
+  --sp-color-secondary:      #7c3aed;   /* violet-600 */
+  --sp-color-accent:         #ea580c;   /* orange-600 */
+  --sp-color-success:        #059669;   /* emerald-600 */
+  --sp-color-danger:         #e11d48;   /* rose-600 */
+  --sp-color-warning:        #ca8a04;   /* yellow-600 */
+  --sp-color-info:           #0891b2;   /* cyan-600 */
+
+  /* ── Neutral / Surface ────────────────────────────────────────────────── */
+  --sp-surface-bg:           #f8fafc;   /* slate-50 — page background */
+  --sp-surface-card:         #ffffff;   /* card background */
+  --sp-surface-muted:        #f1f5f9;   /* slate-100 */
+  --sp-surface-border:       #e2e8f0;   /* slate-200 */
+  --sp-surface-hover:        #f8fafc;   /* hover state */
+
+  /* ── Text ─────────────────────────────────────────────────────────────── */
+  --sp-text-primary:         #0f172a;   /* slate-900 */
+  --sp-text-secondary:       #475569;   /* slate-600 */
+  --sp-text-muted:           #94a3b8;   /* slate-400 */
+  --sp-text-inverse:         #ffffff;
+
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --sp-font-body:            'Inter', sans-serif;
+  --sp-font-heading:         'Manrope', sans-serif;
+  --sp-font-mono:            'JetBrains Mono', monospace;
+
+  /* ── Font Sizes ───────────────────────────────────────────────────────── */
+  --sp-text-xs:              9px;
+  --sp-text-sm:              11px;
+  --sp-text-base:            13px;
+  --sp-text-md:              15px;
+  --sp-text-lg:              17px;
+  --sp-text-xl:              20px;
+  --sp-text-2xl:             24px;
+
+  /* ── Spacing Scale (4px base) ─────────────────────────────────────────── */
+  --sp-space-1:              4px;
+  --sp-space-2:              8px;
+  --sp-space-3:              12px;
+  --sp-space-4:              16px;
+  --sp-space-5:              20px;
+  --sp-space-6:              24px;
+  --sp-space-8:              32px;
+  --sp-space-10:             40px;
+  --sp-space-12:             48px;
+
+  /* ── Border Radius ────────────────────────────────────────────────────── */
+  --sp-radius-sm:            6px;
+  --sp-radius-md:            10px;
+  --sp-radius-lg:            16px;
+  --sp-radius-xl:            20px;
+  --sp-radius-full:          9999px;
+
+  /* ── Shadows ──────────────────────────────────────────────────────────── */
+  --sp-shadow-1:  0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --sp-shadow-2:  0 2px 4px rgba(0,0,0,0.06), 0 8px 20px rgba(13,148,136,0.10);
+  --sp-shadow-3:  0 4px 8px rgba(0,0,0,0.08), 0 16px 36px rgba(13,148,136,0.14);
+  --sp-shadow-4:  0 8px 16px rgba(0,0,0,0.10), 0 32px 64px rgba(13,148,136,0.16);
+
+  /* ── Page Background ──────────────────────────────────────────────────── */
+  --sp-page-bg: linear-gradient(160deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+
+  /* ── Card ─────────────────────────────────────────────────────────────── */
+  --sp-card-bg:             linear-gradient(145deg, #ffffff, #f8fafc);
+  --sp-card-border-top:     1.5px solid rgba(255,255,255,0.9);
+  --sp-card-border-bottom:  3px solid rgba(13,148,136,0.15);
+
+  /* ── Component: Button ────────────────────────────────────────────────── */
+  --sp-btn-primary-bg:      linear-gradient(135deg, #0d9488, #0f766e);
+  --sp-btn-primary-text:    #ffffff;
+  --sp-btn-primary-shadow:  0 4px 12px rgba(13,148,136,0.30);
+
+  /* ── Component: Input ─────────────────────────────────────────────────── */
+  --sp-input-border:        #e2e8f0;
+  --sp-input-border-focus:  #0d9488;
+  --sp-input-bg:            #ffffff;
+  --sp-input-height:        36px;
+  --sp-input-radius:        var(--sp-radius-md);
+
+  /* ── Component: Table ─────────────────────────────────────────────────── */
+  --sp-table-header-bg:     rgba(13,148,136,0.06);
+  --sp-table-header-text:   #0d9488;
+  --sp-table-row-hover:     rgba(13,148,136,0.03);
+  --sp-table-border:        #f1f5f9;
+
+  /* ── Component: Modal / Popup ─────────────────────────────────────────── */
+  --sp-modal-bg:            #ffffff;
+  --sp-modal-overlay:       rgba(15,23,42,0.45);
+  --sp-modal-radius:        var(--sp-radius-xl);
+  --sp-modal-shadow:        0 20px 60px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.12);
+
+  /* ── Component: Badge ─────────────────────────────────────────────────── */
+  --sp-badge-radius:        var(--sp-radius-full);
+  --sp-badge-padding:       2px 8px;
+
+  /* ── Component: Toast ─────────────────────────────────────────────────── */
+  --sp-toast-radius:        var(--sp-radius-md);
+
+  /* ── Z-Index Scale ────────────────────────────────────────────────────── */
+  --sp-z-dropdown:          9999;
+  --sp-z-modal:             10000;
+  --sp-z-toast:             10100;
+}
