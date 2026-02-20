@@ -266,11 +266,11 @@ async def run(api, h, ids):
         row(283, "/api/checking/pending",  "GET",  await g("/api/checking/pending"),                  200,       False)
         row(284, "/api/checking/verify",   "POST", await po("/api/checking/bills/fake-id/verify"),    [200,404,422], False)
 
-        # Ledgers (FROZEN)
+        # Ledgers (FROZEN — prefix=/api, route=/ledgers/...)
         fparty = party_id if party_id else "fake-party"
-        lhttp = await g(f"/api/ledger/{fparty}")
+        lhttp = await g(f"/api/ledgers/{fparty}")
         row(285, "/api/ledgers/{id}",     "GET", lhttp, [200,404], True, "FROZEN module")
-        lxhttp = await g(f"/api/ledger/{fparty}/export/pdf")
+        lxhttp = await g(f"/api/ledgers/{fparty}/export/pdf")
         row(286, "/api/ledgers/{id}/export","GET", lxhttp, [200,404], True, "FROZEN module")
 
         # Inventory
