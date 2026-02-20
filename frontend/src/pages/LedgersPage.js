@@ -446,7 +446,7 @@ const LedgersPage = () => {
 
             {/* Empty state */}
             {!ledger && !loading && (
-              <FloatCard bg={T.cardBg} accent="#7c3aed" shadow="124,58,237">
+              <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent="#7c3aed" shadow="124,58,237">
                 <div style={{ padding: '60px 20px', textAlign: 'center' }}>
                   <div style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', boxShadow: '0 8px 24px rgba(124,58,237,0.3)' }}>
                     <BookOpen style={{ width: 28, height: 28, color: '#fff' }} />
