@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/roznamcha-reports/site-expenses",
+  "captured_at": "2026-02-20T12:43:49.797260+00:00",
+  "values": {
+    "total_spent": 0
+  }
+}

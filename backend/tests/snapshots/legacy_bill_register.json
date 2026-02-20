@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/reports/bill-register",
+  "captured_at": "2026-02-20T12:43:49.954395+00:00",
+  "values": {
+    "total": 120432239.6
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/p2-reports/commission-cost",
+  "captured_at": "2026-02-20T12:43:49.848902+00:00",
+  "values": {
+    "total_commission": 0
+  }
+}

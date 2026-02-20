@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/fd-bg-reports/fd-summary",
+  "captured_at": "2026-02-20T12:43:49.897227+00:00",
+  "values": {
+    "total_fds": 0
+  }
+}
