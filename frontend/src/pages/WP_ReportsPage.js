@@ -27,6 +27,8 @@ const WP_ReportsPage = () => {
   useEffect(() => { api.get('/api/wp-reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);
 
   const [selectedSites, setSelectedSites] = useState([]);
+  const [wpDateFrom, setWpDateFrom] = useState('');
+  const [wpDateTo, setWpDateTo] = useState('');
 
   const toggleSite = (id) => {
     setSelectedSites(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
@@ -39,8 +41,11 @@ const WP_ReportsPage = () => {
     }
     setActiveReport(rpt); setLoading(true);
     try {
-      // For multi-site: call per site and merge, or use first site
-      const params = siteIds.length > 0 ? `?site_id=${siteIds[0]}` : '';
+      const paramParts = [];
+      if (siteIds.length > 0) paramParts.push(`site_id=${siteIds[0]}`);
+      if (wpDateFrom) paramParts.push(`date_from=${wpDateFrom}`);
+      if (wpDateTo) paramParts.push(`date_to=${wpDateTo}`);
+      const params = paramParts.length > 0 ? `?${paramParts.join('&')}` : '';
       const r = await api.get(`/api/wp-reports${rpt.endpoint}${params}`);
       setReportData(r.data);
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); setReportData(null); }
