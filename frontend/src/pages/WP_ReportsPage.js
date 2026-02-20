@@ -82,9 +82,11 @@ const WP_ReportsPage = () => {
         </div>
       </FloatCard>
 
-      {/* ReportFilterPanel — Date range only (site handled above by pill toggle) */}
+      {/* ReportFilterPanel — Site multi-select + Date range */}
       <ReportFilterPanel
-        sites={[]}
+        sites={nonOffice}
+        selectedSites={selectedSites}
+        onSitesChange={setSelectedSites}
         showParty={false}
         showDate={true}
         dateFrom={wpDateFrom}
