@@ -286,53 +286,40 @@ const ReportsCenterPage = () => {
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3" style={{ overflow: 'visible' }} data-testid="report-filters">
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">Period</label>
-            <Select value={filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))}>
-              <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="fy">Financial Year</SelectItem>
-                <SelectItem value="year">Calendar Year</SelectItem>
-                <SelectItem value="quarter">Quarter</SelectItem>
-                <SelectItem value="month">This Month</SelectItem>
-                <SelectItem value="week">Last 7 Days</SelectItem>
-                <SelectItem value="today">Today</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div style={{ minWidth: 160 }}>
-            <label className="text-xs text-slate-500 block mb-1">Site</label>
-            <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.site_id && filters.site_id !== 'all' ? [filters.site_id] : []} onChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
-          </div>
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">From</label>
-            <Input type="date" className="h-9 w-[140px]" value={filters.from_date} onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))} />
-          </div>
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">To</label>
-            <Input type="date" className="h-9 w-[140px]" value={filters.to_date} onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))} />
-          </div>
-          {activeReport.requires_party && (
+        {/* ReportFilterPanel — Site + Party (if required) + Date */}
+        <ReportFilterPanel
+          sites={sites || []}
+          selectedSites={filters.site_id && filters.site_id !== 'all' ? [filters.site_id] : []}
+          onSitesChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' }))}
+          showParty={activeReport.requires_party}
+          selectedParty={partyId}
+          onPartyChange={setPartyId}
+          partyLabel="Party / Supplier"
+          showDate={true}
+          dateFrom={filters.from_date}
+          dateTo={filters.to_date}
+          onDateFromChange={v => setFilters(f => ({ ...f, from_date: v }))}
+          onDateToChange={v => setFilters(f => ({ ...f, to_date: v }))}
+          onApply={() => loadReport(activeReport)}
+          palette={activePal}
+          testId="reports-center-filter-panel"
+          extraFilters={
             <div>
-              <label className="text-xs text-slate-500 block mb-1">Party</label>
-              <ServerSelect
-                endpoint="/api/masters/smart/parties"
-                responseKey="parties"
-                subtitleKey="party_type"
-                value={partyId}
-                onValueChange={setPartyId}
-                placeholder="Search party..."
-                testId="filter-party"
-                className="w-[180px]"
-              />
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Period</label>
+              <Select value={filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))}>
+                <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fy">Financial Year</SelectItem>
+                  <SelectItem value="year">Calendar Year</SelectItem>
+                  <SelectItem value="quarter">Quarter</SelectItem>
+                  <SelectItem value="month">This Month</SelectItem>
+                  <SelectItem value="week">Last 7 Days</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-          )}
-          <Button size="sm" className="h-9" onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn">
-            <Filter className="w-4 h-4 mr-1" /> Apply
-          </Button>
-        </div>
+          }
+        />
 
         {/* Advanced Optional Filters */}
         <AdvancedFilters
