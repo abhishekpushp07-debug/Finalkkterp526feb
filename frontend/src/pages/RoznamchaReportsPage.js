@@ -5,20 +5,25 @@ import {
   BookOpen, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
+import { FloatCard, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
+const PAL = PALETTE[1]; // violet for roznamcha
+
 const Tile = ({ label, value, isCurrency = true }) => (
-  <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`tile-${label.toLowerCase().replace(/\s+/g, '-')}`}>
-    <p className="text-xs text-slate-500 uppercase tracking-wide font-medium">{label}</p>
-    <p className="text-lg font-bold text-slate-900 mt-1">{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
-  </div>
+  <FloatCard bg={PAL.bg} accent={PAL.accent} shadow={PAL.shadow}>
+    <div style={{ padding: '10px 12px' }} data-testid={`tile-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+      <p style={{ fontSize: 9, color: PAL.accent, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 800, margin: '0 0 3px' }}>{label}</p>
+      <p style={{ fontSize: 15, fontWeight: 900, color: '#0f172a', margin: 0 }}>{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
+    </div>
+  </FloatCard>
 );
 
 const DataTable = ({ data, maxRows = 30 }) => {
