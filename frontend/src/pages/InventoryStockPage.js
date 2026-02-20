@@ -35,13 +35,10 @@ const InventoryStockPage = () => {
         <div><h1 className="text-2xl font-bold text-slate-800" data-testid="stock-title">Current Stock</h1><p className="text-slate-500 mt-1">Real-time stock levels across all sites</p></div>
       </div>
 
-      <div className="glass-card p-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(13,148,136,0.1)', boxShadow: '0 2px 4px rgba(13,148,136,0.06)', padding: '14px 16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10, alignItems: 'end' }}>
           <div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" /><Input value={filters.search} onChange={(e) => setFilters(f => ({ ...f, search: e.target.value }))} placeholder="Search items..." className="pl-10" data-testid="search-stock" /></div>
-          <Select value={filters.site_id || "all"} onValueChange={(v) => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}>
-            <SelectTrigger><SelectValue placeholder="All Sites" /></SelectTrigger>
-            <SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-          </Select>
+          <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={filters.site_id ? [filters.site_id] : []} onChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : '' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
           <Button variant="outline" onClick={loadStock}><Filter className="w-4 h-4 mr-2" />Refresh</Button>
         </div>
       </div>
