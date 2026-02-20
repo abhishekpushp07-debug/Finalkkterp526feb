@@ -13,6 +13,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '../components/ui/dialog';
 import { toast } from 'sonner';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const DesignationsPage = () => {
   const { hasPermission } = useAuth();
@@ -122,7 +123,7 @@ const DesignationsPage = () => {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editDesig ? 'Edit Designation' : 'New Designation'}</DialogTitle></DialogHeader>
-          <div className="space-y-6">
+          <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g., Site Supervisor" data-testid="desig-name" /></div>
               <div className="col-span-2 space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Brief description" /></div>

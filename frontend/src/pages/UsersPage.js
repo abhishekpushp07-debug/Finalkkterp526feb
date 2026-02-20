@@ -21,6 +21,7 @@ import {
 } from '../components/ui/dialog';
 import { Checkbox } from '../components/ui/checkbox';
 import { toast } from 'sonner';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const UsersPage = () => {
   const { hasPermission } = useAuth();
@@ -127,7 +128,7 @@ const UsersPage = () => {
   }
 
   return (
-    <div className="space-y-6 animate-slide-in">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-slate-800">User Management</h1>

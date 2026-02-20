@@ -12,6 +12,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -59,7 +60,7 @@ const P2DashboardPage = () => {
   const tiles = data?.tiles || {};
 
   return (
-    <div className="space-y-6" data-testid="p2-dashboard-page">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="p2-dashboard-page">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-rose-600 to-pink-700">

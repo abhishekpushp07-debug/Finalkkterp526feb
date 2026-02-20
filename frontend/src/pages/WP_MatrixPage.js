@@ -7,6 +7,7 @@ import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -279,7 +280,7 @@ const WP_MatrixPage = () => {
       <Dialog open={showAddStage} onOpenChange={setShowAddStage}>
         <DialogContent>
           <DialogHeader><DialogTitle>Add New Stage</DialogTitle></DialogHeader>
-          <div className="space-y-4">
+          <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }}>
             <div><label className="text-sm font-medium">Stage Name</label><Input value={newStage.name} onChange={e => setNewStage({ ...newStage, name: e.target.value })} placeholder="e.g. Foundation" data-testid="wp-new-stage-name" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div>
