@@ -256,15 +256,26 @@ const SimpleReportsPage = () => {
           </div>
         </FloatCard>
 
-        {/* Filters */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
-          <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="report-filters">
-            {getFiltersForSection()}
-            <Button size="sm" className="h-9" onClick={() => loadReport(report)} data-testid="apply-btn" style={{ background: pal.accent, color: '#fff', border: 'none' }}>
-              <Filter style={{ width: 14, height: 14, marginRight: 4 }} />Apply
-            </Button>
-          </div>
-        </FloatCard>
+        {/* ReportFilterPanel — Site (global across all sections) + Date + section-specific extras */}
+        <ReportFilterPanel
+          sites={sites || []}
+          selectedSites={filters.site_ids}
+          onSitesChange={v => setFilters(f => ({...f, site_ids: v}))}
+          showParty={false}
+          showDate={true}
+          dateFrom={filters.date_from || ''}
+          dateTo={filters.date_to || ''}
+          onDateFromChange={v => setFilters(f => ({...f, date_from: v}))}
+          onDateToChange={v => setFilters(f => ({...f, date_to: v}))}
+          onApply={() => loadReport(report)}
+          palette={pal}
+          testId="simple-report-filter-panel"
+          extraFilters={
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
+              {getFiltersForSection()}
+            </div>
+          }
+        />
 
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
