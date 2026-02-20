@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-20T08:03:54.489751+00:00",
+  "run_at": "2026-02-20T12:38:58.187026+00:00",
   "total": 10,
   "passed": 8,
   "failed": 0,
@@ -13,7 +13,7 @@
       "source": "bills.grand_total + opening_balance",
       "http": 200,
       "status": "KNOWN_ISSUE",
-      "notes": "flag=DISABLED tiles.bills=0 (includes xfer=0) [flag=A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2 [OFF]]"
+      "notes": "flag=DISABLED tiles.bills=120,432,240 (includes xfer=0) [flag=A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2 [OFF]]"
     },
     {
       "#": 2,
@@ -24,7 +24,7 @@
       "source": "bills.grand_total + payments",
       "http": 200,
       "status": "PASS",
-      "notes": "rows=0 [AMBIGUOUS: site_transfer in register?]"
+      "notes": "rows=1 [AMBIGUOUS: site_transfer in register?]"
     },
     {
       "#": 3,
@@ -35,7 +35,7 @@
       "source": "challans+bills line_items",
       "http": 200,
       "status": "PASS",
-      "notes": "rows=0 [informational: item spend]"
+      "notes": "rows=1 [informational: item spend]"
     },
     {
       "#": 4,
@@ -57,7 +57,7 @@
       "source": "bills+payments+challans (unchecked)",
       "http": 200,
       "status": "PASS",
-      "notes": "rows=0 [AMBIGUOUS: site_transfer in list?]"
+      "notes": "rows=1 [AMBIGUOUS: site_transfer in list?]"
     },
     {
       "#": 6,
@@ -79,7 +79,7 @@
       "source": "bills.grand_total (excl transfer+salary)",
       "http": 200,
       "status": "PASS",
-      "notes": "mat=0 sum_table_mat=0"
+      "notes": "mat=120,432,240 sum_table_mat=120,432,240"
     },
     {
       "#": 8,
@@ -90,7 +90,7 @@
       "source": "inventory_stock.value",
       "http": 200,
       "status": "PASS",
-      "notes": "rows=0 [inventory only, not P&L]"
+      "notes": "rows=1 [inventory only, not P&L]"
     },
     {
       "#": 9,
@@ -101,7 +101,7 @@
       "source": "bills.grand_total + payments",
       "http": 200,
       "status": "PASS",
-      "notes": "rows=0 [AMBIGUOUS: site_transfer in due?]"
+      "notes": "rows=1 [AMBIGUOUS: site_transfer in due?]"
     },
     {
       "#": 10,
