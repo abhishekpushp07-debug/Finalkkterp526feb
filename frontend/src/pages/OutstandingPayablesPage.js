@@ -92,56 +92,58 @@ const OutstandingPayablesPage = () => {
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-6" data-testid="outstanding-payables-page">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <div className="p-2 sm:p-2.5 rounded-xl bg-gradient-to-br from-red-500 to-rose-600">
-            <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Outstanding Payables</h1>
-            <p className="text-xs sm:text-sm text-slate-500">Universal view - all party types</p>
-          </div>
-        </div>
-        <Button size="sm" variant="outline" onClick={handleExportCSV} disabled={!filteredData.length} data-testid="export-csv-btn">
-          <Download className="w-4 h-4 mr-1" /> CSV
-        </Button>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#fff7ed 100%)' }} data-testid="outstanding-payables-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
-      {/* Filters */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3 items-end bg-white border border-slate-200 rounded-xl p-3 sm:p-4" data-testid="payables-filters">
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">Party Type</label>
-          <Select value={filters.party_types || 'all'} onValueChange={v => setFilters(f => ({ ...f, party_types: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-full sm:w-[160px] h-9" data-testid="filter-party-type"><SelectValue placeholder="All Types" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              {partyTypes.map(pt => <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">Site</label>
-          <Select value={filters.site_ids || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_ids: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-full sm:w-[180px] h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sites</SelectItem>
-              {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">From</label>
-          <Input type="date" className="h-9" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} data-testid="filter-date-from" />
-        </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">To</label>
-          <Input type="date" className="h-9" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} data-testid="filter-date-to" />
-        </div>
-        <Button size="sm" className="h-9 col-span-2 sm:col-span-1" onClick={load} data-testid="apply-filters-btn">
-          <Filter className="w-4 h-4 mr-1" />Apply
-        </Button>
-      </div>
+        {/* Header */}
+        <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent="#e11d48" shadow="225,29,72">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#e11d48,#be123c)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(225,29,72,0.3)' }}>
+                <AlertTriangle style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Outstanding Payables</h1>
+                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Universal view — all party types</p>
+              </div>
+            </div>
+            <Button size="sm" variant="outline" onClick={handleExportCSV} disabled={!filteredData.length} data-testid="export-csv-btn">
+              <Download className="w-4 h-4 mr-1" />CSV
+            </Button>
+          </div>
+        </FloatCard>
+
+        {/* Filters */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"
+          style={{ overflow: 'visible' }}>
+          <div style={{ padding: '14px 16px' }} data-testid="payables-filters">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              <MultiSelectDropdown
+                options={PARTY_TYPE_OPTS} selected={filters.party_types_arr}
+                onChange={v => setFilters(f => ({ ...f, party_types_arr: v }))}
+                placeholder="All Party Types" allLabel="All Types"
+                data-testid="filter-party-type"
+              />
+              <MultiSelectDropdown
+                options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
+                selected={filters.site_ids_arr}
+                onChange={v => setFilters(f => ({ ...f, site_ids_arr: v }))}
+                placeholder="All Sites" allLabel="All Sites"
+                data-testid="filter-site"
+              />
+              <input type="date" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))}
+                data-testid="filter-date-from"
+                style={{ height: 36, paddingLeft: 10, fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              <input type="date" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))}
+                data-testid="filter-date-to"
+                style={{ height: 36, paddingLeft: 10, fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              <button onClick={load} data-testid="apply-filters-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#e11d48', borderRadius: 8, cursor: 'pointer', background: 'rgba(225,29,72,0.08)', border: '1px solid rgba(225,29,72,0.2)' }}>
+                <Filter style={{ width: 13, height: 13 }} />Apply
+              </button>
+            </div>
+          </div>
+        </FloatCard>
 
       {/* Summary Tiles */}
       {data?.summary && (
