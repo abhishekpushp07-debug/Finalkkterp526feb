@@ -192,24 +192,24 @@ async def run(api, h, bl, site_id):
             has_data = d.get("tiles") is not None or d.get("data") is not None or d.get("reports") is not None or d.get("report_name") is not None or isinstance(d, (dict, list))
             row(num, ep, None, has_data, None, "site_transfers_v2(FROZEN)", http)
 
-        # Work Programme Reports (pass site_id parameter)
-        http, d = await g("/api/work-programme-reports/catalog")
+        # Work Programme Reports (correct prefix: /api/wp-reports/, NOT /api/work-programme-reports/)
+        http, d = await g("/api/wp-reports/catalog")
         row(177, "/wp-reports/catalog", None, d.get("reports") is not None or isinstance(d, dict), None, "WP catalog", http)
 
         for num, ep in [
-            (178, f"/api/work-programme-reports/S1-stock-vs-planned?site_id={site_id}"),
-            (179, f"/api/work-programme-reports/S2-upcoming-need?site_id={site_id}"),
-            (180, f"/api/work-programme-reports/S3-availability-risk?site_id={site_id}"),
-            (181, f"/api/work-programme-reports/S4-movement-variance?site_id={site_id}"),
-            (182, f"/api/work-programme-reports/S5-excess-stock?site_id={site_id}"),
-            (183, f"/api/work-programme-reports/T1-planned-vs-achieved?site_id={site_id}"),
-            (184, f"/api/work-programme-reports/T2-slippage?site_id={site_id}"),
-            (185, f"/api/work-programme-reports/M1-target-vs-executed?site_id={site_id}"),
-            (186, f"/api/work-programme-reports/M2-material-by-stage?site_id={site_id}"),
-            (187, f"/api/work-programme-reports/M3-monthly-trend?site_id={site_id}"),
-            (188, f"/api/work-programme-reports/R1-stage-stock-summary?site_id={site_id}"),
-            (189, f"/api/work-programme-reports/R2-stage-material-inflow?site_id={site_id}"),
-            (190, f"/api/work-programme-reports/R3-stage-consumption-vs-target?site_id={site_id}"),
+            (178, f"/api/wp-reports/S1-stock-vs-planned?site_id={site_id}"),
+            (179, f"/api/wp-reports/S2-upcoming-need?site_id={site_id}"),
+            (180, f"/api/wp-reports/S3-availability-risk?site_id={site_id}"),
+            (181, f"/api/wp-reports/S4-movement-variance?site_id={site_id}"),
+            (182, f"/api/wp-reports/S5-excess-stock?site_id={site_id}"),
+            (183, f"/api/wp-reports/T1-planned-vs-achieved?site_id={site_id}"),
+            (184, f"/api/wp-reports/T2-slippage?site_id={site_id}"),
+            (185, f"/api/wp-reports/M1-target-vs-executed?site_id={site_id}"),
+            (186, f"/api/wp-reports/M2-material-by-stage?site_id={site_id}"),
+            (187, f"/api/wp-reports/M3-monthly-trend?site_id={site_id}"),
+            (188, f"/api/wp-reports/R1-stage-stock-summary?site_id={site_id}"),
+            (189, f"/api/wp-reports/R2-stage-material-inflow?site_id={site_id}"),
+            (190, f"/api/wp-reports/R3-stage-consumption-vs-target?site_id={site_id}"),
         ]:
             http, d = await g(ep)
             has_data = d.get("data") is not None or d.get("tiles") is not None or d.get("report_name") is not None or d.get("status") is not None
