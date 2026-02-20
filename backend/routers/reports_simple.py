@@ -419,9 +419,16 @@ async def b4_site_due_snapshot(
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
 
     rows = []
+    from feature_flags import flag_enabled
     for site in all_sites:
         if sites_filter and site["id"] not in sites_filter: continue
-        bills = await db.bills.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(10000)
+        # CANONICAL FIX: exclude site_transfer_bill from due snapshot
+        # Reason: destination site auto-records income from transfer — no external dues created
+        # Flag: B4_SITE_DUE_EXCLUDE_TRANSFERS_V2
+        bill_q = {"company_id": cid, "site_id": site["id"]}
+        if flag_enabled("B4_SITE_DUE_EXCLUDE_TRANSFERS_V2"):
+            bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
+        bills = await db.bills.find(bill_q, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(10000)
         payments = await db.payments.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "amount": 1, "payment_type": 1}).to_list(10000)
 
         billed_by_type = defaultdict(float)
