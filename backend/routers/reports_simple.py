@@ -710,7 +710,13 @@ async def d1_company_money_summary(
 
     receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(10000)
     payments = await db.payments.find(pq, {"_id": 0}).to_list(10000)
-    bills = await db.bills.find({"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
+    # CANONICAL FIX: exclude site_transfer_bill from total_due (internal, not external P&L)
+    # Flag: D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2
+    from feature_flags import flag_enabled
+    bq_d1 = {"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}
+    if flag_enabled("D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2"):
+        bq_d1["bill_type"] = {"$ne": "site_transfer_bill"}
+    bills = await db.bills.find(bq_d1, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "site_id": 1}).to_list(10000)
     banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
 
     t_received = sum(r.get("net_amount", 0) for r in receipts)
