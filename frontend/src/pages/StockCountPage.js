@@ -47,7 +47,7 @@ const StockCountPage = () => {
     try {
       const params = {};
       if (filterStatus !== 'all') params.status = filterStatus;
-      if (filterSite !== 'all') params.site_id = filterSite;
+      if (filterSite) params.site_id = filterSite;
       const res = await api.get('/api/stock-count/sessions', { params });
       setSessions(res.data.sessions || []);
     } catch {
