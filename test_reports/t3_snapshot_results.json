@@ -1,7 +1,7 @@
 {
-  "run_at": "2026-02-20T12:44:27.067240+00:00",
-  "total": 21,
-  "passed": 21,
+  "run_at": "2026-02-20T13:08:08.303709+00:00",
+  "total": 26,
+  "passed": 26,
   "failed": 0,
   "results": [
     {
@@ -167,6 +167,46 @@
     {
       "test": "legacy_party_outstanding",
       "field": "total_receivable",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "parties_count",
+      "field": "count",
+      "status": "PASS",
+      "stored": 1,
+      "current": 1,
+      "diff": 0.0
+    },
+    {
+      "test": "sites_count",
+      "field": "count",
+      "status": "PASS",
+      "stored": 2,
+      "current": 2,
+      "diff": 0.0
+    },
+    {
+      "test": "bills_count",
+      "field": "count",
+      "status": "PASS",
+      "stored": 1,
+      "current": 1,
+      "diff": 0.0
+    },
+    {
+      "test": "payments_count",
+      "field": "count",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "salary_slips_count",
+      "field": "count",
       "status": "PASS",
       "stored": 0,
       "current": 0,
