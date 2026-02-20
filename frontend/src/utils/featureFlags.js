@@ -29,7 +29,7 @@ export const FF_MULTISELECT_ROZNAMCHA_V1  = false;  // Roznamcha pages
 export const FF_MULTISELECT_FDBD_V1       = false;  // FD / BG pages
 
 // ── Theme Module Flags (children of FF_UI_THEME_V1) ───────────────────────────
-export const FF_THEME_DASHBOARD_V1  = false;  // Phase 1: Dashboard
+export const FF_THEME_DASHBOARD_V1  = true;   // Phase 1: Dashboard ← ENABLED
 export const FF_THEME_LEDGERS_V1    = false;  // Phase 2: Ledgers
 export const FF_THEME_GOVTRECEIPT_V1 = false; // Phase 3: Govt Receipt
 export const FF_THEME_REPORTS_V1    = false;  // Phase 4: Company Report / Reports
