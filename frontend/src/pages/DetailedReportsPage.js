@@ -288,7 +288,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
   });
 
   return (
-    <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+    <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
       <div style={{ padding:'14px 16px', display:'flex', flexDirection:'column', gap:12 }}>
 
         {/* Row 1: Period Dropdown */}
