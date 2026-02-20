@@ -10,7 +10,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import axios from 'axios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
-import { PALETTE } from '../components/Theme.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
