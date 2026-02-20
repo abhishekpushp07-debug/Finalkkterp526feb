@@ -185,61 +185,64 @@ const SiteTransfersPage = () => {
           </div>
         </FloatCard>
 
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
-      ) : transfers.length === 0 ? (
-        <div className="text-center py-16 bg-white border border-slate-200 rounded-xl">
-          <ArrowLeftRight className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500 font-medium">No transfers found</p>
-          <p className="text-sm text-slate-400 mt-1">Create your first site-to-site transfer</p>
-        </div>
-      ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="transfers-table">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Transfer #</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">From</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">To</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Items</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Amount</th>
-                  <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
-                  <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transfers.map(t => (
-                  <tr key={t.id} className="border-b border-slate-100 hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/site-transfers/${t.id}`)} data-testid={`transfer-row-${t.id}`}>
-                    <td className="py-3 px-4 font-mono text-teal-700 font-medium">{t.transfer_no}</td>
-                    <td className="py-3 px-4 text-slate-600">{formatDate(t.transfer_date)}</td>
-                    <td className="py-3 px-4 text-slate-700 font-medium">{t.source_site_name}</td>
-                    <td className="py-3 px-4 text-slate-700 font-medium">{t.destination_site_name}</td>
-                    <td className="py-3 px-4 text-slate-600">{(t.line_items || []).length} items</td>
-                    <td className="py-3 px-4 text-right font-semibold text-slate-900">{formatCurrency(t.total_amount)}</td>
-                    <td className="py-3 px-4 text-center"><StatusBadge status={t.status} /></td>
-                    <td className="py-3 px-4 text-center">
-                      <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/site-transfers/${t.id}`); }} data-testid={`view-transfer-${t.id}`}>
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {loading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+            <Loader2 style={{ width: 32, height: 32, color: '#0d9488', animation: 'spin 1s linear infinite' }} />
           </div>
-          {pagination.pages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200">
-              <span className="text-sm text-slate-500">Page {pagination.page} of {pagination.pages} ({pagination.total} total)</span>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" disabled={pagination.page <= 1} onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}><ChevronLeft className="w-4 h-4" /></Button>
-                <Button size="sm" variant="outline" disabled={pagination.page >= pagination.pages} onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}><ChevronRight className="w-4 h-4" /></Button>
-              </div>
+        ) : transfers.length === 0 ? (
+          <FloatCard bg="linear-gradient(145deg,#f0fdfa,#e0f2fe)" accent="#0d9488" shadow="13,148,136">
+            <div style={{ padding: '60px 20px', textAlign: 'center' }}>
+              <ArrowLeftRight style={{ width: 48, height: 48, color: 'rgba(13,148,136,0.3)', margin: '0 auto 12px' }} />
+              <p style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', margin: '0 0 4px' }}>No transfers found</p>
+              <p style={{ fontSize: 11, color: '#94a3b8' }}>Create your first site-to-site material transfer</p>
             </div>
-          )}
-        </div>
-      )}
+          </FloatCard>
+        ) : (
+          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }} data-testid="transfers-table">
+                <thead>
+                  <tr style={{ background: 'rgba(13,148,136,0.06)' }}>
+                    {['Transfer #','Date','From','To','Items','Amount','Status','Action'].map((h, i) => (
+                      <th key={i} style={{ padding: '10px 14px', fontSize: 9, fontWeight: 800, color: '#0d9488', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: i > 4 ? (i === 5 ? 'right' : 'center') : 'left', borderBottom: '2px solid rgba(13,148,136,0.1)', whiteSpace: 'nowrap' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {transfers.map(t => (
+                    <tr key={t.id} style={{ borderBottom: '1px solid rgba(13,148,136,0.06)', cursor: 'pointer' }}
+                      onClick={() => navigate(`/site-transfers/${t.id}`)} data-testid={`transfer-row-${t.id}`}
+                      onMouseEnter={e => e.currentTarget.style.background = 'rgba(13,148,136,0.03)'}
+                      onMouseLeave={e => e.currentTarget.style.background = ''}>
+                      <td style={{ padding: '10px 14px', fontFamily: 'monospace', color: '#0d9488', fontWeight: 700 }}>{t.transfer_no}</td>
+                      <td style={{ padding: '10px 14px', color: '#64748b' }}>{formatDate(t.transfer_date)}</td>
+                      <td style={{ padding: '10px 14px', color: '#334155', fontWeight: 600 }}>{t.source_site_name}</td>
+                      <td style={{ padding: '10px 14px', color: '#334155', fontWeight: 600 }}>{t.destination_site_name}</td>
+                      <td style={{ padding: '10px 14px', color: '#64748b' }}>{(t.line_items || []).length} items</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#0f172a' }}>{formatCurrency(t.total_amount)}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'center' }}><StatusBadge status={t.status} /></td>
+                      <td style={{ padding: '10px 14px', textAlign: 'center' }}>
+                        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/site-transfers/${t.id}`); }} data-testid={`view-transfer-${t.id}`}>
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {pagination.pages > 1 && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderTop: '1px solid rgba(13,148,136,0.08)', fontSize: 11, color: '#64748b' }}>
+                <span>Page {pagination.page} of {pagination.pages} ({pagination.total} total)</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <Button size="sm" variant="outline" disabled={pagination.page <= 1} onClick={() => setPagination(p => ({ ...p, page: p.page - 1 }))}><ChevronLeft className="w-4 h-4" /></Button>
+                  <Button size="sm" variant="outline" disabled={pagination.page >= pagination.pages} onClick={() => setPagination(p => ({ ...p, page: p.page + 1 }))}><ChevronRight className="w-4 h-4" /></Button>
+                </div>
+              </div>
+            )}
+          </FloatCard>
+        )}
+      </div>
     </div>
   );
 };
