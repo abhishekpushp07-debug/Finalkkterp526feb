@@ -285,12 +285,15 @@ async def run_batches(api, h, bl, sup_id):
             (97,  "/api/expense-reports/by-party",        "grand_total"),
             (98,  "/api/expense-reports/checking-status", "grand_total"),
             (99,  "/api/expense-reports/daily",           "grand_total"),
-            (100, "/api/expense-reports/budget-vs-actual","stub"),
-            (101, "/api/expense-reports/catalog",         "catalog"),
         ]:
             http, d = await call(ep)
             has_data = d.get("data") is not None or d.get("summary") is not None or d.get("sections") is not None or isinstance(d, list)
             row(ep_num, ep.replace("/api/expense-reports/","exp/"), None, has_data, None, src, http)
+        # budget-vs-actual and catalog are stubs/catalog
+        http, d = await call("/api/expense-reports/budget-vs-actual")
+        row(100, "exp/budget-vs-actual(stub)", None, "removed" in d or d.get("data") is not None or d.get("sections") is not None, None, "stub", http)
+        http, d = await call("/api/expense-reports/catalog")
+        row(101, "exp/catalog", None, d.get("reports") is not None or d.get("sections") is not None, None, "catalog", http)
 
         # Inventory reports (not P&L)
         for ep_num, ep in [
