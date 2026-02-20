@@ -28,7 +28,14 @@ const ExpensesPage = () => {
   const { hasPermission } = useAuth();
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ site_ids: [], category: '', checked_status: '' });
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [filters, setFilters] = useState({
+    site_ids: [],
+    categories: [],
+    checked_status: '',
+    from_date: '',
+    to_date: '',
+  });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -37,9 +44,12 @@ const ExpensesPage = () => {
   const loadExpenses = async () => {
     setLoading(true);
     try {
-      const params = { page: pagination.page, limit: pagination.limit, ...filters };
-      if (filters.site_ids?.length) params.site_id = filters.site_ids.join(',');
-      delete params.site_ids;
+      const params = { page: pagination.page, limit: pagination.limit };
+      if (filters.site_ids?.length)       params.site_id  = filters.site_ids.join(',');
+      if (filters.categories.length === 1) params.category = filters.categories[0];
+      if (filters.checked_status)         params.checked_status = filters.checked_status;
+      if (filters.from_date)              params.from_date = filters.from_date;
+      if (filters.to_date)               params.to_date   = filters.to_date;
       Object.keys(params).forEach(k => { if (!params[k]) delete params[k]; });
       const response = await expenseAPI.getExpenses(params);
       setExpenses(response.data.expenses || []);
@@ -47,6 +57,18 @@ const ExpensesPage = () => {
     } catch { toast.error('Failed to load expenses'); }
     finally { setLoading(false); }
   };
+
+  const resetFilters = () => {
+    setFilters({ site_ids: [], categories: [], checked_status: '', from_date: '', to_date: '' });
+    setPagination(p => ({ ...p, page: 1 }));
+  };
+
+  const activeFilterCount = [
+    filters.site_ids.length > 0,
+    filters.categories.length > 0,
+    !!filters.checked_status,
+    !!(filters.from_date || filters.to_date),
+  ].filter(Boolean).length;
 
   const handleCSV = () => {
     if (!expenses.length) return;
