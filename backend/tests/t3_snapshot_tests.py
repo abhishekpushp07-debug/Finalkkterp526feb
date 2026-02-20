@@ -251,6 +251,14 @@ async def verify_snapshots(api, h):
             "legacy_site_profit": ("/api/reports/site-profit",
                                    {"total_profit":   ("total_profit",),
                                     "total_receipts": ("total_receipts",)}),
+            # Batch 7-9 specific snapshots
+            "roz_site_expenses": ("/api/roznamcha-reports/site-expenses",
+                                  {"total_spent": ("tiles", "total_spent")}),
+            "legacy_bill_register": ("/api/reports/bill-register",
+                                     {"total": ("total",)}),
+            "legacy_party_outstanding": ("/api/reports/party-outstanding",
+                                         {"total_payable":    ("total_payable",),
+                                          "total_receivable": ("total_receivable",)}),
         }
 
         all_ok = True
