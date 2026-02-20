@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-20T13:38:47.686846+00:00",
+  "run_at": "2026-02-20T13:51:44.588096+00:00",
   "total": 127,
   "passed": 127,
   "failed": 0,
@@ -1429,7 +1429,7 @@
       "#": 430,
       "ep": "/api/profit-settings/reconciliation",
       "method": "GET",
-      "http": 520,
+      "http": 200,
       "expected": [
         200,
         404,
