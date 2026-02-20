@@ -540,7 +540,10 @@ async def run_b13(api, h, cid, s):
         "source": "db.loans (old, 404=correct: all migrated to loans_v2)", "http": http,
         "status": "PASS" if legacy_ok else "FAIL",
         "notes": f"HTTP={http} (404=expected and CORRECT: db.loans empty, loans_v2 is canonical)"
-    }\n    run.rows.append(legacy_row_data)\n    icon = \"✅\" if legacy_ok else \"❌\"\n    print(f\"  {icon} [{'PASS' if legacy_ok else 'FAIL'}] #B13-11 finance/loans (legacy)  HTTP={http}  404=correct\")
+    }
+    run.rows.append(legacy_row_data)
+    icon = "✅" if legacy_ok else "❌"
+    print(f"  {icon} [{'PASS' if legacy_ok else 'FAIL'}] #B13-11 finance/loans (legacy)  HTTP={http}  404=correct")
 
     # Wallet balances oracle
     db_total_balance = await db.roznamcha_wallets.aggregate([
