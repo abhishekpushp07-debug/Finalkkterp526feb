@@ -282,7 +282,14 @@ async def verify_snapshots(api, h):
             print(f"\n  📍 {snap_name} ({endpoint.split('?')[0].split('/')[-1]})")
 
             for field_name, keys in fields.items():
-                if len(keys) == 1:
+                # Handle count-based snapshots (None keys = count list items)
+                if keys is None:
+                    # Count items in response
+                    if isinstance(d, list):
+                        current = len(d)
+                    else:
+                        current = len(d.get(list(d.keys())[0], [])) if d else 0
+                elif len(keys) == 1:
                     current = d.get(keys[0])
                 else:
                     current = d
