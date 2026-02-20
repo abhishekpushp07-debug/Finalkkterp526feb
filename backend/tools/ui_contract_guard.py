@@ -71,6 +71,7 @@ TIER2_PAGES = [
     "/app/frontend/src/pages/StaffAdvancesPage.js",
     "/app/frontend/src/pages/RoznamchaExpenseReviewPage.js",
     "/app/frontend/src/pages/SalaryModulePage.js",
+    "/app/frontend/src/pages/SalaryEntryPage.js",
 ]
 
 BASELINE_PATH = "/app/backend/tests/logs/ui_contract_baseline.json"
