@@ -267,14 +267,18 @@ async def run(api, h, bl, site_id):
             has_data = bool(d) and not d.get("detail")
             row(num, ep.split("/")[-1], None, has_data, None, "registers", http)
 
-        # Export endpoints (POST/GET with params — just verify 200)
+        # Export endpoints return binary/streaming (not JSON)
         for num, ep in [
             (200, "/api/reports/export/excel?report_type=bill-register"),
             (201, "/api/reports/export/pdf?report_type=bill-register"),
         ]:
-            http, d = await g(ep)
-            # Exports might return binary or JSON response
-            row(num, ep.split("?")[0].split("/")[-1], None, http in (200, 204), None, "export (grand_total FIXED)", http)
+            try:
+                async with s.get(f"{api}{ep}", headers=h, timeout=aiohttp.ClientTimeout(total=15)) as r:
+                    http = r.status
+                    await r.read()  # read binary
+                row(num, ep.split("?")[0].split("/")[-1], None, http == 200, None, "export (grand_total FIXED)", http)
+            except Exception as e:
+                row(num, ep.split("?")[0].split("/")[-1], None, False, None, "export", 0, str(e)[:40])
 
 
 def print_summary():
