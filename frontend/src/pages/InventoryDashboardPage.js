@@ -160,6 +160,7 @@ const InventoryDashboardPage = () => {
           <Button onClick={() => navigate('/inventory/grn/new')} className="btn-glossy-primary"><ArrowDownToLine className="w-4 h-4 mr-2" />Create First GRN</Button>
         </div>
       )}
+      </div>
     </div>
   );
 };
