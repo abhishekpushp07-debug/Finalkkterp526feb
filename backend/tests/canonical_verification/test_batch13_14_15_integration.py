@@ -305,10 +305,9 @@ async def run(api, h, ids):
         row(434, "/api/admin/backups/run",             "POST", await po("/api/admin/backups/run"),              [200,422,400], False, "400=needs admin key, endpoint verified")
         row(435, "/api/admin/backups/restore",         "POST", await po("/api/admin/backups/restore"),          [422,200],     False, "empty→422")
         row(436, "/api/admin/backups/restore-yesterday","POST",await po("/api/admin/backups/restore-yesterday"),[200,422,400], False, "400=needs admin key, endpoint verified")
-        row(435, "/api/admin/backups/restore",        "POST", await po("/api/admin/backups/restore"),         [422,200], False, "empty→422")
-        row(436, "/api/admin/backups/restore-yesterday","POST",await po("/api/admin/backups/restore-yesterday"),[200,422],False)
-        row(437, "/api/admin/backups/cleanup",        "POST", await po("/api/admin/backups/cleanup"),         [200,422], False)
-        row(438, "/api/admin/backups (list)",         "GET",  await g("/api/admin/backups"),                  [200,404], False)
+        row(435, "/api/admin/backups/restore",        "POST", await po("/api/admin/backups/restore"),          [422,200],     False, "empty→422")
+        row(437, "/api/admin/backups/cleanup",        "POST", await po("/api/admin/backups/cleanup"),          [200,422],     False)
+        row(438, "/api/admin/backups (list)",         "GET",  await g("/api/admin/backups"),                   [200,404],     False)
 
         # Uploads — prefix=/api, routes=/upload, /files/...
         row(439, "/api/upload",               "POST", await po("/api/upload"),                    [422,200], False, "file→422 without file")
