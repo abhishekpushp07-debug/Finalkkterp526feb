@@ -127,81 +127,85 @@ const OutstandingReceivablesPage = () => {
           </div>
         </FloatCard>
 
-      {/* Summary */}
-      {data?.summary && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" data-testid="receivables-summary">
-          <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <p className="text-xs text-slate-500 uppercase font-medium">Total Entries</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{data.summary.total_entries}</p>
+        {/* Summary */}
+        {data?.summary && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }} data-testid="receivables-summary">
+            <FloatCard bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" accent="#059669" shadow="5,150,105">
+              <div style={{ padding: '12px 14px' }}>
+                <p style={{ fontSize: 9, color: '#059669', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 4px' }}>Total Pending</p>
+                <p style={{ fontSize: 18, fontWeight: 900, color: '#059669', margin: 0 }}>{formatCurrency(data.summary.total_pending)}</p>
+              </div>
+            </FloatCard>
+            <FloatCard bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" accent="#64748b" shadow="100,116,139">
+              <div style={{ padding: '12px 14px' }}>
+                <p style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 4px' }}>Total Entries</p>
+                <p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{data.summary.total_entries}</p>
+              </div>
+            </FloatCard>
+            {(data.by_type || []).map(bt => (
+              <FloatCard key={bt.type} bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#059669" shadow="5,150,105">
+                <div style={{ padding: '12px 14px' }}>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 4px' }}>{bt.type} ({bt.count})</p>
+                  <p style={{ fontSize: 14, fontWeight: 900, color: '#059669', margin: 0 }}>{formatCurrency(bt.pending)}</p>
+                </div>
+              </FloatCard>
+            ))}
           </div>
-          <div className="bg-white border border-emerald-200 rounded-lg p-4">
-            <p className="text-xs text-emerald-500 uppercase font-medium">Total Pending</p>
-            <p className="text-2xl font-bold text-emerald-700 mt-1">{formatCurrency(data.summary.total_pending)}</p>
-          </div>
-          {(data.by_type || []).map(bt => (
-            <div key={bt.type} className="bg-white border border-slate-200 rounded-lg p-4">
-              <p className="text-xs text-slate-500 uppercase font-medium">{bt.type} ({bt.count})</p>
-              <p className="text-lg font-bold text-slate-900 mt-1">{formatCurrency(bt.pending)}</p>
-            </div>
-          ))}
+        )}
+
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Input className="pl-10" placeholder="Search source or type..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-receivables" />
         </div>
-      )}
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <Input className="pl-10" placeholder="Search source or type..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-receivables" />
-      </div>
-
-      {/* Table */}
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
-      ) : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="receivables-table">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Source</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Type</th>
-                  <th className="text-left py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Site</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Expected</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Received</th>
-                  <th className="text-right py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Pending</th>
-                  <th className="text-center py-3 px-4 text-xs font-semibold text-slate-500 uppercase">Age</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredData.length === 0 ? (
-                  <tr><td colSpan={7} className="py-8 text-center text-slate-400">No outstanding receivables</td></tr>
-                ) : filteredData.map((r, i) => (
-                  <tr key={i} className="border-b border-slate-100 hover:bg-slate-50" data-testid={`receivable-row-${i}`}>
-                    <td className="py-3 px-4 font-medium text-slate-800">{r.source}</td>
-                    <td className="py-3 px-4">
-                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">{r.type}</span>
-                    </td>
-                    <td className="py-3 px-4 text-slate-600">{r.site || '-'}</td>
-                    <td className="py-3 px-4 text-right text-slate-700">{formatCurrency(r.expected)}</td>
-                    <td className="py-3 px-4 text-right text-emerald-700">{formatCurrency(r.received)}</td>
-                    <td className="py-3 px-4 text-right font-bold text-amber-700">{formatCurrency(r.pending)}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className={`text-xs font-medium ${r.age_days > 90 ? 'text-red-600' : r.age_days > 30 ? 'text-amber-600' : 'text-slate-600'}`}>
-                        {r.age_days}d
-                      </span>
-                    </td>
+        {/* Table */}
+        {loading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
+            <Loader2 style={{ width: 32, height: 32, color: '#059669', animation: 'spin 1s linear infinite' }} />
+          </div>
+        ) : (
+          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#059669" shadow="5,150,105">
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }} data-testid="receivables-table">
+                <thead>
+                  <tr style={{ background: 'rgba(5,150,105,0.06)' }}>
+                    {['Source','Type','Site','Expected','Received','Pending','Age'].map((h, i) => (
+                      <th key={i} style={{ padding: '10px 14px', fontSize: 9, fontWeight: 800, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: i > 2 ? 'right' : 'left', borderBottom: '2px solid rgba(5,150,105,0.1)', whiteSpace: 'nowrap' }}>{h}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {filteredData.length > 0 && (
-            <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex justify-between">
-              <span className="text-sm text-slate-600">{filteredData.length} entries</span>
-              <span className="text-sm font-bold text-emerald-700">Total Pending: {formatCurrency(filteredData.reduce((s, r) => s + r.pending, 0))}</span>
+                </thead>
+                <tbody>
+                  {filteredData.length === 0 ? (
+                    <tr><td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>No outstanding receivables</td></tr>
+                  ) : filteredData.map((r, i) => (
+                    <tr key={i} style={{ borderBottom: '1px solid rgba(5,150,105,0.06)' }} data-testid={`receivable-row-${i}`}>
+                      <td style={{ padding: '10px 14px', fontWeight: 600, color: '#334155' }}>{r.source}</td>
+                      <td style={{ padding: '10px 14px' }}>
+                        <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: 'rgba(5,150,105,0.08)', color: '#059669' }}>{r.type}</span>
+                      </td>
+                      <td style={{ padding: '10px 14px', color: '#64748b' }}>{r.site || '-'}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', color: '#334155' }}>{formatCurrency(r.expected)}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', color: '#059669' }}>{formatCurrency(r.received)}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: '#ca8a04' }}>{formatCurrency(r.pending)}</td>
+                      <td style={{ padding: '10px 14px', textAlign: 'right' }}>
+                        <span style={{ fontSize: 10, fontWeight: 700, color: r.age_days > 90 ? '#e11d48' : r.age_days > 30 ? '#ca8a04' : '#64748b' }}>
+                          {r.age_days}d
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
-        </div>
-      )}
+            {filteredData.length > 0 && (
+              <div style={{ padding: '10px 16px', borderTop: '1px solid rgba(5,150,105,0.08)', display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#64748b' }}>
+                <span>{filteredData.length} entries</span>
+                <span style={{ fontWeight: 800, color: '#059669' }}>Total Pending: {formatCurrency(filteredData.reduce((s, r) => s + r.pending, 0))}</span>
+              </div>
+            )}
+          </FloatCard>
+        )}
 
       {/* New Receivable Entry Modal */}
       {showForm && (
