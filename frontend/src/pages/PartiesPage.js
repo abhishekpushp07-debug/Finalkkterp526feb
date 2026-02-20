@@ -382,17 +382,13 @@ const PartiesPage = () => {
                 </div>
               )}
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" className="btn-glossy-primary" data-testid="save-party-btn">
-                {editParty ? 'Update' : 'Create'}
-              </Button>
-            </DialogFooter>
+            <div className="flex justify-end gap-3 pt-2">
+              <Button type="button" variant="outline" onClick={() => setShowDialog(false)}>Cancel</Button>
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="save-party-btn">{editParty ? 'Update' : 'Create'}</Button>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+      </ReportModal>
+      </div>
     </div>
   );
 };
