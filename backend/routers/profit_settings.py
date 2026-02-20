@@ -68,23 +68,24 @@ async def reconciliation_view(
         "period": {"from": date_from or "all", "to": date_to or "all"},
         "revenue": result["revenue"],
         "expenses_for_profit": {
-            "supplier_bills_accrual": result["expenses"]["supplier_bills"],
-            "non_supplier_payments_cash": result["expenses"]["non_supplier_payments"],
-            "daily_kharch": result["expenses"]["daily_kharch"],
-            "roznamcha_expenses": result["expenses"]["roznamcha_expenses"],
-            "p2_commission": result["expenses"]["p2_commission"],
-            "total_expense_for_profit": result["expenses"]["total"],
+            "supplier_bills_accrual":       result["expenses"]["supplier_bills"],
+            "non_supplier_payments_cash":   result["expenses"]["non_supplier_payments"],
+            "daily_kharch":                 result["expenses"]["daily_kharch"],
+            "roznamcha_expenses":           result["expenses"]["roznamcha"],          # fixed: was roznamcha_expenses
+            "p2_commission":                result["expenses"]["p2_commission"],
+            "salary":                       result["expenses"]["salary"],
+            "interest":                     result["expenses"]["interest_accrued"],
+            "bg_charges":                   result["expenses"]["bg_charges"],
+            "total_expense_for_profit":     result["expenses"]["total"],
         },
         "cost_breakdown": result["cost_breakdown"],
         "profit": result["profit"],
-        "cashflow_only_NOT_expense": result["cashflow_only"],
+        "cashflow_only_NOT_expense": result.get("cashflow_only", {}),                # safe .get()
         "diagnostic_CHALLAN_NOT_EXPENSE": {
-            # CANONICAL FIX: profit_engine no longer returns 'diagnostic' key
-            # Flag: PROFIT_SETTINGS_RECONCILIATION_SAFE_ACCESS_V2
-            "challan_total": result.get("diagnostic", {}).get("challan_total_NOT_expense", 0),
+            "challan_total": result.get("diagnostic", {}).get("challan_total_NOT_expense", 0),  # safe .get()
             "note": "This amount is NOT included in any expense or profit calculation",
         },
-        "counts": result.get("counts", {}),
+        "counts": result.get("counts", {}),                                          # safe .get()
     }
 
 
