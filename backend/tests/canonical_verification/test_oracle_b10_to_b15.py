@@ -354,8 +354,8 @@ async def run_b12(api, h, cid, s):
             "items collection", http, f"api={len(api_items)} oracle={db_inv_items}")
 
     http, d = await g("/api/inventory/stock")
-    api_stock = d.get("stock", d.get("items", []))
-    run.row("B12-03", "/api/inventory/stock", None, d.get("stock") is not None or d.get("items") is not None, None,
+    api_stock = d.get("stocks", d.get("stock", d.get("items", [])))  # correct: "stocks" key
+    run.row("B12-03", "/api/inventory/stock", None, d.get("stocks") is not None or d.get("total") is not None, None,
             "inventory_stock", http, f"items={len(api_stock)}")
 
     # Verify inventory totals from DB
