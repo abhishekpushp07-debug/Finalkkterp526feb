@@ -142,7 +142,46 @@ async def run(api, h):
             t = await median_time(ep)
             record(name, ep, "legacy", t)
 
-        # ── Batch 10-12 CRUD Module APIs ─────────────────────────────────────
+        # ── Batch 13-15 CRUD Module APIs ─────────────────────────────────────
+        print(f"\n📄 Batch 13-15 CRUD (Loans, FD/BG, P2, SiteTransfers, WP, Budget)")
+        b13_15_eps = [
+            # Loans (FROZEN)
+            ("LOAN1", "/api/loans-v2"),
+            ("LOAN2", "/api/loans-v2/pnl-interest"),
+            # Other Income
+            ("OI1",   "/api/other-income/entries"),
+            ("OI2",   "/api/other-income/reports/source-wise"),
+            # Other Expenses (FROZEN)
+            ("OE1",   "/api/other-expenses/summary"),
+            # Roznamcha (FROZEN)
+            ("ROZ_C1","/api/roznamcha/wallets"),
+            ("ROZ_C2","/api/roznamcha/expenses"),
+            # FD/BG
+            ("FD1",   "/api/fd-bg/fd"),
+            ("BG1",   "/api/fd-bg/bg"),
+            # P2 (FROZEN)
+            ("P2_C1", "/api/p2/deals"),
+            ("P2_C2", "/api/p2/dashboard"),
+            # Site Transfers (FROZEN)
+            ("ST_C1", "/api/site-transfers"),
+            ("ST_C2", "/api/site-transfers/accounting/transfer-summary"),
+            # Outstanding
+            ("OUT1",  "/api/outstanding/payables"),
+            ("OUT2",  "/api/outstanding/receivables"),
+            # WP
+            ("WP_C1", "/api/work-programme/site-stages-dropdown/fake"),
+            ("WP_C2", "/api/wp-reports/catalog"),
+            # Dashboard
+            ("DASH1", "/api/dashboard/dashboard/stats"),
+            ("DASH2", "/api/dashboard/dashboard/recent-activity"),
+            # Budget
+            ("BGET1", "/api/budget/budget/categories"),
+            # Real Stock (FROZEN)
+            ("RSS1",  "/api/wp-reports/real-stock-status"),
+        ]
+        for name, ep in b13_15_eps:
+            t = await median_time(ep)
+            record(name, ep, "module", t)
         print(f"\n📄 CRUD Module APIs (Batch 10-12 — 15 key endpoints)")
         crud_eps = [
             # Auth
