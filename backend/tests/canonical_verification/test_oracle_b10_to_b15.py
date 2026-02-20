@@ -737,8 +737,8 @@ async def run_b15(api, h, cid, s):
     http, d = await g("/api/dashboard/analytics")
     run.row("B15-03", "/api/dashboard/analytics", None, isinstance(d, (dict, list)), None, "mixed collections", http)
 
-    # Budget
-    http, d = await g("/api/budget/budget/categories")
+    # Budget — correct prefix: /api/budget (NOT /api/budget/budget)
+    http, d = await g("/api/budget/categories")
     api_cats = d.get("categories", d if isinstance(d, list) else [])
     count_ok = len(api_cats) == db_budget_cats
     run.row("B15-04", "/api/budget/categories count", count_ok, True, None,
@@ -746,7 +746,7 @@ async def run_b15(api, h, cid, s):
 
     from datetime import datetime as _dt
     cm = _dt.now().strftime("%Y-%m-01")
-    http, d = await g(f"/api/budget/budget/monthly?month={cm}")
+    http, d = await g(f"/api/budget/monthly?month={cm}")
     run.row("B15-05", f"/api/budget/monthly (current month)", None, isinstance(d, (dict, list)), None,
             "monthly_budgets", http)
 
