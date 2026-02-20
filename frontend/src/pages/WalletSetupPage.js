@@ -70,7 +70,7 @@ const WalletSetupPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="wallet-setup-page">
+      <div className="max-w-5xl mx-auto px-4 py-6" data-testid="wallet-setup-page">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">

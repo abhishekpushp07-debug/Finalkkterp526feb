@@ -81,7 +81,7 @@ const P2DealDetailPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#ffe4e6 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="p2-deal-detail">
+      <div className="max-w-5xl mx-auto px-4 py-6" data-testid="p2-deal-detail">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/p2')} className="p-2 hover:bg-slate-100 rounded-lg" data-testid="back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>

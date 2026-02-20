@@ -41,7 +41,7 @@ const WP_TemplatePage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="wp-templates">
+      <div className="max-w-5xl mx-auto px-4 py-6" data-testid="wp-templates">
       <div className="flex items-center gap-3 page-header">
         <Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
         <div><h1 className="text-xl font-bold text-slate-900">Templates</h1><p className="text-sm text-slate-500">Save & reuse work programme plans</p></div>
