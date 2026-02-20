@@ -650,7 +650,16 @@ async def run_b14(api, h, cid, s):
             "site_transfers_v2 (correct, NOT old site_transfers)", 200,
             "Code inspection confirmed: site_transfers.py uses db.site_transfers_v2")
 
-    # Site transfer total value oracle (NOT P&L)
+    # STATIC ASSERTION (hardened): verify by grep that no old db.site_transfers(non-v2) calls exist
+    with open("/app/backend/routers/site_transfers.py") as _f:
+        _st_code = _f.read()
+    _old_hits = len([l for l in _st_code.split("\n")
+                     if "db.site_transfers." in l and "db.site_transfers_v2" not in l])
+    _v2_hits  = _st_code.count("db.site_transfers_v2")
+    run.row("B14-08-grep", "STATIC: site_transfers.py grep — v2 used, old=0",
+            _old_hits == 0 and _v2_hits > 0, True, True,
+            "grep /app/backend/routers/site_transfers.py", 200,
+            f"old_non_v2_hits={_old_hits}(must=0) v2_hits={_v2_hits}(must>0)")
     db_st_total = await db.site_transfers_v2.aggregate([
         {"$match": {"company_id": cid}},
         {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}
