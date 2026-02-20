@@ -578,6 +578,8 @@ const LoansPage = () => {
   const [selectedLoanId, setSelectedLoanId] = useState(null);
   const [statusFilter, setStatusFilter] = useState('active');
   const [search, setSearch] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   const loadLoans = useCallback(async () => {
     setLoading(true);
