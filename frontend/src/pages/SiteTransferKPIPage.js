@@ -148,31 +148,48 @@ const SiteTransferKPIPage = () => {
 
   // ── ADVANCED FILTERS BAR ──
   const FiltersBar = () => (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden" data-testid="kpi-advanced-filters">
+    <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
       <button
         type="button"
-        className="flex items-center justify-between w-full px-4 py-2.5 text-sm hover:bg-slate-50 transition-colors"
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '10px 16px', background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}
         onClick={() => setShowFilters(!showFilters)}
         data-testid="kpi-filters-toggle"
       >
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <span className="font-medium text-slate-700">Advanced Filters</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Filter style={{ width: 14, height: 14, color: '#94a3b8' }} />
+          <span style={{ fontWeight: 700, color: '#334155' }}>Advanced Filters</span>
           {activeFilterCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 text-xs font-semibold">{activeFilterCount}</span>
+            <span style={{ padding: '2px 8px', borderRadius: 20, background: 'rgba(13,148,136,0.1)', color: '#0d9488', fontSize: 10, fontWeight: 700 }}>{activeFilterCount}</span>
           )}
         </div>
-        {showFilters ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+        {showFilters ? <ChevronDown style={{ width: 14, height: 14, color: '#94a3b8' }} /> : <ChevronRight style={{ width: 14, height: 14, color: '#94a3b8' }} />}
       </button>
       {showFilters && (
-        <div className="px-4 pb-4 pt-1 border-t border-slate-100 space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div style={{ padding: '0 16px 16px', borderTop: '1px solid #f1f5f9' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, marginTop: 12 }}>
             <div>
-              <label className="text-[10px] text-slate-500 block mb-1">Date From</label>
-              <Input type="date" className="h-8 text-xs" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} data-testid="filter-date-from" />
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Date From</label>
+              <input type="date" style={{ width: '100%', height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} data-testid="filter-date-from" />
             </div>
             <div>
-              <label className="text-[10px] text-slate-500 block mb-1">Date To</label>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Date To</label>
+              <input type="date" style={{ width: '100%', height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} data-testid="filter-date-to" />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Source Site</label>
+              <MultiSelectDropdown options={filterOpts.sites} selected={filters.source_site_id ? [filters.source_site_id] : []} onChange={v => setFilters(f => ({ ...f, source_site_id: v.length === 1 ? v[0] : '' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-source-site" />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Destination Site</label>
+              <MultiSelectDropdown options={filterOpts.sites} selected={filters.dest_site_id ? [filters.dest_site_id] : []} onChange={v => setFilters(f => ({ ...f, dest_site_id: v.length === 1 ? v[0] : '' }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-dest-site" />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Item</label>
+              <MultiSelectDropdown options={filterOpts.items} selected={filters.item_name ? [filters.item_name] : []} onChange={v => setFilters(f => ({ ...f, item_name: v.length === 1 ? v[0] : '' }))} placeholder="All Items" allLabel="All Items" data-testid="filter-item" />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
+              <MultiSelectDropdown options={filterOpts.statuses} selected={filters.status ? [filters.status] : []} onChange={v => setFilters(f => ({ ...f, status: v.length === 1 ? v[0] : '' }))} placeholder="All Statuses" allLabel="All" data-testid="filter-status" />
               <Input type="date" className="h-8 text-xs" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} data-testid="filter-date-to" />
             </div>
             <div>
