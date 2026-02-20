@@ -27,11 +27,14 @@ const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) =
   const [open, setOpen] = useState(false);
   const filtered = options.filter(o => o.label.toLowerCase().includes(search.toLowerCase()));
   const selected = value || [];
+  const allSelected = selected.length === 0;  // empty = "All"
 
   const toggle = (id) => {
     const next = selected.includes(id) ? selected.filter(v => v !== id) : [...selected, id];
     onChange(next);
   };
+
+  const selectAll = () => onChange([]);  // empty array = all selected
 
   return (
     <div className="relative">
@@ -44,6 +47,11 @@ const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) =
         <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-56 overflow-hidden">
           <div className="p-2 border-b"><Input className="h-7 text-xs" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} /></div>
           <div className="overflow-y-auto max-h-44 p-1">
+            {/* Select All */}
+            <label className="flex items-center gap-2 px-2 py-1.5 hover:bg-teal-50 rounded cursor-pointer text-sm font-semibold text-teal-700">
+              <input type="checkbox" checked={allSelected} onChange={selectAll} className="rounded border-slate-300 accent-teal-600" />
+              <span>Select All</span>
+            </label>
             {selected.length > 0 && <button onClick={() => onChange([])} className="text-xs text-sky-600 px-2 py-1 hover:bg-sky-50 w-full text-left rounded">Clear all</button>}
             {filtered.map(o => (
               <label key={o.value} className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 rounded cursor-pointer text-sm">
