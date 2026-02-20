@@ -22,7 +22,15 @@ Staff Master (site allocation %), Payroll Run, Salary Slips (editable), Payments
 - Reusable `MultiSelectDropdown` component with Search + "Select All" + checkboxes
 - Applied to: **Bills, Challans, Payments, Expenses, Checking** page site filters
 - Backend updated: comma-separated `site_id` support on all list endpoints
-- **Remaining pages for Phase 3**: Report pages (Inventory Reports, Expense Reports, Detailed Reports, Site Transfer Reports, Salary Reports), Receipts page, Transfer list page, Ledger pages, BG/FD pages
+- **Remaining pages for Phase 3+**: See dropdown_inventory.json for full phased plan
+
+### UI Theme + Multi-select Migration — Phase 0 Complete (Feb 2026)
+- Feature flags: `/app/frontend/src/utils/featureFlags.js` (FF_UI_THEME_V1, FF_MULTISELECT_V1 + per-module flags)
+- Theme tokens skeleton: `/app/frontend/src/styles/theme-tokens.css` (CSS variables, imported in index.css)
+- Full dropdown inventory: `/app/memory/dropdown_inventory.json` (47 entries + metadata)
+- Exemptions register: `/app/memory/dropdown_exemptions.md` (80 exempt form fields documented)
+- **Summary:** 132 total dropdowns, 56 filter dropdowns convertible, 76 form dropdowns exempt
+- **Next:** Phase 1 — Dashboard theme uniformity (FF_THEME_DASHBOARD_V1)
 
 ## Prioritized Backlog
 
