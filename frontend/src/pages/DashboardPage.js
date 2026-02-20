@@ -189,28 +189,28 @@ const DashboardPage = () => {
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {/* ── HEADER ── */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+        <FloatCard bg={T.cardBg} accent={T.primary} shadow="13,148,136">
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
                 <BarChart3 style={{ width: 20, height: 20, color: '#fff' }} />
               </div>
               <div>
-                <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+                <h1 style={{ fontSize: 20, fontWeight: 900, color: T.textPrimary, margin: 0, letterSpacing: '-0.02em' }}>
                   Welcome, {user?.name}!
                 </h1>
-                <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
+                <p style={{ fontSize: 10, color: T.textMuted, margin: '3px 0 0' }}>
                   Company-level overview · {filters.site_ids.length === 0 ? 'All Sites' : `${filters.site_ids.length} site(s)`} · Past {Math.round((new Date(filters.to_date) - new Date(filters.from_date)) / 86400000)} days
                 </p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={() => setWidgetSettingsOpen(!widgetSettingsOpen)} data-testid="widget-settings-btn"
-                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#64748b', borderRadius: 10, cursor: 'pointer', background: 'rgba(100,116,139,0.08)', border: '1px solid rgba(100,116,139,0.2)' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: T.textSecondary, borderRadius: 10, cursor: 'pointer', background: `rgba(100,116,139,0.08)`, border: '1px solid rgba(100,116,139,0.2)' }}>
                 <Settings style={{ width: 13, height: 13 }} />Widgets
               </button>
               <button onClick={() => setFiltersOpen(!filtersOpen)} data-testid="toggle-filters-btn"
-                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, borderRadius: 10, cursor: 'pointer', background: filtersOpen ? '#0d9488' : 'rgba(13,148,136,0.08)', color: filtersOpen ? '#fff' : '#0d9488', border: `1px solid rgba(13,148,136,${filtersOpen ? 1 : 0.2})` }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, borderRadius: 10, cursor: 'pointer', background: filtersOpen ? T.primary : `rgba(13,148,136,0.08)`, color: filtersOpen ? '#fff' : T.primary, border: `1px solid rgba(13,148,136,${filtersOpen ? 1 : 0.2})` }}>
                 {filtersOpen ? <X style={{ width: 13, height: 13 }} /> : <Filter style={{ width: 13, height: 13 }} />}
                 {filtersOpen ? 'Close' : 'Filters'}
               </button>
