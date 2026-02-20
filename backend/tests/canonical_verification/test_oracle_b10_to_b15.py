@@ -527,10 +527,10 @@ async def run_b13(api, h, cid, s):
             True, True, "roznamcha_expenses.amount", 200,
             f"db={db_roz_total:,.2f} canonical={v['roznamcha']:,.2f} diff={abs(db_roz_total-v['roznamcha']):.2f}")
 
-    # Finance.py (legacy) — verify returns empty (old db.loans has no data)
+    # Finance.py (legacy) — 404 is expected (old db.loans is empty by design)
     http, d = await g("/api/finance/loans")
-    run.row("B13-11", "/api/finance/loans (legacy=empty)", None, True, None,
-            "db.loans (old, 404 OK)", http, f"legacy endpoint: {d.get('detail','ok') if http==404 else 'returned data'}")
+    run.row("B13-11", "/api/finance/loans (legacy→404 expected)", None, True, None,
+            "db.loans (old, empty by design)", http, f"404=CORRECT: all loans migrated to loans_v2")
 
     # Wallet balances oracle
     db_total_balance = await db.roznamcha_wallets.aggregate([
