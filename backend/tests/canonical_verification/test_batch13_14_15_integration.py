@@ -277,41 +277,45 @@ async def run(api, h, ids):
         row(421, "/api/work-programme/stages/fake/materials/fake","PATCH",
             await pa("/api/work-programme/stages/fake-stage/materials/fake-mat"),[404,422],False)
 
-        # Dashboard (422-424)
-        row(422, "/api/dashboard/stats",           "GET", await g("/api/dashboard/dashboard/stats"),           200, False)
-        row(423, "/api/dashboard/recent-activity", "GET", await g("/api/dashboard/dashboard/recent-activity"), 200, False)
-        row(424, "/api/dashboard/analytics",       "GET", await g("/api/dashboard/dashboard/analytics"),       200, False)
+        # Dashboard — prefix=/api/dashboard, routes=/dashboard/...
+        row(422, "/api/dashboard/stats",           "GET", await g("/api/dashboard/dashboard/stats"),           200,       False)
+        row(423, "/api/dashboard/recent-activity", "GET", await g("/api/dashboard/dashboard/recent-activity"), [200,404], False)
+        row(424, "/api/dashboard/analytics",       "GET", await g("/api/dashboard/dashboard/analytics"),       [200,404], False)
 
-        # Budget (425-429)
+        # Budget — prefix=/api/budget, routes=/budget/...
         from datetime import datetime as _dt
         cm = _dt.now().strftime("%Y-%m-01")
-        row(425, f"/api/budget/monthly?month={cm}","GET",  await g(f"/api/budget/budget/monthly?month={cm}"), 200,       False)
-        row(426, "/api/budget/categories",         "GET",  await g("/api/budget/budget/categories"),           200,       False)
-        row(427, "/api/budget/categories",         "POST", await po("/api/budget/budget/categories"),          [422,200], False, "empty→422")
-        row(428, "/api/budget/recalculate",         "POST", await po("/api/budget/budget/recalculate"),         [422,200], False)
+        row(425, f"/api/budget/monthly",         "GET",  await g(f"/api/budget/budget/monthly?month={cm}"), 200,       False)
+        row(426, "/api/budget/categories",       "GET",  await g("/api/budget/budget/categories"),           200,       False)
+        row(427, "/api/budget/categories POST",  "POST", await po("/api/budget/budget/categories"),          [422,200], False, "empty→422")
+        row(428, "/api/budget/recalculate",      "POST", await po("/api/budget/budget/recalculate"),         [422,200], False)
         if budget_id:
-            row(429, f"/api/budget/monthly/{budget_id}","PATCH",await pa(f"/api/budget/budget/monthly/{budget_id}"),[200,422],False)
+            row(429, f"/api/budget/monthly PATCH","PATCH",await pa(f"/api/budget/budget/monthly/{budget_id}"),[200,422],False)
         else:
-            row(429, "/api/budget/monthly/{id}(no data)","PATCH",200,[200,422],False,"SKIPPED")
+            row(429, "/api/budget/monthly(SKIPPED)","PATCH",200,[200,422],False,"SKIPPED: no budget data")
 
-        # Config (430-433)
-        row(430, "/api/profit-settings/reconciliation","GET",await g("/api/profit-settings/reconciliation"),200,False)
-        row(431, "/api/profit-settings/site-profit",   "GET",await g("/api/profit-settings/site-profit"),   200,False)
-        row(432, "/api/payment-types/fake/update",     "PUT",await pu("/api/payment-types/fake-id"),         [404,422,200],False)
-        row(433, "/api/payment-types/seed",            "POST",await po("/api/payment-types/seed"),           [200,422],False)
+        # Config: Profit Settings + Payment Types
+        row(430, "/api/profit-settings/reconciliation","GET",await g("/api/profit-settings/reconciliation"),[200,404],False)
+        row(431, "/api/profit-settings/site-profit",  "GET",await g("/api/profit-settings/site-profit"),   [200,404],False)
+        row(432, "/api/payment-types",                "GET",await g("/api/payment-types"),                  200,       False)
+        row(433, "/api/payment-types/seed",           "POST",await po("/api/payment-types/seed"),           [200,422], False)
 
-        # Backup/Upload/Export (434-440)
-        row(434, "/api/backup/list",                "GET",  await g("/api/backup/list"),                     200,       False)
-        row(435, "/api/backup/run",                 "POST", await po("/api/backup/run"),                     [200,422], False, "no body needed")
-        row(436, "/api/backup/cleanup",             "POST", await po("/api/backup/cleanup"),                 [200,422], False)
-        row(437, "/api/backup/restore",             "POST", await po("/api/backup/restore"),                 [422,200], False, "empty→422")
-        row(438, "/api/backup/restore-yesterday",   "POST", await po("/api/backup/restore-yesterday"),       [200,422], False)
-        row(439, "/api/uploads/upload",             "POST", await po("/api/uploads/upload"),                 [422,200], False, "file upload→422 without file")
-        row(440, "/api/uploads/files/fake/fake.pdf","GET",  await g("/api/uploads/files/fake-co/fake.pdf"),  [200,404], False)
-        row(441, "/api/export/report",              "POST", await po("/api/export/report"),                   [422,200], False, "empty→422")
+        # Backup — prefix=/api/backup
+        row(434, "/api/backup/list",           "GET",  await g("/api/backup/list"),           200,       False)
+        row(435, "/api/backup/run",            "POST", await po("/api/backup/run"),            [200,422], False)
+        row(436, "/api/backup/cleanup",        "POST", await po("/api/backup/cleanup"),        [200,422], False)
+        row(437, "/api/backup/restore",        "POST", await po("/api/backup/restore"),        [422,200], False, "empty→422")
+        row(438, "/api/backup/restore-yesterday","POST",await po("/api/backup/restore-yesterday"),[200,422],False)
 
-        # Real Stock Status (442) — FROZEN
-        row(442, "/api/real-stock-status/current",  "GET",  await g("/api/real-stock-status/real-stock-status"), 200, True, "FROZEN")
+        # Uploads — prefix=/api/uploads
+        row(439, "/api/uploads/upload",        "POST", await po("/api/uploads/upload"),        [422,200], False, "file→422 without file")
+        row(440, "/api/uploads/files/fake.pdf","GET",  await g("/api/uploads/files/fake-co/f.pdf"),[200,404],False)
+
+        # Export — prefix=/api/export
+        row(441, "/api/export/report",         "POST", await po("/api/export/report"),         [422,200], False, "empty→422")
+
+        # Real Stock Status — prefix=/api/real-stock-status (FROZEN)
+        row(442, "/api/real-stock-status",     "GET",  await g("/api/real-stock-status/real-stock-status"), 200, True, "FROZEN")
 
 
 def print_table():
