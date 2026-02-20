@@ -88,7 +88,125 @@ const SiteTransferReportsPage = () => {
   const [activeReport, setActiveReport] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ date_from: '', date_to: '' });
+  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [] });
+
+  useEffect(() => {
+    api.get('/api/site-transfer-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load catalog'));
+  }, []);
+
+  const loadReport = useCallback(async (rpt) => {
+    if (!rpt) return; setLoading(true); setReportData(null);
+    try {
+      const params = {};
+      if (filters.date_from) params.date_from = filters.date_from;
+      if (filters.date_to) params.date_to = filters.date_to;
+      if (filters.site_ids_arr.length) params.site_ids = filters.site_ids_arr.join(',');
+      const res = await api.get(`/api/site-transfer-reports${rpt.endpoint}`, { params });
+      setReportData(res.data);
+    } catch { toast.error('Failed to load report'); }
+    finally { setLoading(false); }
+  }, [filters]);
+
+  const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
+  const goBack = () => { setActiveReport(null); setReportData(null); };
+
+  const handleExport = async (format) => {
+    if (!reportData || !activeReport) return;
+    try {
+      const res = await api.post('/api/export/report', { report_name: activeReport.name, data: reportData, format }, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const a = document.createElement('a'); a.href = url;
+      a.download = `${activeReport.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.click(); window.URL.revokeObjectURL(url);
+      toast.success(`Exported as ${format.toUpperCase()}`);
+    } catch { toast.error('Export failed'); }
+  };
+
+  if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
+
+  if (activeReport) {
+    return (
+      <PageWrapperWide data-testid="site-transfer-report-detail">
+        <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent={PAL.accent} shadow={PAL.shadow}>
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <button onClick={goBack} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="report-back-btn"><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ArrowLeftRight style={{ width: 18, height: 18, color: '#fff' }} /></div>
+              <div><h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h1><p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{activeReport.description}</p></div>
+            </div>
+            {reportData && (
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
+                <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
+              </div>
+            )}
+          </div>
+        </FloatCard>
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
+          <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="report-filters">
+            <div style={{ minWidth: 160 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site</label>
+              <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.site_ids_arr} onChange={v => setFilters(f => ({ ...f, site_ids_arr: v }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
+              <input type="date" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
+              <input type="date" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+            </div>
+            <button onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PAL.accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PAL.shadow},0.08)`, border: `1px solid rgba(${PAL.shadow},0.2)`, marginTop: 20 }}>
+              <Filter style={{ width: 13, height: 13 }} />Apply
+            </button>
+          </div>
+        </FloatCard>
+        <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
+          config={[{key:'checked_status',label:'Status',type:'select',options:[{value:'pending',label:'Pending'},{value:'dispatched',label:'Dispatched'},{value:'received',label:'Received'},{value:'closed',label:'Closed'}]},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search transfer...'}]} />
+        {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
+          : reportData ? (
+          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
+            <div style={{ padding: '16px' }} data-testid="report-content">
+              {Object.entries(reportData).filter(([k]) => k !== 'report_name' && k !== 'note').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+              {reportData.note && <p style={{ fontSize: 10, color: '#94a3b8', fontStyle: 'italic', borderTop: '1px solid #f1f5f9', paddingTop: 8, marginTop: 8 }}>{reportData.note}</p>}
+            </div>
+          </FloatCard>
+        ) : null}
+      </PageWrapperWide>
+    );
+  }
+
+  return (
+    <PageWrapperWide data-testid="site-transfer-reports-home">
+      <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent={PAL.accent} shadow={PAL.shadow}>
+        <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ArrowLeftRight style={{ width: 20, height: 20, color: '#fff' }} /></div>
+          <div>
+            <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Site-to-Site Reports</h1>
+            <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{catalog.total_reports} reports for internal material movement</p>
+          </div>
+        </div>
+      </FloatCard>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
+        {catalog.reports.map((rpt, i) => {
+          const pal = PALETTE[i % PALETTE.length];
+          return (
+            <FloatCard key={rpt.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow} onClick={() => selectReport(rpt)} data-testid={`st-report-card-${rpt.id}`}>
+              <div style={{ padding: '14px 16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <span style={{ fontSize: 9, fontFamily: 'monospace', color: '#94a3b8' }}>#{rpt.id}</span>
+                  <ChevronRight style={{ width: 14, height: 14, color: pal.accent }} />
+                </div>
+                <h3 style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: '0 0 4px' }}>{rpt.name}</h3>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, lineHeight: 1.4 }}>{rpt.description}</p>
+              </div>
+            </FloatCard>
+          );
+        })}
+      </div>
+    </PageWrapperWide>
+  );
+};
 
   useEffect(() => {
     api.get('/api/site-transfer-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load catalog'));
