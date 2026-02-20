@@ -382,8 +382,9 @@ async def run_b12(api, h, cid, s):
             "inventory_stock", http)
 
     http, d = await g("/api/inventory/reports/movement")
-    run.row("B12-08", "/api/inventory/reports/movement", None, d.get("data") is not None or d.get("report_name") is not None, None,
-            "stock_transactions", http)
+    # movement returns: {summary: {...}}
+    run.row("B12-08", "/api/inventory/reports/movement", None, d.get("summary") is not None or d.get("data") is not None or d.get("report_name") is not None, None,
+            "stock_transactions", http, f"keys={list(d.keys())[:4]}")
 
     http, d = await g("/api/stock-count/sessions")
     api_sessions = d.get("sessions", d if isinstance(d, list) else [])
