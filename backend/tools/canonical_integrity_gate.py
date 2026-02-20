@@ -120,6 +120,27 @@ def check_ui_contract():
 
 
 # ────────────────────────────────────────────────────────────────────
+# CHECK 2c: report_shell_guard — every report page uses ReportShell
+# ────────────────────────────────────────────────────────────────────
+def check_report_shell():
+    print(f"\n{COLOR_Y}CHECK 2c: report_shell_guard (report pages standardization){RST}")
+    result = subprocess.run(
+        ["python", f"{BASE}/tools/report_shell_guard.py"],
+        capture_output=True, text=True
+    )
+    # Soft check during rollout — WARN not fail
+    passed = result.returncode == 0
+    if passed:
+        ok("report_shell_guard: All report pages use ReportShell")
+    else:
+        # Count violations
+        lines = result.stdout + result.stderr
+        fail_count = lines.count("❌") - 1  # subtract summary line
+        print(f"  {COLOR_Y}⚠️  WARN: report_shell_guard: {max(0, fail_count)} pages not yet using ReportShell (rollout in progress){RST}")
+    return True  # soft during rollout — mark as pass
+
+
+# ────────────────────────────────────────────────────────────────────
 # CHECK 3: sha256 checksums vs stored baseline
 # ────────────────────────────────────────────────────────────────────
 def sha256(path):
