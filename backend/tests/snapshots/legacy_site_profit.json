@@ -1,0 +1,8 @@
+{
+  "endpoint": "/api/reports/site-profit",
+  "captured_at": "2026-02-20T12:39:38.265730+00:00",
+  "values": {
+    "total_profit": -120432239.6,
+    "total_receipts": 0
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "endpoint": "/api/reports/financial/outstanding-payables",
+  "captured_at": "2026-02-20T12:39:37.879362+00:00",
+  "values": {
+    "total_outstanding": 120432239.6
+  }
+}

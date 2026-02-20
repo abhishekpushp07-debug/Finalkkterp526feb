@@ -1,0 +1,8 @@
+{
+  "endpoint": "/api/reports/parties/outstanding-summary",
+  "captured_at": "2026-02-20T12:39:37.946707+00:00",
+  "values": {
+    "total_payable": 120432239.6,
+    "total_receivable": 0
+  }
+}
