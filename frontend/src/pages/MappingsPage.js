@@ -495,7 +495,7 @@ const MappingsPage = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </div></div>
+    </div>
   );
 };
 
