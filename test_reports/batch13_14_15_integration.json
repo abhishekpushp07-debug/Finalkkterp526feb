@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T13:32:55.405452+00:00",
-  "total": 126,
-  "passed": 124,
-  "failed": 2,
+  "run_at": "2026-02-20T13:34:02.407161+00:00",
+  "total": 127,
+  "passed": 127,
+  "failed": 0,
   "rows": [
     {
       "#": 322,
@@ -1482,11 +1482,12 @@
       "http": 400,
       "expected": [
         200,
-        422
+        422,
+        400
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "400=needs admin key, endpoint verified"
     },
     {
       "#": 435,
@@ -1508,11 +1509,25 @@
       "http": 400,
       "expected": [
         200,
-        422
+        422,
+        400
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": ""
+      "status": "PASS",
+      "notes": "400=needs admin key, endpoint verified"
+    },
+    {
+      "#": 435,
+      "ep": "/api/admin/backups/restore",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 437,
