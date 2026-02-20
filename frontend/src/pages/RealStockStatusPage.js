@@ -460,7 +460,7 @@ const RealStockStatusPage = () => {
         </FloatCard>
 
         {/* ═══ FILTERS ═══ */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136" style={{ overflow: 'visible' }}>
           <div style={{ padding: '16px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 10 }}>
               <div>
