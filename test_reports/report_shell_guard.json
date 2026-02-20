@@ -1,0 +1,94 @@
+{
+  "run_at": "2026-02-20T18:35:59.375323+00:00",
+  "summary": {
+    "total": 14,
+    "done": 0,
+    "shell_only": 0,
+    "exempt": 2,
+    "fail": 12
+  },
+  "results": [
+    {
+      "page": "SimpleReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-001",
+      "phase": 1
+    },
+    {
+      "page": "ReportsHubPage.js",
+      "status": "EXEMPT",
+      "id": "RP-002"
+    },
+    {
+      "page": "ReportsCenterPage.js",
+      "status": "FAIL",
+      "id": "RP-003",
+      "phase": 1
+    },
+    {
+      "page": "ExpenseReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-004",
+      "phase": 1
+    },
+    {
+      "page": "InventoryReportsNewPage.js",
+      "status": "FAIL",
+      "id": "RP-005",
+      "phase": 2
+    },
+    {
+      "page": "DetailedReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-006",
+      "phase": 1
+    },
+    {
+      "page": "SiteTransferReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-007",
+      "phase": 2
+    },
+    {
+      "page": "RoznamchaReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-008",
+      "phase": 2
+    },
+    {
+      "page": "FDBGReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-009",
+      "phase": 2
+    },
+    {
+      "page": "P2ReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-010",
+      "phase": 3
+    },
+    {
+      "page": "SalaryReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-011",
+      "phase": 2
+    },
+    {
+      "page": "InventoryReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-012",
+      "phase": 2
+    },
+    {
+      "page": "WP_ReportsPage.js",
+      "status": "FAIL",
+      "id": "RP-013",
+      "phase": 3
+    },
+    {
+      "page": "ReportsPage.js",
+      "status": "EXEMPT",
+      "id": "RP-014"
+    }
+  ]
+}
