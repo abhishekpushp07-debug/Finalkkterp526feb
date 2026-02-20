@@ -25,17 +25,6 @@ const Tile = ({ label, value, isCurrency = true }) => (
   </FloatCard>
 );
 
-const API = process.env.REACT_APP_BACKEND_URL;
-const api = axios.create({ baseURL: API });
-api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
-
-const Tile = ({ label, value, isCurrency = true }) => (
-  <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`tile-${label.toLowerCase().replace(/\s+/g, '-')}`}>
-    <p className="text-xs text-slate-500 uppercase tracking-wide font-medium">{label}</p>
-    <p className="text-lg font-bold text-slate-900 mt-1">{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
-  </div>
-);
-
 const DataTable = ({ data, maxRows = 30 }) => {
   if (!data?.length) return <p className="text-sm text-slate-400 py-4">No data available</p>;
   const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'party_id' && k !== 'site_id' && k !== 'transfer_id');
