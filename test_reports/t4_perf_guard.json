@@ -1,0 +1,262 @@
+{
+  "run_at": "2026-02-20T12:40:20.059919+00:00",
+  "total": 28,
+  "passed": 28,
+  "warned": 0,
+  "failed": 0,
+  "avg_time_s": 0.055,
+  "results": [
+    {
+      "#": "A1",
+      "ep": "/api/simple-reports/suppliers/due-summary",
+      "category": "simple",
+      "elapsed_s": 0.066,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "A2",
+      "ep": "/api/simple-reports/suppliers/transactions",
+      "category": "simple",
+      "elapsed_s": 0.054,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "B1",
+      "ep": "/api/simple-reports/sites/money-snapshot",
+      "category": "simple",
+      "elapsed_s": 0.055,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "B2",
+      "ep": "/api/simple-reports/sites/cost-split",
+      "category": "simple",
+      "elapsed_s": 0.054,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "C1",
+      "ep": "/api/simple-reports/people/party-summary",
+      "category": "simple",
+      "elapsed_s": 0.054,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "C5",
+      "ep": "/api/simple-reports/people/lender-interest",
+      "category": "simple",
+      "elapsed_s": 0.053,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "D2",
+      "ep": "/api/simple-reports/company/gross-profit",
+      "category": "simple",
+      "elapsed_s": 0.065,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "D3",
+      "ep": "/api/simple-reports/company/net-profit",
+      "category": "simple",
+      "elapsed_s": 0.065,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "D4",
+      "ep": "/api/simple-reports/company/where-money-went",
+      "category": "simple",
+      "elapsed_s": 0.054,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "D5",
+      "ep": "/api/simple-reports/company/cashflow",
+      "category": "simple",
+      "elapsed_s": 0.052,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "E1",
+      "ep": "/api/simple-reports/payments/summary",
+      "category": "simple",
+      "elapsed_s": 0.058,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "R2",
+      "ep": "/api/reports/financial/bills-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31",
+      "category": "comprehensive",
+      "elapsed_s": 0.052,
+      "threshold": 8.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "R5",
+      "ep": "/api/reports/financial/expenses-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31",
+      "category": "comprehensive",
+      "elapsed_s": 0.054,
+      "threshold": 8.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "R7",
+      "ep": "/api/reports/financial/profitability?period=all&from_date=2020-01-01&to_date=2099-12-31",
+      "category": "comprehensive",
+      "elapsed_s": 0.066,
+      "threshold": 8.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "R11",
+      "ep": "/api/reports/financial/outstanding-payables",
+      "category": "comprehensive",
+      "elapsed_s": 0.063,
+      "threshold": 8.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "R37",
+      "ep": "/api/reports/parties/supplier-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31",
+      "category": "comprehensive",
+      "elapsed_s": 0.05,
+      "threshold": 8.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "R41",
+      "ep": "/api/reports/parties/outstanding-summary",
+      "category": "comprehensive",
+      "elapsed_s": 0.051,
+      "threshold": 8.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "EXP1",
+      "ep": "/api/expense-reports/summary",
+      "category": "expense",
+      "elapsed_s": 0.049,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "EXP2",
+      "ep": "/api/expense-reports/by-site",
+      "category": "expense",
+      "elapsed_s": 0.064,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "EXP6",
+      "ep": "/api/expense-reports/top-expenses",
+      "category": "expense",
+      "elapsed_s": 0.05,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "L1",
+      "ep": "/api/reports/dues-summary",
+      "category": "legacy",
+      "elapsed_s": 0.047,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "L2",
+      "ep": "/api/reports/site-profit",
+      "category": "legacy",
+      "elapsed_s": 0.055,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "L3",
+      "ep": "/api/reports/party-outstanding",
+      "category": "legacy",
+      "elapsed_s": 0.05,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "ST1",
+      "ep": "/api/site-transfer-reports/summary",
+      "category": "module",
+      "elapsed_s": 0.05,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "P2_1",
+      "ep": "/api/p2-reports/deal-summary",
+      "category": "module",
+      "elapsed_s": 0.056,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "ROZ1",
+      "ep": "/api/roznamcha-reports/site-expenses",
+      "category": "module",
+      "elapsed_s": 0.05,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "FDB1",
+      "ep": "/api/fd-bg-reports/fd-summary",
+      "category": "module",
+      "elapsed_s": 0.047,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "#": "CTC1",
+      "ep": "/api/salary-v2/ctc-reports/site-wise",
+      "category": "module",
+      "elapsed_s": 0.051,
+      "threshold": 5.0,
+      "status": "PASS",
+      "note": ""
+    }
+  ]
+}
