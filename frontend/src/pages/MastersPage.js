@@ -168,8 +168,7 @@ const UnitsTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Unit' : 'New Unit'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -185,14 +184,13 @@ const UnitsTab = ({ hasPermission }) => {
               <div className="space-y-2"><Label>Conversion Factor</Label><Input type="number" step="0.001" value={form.conversion_factor} onChange={(e) => setForm({ ...form, conversion_factor: parseFloat(e.target.value) || 1 })} /></div>
             </div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-unit-btn">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
@@ -277,22 +275,20 @@ const ItemCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Category' : 'New Category'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Category name" data-testid="category-name" /></div>
             <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="CEM" data-testid="category-code" /></div>
             <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Optional" /></div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-category-btn">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
@@ -381,8 +377,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Expense Category' : 'New Expense Category'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -401,14 +396,13 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
               </label>
             </div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
@@ -504,8 +498,7 @@ const VehiclesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Vehicle' : 'New Vehicle'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label>Vehicle Number *</Label><Input value={form.vehicle_no} onChange={(e) => setForm({ ...form, vehicle_no: e.target.value.toUpperCase() })} placeholder="GJ01AB1234" /></div>
@@ -527,14 +520,13 @@ const VehiclesTab = ({ hasPermission }) => {
             </div>
             <div className="space-y-2"><Label>Capacity</Label><Input value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} placeholder="10 MT" /></div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
@@ -601,8 +593,7 @@ const LabourCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New Labour Category</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -612,14 +603,13 @@ const LabourCategoriesTab = ({ hasPermission }) => {
               <div className="col-span-2 space-y-2"><Label>Overtime Rate (₹/hr)</Label><Input type="number" value={form.overtime_rate} onChange={(e) => setForm({ ...form, overtime_rate: parseFloat(e.target.value) || 0 })} /></div>
             </div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
@@ -692,8 +682,7 @@ const EquipmentTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New Equipment</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -717,14 +706,13 @@ const EquipmentTab = ({ hasPermission }) => {
               <div className="space-y-2"><Label>Daily Rate (₹)</Label><Input type="number" value={form.daily_rate} onChange={(e) => setForm({ ...form, daily_rate: parseFloat(e.target.value) || 0 })} /></div>
             </div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
@@ -794,22 +782,20 @@ const HSNCodesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New HSN Code</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label>HSN Code *</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="2523" /></div>
             <div className="space-y-2"><Label>Description *</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Portland cement" /></div>
             <div className="space-y-2"><Label>GST Rate (%)</Label><Input type="number" value={form.gst_rate} onChange={(e) => setForm({ ...form, gst_rate: parseFloat(e.target.value) || 0 })} /></div>
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+      </ReportModal>
     </div>
   );
 };
