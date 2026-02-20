@@ -1,0 +1,151 @@
+# REPORT CANONICAL MAP — Batches 7+8+9 (endpoints 133-201)
+# Batch 7: Site Transfer + P2 + Roznamcha + FD/BG + Salary CTC (34 APIs)
+# Batch 8: Site Transfer KPI + Work Programme Reports (24 APIs)
+# Batch 9: Legacy Reports (11 APIs)
+# Version: 2.0.0
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# BATCH 7 (133-166)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+batch_7:
+  count: 34
+  files: [reports_site_transfer.py, p2_reports.py, roznamcha_reports.py, fd_bg_reports.py, salary_ctc_reports.py]
+
+  # Site Transfer Reports (11)
+  # NOTE: total_amount here reads from site_transfers_v2.total_amount — CORRECT.
+  # This is NOT bills.total_amount. site_transfers_v2 is its own schema.
+  # Canonical rule (grand_total for bills) does NOT apply here.
+  site_transfer_reports:
+    - { id: 133, endpoint: "/api/site-transfer-reports/summary",           status: MATCH, note: "site_transfers_v2.total_amount = transfer value (correct)" }
+    - { id: 134, endpoint: "/api/site-transfer-reports/in-transit",         status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 135, endpoint: "/api/site-transfer-reports/by-source",          status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 136, endpoint: "/api/site-transfer-reports/by-destination",     status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 137, endpoint: "/api/site-transfer-reports/by-item",            status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 138, endpoint: "/api/site-transfer-reports/register",           status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 139, endpoint: "/api/site-transfer-reports/value-impact",       status: MATCH, note: "site_transfers_v2 — net zero at company level" }
+    - { id: 140, endpoint: "/api/site-transfer-reports/warehouse-movement", status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 141, endpoint: "/api/site-transfer-reports/delayed-receipts",   status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 142, endpoint: "/api/site-transfer-reports/exceptions",         status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 143, endpoint: "/api/site-transfer-reports/catalog",            status: MATCH, note: "catalog" }
+
+  # P2 Reports (6)
+  # All read-only from p2_deals, p2_receipts (FROZEN module)
+  p2_reports:
+    - { id: 144, endpoint: "/api/p2-reports/deal-summary",   status: MATCH, note: "p2_deals.commission_amount (FROZEN, read-only)" }
+    - { id: 145, endpoint: "/api/p2-reports/pending",         status: MATCH, note: "p2_deals (FROZEN, read-only)" }
+    - { id: 146, endpoint: "/api/p2-reports/receipts",        status: MATCH, note: "p2_receipts (FROZEN, read-only)" }
+    - { id: 147, endpoint: "/api/p2-reports/commission-cost", status: MATCH, note: "p2_deals.commission_amount = canonical P2 cost" }
+    - { id: 148, endpoint: "/api/p2-reports/party-statement", status: MATCH, note: "p2 deals + receipts interleaved" }
+    - { id: 149, endpoint: "/api/p2-reports/catalog",         status: MATCH, note: "catalog" }
+
+  # Roznamcha Reports (6)
+  # All read-only from roznamcha_expenses, roznamcha_wallets (FROZEN module)
+  roznamcha_reports:
+    - { id: 150, endpoint: "/api/roznamcha-reports/wallet-balances",   status: MATCH, note: "roznamcha_wallets (FROZEN, read-only)" }
+    - { id: 151, endpoint: "/api/roznamcha-reports/transfers-summary", status: MATCH, note: "roznamcha_entries (FROZEN, read-only)" }
+    - { id: 152, endpoint: "/api/roznamcha-reports/site-expenses",     status: MATCH, note: "roznamcha_expenses.amount (canonical)" }
+    - { id: 153, endpoint: "/api/roznamcha-reports/staff-expenses",    status: MATCH, note: "roznamcha_expenses (FROZEN, read-only)" }
+    - { id: 154, endpoint: "/api/roznamcha-reports/pending-expenses",  status: MATCH, note: "roznamcha_expenses (FROZEN, read-only)" }
+    - { id: 155, endpoint: "/api/roznamcha-reports/catalog",           status: MATCH, note: "catalog" }
+
+  # FD/BG Reports (7)
+  # total_amount here is from bg_charges collection (not bills) — CORRECT
+  fd_bg_reports:
+    - { id: 156, endpoint: "/api/fd-bg-reports/fd-summary",   status: MATCH, note: "fd_master collection" }
+    - { id: 157, endpoint: "/api/fd-bg-reports/fd-maturity",  status: MATCH, note: "fd_master collection" }
+    - { id: 158, endpoint: "/api/fd-bg-reports/fd-ledger",    status: MATCH, note: "fd_master collection" }
+    - { id: 159, endpoint: "/api/fd-bg-reports/bg-summary",   status: MATCH, note: "bg_master collection" }
+    - { id: 160, endpoint: "/api/fd-bg-reports/bg-charges",   status: MATCH, note: "bg_charges.total_amount = charge amount (correct, not bills)" }
+    - { id: 161, endpoint: "/api/fd-bg-reports/fd-bg-linked", status: MATCH, note: "fd_master + bg_master" }
+    - { id: 162, endpoint: "/api/fd-bg-reports/catalog",      status: MATCH, note: "catalog" }
+
+  # Salary CTC Reports (4) — FROZEN module, read-only
+  salary_ctc_reports:
+    - { id: 163, endpoint: "/api/salary-v2/ctc-reports/site-wise",   status: MATCH, note: "salary_slips (FROZEN, read-only). CTC != salary_payments by design" }
+    - { id: 164, endpoint: "/api/salary-v2/ctc-reports/month-wise",  status: MATCH, note: "salary_slips (FROZEN, read-only)" }
+    - { id: 165, endpoint: "/api/salary-v2/ctc-reports/period-wise", status: MATCH, note: "salary_slips (FROZEN, read-only)" }
+    - { id: 166, endpoint: "/api/salary-v2/ctc-reports/catalog",     status: MATCH, note: "catalog" }
+
+batch_7_summary:
+  total: 34
+  status_counts: { MATCH: 34, MISMATCH: 0, AMBIGUOUS: 0 }
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# BATCH 8 (167-190)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+batch_8:
+  count: 24
+  files: [kpi_site_transfer.py, work_programme_reports.py]
+
+  # Site Transfer KPI (10)
+  # total_amount from site_transfers_v2 — CORRECT (not bills)
+  kpi_site_transfer:
+    - { id: 167, endpoint: "/api/site-transfer-kpi/filter-options",    status: MATCH, note: "filter options" }
+    - { id: 168, endpoint: "/api/site-transfer-kpi/1-summary",          status: MATCH, note: "site_transfers_v2.total_amount (transfer value)" }
+    - { id: 169, endpoint: "/api/site-transfer-kpi/2-site-volume",      status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 170, endpoint: "/api/site-transfer-kpi/3-item-register",    status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 171, endpoint: "/api/site-transfer-kpi/4-income",           status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 172, endpoint: "/api/site-transfer-kpi/5-cost",             status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 173, endpoint: "/api/site-transfer-kpi/6-valuation-impact", status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 174, endpoint: "/api/site-transfer-kpi/7-ageing",           status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 175, endpoint: "/api/site-transfer-kpi/8-stock-utilization",status: MATCH, note: "site_transfers_v2 (FROZEN, read-only)" }
+    - { id: 176, endpoint: "/api/site-transfer-kpi/catalog",            status: MATCH, note: "catalog" }
+
+  # Work Programme Reports (14)
+  # All read from WP-specific collections only — no P&L financial amounts
+  work_programme_reports:
+    - { id: 177, endpoint: "/api/work-programme-reports/catalog",                      status: MATCH, note: "catalog" }
+    - { id: 178, endpoint: "/api/work-programme-reports/S1-stock-vs-planned",          status: MATCH, note: "inventory_stock + wp_stage (no P&L)" }
+    - { id: 179, endpoint: "/api/work-programme-reports/S2-upcoming-need",            status: MATCH, note: "wp_stage (planning, no P&L)" }
+    - { id: 180, endpoint: "/api/work-programme-reports/S3-availability-risk",        status: MATCH, note: "inventory_stock + wp_stage (no P&L)" }
+    - { id: 181, endpoint: "/api/work-programme-reports/S4-movement-variance",        status: MATCH, note: "stock_transactions + wp_stage (no P&L)" }
+    - { id: 182, endpoint: "/api/work-programme-reports/S5-excess-stock",             status: MATCH, note: "inventory_stock + wp_stage (no P&L)" }
+    - { id: 183, endpoint: "/api/work-programme-reports/T1-planned-vs-achieved",      status: MATCH, note: "govt_receipts + wp_stage (receipts OK)" }
+    - { id: 184, endpoint: "/api/work-programme-reports/T2-slippage",                 status: MATCH, note: "wp_stage (planning only)" }
+    - { id: 185, endpoint: "/api/work-programme-reports/M1-target-vs-executed",       status: MATCH, note: "wp_stage + inventory (no P&L)" }
+    - { id: 186, endpoint: "/api/work-programme-reports/M2-material-by-stage",        status: MATCH, note: "wp_stage + inventory (no P&L)" }
+    - { id: 187, endpoint: "/api/work-programme-reports/M3-monthly-trend",            status: MATCH, note: "inventory (no P&L)" }
+    - { id: 188, endpoint: "/api/work-programme-reports/R1-stage-stock-summary",      status: MATCH, note: "wp_stage + inventory (no P&L)" }
+    - { id: 189, endpoint: "/api/work-programme-reports/R2-stage-material-inflow",    status: MATCH, note: "stock_transactions + wp_stage (no P&L)" }
+    - { id: 190, endpoint: "/api/work-programme-reports/R3-stage-consumption-vs-target", status: MATCH, note: "stock_transactions + wp_stage (no P&L)" }
+
+batch_8_summary:
+  total: 24
+  status_counts: { MATCH: 24, MISMATCH: 0, AMBIGUOUS: 0 }
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# BATCH 9 (191-201)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+batch_9:
+  count: 11
+  files: [reports_legacy.py]
+
+  # Legacy Reports (11) — all fixed in previous sessions
+  legacy_reports:
+    - { id: 191, endpoint: "/api/reports/dues-summary",     status: MATCH, note: "FIXED: grand_total + opening_balance + excl site_transfer_bill" }
+    - { id: 192, endpoint: "/api/reports/bill-register",    status: MATCH, note: "FIXED: total uses grand_total" }
+    - { id: 193, endpoint: "/api/reports/payment-register", status: MATCH, note: "payments.amount (correct)" }
+    - { id: 194, endpoint: "/api/reports/expense-register", status: MATCH, note: "expenses.amount (correct)" }
+    - { id: 195, endpoint: "/api/reports/site-profit",      status: MATCH, note: "FIXED: uses profit_engine (calculate_profit_by_site)" }
+    - { id: 196, endpoint: "/api/reports/party-outstanding", status: MATCH, note: "FIXED: grand_total + opening_balance + excl transfers" }
+    - { id: 197, endpoint: "/api/reports/bank-book",        status: MATCH, note: "payments + receipts register" }
+    - { id: 198, endpoint: "/api/reports/checking-summary", status: MATCH, note: "counts only (no financial amounts)" }
+    - { id: 199, endpoint: "/api/reports/challan-register", status: MATCH, note: "challans (delivery register, not P&L)" }
+    - id: 200
+      endpoint: "/api/reports/export/excel"
+      status: MISMATCH_FIXED
+      flag: "LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2 [DISABLED]"
+      note: "FIXED: bill-register export now uses grand_total per bill + TOTAL row"
+    - id: 201
+      endpoint: "/api/reports/export/pdf"
+      status: MISMATCH_FIXED
+      flag: "LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2 [DISABLED]"
+      note: "FIXED: same fix as excel export"
+
+batch_9_summary:
+  total: 11
+  status_counts: { MATCH: 9, MISMATCH_FIXED: 2, AMBIGUOUS: 0 }
+  flags_added: ["LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2 [DISABLED]"]
