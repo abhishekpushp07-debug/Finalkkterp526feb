@@ -7,10 +7,12 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ServerSelect } from '../components/ServerSelect';
+import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 
-const receivableTypes = [
+const RECEIVABLE_TYPE_OPTS = [
   { value: 'government', label: 'Government' },
   { value: 'supplier', label: 'Supplier' },
   { value: 'sub_contractor', label: 'Subcontractor' },
