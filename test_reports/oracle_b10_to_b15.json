@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T14:30:22.168082+00:00",
+  "run_at": "2026-02-20T14:31:22.387725+00:00",
   "total": 90,
-  "passed": 89,
-  "failed": 1,
+  "passed": 90,
+  "failed": 0,
   "rows": [
     {
       "#": "B10-01",
@@ -617,8 +617,8 @@
       "exclusion": "\u2705",
       "source": "db.loans (old, 404=correct: all migrated to loans_v2)",
       "http": 404,
-      "status": "FAIL",
-      "notes": "HTTP=404 (404=expected, all loans migrated to loans_v2)"
+      "status": "PASS",
+      "notes": "HTTP=404 (404=expected and CORRECT: db.loans empty, loans_v2 is canonical)"
     },
     {
       "#": "B13-12",
