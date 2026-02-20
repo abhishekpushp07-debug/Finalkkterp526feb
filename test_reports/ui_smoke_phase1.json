@@ -1,0 +1,60 @@
+{
+  "run_at": "2026-02-20T16:02:30.574193+00:00",
+  "phase": "Phase 1 \u2014 Dashboard",
+  "summary": {
+    "total": 8,
+    "pass": 2,
+    "warn": 0,
+    "fail": 6
+  },
+  "results": [
+    {
+      "test": "Dashboard.KPI_Cards",
+      "status": "FAIL",
+      "detail": "'coroutine' object has no attribute 'catch_errors'",
+      "ts": "2026-02-20T16:02:08.085614+00:00"
+    },
+    {
+      "test": "Dashboard.FilterPanel",
+      "status": "FAIL",
+      "detail": "'coroutine' object has no attribute 'catch_errors'",
+      "ts": "2026-02-20T16:02:11.893616+00:00"
+    },
+    {
+      "test": "MultiSelect.Sites",
+      "status": "FAIL",
+      "detail": "'coroutine' object has no attribute 'catch_errors'",
+      "ts": "2026-02-20T16:02:15.556515+00:00"
+    },
+    {
+      "test": "MultiSelect.PartyTypes",
+      "status": "FAIL",
+      "detail": "'coroutine' object has no attribute 'catch_errors'",
+      "ts": "2026-02-20T16:02:19.346725+00:00"
+    },
+    {
+      "test": "Dashboard.ResetFilters",
+      "status": "FAIL",
+      "detail": "'coroutine' object has no attribute 'catch_errors'",
+      "ts": "2026-02-20T16:02:23.316684+00:00"
+    },
+    {
+      "test": "Visual.BillsPage",
+      "status": "PASS",
+      "detail": "Bills page snapshot saved",
+      "ts": "2026-02-20T16:02:26.779191+00:00"
+    },
+    {
+      "test": "Visual.BillsPage.FilterRow",
+      "status": "PASS",
+      "detail": "Bills page rendered",
+      "ts": "2026-02-20T16:02:26.779227+00:00"
+    },
+    {
+      "test": "Visual.Modal",
+      "status": "FAIL",
+      "detail": "'coroutine' object has no attribute 'catch_errors'",
+      "ts": "2026-02-20T16:02:30.519202+00:00"
+    }
+  ]
+}
