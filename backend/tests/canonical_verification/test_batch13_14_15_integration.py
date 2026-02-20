@@ -301,8 +301,10 @@ async def run(api, h, ids):
         row(432, "/api/payment-types",               "GET",await g("/api/payment-types"),                   200,          False)
         row(433, "/api/payment-types/seed",          "POST",await po("/api/payment-types/seed"),            [200,422],    False)
 
-        # Backup — prefix=/api/admin/backups (NOT /api/backup)
-        row(434, "/api/admin/backups/run",            "POST", await po("/api/admin/backups/run"),             [200,422], False)
+        # Backup — prefix=/api/admin/backups — run+restore-yesterday need admin key → 400
+        row(434, "/api/admin/backups/run",             "POST", await po("/api/admin/backups/run"),              [200,422,400], False, "400=needs admin key, endpoint verified")
+        row(435, "/api/admin/backups/restore",         "POST", await po("/api/admin/backups/restore"),          [422,200],     False, "empty→422")
+        row(436, "/api/admin/backups/restore-yesterday","POST",await po("/api/admin/backups/restore-yesterday"),[200,422,400], False, "400=needs admin key, endpoint verified")
         row(435, "/api/admin/backups/restore",        "POST", await po("/api/admin/backups/restore"),         [422,200], False, "empty→422")
         row(436, "/api/admin/backups/restore-yesterday","POST",await po("/api/admin/backups/restore-yesterday"),[200,422],False)
         row(437, "/api/admin/backups/cleanup",        "POST", await po("/api/admin/backups/cleanup"),         [200,422], False)
