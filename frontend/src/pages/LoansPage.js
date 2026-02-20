@@ -727,6 +727,7 @@ const LoansPage = () => {
       )}
 
       {showCreate && <CreateLoanModal onClose={() => setShowCreate(false)} onCreated={() => { setShowCreate(false); loadLoans(); }} />}
+      </div>
     </div>
   );
 };
