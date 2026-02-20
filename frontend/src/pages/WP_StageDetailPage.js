@@ -87,6 +87,7 @@ const HistoryTab = ({ stageId }) => {
         </div>
       )}
       {(!history.approvals?.length && !history.history?.length) && <p className="text-sm text-slate-400 text-center py-4">No history yet</p>}
+      </div>
     </div>
   );
 };
