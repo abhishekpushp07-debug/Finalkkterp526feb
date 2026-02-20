@@ -268,6 +268,7 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 };
