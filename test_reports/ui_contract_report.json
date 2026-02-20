@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T17:32:23.363003+00:00",
-  "baseline_at": "2026-02-20T17:25:59.837961+00:00",
+  "run_at": "2026-02-20T17:33:24.142069+00:00",
+  "baseline_at": "2026-02-20T17:32:32.603107+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -53,13 +53,10 @@
     },
     {
       "page": "SiteTransfersPage.js",
-      "status": "FAIL",
-      "violations": [
-        "HTTP methods changed: set() \u2192 {'get'}",
-        "NEW query param keys: ['date_from', 'date_to']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "08a3634d4bfef38c",
-      "baseline_hash": "c69011363e2e10df"
+      "baseline_hash": "08a3634d4bfef38c"
     },
     {
       "page": "RealStockStatusPage.js",
