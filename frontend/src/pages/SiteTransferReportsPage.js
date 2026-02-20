@@ -133,6 +133,24 @@ const SiteTransferReportsPage = () => {
             )}
           </div>
         </FloatCard>
+        {/* ReportFilterPanel — Phase 2 */}
+        <ReportFilterPanel
+          sites={(sites || [])}
+          selectedSites={filters.site_ids_arr || (filters.site_ids ? [filters.site_ids] : [])}
+          onSitesChange={v => setFilters(f => ({...f, site_ids: v.join(','), site_ids_arr: v}))}
+          showParty={true}
+          selectedParty={filters.party_id || ''}
+          onPartyChange={v => setFilters(f => ({...f, party_id: v}))}
+          showDate={true}
+          dateFrom={filters.date_from}
+          dateTo={filters.date_to}
+          onDateFromChange={v => setFilters(f => ({...f, date_from: v}))}
+          onDateToChange={v => setFilters(f => ({...f, date_to: v}))}
+          onApply={() => loadReport(active || activeReport)}
+          palette={PALETTE[0]}
+          testId="report-filter-panel"
+        />
+
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
           <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="report-filters">
             <div style={{ minWidth: 160 }}>
