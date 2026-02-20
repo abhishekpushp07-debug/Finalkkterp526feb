@@ -59,6 +59,17 @@ tier2_ui_guarded:
   - "frontend/src/pages/P2ReportsPage.js"
   - "frontend/src/pages/WP_ReportsPage.js"
   - "frontend/src/pages/ReportsCenterPage.js"
+  - "frontend/src/pages/CheckingPage.js"
+  - "frontend/src/pages/BGPage.js"
+  - "frontend/src/pages/FDPage.js"
+  - "frontend/src/pages/AuditTrailPage.js"
+  - "frontend/src/pages/SiteTransferKPIPage.js"
+  - "frontend/src/pages/InventoryDashboardPage.js"
+  - "frontend/src/pages/InventoryStockPage.js"
+  - "frontend/src/pages/LoansPage.js"
+  - "frontend/src/pages/StaffAdvancesPage.js"
+  - "frontend/src/pages/RoznamchaExpenseReviewPage.js"
+  - "frontend/src/pages/SalaryModulePage.js"
 
 # ── UI CONTRACT BASELINE ──────────────────────────────────────────────────────
 ui_contract_baseline: "backend/tests/logs/ui_contract_baseline.json"
