@@ -552,7 +552,7 @@ const LedgersPage = () => {
 
                 {/* Transaction Table */}
                 <SectionLabel text={`Transactions (${ledger.entries?.length || 0})`} />
-                <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#4f46e5" shadow="79,70,229">
+                <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
                   {!ledger.entries?.length ? (
                     <div style={{ padding: '40px 20px', textAlign: 'center' }}>
                       <p style={{ fontSize: 13, color: '#94a3b8' }}>No transactions found for this period</p>
