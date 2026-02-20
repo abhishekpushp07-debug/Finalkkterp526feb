@@ -731,10 +731,10 @@ async def run_b15(api, h, cid, s):
     run.row("B15-01", "/api/dashboard/stats", stats is not None, True, None, "all collections", http,
             f"has_data={stats is not None}")
 
-    http, d = await g("/api/dashboard/dashboard/recent-activity")
+    http, d = await g("/api/dashboard/recent-activity")
     run.row("B15-02", "/api/dashboard/recent-activity", None, isinstance(d, (dict, list)), None, "mixed collections", http)
 
-    http, d = await g("/api/dashboard/dashboard/analytics")
+    http, d = await g("/api/dashboard/analytics")
     run.row("B15-03", "/api/dashboard/analytics", None, isinstance(d, (dict, list)), None, "mixed collections", http)
 
     # Budget
