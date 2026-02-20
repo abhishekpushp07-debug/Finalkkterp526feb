@@ -725,10 +725,11 @@ async def run_b15(api, h, cid, s):
     sites = await db.sites.find({"company_id": cid}, {"_id":0,"id":1}).limit(1).to_list(1)
     site_id = sites[0]["id"] if sites else "fake"
 
-    # Dashboard
-    http, d = await g("/api/dashboard/dashboard/stats")
-    stats = d.get("overview", d.get("stats", d))
-    run.row("B15-01", "/api/dashboard/stats", stats is not None, True, None, "all collections", http)
+    # Dashboard — correct prefix: /api/dashboard (NOT /api/dashboard/dashboard)
+    http, d = await g("/api/dashboard/stats")
+    stats = d.get("overview", d.get("stats", d.get("sites", d)))
+    run.row("B15-01", "/api/dashboard/stats", stats is not None, True, None, "all collections", http,
+            f"has_data={stats is not None}")
 
     http, d = await g("/api/dashboard/dashboard/recent-activity")
     run.row("B15-02", "/api/dashboard/recent-activity", None, isinstance(d, (dict, list)), None, "mixed collections", http)
