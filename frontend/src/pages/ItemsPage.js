@@ -25,6 +25,8 @@ const ItemsPage = () => {
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ name: '', code: '', unit: 'nos', hsn_code: '', category: '', description: '' });
 
+  const [categoryFilters, setCategoryFilters] = useState([]);
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadItems(); }, [categoryFilter]);
 
@@ -35,6 +37,12 @@ const ItemsPage = () => {
       setItems(res.data.items || []);
     } catch { toast.error('Failed to load items'); }
     finally { setLoading(false); }
+  };
+
+  // When multi-select changes, use first selected value for API (backend supports single)
+  const handleCategoryChange = (vals) => {
+    setCategoryFilters(vals);
+    setCategoryFilter(vals.length === 1 ? vals[0] : '');
   };
 
   const openCreate = () => {
