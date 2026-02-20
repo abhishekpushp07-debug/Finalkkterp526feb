@@ -58,33 +58,79 @@ const P2ReportsPage = () => {
     try { const r = await api.post('/api/export/report', { report_name: active.name, data, format }, { responseType: 'blob' }); const url = window.URL.createObjectURL(new Blob([r.data])); const a = document.createElement('a'); a.href = url; a.download = `${active.name.replace(/\s+/g, '_')}.${format === 'excel' ? 'xlsx' : 'pdf'}`; a.click(); toast.success('Exported'); } catch { toast.error('Export failed'); }
   };
 
-  if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div>;
+  if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
   if (active) return (
-    <div className="space-y-4" data-testid="p2-report-detail">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3"><button onClick={() => { setActive(null); setData(null); }} className="p-1.5 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button><div className="p-2 rounded-lg bg-gradient-to-br from-rose-600 to-pink-700"><FileText className="w-5 h-5 text-white" /></div><div><h1 className="text-lg font-bold text-slate-900">{active.name}</h1><p className="text-xs text-slate-500">{active.description}</p></div></div>
-        {data && <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => handleExport('excel')}><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button><Button size="sm" variant="outline" onClick={() => handleExport('pdf')}><FileText className="w-4 h-4 mr-1" />PDF</Button></div>}
-      </div>
-      <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3">
-        <div><label className="text-xs text-slate-500 block mb-1">Party</label><ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'supplier' }} responseKey="parties" subtitleKey="party_type" value={filters.party_id || filters.party_ids || ''} onValueChange={v => setFilters(f => ({ ...f, party_ids: v, party_id: v }))} placeholder="All Parties" testId="filter-party" className="w-[180px]" /></div>
-        <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
-        <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
-        <Button size="sm" className="h-9" onClick={() => loadReport(active)}><Filter className="w-4 h-4 mr-1" />Apply</Button>
-      </div>
+    <PageWrapperWide data-testid="p2-report-detail">
+      <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent={PAL.accent} shadow={PAL.shadow}>
+        <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <button onClick={() => { setActive(null); setData(null); }} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
+            <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><FileText style={{ width: 18, height: 18, color: '#fff' }} /></div>
+            <div><h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{active.name}</h1><p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{active.description}</p></div>
+          </div>
+          {data && (
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => handleExport('excel')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
+              <button onClick={() => handleExport('pdf')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
+            </div>
+          )}
+        </div>
+      </FloatCard>
+      <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
+        <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
+          <div style={{ minWidth: 200 }}>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Party</label>
+            <ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'supplier' }} responseKey="parties" subtitleKey="party_type" value={filters.party_id || filters.party_ids || ''} onValueChange={v => setFilters(f => ({ ...f, party_ids: v, party_id: v }))} placeholder="All Parties" testId="filter-party" />
+          </div>
+          <div>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
+            <input type="date" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
+            <input type="date" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+          </div>
+          <button onClick={() => loadReport(active)} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PAL.accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PAL.shadow},0.08)`, border: `1px solid rgba(${PAL.shadow},0.2)`, marginTop: 20 }}>
+            <Filter style={{ width: 13, height: 13 }} />Apply
+          </button>
+        </div>
+      </FloatCard>
       {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
-      {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : data ? <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-4">{Object.entries(data).filter(([k]) => k !== 'report_name' && k !== 'note').map(([k, v]) => <Section key={k} title={k} data={v} />)}{data.note && <p className="text-xs text-slate-400 italic">{data.note}</p>}</div> : null}
-    </div>
+      {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
+        : data ? (
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
+          <div style={{ padding: '16px' }}>{Object.entries(data).filter(([k]) => k !== 'report_name' && k !== 'note').map(([k, v]) => <Section key={k} title={k} data={v} />)}{data.note && <p style={{ fontSize: 10, color: '#94a3b8', fontStyle: 'italic' }}>{data.note}</p>}</div>
+        </FloatCard>
+      ) : null}
+    </PageWrapperWide>
   );
   return (
-    <div className="space-y-6" data-testid="p2-reports-home">
-      <div><h1 className="text-2xl font-bold text-slate-900">P2 Reports</h1><p className="text-sm text-slate-500 mt-1">{catalog.total_reports} reports for commission deals</p></div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">{catalog.reports.map(rpt => (
-        <button key={rpt.id} onClick={() => select(rpt)} className="text-left p-4 rounded-lg border bg-rose-50 border-rose-200 hover:shadow-md transition-all group" data-testid={`p2-report-card-${rpt.id}`}>
-          <div className="flex items-center justify-between mb-2"><span className="text-xs font-mono text-slate-400">#{rpt.id}</span><ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" /></div>
-          <h3 className="font-semibold text-slate-800 text-sm">{rpt.name}</h3><p className="text-xs text-slate-500 mt-1">{rpt.description}</p>
-        </button>))}</div>
-    </div>
+    <PageWrapperWide data-testid="p2-reports-home">
+      <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent={PAL.accent} shadow={PAL.shadow}>
+        <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><FileText style={{ width: 20, height: 20, color: '#fff' }} /></div>
+          <div><h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>P2 Reports</h1><p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{catalog.total_reports} reports for commission deals</p></div>
+        </div>
+      </FloatCard>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
+        {catalog.reports.map((rpt, i) => {
+          const pal = PALETTE[i % PALETTE.length];
+          return (
+            <FloatCard key={rpt.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow} onClick={() => select(rpt)} data-testid={`p2-report-card-${rpt.id}`}>
+              <div style={{ padding: '14px 16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <span style={{ fontSize: 9, fontFamily: 'monospace', color: '#94a3b8' }}>#{rpt.id}</span>
+                  <ChevronRight style={{ width: 14, height: 14, color: pal.accent }} />
+                </div>
+                <h3 style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: '0 0 4px' }}>{rpt.name}</h3>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, lineHeight: 1.4 }}>{rpt.description}</p>
+              </div>
+            </FloatCard>
+          );
+        })}
+      </div>
+    </PageWrapperWide>
   );
 };
 export default P2ReportsPage;
