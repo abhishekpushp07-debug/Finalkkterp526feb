@@ -1,0 +1,53 @@
+# Site Pe ERP — Two-Tier Freeze Policy
+# ======================================
+# Single source of truth for all freeze/guard rules.
+# Read by: ci_frozen_guard.py (Tier-1) and ui_contract_guard.py (Tier-2)
+
+version: "2.0"
+
+# ── TIER-1: CANONICAL / FUNCTIONAL FROZEN ────────────────────────────────────
+# These files must NEVER be modified. Any change = CI FAIL.
+# Contains: financial logic, report calculations, canonical engines.
+tier1_frozen:
+  backend:
+    - "backend/routers/real_stock_status.py"
+    - "backend/routers/salary_v2.py"
+    - "backend/routers/salary.py"
+    - "backend/routers/salary_ctc_reports.py"
+    - "backend/routers/site_transfers.py"
+    - "backend/routers/p2.py"
+    - "backend/routers/roznamcha.py"
+    - "backend/routers/transactions.py"
+    - "backend/routers/finance.py"
+    - "backend/routers/loans.py"
+    - "backend/routers/other_expenses.py"
+  frontend:
+    # No frontend files in Tier-1 anymore — moved to Tier-2 UI-guarded
+
+# ── TIER-2: UI-ONLY GUARDED ───────────────────────────────────────────────────
+# These files ARE editable, but ONLY for:
+#   - theme wrapper / CSS tokens / className changes
+#   - single-select → MultiSelect component swap (UI only)
+#   - local UI state for multi-select
+# FORBIDDEN changes (ui_contract_guard enforces):
+#   - endpoint strings
+#   - HTTP methods
+#   - query param keys / shape
+#   - fetch/axios call structure
+#   - response mapping / calculation logic
+tier2_ui_guarded:
+  - "frontend/src/pages/LedgersPage.js"
+  - "frontend/src/pages/BillsPage.js"
+  - "frontend/src/pages/PaymentsPage.js"
+  - "frontend/src/pages/CompanyReportPage.js"
+
+# ── UI CONTRACT BASELINE ──────────────────────────────────────────────────────
+ui_contract_baseline: "backend/tests/logs/ui_contract_baseline.json"
+
+# ── STOP CONDITIONS ───────────────────────────────────────────────────────────
+# Any of these = revert immediately:
+# 1. ci_frozen_guard FAIL
+# 2. ui_contract_guard FAIL
+# 3. canonical_integrity_gate FAIL
+# 4. T3 snapshot diff > 0
+# 5. T4 perf regression
