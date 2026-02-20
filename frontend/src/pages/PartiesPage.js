@@ -145,7 +145,6 @@ const PartiesPage = () => {
   ];
 
   return (
-  return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="parties-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
       {/* Header */}
