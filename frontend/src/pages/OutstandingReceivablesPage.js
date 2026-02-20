@@ -12,7 +12,6 @@ import { ServerSelect } from '../components/ServerSelect';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
-import { PALETTE } from '../components/Theme.jsx';
 
 const RECEIVABLE_TYPE_OPTS = [
   { value: 'government', label: 'Government' },
