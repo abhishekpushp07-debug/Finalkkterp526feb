@@ -120,12 +120,13 @@ const AuditTrailPage = () => {
           </div>
         </FloatCard>
 
-      <div className="glass-card overflow-hidden">
-        {loading ? (
-          <div className="flex items-center justify-center h-48"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>
-        ) : logs.length === 0 ? (
-          <div className="text-center py-16"><History className="w-16 h-16 mx-auto text-slate-300 mb-4" /><p className="text-slate-500">No audit logs found</p></div>
-        ) : (
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#7c3aed" shadow="124,58,237">
+          <div style={{ overflow: 'hidden' }}>
+            {loading ? (
+              <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><div style={{ width: 28, height: 28, borderRadius: '50%', border: '3px solid rgba(124,58,237,0.2)', borderTopColor: '#7c3aed', animation: 'spin 0.8s linear infinite' }} /></div>
+            ) : logs.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '48px 0' }}><History style={{ width: 48, height: 48, color: '#cbd5e1', margin: '0 auto 12px' }} /><p style={{ color: '#94a3b8', fontSize: 13 }}>No audit logs found</p></div>
+            ) : (
           <>
             <div className="divide-y divide-slate-100">
               {logs.map(log => (
