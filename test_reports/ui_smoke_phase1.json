@@ -1,60 +1,102 @@
 {
-  "run_at": "2026-02-20T16:02:30.574193+00:00",
+  "run_at": "2026-02-20T16:03:56.605152+00:00",
   "phase": "Phase 1 \u2014 Dashboard",
   "summary": {
-    "total": 8,
-    "pass": 2,
+    "total": 15,
+    "pass": 14,
     "warn": 0,
-    "fail": 6
+    "fail": 1
   },
   "results": [
     {
       "test": "Dashboard.KPI_Cards",
       "status": "FAIL",
-      "detail": "'coroutine' object has no attribute 'catch_errors'",
-      "ts": "2026-02-20T16:02:08.085614+00:00"
+      "detail": "'Locator' object is not callable",
+      "ts": "2026-02-20T16:03:32.038549+00:00"
     },
     {
-      "test": "Dashboard.FilterPanel",
-      "status": "FAIL",
-      "detail": "'coroutine' object has no attribute 'catch_errors'",
-      "ts": "2026-02-20T16:02:11.893616+00:00"
+      "test": "Dashboard.FilterPanel.Open",
+      "status": "PASS",
+      "detail": "Filter panel opened",
+      "ts": "2026-02-20T16:03:35.694283+00:00"
     },
     {
-      "test": "MultiSelect.Sites",
-      "status": "FAIL",
-      "detail": "'coroutine' object has no attribute 'catch_errors'",
-      "ts": "2026-02-20T16:02:15.556515+00:00"
+      "test": "Dashboard.FilterPanel.Visual",
+      "status": "PASS",
+      "detail": "Filter panel snapshot saved",
+      "ts": "2026-02-20T16:03:35.879687+00:00"
     },
     {
-      "test": "MultiSelect.PartyTypes",
-      "status": "FAIL",
-      "detail": "'coroutine' object has no attribute 'catch_errors'",
-      "ts": "2026-02-20T16:02:19.346725+00:00"
+      "test": "Dashboard.FilterPanel.Close",
+      "status": "PASS",
+      "detail": "Filter panel closed",
+      "ts": "2026-02-20T16:03:36.363645+00:00"
+    },
+    {
+      "test": "MultiSelect.Sites.SelectAll_Present",
+      "status": "PASS",
+      "detail": "All Sites button visible",
+      "ts": "2026-02-20T16:03:40.008809+00:00"
+    },
+    {
+      "test": "MultiSelect.Sites.Checkboxes",
+      "status": "PASS",
+      "detail": "5 site checkbox(es) found",
+      "ts": "2026-02-20T16:03:40.014405+00:00"
+    },
+    {
+      "test": "MultiSelect.Sites.SingleSelect",
+      "status": "PASS",
+      "detail": "Single site selection works",
+      "ts": "2026-02-20T16:03:40.441278+00:00"
+    },
+    {
+      "test": "MultiSelect.Sites.MultiSelect",
+      "status": "PASS",
+      "detail": "Multi-site selection works",
+      "ts": "2026-02-20T16:03:40.826977+00:00"
+    },
+    {
+      "test": "MultiSelect.Sites.ClearAll",
+      "status": "PASS",
+      "detail": "Select All resets to all-sites state",
+      "ts": "2026-02-20T16:03:41.253177+00:00"
+    },
+    {
+      "test": "MultiSelect.PartyTypes.Present",
+      "status": "PASS",
+      "detail": "5 checkbox(es) in filter panel",
+      "ts": "2026-02-20T16:03:44.857598+00:00"
+    },
+    {
+      "test": "MultiSelect.PartyTypes.Toggle",
+      "status": "PASS",
+      "detail": "Party type toggled successfully",
+      "ts": "2026-02-20T16:03:45.290673+00:00"
     },
     {
       "test": "Dashboard.ResetFilters",
-      "status": "FAIL",
-      "detail": "'coroutine' object has no attribute 'catch_errors'",
-      "ts": "2026-02-20T16:02:23.316684+00:00"
+      "status": "PASS",
+      "detail": "Reset filters clicked",
+      "ts": "2026-02-20T16:03:49.556233+00:00"
+    },
+    {
+      "test": "Dashboard.ResetFilters.AllSitesActive",
+      "status": "PASS",
+      "detail": "All Sites active post-reset",
+      "ts": "2026-02-20T16:03:49.559098+00:00"
     },
     {
       "test": "Visual.BillsPage",
       "status": "PASS",
       "detail": "Bills page snapshot saved",
-      "ts": "2026-02-20T16:02:26.779191+00:00"
+      "ts": "2026-02-20T16:03:52.733106+00:00"
     },
     {
-      "test": "Visual.BillsPage.FilterRow",
+      "test": "Visual.Modal.WidgetSettings",
       "status": "PASS",
-      "detail": "Bills page rendered",
-      "ts": "2026-02-20T16:02:26.779227+00:00"
-    },
-    {
-      "test": "Visual.Modal",
-      "status": "FAIL",
-      "detail": "'coroutine' object has no attribute 'catch_errors'",
-      "ts": "2026-02-20T16:02:30.519202+00:00"
+      "detail": "Widget modal snapshot saved",
+      "ts": "2026-02-20T16:03:56.558451+00:00"
     }
   ]
 }
