@@ -1,7 +1,7 @@
 {
-  "run_at": "2026-02-20T12:43:58.299785+00:00",
-  "total": 17,
-  "passed": 17,
+  "run_at": "2026-02-20T12:44:27.067240+00:00",
+  "total": 21,
+  "passed": 21,
   "failed": 0,
   "results": [
     {
@@ -135,6 +135,38 @@
     {
       "test": "legacy_site_profit",
       "field": "total_receipts",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "roz_site_expenses",
+      "field": "total_spent",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_bill_register",
+      "field": "total",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_party_outstanding",
+      "field": "total_payable",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_party_outstanding",
+      "field": "total_receivable",
       "status": "PASS",
       "stored": 0,
       "current": 0,
