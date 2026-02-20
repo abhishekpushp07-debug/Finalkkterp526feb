@@ -372,7 +372,7 @@ const StockCountPage = () => {
           </div>
         </FloatCard>
       )}
-      )}
+      </div>
     </div>
   );
 };
