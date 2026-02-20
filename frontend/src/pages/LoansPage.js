@@ -594,50 +594,86 @@ const LoansPage = () => {
 
   if (selectedLoanId) return <LoanDetail loanId={selectedLoanId} onBack={() => { setSelectedLoanId(null); loadLoans(); }} />;
 
-  const filtered = loans.filter(l =>
-    !search || (l.loan_name?.toLowerCase().includes(search.toLowerCase()) || l.lender_display_name?.toLowerCase().includes(search.toLowerCase()))
-  );
+  const filtered = loans.filter(l => {
+    if (search && !(l.loan_name?.toLowerCase().includes(search.toLowerCase()) || l.lender_display_name?.toLowerCase().includes(search.toLowerCase()))) return false;
+    if (dateFrom && l.start_date && l.start_date < dateFrom) return false;
+    if (dateTo && l.start_date && l.start_date > dateTo) return false;
+    return true;
+  });
 
   return (
-    <div className="space-y-5 animate-slide-in" data-testid="loans-page">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800" data-testid="loans-title">Loans & Interest</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Auto-scheduled interest, accrual accounting</p>
-        </div>
-        {hasPermission('loan_manage') && (
-          <Button onClick={() => setShowCreate(true)} className="rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
-            <Plus className="w-4 h-4 mr-1" />New Loan
-          </Button>
-        )}
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#e0f2fe 50%,#f8fafc 100%)' }} data-testid="loans-page">
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
 
-      {/* Filters */}
-      <div className="flex gap-3 flex-wrap">
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search lender or loan…"
-          className="border border-slate-200 rounded-xl px-3 py-2 text-sm flex-1 min-w-48 focus:outline-none focus:ring-2 focus:ring-teal-400" />
-        <Select value={statusFilter} onValueChange={v => setStatusFilter(v === "all" ? "" : v)}>
-          <SelectTrigger className="w-32 text-sm rounded-xl"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="closed">Closed</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+        {/* Header */}
+        <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent="#0d9488" shadow="13,148,136">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#0d9488,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(13,148,136,0.3)' }}>
+                <Landmark style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="loans-title">Loans & Interest</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Auto-scheduled interest · {filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
+              </div>
+            </div>
+            {hasPermission('loan_manage') && (
+              <button onClick={() => setShowCreate(true)} data-testid="new-loan-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none', boxShadow: '0 4px 12px rgba(13,148,136,0.3)' }}>
+                <Plus style={{ width: 13, height: 13 }} />New Loan
+              </button>
+            )}
+          </div>
+        </FloatCard>
 
-      {/* Loan cards */}
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-slate-400">
-          <Landmark className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p className="text-lg font-semibold">No loans found</p>
-          <p className="text-sm mt-1">Create your first loan to start tracking interest</p>
-        </div>
-      ) : (
-        <div className="space-y-3">
+        {/* Filters — Status + Search + Date (client-side) */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
+            <div style={{ flex: '1 1 200px', minWidth: 180 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Search</label>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search lender or loan…"
+                data-testid="loan-search"
+                style={{ width: '100%', height: 36, paddingLeft: 10, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Status</label>
+              <Select value={statusFilter || 'all'} onValueChange={v => setStatusFilter(v === "all" ? "" : v)}>
+                <SelectTrigger className="h-9 w-32" data-testid="loan-status-filter"><SelectValue placeholder="Status" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="closed">Closed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>From</label>
+              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+                data-testid="loan-date-from"
+                style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>To</label>
+              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+                data-testid="loan-date-to"
+                style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+            </div>
+          </div>
+        </FloatCard>
+
+        {/* Loan cards */}
+        {loading ? (
+          <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>
+        ) : filtered.length === 0 ? (
+          <FloatCard bg="linear-gradient(145deg,#f0fdfa,#e0f2fe)" accent="#0d9488" shadow="13,148,136">
+            <div style={{ padding: '48px 20px', textAlign: 'center' }}>
+              <Landmark style={{ width: 48, height: 48, color: '#94a3b8', margin: '0 auto 12px' }} />
+              <p style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', margin: 0 }}>No loans found</p>
+              <p style={{ fontSize: 12, color: '#94a3b8', margin: '4px 0 0' }}>Create your first loan to start tracking interest</p>
+            </div>
+          </FloatCard>
+        ) : (
+          <div className="space-y-3">
           {filtered.map(loan => (
             <div key={loan.id}
               onClick={() => setSelectedLoanId(loan.id)}
