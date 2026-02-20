@@ -36,7 +36,16 @@ Staff Master (site allocation %), Payroll Run, Salary Slips (editable), Payments
 - UI Smoke tests: `tests/ui_smoke_phase1.py` — 17/17 PASS (5 priority areas + visual snapshots)
 - Multi-select verified: Sites (5 checkboxes), Party Types — Select All, single, multi, reset all PASS
 - All gates PASS: ci_frozen_guard ✅ | route_drift (UNCOVERED=0) ✅ | T1 14/14 ✅ | T3 26/26 ✅ | T4 79/79 ✅ | canonical_integrity 40/40 ✅
-- **Next:** Phase 2 — Ledgers theme + multi-select for ledger filters
+### UI Theme — Phase 2 Complete (Feb 2026) — Ledgers
+- Two-tier freeze policy: `/app/backend/freeze_policy.yml`
+- `ci_frozen_guard.py` v2: Tier-1 backend-only frozen, Tier-2 UI-guarded (4 frontend pages)
+- `ui_contract_guard.py`: NEW — locks API endpoints/methods/params of Tier-2 pages; FAIL on any contract change
+- Baseline: `ui_contract_baseline.json` — 4 pages, hashes locked
+- `canonical_integrity_gate.py` extended: CHECK 2b added (ui_contract_guard), now 41/41
+- `FF_THEME_LEDGERS_V1 = true` — LedgersPage wired to CSS tokens, visual parity confirmed
+- UI Smoke Phase 2: `tests/ui_smoke_phase2.py` — 15/15 PASS
+- All gates PASS: frozen ✅ | ui_contract (4/4) ✅ | canonical_integrity (41/41) ✅ | T1 14/14 ✅ | T3 26/26 ✅ | T4 79/79 ✅
+- **Next:** Phase 3 — Govt Receipts theme + multi-select
 
 ## Prioritized Backlog
 
