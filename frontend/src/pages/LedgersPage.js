@@ -235,7 +235,7 @@ const LedgersPage = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
             {/* Category tabs */}
-            <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
+            <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#4f46e5" shadow="79,70,229">
               <div style={{ padding: '14px 14px 10px' }}>
                 <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>
                   Party Category
