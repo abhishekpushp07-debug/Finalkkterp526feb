@@ -233,6 +233,7 @@ const OtherExpensesPage = () => {
           )}
         </>
       ) : null}
+      </div>
     </div>
   );
 };
