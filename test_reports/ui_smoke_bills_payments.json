@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T17:08:35.113633+00:00",
+  "run_at": "2026-02-20T18:07:28.943485+00:00",
   "summary": {
-    "total": 24,
-    "pass": 24,
+    "total": 23,
+    "pass": 23,
     "warn": 0,
     "fail": 0
   },
@@ -11,145 +11,139 @@
       "test": "Bills.PageLoads",
       "status": "PASS",
       "detail": "Bills page rendered",
-      "ts": "2026-02-20T17:08:01.454184+00:00"
+      "ts": "2026-02-20T18:06:54.289154+00:00"
     },
     {
       "test": "Bills.Visual_Snapshot",
       "status": "PASS",
       "detail": "Bills page snapshot saved",
-      "ts": "2026-02-20T17:08:01.599755+00:00"
+      "ts": "2026-02-20T18:06:54.444518+00:00"
     },
     {
       "test": "Bills.SiteFilter.Present",
       "status": "PASS",
       "detail": "Site multi-select visible",
-      "ts": "2026-02-20T17:08:04.609610+00:00"
+      "ts": "2026-02-20T18:06:57.247041+00:00"
     },
     {
       "test": "Bills.SiteFilter.AllOption",
       "status": "PASS",
       "detail": "All Sites option present",
-      "ts": "2026-02-20T17:08:05.047130+00:00"
-    },
-    {
-      "test": "Bills.SiteFilter.SingleSelect",
-      "status": "PASS",
-      "detail": "Single site selected (parity with old behavior)",
-      "ts": "2026-02-20T17:08:05.396240+00:00"
+      "ts": "2026-02-20T18:06:57.700158+00:00"
     },
     {
       "test": "Bills.SiteFilter.Close",
       "status": "PASS",
       "detail": "Dropdown closed",
-      "ts": "2026-02-20T17:08:05.600380+00:00"
+      "ts": "2026-02-20T18:06:57.909748+00:00"
     },
     {
       "test": "Bills.TypeFilter.Present",
       "status": "PASS",
       "detail": "Bill type multi-select visible",
-      "ts": "2026-02-20T17:08:08.318155+00:00"
+      "ts": "2026-02-20T18:07:00.950701+00:00"
     },
     {
       "test": "Bills.TypeFilter.SingleSelect",
       "status": "PASS",
       "detail": "Supplier type selected",
-      "ts": "2026-02-20T17:08:09.092782+00:00"
+      "ts": "2026-02-20T18:07:01.709186+00:00"
     },
     {
       "test": "Bills.PartyFilter.Present",
       "status": "PASS",
       "detail": "Party search field visible and clickable",
-      "ts": "2026-02-20T17:08:12.685451+00:00"
+      "ts": "2026-02-20T18:07:05.476224+00:00"
     },
     {
       "test": "Bills.DateRange.Toggle",
       "status": "PASS",
       "detail": "Date range panel expanded",
-      "ts": "2026-02-20T17:08:16.008107+00:00"
+      "ts": "2026-02-20T18:07:09.090270+00:00"
     },
     {
       "test": "Bills.DateRange.Preset_ThisFY",
       "status": "PASS",
       "detail": "This FY preset applied",
-      "ts": "2026-02-20T17:08:16.349611+00:00"
+      "ts": "2026-02-20T18:07:09.454499+00:00"
     },
     {
       "test": "Bills.DateRange.CustomFrom",
       "status": "PASS",
       "detail": "Custom from date set",
-      "ts": "2026-02-20T17:08:16.573558+00:00"
+      "ts": "2026-02-20T18:07:09.682659+00:00"
     },
     {
       "test": "Bills.DateRange.CustomTo",
       "status": "PASS",
       "detail": "Custom to date set",
-      "ts": "2026-02-20T17:08:16.796262+00:00"
+      "ts": "2026-02-20T18:07:09.906521+00:00"
     },
     {
       "test": "Bills.DateRange.Apply",
       "status": "PASS",
       "detail": "Apply button clicked",
-      "ts": "2026-02-20T17:08:17.422030+00:00"
+      "ts": "2026-02-20T18:07:10.549354+00:00"
     },
     {
       "test": "Bills.DateRange.Reset",
       "status": "PASS",
       "detail": "Reset filters clicked",
-      "ts": "2026-02-20T17:08:17.853608+00:00"
+      "ts": "2026-02-20T18:07:10.998428+00:00"
     },
     {
       "test": "Payments.PageLoads",
       "status": "PASS",
       "detail": "Payments page rendered",
-      "ts": "2026-02-20T17:08:20.763342+00:00"
+      "ts": "2026-02-20T18:07:13.963755+00:00"
     },
     {
       "test": "Payments.Visual_Snapshot",
       "status": "PASS",
       "detail": "Payments page snapshot saved",
-      "ts": "2026-02-20T17:08:20.904759+00:00"
+      "ts": "2026-02-20T18:07:14.132887+00:00"
     },
     {
       "test": "Payments.SiteFilter.Present",
       "status": "PASS",
       "detail": "Site multi-select visible",
-      "ts": "2026-02-20T17:08:23.737606+00:00"
+      "ts": "2026-02-20T18:07:17.189608+00:00"
     },
     {
       "test": "Payments.TypeFilter.Present",
       "status": "PASS",
       "detail": "Payment type multi-select visible",
-      "ts": "2026-02-20T17:08:26.825575+00:00"
+      "ts": "2026-02-20T18:07:20.670412+00:00"
     },
     {
       "test": "Payments.TypeFilter.SingleSelect",
       "status": "PASS",
       "detail": "Supplier payment type selected",
-      "ts": "2026-02-20T17:08:27.293042+00:00"
+      "ts": "2026-02-20T18:07:21.178450+00:00"
     },
     {
       "test": "Payments.PartyFilter.Present",
       "status": "PASS",
       "detail": "Party search visible and clickable",
-      "ts": "2026-02-20T17:08:30.848259+00:00"
+      "ts": "2026-02-20T18:07:24.686153+00:00"
     },
     {
       "test": "Payments.DateRange.Toggle",
       "status": "PASS",
       "detail": "Date range panel expanded",
-      "ts": "2026-02-20T17:08:34.209767+00:00"
+      "ts": "2026-02-20T18:07:28.027591+00:00"
     },
     {
       "test": "Payments.DateRange.Preset_ThisMonth",
       "status": "PASS",
       "detail": "This Month preset applied",
-      "ts": "2026-02-20T17:08:34.537478+00:00"
+      "ts": "2026-02-20T18:07:28.359997+00:00"
     },
     {
       "test": "Payments.DateRange.Apply",
       "status": "PASS",
       "detail": "Applied date filter",
-      "ts": "2026-02-20T17:08:35.063810+00:00"
+      "ts": "2026-02-20T18:07:28.885137+00:00"
     }
   ]
 }
