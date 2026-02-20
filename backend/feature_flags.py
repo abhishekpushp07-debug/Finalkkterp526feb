@@ -50,6 +50,9 @@ FLAG_REGISTRY: dict = {
     # ── Batch 1 Fixes: A1 + B1 site_transfer_bill exclusion (default DISABLED = OFF) ──
     "A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2":  ("DISABLED", "A1: exclude site_transfer_bill from supplier due summary bills query", "2025-12-01"),
     "B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2": ("DISABLED", "B1: exclude site_transfer_bill from site money snapshot billed amount", "2025-12-01"),
+    # ── Batch 1 Ambiguous Resolutions: A5 + B4 (default DISABLED = OFF) ──
+    "A5_UNCHECKED_EXCLUDE_TRANSFERS_V2":     ("DISABLED", "A5: exclude site_transfer_bill from unchecked list (no external dues from transfers)", "2025-12-01"),
+    "B4_SITE_DUE_EXCLUDE_TRANSFERS_V2":      ("DISABLED", "B4: exclude site_transfer_bill from site due snapshot (destination records income auto)", "2025-12-01"),
     # ── Global kill switch ──────────────────────────────────────────────────────
     "REPORT_CANONICAL_V2_GLOBAL":            ("DISABLED", "Global kill switch: if DISABLED, ALL canonical v2 changes fall back to old behavior", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
