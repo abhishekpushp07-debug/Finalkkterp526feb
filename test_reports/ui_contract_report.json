@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T17:24:00.386144+00:00",
-  "baseline_at": "2026-02-20T17:16:42.406342+00:00",
+  "run_at": "2026-02-20T17:32:16.458964+00:00",
+  "baseline_at": "2026-02-20T17:25:59.837961+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -50,6 +50,44 @@
       "violations": [],
       "current_hash": "b795a0180513fc40",
       "baseline_hash": "b795a0180513fc40"
+    },
+    {
+      "page": "SiteTransfersPage.js",
+      "status": "FAIL",
+      "violations": [
+        "HTTP methods changed: set() \u2192 {'get'}",
+        "NEW query param keys: ['date_from', 'date_to']"
+      ],
+      "current_hash": "08a3634d4bfef38c",
+      "baseline_hash": "c69011363e2e10df"
+    },
+    {
+      "page": "RealStockStatusPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "a05ab4ecdf85e10c",
+      "baseline_hash": "a05ab4ecdf85e10c"
+    },
+    {
+      "page": "OtherIncomePage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "364c5f2447acf2e1",
+      "baseline_hash": "364c5f2447acf2e1"
+    },
+    {
+      "page": "OutstandingPayablesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "24499411aa0391d2",
+      "baseline_hash": "24499411aa0391d2"
+    },
+    {
+      "page": "OutstandingReceivablesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "8db1d4a0e4b102cb",
+      "baseline_hash": "8db1d4a0e4b102cb"
     }
   ]
 }
