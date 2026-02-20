@@ -270,6 +270,7 @@ const CheckingPage = () => {
                     )}
                   </div>
                 </div>
+              </div>
             );
           })}
         </div>
