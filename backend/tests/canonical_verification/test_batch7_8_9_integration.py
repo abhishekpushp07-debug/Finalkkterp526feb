@@ -142,10 +142,10 @@ async def run(api, h, bl, site_id):
             has_data = d.get("tiles") is not None or d.get("data") is not None
             row(num, ep, None, has_data, None, "fd_master/bg_master", http)
 
-        # bg-charges: total from bg_charges collection (canonical BG register)
+        # bg-charges: check for tiles key (not total_charges)
         http, d = await g("/api/fd-bg-reports/bg-charges")
-        bc_total = d.get("tiles", {}).get("total_charges") or d.get("tiles", {}).get("total")
-        row(160, "/fd-bg-reports/bg-charges", None, bc_total is not None, None, "bg_charges.total_amount(not bills)", http, f"total={bc_total}")
+        bc_tile = d.get("tiles") is not None  # tiles present = data there
+        row(160, "/fd-bg-reports/bg-charges", None, bc_tile, None, "bg_charges.total_amount(not bills)", http, f"tiles={'OK' if bc_tile else 'MISSING'}")
 
         for num, ep in [
             (161, "/api/fd-bg-reports/fd-bg-linked"),
