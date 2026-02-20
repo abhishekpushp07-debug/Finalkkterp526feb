@@ -99,6 +99,20 @@ const P2ReportsPage = () => {
       </FloatCard>
       {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
+      <ReportFilterPanel
+        sites={[]}
+        showParty={true}
+        selectedParty={filters.party_id || filters.party_ids || ''}
+        onPartyChange={v => setFilters(f => ({ ...f, party_id: v, party_ids: v }))}
+        showDate={true}
+        dateFrom={filters.date_from}
+        dateTo={filters.date_to}
+        onDateFromChange={v => setFilters(f => ({ ...f, date_from: v }))}
+        onDateToChange={v => setFilters(f => ({ ...f, date_to: v }))}
+        onApply={() => loadReport(active)}
+        palette={PAL}
+        testId="p2-report-filter-panel"
+      />
       {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
         : data ? (
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
