@@ -1,0 +1,34 @@
+{
+  "run_at": "2026-02-20T16:39:03.729677+00:00",
+  "baseline_at": "2026-02-20T16:39:00.287742+00:00",
+  "results": [
+    {
+      "page": "LedgersPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "855797abb43e1fb7",
+      "baseline_hash": "855797abb43e1fb7"
+    },
+    {
+      "page": "BillsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "e8dc22db9a7fbebc",
+      "baseline_hash": "e8dc22db9a7fbebc"
+    },
+    {
+      "page": "PaymentsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "e8dc22db9a7fbebc",
+      "baseline_hash": "e8dc22db9a7fbebc"
+    },
+    {
+      "page": "CompanyReportPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "dc723b08a6e73e96",
+      "baseline_hash": "dc723b08a6e73e96"
+    }
+  ]
+}
