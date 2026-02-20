@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T19:51:09.281845+00:00",
-  "baseline_at": "2026-02-20T19:26:39.678351+00:00",
+  "run_at": "2026-02-20T20:05:34.248288+00:00",
+  "baseline_at": "2026-02-20T19:52:34.609262+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -85,6 +85,62 @@
       "violations": [],
       "current_hash": "8db1d4a0e4b102cb",
       "baseline_hash": "8db1d4a0e4b102cb"
+    },
+    {
+      "page": "MastersPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "6936eea2df1a54dc",
+      "baseline_hash": "6936eea2df1a54dc"
+    },
+    {
+      "page": "BudgetPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "29a3d3fdc73c6ba0",
+      "baseline_hash": "29a3d3fdc73c6ba0"
+    },
+    {
+      "page": "RoznamchaLedgerPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "1ad6232384e3cef7",
+      "baseline_hash": "1ad6232384e3cef7"
+    },
+    {
+      "page": "RoznamchaTransferPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "99605c6dbfb83223",
+      "baseline_hash": "99605c6dbfb83223"
+    },
+    {
+      "page": "OtherExpensesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "caeafb6317974c61",
+      "baseline_hash": "caeafb6317974c61"
+    },
+    {
+      "page": "MappingsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "7c685cf748fa6171",
+      "baseline_hash": "7c685cf748fa6171"
+    },
+    {
+      "page": "PartiesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
+    },
+    {
+      "page": "ItemsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "f4b384b1d90c6dbf",
+      "baseline_hash": "f4b384b1d90c6dbf"
     },
     {
       "page": "ReportsHubPage.js",
