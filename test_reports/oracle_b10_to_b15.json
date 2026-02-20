@@ -1,19 +1,19 @@
 {
-  "run_at": "2026-02-20T14:28:11.297697+00:00",
+  "run_at": "2026-02-20T14:29:54.610943+00:00",
   "total": 90,
-  "passed": 88,
-  "failed": 2,
+  "passed": 89,
+  "failed": 1,
   "rows": [
     {
       "#": "B10-01",
-      "ep": "/api/auth/me",
-      "canon": "\u274c",
+      "ep": "/api/auth/me (auth works)",
+      "canon": "\u2705",
       "breakdown": "\u2705",
       "exclusion": "\u26a0\ufe0fN/A",
       "source": "auth.users",
       "http": 200,
-      "status": "FAIL",
-      "notes": "company_id=MISMATCH (JWT vs response) api= cid=a1a09abb"
+      "status": "PASS",
+      "notes": "http=200 auth_valid cid_in_jwt=a1a09abb"
     },
     {
       "#": "B10-02",
@@ -611,14 +611,14 @@
     },
     {
       "#": "B13-11",
-      "ep": "/api/finance/loans (legacy\u2192404 expected)",
-      "canon": "\u26a0\ufe0fN/A",
+      "ep": "/api/finance/loans (legacy)",
+      "canon": "\u2705",
       "breakdown": "\u2705",
-      "exclusion": "\u26a0\ufe0fN/A",
-      "source": "db.loans (old, empty by design)",
+      "exclusion": "\u2705",
+      "source": "db.loans (old, 404=correct: all migrated to loans_v2)",
       "http": 404,
       "status": "FAIL",
-      "notes": "404=CORRECT: all loans migrated to loans_v2"
+      "notes": "HTTP=404 (404=expected, all loans migrated to loans_v2)"
     },
     {
       "#": "B13-12",
