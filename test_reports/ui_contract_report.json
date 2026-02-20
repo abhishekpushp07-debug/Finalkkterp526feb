@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T17:48:37.165824+00:00",
-  "baseline_at": "2026-02-20T17:39:13.184257+00:00",
+  "run_at": "2026-02-20T17:49:42.411287+00:00",
+  "baseline_at": "2026-02-20T17:48:42.872052+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -130,21 +130,17 @@
     },
     {
       "page": "RoznamchaReportsPage.js",
-      "status": "FAIL",
-      "violations": [
-        "NEW query param keys: ['site_ids']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "40169e6beb0727ac",
-      "baseline_hash": "15afebd49081327f"
+      "baseline_hash": "40169e6beb0727ac"
     },
     {
       "page": "SiteTransferReportsPage.js",
-      "status": "FAIL",
-      "violations": [
-        "NEW query param keys: ['site_ids']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "62c7bbbc1f7c8f0f",
-      "baseline_hash": "44e7e520399a604e"
+      "baseline_hash": "62c7bbbc1f7c8f0f"
     },
     {
       "page": "P2ReportsPage.js",
