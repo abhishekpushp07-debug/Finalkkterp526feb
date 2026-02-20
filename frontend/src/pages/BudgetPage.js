@@ -276,6 +276,8 @@ const BudgetPage = () => {
   const totals = data?.totals || {};
   const rows = data?.rows || [];
   const today = data?.today || '';
+  // Client-side site filter (budget rows are per-site)
+  const filteredRows = siteFilter ? rows.filter(r => r.site_name?.toLowerCase().includes(siteFilter.toLowerCase()) || r.site_id === siteFilter) : rows;
 
   const totalLeft = totals.total_budget_left || 0;
   const leftColor = totalLeft >= 0 ? '#059669' : '#dc2626';
