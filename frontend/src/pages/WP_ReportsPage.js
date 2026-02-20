@@ -6,6 +6,8 @@ import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { useSite } from '../context/SiteContext';
 import { FloatCard, PageWrapperWide, PALETTE, SectionLabel } from '../components/Theme.jsx';
+import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
+import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { toast } from 'sonner';
 import axios from 'axios';
 const API = process.env.REACT_APP_BACKEND_URL;
