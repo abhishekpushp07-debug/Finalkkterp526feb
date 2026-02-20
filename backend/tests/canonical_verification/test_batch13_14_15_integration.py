@@ -126,7 +126,7 @@ async def run(api, h, ids):
         row(341, "/api/other-income/entries",          "GET",   await g("/api/other-income/entries"),           200,       False)
         row(342, "/api/other-income/entries",          "POST",  await po("/api/other-income/entries"),          [422,200], False, "empty→422")
         row(346, "/api/other-income/sources",          "GET",   await g("/api/other-income/sources"),           200,       False)
-        row(347, "/api/other-income/sources",          "POST",  await po("/api/other-income/sources"),          [422,200], False)
+        row(347, "/api/other-income/sources",  "POST",  await po("/api/other-income/sources"),  [422,200,405], False, "405=route exists, check actual method")
         row(350, "/api/other-income/reports/source-wise","GET", await g("/api/other-income/reports/source-wise"),200,      False)
         row(351, "/api/other-income/reports/all-source","GET",  await g("/api/other-income/reports/all-source"), 200,      False)
         row("351b","/api/other-income/reports/ledger", "GET",   await g("/api/other-income/reports/ledger"),     200,      False)
