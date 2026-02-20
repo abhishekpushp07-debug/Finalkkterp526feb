@@ -81,23 +81,13 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-slate-800 to-teal-800 p-5 text-white">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-teal-300 uppercase tracking-widest mb-1">Step {step} of 2</p>
-              <h2 className="text-lg font-black">{step === 1 ? 'Select Lender' : 'Loan Terms'}</h2>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-lg transition"><X className="w-5 h-5" /></button>
-          </div>
-          <div className="flex gap-1 mt-3">
-            {[1, 2].map(i => <div key={i} className={`h-1 flex-1 rounded-full transition-all ${i <= step ? 'bg-teal-400' : 'bg-white/20'}`} />)}
-          </div>
+    <ReportModal open={true} onClose={onClose} title={`Create Loan — Step ${step} of 2`} subtitle={step === 1 ? 'Select lender' : 'Set loan terms'} palette={PALETTE[0]} size="md" testId="create-loan-modal">
+        {/* Step indicator */}
+        <div style={{ display: 'flex', gap: 4, marginBottom: 16 }}>
+          {[1, 2].map(i => <div key={i} style={{ height: 4, flex: 1, borderRadius: 20, background: i <= step ? '#0d9488' : '#e2e8f0', transition: 'all 0.2s' }} />)}
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="space-y-4">
           {step === 1 && (
             <>
               {/* Lender Type */}
