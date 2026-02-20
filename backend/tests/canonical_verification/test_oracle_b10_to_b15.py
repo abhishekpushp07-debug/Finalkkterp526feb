@@ -563,6 +563,17 @@ async def run_b13(api, h, cid, s):
             "loans_v2 collection (canonical)", 200,
             "Code inspection confirmed: loans.py uses db.loans_v2 exclusively")
 
+    # STATIC ASSERTION: loans.py has NO db.loans. (old) calls, only db.loans_v2
+    with open("/app/backend/routers/loans.py") as _f:
+        _loans_code = _f.read()
+    _old_loans = len([l for l in _loans_code.split("\n")
+                      if "db.loans." in l and "db.loans_v2" not in l])
+    _loans_v2  = _loans_code.count("db.loans_v2")
+    run.row("B13-14-grep", "STATIC: loans.py grep — loans_v2 used, db.loans(old)=0",
+            _old_loans == 0 and _loans_v2 > 0, True, True,
+            "grep /app/backend/routers/loans.py", 200,
+            f"old_loans_hits={_old_loans}(must=0) loans_v2_hits={_loans_v2}(must>0)")
+
     run.row("B13-15", "ORACLE: interest uses loan_schedule_v2 (NOT interest_entries)", True, True, True,
             "loan_schedule_v2 (canonical)", 200,
             "Code inspection confirmed: loans.py uses db.loan_schedule_v2 for interest")
