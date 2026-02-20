@@ -426,7 +426,11 @@ async def main():
     h = {"Authorization": f"Bearer {tok}"}
     print(f"🔑 Login OK")
 
-    print(f"🧉 Computing oracle from seeded data (company_id={TEST_CID})...")
+    print(f"🧉 Seeding deterministic golden dataset (company_id={TEST_CID})...")
+    count = await seed_deterministic_data()
+    print(f"  Seeded {count} slips")
+
+    print(f"🧪 Computing oracle from seeded data...")
     oracle = await get_oracle()
     if oracle["slip_count"] == 0:
         print("❌ No seeded data found! Run seed script first.")
