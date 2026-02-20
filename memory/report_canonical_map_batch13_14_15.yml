@@ -1,0 +1,139 @@
+# REPORT CANONICAL MAP — Batches 13+14+15 (endpoints 322-469)
+# CRUD Module APIs — Loans, Finance, Other Income/Expense, Roznamcha,
+# FD/BG, P2, Site Transfers, Outstanding, Work Programme, Dashboard,
+# Budget, Config, Backup, Uploads, Export, Real Stock Status
+# Version: 2.0.0
+#
+# Same rules as Batches 10-12:
+#   - CRUD endpoints: no canonical P&L math applies
+#   - Frozen modules: read-only audit, ZERO code changes
+#   - Test: HTTP status + response structure
+#
+# FROZEN in these batches:
+#   loans.py       (Loan Module)
+#   other_expenses.py (Other Expense module)
+#   roznamcha.py   (Wallet module)
+#   p2.py          (P2 module)
+#   site_transfers.py (Site-to-site transfer module)
+#   real_stock_status.py (Real Stock Status)
+
+version: "2.0.0"
+batches: [13, 14, 15]
+endpoints: 322-469
+all_status: MATCH
+frozen_modules_count: 6
+flags_needed: 0
+code_changes: NONE
+
+batch_13:
+  count: 44
+  files: [loans.py, finance.py, other_income.py, other_expenses.py, roznamcha.py]
+  frozen: [loans.py, other_expenses.py, roznamcha.py]
+  apis:
+    # Loans (322-332) — FROZEN
+    - { id: 322, endpoint: "GET  /api/loans-v2",                  frozen: true  }
+    - { id: 323, endpoint: "GET  /api/loans-v2/lenders",          frozen: true  }
+    - { id: 324, endpoint: "POST /api/loans-v2",                  frozen: true  }
+    - { id: 325, endpoint: "GET  /api/loans-v2/{id}",             frozen: true  }
+    - { id: 326, endpoint: "PUT  /api/loans-v2/{id}",             frozen: true  }
+    - { id: 327, endpoint: "GET  /api/loans-v2/{id}/schedule",    frozen: true  }
+    - { id: 328, endpoint: "GET  /api/loans-v2/{id}/disbursements",frozen: true  }
+    - { id: 329, endpoint: "POST /api/loans-v2/{id}/disburse",    frozen: true  }
+    - { id: 330, endpoint: "GET  /api/loans-v2/{id}/payments",    frozen: true  }
+    - { id: 331, endpoint: "POST /api/loans-v2/{id}/payments",    frozen: true  }
+    - { id: 332, endpoint: "GET  /api/loans-v2/pnl-interest",     frozen: true  }
+    # Finance Legacy (333-342)
+    - { id: 333, endpoint: "GET  /api/finance/loans",             frozen: false }
+    - { id: 334, endpoint: "POST /api/finance/loans",             frozen: false }
+    - { id: 335, endpoint: "GET  /api/finance/loans/{id}",        frozen: false }
+    - { id: 336, endpoint: "PUT  /api/finance/loans/{id}",        frozen: false }
+    - { id: 337, endpoint: "POST /api/finance/loans/{id}/interest",frozen: false }
+    - { id: 338, endpoint: "GET  /api/finance/interest-entries",  frozen: false, note: "Legacy orphaned collection" }
+    - { id: 339, endpoint: "POST /api/finance/interest-entries",  frozen: false, note: "Legacy" }
+    - { id: 340, endpoint: "GET  /api/finance/loan-summary",      frozen: false }
+    # Other Income (341-351)
+    - { id: 341, endpoint: "GET  /api/other-income/entries",      frozen: false }
+    - { id: 342, endpoint: "POST /api/other-income/entries",      frozen: false }
+    - { id: 343, endpoint: "GET  /api/other-income/entries/{id}", frozen: false }
+    - { id: 344, endpoint: "PUT  /api/other-income/entries/{id}", frozen: false }
+    - { id: 345, endpoint: "DELETE /api/other-income/entries/{id}",frozen: false }
+    - { id: 346, endpoint: "GET  /api/other-income/sources",      frozen: false }
+    - { id: 347, endpoint: "POST /api/other-income/sources",      frozen: false }
+    - { id: 348, endpoint: "PUT  /api/other-income/sources/{id}", frozen: false }
+    - { id: 349, endpoint: "DELETE /api/other-income/sources/{id}",frozen: false }
+    - { id: 350, endpoint: "GET  /api/other-income/reports/source-wise",frozen: false }
+    - { id: 351, endpoint: "GET  /api/other-income/reports/all-source",frozen: false }
+    # Other Expenses (352-353) — FROZEN
+    - { id: 352, endpoint: "GET  /api/other-expenses/summary",    frozen: true  }
+    - { id: 353, endpoint: "GET  /api/other-expenses/categories", frozen: true  }
+    # Roznamcha (354-365) — FROZEN
+    - { id: 354, endpoint: "GET  /api/roznamcha/wallets",         frozen: true  }
+    - { id: 355, endpoint: "POST /api/roznamcha/wallets",         frozen: true  }
+    - { id: 356, endpoint: "GET  /api/roznamcha/wallets/{id}",    frozen: true  }
+    - { id: 357, endpoint: "PUT  /api/roznamcha/wallets/{id}",    frozen: true  }
+    - { id: 358, endpoint: "POST /api/roznamcha/transfer",        frozen: true  }
+    - { id: 359, endpoint: "GET  /api/roznamcha/expenses",        frozen: true  }
+    - { id: 360, endpoint: "POST /api/roznamcha/expenses",        frozen: true  }
+    - { id: 361, endpoint: "GET  /api/roznamcha/expenses/{id}",   frozen: true  }
+    - { id: 362, endpoint: "PUT  /api/roznamcha/expenses/{id}",   frozen: true  }
+    - { id: 363, endpoint: "DELETE /api/roznamcha/expenses/{id}", frozen: true  }
+    - { id: 364, endpoint: "GET  /api/roznamcha/expense-categories",frozen: true }
+    - { id: 365, endpoint: "GET  /api/roznamcha/ledger/{id}",     frozen: true  }
+
+batch_14:
+  count: 35
+  files: [fd_bg.py, p2.py, site_transfers.py, outstanding.py, work_programme.py (first 10)]
+  frozen: [p2.py, site_transfers.py]
+  apis:
+    # FD/BG (366-375)
+    - { id: 366, endpoint: "GET  /api/fd-bg/fd",                  frozen: false }
+    - { id: 367, endpoint: "POST /api/fd-bg/fd",                  frozen: false }
+    - { id: 368, endpoint: "GET  /api/fd-bg/fd/{id}",             frozen: false }
+    - { id: 369, endpoint: "PUT  /api/fd-bg/fd/{id}",             frozen: false }
+    - { id: 370, endpoint: "DELETE /api/fd-bg/fd/{id}",           frozen: false }
+    - { id: 371, endpoint: "GET  /api/fd-bg/bg",                  frozen: false }
+    - { id: 372, endpoint: "POST /api/fd-bg/bg",                  frozen: false }
+    - { id: 373, endpoint: "GET  /api/fd-bg/bg/{id}",             frozen: false }
+    - { id: 374, endpoint: "PUT  /api/fd-bg/bg/{id}",             frozen: false }
+    - { id: 375, endpoint: "GET  /api/fd-bg/bg/{id}/charges",     frozen: false }
+    # P2 (376-383) — FROZEN
+    - { id: 376, endpoint: "GET  /api/p2/deals",                  frozen: true  }
+    - { id: 377, endpoint: "POST /api/p2/deals",                  frozen: true  }
+    - { id: 378, endpoint: "GET  /api/p2/deals/{id}",             frozen: true  }
+    - { id: 379, endpoint: "PUT  /api/p2/deals/{id}",             frozen: true  }
+    - { id: 380, endpoint: "GET  /api/p2/receipts",               frozen: true  }
+    - { id: 381, endpoint: "POST /api/p2/receipts",               frozen: true  }
+    - { id: 382, endpoint: "GET  /api/p2/dashboard",              frozen: true  }
+    - { id: 383, endpoint: "GET  /api/p2/supplier-summary",       frozen: true  }
+    # Site Transfers (384-395) — FROZEN
+    - { id: 384, endpoint: "GET  /api/site-transfers",            frozen: true  }
+    - { id: 385, endpoint: "POST /api/site-transfers",            frozen: true  }
+    - { id: 386, endpoint: "GET  /api/site-transfers/{id}",       frozen: true  }
+    - { id: 387, endpoint: "PUT  /api/site-transfers/{id}",       frozen: true  }
+    - { id: 388, endpoint: "POST /api/site-transfers/{id}/approve",frozen: true }
+    - { id: 389, endpoint: "POST /api/site-transfers/{id}/reject",frozen: true  }
+    - { id: 390, endpoint: "POST /api/site-transfers/{id}/receive",frozen: true }
+    - { id: 391, endpoint: "GET  /api/site-transfers/available-stock/{id}",frozen: true }
+    - { id: 392, endpoint: "GET  /api/site-transfers/accounting/income-from-transfers",frozen: true }
+    - { id: 393, endpoint: "GET  /api/site-transfers/accounting/cost-from-transfers",frozen: true }
+    - { id: 394, endpoint: "GET  /api/site-transfers/accounting/transfer-summary",frozen: true }
+    - { id: 395, endpoint: "GET  /api/site-transfers/accounting/valuation-report",frozen: true }
+    # Outstanding (396-400)
+    - { id: 396, endpoint: "GET  /api/outstanding/payables",      frozen: false }
+    - { id: 397, endpoint: "GET  /api/outstanding/receivables",   frozen: false }
+    - { id: 398, endpoint: "GET  /api/outstanding/summary",       frozen: false }
+    - { id: 399, endpoint: "GET  /api/outstanding/aging",         frozen: false }
+    - { id: 400, endpoint: "GET  /api/outstanding/party/{id}",    frozen: false }
+
+batch_15:
+  count: 58
+  files: [work_programme.py (remaining), dashboard.py, budget.py, payment_types.py, profit_settings.py, backup.py, uploads.py, export.py, real_stock_status.py]
+  frozen: [real_stock_status.py]
+  apis:
+    # Work Programme (401-435) — 35 routes
+    # Dashboard (436-438)
+    # Budget (439-443)
+    # Config (444-449)
+    # Backup/Upload/Export (450-458)
+    # Real Stock Status (459) — FROZEN
+    - { id: 459, endpoint: "GET /api/real-stock-status/current", frozen: true, note: "FROZEN" }
