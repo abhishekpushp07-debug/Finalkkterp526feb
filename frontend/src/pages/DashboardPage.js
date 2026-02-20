@@ -476,43 +476,43 @@ const DashboardPage = () => {
 
       {/* ── FILTER SIDE PANEL ── */}
       {filtersOpen && (
-        <div style={{ position: 'fixed', right: 0, top: 0, bottom: 0, width: 280, background: '#fff', borderLeft: '1px solid rgba(13,148,136,0.15)', boxShadow: '-8px 0 32px rgba(13,148,136,0.1)', zIndex: 40, overflowY: 'auto', padding: 20 }} data-testid="filters-panel">
+        <div style={{ position: 'fixed', right: 0, top: 0, bottom: 0, width: 280, background: T.cardBg, borderLeft: `1px solid rgba(13,148,136,0.15)`, boxShadow: '-8px 0 32px rgba(13,148,136,0.1)', zIndex: 40, overflowY: 'auto', padding: 20 }} data-testid="filters-panel">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-            <p style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: 0 }}>Filters</p>
-            <button onClick={() => setFiltersOpen(false)} style={{ padding: 6, borderRadius: 8, background: '#f1f5f9', border: 'none', cursor: 'pointer' }}><X style={{ width: 14, height: 14, color: '#64748b' }} /></button>
+            <p style={{ fontSize: 13, fontWeight: 900, color: T.textPrimary, margin: 0 }}>Filters</p>
+            <button onClick={() => setFiltersOpen(false)} style={{ padding: 6, borderRadius: 8, background: T.surfaceMuted, border: 'none', cursor: 'pointer' }}><X style={{ width: 14, height: 14, color: T.textSecondary }} /></button>
           </div>
 
           {/* Time Frame */}
           <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Time Frame</p>
+            <p style={{ fontSize: 9, fontWeight: 800, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Time Frame</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
               {[{ label: '1M', days: 30 }, { label: '3M', days: 90 }, { label: '6M', days: 180 }, { label: '1Y', days: 365 }, { label: '2Y', days: 730 }, { label: 'All', days: 3650 }].map(p => {
                 const fd = new Date(Date.now() - p.days * 86400000).toISOString().slice(0, 10);
                 const active = filters.from_date === fd;
                 return (
                   <button key={p.label} onClick={() => setFilters(f => ({ ...f, from_date: fd }))} data-testid={`filter-${p.label}`}
-                    style={{ padding: '5px 12px', borderRadius: 8, fontSize: 10, fontWeight: 800, cursor: 'pointer', background: active ? '#0d9488' : '#f1f5f9', color: active ? '#fff' : '#64748b', border: `1px solid ${active ? '#0d9488' : '#e2e8f0'}` }}>
+                    style={{ padding: '5px 12px', borderRadius: 8, fontSize: 10, fontWeight: 800, cursor: 'pointer', background: active ? T.primary : T.surfaceMuted, color: active ? '#fff' : T.textSecondary, border: `1px solid ${active ? T.primary : T.border}` }}>
                     {p.label}
                   </button>
                 );
               })}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <div><label style={{ fontSize: 9, color: '#94a3b8' }}>From</label><Input type="date" className="h-8 text-xs mt-1" value={filters.from_date} onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))} /></div>
-              <div><label style={{ fontSize: 9, color: '#94a3b8' }}>To</label><Input type="date" className="h-8 text-xs mt-1" value={filters.to_date} onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))} /></div>
+              <div><label style={{ fontSize: 9, color: T.textMuted }}>From</label><Input type="date" className="h-8 text-xs mt-1" value={filters.from_date} onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))} /></div>
+              <div><label style={{ fontSize: 9, color: T.textMuted }}>To</label><Input type="date" className="h-8 text-xs mt-1" value={filters.to_date} onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))} /></div>
             </div>
           </div>
 
           {/* Sites */}
           <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Sites</p>
+            <p style={{ fontSize: 9, fontWeight: 800, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Sites</p>
             <button onClick={selectAllSites} data-testid="filter-all-sites"
-              style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: 8, fontSize: 11, fontWeight: 700, marginBottom: 6, cursor: 'pointer', background: filters.site_ids.length === 0 ? '#0d9488' : '#f1f5f9', color: filters.site_ids.length === 0 ? '#fff' : '#64748b', border: 'none' }}>
+              style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: 8, fontSize: 11, fontWeight: 700, marginBottom: 6, cursor: 'pointer', background: filters.site_ids.length === 0 ? T.primary : T.surfaceMuted, color: filters.site_ids.length === 0 ? '#fff' : T.textSecondary, border: 'none' }}>
               All Sites
             </button>
             {(sites || []).map(s => (
               <label key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, cursor: 'pointer', marginBottom: 2 }}>
-                <input type="checkbox" checked={filters.site_ids.includes(s.id)} onChange={() => toggleSite(s.id)} style={{ accentColor: '#0d9488' }} />
+                <input type="checkbox" checked={filters.site_ids.includes(s.id)} onChange={() => toggleSite(s.id)} style={{ accentColor: T.primary }} />
                 <span style={{ fontSize: 11, fontWeight: 600, color: '#334155' }}>{s.name}</span>
               </label>
             ))}
@@ -520,10 +520,10 @@ const DashboardPage = () => {
 
           {/* Party Types */}
           <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Party Types</p>
+            <p style={{ fontSize: 9, fontWeight: 800, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Party Types</p>
             {partyTypeOpts.map(pt => (
               <label key={pt.value} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 8, cursor: 'pointer', marginBottom: 2 }}>
-                <input type="checkbox" checked={filters.party_types.includes(pt.value)} onChange={() => togglePartyType(pt.value)} style={{ accentColor: '#0d9488' }} />
+                <input type="checkbox" checked={filters.party_types.includes(pt.value)} onChange={() => togglePartyType(pt.value)} style={{ accentColor: T.primary }} />
                 <span style={{ fontSize: 11, fontWeight: 600, color: '#334155' }}>{pt.label}</span>
               </label>
             ))}
@@ -531,11 +531,11 @@ const DashboardPage = () => {
 
           {/* Verification */}
           <div style={{ marginBottom: 20 }}>
-            <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Verification</p>
+            <p style={{ fontSize: 9, fontWeight: 800, color: T.textMuted, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 10px' }}>Verification</p>
             <div style={{ display: 'flex', gap: 6 }}>
               {['all', 'checked', 'unchecked'].map(s => (
                 <button key={s} onClick={() => setFilters(f => ({ ...f, checked_status: s }))}
-                  style={{ padding: '5px 12px', borderRadius: 8, fontSize: 10, fontWeight: 800, cursor: 'pointer', textTransform: 'capitalize', background: filters.checked_status === s ? '#7c3aed' : '#f1f5f9', color: filters.checked_status === s ? '#fff' : '#64748b', border: 'none' }}>
+                  style={{ padding: '5px 12px', borderRadius: 8, fontSize: 10, fontWeight: 800, cursor: 'pointer', textTransform: 'capitalize', background: filters.checked_status === s ? '#7c3aed' : T.surfaceMuted, color: filters.checked_status === s ? '#fff' : T.textSecondary, border: 'none' }}>
                   {s}
                 </button>
               ))}
