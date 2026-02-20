@@ -40,7 +40,8 @@ const InventoryDashboardPage = () => {
   if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
 
   return (
-    <div className="space-y-6" data-testid="inventory-dashboard">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#e0f2fe 50%,#f8fafc 100%)' }} data-testid="inventory-dashboard">
+      <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800" data-testid="inventory-title">Inventory Management</h1>
