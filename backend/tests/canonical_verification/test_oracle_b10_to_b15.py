@@ -775,8 +775,8 @@ async def run_b15(api, h, cid, s):
             ps_np is not None and abs(ps_np - v["net_profit"]) < TOL, True, True,
             "profit_engine", http, f"ps_np={ps_np} canonical={v['net_profit']:,.2f}")
 
-    http, d = await g("/api/backup/list")
-    run.row("B15-12", "/api/backup/list", None, isinstance(d, (dict, list)), None, "backups", http)
+    http, d = await g("/api/admin/backups")  # correct: /api/admin/backups not /api/backup/list
+    run.row("B15-12", "/api/admin/backups (list)", None, isinstance(d, (dict, list)), None, "backups", http)
 
     # Oracle: canonical P&L summary consistency across revenue
     oracle_total_rev = v["total_revenue"]
