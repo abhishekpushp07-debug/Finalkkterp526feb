@@ -632,12 +632,17 @@ async def c4_labour_subcontract(
     parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
 
     rows = []
+    from feature_flags import flag_enabled
     for p in parties:
         bq = {"company_id": cid, "party_id": p["id"]}
         paq = {"company_id": cid, "party_id": p["id"]}
         if s_filter: bq["site_id"] = {"$in": s_filter}; paq["site_id"] = {"$in": s_filter}
         apply_date_range(bq, "bill_date", date_from, date_to)
         apply_date_range(paq, "payment_date", date_from, date_to)
+        # CANONICAL FIX: exclude site_transfer_bill
+        # Flag: C4_LABOUR_EXCLUDE_TRANSFERS_V2
+        if flag_enabled("C4_LABOUR_EXCLUDE_TRANSFERS_V2"):
+            bq["bill_type"] = {"$ne": "site_transfer_bill"}
         bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "site_id": 1, "bill_date": 1}).to_list(5000)
         pays = await db.payments.find(paq, {"_id": 0, "amount": 1}).to_list(5000)
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
