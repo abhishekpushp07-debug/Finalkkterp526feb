@@ -145,50 +145,59 @@ const OutstandingPayablesPage = () => {
           </div>
         </FloatCard>
 
-      {/* Summary Tiles */}
-      {data?.summary && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" data-testid="payables-summary">
-          <div className="bg-white border border-slate-200 rounded-lg p-3 sm:p-4">
-            <p className="text-xs text-slate-500 uppercase font-medium">Total Parties</p>
-            <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">{data.summary.total_parties}</p>
+        {/* Summary Tiles */}
+        {data?.summary && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12 }} data-testid="payables-summary">
+            <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent="#e11d48" shadow="225,29,72">
+              <div style={{ padding: '12px 14px' }}>
+                <p style={{ fontSize: 9, color: '#e11d48', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 4px' }}>Total Pending</p>
+                <p style={{ fontSize: 18, fontWeight: 900, color: '#e11d48', margin: 0 }}>{formatCurrency(data.summary.total_pending)}</p>
+              </div>
+            </FloatCard>
+            <FloatCard bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" accent="#64748b" shadow="100,116,139">
+              <div style={{ padding: '12px 14px' }}>
+                <p style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 4px' }}>Total Parties</p>
+                <p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{data.summary.total_parties}</p>
+              </div>
+            </FloatCard>
+            {(data.by_type || []).slice(0, 4).map(bt => (
+              <FloatCard key={bt.type} bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+                <div style={{ padding: '12px 14px' }}>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', fontWeight: 800, margin: '0 0 4px' }}>{bt.type} ({bt.count})</p>
+                  <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a', margin: 0 }}>{formatCurrency(bt.pending)}</p>
+                </div>
+              </FloatCard>
+            ))}
           </div>
-          <div className="bg-white border border-red-200 rounded-lg p-3 sm:p-4">
-            <p className="text-xs text-red-500 uppercase font-medium">Total Pending</p>
-            <p className="text-xl sm:text-2xl font-bold text-red-700 mt-1">{formatCurrency(data.summary.total_pending)}</p>
-          </div>
-          {(data.by_type || []).slice(0, 4).map(bt => (
-            <div key={bt.type} className="bg-white border border-slate-200 rounded-lg p-3 sm:p-4">
-              <p className="text-xs text-slate-500 uppercase font-medium truncate">{bt.type} ({bt.count})</p>
-              <p className="text-base sm:text-lg font-bold text-slate-900 mt-1">{formatCurrency(bt.pending)}</p>
-            </div>
-          ))}
+        )}
+
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Input className="pl-10" placeholder="Search party name..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-payables" />
         </div>
-      )}
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <Input className="pl-10" placeholder="Search party name..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-payables" />
+        {/* Table */}
+        {loading ? (
+          <SkeletonTable rows={6} cols={5} />
+        ) : (
+          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#e11d48" shadow="225,29,72">
+            <ResponsiveTable
+              columns={columns}
+              data={filteredData}
+              keyField="party_id"
+              emptyMessage="No outstanding payables"
+              testIdPrefix="payables"
+              footer={filteredData.length > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 14px', fontSize: 11, borderTop: '1px solid rgba(225,29,72,0.08)' }}>
+                  <span style={{ color: '#64748b' }}>{filteredData.length} parties</span>
+                  <span style={{ fontWeight: 800, color: '#e11d48' }}>Total: {formatCurrency(filteredData.reduce((s, r) => s + r.pending, 0))}</span>
+                </div>
+              )}
+            />
+          </FloatCard>
+        )}
       </div>
-
-      {/* Table */}
-      {loading ? (
-        <SkeletonTable rows={6} cols={5} />
-      ) : (
-        <ResponsiveTable
-          columns={columns}
-          data={filteredData}
-          keyField="party_id"
-          emptyMessage="No outstanding payables"
-          testIdPrefix="payables"
-          footer={filteredData.length > 0 && (
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-600">{filteredData.length} parties</span>
-              <span className="font-bold text-red-700">Total: {formatCurrency(filteredData.reduce((s, r) => s + r.pending, 0))}</span>
-            </div>
-          )}
-        />
-      )}
     </div>
   );
 };
