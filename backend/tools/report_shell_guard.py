@@ -86,7 +86,8 @@ def main():
     exempt_count = 0
 
     for page in inventory:
-        pf   = page["page_file"]
+        # Load from inventory (page_file is the actual file to check)
+    pf   = page["page_file"]
         rid  = page["id"]
         name = page["report_name"]
         tier = page.get("freeze_tier", "")
