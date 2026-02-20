@@ -793,7 +793,26 @@ const DetailedReportsPage = () => {
           </div>
         </FloatCard>
 
-        {/* Filter panel */}
+        {/* ReportFilterPanel — Primary: Site + Party + Date (wired to same filters state) */}
+        <ReportFilterPanel
+          sites={sites || []}
+          selectedSites={filters.site_ids || []}
+          onSitesChange={v => setFilters(f => ({...f, site_ids: v}))}
+          showParty={true}
+          selectedParty={(filters.party_ids && filters.party_ids.length === 1) ? filters.party_ids[0] : ''}
+          onPartyChange={v => setFilters(f => ({...f, party_ids: v ? [v] : []}))}
+          partyLabel="Party / Supplier"
+          showDate={true}
+          dateFrom={filters.date_from || ''}
+          dateTo={filters.date_to || ''}
+          onDateFromChange={v => setFilters(f => ({...f, date_from: v}))}
+          onDateToChange={v => setFilters(f => ({...f, date_to: v}))}
+          onApply={handleApply}
+          palette={pal}
+          testId="detailed-report-filter-panel"
+        />
+
+        {/* Advanced filter panel — report-specific options */}
         <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>
 
         {/* Cards */}
