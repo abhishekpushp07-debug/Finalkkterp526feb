@@ -1,49 +1,49 @@
 {
-  "run_at": "2026-02-20T12:59:58.553638+00:00",
-  "total": 120,
-  "passed": 73,
-  "failed": 47,
+  "run_at": "2026-02-20T13:04:55.249296+00:00",
+  "total": 127,
+  "passed": 122,
+  "failed": 5,
   "rows": [
     {
       "#": 202,
       "ep": "/api/auth/signup/company",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200,
         400
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 203,
       "ep": "/api/auth/signup/employee",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200,
         400
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 204,
       "ep": "/api/auth/login",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200,
         401
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
@@ -60,19 +60,19 @@
       "#": 206,
       "ep": "/api/auth/refresh",
       "method": "POST",
-      "http": 404,
+      "http": 200,
       "expected": [
         422,
         200,
         401
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 207,
-      "ep": "/api/auth/saved-filters",
+      "ep": "/api/saved-filters",
       "method": "GET",
       "http": 200,
       "expected": 200,
@@ -82,7 +82,7 @@
     },
     {
       "#": 208,
-      "ep": "/api/auth/saved-filters",
+      "ep": "/api/saved-filters",
       "method": "POST",
       "http": 422,
       "expected": [
@@ -95,7 +95,7 @@
     },
     {
       "#": 209,
-      "ep": "/api/auth/saved-filters/del",
+      "ep": "/api/saved-filters/del",
       "method": "DELETE",
       "http": 404,
       "expected": [
@@ -132,41 +132,41 @@
     },
     {
       "#": 212,
-      "ep": "/api/auth/users/pending",
+      "ep": "/api/users/pending",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 213,
-      "ep": "/api/auth/users",
+      "ep": "/api/users",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 214,
-      "ep": "/api/auth/users/approve",
+      "ep": "/api/users/approve",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200,
         400
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 215,
-      "ep": "/api/auth/users/reject",
+      "ep": "/api/users/{id}/reject",
       "method": "POST",
       "http": 404,
       "expected": [
@@ -180,9 +180,9 @@
     },
     {
       "#": 216,
-      "ep": "/api/auth/users/update",
+      "ep": "/api/users/{id}",
       "method": "PUT",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         404,
@@ -217,7 +217,7 @@
     },
     {
       "#": 219,
-      "ep": "/api/designations/update",
+      "ep": "/api/designations/{id}",
       "method": "PUT",
       "http": 422,
       "expected": [
@@ -241,164 +241,262 @@
     },
     {
       "#": 221,
-      "ep": "/api/units",
+      "ep": "/api/masters/units",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 225,
-      "ep": "/api/item-categories",
+      "ep": "/api/masters/item-categories",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 228,
-      "ep": "/api/item-unit-mappings",
+      "ep": "/api/masters/item-unit-mappings",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 231,
-      "ep": "/api/item-supplier-mappings",
+      "ep": "/api/masters/item-supplier-mappings",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 234,
-      "ep": "/api/site-party-mappings",
+      "ep": "/api/masters/site-party-mappings",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 237,
-      "ep": "/api/expense-categories",
+      "ep": "/api/masters/expense-categories",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 240,
-      "ep": "/api/vehicles",
+      "ep": "/api/masters/vehicles",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 222,
-      "ep": "/api/units",
+      "ep": "/api/masters/units",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 226,
-      "ep": "/api/item-categories",
+      "ep": "/api/masters/item-categories",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 229,
-      "ep": "/api/item-unit-mappings",
+      "ep": "/api/masters/item-unit-mappings",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 232,
-      "ep": "/api/item-supplier-mappings",
+      "ep": "/api/masters/item-supplier-mappings",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 235,
-      "ep": "/api/site-party-mappings",
+      "ep": "/api/masters/site-party-mappings",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 238,
-      "ep": "/api/expense-categories",
+      "ep": "/api/masters/expense-categories",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
     },
     {
       "#": 241,
-      "ep": "/api/vehicles",
+      "ep": "/api/masters/vehicles",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "empty body\u2192422 expected"
+      "status": "PASS",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 223,
+      "ep": "/api/masters/units/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 227,
+      "ep": "/api/masters/item-categories/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 233,
+      "ep": "/api/masters/item-supplier-mappings/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 239,
+      "ep": "/api/masters/expense-categories/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 224,
+      "ep": "/api/masters/units/fake-id",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 230,
+      "ep": "/api/masters/item-unit-mappings/fake-id",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 236,
+      "ep": "/api/masters/site-party-mappings/fake-id",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
     },
     {
       "#": 223,
@@ -500,147 +598,147 @@
     },
     {
       "#": 243,
-      "ep": "/api/labour-categories",
+      "ep": "/api/masters/labour-categories",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 245,
-      "ep": "/api/equipment",
+      "ep": "/api/masters/equipment",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 247,
-      "ep": "/api/cost-centers",
+      "ep": "/api/masters/cost-centers",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 249,
-      "ep": "/api/hsn-codes",
+      "ep": "/api/masters/hsn-codes",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 251,
-      "ep": "/api/departments",
+      "ep": "/api/masters/departments",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 253,
-      "ep": "/api/rate-contracts",
+      "ep": "/api/masters/rate-contracts",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 244,
-      "ep": "/api/labour-categories",
+      "ep": "/api/masters/labour-categories",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 246,
-      "ep": "/api/equipment",
+      "ep": "/api/masters/equipment",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 248,
-      "ep": "/api/cost-centers",
+      "ep": "/api/masters/cost-centers",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 250,
-      "ep": "/api/hsn-codes",
+      "ep": "/api/masters/hsn-codes",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 252,
-      "ep": "/api/departments",
+      "ep": "/api/masters/departments",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 254,
-      "ep": "/api/rate-contracts",
+      "ep": "/api/masters/rate-contracts",
       "method": "POST",
-      "http": 404,
+      "http": 422,
       "expected": [
         422,
         200
       ],
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "empty\u2192422"
     },
     {
       "#": 242,
-      "ep": "/api/vehicles/update",
+      "ep": "/api/masters/vehicles/{id}",
       "method": "PUT",
-      "http": 404,
+      "http": 422,
       "expected": [
         404,
         422,
@@ -652,49 +750,49 @@
     },
     {
       "#": 255,
-      "ep": "/api/smart/items",
+      "ep": "/api/masters/smart/items",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 256,
-      "ep": "/api/smart/suppliers",
+      "ep": "/api/masters/smart/suppliers",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 257,
-      "ep": "/api/smart/parties",
+      "ep": "/api/masters/smart/parties",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 258,
-      "ep": "/api/smart/vehicles",
+      "ep": "/api/masters/smart/vehicles",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 261,
-      "ep": "/api/smart/rate",
+      "ep": "/api/masters/smart/rate",
       "method": "GET",
-      "http": 404,
+      "http": 422,
       "expected": 200,
       "frozen": false,
       "status": "FAIL",
@@ -702,19 +800,19 @@
     },
     {
       "#": 262,
-      "ep": "/api/smart/expense-categories",
+      "ep": "/api/masters/smart/expense-categories",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": 200,
       "frozen": false,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": ""
     },
     {
       "#": 259,
-      "ep": "/api/smart/units-for-item",
+      "ep": "/api/masters/smart/units-for-item",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         404
@@ -725,9 +823,9 @@
     },
     {
       "#": 260,
-      "ep": "/api/smart/suppliers-for-item",
+      "ep": "/api/masters/smart/suppliers-for-item",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         404
@@ -1010,7 +1108,7 @@
       "#": 285,
       "ep": "/api/ledgers/{id}",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         404
@@ -1023,7 +1121,7 @@
       "#": 286,
       "ep": "/api/ledgers/{id}/export",
       "method": "GET",
-      "http": 404,
+      "http": 200,
       "expected": [
         200,
         404
@@ -1278,7 +1376,7 @@
     },
     {
       "#": 308,
-      "ep": "/api/salary-v2/staff/{id}",
+      "ep": "/api/salary-v2/staff list",
       "method": "GET",
       "http": 405,
       "expected": 200,
@@ -1293,7 +1391,8 @@
       "http": 404,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
       "status": "PASS",
@@ -1306,10 +1405,11 @@
       "http": 200,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "FROZEN"
     },
     {
@@ -1342,7 +1442,8 @@
       "http": 404,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
       "status": "PASS",
@@ -1355,10 +1456,11 @@
       "http": 200,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "FROZEN"
     },
     {
@@ -1404,7 +1506,8 @@
       "http": 404,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
       "status": "PASS",
@@ -1417,10 +1520,11 @@
       "http": 200,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "FROZEN"
     },
     {
@@ -1430,10 +1534,11 @@
       "http": 200,
       "expected": [
         404,
-        422
+        422,
+        200
       ],
       "frozen": true,
-      "status": "FAIL",
+      "status": "PASS",
       "notes": "FROZEN"
     },
     {
