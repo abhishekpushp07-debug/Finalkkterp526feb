@@ -337,6 +337,28 @@ const BudgetPage = () => {
           </div>
         </FloatCard>
 
+        {/* Site filter (client-side — budget is site-specific) */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '10px 16px', display: 'flex', gap: 10, alignItems: 'center' }}>
+            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, flexShrink: 0 }}>Filter Site:</label>
+            <input
+              value={siteFilter}
+              onChange={e => setSiteFilter(e.target.value)}
+              placeholder="Search by site name..."
+              data-testid="budget-site-filter"
+              style={{ flex: 1, maxWidth: 300, height: 32, paddingLeft: 10, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }}
+            />
+            {siteFilter && (
+              <button onClick={() => setSiteFilter('')} style={{ fontSize: 10, color: '#94a3b8', background: 'none', border: 'none', cursor: 'pointer' }}>
+                Clear
+              </button>
+            )}
+            <span style={{ fontSize: 10, color: '#94a3b8' }}>
+              {filteredRows.length}/{rows.length} categories
+            </span>
+          </div>
+        </FloatCard>
+
         {/* ── SUMMARY CARDS ── */}
         {data && (
           <>
