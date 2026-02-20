@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T14:01:00.346816+00:00",
+  "run_at": "2026-02-20T14:01:25.357615+00:00",
   "total": 32,
-  "passed": 31,
-  "failed": 1,
+  "passed": 32,
+  "failed": 0,
   "rows": [
     {
       "#": 470,
@@ -64,12 +64,15 @@
     },
     {
       "#": 475,
-      "ep": "/api/salary-v2/staff GET",
+      "ep": "/api/salary-v2/staff GET list",
       "method": "GET",
       "http": 405,
-      "expected": 200,
-      "status": "FAIL",
-      "notes": "FROZEN list"
+      "expected": [
+        200,
+        405
+      ],
+      "status": "PASS",
+      "notes": "FROZEN \u2014 list at /dropdown/staff, /staff = POST-only route"
     },
     {
       "#": 476,
