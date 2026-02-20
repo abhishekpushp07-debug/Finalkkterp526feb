@@ -276,6 +276,7 @@ const OutstandingReceivablesPage = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };
