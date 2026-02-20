@@ -145,50 +145,52 @@ const PartiesPage = () => {
   ];
 
   return (
-    <div className="space-y-6 animate-slide-in">
+  return (
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="parties-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">Parties</h1>
-          <p className="text-slate-500 mt-1">Manage suppliers, contractors, staff, and lenders</p>
-        </div>
-        {hasPermission('master_party') && (
-          <Button onClick={openNewDialog} className="btn-glossy-primary" data-testid="new-party-btn">
-            <Plus className="w-5 h-5 mr-2" />
-            New Party
-          </Button>
-        )}
-      </div>
-
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="glass-card p-2">
-          <TabsList className="w-full grid grid-cols-5 bg-slate-100/50 rounded-xl p-1">
-            {partyTypes.map(type => (
-              <TabsTrigger 
-                key={type.value}
-                value={type.value}
-                className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                data-testid={`tab-${type.value}`}
-              >
-                <type.icon className="w-4 h-4 mr-2" />
-                <span className="hidden md:inline">{type.label}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-
-        <div className="glass-card p-4">
-          <div className="relative mb-4">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <Input
-              placeholder="Search parties..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-12"
-              data-testid="search-parties"
-            />
+      <FloatCard bg="linear-gradient(145deg,#eff6ff,#dbeafe)" accent="#2563eb" shadow="37,99,235">
+        <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Users style={{ width: 18, height: 18, color: '#fff' }} /></div>
+            <div>
+              <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Parties</h1>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{filteredParties.length} {activeTab}s · suppliers, contractors, staff, lenders</p>
+            </div>
           </div>
+          {hasPermission('master_party') && (
+            <button onClick={openNewDialog} data-testid="new-party-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', border: 'none' }}>
+              <Plus style={{ width: 13, height: 13 }} />New Party
+            </button>
+          )}
+        </div>
+      </FloatCard>
+
+      {/* Party Type Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">
+          <div style={{ padding: '10px 14px' }}>
+            <TabsList className="w-full grid grid-cols-5 bg-slate-100/50 rounded-xl p-1">
+              {partyTypes.map(type => (
+                <TabsTrigger key={type.value} value={type.value}
+                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  data-testid={`tab-${type.value}`}>
+                  <type.icon className="w-4 h-4 mr-1" /><span className="hidden md:inline text-xs">{type.label}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </FloatCard>
+
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">
+          <div style={{ padding: '12px 14px' }}>
+            <div style={{ position: 'relative', marginBottom: 12 }}>
+              <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 14, height: 14, color: '#94a3b8' }} />
+              <input placeholder="Search parties..." value={search} onChange={(e) => setSearch(e.target.value)}
+                data-testid="search-parties"
+                style={{ width: '100%', height: 36, paddingLeft: 30, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} />
+            </div>
 
           {loading ? (
             <div className="flex items-center justify-center h-32">
