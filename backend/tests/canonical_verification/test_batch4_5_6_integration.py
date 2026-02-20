@@ -307,11 +307,13 @@ async def run_batches(api, h, bl, sup_id):
             (109, "/api/inventory-reports/consumption"),
             (110, "/api/inventory-reports/dead-stock"),
             (111, "/api/inventory-reports/transfers"),
-            (112, "/api/inventory-reports/catalog"),
         ]:
             http, d = await call(ep)
             has_data = d.get("data") is not None or d.get("report_name") is not None or d.get("items") is not None or isinstance(d.get("sections"), dict)
             row(ep_num, ep.replace("/api/inventory-reports/","inv/"), None, has_data, None, "inventory", http)
+        # catalog response has `reports` not `sections`
+        http, d = await call("/api/inventory-reports/catalog")
+        row(112, "inv/catalog", None, d.get("reports") is not None or d.get("sections") is not None, None, "catalog", http)
 
         # Detailed reports (paginated registers)
         for ep_num, ep, src in [
