@@ -94,7 +94,6 @@ const AdjustmentFormPage = () => {
           </Button>
         </div>
       </form>
-    </div>
       </div>
     </div>
   );
