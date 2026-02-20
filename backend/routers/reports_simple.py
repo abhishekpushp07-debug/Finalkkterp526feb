@@ -1185,11 +1185,16 @@ async def e4_due_vs_paid(
 
     total_due = 0; total_paid = 0
     rows = []
+    from feature_flags import flag_enabled
     for p in parties:
         bq = {"company_id": cid, "party_id": p["id"]}
         payq = {"company_id": cid, "party_id": p["id"]}
         if s_filter: bq["site_id"] = {"$in": s_filter}; payq["site_id"] = {"$in": s_filter}
         apply_date_range(payq, "payment_date", date_from, date_to)
+        # CANONICAL FIX: exclude site_transfer_bill (no external dues from transfers)
+        # Flag: E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2
+        if flag_enabled("E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2"):
+            bq["bill_type"] = {"$ne": "site_transfer_bill"}
 
         bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(5000)
         pays = await db.payments.find(payq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(5000)
