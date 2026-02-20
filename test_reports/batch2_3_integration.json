@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T08:15:26.621574+00:00",
+  "run_at": "2026-02-20T08:16:19.818794+00:00",
   "total": 21,
-  "passed": 16,
-  "failed": 1,
+  "passed": 17,
+  "failed": 0,
   "known_issues": 4,
   "batch2": [
     {
@@ -107,13 +107,13 @@
     {
       "#": 19,
       "endpoint": "/company/where-money-went",
-      "canon": "\u274c",
+      "canon": "\u2705",
       "breakdown": "\u2705",
       "exclusion": "\u2705",
       "source": "all canonical sources incl salary_payments",
       "http": 200,
-      "status": "FAIL",
-      "notes": "gt=0 sum=0 sal=MISSING"
+      "status": "PASS",
+      "notes": "gt=0 sum=0 sal_check=OK (absent=OK if salary=0)"
     },
     {
       "#": 20,
