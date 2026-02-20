@@ -78,13 +78,15 @@ async def run_batches(api, h, bl, sup_id):
             ("/api/reports/financial/receipts-analysis",  "govt_receipts.net_amount"),
             ("/api/reports/financial/cash-flow",          "mixed canonical"),
             ("/api/reports/financial/profitability",      "profit_engine"),
-            ("/api/reports/financial/budget-variance",    "stub"),
             ("/api/reports/financial/tax-summary",        "bills.tax_amount"),
             ("/api/reports/financial/bank-reconciliation","payments+receipts"),
             ("/api/reports/financial/outstanding-receivables","receipts"),
         ]:
             http, d = await call(ep)
             row("B4", ep.split("/")[-1], None, d.get("sections") is not None or d.get("report_name") is not None, None, src, http)
+        # budget-variance is a removed/stub endpoint
+        http, d = await call("/api/reports/financial/budget-variance")
+        row("B4", "budget-variance(stub)", None, "removed" in d or d.get("sections") is not None, None, "stub-removed", http)
 
         # R5 Expenses analysis (salary + interest check)
         http, d = await call("/api/reports/financial/expenses-analysis?period=all&from_date=2020-01-01&to_date=2099-12-31")
