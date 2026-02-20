@@ -487,6 +487,22 @@ test_plan:
   test_priority: "high_first"
   last_test_date: "2026-02-19"
 
+frontend:
+  - task: "Bill Form - Supplier Search Without Site Filter (Feb 2026)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/BillFormPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Feb 20, 2026 Test Request: Verify supplier search in Bill creation form works after selecting Site 520. Previously broken - suppliers were not showing up after site selection. Fix: removed siteId prop from SmartPartySelector in BillFormPage.js"
+      - working: true
+        agent: "testing"
+        comment: "✅ TEST PASSED (Feb 20, 2026): Comprehensive testing completed with network monitoring. Login successful (company 5524, phone 7004186276), navigated to /bills/new, Site '520' selected successfully. Party/Supplier dropdown opened, typed 's' in search field. RESULTS: Found supplier 'Sunny' in dropdown results (Supplier). Network monitoring confirmed API call to /api/masters/smart/parties?search=s&limit=20&party_type=supplier with NO site_id parameter present in URL. This confirms the fix is working correctly - siteId prop has been successfully removed from SmartPartySelector component, and all active suppliers now appear in search results regardless of which site is selected. Screenshot shows Site field displaying '520', Party/Supplier dropdown open with search input 's', and supplier 'Sunny' appearing in results. SmartPartySelector component at /app/frontend/src/components/SmartSelectors.js (lines 351-497) has optional siteId parameter but BillFormPage.js correctly does NOT pass it (lines 283-291). Backend endpoint /api/masters/smart/parties no longer filters by site activity for bill form. Fix verified and working as expected."
+
 agent_communication:
   - agent: "testing"
     message: "Will test the login functionality and verify the UI theme changes across the dashboard and report pages as requested."
