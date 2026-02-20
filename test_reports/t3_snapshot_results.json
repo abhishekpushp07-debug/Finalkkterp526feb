@@ -1,0 +1,144 @@
+{
+  "run_at": "2026-02-20T12:39:59.041303+00:00",
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "test": "d3_net_profit",
+      "field": "gross_profit",
+      "status": "PASS",
+      "stored": -120432239.6,
+      "current": -120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "d3_net_profit",
+      "field": "net_profit",
+      "status": "PASS",
+      "stored": -120432239.6,
+      "current": -120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "d3_net_profit",
+      "field": "overhead",
+      "status": "PASS",
+      "stored": 0.0,
+      "current": 0.0,
+      "diff": 0.0
+    },
+    {
+      "test": "d3_net_profit",
+      "field": "interest",
+      "status": "PASS",
+      "stored": 0.0,
+      "current": 0.0,
+      "diff": 0.0
+    },
+    {
+      "test": "r2_bills_analysis",
+      "field": "external_bills_total",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "r2_bills_analysis",
+      "field": "internal_transfers",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "r11_outstanding",
+      "field": "total_outstanding",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "r41_outstanding_summary",
+      "field": "total_payable",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "expense_summary",
+      "field": "supplier_bills_accrual",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "expense_summary",
+      "field": "total_expense",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_dues_summary",
+      "field": "total_billed",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_dues_summary",
+      "field": "total_outstanding",
+      "status": "PASS",
+      "stored": 120432239.6,
+      "current": 120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "c5_lender_interest",
+      "field": "total_interest_due",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "c5_lender_interest",
+      "field": "total_principal",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "e1_payment_summary",
+      "field": "total_paid",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_site_profit",
+      "field": "total_profit",
+      "status": "PASS",
+      "stored": -120432239.6,
+      "current": -120432239.6,
+      "diff": 0.0
+    },
+    {
+      "test": "legacy_site_profit",
+      "field": "total_receipts",
+      "status": "PASS",
+      "stored": 0,
+      "current": 0,
+      "diff": 0.0
+    }
+  ]
+}
