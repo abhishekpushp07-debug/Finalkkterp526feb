@@ -259,6 +259,12 @@ async def verify_snapshots(api, h):
             "legacy_party_outstanding": ("/api/reports/party-outstanding",
                                          {"total_payable":    ("total_payable",),
                                           "total_receivable": ("total_receivable",)}),
+            # Batch 10-12: CRUD module record counts (regression detection)
+            "parties_count":       ("/api/parties",         {"count": None}),
+            "sites_count":         ("/api/sites",           {"count": None}),
+            "bills_count":         ("/api/bills",           {"count": None}),
+            "payments_count":      ("/api/payments",        {"count": None}),
+            "salary_slips_count":  ("/api/salary-v2/slips", {"count": None}),
         }
 
         all_ok = True
