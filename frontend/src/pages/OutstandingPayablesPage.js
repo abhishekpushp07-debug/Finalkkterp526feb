@@ -26,16 +26,16 @@ const OutstandingPayablesPage = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({ site_ids: '', party_types: '', date_from: '', date_to: '' });
+  const [filters, setFilters] = useState({ site_ids_arr: [], party_types_arr: [], date_from: '', date_to: '' });
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const params = {};
-      if (filters.site_ids) params.site_ids = filters.site_ids;
-      if (filters.party_types) params.party_types = filters.party_types;
+      if (filters.site_ids_arr.length)   params.site_ids    = filters.site_ids_arr.join(',');
+      if (filters.party_types_arr.length) params.party_types = filters.party_types_arr.join(',');
       if (filters.date_from) params.date_from = filters.date_from;
-      if (filters.date_to) params.date_to = filters.date_to;
+      if (filters.date_to)   params.date_to   = filters.date_to;
       const res = await outstandingAPI.payables(params);
       setData(res.data);
     } catch { toast.error('Failed to load payables'); }
