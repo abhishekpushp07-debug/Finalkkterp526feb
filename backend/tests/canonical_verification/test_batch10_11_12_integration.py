@@ -319,7 +319,8 @@ async def run(api, h, ids):
         # Salary Module (FROZEN — read-only audit, add to expected 200 for DELETE on invalid)
         row(306, "/api/salary-v2/home-kpis",    "GET",    await g("/api/salary-v2/home-kpis"),        200,           True, "FROZEN")
         row(307, "/api/salary-v2/staff",         "POST",   await po("/api/salary-v2/staff"),           [422,200],     True, "FROZEN empty→422")
-        row(308, "/api/salary-v2/staff list",    "GET",    await g("/api/salary-v2/staff"),            200,           True, "FROZEN list")
+        # salary-v2/staff list endpoint is /dropdown/staff, not /staff directly
+        row(308, "/api/salary-v2/dropdown/staff",  "GET",  await g("/api/salary-v2/dropdown/staff"),  200,    True, "FROZEN list via dropdown")
         row(309, "/api/salary-v2/staff/put",     "PUT",    await pu("/api/salary-v2/staff/fake"),      [404,422,200], True, "FROZEN")
         row(310, "/api/salary-v2/staff/del",     "DELETE", await de("/api/salary-v2/staff/fake"),      [404,422,200], True, "FROZEN")
         row(311, "/api/salary-v2/templates",     "GET",    await g("/api/salary-v2/templates"),        200,           True, "FROZEN")
