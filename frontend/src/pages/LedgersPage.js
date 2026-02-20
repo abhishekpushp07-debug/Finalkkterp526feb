@@ -234,17 +234,17 @@ const LedgersPage = () => {
       <div className="max-w-7xl mx-auto px-4 py-6">
 
         {/* ── PAGE HEADER ─────────────────────────────────────────────── */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#4f46e5" shadow="79,70,229"
+        <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229"
           style={{ marginBottom: 20 }}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
             <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#4f46e5,#7c3aed)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(79,70,229,0.35)' }}>
               <BookOpen style={{ width: 20, height: 20, color: '#fff' }} />
             </div>
             <div>
-              <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }} data-testid="ledgers-title">
+              <h1 style={{ fontSize: 20, fontWeight: 900, color: T.textPrimary, margin: 0, letterSpacing: '-0.02em' }} data-testid="ledgers-title">
                 Ledgers
               </h1>
-              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
+              <p style={{ fontSize: 10, color: T.textMuted, margin: '3px 0 0' }}>
                 Party-wise transaction ledger · Bills, payments & running balance
               </p>
             </div>
