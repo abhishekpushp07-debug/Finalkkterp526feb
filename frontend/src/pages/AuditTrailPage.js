@@ -82,55 +82,43 @@ const AuditTrailPage = () => {
   };
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800" data-testid="audit-title">Audit Trail</h1>
-        <p className="text-slate-500 mt-1">Track all changes across the system</p>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="audit-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
-      <div className="glass-card p-4">
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="w-48">
-            <label className="text-xs text-slate-500 mb-1 block">Entity Type</label>
-            <Select value={filters.entity_type || "all"} onValueChange={(v) => setFilters({ ...filters, entity_type: v === "all" ? "" : v })}>
-              <SelectTrigger data-testid="filter-entity-type"><SelectValue placeholder="All Types" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="challan">Challans</SelectItem>
-                <SelectItem value="bill">Bills</SelectItem>
-                <SelectItem value="payment">Payments</SelectItem>
-                <SelectItem value="expense">Expenses</SelectItem>
-                <SelectItem value="project">Projects</SelectItem>
-                <SelectItem value="site">Sites</SelectItem>
-                <SelectItem value="party">Parties</SelectItem>
-                <SelectItem value="interest_entry">Interest</SelectItem>
-                <SelectItem value="staff_advance">Advances</SelectItem>
-              </SelectContent>
-            </Select>
+        <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent="#7c3aed" shadow="124,58,237">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#7c3aed,#6d28d9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><History style={{ width: 18, height: 18, color: '#fff' }} /></div>
+            <div>
+              <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="audit-title">Audit Trail</h1>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Track all changes across the system · {pagination.total} entries</p>
+            </div>
           </div>
-          <div className="w-56">
-            <label className="text-xs text-slate-500 mb-1 block">Employee</label>
-            <Select value={filters.user_id || "all"} onValueChange={(v) => setFilters({ ...filters, user_id: v === "all" ? "" : v })}>
-              <SelectTrigger data-testid="filter-user"><SelectValue placeholder="All Users" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Users</SelectItem>
-                {users.map(u => <SelectItem key={u.id} value={u.id}>{u.name} ({u.phone})</SelectItem>)}
-              </SelectContent>
-            </Select>
+        </FloatCard>
+
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
+            <div style={{ minWidth: 180 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Entity Type</label>
+              <MultiSelectDropdown options={ENTITY_TYPES} selected={filters.entity_type ? [filters.entity_type] : []} onChange={v => setFilters({ ...filters, entity_type: v.length === 1 ? v[0] : '' })} placeholder="All Types" allLabel="All Types" data-testid="filter-entity-type" />
+            </div>
+            <div style={{ minWidth: 200 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Employee</label>
+              <MultiSelectDropdown options={users.map(u => ({ value: u.id, label: `${u.name} (${u.phone})` }))} selected={filters.user_id ? [filters.user_id] : []} onChange={v => setFilters({ ...filters, user_id: v.length === 1 ? v[0] : '' })} placeholder="All Users" allLabel="All Users" data-testid="filter-user" />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
+              <input type="date" value={filters.from_date} onChange={(e) => setFilters({ ...filters, from_date: e.target.value })} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+            </div>
+            <div>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
+              <input type="date" value={filters.to_date} onChange={(e) => setFilters({ ...filters, to_date: e.target.value })} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+            </div>
+            <button onClick={loadLogs} data-testid="apply-audit-filters"
+              style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.2)', marginTop: 20 }}>
+              <Filter style={{ width: 13, height: 13 }} />Apply
+            </button>
           </div>
-          <div className="w-40">
-            <label className="text-xs text-slate-500 mb-1 block">From Date</label>
-            <Input type="date" value={filters.from_date} onChange={(e) => setFilters({ ...filters, from_date: e.target.value })} />
-          </div>
-          <div className="w-40">
-            <label className="text-xs text-slate-500 mb-1 block">To Date</label>
-            <Input type="date" value={filters.to_date} onChange={(e) => setFilters({ ...filters, to_date: e.target.value })} />
-          </div>
-          <Button onClick={loadLogs} className="btn-glossy-primary" data-testid="apply-audit-filters">
-            <Filter className="w-4 h-4 mr-2" />Apply
-          </Button>
-        </div>
-      </div>
+        </FloatCard>
 
       <div className="glass-card overflow-hidden">
         {loading ? (
