@@ -29,8 +29,14 @@ Staff Master (site allocation %), Payroll Run, Salary Slips (editable), Payments
 - Theme tokens skeleton: `/app/frontend/src/styles/theme-tokens.css` (CSS variables, imported in index.css)
 - Full dropdown inventory: `/app/memory/dropdown_inventory.json` (47 entries + metadata)
 - Exemptions register: `/app/memory/dropdown_exemptions.md` (80 exempt form fields documented)
-- **Summary:** 132 total dropdowns, 56 filter dropdowns convertible, 76 form dropdowns exempt
-- **Next:** Phase 1 — Dashboard theme uniformity (FF_THEME_DASHBOARD_V1)
+
+### UI Theme — Phase 1 Complete (Feb 2026) — Dashboard
+- `FF_THEME_DASHBOARD_V1 = true` enabled
+- DashboardPage wired to CSS token variables (T object) — visual parity confirmed, zero regression
+- UI Smoke tests: `tests/ui_smoke_phase1.py` — 17/17 PASS (5 priority areas + visual snapshots)
+- Multi-select verified: Sites (5 checkboxes), Party Types — Select All, single, multi, reset all PASS
+- All gates PASS: ci_frozen_guard ✅ | route_drift (UNCOVERED=0) ✅ | T1 14/14 ✅ | T3 26/26 ✅ | T4 79/79 ✅ | canonical_integrity 40/40 ✅
+- **Next:** Phase 2 — Ledgers theme + multi-select for ledger filters
 
 ## Prioritized Backlog
 
