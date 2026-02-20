@@ -101,7 +101,7 @@ const BackupPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="backup-page">
+      <div className="max-w-5xl mx-auto px-4 py-6" data-testid="backup-page">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
