@@ -159,12 +159,23 @@ const BGPage = () => {
         />
       )}
 
-      {/* Create BG Modal */}
-      {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="bg-form-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between mb-4"><h2 className="text-lg font-bold">Create BG</h2><button onClick={() => setShowForm(false)}><X className="w-5 h-5 text-slate-500" /></button></div>
-            <form onSubmit={createBG} className="space-y-3">
+      {/* Create BG Modal — using ReportModal */}
+      <ReportModal
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title="Create Bank Guarantee"
+        subtitle="New BG instrument entry"
+        palette={PALETTE[1]}
+        size="md"
+        testId="bg-form-modal"
+        footer={
+          <>
+            <ReportModalBtn label="Cancel" variant="secondary" palette={PALETTE[1]} onClick={() => setShowForm(false)} testId="bg-cancel-btn" />
+            <ReportModalBtn label="Create BG" variant="primary" palette={PALETTE[1]} onClick={() => document.getElementById('bg-create-form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))} testId="create-bg-btn" />
+          </>
+        }
+      >
+        <form id="bg-create-form" onSubmit={createBG} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="bg-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="bg-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name}</SelectItem>)}</SelectContent></Select></div>
@@ -184,11 +195,8 @@ const BGPage = () => {
                   <SelectContent><SelectItem value="none">None</SelectItem>{filteredFDs.map(f => <SelectItem key={f.id} value={f.id}>{f.fd_number} - {formatCurrency(f.principal_amount)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="flex justify-end gap-3 pt-2"><Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button><Button type="submit" className="bg-violet-600 hover:bg-violet-700" data-testid="create-bg-btn">Create BG</Button></div>
-            </form>
-          </div>
-        </div>
-      )}
+        </form>
+      </ReportModal>
 
       {/* Add Charge Modal */}
       {showCharge && (
