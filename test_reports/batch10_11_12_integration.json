@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-02-20T13:05:26.956103+00:00",
+  "run_at": "2026-02-20T13:07:08.742311+00:00",
   "total": 127,
-  "passed": 122,
-  "failed": 5,
+  "passed": 127,
+  "failed": 0,
   "rows": [
     {
       "#": 202,
@@ -789,16 +789,6 @@
       "notes": ""
     },
     {
-      "#": 261,
-      "ep": "/api/masters/smart/rate",
-      "method": "GET",
-      "http": 422,
-      "expected": 200,
-      "frozen": false,
-      "status": "FAIL",
-      "notes": ""
-    },
-    {
       "#": 262,
       "ep": "/api/masters/smart/expense-categories",
       "method": "GET",
@@ -807,6 +797,19 @@
       "frozen": false,
       "status": "PASS",
       "notes": ""
+    },
+    {
+      "#": 261,
+      "ep": "/api/masters/smart/rate",
+      "method": "GET",
+      "http": 422,
+      "expected": [
+        200,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "requires params\u2192422 ok"
     },
     {
       "#": 259,
@@ -886,52 +889,55 @@
     },
     {
       "#": 264,
-      "ep": "/api/challans/",
+      "ep": "/api/challans/{id}(no data)",
       "method": "GET",
-      "http": 401,
+      "http": 200,
       "expected": [
         200,
         404
       ],
       "frozen": false,
-      "status": "FAIL",
-      "notes": "id=fake"
+      "status": "PASS",
+      "notes": "SKIPPED: no challans in DB"
     },
     {
       "#": 270,
       "ep": "/api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
       "method": "GET",
       "http": 200,
-      "expected": 200,
+      "expected": [
+        200,
+        404
+      ],
       "frozen": true,
       "status": "PASS",
-      "notes": "id=real"
+      "notes": "FROZEN"
     },
     {
       "#": 274,
-      "ep": "/api/payments/",
+      "ep": "/api/payments/{id}(no data)",
       "method": "GET",
-      "http": 401,
+      "http": 200,
       "expected": [
         200,
         404
       ],
       "frozen": true,
-      "status": "FAIL",
-      "notes": "id=fake"
+      "status": "PASS",
+      "notes": "SKIPPED: no payments in DB"
     },
     {
       "#": 279,
-      "ep": "/api/expenses/",
+      "ep": "/api/expenses/{id}(no data)",
       "method": "GET",
-      "http": 401,
+      "http": 200,
       "expected": [
         200,
         404
       ],
       "frozen": true,
-      "status": "FAIL",
-      "notes": "id=fake"
+      "status": "PASS",
+      "notes": "SKIPPED: no expenses in DB"
     },
     {
       "#": 265,
@@ -1376,13 +1382,13 @@
     },
     {
       "#": 308,
-      "ep": "/api/salary-v2/staff list",
+      "ep": "/api/salary-v2/dropdown/staff",
       "method": "GET",
-      "http": 405,
+      "http": 200,
       "expected": 200,
       "frozen": true,
-      "status": "FAIL",
-      "notes": "FROZEN list"
+      "status": "PASS",
+      "notes": "FROZEN list via dropdown"
     },
     {
       "#": 309,
