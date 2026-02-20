@@ -255,7 +255,7 @@ const SimpleReportsPage = () => {
         </FloatCard>
 
         {/* Filters */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
           <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="report-filters">
             {getFiltersForSection()}
             <Button size="sm" className="h-9" onClick={() => loadReport(report)} data-testid="apply-btn" style={{ background: pal.accent, color: '#fff', border: 'none' }}>
