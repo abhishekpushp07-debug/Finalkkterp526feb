@@ -1,102 +1,114 @@
 {
-  "run_at": "2026-02-20T16:03:56.605152+00:00",
+  "run_at": "2026-02-20T16:04:40.442953+00:00",
   "phase": "Phase 1 \u2014 Dashboard",
   "summary": {
-    "total": 15,
-    "pass": 14,
+    "total": 17,
+    "pass": 17,
     "warn": 0,
-    "fail": 1
+    "fail": 0
   },
   "results": [
     {
       "test": "Dashboard.KPI_Cards",
-      "status": "FAIL",
-      "detail": "'Locator' object is not callable",
-      "ts": "2026-02-20T16:03:32.038549+00:00"
+      "status": "PASS",
+      "detail": "KPI cards visible",
+      "ts": "2026-02-20T16:04:15.950870+00:00"
+    },
+    {
+      "test": "Dashboard.Visual_Snapshot",
+      "status": "PASS",
+      "detail": "Snapshot saved",
+      "ts": "2026-02-20T16:04:16.139084+00:00"
+    },
+    {
+      "test": "Dashboard.ThemeToken.PageBg",
+      "status": "PASS",
+      "detail": "data-testid=dashboard-page present (FF_THEME_DASHBOARD_V1 ON)",
+      "ts": "2026-02-20T16:04:16.142210+00:00"
     },
     {
       "test": "Dashboard.FilterPanel.Open",
       "status": "PASS",
       "detail": "Filter panel opened",
-      "ts": "2026-02-20T16:03:35.694283+00:00"
+      "ts": "2026-02-20T16:04:19.682846+00:00"
     },
     {
       "test": "Dashboard.FilterPanel.Visual",
       "status": "PASS",
       "detail": "Filter panel snapshot saved",
-      "ts": "2026-02-20T16:03:35.879687+00:00"
+      "ts": "2026-02-20T16:04:19.841490+00:00"
     },
     {
       "test": "Dashboard.FilterPanel.Close",
       "status": "PASS",
       "detail": "Filter panel closed",
-      "ts": "2026-02-20T16:03:36.363645+00:00"
+      "ts": "2026-02-20T16:04:20.320800+00:00"
     },
     {
       "test": "MultiSelect.Sites.SelectAll_Present",
       "status": "PASS",
       "detail": "All Sites button visible",
-      "ts": "2026-02-20T16:03:40.008809+00:00"
+      "ts": "2026-02-20T16:04:24.019524+00:00"
     },
     {
       "test": "MultiSelect.Sites.Checkboxes",
       "status": "PASS",
       "detail": "5 site checkbox(es) found",
-      "ts": "2026-02-20T16:03:40.014405+00:00"
+      "ts": "2026-02-20T16:04:24.022227+00:00"
     },
     {
       "test": "MultiSelect.Sites.SingleSelect",
       "status": "PASS",
       "detail": "Single site selection works",
-      "ts": "2026-02-20T16:03:40.441278+00:00"
+      "ts": "2026-02-20T16:04:24.449225+00:00"
     },
     {
       "test": "MultiSelect.Sites.MultiSelect",
       "status": "PASS",
       "detail": "Multi-site selection works",
-      "ts": "2026-02-20T16:03:40.826977+00:00"
+      "ts": "2026-02-20T16:04:24.844214+00:00"
     },
     {
       "test": "MultiSelect.Sites.ClearAll",
       "status": "PASS",
       "detail": "Select All resets to all-sites state",
-      "ts": "2026-02-20T16:03:41.253177+00:00"
+      "ts": "2026-02-20T16:04:25.298180+00:00"
     },
     {
       "test": "MultiSelect.PartyTypes.Present",
       "status": "PASS",
       "detail": "5 checkbox(es) in filter panel",
-      "ts": "2026-02-20T16:03:44.857598+00:00"
+      "ts": "2026-02-20T16:04:28.936229+00:00"
     },
     {
       "test": "MultiSelect.PartyTypes.Toggle",
       "status": "PASS",
       "detail": "Party type toggled successfully",
-      "ts": "2026-02-20T16:03:45.290673+00:00"
+      "ts": "2026-02-20T16:04:29.369040+00:00"
     },
     {
       "test": "Dashboard.ResetFilters",
       "status": "PASS",
       "detail": "Reset filters clicked",
-      "ts": "2026-02-20T16:03:49.556233+00:00"
+      "ts": "2026-02-20T16:04:33.673133+00:00"
     },
     {
       "test": "Dashboard.ResetFilters.AllSitesActive",
       "status": "PASS",
       "detail": "All Sites active post-reset",
-      "ts": "2026-02-20T16:03:49.559098+00:00"
+      "ts": "2026-02-20T16:04:33.679049+00:00"
     },
     {
       "test": "Visual.BillsPage",
       "status": "PASS",
       "detail": "Bills page snapshot saved",
-      "ts": "2026-02-20T16:03:52.733106+00:00"
+      "ts": "2026-02-20T16:04:36.766023+00:00"
     },
     {
       "test": "Visual.Modal.WidgetSettings",
       "status": "PASS",
       "detail": "Widget modal snapshot saved",
-      "ts": "2026-02-20T16:03:56.558451+00:00"
+      "ts": "2026-02-20T16:04:40.390431+00:00"
     }
   ]
 }
