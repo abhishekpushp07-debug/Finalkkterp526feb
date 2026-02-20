@@ -177,19 +177,19 @@ async def run(api, h, ids):
         # ══════════════════════════════════════════════════════════════
         print(f"\n{'='*65}\nBATCH 11 (242-281): Masters Smart + Transactions CRUD\n{'='*65}")
 
-        # Masters smart (242-262) — GET only
+        # Masters smart (242-262) — prefix=/api/masters/smart
         for num, ep in [
-            (243, "/api/labour-categories"), (245, "/api/equipment"),
-            (247, "/api/cost-centers"),       (249, "/api/hsn-codes"),
-            (251, "/api/departments"),        (253, "/api/rate-contracts"),
+            (243, "/api/masters/labour-categories"), (245, "/api/masters/equipment"),
+            (247, "/api/masters/cost-centers"),       (249, "/api/masters/hsn-codes"),
+            (251, "/api/masters/departments"),        (253, "/api/masters/rate-contracts"),
         ]:
             http = await g(ep)
             row(num, ep, "GET", http, 200, False)
 
         for num, ep in [
-            (244, "/api/labour-categories"), (246, "/api/equipment"),
-            (248, "/api/cost-centers"),       (250, "/api/hsn-codes"),
-            (252, "/api/departments"),        (254, "/api/rate-contracts"),
+            (244, "/api/masters/labour-categories"), (246, "/api/masters/equipment"),
+            (248, "/api/masters/cost-centers"),       (250, "/api/masters/hsn-codes"),
+            (252, "/api/masters/departments"),        (254, "/api/masters/rate-contracts"),
         ]:
             http = await po(ep)
             row(num, ep, "POST", http, [422,200], False, "empty→422")
