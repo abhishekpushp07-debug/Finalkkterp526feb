@@ -288,6 +288,7 @@ const InventoryReportsPage = () => {
         </Tabs>
       </div>
       </div>
+    </div>
   );
 };
 

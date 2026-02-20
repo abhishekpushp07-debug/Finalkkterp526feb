@@ -650,6 +650,7 @@ const LedgersPage = () => {
           </div>
         </div>
       </div>
+    </div>
   );
 };
 
