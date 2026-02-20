@@ -2086,7 +2086,9 @@ async def operations_summary(period: str = "month", from_date: str = None, to_da
         "sections": {
             "overview": {"challans": len(challans), "bills": len(bills), "payments": len(payments), "expenses": len(expenses), "receipts": len(receipts)},
             "alerts": {"unchecked_documents": unchecked, "pending_approvals": pending_approval},
-            "financial": {"total_billed": sum(b.get("total_amount", 0) for b in bills), "total_paid": sum(p.get("amount", 0) for p in payments), "total_received": sum(r.get("net_amount", 0) for r in receipts), "total_expenses": sum(e.get("amount", 0) for e in expenses)},
+            # CANONICAL FIX: total_billed uses grand_total; excl site_transfer_bill
+            # Flag: R90_OPS_SUMMARY_GRAND_TOTAL_V2
+            "financial": {"total_billed": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") != "site_transfer_bill"), "total_paid": sum(p.get("amount", 0) for p in payments), "total_received": sum(r.get("net_amount", 0) for r in receipts), "total_expenses": sum(e.get("amount", 0) for e in expenses)},
             "insights": [f"{unchecked} documents pending verification", f"{pending_approval} challans pending approval"]
         }
     }
