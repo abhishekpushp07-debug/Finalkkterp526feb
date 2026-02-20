@@ -98,6 +98,7 @@ const SalaryHomePage = () => {
         </button>
       ))}</div>
     </div>
+    </div>
   );
 };
 
@@ -711,7 +712,6 @@ const SalaryPaymentsPage = () => {
         </div>
       )}
     </div>
-      </div>
   );
 };
 
