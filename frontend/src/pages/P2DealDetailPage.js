@@ -151,15 +151,16 @@ const P2DealDetailPage = () => {
         )}
       </div>
 
-      {/* Add Receipt Modal */}
-      {showReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="receipt-modal">
-          <div className="bg-white rounded-xl border shadow-xl w-full max-w-md mx-4 p-6">
-            <div className="flex justify-between mb-4">
-              <h2 className="text-lg font-bold text-slate-900">Add Receipt</h2>
-              <button onClick={() => setShowReceipt(false)} className="p-1 hover:bg-slate-100 rounded"><X className="w-5 h-5 text-slate-500" /></button>
-            </div>
-            <p className="text-xs text-slate-500 mb-3">Pending: {formatCurrency(deal.pending_amount)}</p>
+      {/* Add Receipt Modal — ReportModal wrapper only, form unchanged */}
+      <ReportModal
+        open={showReceipt}
+        onClose={() => setShowReceipt(false)}
+        title="Add Receipt"
+        subtitle={`Pending: ${deal ? formatCurrency(deal.pending_amount) : ''}`}
+        palette={PALETTE[3]}
+        size="sm"
+        testId="receipt-modal"
+      >
             <form onSubmit={addReceipt} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={receiptForm.amount_received} onChange={e => setReceiptForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="receipt-amount" /></div>
@@ -185,9 +186,7 @@ const P2DealDetailPage = () => {
                 <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" data-testid="submit-receipt-btn">Record Receipt</Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </ReportModal>
     </div>
   );
 };
