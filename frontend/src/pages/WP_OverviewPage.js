@@ -97,7 +97,7 @@ const WP_OverviewPage = () => {
   const summary = data?.summary;
 
   return (
-    <div className="space-y-6 animate-slide-in" data-testid="wp-overview">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }} data-testid="wp-overview">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600">
