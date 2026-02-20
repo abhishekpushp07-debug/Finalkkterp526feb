@@ -1,6 +1,6 @@
 {
   "endpoint": "/api/simple-reports/payments/summary",
-  "captured_at": "2026-02-20T12:39:38.201284+00:00",
+  "captured_at": "2026-02-20T17:17:46.156892+00:00",
   "values": {
     "total_paid": 0,
     "bank_paid": 0,

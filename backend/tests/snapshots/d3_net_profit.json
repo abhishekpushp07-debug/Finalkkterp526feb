@@ -1,10 +1,10 @@
 {
   "endpoint": "/api/simple-reports/company/net-profit",
-  "captured_at": "2026-02-20T12:39:37.745918+00:00",
+  "captured_at": "2026-02-20T17:17:45.445141+00:00",
   "values": {
-    "gross_profit": -120432239.6,
+    "gross_profit": -73987238.6,
     "overhead": 0.0,
     "interest": 0.0,
-    "net_profit": -120432239.6
+    "net_profit": -73987238.6
   }
 }

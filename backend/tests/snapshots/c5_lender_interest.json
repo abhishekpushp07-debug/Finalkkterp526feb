@@ -1,6 +1,6 @@
 {
   "endpoint": "/api/simple-reports/people/lender-interest",
-  "captured_at": "2026-02-20T12:39:38.135946+00:00",
+  "captured_at": "2026-02-20T17:17:46.045123+00:00",
   "values": {
     "total_interest_due": 0,
     "total_principal": 0

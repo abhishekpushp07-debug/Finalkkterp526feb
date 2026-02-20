@@ -1,6 +1,6 @@
 {
   "endpoint": "/api/reports/financial/bills-analysis (all-time)",
-  "captured_at": "2026-02-20T12:39:37.803735+00:00",
+  "captured_at": "2026-02-20T17:17:45.539579+00:00",
   "values": {
     "external_bills_total": 120432239.6,
     "internal_transfers": 0

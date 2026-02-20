@@ -1,6 +1,6 @@
 {
   "endpoint": "/api/expense-reports/summary",
-  "captured_at": "2026-02-20T12:39:38.008508+00:00",
+  "captured_at": "2026-02-20T17:17:45.834705+00:00",
   "values": {
     "supplier_bills_accrual": 120432239.6,
     "non_supplier_payments_cash": 0,
