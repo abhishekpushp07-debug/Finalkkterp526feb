@@ -820,34 +820,46 @@ const MastersPage = () => {
   const [activeTab, setActiveTab] = useState('units');
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800" data-testid="masters-title">Data Masters</h1>
-          <p className="text-slate-500 mt-1">Manage all master data for smart selections</p>
-        </div>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="masters-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
-      <div className="glass-card p-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-6 flex flex-wrap gap-1">
-            <TabsTrigger value="units" className="flex items-center gap-1"><Scale className="w-4 h-4" /><span className="hidden sm:inline">Units</span></TabsTrigger>
-            <TabsTrigger value="item-categories" className="flex items-center gap-1"><Folder className="w-4 h-4" /><span className="hidden sm:inline">Item Categories</span></TabsTrigger>
-            <TabsTrigger value="expense-categories" className="flex items-center gap-1"><Receipt className="w-4 h-4" /><span className="hidden sm:inline">Expense Categories</span></TabsTrigger>
-            <TabsTrigger value="vehicles" className="flex items-center gap-1"><Truck className="w-4 h-4" /><span className="hidden sm:inline">Vehicles</span></TabsTrigger>
-            <TabsTrigger value="labour" className="flex items-center gap-1"><Users className="w-4 h-4" /><span className="hidden sm:inline">Labour</span></TabsTrigger>
-            <TabsTrigger value="equipment" className="flex items-center gap-1"><Wrench className="w-4 h-4" /><span className="hidden sm:inline">Equipment</span></TabsTrigger>
-            <TabsTrigger value="hsn" className="flex items-center gap-1"><FileText className="w-4 h-4" /><span className="hidden sm:inline">HSN Codes</span></TabsTrigger>
-          </TabsList>
+        <FloatCard bg="linear-gradient(145deg,#f8fafc,#e2e8f0)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#475569,#334155)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(71,85,105,0.3)' }}>
+                <Database style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="masters-title">Data Masters</h1>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Manage all master data for smart selections</p>
+              </div>
+            </div>
+          </div>
+        </FloatCard>
 
-          <TabsContent value="units"><UnitsTab hasPermission={hasPermission} /></TabsContent>
-          <TabsContent value="item-categories"><ItemCategoriesTab hasPermission={hasPermission} /></TabsContent>
-          <TabsContent value="expense-categories"><ExpenseCategoriesTab hasPermission={hasPermission} /></TabsContent>
-          <TabsContent value="vehicles"><VehiclesTab hasPermission={hasPermission} /></TabsContent>
-          <TabsContent value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>
-          <TabsContent value="equipment"><EquipmentTab hasPermission={hasPermission} /></TabsContent>
-          <TabsContent value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
-        </Tabs>
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '16px 20px' }}>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="mb-6 flex flex-wrap gap-1">
+                <TabsTrigger value="units" className="flex items-center gap-1"><Scale className="w-4 h-4" /><span className="hidden sm:inline">Units</span></TabsTrigger>
+                <TabsTrigger value="item-categories" className="flex items-center gap-1"><Folder className="w-4 h-4" /><span className="hidden sm:inline">Item Categories</span></TabsTrigger>
+                <TabsTrigger value="expense-categories" className="flex items-center gap-1"><Receipt className="w-4 h-4" /><span className="hidden sm:inline">Expense Categories</span></TabsTrigger>
+                <TabsTrigger value="vehicles" className="flex items-center gap-1"><Truck className="w-4 h-4" /><span className="hidden sm:inline">Vehicles</span></TabsTrigger>
+                <TabsTrigger value="labour" className="flex items-center gap-1"><Users className="w-4 h-4" /><span className="hidden sm:inline">Labour</span></TabsTrigger>
+                <TabsTrigger value="equipment" className="flex items-center gap-1"><Wrench className="w-4 h-4" /><span className="hidden sm:inline">Equipment</span></TabsTrigger>
+                <TabsTrigger value="hsn" className="flex items-center gap-1"><FileText className="w-4 h-4" /><span className="hidden sm:inline">HSN Codes</span></TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="units"><UnitsTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent value="item-categories"><ItemCategoriesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent value="expense-categories"><ExpenseCategoriesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent value="vehicles"><VehiclesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent value="equipment"><EquipmentTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
+            </Tabs>
+          </div>
+        </FloatCard>
       </div>
     </div>
   );
