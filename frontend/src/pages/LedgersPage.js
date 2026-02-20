@@ -483,7 +483,7 @@ const LedgersPage = () => {
 
             {/* Loading */}
             {loading && (
-              <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+              <FloatCard bg={T.cardBg} accent={T.primary} shadow="13,148,136">
                 <div style={{ padding: '60px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                   <Loader2 style={{ width: 32, height: 32, color: '#0d9488', animation: 'spin 1s linear infinite' }} />
                   <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>Loading ledger…</p>
