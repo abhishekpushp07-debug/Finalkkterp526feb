@@ -42,16 +42,8 @@ const ValuationReportTab = ({ sites }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Select value={selectedSite || "all"} onValueChange={(v) => setSelectedSite(v === "all" ? "" : v)}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="All Sites" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Sites</SelectItem>
-            {sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
+      <div className="flex flex-wrap items-center justify-between gap-4" style={{ overflow: 'visible' }}>
+        <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={selectedSite ? [selectedSite] : []} onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
         <Button variant="outline" size="sm">
           <Download className="w-4 h-4 mr-2" />Export Excel
         </Button>
