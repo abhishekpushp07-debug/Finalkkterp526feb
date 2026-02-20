@@ -578,6 +578,13 @@ async def run_b13(api, h, cid, s):
             "loan_schedule_v2 (canonical)", 200,
             "Code inspection confirmed: loans.py uses db.loan_schedule_v2 for interest")
 
+    # STATIC ASSERTION: interest_entries not used in loans.py (BANNED collection)
+    _ie_hits = _loans_code.count("interest_entries")
+    run.row("B13-15-grep", "STATIC: loans.py grep — interest_entries NOT used (BANNED)",
+            _ie_hits == 0, True, True,
+            "grep /app/backend/routers/loans.py", 200,
+            f"interest_entries_hits={_ie_hits}(must=0 — BANNED orphaned collection)")
+
     return run
 
 
