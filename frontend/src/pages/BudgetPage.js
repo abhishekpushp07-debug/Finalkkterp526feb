@@ -238,6 +238,7 @@ const BudgetPage = () => {
   const [loading, setLoading] = useState(false);
   const [recalcLoading, setRecalcLoading] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [siteFilter, setSiteFilter] = useState('');  // client-side filter by site
 
   const loadBudget = useCallback(async () => {
     setLoading(true);
