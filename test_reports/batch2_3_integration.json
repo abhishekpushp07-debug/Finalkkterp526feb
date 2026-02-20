@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-20T08:16:19.818794+00:00",
+  "run_at": "2026-02-20T12:39:07.171552+00:00",
   "total": 21,
   "passed": 17,
   "failed": 0,
@@ -14,7 +14,7 @@
       "source": "bills.grand_total+OB",
       "http": 200,
       "status": "KNOWN_ISSUE",
-      "notes": "tb=0 sum=0 brk=OK [flag=C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2 [OFF]]"
+      "notes": "tb=120,432,240 sum=120,432,240 brk=OK [flag=C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2 [OFF]]"
     },
     {
       "#": 12,
@@ -25,7 +25,7 @@
       "source": "bills.grand_total+payments (register)",
       "http": 200,
       "status": "PASS",
-      "notes": "rows=0 [transfers in register=OK by user decision]"
+      "notes": "rows=1 [transfers in register=OK by user decision]"
     },
     {
       "#": 13,
@@ -80,7 +80,7 @@
       "source": "profit_engine",
       "http": 200,
       "status": "PASS",
-      "notes": "rev=0 can=0 gp=0"
+      "notes": "rev=0 can=0 gp=-120,432,240"
     },
     {
       "#": 18,
@@ -91,7 +91,7 @@
       "source": "profit_engine (GOLD STANDARD)",
       "http": 200,
       "status": "PASS",
-      "notes": "np=0 can=0"
+      "notes": "np=-120,432,240 can=-120,432,240"
     },
     {
       "#": "18d",
@@ -113,7 +113,7 @@
       "source": "all canonical sources incl salary_payments",
       "http": 200,
       "status": "PASS",
-      "notes": "gt=0 sum=0 sal_check=OK (absent=OK if salary=0)"
+      "notes": "gt=120,432,240 sum=120,432,240 sal_check=OK (absent=OK if salary=0)"
     },
     {
       "#": 20,
@@ -170,7 +170,7 @@
       "source": "bills.grand_total+OB",
       "http": 200,
       "status": "KNOWN_ISSUE",
-      "notes": "due=0 paid=0 [flag=E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2 [OFF]]"
+      "notes": "due=120,432,240 paid=0 [flag=E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2 [OFF]]"
     },
     {
       "#": 25,
@@ -192,7 +192,7 @@
       "source": "profit_engine",
       "http": 200,
       "status": "PASS",
-      "notes": "33 KPIs (need >=30)"
+      "notes": "34 KPIs (need >=30)"
     },
     {
       "#": 27,
@@ -214,7 +214,7 @@
       "source": "bills.grand_total excl transfers (all-time)",
       "http": 200,
       "status": "PASS",
-      "notes": "ext=0 xfr=0 can=0"
+      "notes": "ext=120432239.6 xfr=0 can=120,432,240"
     },
     {
       "#": 29,
