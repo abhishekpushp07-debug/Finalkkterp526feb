@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-20T18:49:15.847929+00:00",
+  "run_at": "2026-02-20T18:56:56.006281+00:00",
   "baseline_at": "2026-02-20T18:17:15.858904+00:00",
   "results": [
     {
@@ -144,9 +144,11 @@
     },
     {
       "page": "P2ReportsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "e8fc3614b963fae4",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED query param keys: ['party_type']"
+      ],
+      "current_hash": "f37e6ea07c14255f",
       "baseline_hash": "e8fc3614b963fae4"
     },
     {
@@ -158,9 +160,11 @@
     },
     {
       "page": "ReportsCenterPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "8ab9767486f76d48",
+      "status": "FAIL",
+      "violations": [
+        "REMOVED endpoints: ['/api/masters/smart/parties']"
+      ],
+      "current_hash": "7f2365311f8cd464",
       "baseline_hash": "8ab9767486f76d48"
     },
     {
