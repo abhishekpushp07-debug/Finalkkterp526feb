@@ -229,7 +229,7 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <PageWrapperWide data-testid="simple-report-detail">
+      <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-report-detail">
         {/* Header */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
@@ -397,7 +397,7 @@ const SimpleReportsPage = () => {
             )}
           </div>
         ) : null}
-      </PageWrapperWide>
+      </ReportShell>
     );
   }
 
@@ -406,7 +406,7 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <PageWrapperWide data-testid="simple-section-detail">
+      <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-section-detail">
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <button onClick={() => setSection(null)} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
@@ -438,7 +438,7 @@ const SimpleReportsPage = () => {
             );
           })}
         </div>
-      </PageWrapperWide>
+      </ReportShell>
     );
   }
 
@@ -446,7 +446,7 @@ const SimpleReportsPage = () => {
   if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: '#0d9488', animation: 'spin 1s linear infinite' }} /></div>;
 
   return (
-    <PageWrapperWide data-testid="simple-reports-home">
+    <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
       {/* Header */}
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
         <div style={{ padding: '20px' }}>
@@ -488,7 +488,7 @@ const SimpleReportsPage = () => {
           );
         })}
       </div>
-    </PageWrapperWide>
+    </ReportShell>
   );
 };
 

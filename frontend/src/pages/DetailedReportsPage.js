@@ -756,7 +756,7 @@ const DetailedReportsPage = () => {
     const Icon = meta.icon;
 
     return (
-      <PageWrapperWide>
+      <ReportShell title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText}>
         {/* Header */}
         <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding:'16px 20px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
@@ -827,7 +827,7 @@ const DetailedReportsPage = () => {
             </div>
           </FloatCard>
         )}
-      </PageWrapperWide>
+      </ReportShell>
     );
   }
 
@@ -836,7 +836,7 @@ const DetailedReportsPage = () => {
   (catalog.reports||[]).forEach(r => { const g=r.group||'Other'; if(!groups[g])groups[g]=[]; groups[g].push(r); });
 
   return (
-    <PageWrapperWide data-testid="detailed-reports-home">
+    <ReportShell title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText} data-testid="detailed-reports-home">
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
         <div style={{ padding:'18px 20px',display:'flex',alignItems:'center',gap:14 }}>
           <div style={{ width:44,height:44,borderRadius:12,background:'linear-gradient(135deg,#14b8a6,#0891b2)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 14px rgba(20,184,166,0.35)' }}>
@@ -878,7 +878,7 @@ const DetailedReportsPage = () => {
           </div>
         </div>
       ))}
-    </PageWrapperWide>
+    </ReportShell>
   );
 };
 
