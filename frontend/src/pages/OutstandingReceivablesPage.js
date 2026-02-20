@@ -74,56 +74,58 @@ const OutstandingReceivablesPage = () => {
   );
 
   return (
-    <div className="space-y-6" data-testid="outstanding-receivables-page">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600">
-            <TrendingUp className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Outstanding Receivables</h1>
-            <p className="text-sm text-slate-500">Expected - Received = Pending</p>
-          </div>
-        </div>
-        <Button onClick={() => setShowForm(true)} className="bg-emerald-600 hover:bg-emerald-700" data-testid="new-entry-btn">
-          <Plus className="w-4 h-4 mr-2" />New Receivable
-        </Button>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 30%,#f0f9ff 100%)' }} data-testid="outstanding-receivables-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-4" data-testid="receivables-filters">
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">Type</label>
-          <Select value={filters.receivable_types || 'all'} onValueChange={v => setFilters(f => ({ ...f, receivable_types: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[160px] h-9" data-testid="filter-type"><SelectValue placeholder="All Types" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
-              {receivableTypes.map(rt => <SelectItem key={rt.value} value={rt.value}>{rt.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">Site</label>
-          <Select value={filters.site_ids || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_ids: v === 'all' ? '' : v }))}>
-            <SelectTrigger className="w-[180px] h-9" data-testid="filter-site"><SelectValue placeholder="All Sites" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Sites</SelectItem>
-              {(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">From</label>
-          <Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} data-testid="filter-date-from" />
-        </div>
-        <div>
-          <label className="text-xs text-slate-500 block mb-1">To</label>
-          <Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} data-testid="filter-date-to" />
-        </div>
-        <Button size="sm" className="h-9" onClick={load} data-testid="apply-filters-btn">
-          <Filter className="w-4 h-4 mr-1" />Apply
-        </Button>
-      </div>
+        {/* Header */}
+        <FloatCard bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" accent="#059669" shadow="5,150,105">
+          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#059669,#16a34a)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(5,150,105,0.3)' }}>
+                <TrendingUp style={{ width: 18, height: 18, color: '#fff' }} />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Outstanding Receivables</h1>
+                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Expected − Received = Pending</p>
+              </div>
+            </div>
+            <Button onClick={() => setShowForm(true)} style={{ background: 'linear-gradient(135deg,#059669,#16a34a)', color: '#fff', border: 'none', fontSize: 11, fontWeight: 700 }} data-testid="new-entry-btn">
+              <Plus className="w-4 h-4 mr-1" />New Receivable
+            </Button>
+          </div>
+        </FloatCard>
+
+        {/* Filters */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"
+          style={{ overflow: 'visible' }}>
+          <div style={{ padding: '14px 16px' }} data-testid="receivables-filters">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              <MultiSelectDropdown
+                options={RECEIVABLE_TYPE_OPTS} selected={filters.receivable_types_arr}
+                onChange={v => setFilters(f => ({ ...f, receivable_types_arr: v }))}
+                placeholder="All Types" allLabel="All Types"
+                data-testid="filter-type"
+              />
+              <MultiSelectDropdown
+                options={(sites || []).map(s => ({ value: s.id, label: s.name }))}
+                selected={filters.site_ids_arr}
+                onChange={v => setFilters(f => ({ ...f, site_ids_arr: v }))}
+                placeholder="All Sites" allLabel="All Sites"
+                data-testid="filter-site"
+              />
+              <input type="date" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))}
+                data-testid="filter-date-from"
+                style={{ height: 36, paddingLeft: 10, fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              <input type="date" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))}
+                data-testid="filter-date-to"
+                style={{ height: 36, paddingLeft: 10, fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              <button onClick={load} data-testid="apply-filters-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 8, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.2)' }}>
+                <Filter style={{ width: 13, height: 13 }} />Apply
+              </button>
+            </div>
+          </div>
+        </FloatCard>
 
       {/* Summary */}
       {data?.summary && (
