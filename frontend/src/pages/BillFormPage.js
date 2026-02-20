@@ -285,7 +285,6 @@ const BillFormPage = () => {
                 onChange={(id) => setFormData({ ...formData, party_id: id })}
                 onPartySelect={handlePartySelect}
                 partyType={formData.party_type}
-                siteId={formData.site_id}
                 placeholder={`Search ${formData.party_type.replace('_', ' ')}...`}
                 data-testid="bill-party"
               />
