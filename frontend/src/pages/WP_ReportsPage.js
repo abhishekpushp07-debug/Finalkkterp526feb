@@ -155,7 +155,7 @@ const WP_ReportsPage = () => {
                 </div>
               )}
             </div>
-          )}
+          </div>
         </FloatCard>
       )}
     </PageWrapperWide>
