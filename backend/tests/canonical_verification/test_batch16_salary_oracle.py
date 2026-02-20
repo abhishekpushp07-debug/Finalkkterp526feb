@@ -284,7 +284,115 @@ async def run(api, h, oracle):
             notes=f"verified {len(oracle['staff_ledger'])} staff ledgers")
 
 
-def print_table():
+async def seed_deterministic_data():
+    """
+    Deterministic golden dataset seeded directly in this file (no external script).
+    Schema sourced from read-only inspection of salary_v2.py.
+    10 staff × 3 months = 30 slips, 27 payments.
+    Edge cases:
+      s1,s2: full payment (paid=net, status=paid)
+      s3,s4: partial payment (paid=net/2, status=partial)
+      s5: unpaid (paid=0, status=unpaid)
+      s6-s10: partial 80% (status=partial)
+    """
+    import uuid
+    # Cleanup first
+    for coll in ["salary_staff","salary_slips","salary_payments","salary_templates","companies","sites"]:
+        await db[coll].delete_many({"company_id": TEST_CID})
+
+    # Seed company
+    await db.companies.insert_one({
+        "id": TEST_CID, "name": "SalaryTestCo", "company_code": "SALTEST"
+    })
+
+    # Seed 2 sites
+    sites = [
+        {"id": "sal-site-A", "company_id": TEST_CID, "name": "Site Alpha",
+         "is_office": False, "status": "active"},
+        {"id": "sal-site-B", "company_id": TEST_CID, "name": "Site Beta",
+         "is_office": False, "status": "active"},
+    ]
+    await db.sites.insert_many(sites)
+
+    # Seed 10 staff (6 in site-A, 4 in site-B; 2 designations)
+    # Deterministic: id=s1..s10, base_salary=30000 for Supervisors, 15000 for Labour
+    staff_list = []
+    for i in range(1, 11):
+        site_id   = "sal-site-A" if i <= 6 else "sal-site-B"
+        site_name = "Site Alpha" if i <= 6 else "Site Beta"
+        desig     = "Supervisor" if i <= 2 else "Labour"
+        base      = 30000 if i <= 2 else 15000
+        staff_list.append({
+            "id": f"s{i}", "company_id": TEST_CID, "record_type": "staff_master",
+            "name": f"Staff-{i}", "designation": desig, "base_salary": base,
+            "salary_type": "monthly", "status": "active",
+            "site_allocations": [{"site_id": site_id, "site_name": site_name,
+                                   "allocation_pct": 100}]
+        })
+    await db.salary_staff.insert_many(staff_list)
+
+    # Seed 3 months of slips: 2025-11, 2025-12, 2026-01
+    MONTHS = ["2025-11", "2025-12", "2026-01"]
+    slips    = []
+    payments = []
+
+    for month in MONTHS:
+        for s in staff_list:
+            base   = s["base_salary"]
+            gross  = round(base + base * 0.10, 2)   # +10% HRA
+            ded    = round(base * 0.12, 2)           # 12% PF deduction
+            net    = round(gross - ded, 2)
+            slip_id = str(uuid.UUID(int=abs(hash(f"{TEST_CID}_{s['id']}_{month}")) % (2**128)))
+            site_id  = s["site_allocations"][0]["site_id"]
+            site_name= s["site_allocations"][0]["site_name"]
+
+            # Edge-case payment amounts
+            sid = s["id"]
+            if sid in ("s1", "s2"):
+                paid = net;                pstatus = "paid"
+            elif sid in ("s3", "s4"):
+                paid = round(net / 2, 2);  pstatus = "partial"
+            elif sid == "s5":
+                paid = 0;                  pstatus = "unpaid"
+            else:   # s6–s10: 80% paid
+                paid = round(net * 0.80, 2); pstatus = "partial"
+
+            slips.append({
+                "id": slip_id, "company_id": TEST_CID,
+                "staff_id": sid, "staff_name": s["name"],
+                "designation": s["designation"], "month": month,
+                "salary_type": "monthly",
+                "earnings":   [{"name": "Basic", "amount": base},
+                                {"name": "HRA",   "amount": round(base * 0.10, 2)}],
+                "deductions": [{"name": "PF",     "amount": ded}],
+                "gross": gross, "total_deductions": ded, "net_salary": net,
+                "site_costs": [{"site_id": site_id, "site_name": site_name,
+                                "allocation_pct": 100,
+                                "net_cost": net, "paid_cost": paid}],
+                "paid_amount":    paid,
+                "balance":        round(net - paid, 2),
+                "payment_status": pstatus,
+                "is_locked":      False,
+            })
+
+            if paid > 0:
+                payments.append({
+                    "id": str(uuid.UUID(int=abs(hash(f"pmt_{slip_id}")) % (2**128))),
+                    "company_id": TEST_CID, "slip_id": slip_id,
+                    "staff_id": sid, "month": month,
+                    "amount": paid,
+                    "payment_date": f"{month[:4]}-{month[5:]}-28",
+                    "method": "bank",
+                })
+
+    await db.salary_slips.insert_many(slips)
+    if payments:
+        await db.salary_payments.insert_many(payments)
+
+    print(f"  Seeded deterministically: {len(staff_list)} staff | {len(slips)} slips | {len(payments)} payments")
+    print(f"  Months: {MONTHS}")
+    print(f"  Edge cases: s1/s2=full, s3/s4=half, s5=unpaid, s6-s10=80%")
+    return len(slips)
     p = sum(1 for r in ROWS if r["status"]=="PASS")
     f = sum(1 for r in ROWS if r["status"]=="FAIL")
     t = len(ROWS)
