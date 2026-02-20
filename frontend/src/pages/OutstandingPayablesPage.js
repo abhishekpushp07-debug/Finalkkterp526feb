@@ -4,13 +4,14 @@ import { outstandingAPI, formatCurrency } from '../services/api';
 import { Loader2, Filter, AlertTriangle, Phone, Search, Download } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
-const partyTypes = [
+const PARTY_TYPE_OPTS = [
   { value: 'supplier', label: 'Supplier' },
   { value: 'labour', label: 'Labour' },
   { value: 'sub_contractor', label: 'Subcontractor' },
