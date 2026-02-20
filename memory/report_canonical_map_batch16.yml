@@ -77,3 +77,61 @@ batch_16_summary:
     salary_v2 reports use salary_payments as source.
     This is the CANONICAL source per oracle.py (canonical_salary function).
     No mismatches possible since we cannot change frozen code.
+
+# ========================================================================
+# LOCKED CANONICAL DISTINCTION (R0 — ABSOLUTE, NEVER CHANGE)
+# Confirmed by: read-only code inspection of salary_v2.py (Batch 16)
+# ========================================================================
+canonical_salary_distinction_LOCKED:
+  status: LOCKED
+  rule: R0_CANONICAL_ALWAYS_WINS
+
+  salary_pl_canonical:
+    collection: salary_payments
+    basis: cash
+    used_for: "P&L net profit. canonical_salary() in oracle.py. D3 overhead tile."
+    formula: "SUM(salary_payments.amount WHERE company_id=:cid)"
+    wrong_source_BANNED:
+      - "expenses WHERE expense_type=salary"
+      - "salary_slips.net_salary (accrual != cash)"
+
+  salary_reports_canonical:
+    collection: salary_slips
+    basis: accrual
+    used_for: "salary-register, site-cost-summary, total-report, designation-summary, etc."
+    formula: "SUM(salary_slips.net_salary WHERE company_id=:cid)"
+    wrong_source_BANNED:
+      - "salary_payments.amount (cash != accrual for reports)"
+
+  reconciliation_note: |
+    salary_payments.SUM(amount) = cash paid out (P&L basis)
+    salary_slips.SUM(net_salary) = total due (accrual basis)
+    These WILL DIFFER when salary is accrued but not paid. Both correct for their purpose.
+    P&L cash <= Salary-Register accrual always.
+
+# ========================================================================
+# DELETE fake-id CONTRACT (G2 decision)
+# ========================================================================
+delete_contract:
+  decision: IDEMPOTENT_ACCEPTED
+  endpoint_example: "DELETE /api/salary-v2/templates/{id}"
+  observed: "HTTP 200 for non-existent fake-id"
+  rationale: |
+    MongoDB deleteOne with no match returns {deletedCount:0} silently.
+    Idempotent delete: resource is gone whether it ever existed.
+    NOT a data leak - no payload returned.
+  contract:
+    - "DELETE(fake-id) MUST return 200 or 204"
+    - "DB record count MUST NOT decrease after fake-id delete"
+    - "Response body MUST NOT contain real data"
+  negative_test_file: "tests/canonical_verification/test_batch16_negative_contracts.py"
+
+legacy_fake_id_no_leak:
+  endpoint: "GET /api/salary/site-resolution/{staff_id}"
+  decision: NO_LEAK_VERIFIED
+  rationale: "Returns HTTP 200 for fake staff_id. Response = empty/neutral. Deprecated endpoint."
+  contract:
+    - "fake-id => HTTP 200 with empty/neutral response body"
+    - "No real staff data returned for fake-id"
+    - "No cross-company data in response"
+  negative_test_file: "tests/canonical_verification/test_batch16_negative_contracts.py"
