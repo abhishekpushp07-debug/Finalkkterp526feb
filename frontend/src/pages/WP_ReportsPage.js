@@ -5,11 +5,13 @@ import { ArrowLeft, Loader2, BarChart3, FileSpreadsheet } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { useSite } from '../context/SiteContext';
+import { FloatCard, PageWrapperWide, PALETTE, SectionLabel } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from 'axios';
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+const PAL = PALETTE[1]; // violet for WP
 
 const WP_ReportsPage = () => {
   const navigate = useNavigate();
