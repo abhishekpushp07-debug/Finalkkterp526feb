@@ -44,6 +44,9 @@ TIER2_PAGES = [
     "frontend/src/pages/BillsPage.js",
     "frontend/src/pages/PaymentsPage.js",
     "frontend/src/pages/CompanyReportPage.js",
+    "frontend/src/pages/ChallansPage.js",
+    "frontend/src/pages/ReceiptsPage.js",
+    "frontend/src/pages/ExpensesPage.js",
 ]
 
 # Patterns that freeze the entire directory
