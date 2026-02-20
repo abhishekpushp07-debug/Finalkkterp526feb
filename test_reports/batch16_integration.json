@@ -1,0 +1,358 @@
+{
+  "run_at": "2026-02-20T14:01:00.346816+00:00",
+  "total": 32,
+  "passed": 31,
+  "failed": 1,
+  "rows": [
+    {
+      "#": 470,
+      "ep": "/api/salary/entries",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200,
+        405
+      ],
+      "status": "PASS",
+      "notes": "FROZEN legacy"
+    },
+    {
+      "#": 471,
+      "ep": "/api/salary/entries",
+      "method": "GET",
+      "http": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "status": "PASS",
+      "notes": "FROZEN legacy"
+    },
+    {
+      "#": 472,
+      "ep": "/api/salary/site-resolution/fake",
+      "method": "GET",
+      "http": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "status": "PASS",
+      "notes": "FROZEN legacy"
+    },
+    {
+      "#": 473,
+      "ep": "/api/salary-v2/home-kpis",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 474,
+      "ep": "/api/salary-v2/staff POST",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "status": "PASS",
+      "notes": "FROZEN empty\u2192422"
+    },
+    {
+      "#": 475,
+      "ep": "/api/salary-v2/staff GET",
+      "method": "GET",
+      "http": 405,
+      "expected": 200,
+      "status": "FAIL",
+      "notes": "FROZEN list"
+    },
+    {
+      "#": 476,
+      "ep": "/api/salary-v2/templates GET",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 477,
+      "ep": "/api/salary-v2/templates POST",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 478,
+      "ep": "/api/salary-v2/payroll/run POST",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 479,
+      "ep": "/api/salary-v2/slips GET",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 480,
+      "ep": "/api/salary-v2/payments POST",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 489,
+      "ep": "/api/salary-v2/payments GET",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN NEW"
+    },
+    {
+      "#": 490,
+      "ep": "/api/salary-v2/dropdown/staff",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN NEW"
+    },
+    {
+      "#": 491,
+      "ep": "/api/salary-v2/dropdown/months",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN NEW"
+    },
+    {
+      "#": 492,
+      "ep": "/api/salary-v2/reports/catalog",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN NEW"
+    },
+    {
+      "#": 493,
+      "ep": "/api/salary-v2/reports/salary-register",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN salary_payments"
+    },
+    {
+      "#": 494,
+      "ep": "/api/salary-v2/reports/site-cost-summary",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN salary_payments"
+    },
+    {
+      "#": 495,
+      "ep": "/api/salary-v2/reports/staff-ledger-summary",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 496,
+      "ep": "/api/salary-v2/reports/payment-status",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 497,
+      "ep": "/api/salary-v2/reports/components-breakdown",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 498,
+      "ep": "/api/salary-v2/reports/designation-summary",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 499,
+      "ep": "/api/salary-v2/reports/total-report",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "status": "PASS",
+      "notes": "FROZEN salary_payments"
+    },
+    {
+      "#": "475b",
+      "ep": "/api/salary-v2/staff/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no staff in DB"
+    },
+    {
+      "#": "475c",
+      "ep": "/api/salary-v2/staff/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no staff in DB"
+    },
+    {
+      "#": "475d",
+      "ep": "/api/salary-v2/staff/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no staff in DB"
+    },
+    {
+      "#": "490b",
+      "ep": "/api/salary-v2/staff/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no staff in DB"
+    },
+    {
+      "#": "483b",
+      "ep": "/api/salary-v2/slips/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no slips in DB"
+    },
+    {
+      "#": "485b",
+      "ep": "/api/salary-v2/slips/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no slips in DB"
+    },
+    {
+      "#": "486b",
+      "ep": "/api/salary-v2/slips/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no slips in DB"
+    },
+    {
+      "#": "487b",
+      "ep": "/api/salary-v2/slips/{id}(no data)",
+      "method": "*",
+      "http": 200,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "status": "PASS",
+      "notes": "SKIPPED: no slips in DB"
+    },
+    {
+      "#": "480b",
+      "ep": "/api/salary-v2/templates/fake PUT",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": "481b",
+      "ep": "/api/salary-v2/templates/fake DEL",
+      "method": "DELETE",
+      "http": 200,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "status": "PASS",
+      "notes": "FROZEN"
+    }
+  ]
+}
