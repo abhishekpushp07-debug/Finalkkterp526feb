@@ -171,7 +171,9 @@ const AuditTrailPage = () => {
               </div>
             )}
           </>
-        )}
+          )}
+        </div>
+        </FloatCard>
       </div>
     </div>
   );
