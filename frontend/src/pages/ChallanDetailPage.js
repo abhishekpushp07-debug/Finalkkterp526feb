@@ -151,7 +151,6 @@ const ChallanDetailPage = () => {
         <p>Created: {formatDate(challan.created_at)} {challan.project_name && `| Project: ${challan.project_name}`}</p>
       </div>
       </div>
-    </div>
   );
 };
 

@@ -326,7 +326,6 @@ const RoznamchaLedgerPage = () => {
       </ReportModal>
     </div>
       </div>
-    </div>
   );
 };
 

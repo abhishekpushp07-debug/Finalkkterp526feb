@@ -449,7 +449,6 @@ const ReportsCenterPage = () => {
         })}
       </div>
       </div>
-    </div>
   );
 };
 

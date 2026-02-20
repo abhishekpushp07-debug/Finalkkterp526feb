@@ -712,7 +712,6 @@ const SalaryPaymentsPage = () => {
       )}
     </div>
       </div>
-    </div>
   );
 };
 

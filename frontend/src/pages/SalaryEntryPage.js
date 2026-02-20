@@ -361,7 +361,6 @@ const SalaryEntryPage = () => {
       )}
     </div>
       </div>
-    </div>
   );
 };
 

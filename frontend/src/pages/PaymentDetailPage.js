@@ -193,7 +193,6 @@ const PaymentDetailPage = () => {
         {payment.checked_by_name && <p>Checked by: {payment.checked_by_name} on {formatDate(payment.checked_at)}</p>}
       </div>
       </div>
-    </div>
   );
 };
 
