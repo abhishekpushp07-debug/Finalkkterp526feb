@@ -356,6 +356,7 @@ def main():
     check_git_diff()
     check_frozen_guard()
     check_ui_contract()
+    check_report_shell()
     check_checksums()
     check_db_fingerprints()
     check_debug_api(args.token)
