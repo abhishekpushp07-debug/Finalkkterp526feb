@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-20T08:32:21.058494+00:00",
+  "run_at": "2026-02-20T12:39:21.405565+00:00",
   "total": 102,
   "passed": 102,
   "failed": 0,
@@ -123,7 +123,7 @@
       "source": "bills.grand_total excl transfers",
       "http": 200,
       "status": "PASS",
-      "notes": "ext=0 xfr=0"
+      "notes": "ext=120432239.6 xfr=0"
     },
     {
       "#": 41,
@@ -134,7 +134,7 @@
       "source": "bills.grand_total+OB",
       "http": 200,
       "status": "PASS",
-      "notes": "total=0 has_ob=True"
+      "notes": "total=120432239.6 has_ob=True"
     },
     {
       "#": 43,
@@ -387,7 +387,7 @@
       "source": "grand_total excl transfers",
       "http": 200,
       "status": "PASS",
-      "notes": "bill_value=0"
+      "notes": "bill_value=120432239.6"
     },
     {
       "#": 66,
@@ -398,7 +398,7 @@
       "source": "grand_total excl transfers",
       "http": 200,
       "status": "PASS",
-      "notes": "bills=0"
+      "notes": "bills=120432239.6"
     },
     {
       "#": 67,
@@ -409,7 +409,7 @@
       "source": "grand_total+OB",
       "http": 200,
       "status": "PASS",
-      "notes": "tp=0 ob=True"
+      "notes": "tp=120432239.6 ob=True"
     },
     {
       "#": 68,
@@ -420,7 +420,7 @@
       "source": "grand_total date-filtered",
       "http": 200,
       "status": "PASS",
-      "notes": "SKIPPED: no supplier in DB"
+      "notes": "total_debit=120432239.6"
     },
     {
       "#": 71,
@@ -431,7 +431,7 @@
       "source": "grand_total+OB excl transfers",
       "http": 200,
       "status": "PASS",
-      "notes": "total=0 ob=True"
+      "notes": "total=120432239.6 ob=True"
     },
     {
       "#": 69,
@@ -530,7 +530,7 @@
       "source": "grand_total (FIXED)",
       "http": 200,
       "status": "PASS",
-      "notes": "SKIPPED: no supplier in DB"
+      "notes": "bill_value=120432239.6"
     },
     {
       "#": 79,
@@ -673,7 +673,7 @@
       "source": "profit_engine",
       "http": 200,
       "status": "PASS",
-      "notes": "bills=0 can=0"
+      "notes": "bills=120432239.6 can=120,432,240"
     },
     {
       "#": 92,
