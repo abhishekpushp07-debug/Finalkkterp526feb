@@ -75,7 +75,7 @@ const SiteTransferDetailPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6"> data-testid="site-transfer-detail">
+       data-testid="site-transfer-detail">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/site-transfers')} className="p-2 hover:bg-slate-100 rounded-lg" data-testid="back-btn">

@@ -37,7 +37,7 @@ const SourceStockPicker = ({ stockItems, value, onSelect, disabled }) => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">
+      
       <button type="button" onClick={() => !disabled && setOpen(!open)} disabled={disabled}
         className={`flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring text-left ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         data-testid="stock-item-picker">
