@@ -74,8 +74,8 @@ const OtherExpensesPage = () => {
   const activeFilters = (siteIds.length ? 1 : 0) + (dateFrom ? 1 : 0) + (dateTo ? 1 : 0) + (expTypes.length ? 1 : 0);
 
   return (
-    <div className="space-y-5" data-testid="other-expenses-page">
-      <div className="flex items-center gap-3">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fed7aa 30%,#f8fafc 100%)' }} data-testid="other-expenses-page">
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">      <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-red-500 to-orange-600"><Wallet className="w-6 h-6 text-white" /></div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Other Expenses</h1>
