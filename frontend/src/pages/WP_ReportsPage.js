@@ -143,23 +143,22 @@ const WP_ReportsPage = () => {
                   </table>
                 </div>
               )}
-              {/* Current EVM */}
               {reportData.current && reportData.bac && (
-                <div className="p-4 border-t bg-slate-50">
-                  <p className="text-xs text-slate-500 mb-2">Current EVM Status (BAC: {formatCurrency(reportData.bac)})</p>
-                  <div className="grid grid-cols-4 gap-3">
-                    <div><p className="text-xs">SPI</p><p className={`font-bold text-lg ${reportData.current.spi >= 1 ? 'text-emerald-600' : 'text-red-600'}`}>{reportData.current.spi}</p></div>
-                    <div><p className="text-xs">CPI</p><p className={`font-bold text-lg ${reportData.current.cpi >= 1 ? 'text-emerald-600' : 'text-red-600'}`}>{reportData.current.cpi}</p></div>
-                    <div><p className="text-xs">EV</p><p className="font-bold">{formatCurrency(reportData.current.cum_ev)}</p></div>
-                    <div><p className="text-xs">EAC</p><p className="font-bold">{formatCurrency(reportData.current.eac)}</p></div>
+                <div style={{ padding: '12px', borderTop: '1px solid #f1f5f9', marginTop: 12 }}>
+                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '0 0 8px' }}>EVM Status (BAC: {formatCurrency(reportData.bac)})</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
+                    <div><p style={{ fontSize: 9, color: '#94a3b8' }}>SPI</p><p style={{ fontSize: 14, fontWeight: 900, color: reportData.current.spi >= 1 ? '#059669' : '#e11d48' }}>{reportData.current.spi}</p></div>
+                    <div><p style={{ fontSize: 9, color: '#94a3b8' }}>CPI</p><p style={{ fontSize: 14, fontWeight: 900, color: reportData.current.cpi >= 1 ? '#059669' : '#e11d48' }}>{reportData.current.cpi}</p></div>
+                    <div><p style={{ fontSize: 9, color: '#94a3b8' }}>EV</p><p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>{formatCurrency(reportData.current.cum_ev)}</p></div>
+                    <div><p style={{ fontSize: 9, color: '#94a3b8' }}>EAC</p><p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>{formatCurrency(reportData.current.eac)}</p></div>
                   </div>
                 </div>
               )}
             </div>
           )}
-        </div>
+        </FloatCard>
       )}
-    </div>
+    </PageWrapperWide>
   );
 };
 export default WP_ReportsPage;
