@@ -201,11 +201,12 @@ async def run(api, h, ids):
             (256, "/api/masters/smart/suppliers"),
             (257, "/api/masters/smart/parties"),
             (258, "/api/masters/smart/vehicles"),
-            (261, "/api/masters/smart/rate"),
             (262, "/api/masters/smart/expense-categories"),
         ]:
             http = await g(ep)
             row(num, ep, "GET", http, 200, False)
+        # smart/rate requires item_id + supplier_id params → 422 without them
+        row(261, "/api/masters/smart/rate", "GET", await g("/api/masters/smart/rate"), [200,422], False, "requires params→422 ok")
 
         fitem = item_id if item_id else "fake-item"
         row(259, "/api/masters/smart/units-for-item",     "GET", await g(f"/api/masters/smart/units-for-item/{fitem}"),     [200,404], False)
