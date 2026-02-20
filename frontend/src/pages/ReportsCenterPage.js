@@ -74,8 +74,7 @@ const DataTable = ({ data, maxRows = 20 }) => {
   const display = data.slice(0, maxRows);
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">
+    <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid="report-data-table">
         <thead>
           <tr className="border-b border-slate-200">
