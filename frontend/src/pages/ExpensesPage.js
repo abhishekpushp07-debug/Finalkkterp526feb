@@ -97,51 +97,139 @@ const ExpensesPage = () => {
   ];
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-slide-in" data-testid="expenses-page">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-800" data-testid="expenses-title">Daily Kharch</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">Manage office and site expenses</p>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={handleCSV} disabled={!expenses.length} data-testid="export-csv-btn"><Download className="w-4 h-4 mr-1" />CSV</Button>
-          {hasPermission('expense_create') && <Button onClick={() => navigate('/expenses/new')} className="btn-glossy-accent" data-testid="new-expense-btn"><Plus className="w-4 h-4 mr-1" />New Expense</Button>}
-        </div>
-      </div>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="expenses-page">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 bg-white border border-slate-200 rounded-xl p-3 sm:p-4">
-        <MultiSelectDropdown
-          options={sites.map(s => ({ value: s.id, label: s.name }))}
-          selected={filters.site_ids}
-          onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
-          placeholder="All Sites"
-          allLabel="All Sites"
-          data-testid="filter-site"
-        />
-        <Select value={filters.category || "all"} onValueChange={v => setFilters(f => ({ ...f, category: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-category"><SelectValue placeholder="All Categories" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem>{EXPENSE_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
-        <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}><SelectTrigger className="h-9" data-testid="filter-checked"><SelectValue placeholder="Status" /></SelectTrigger><SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent></Select>
-        <div className="flex gap-1">
-          <Button variant="outline" className="h-9 flex-1" onClick={loadExpenses}><Filter className="w-4 h-4 mr-1" />Apply</Button>
-          <SavedFilters page="expenses" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page:1})); }} />
+        {/* Header */}
+        <div style={{ background: 'linear-gradient(145deg,#fefce8,#fef9c3)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(202,138,4,0.2)', boxShadow: '0 2px 4px rgba(202,138,4,0.08),0 8px 20px rgba(202,138,4,0.10)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#ca8a04,#b45309)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(202,138,4,0.3)' }}>
+              <Wallet style={{ width: 18, height: 18, color: '#fff' }} />
+            </div>
+            <div>
+              <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="expenses-title">Daily Kharch</h1>
+              <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
+                {pagination.total > 0 ? `${pagination.total} expenses` : 'Manage office and site expenses'}
+                {activeFilterCount > 0 && <span style={{ color: '#ca8a04', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button size="sm" variant="outline" onClick={handleCSV} disabled={!expenses.length} data-testid="export-csv-btn">
+              <Download className="w-4 h-4 mr-1" />CSV
+            </Button>
+            {hasPermission('expense_create') && (
+              <button onClick={() => navigate('/expenses/new')} data-testid="new-expense-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#ca8a04,#b45309)', border: 'none', boxShadow: '0 4px 12px rgba(202,138,4,0.3)' }}>
+                <Plus style={{ width: 13, height: 13 }} />New Expense
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      {loading ? <SkeletonTable rows={8} cols={6} /> : (
-        <ResponsiveTable columns={columns} data={expenses} testIdPrefix="expenses" emptyMessage="No expenses found"
-          remarkKey="remarks"
-          onRowClick={r => navigate(`/expenses/${r.id}`)}
-          footer={pagination.total > 0 && (
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-500">Showing {(pagination.page-1)*pagination.limit+1}-{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
-                <span className="text-slate-600 text-xs">Page {pagination.page}/{pagination.pages}</span>
-                <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
+        {/* Filters */}
+        <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(100,116,139,0.12)', boxShadow: '0 2px 4px rgba(100,116,139,0.08),0 8px 20px rgba(100,116,139,0.10)', overflow: 'visible', padding: '14px 16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+            {/* Site multi-select */}
+            <MultiSelectDropdown
+              options={sites.map(s => ({ value: s.id, label: s.name }))}
+              selected={filters.site_ids}
+              onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
+              placeholder="All Sites" allLabel="All Sites"
+              data-testid="filter-site"
+            />
+            {/* Category multi-select */}
+            <MultiSelectDropdown
+              options={CAT_OPTS}
+              selected={filters.categories}
+              onChange={v => setFilters(f => ({ ...f, categories: v }))}
+              placeholder="All Categories" allLabel="All Categories"
+              data-testid="filter-category"
+            />
+            {/* Checked status */}
+            <select
+              value={filters.checked_status || 'all'}
+              onChange={e => setFilters(f => ({ ...f, checked_status: e.target.value === 'all' ? '' : e.target.value }))}
+              data-testid="filter-checked"
+              style={{ height: 36, paddingLeft: 10, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', color: '#334155', outline: 'none' }}
+            >
+              <option value="all">All Status</option>
+              <option value="unchecked">Unchecked</option>
+              <option value="checked">Checked</option>
+            </select>
+            {/* Date toggle */}
+            <button onClick={() => setFiltersExpanded(e => !e)} data-testid="toggle-advanced-filters"
+              style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: filtersExpanded ? 'rgba(124,58,237,0.08)' : 'transparent', border: '1px solid rgba(124,58,237,0.2)' }}>
+              <Calendar style={{ width: 12, height: 12 }} />Date {filtersExpanded ? '▲' : '▼'}
+            </button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button onClick={() => { loadExpenses(); setPagination(p => ({ ...p, page: 1 })); }} data-testid="apply-filters-btn"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#ca8a04', borderRadius: 8, cursor: 'pointer', background: 'rgba(202,138,4,0.08)', border: '1px solid rgba(202,138,4,0.2)', flex: 1 }}>
+                <Filter style={{ width: 13, height: 13 }} />Apply
+              </button>
+              <SavedFilters page="expenses" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page:1})); }} />
+            </div>
+          </div>
+          {/* Date range */}
+          {filtersExpanded && (
+            <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {DATE_PRESETS.map(p => {
+                  const preset = p.get();
+                  const active = filters.from_date === preset.from_date && filters.to_date === preset.to_date;
+                  return (
+                    <button key={p.label} onClick={() => setFilters(f => ({ ...f, ...preset }))}
+                      data-testid={`date-preset-${p.label.replace(' ', '-').toLowerCase()}`}
+                      style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', background: active ? '#7c3aed' : '#f1f5f9', color: active ? '#fff' : '#64748b', border: 'none' }}>
+                      {p.label}
+                    </button>
+                  );
+                })}
               </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>From</label>
+                <input type="date" value={filters.from_date} onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))}
+                  data-testid="filter-from-date"
+                  style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+                <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>To</label>
+                <input type="date" value={filters.to_date} onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))}
+                  data-testid="filter-to-date"
+                  style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              </div>
+              {activeFilterCount > 0 && (
+                <button onClick={resetFilters} data-testid="reset-filters-btn"
+                  style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', background: 'rgba(202,138,4,0.08)', color: '#ca8a04', border: 'none' }}>
+                  Reset All
+                </button>
+              )}
             </div>
           )}
-        />
-      )}
+          {filters.categories.length > 1 && (
+            <p style={{ fontSize: 9, color: '#f59e0b', marginTop: 6, fontWeight: 600 }}>
+              Multiple categories selected — showing all (select one to filter)
+            </p>
+          )}
+        </div>
+
+        {loading ? <SkeletonTable rows={8} cols={6} /> : (
+          <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(202,138,4,0.12)', boxShadow: '0 2px 4px rgba(202,138,4,0.08),0 8px 20px rgba(202,138,4,0.10)', overflow: 'hidden' }}>
+            <ResponsiveTable columns={columns} data={expenses} testIdPrefix="expenses" emptyMessage="No expenses found"
+              remarkKey="remarks"
+              onRowClick={r => navigate(`/expenses/${r.id}`)}
+              footer={pagination.total > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', fontSize: 11, color: '#64748b' }}>
+                  <span>Showing {(pagination.page-1)*pagination.limit+1}-{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
+                    <span style={{ fontWeight: 700, fontSize: 10 }}>Page {pagination.page}/{pagination.pages}</span>
+                    <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
+                  </div>
+                </div>
+              )}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };
