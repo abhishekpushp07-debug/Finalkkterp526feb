@@ -78,30 +78,13 @@ const P2ReportsPage = () => {
           )}
         </div>
       </FloatCard>
-      <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139" style={{ overflow: 'visible' }}>
-        <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
-          <div style={{ minWidth: 200 }}>
-            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Party</label>
-            <ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'supplier' }} responseKey="parties" subtitleKey="party_type" value={filters.party_id || filters.party_ids || ''} onValueChange={v => setFilters(f => ({ ...f, party_ids: v, party_id: v }))} placeholder="All Parties" testId="filter-party" />
-          </div>
-          <div>
-            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
-            <input type="date" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-          </div>
-          <div>
-            <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
-            <input type="date" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-          </div>
-          <button onClick={() => loadReport(active)} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PAL.accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PAL.shadow},0.08)`, border: `1px solid rgba(${PAL.shadow},0.2)`, marginTop: 20 }}>
-            <Filter style={{ width: 13, height: 13 }} />Apply
-          </button>
-        </div>
-      </FloatCard>
-      {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
-        config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
+      {/* ReportFilterPanel — Party + Date (P2 = commission deals, party is key filter; no site needed) */}
       <ReportFilterPanel
         sites={[]}
         showParty={true}
+        partyEndpoint="/api/masters/smart/parties"
+        partyParams={{ party_type: 'supplier', limit: 80 }}
+        partyLabel="Supplier / Party"
         selectedParty={filters.party_id || filters.party_ids || ''}
         onPartyChange={v => setFilters(f => ({ ...f, party_id: v, party_ids: v }))}
         showDate={true}
@@ -113,6 +96,8 @@ const P2ReportsPage = () => {
         palette={PAL}
         testId="p2-report-filter-panel"
       />
+      {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
+        config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
       {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
         : data ? (
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
