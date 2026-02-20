@@ -17,6 +17,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportModal } from '../components/ReportModal.jsx';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const MASTERS_API = `${API}/masters`;
@@ -105,23 +108,11 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="mappings-page"><div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <Select value={filterItem || "all"} onValueChange={(v) => setFilterItem(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-48"><SelectValue placeholder="Filter by Item" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Items</SelectItem>
-              {items.map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={filterSupplier || "all"} onValueChange={(v) => setFilterSupplier(v === "all" ? "" : v)}>
-            <SelectTrigger className="w-48"><SelectValue placeholder="Filter by Supplier" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Suppliers</SelectItem>
-              {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <MultiSelectDropdown options={items.map(i => ({ value: i.id, label: i.name }))} selected={filterItem ? [filterItem] : []} onChange={v => setFilterItem(v.length === 1 ? v[0] : '')} placeholder="All Items" allLabel="All Items" data-testid="filter-item" />
+          <MultiSelectDropdown options={suppliers.map(s => ({ value: s.id, label: s.name }))} selected={filterSupplier ? [filterSupplier] : []} onChange={v => setFilterSupplier(v.length === 1 ? v[0] : '')} placeholder="All Suppliers" allLabel="All Suppliers" data-testid="filter-supplier" />
         </div>
         {hasPermission('master_item') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-mapping-btn">
@@ -135,14 +126,14 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
           <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
         </div>
       ) : mappings.length === 0 ? (
-        <div className="text-center py-12 glass-card">
+        <div style={{ textAlign: "center", padding: "48px 20px", background: "rgba(13,148,136,0.04)", borderRadius: 12, border: "1px solid rgba(13,148,136,0.1)" }}>
           <Link2 className="w-12 h-12 mx-auto text-slate-300 mb-2" />
           <p className="text-slate-500">No item-supplier mappings found</p>
           <p className="text-sm text-slate-400 mt-1">Create mappings to enable smart rate auto-fill</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full table-glossy">
+          <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
             <thead>
               <tr>
                 <th>Item</th>
@@ -368,7 +359,7 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
           <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
         </div>
       ) : Object.keys(groupedByItem).length === 0 ? (
-        <div className="text-center py-12 glass-card">
+        <div style={{ textAlign: "center", padding: "48px 20px", background: "rgba(13,148,136,0.04)", borderRadius: 12, border: "1px solid rgba(13,148,136,0.1)" }}>
           <Link2 className="w-12 h-12 mx-auto text-slate-300 mb-2" />
           <p className="text-slate-500">No item-unit mappings found</p>
           <p className="text-sm text-slate-400 mt-1">Create mappings to enable unit auto-selection</p>
@@ -503,7 +494,7 @@ const MappingsPage = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </div></div>
   );
 };
 
