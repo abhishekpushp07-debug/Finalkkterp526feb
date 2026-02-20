@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T17:36:28.856058+00:00",
-  "baseline_at": "2026-02-20T17:32:32.603107+00:00",
+  "run_at": "2026-02-20T17:48:31.469774+00:00",
+  "baseline_at": "2026-02-20T17:39:13.184257+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -85,6 +85,87 @@
       "violations": [],
       "current_hash": "8db1d4a0e4b102cb",
       "baseline_hash": "8db1d4a0e4b102cb"
+    },
+    {
+      "page": "ReportsHubPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "5ef4d32899421576",
+      "baseline_hash": "5ef4d32899421576"
+    },
+    {
+      "page": "SimpleReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "8216327fd2fab295",
+      "baseline_hash": "8216327fd2fab295"
+    },
+    {
+      "page": "DetailedReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "d2f22e8b2af789f3",
+      "baseline_hash": "d2f22e8b2af789f3"
+    },
+    {
+      "page": "ExpenseReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "06367e31fe15758d",
+      "baseline_hash": "06367e31fe15758d"
+    },
+    {
+      "page": "InventoryReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "28904d44e90d68dc",
+      "baseline_hash": "28904d44e90d68dc"
+    },
+    {
+      "page": "FDBGReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "35ea41d27adf4e06",
+      "baseline_hash": "35ea41d27adf4e06"
+    },
+    {
+      "page": "RoznamchaReportsPage.js",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['site_ids']"
+      ],
+      "current_hash": "40169e6beb0727ac",
+      "baseline_hash": "15afebd49081327f"
+    },
+    {
+      "page": "SiteTransferReportsPage.js",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['site_ids']"
+      ],
+      "current_hash": "62c7bbbc1f7c8f0f",
+      "baseline_hash": "44e7e520399a604e"
+    },
+    {
+      "page": "P2ReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "e8fc3614b963fae4",
+      "baseline_hash": "e8fc3614b963fae4"
+    },
+    {
+      "page": "WP_ReportsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "c2b1cf8e50ee4e9c",
+      "baseline_hash": "c2b1cf8e50ee4e9c"
+    },
+    {
+      "page": "ReportsCenterPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "8ab9767486f76d48",
+      "baseline_hash": "8ab9767486f76d48"
     }
   ]
 }
