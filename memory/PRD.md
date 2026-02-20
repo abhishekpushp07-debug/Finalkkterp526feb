@@ -50,7 +50,7 @@ Staff Master (site allocation %), Payroll Run, Salary Slips (editable), Payments
 ## Prioritized Backlog
 
 ### P0 (In Progress)
-- Multi-select Phase 3: Apply to remaining report/filter pages (Receipts, SiteTransfers, Inventory etc.)
+- Multi-select Phase 3: Apply to remaining report/filter pages (SiteTransfers, Inventory etc.)
 
 ### P1
 - Mobile optimization, CI pipeline
