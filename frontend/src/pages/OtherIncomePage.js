@@ -10,6 +10,8 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from 'axios';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportModal } from '../components/ReportModal.jsx';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -206,7 +208,7 @@ const OtherIncomeReports = ({ onBack, sites }) => {
 
   if (activeReport) {
     return (
-      <div className="space-y-4">
+      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
         <div className="flex items-center gap-3">
           <Button variant="ghost" onClick={() => { setActiveReport(null); setData(null); }}><ArrowLeft className="w-5 h-5" /></Button>
           <h2 className="text-lg font-bold">{activeReport.name}</h2>

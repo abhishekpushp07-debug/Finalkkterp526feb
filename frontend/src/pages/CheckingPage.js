@@ -15,6 +15,8 @@ import { Input } from '../components/ui/input';
 import { AdvancedFilters } from '../components/AdvancedFilters';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { Search } from 'lucide-react';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportModal } from '../components/ReportModal.jsx';
 
 const COOLDOWN_SECONDS = 30;
 
@@ -131,7 +133,7 @@ const CheckingPage = () => {
   const getEntryAmount = (entry) => entry.total_amount || entry.amount || entry.net_amount || 0;
 
   return (
-    <div className="space-y-4 sm:space-y-6 animate-slide-in" data-testid="checking-page">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="checking-page">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
