@@ -1,0 +1,75 @@
+{
+  "captured_at": "2026-02-20T14:59:20.086882+00:00",
+  "fingerprints": {
+    "bills": {
+      "count": 1,
+      "sum": 120432239.6,
+      "is_banned": false
+    },
+    "payments": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "salary_payments": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "salary_slips": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "govt_receipts": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "expenses": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "loans_v2": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "loan_schedule_v2": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "bg_expenses": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "roznamcha_expenses": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "p2_deals": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "other_income": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": false
+    },
+    "interest_entries": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": true
+    },
+    "loans": {
+      "count": 0,
+      "sum": 0,
+      "is_banned": true
+    }
+  }
+}
