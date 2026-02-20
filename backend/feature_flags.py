@@ -61,7 +61,8 @@ FLAG_REGISTRY: dict = {
     "R90_OPS_SUMMARY_GRAND_TOTAL_V2":          ("ENABLED",  "R90: operations_summary total_billed uses grand_total + excl transfers (already live)", "2025-12-01"),
     "A5_UNCHECKED_EXCLUDE_TRANSFERS_V2":     ("DISABLED", "A5: exclude site_transfer_bill from unchecked list (no external dues from transfers)", "2025-12-01"),
     "B4_SITE_DUE_EXCLUDE_TRANSFERS_V2":      ("DISABLED", "B4: exclude site_transfer_bill from site due snapshot (destination records income auto)", "2025-12-01"),
-    # ── Global kill switch ──────────────────────────────────────────────────────
+    # ── Batch 7-9 Fixes: Legacy PDF export (default DISABLED) ───────────────────
+    "LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2": ("DISABLED", "Legacy PDF bill-register export: per-bill and TOTAL use grand_total", "2025-12-01"),
     "REPORT_CANONICAL_V2_GLOBAL":            ("DISABLED", "Global kill switch: if DISABLED, ALL canonical v2 changes fall back to old behavior", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
