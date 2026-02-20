@@ -18,6 +18,31 @@ import {
   PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
+import { FF_THEME_DASHBOARD_V1 } from '../utils/featureFlags';
+
+// When FF_THEME_DASHBOARD_V1 is ON, CSS token variables drive all theme values.
+// When OFF, existing hardcoded inline styles are used unchanged.
+const T = FF_THEME_DASHBOARD_V1 ? {
+  pageBg:       'var(--sp-page-bg)',
+  cardBg:       'var(--sp-card-bg)',
+  primary:      'var(--sp-color-primary)',
+  textPrimary:  'var(--sp-text-primary)',
+  textMuted:    'var(--sp-text-muted)',
+  textSecondary:'var(--sp-text-secondary)',
+  surfaceBg:    'var(--sp-surface-bg)',
+  surfaceMuted: 'var(--sp-surface-muted)',
+  border:       'var(--sp-surface-border)',
+} : {
+  pageBg:       'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)',
+  cardBg:       'linear-gradient(145deg,#ffffff,#f8fafc)',
+  primary:      '#0d9488',
+  textPrimary:  '#0f172a',
+  textMuted:    '#94a3b8',
+  textSecondary:'#64748b',
+  surfaceBg:    '#f8fafc',
+  surfaceMuted: '#f1f5f9',
+  border:       '#e2e8f0',
+};
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
