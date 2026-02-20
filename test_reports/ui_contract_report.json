@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-20T16:55:28.106591+00:00",
-  "baseline_at": "2026-02-20T16:54:29.232338+00:00",
+  "run_at": "2026-02-20T17:06:24.797557+00:00",
+  "baseline_at": "2026-02-20T17:06:20.208994+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -29,6 +29,27 @@
       "violations": [],
       "current_hash": "dc723b08a6e73e96",
       "baseline_hash": "dc723b08a6e73e96"
+    },
+    {
+      "page": "ChallansPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "07cf559ccea1bee9",
+      "baseline_hash": "07cf559ccea1bee9"
+    },
+    {
+      "page": "ReceiptsPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "8f362813708e3a1a",
+      "baseline_hash": "8f362813708e3a1a"
+    },
+    {
+      "page": "ExpensesPage.js",
+      "status": "PASS",
+      "violations": [],
+      "current_hash": "b795a0180513fc40",
+      "baseline_hash": "b795a0180513fc40"
     }
   ]
 }
