@@ -1,0 +1,1453 @@
+{
+  "run_at": "2026-02-20T12:59:58.553638+00:00",
+  "total": 120,
+  "passed": 73,
+  "failed": 47,
+  "rows": [
+    {
+      "#": 202,
+      "ep": "/api/auth/signup/company",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200,
+        400
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 203,
+      "ep": "/api/auth/signup/employee",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200,
+        400
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 204,
+      "ep": "/api/auth/login",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200,
+        401
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 205,
+      "ep": "/api/auth/me",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 206,
+      "ep": "/api/auth/refresh",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200,
+        401
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 207,
+      "ep": "/api/auth/saved-filters",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 208,
+      "ep": "/api/auth/saved-filters",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 209,
+      "ep": "/api/auth/saved-filters/del",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 210,
+      "ep": "/api/user/widget-settings",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 211,
+      "ep": "/api/user/widget-settings",
+      "method": "PUT",
+      "http": 200,
+      "expected": [
+        200,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 212,
+      "ep": "/api/auth/users/pending",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 213,
+      "ep": "/api/auth/users",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 214,
+      "ep": "/api/auth/users/approve",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200,
+        400
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 215,
+      "ep": "/api/auth/users/reject",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 216,
+      "ep": "/api/auth/users/update",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        422,
+        404,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 217,
+      "ep": "/api/designations",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 218,
+      "ep": "/api/designations",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 219,
+      "ep": "/api/designations/update",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        422,
+        404,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 220,
+      "ep": "/api/permissions",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 221,
+      "ep": "/api/units",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 225,
+      "ep": "/api/item-categories",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 228,
+      "ep": "/api/item-unit-mappings",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 231,
+      "ep": "/api/item-supplier-mappings",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 234,
+      "ep": "/api/site-party-mappings",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 237,
+      "ep": "/api/expense-categories",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 240,
+      "ep": "/api/vehicles",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 222,
+      "ep": "/api/units",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 226,
+      "ep": "/api/item-categories",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 229,
+      "ep": "/api/item-unit-mappings",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 232,
+      "ep": "/api/item-supplier-mappings",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 235,
+      "ep": "/api/site-party-mappings",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 238,
+      "ep": "/api/expense-categories",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 241,
+      "ep": "/api/vehicles",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty body\u2192422 expected"
+    },
+    {
+      "#": 223,
+      "ep": "/api/units/fake-id",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 227,
+      "ep": "/api/item-categories/fake-id",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 233,
+      "ep": "/api/item-supplier-mappings/fake-id",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 239,
+      "ep": "/api/expense-categories/fake-id",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 224,
+      "ep": "/api/units/fake-id",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 230,
+      "ep": "/api/item-unit-mappings/fake-id",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 236,
+      "ep": "/api/site-party-mappings/fake-id",
+      "method": "DELETE",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id\u2192404 expected"
+    },
+    {
+      "#": 243,
+      "ep": "/api/labour-categories",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 245,
+      "ep": "/api/equipment",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 247,
+      "ep": "/api/cost-centers",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 249,
+      "ep": "/api/hsn-codes",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 251,
+      "ep": "/api/departments",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 253,
+      "ep": "/api/rate-contracts",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 244,
+      "ep": "/api/labour-categories",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 246,
+      "ep": "/api/equipment",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 248,
+      "ep": "/api/cost-centers",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 250,
+      "ep": "/api/hsn-codes",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 252,
+      "ep": "/api/departments",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 254,
+      "ep": "/api/rate-contracts",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 242,
+      "ep": "/api/vehicles/update",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 255,
+      "ep": "/api/smart/items",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 256,
+      "ep": "/api/smart/suppliers",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 257,
+      "ep": "/api/smart/parties",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 258,
+      "ep": "/api/smart/vehicles",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 261,
+      "ep": "/api/smart/rate",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 262,
+      "ep": "/api/smart/expense-categories",
+      "method": "GET",
+      "http": 404,
+      "expected": 200,
+      "frozen": false,
+      "status": "FAIL",
+      "notes": ""
+    },
+    {
+      "#": 259,
+      "ep": "/api/smart/units-for-item",
+      "method": "GET",
+      "http": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 260,
+      "ep": "/api/smart/suppliers-for-item",
+      "method": "GET",
+      "http": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 263,
+      "ep": "/api/challans",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 269,
+      "ep": "/api/bills",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 273,
+      "ep": "/api/payments",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 277,
+      "ep": "/api/expenses",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 281,
+      "ep": "/api/govt-receipts",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 264,
+      "ep": "/api/challans/",
+      "method": "GET",
+      "http": 401,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "FAIL",
+      "notes": "id=fake"
+    },
+    {
+      "#": 270,
+      "ep": "/api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": "id=real"
+    },
+    {
+      "#": 274,
+      "ep": "/api/payments/",
+      "method": "GET",
+      "http": 401,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "id=fake"
+    },
+    {
+      "#": 279,
+      "ep": "/api/expenses/",
+      "method": "GET",
+      "http": 401,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "id=fake"
+    },
+    {
+      "#": 265,
+      "ep": "/api/challans",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422 (no data created)"
+    },
+    {
+      "#": 271,
+      "ep": "/api/bills",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "empty\u2192422 (no data created)"
+    },
+    {
+      "#": 275,
+      "ep": "/api/payments",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "empty\u2192422 (no data created)"
+    },
+    {
+      "#": 278,
+      "ep": "/api/expenses",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "empty\u2192422 (no data created)"
+    },
+    {
+      "#": 282,
+      "ep": "/api/govt-receipts",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "empty\u2192422 (no data created)"
+    },
+    {
+      "#": 266,
+      "ep": "/api/challans/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "fake-id"
+    },
+    {
+      "#": 272,
+      "ep": "/api/bills/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "fake-id"
+    },
+    {
+      "#": 276,
+      "ep": "/api/payments/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "fake-id"
+    },
+    {
+      "#": 280,
+      "ep": "/api/expenses/fake-id",
+      "method": "PUT",
+      "http": 422,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "fake-id"
+    },
+    {
+      "#": 267,
+      "ep": "/api/challans/approve",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 268,
+      "ep": "/api/challans/convert",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 283,
+      "ep": "/api/checking/pending",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 284,
+      "ep": "/api/checking/verify",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        200,
+        404,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 285,
+      "ep": "/api/ledgers/{id}",
+      "method": "GET",
+      "http": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN module"
+    },
+    {
+      "#": 286,
+      "ep": "/api/ledgers/{id}/export",
+      "method": "GET",
+      "http": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN module"
+    },
+    {
+      "#": 287,
+      "ep": "/api/inventory/dashboard",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 288,
+      "ep": "/api/inventory/items-company",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 289,
+      "ep": "/api/inventory/stock",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 294,
+      "ep": "/api/inventory/transfers",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 297,
+      "ep": "/api/inventory/transactions",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 298,
+      "ep": "/api/inventory/reports/valuation",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 299,
+      "ep": "/api/inventory/reports/movement",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 290,
+      "ep": "/api/inventory/stock-ledger-multi",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 291,
+      "ep": "/api/inventory/grn",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 292,
+      "ep": "/api/inventory/consumption",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 293,
+      "ep": "/api/inventory/transfer",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 296,
+      "ep": "/api/inventory/adjustment",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": "empty\u2192422"
+    },
+    {
+      "#": 295,
+      "ep": "/api/inventory/transfer/approve",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 300,
+      "ep": "/api/inventory/stock/reorder",
+      "method": "PUT",
+      "http": 200,
+      "expected": [
+        404,
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 301,
+      "ep": "/api/stock-count/sessions",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 302,
+      "ep": "/api/stock-count/sessions/{id}",
+      "method": "GET",
+      "http": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 303,
+      "ep": "/api/stock-count/sessions",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 304,
+      "ep": "/api/stock-count/approve",
+      "method": "POST",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 305,
+      "ep": "/api/stock-count/site-stock",
+      "method": "GET",
+      "http": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": false,
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "#": 306,
+      "ep": "/api/salary-v2/home-kpis",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 307,
+      "ep": "/api/salary-v2/staff",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN empty\u2192422"
+    },
+    {
+      "#": 308,
+      "ep": "/api/salary-v2/staff/{id}",
+      "method": "GET",
+      "http": 405,
+      "expected": 200,
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "FROZEN list"
+    },
+    {
+      "#": 309,
+      "ep": "/api/salary-v2/staff/put",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 310,
+      "ep": "/api/salary-v2/staff/del",
+      "method": "DELETE",
+      "http": 200,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 311,
+      "ep": "/api/salary-v2/templates",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 312,
+      "ep": "/api/salary-v2/templates",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 313,
+      "ep": "/api/salary-v2/templates/put",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 314,
+      "ep": "/api/salary-v2/templates/del",
+      "method": "DELETE",
+      "http": 200,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 315,
+      "ep": "/api/salary-v2/payroll/run",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 316,
+      "ep": "/api/salary-v2/slips",
+      "method": "GET",
+      "http": 200,
+      "expected": 200,
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 317,
+      "ep": "/api/salary-v2/slips/{id}",
+      "method": "GET",
+      "http": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 318,
+      "ep": "/api/salary-v2/slips/put",
+      "method": "PUT",
+      "http": 404,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 319,
+      "ep": "/api/salary-v2/slips/lock",
+      "method": "POST",
+      "http": 200,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 320,
+      "ep": "/api/salary-v2/slips/unlock",
+      "method": "POST",
+      "http": 200,
+      "expected": [
+        404,
+        422
+      ],
+      "frozen": true,
+      "status": "FAIL",
+      "notes": "FROZEN"
+    },
+    {
+      "#": 321,
+      "ep": "/api/salary-v2/payments",
+      "method": "POST",
+      "http": 422,
+      "expected": [
+        422,
+        200
+      ],
+      "frozen": true,
+      "status": "PASS",
+      "notes": "FROZEN"
+    }
+  ]
+}
