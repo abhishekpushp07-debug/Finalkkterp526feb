@@ -3,14 +3,37 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { billAPI, formatCurrency, formatDate } from '../services/api';
-import { Plus, Filter, Receipt, Eye, Edit, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { Plus, Filter, Receipt, Eye, Edit, ChevronLeft, ChevronRight, Download, Calendar, X } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { ServerSelect } from '../components/ServerSelect';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
+
+const BILL_TYPES = [
+  { value: 'supplier_bill',      label: 'Supplier' },
+  { value: 'subcontractor_bill', label: 'Subcontractor' },
+  { value: 'labour_bill',        label: 'Labour' },
+  { value: 'staff_claim',        label: 'Staff Claim' },
+  { value: 'office_expense',     label: 'Office' },
+  { value: 'site_transfer_bill', label: 'Site Transfer' },
+];
+
+const today = () => new Date().toISOString().slice(0, 10);
+const fyStart = () => {
+  const n = new Date();
+  const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1;
+  return `${y}-04-01`;
+};
+const monthStart = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; };
+
+const DATE_PRESETS = [
+  { label: 'This FY',    get: () => ({ from_date: fyStart(),    to_date: today() }) },
+  { label: 'This Month', get: () => ({ from_date: monthStart(), to_date: today() }) },
+  { label: 'All Time',   get: () => ({ from_date: '',           to_date: '' }) },
+];
 
 const BillsPage = () => {
   const navigate = useNavigate();
@@ -18,7 +41,15 @@ const BillsPage = () => {
   const { hasPermission } = useAuth();
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ site_ids: [], bill_type: '', checked_status: '' });
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [filters, setFilters] = useState({
+    site_ids: [],
+    bill_types: [],
+    checked_status: '',
+    party_id: '',
+    from_date: '',
+    to_date: '',
+  });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -27,9 +58,15 @@ const BillsPage = () => {
   const loadBills = async () => {
     setLoading(true);
     try {
-      const params = { page: pagination.page, limit: pagination.limit, ...filters };
-      if (filters.site_ids.length) params.site_id = filters.site_ids.join(',');
-      delete params.site_ids;
+      const params = { page: pagination.page, limit: pagination.limit };
+      // site_ids → site_id (comma-separated, backend supports)
+      if (filters.site_ids.length)  params.site_id  = filters.site_ids.join(',');
+      // bill_types → bill_type (single value only, backend limitation)
+      if (filters.bill_types.length === 1) params.bill_type = filters.bill_types[0];
+      if (filters.checked_status)   params.checked_status = filters.checked_status;
+      if (filters.party_id)         params.party_id = filters.party_id;
+      if (filters.from_date)        params.from_date = filters.from_date;
+      if (filters.to_date)          params.to_date   = filters.to_date;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await billAPI.getBills(params);
       setBills(response.data.bills || []);
@@ -37,6 +74,19 @@ const BillsPage = () => {
     } catch { toast.error('Failed to load bills'); }
     finally { setLoading(false); }
   };
+
+  const resetFilters = () => {
+    setFilters({ site_ids: [], bill_types: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
+    setPagination(p => ({ ...p, page: 1 }));
+  };
+
+  const activeFilterCount = [
+    filters.site_ids.length > 0,
+    filters.bill_types.length > 0,
+    !!filters.checked_status,
+    !!filters.party_id,
+    !!(filters.from_date || filters.to_date),
+  ].filter(Boolean).length;
 
   const typeLabels = { supplier_bill: 'Supplier', subcontractor_bill: 'Subcontractor', labour_bill: 'Labour', staff_claim: 'Staff Claim', office_expense: 'Office', site_transfer_bill: 'Site Transfer' };
   const typeStyles = { supplier_bill: 'bg-sky-100 text-sky-700', subcontractor_bill: 'bg-pink-100 text-pink-700', labour_bill: 'bg-emerald-100 text-emerald-700', staff_claim: 'bg-yellow-100 text-yellow-700', office_expense: 'bg-slate-100 text-slate-700', site_transfer_bill: 'bg-orange-100 text-orange-700' };
@@ -70,7 +120,8 @@ const BillsPage = () => {
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="bills-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
-        {/* Header */}
+
+        {/* ── Header ── */}
         <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent="#e11d48" shadow="225,29,72">
           <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -79,7 +130,10 @@ const BillsPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Bills</h1>
-                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>Supplier, subcontractor, and labour bills</p>
+                <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>
+                  {pagination.total > 0 ? `${pagination.total} bills` : 'Supplier, subcontractor, and labour bills'}
+                  {activeFilterCount > 0 && <span style={{ color: '#e11d48', fontWeight: 700 }}> · {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''} active</span>}
+                </p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -97,10 +151,12 @@ const BillsPage = () => {
           </div>
         </FloatCard>
 
-        {/* Filters */}
+        {/* ── Filters ── */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '14px 16px' }}>
+            {/* Row 1: Site + Bill Type + Party + Apply */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              {/* Site multi-select */}
               <MultiSelectDropdown
                 options={sites.map(s => ({ value: s.id, label: s.name }))}
                 selected={filters.site_ids}
@@ -108,24 +164,114 @@ const BillsPage = () => {
                 placeholder="All Sites" allLabel="All Sites"
                 data-testid="filter-site"
               />
-              <Select value={filters.bill_type || "all"} onValueChange={v => setFilters(f => ({ ...f, bill_type: v === "all" ? "" : v }))}>
-                <SelectTrigger className="h-9" data-testid="filter-type"><SelectValue placeholder="All Types" /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All Types</SelectItem><SelectItem value="supplier_bill">Supplier</SelectItem><SelectItem value="subcontractor_bill">Subcon</SelectItem><SelectItem value="labour_bill">Labour</SelectItem><SelectItem value="site_transfer_bill">Site Transfer</SelectItem></SelectContent>
-              </Select>
-              <Select value={filters.checked_status || "all"} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === "all" ? "" : v }))}>
-                <SelectTrigger className="h-9" data-testid="filter-checked"><SelectValue placeholder="Check Status" /></SelectTrigger>
-                <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem><SelectItem value="checked">Checked</SelectItem></SelectContent>
-              </Select>
-              <button onClick={loadBills}
+
+              {/* Bill Type multi-select */}
+              <MultiSelectDropdown
+                options={BILL_TYPES}
+                selected={filters.bill_types}
+                onChange={v => setFilters(f => ({ ...f, bill_types: v }))}
+                placeholder="All Types" allLabel="All Types"
+                data-testid="filter-bill-type"
+              />
+
+              {/* Party search (single, typeahead) */}
+              <div className="relative">
+                <ServerSelect
+                  endpoint="/api/masters/smart/parties"
+                  params={{ limit: 80 }}
+                  responseKey="parties"
+                  value={filters.party_id}
+                  onValueChange={v => setFilters(f => ({ ...f, party_id: v }))}
+                  placeholder="All Parties"
+                  testId="filter-party"
+                />
+                {filters.party_id && (
+                  <button onClick={() => setFilters(f => ({ ...f, party_id: '' }))}
+                    className="absolute right-8 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    data-testid="filter-party-clear"
+                    title="Clear party filter">
+                    <X style={{ width: 12, height: 12 }} />
+                  </button>
+                )}
+              </div>
+
+              {/* Checked Status */}
+              <select
+                value={filters.checked_status || 'all'}
+                onChange={e => setFilters(f => ({ ...f, checked_status: e.target.value === 'all' ? '' : e.target.value }))}
+                data-testid="filter-checked"
+                style={{ height: 36, paddingLeft: 10, paddingRight: 10, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', color: '#334155', outline: 'none', cursor: 'pointer' }}
+              >
+                <option value="all">All Status</option>
+                <option value="unchecked">Unchecked</option>
+                <option value="checked">Checked</option>
+              </select>
+
+              {/* Advanced toggle */}
+              <button
+                onClick={() => setFiltersExpanded(e => !e)}
+                data-testid="toggle-advanced-filters"
+                style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: filtersExpanded ? 'rgba(124,58,237,0.08)' : 'transparent', border: '1px solid rgba(124,58,237,0.2)' }}>
+                <Calendar style={{ width: 12, height: 12 }} />Date {filtersExpanded ? '▲' : '▼'}
+              </button>
+
+              <button onClick={() => { loadBills(); setPagination(p => ({ ...p, page: 1 })); }}
+                data-testid="apply-filters-btn"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)' }}>
                 <Filter style={{ width: 13, height: 13 }} />Apply
               </button>
-              <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
             </div>
+
+            {/* Row 2: Advanced date filters */}
+            {filtersExpanded && (
+              <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                {/* Date presets */}
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {DATE_PRESETS.map(p => {
+                    const preset = p.get();
+                    const active = filters.from_date === preset.from_date && filters.to_date === preset.to_date;
+                    return (
+                      <button key={p.label} onClick={() => setFilters(f => ({ ...f, ...preset }))}
+                        data-testid={`date-preset-${p.label.replace(' ', '-').toLowerCase()}`}
+                        style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', background: active ? '#7c3aed' : '#f1f5f9', color: active ? '#fff' : '#64748b', border: 'none' }}>
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {/* Custom date inputs */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>From</label>
+                  <input type="date" value={filters.from_date} onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))}
+                    data-testid="filter-from-date"
+                    style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+                  <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>To</label>
+                  <input type="date" value={filters.to_date} onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))}
+                    data-testid="filter-to-date"
+                    style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+                </div>
+                {/* Reset */}
+                {activeFilterCount > 0 && (
+                  <button onClick={resetFilters} data-testid="reset-filters-btn"
+                    style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', background: 'rgba(225,29,72,0.08)', color: '#e11d48', border: 'none' }}>
+                    Reset All
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Multiple bill types note */}
+            {filters.bill_types.length > 1 && (
+              <p style={{ fontSize: 9, color: '#f59e0b', marginTop: 6, fontWeight: 600 }}>
+                Multiple types selected — showing all bills (select one type to filter)
+              </p>
+            )}
           </div>
         </FloatCard>
 
-        {/* Table */}
+        <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
+
+        {/* ── Table ── */}
         {loading ? <SkeletonTable rows={8} cols={6} /> : (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#e11d48" shadow="225,29,72">
             <ResponsiveTable columns={columns} data={bills} testIdPrefix="bills" emptyMessage="No bills found"
