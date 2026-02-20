@@ -31,7 +31,7 @@ const StockCountPage = () => {
   const [view, setView] = useState('list'); // list | create | detail
   const [selectedSession, setSelectedSession] = useState(null);
   const [filterStatus, setFilterStatus] = useState('all');
-  const [filterSite, setFilterSite] = useState('all');
+  const [filterSite, setFilterSite] = useState('');  // '' = all sites
 
   // Create form state
   const [formSiteId, setFormSiteId] = useState('');
