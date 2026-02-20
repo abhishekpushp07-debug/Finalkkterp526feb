@@ -40,16 +40,15 @@ const InventoryDashboardPage = () => {
   if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
 
   return (
-    <div className="space-y-6 animate-slide-in">
+    <div className="space-y-6" data-testid="inventory-dashboard">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800" data-testid="inventory-title">Inventory Management</h1>
           <p className="text-slate-500 mt-1">Multi-site stock tracking and control</p>
         </div>
-        <Select value={siteFilter || "all"} onValueChange={(v) => setSiteFilter(v === "all" ? "" : v)}>
-          <SelectTrigger className="w-56"><SelectValue placeholder="All Sites" /></SelectTrigger>
-          <SelectContent><SelectItem value="all">All Sites</SelectItem>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-        </Select>
+        <div style={{ minWidth: 200 }}>
+          <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={siteFilter ? [siteFilter] : []} onChange={v => setSiteFilter(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
+        </div>
       </div>
 
       {/* Summary Cards */}
