@@ -1,0 +1,198 @@
+# REPORT CANONICAL MAP — Batch 2 (endpoints 11-20)
+# People C1-C5 + Company D1-D5
+# Version: 2.0.0
+# Absolute Rule: DO NOT modify a report without an entry here.
+
+version: "2.0.0"
+batch: 2
+endpoints: 11-20
+
+reports:
+
+  - id: 11
+    endpoint: "/api/simple-reports/people/party-summary"
+    func: "c1_party_summary"
+    canonical_metrics_used:
+      - canonical_bills          # grand_total per party, excl site_transfer_bill
+      - canonical_payments
+      - canonical_party_outstanding  # due = bills - paid + opening_balance
+    exclusions:
+      - site_transfer_bill       # MISMATCH: not excluded before fix
+    breakdown_required:
+      - tiles.total_bills == SUM(table[*].bills)
+      - tiles.total_due == SUM(table[*].due)
+    basis: accrual
+    amount_field: grand_total
+    opening_balance: included
+    site_transfer_excluded: false_before_fix
+    status: MISMATCH_FIXED
+    flag: "C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2 [DISABLED]"
+    fix: "Added bill_type != site_transfer_bill when flag enabled"
+
+  - id: 12
+    endpoint: "/api/simple-reports/people/transactions"
+    func: "c2_party_transactions"
+    canonical_metrics_used:
+      - canonical_bills
+      - canonical_payments
+    exclusions: []
+    breakdown_required:
+      - register list (no total to reconcile)
+    basis: mixed
+    amount_field: grand_total
+    site_transfer_excluded: false  # register shows all — user confirmed OK (same as A2)
+    status: MATCH
+    flag: null
+
+  - id: 13
+    endpoint: "/api/simple-reports/people/staff-advance"
+    func: "c3_staff_advance"
+    canonical_metrics_used:
+      - canonical_salary         # salary_payments (FROZEN, read-only)
+    exclusions:
+      - payments_salary_type     # BANNED: old source
+    breakdown_required:
+      - tiles.total_salary == SUM(table[*].salary_paid)
+    basis: cash
+    amount_field: salary_payments.amount
+    site_transfer_excluded: N/A
+    status: MATCH
+    note: "Uses salary_payments collection (canonical). FROZEN module read-only."
+
+  - id: 14
+    endpoint: "/api/simple-reports/people/labour-subcontract"
+    func: "c4_labour_subcontract"
+    canonical_metrics_used:
+      - canonical_bills
+      - canonical_payments
+      - canonical_party_outstanding
+    exclusions:
+      - site_transfer_bill
+    breakdown_required:
+      - table[*].due = bills - paid + opening_balance
+    basis: accrual
+    amount_field: grand_total
+    opening_balance: included
+    site_transfer_excluded: false_before_fix
+    status: MISMATCH_FIXED
+    flag: "C4_LABOUR_EXCLUDE_TRANSFERS_V2 [DISABLED]"
+
+  - id: 15
+    endpoint: "/api/simple-reports/people/lender-interest"
+    func: "c5_lender_interest"
+    canonical_metrics_used:
+      - canonical_interest        # loan_schedule_v2 (FROZEN, read-only)
+    exclusions:
+      - interest_entries          # BANNED (orphaned)
+      - db.loans                  # BANNED (use loans_v2)
+    breakdown_required:
+      - tiles.total_interest_due == SUM(table[*].interest_due)
+    basis: accrual
+    amount_field: loan_schedule_v2.interest_due_final
+    site_transfer_excluded: N/A
+    status: MATCH
+    note: "Already fixed in previous session. Uses loans_v2 + loan_schedule_v2."
+
+  - id: 16
+    endpoint: "/api/simple-reports/company/money-summary"
+    func: "d1_company_money_summary"
+    canonical_metrics_used:
+      - canonical_net_receipts
+      - canonical_bills
+      - canonical_payments
+    exclusions:
+      - site_transfer_bill        # MISMATCH: total_due included transfer bills
+    breakdown_required:
+      - tiles.total_received == SUM(table[*].received)
+      - tiles.total_due == SUM(external bills) - SUM(payments)
+    basis: mixed
+    amount_field: grand_total
+    site_transfer_excluded: false_before_fix
+    status: MISMATCH_FIXED
+    flag: "D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2 [DISABLED]"
+
+  - id: 17
+    endpoint: "/api/simple-reports/company/gross-profit"
+    func: "d2_gross_profit"
+    canonical_metrics_used:
+      - calculate_profit_by_site  # profit_engine
+    exclusions:
+      - site_transfer_bill        # handled inside profit_engine
+    breakdown_required:
+      - tiles.gross_profit == tiles.revenue - tiles.direct_cost
+    basis: accrual
+    amount_field: profit_engine
+    status: MATCH
+    note: "Uses calculate_profit_by_site. All exclusions inside profit_engine."
+
+  - id: 18
+    endpoint: "/api/simple-reports/company/net-profit"
+    func: "d3_net_profit"
+    canonical_metrics_used:
+      - calculate_profit          # profit_engine (THE GOLD STANDARD)
+      - canonical_interest        # loan_schedule_v2
+      - canonical_salary          # salary_payments
+    exclusions:
+      - site_transfer_bill
+      - interest_entries
+    breakdown_required:
+      - tiles.net_profit == tiles.gross_profit + other_income - tiles.interest
+      - debug.reconciliation.diff == 0
+    basis: accrual
+    amount_field: profit_engine
+    debug_supported: true
+    status: MATCH
+    note: "Gold standard. Already has debug=1 support."
+
+  - id: 19
+    endpoint: "/api/simple-reports/company/where-money-went"
+    func: "d4_where_money_went"
+    canonical_metrics_used:
+      - canonical_bills           # ALL bill types shown with labels
+      - canonical_daily_kharch    # expenses WHERE != salary
+      - canonical_salary          # salary_payments (canonical)
+      - canonical_roznamcha
+      - canonical_p2_commission
+      - canonical_bg_charges
+      - canonical_interest
+    exclusions:
+      - expense_type_salary       # DK excludes salary
+    breakdown_required:
+      - tiles.grand_total == SUM(table[*].amount)
+    basis: mixed
+    amount_field: grand_total
+    site_transfer_excluded: false  # INTENTIONAL: shown as 'Site Transfers (Internal)' label
+    status: MATCH
+    note: |
+      site_transfer_bill intentionally shown as labeled row 'Site Transfers (Internal)'.
+      This is a breakdown report — showing all cost categories is correct.
+      salary_payments is canonical salary source.
+
+  - id: 20
+    endpoint: "/api/simple-reports/company/cashflow"
+    func: "d5_cashflow"
+    canonical_metrics_used:
+      - canonical_net_receipts
+      - canonical_other_income
+      - canonical_payments
+      - canonical_salary
+      - canonical_daily_kharch
+      - canonical_roznamcha
+      - canonical_bg_charges
+    exclusions:
+      - expense_type_salary       # DK excludes salary
+    breakdown_required:
+      - tiles.net_cash == tiles.money_in - tiles.money_out
+      - money_out == pay_out + sal_out + dk_out + roz_out + bg_out
+    basis: cash
+    site_transfer_excluded: N/A  # no bills fetched
+    status: MATCH
+    note: "Cash-only report. No bill_type issues. All canonical sources correct."
+
+batch_2_summary:
+  total: 10
+  status_counts:
+    MATCH: 7      # C2, C3, C5, D2, D3, D4, D5
+    MISMATCH_FIXED: 3  # C1, C4, D1
+  flags_added: 3
+  ambiguous: 0

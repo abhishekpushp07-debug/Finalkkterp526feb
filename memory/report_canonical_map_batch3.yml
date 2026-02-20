@@ -1,0 +1,157 @@
+# REPORT CANONICAL MAP — Batch 3 (endpoints 21-30)
+# Payments E1-E5 + 40-Point Analysis + Full Reports R1-R4
+# Version: 2.0.0
+
+version: "2.0.0"
+batch: 3
+endpoints: 21-30
+
+reports:
+
+  - id: 21
+    endpoint: "/api/simple-reports/payments/summary"
+    func: "e1_payment_summary"
+    canonical_metrics_used:
+      - canonical_payments
+    exclusions: []
+    breakdown_required:
+      - tiles.total_paid == SUM(table[*].amount)
+      - tiles.bank_paid + tiles.cash_paid == tiles.total_paid
+    basis: cash
+    site_transfer_excluded: N/A  # payments collection only
+    status: MATCH
+
+  - id: 22
+    endpoint: "/api/simple-reports/payments/by-bank"
+    func: "e2_by_bank"
+    canonical_metrics_used:
+      - canonical_payments
+    exclusions: []
+    breakdown_required:
+      - per_bank: paid total
+    basis: cash
+    site_transfer_excluded: N/A
+    status: MATCH
+
+  - id: 23
+    endpoint: "/api/simple-reports/payments/by-party-type"
+    func: "e3_by_party_type"
+    canonical_metrics_used:
+      - canonical_payments
+    exclusions: []
+    breakdown_required:
+      - SUM(table[*].paid) == SUM(all payments)
+    basis: cash
+    site_transfer_excluded: N/A
+    status: MATCH
+
+  - id: 24
+    endpoint: "/api/simple-reports/payments/due-vs-paid"
+    func: "e4_due_vs_paid"
+    canonical_metrics_used:
+      - canonical_bills
+      - canonical_payments
+      - canonical_party_outstanding
+    exclusions:
+      - site_transfer_bill       # MISMATCH: not excluded before fix
+    breakdown_required:
+      - tiles.total_due == SUM(table[*].due)
+      - tiles.total_paid == SUM(table[*].paid_period)
+    basis: accrual
+    amount_field: grand_total
+    opening_balance: included
+    site_transfer_excluded: false_before_fix
+    status: MISMATCH_FIXED
+    flag: "E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2 [DISABLED]"
+
+  - id: 25
+    endpoint: "/api/simple-reports/payments/recent"
+    func: "e5_recent_payments"
+    canonical_metrics_used:
+      - canonical_payments
+    exclusions: []
+    breakdown_required:
+      - list only (register)
+    basis: cash
+    site_transfer_excluded: N/A
+    status: MATCH
+
+  - id: 26
+    endpoint: "/api/simple-reports/company/detailed-analysis"
+    func: "company_detailed_analysis"
+    canonical_metrics_used:
+      - calculate_profit          # profit_engine
+      - calculate_profit_by_site  # profit_engine
+    exclusions:
+      - site_transfer_bill        # inside profit_engine
+    breakdown_required:
+      - kpis list (40 KPIs)
+      - site_summary table
+    basis: accrual
+    status: MATCH
+    note: "Uses profit_engine. All canonical sources inside profit_engine."
+
+  - id: 27
+    endpoint: "/api/reports/financial/summary"
+    func: "financial_summary"
+    file: "reports_comprehensive.py"
+    canonical_metrics_used:
+      - calculate_profit          # profit_engine
+    exclusions:
+      - site_transfer_bill
+    breakdown_required:
+      - overview.net_profit from profit_engine
+    basis: accrual
+    status: MATCH
+
+  - id: 28
+    endpoint: "/api/reports/financial/bills-analysis"
+    func: "bills_analysis"
+    file: "reports_comprehensive.py"
+    canonical_metrics_used:
+      - canonical_bills
+      - canonical_transfer_bills
+    exclusions:
+      - site_transfer_bill        # shown separately as internal_transfers
+    breakdown_required:
+      - external_bills_total + internal_transfers == ALL bills.grand_total
+    basis: accrual
+    amount_field: grand_total
+    site_transfer_excluded: true  # already fixed in previous session
+    status: MATCH
+    flags: ["BILLS_ANALYSIS_GRAND_TOTAL_V2"]
+
+  - id: 29
+    endpoint: "/api/reports/financial/payments-analysis"
+    func: "payments_analysis"
+    file: "reports_comprehensive.py"
+    canonical_metrics_used:
+      - canonical_payments
+    exclusions: []
+    breakdown_required:
+      - summary.total_amount == SUM(all payments)
+    basis: cash
+    site_transfer_excluded: N/A
+    status: MATCH
+
+  - id: 30
+    endpoint: "/api/reports/financial/receipts-analysis"
+    func: "receipts_analysis"
+    file: "reports_comprehensive.py"
+    canonical_metrics_used:
+      - canonical_net_receipts
+    exclusions: []
+    breakdown_required:
+      - summary.net_amount == canonical.net_receipts
+      - summary.gross - deductions == net
+    basis: cash
+    site_transfer_excluded: N/A
+    status: MATCH
+
+batch_3_summary:
+  total: 10
+  status_counts:
+    MATCH: 9      # E1, E2, E3, E5, 40pt, R1, R2, R3, R4
+    MISMATCH_FIXED: 1  # E4
+  flags_added: 1
+  ambiguous: 0
