@@ -7,54 +7,25 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
+import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import axios from 'axios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) => {
-  const [search, setSearch] = useState('');
-  const [open, setOpen] = useState(false);
-  const filtered = options.filter(o => o.label.toLowerCase().includes(search.toLowerCase()));
-  const selected = value || [];
-  const toggle = (id) => {
-    const next = selected.includes(id) ? selected.filter(v => v !== id) : [...selected, id];
-    onChange(next);
-  };
-  return (
-    <div className="relative">
-      <label className="text-xs text-slate-500 block mb-1">{label}</label>
-      <button type="button" onClick={() => setOpen(!open)} className="w-full h-9 px-3 text-left text-sm border rounded-md bg-white flex items-center justify-between" data-testid={`filter-${label.toLowerCase().replace(/\s+/g,'-')}`}>
-        <span className="truncate text-slate-700">{selected.length === 0 ? placeholder : `${selected.length} selected`}</span>
-        <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`} />
-      </button>
-      {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-56 overflow-hidden">
-          <div className="p-2 border-b"><Input className="h-7 text-xs" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} /></div>
-          <div className="overflow-y-auto max-h-44 p-1">
-            {selected.length > 0 && <button onClick={() => onChange([])} className="text-xs text-sky-600 px-2 py-1 hover:bg-sky-50 w-full text-left rounded">Clear all</button>}
-            {filtered.map(o => (
-              <label key={o.value} className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 rounded cursor-pointer text-sm">
-                <input type="checkbox" checked={selected.includes(o.value)} onChange={() => toggle(o.value)} className="rounded border-slate-300" />
-                <span className="truncate">{o.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
+const PAL = PALETTE[2]; // orange/amber for expenses
 
 const Tile = ({ label, value, isCurrency = true }) => (
-  <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`tile-${label.toLowerCase().replace(/\s+/g, '-')}`}>
-    <p className="text-xs text-slate-500 uppercase tracking-wide font-medium">{label}</p>
-    <p className="text-lg font-bold text-slate-900 mt-1">{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
-  </div>
+  <FloatCard bg={PAL.bg} accent={PAL.accent} shadow={PAL.shadow}>
+    <div style={{ padding: '12px 14px' }} data-testid={`tile-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+      <p style={{ fontSize: 9, color: PAL.accent, textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 800, margin: '0 0 4px' }}>{label}</p>
+      <p style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
+    </div>
+  </FloatCard>
 );
 
 const DataTable = ({ data, maxRows = 30 }) => {
