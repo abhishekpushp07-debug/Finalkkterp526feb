@@ -64,6 +64,8 @@ FLAG_REGISTRY: dict = {
     # ── Batch 7-9 Fixes: Legacy PDF export (default DISABLED) ───────────────────
     "LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2": ("DISABLED", "Legacy PDF bill-register export: per-bill and TOTAL use grand_total", "2025-12-01"),
     "REPORT_CANONICAL_V2_GLOBAL":            ("DISABLED", "Global kill switch: if DISABLED, ALL canonical v2 changes fall back to old behavior", "2025-12-01"),
+    # ── Batch 13-15 Fix ────────────────────────────────────────────────────────
+    "PROFIT_SETTINGS_RECONCILIATION_SAFE_V2":("ENABLED",  "profit-settings/reconciliation: .get('diagnostic',{}) instead of KeyError→520", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 }
