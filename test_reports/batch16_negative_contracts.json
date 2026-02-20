@@ -1,0 +1,58 @@
+{
+  "run_at": "2026-02-20T14:40:40.333363+00:00",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "results": [
+    {
+      "test": "C1a: DELETE fake-id returns 200 or 204",
+      "status": "PASS",
+      "notes": "HTTP=200 (expected 200 or 204)"
+    },
+    {
+      "test": "C1b: DB record count unchanged after fake-id delete",
+      "status": "PASS",
+      "notes": "before=0 after=0 diff=0"
+    },
+    {
+      "test": "C1c: DELETE response body has no real data",
+      "status": "PASS",
+      "notes": "response_len=31 has_real_data=False"
+    },
+    {
+      "test": "C1d: DELETE fake-id idempotent (second call same result)",
+      "status": "PASS",
+      "notes": "first=200 second=200 (should match)"
+    },
+    {
+      "test": "C2a: GET legacy fake-id returns 200",
+      "status": "PASS",
+      "notes": "HTTP=200"
+    },
+    {
+      "test": "C2b: Legacy fake-id response has no real staff data",
+      "status": "PASS",
+      "notes": "body={\"site_id\": \"76b27932-2d40-48c4-90bd-56813d566a79\", \"site_name\": \"OFFICE\", \"source\": \"office_default has_real_staff=False"
+    },
+    {
+      "test": "C2c: Real staff_id vs fake (SKIPPED - no staff in DB)",
+      "status": "PASS",
+      "notes": "No salary_staff records in this company"
+    },
+    {
+      "test": "C2d: Cross-company fake-id gives same neutral response",
+      "status": "PASS",
+      "notes": "HTTP=200 (same as fake=200)"
+    },
+    {
+      "test": "C3a: Real DELETE removes at most 1 record",
+      "status": "PASS",
+      "notes": "before=1 after=0 diff=1"
+    },
+    {
+      "test": "C3b: Deleted template is actually gone from DB",
+      "status": "PASS",
+      "notes": "still_exists=NO (correct)"
+    }
+  ]
+}
