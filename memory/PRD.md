@@ -9,8 +9,9 @@
 ### Core ERP — Complete
 Bills, Challans, Payments, Expenses, Govt Receipts, Inventory, P2, Roznamcha, Loans, Staff Advances, Checking, Reports
 
-### Work Programme V2 — Complete
-Stage-month planning, material planning, 10 reports
+### Work Programme V2 — Complete + FROZEN
+Stage-month planning, material planning, 13 reports (10 original + 3 stage-inventory)
+**Status: TIER-1 FROZEN** — Both `work_programme.py` and `work_programme_reports.py` are locked with SHA256 checksum verification.
 
 ### Site-to-Site Transfer — Complete
 Source stock picker, company-wide rate, depreciation/appreciation, accounting entries, WP stage enforcement, 10 reports + 8 KPI dashboard
@@ -18,42 +19,45 @@ Source stock picker, company-wide rate, depreciation/appreciation, accounting en
 ### Salary Module V2 — Complete (Feb 2026)
 Staff Master (site allocation %), Payroll Run, Salary Slips (editable), Payments (partial), Staff Ledger, 6 Reports
 
-### Multi-select Dropdowns — Phase 2 Complete (Feb 2026)
-- Reusable `MultiSelectDropdown` component with Search + "Select All" + checkboxes
-- Applied to: **Bills, Challans, Payments, Expenses, Checking** page site filters
-- Backend updated: comma-separated `site_id` support on all list endpoints
-- **Remaining pages for Phase 3+**: See dropdown_inventory.json for full phased plan
+### UI Theme + Multi-select Migration — Complete (Feb 2026)
+- 83+ pages migrated to FloatCard-based theme with theme-tokens.css
+- Portal-based MultiSelectDropdown globally fixed
+- ReportShell + ReportFilterPanel standardized across all report pages
 
-### UI Theme + Multi-select Migration — Phase 0 Complete (Feb 2026)
-- Feature flags: `/app/frontend/src/utils/featureFlags.js` (FF_UI_THEME_V1, FF_MULTISELECT_V1 + per-module flags)
-- Theme tokens skeleton: `/app/frontend/src/styles/theme-tokens.css` (CSS variables, imported in index.css)
-- Full dropdown inventory: `/app/memory/dropdown_inventory.json` (47 entries + metadata)
-- Exemptions register: `/app/memory/dropdown_exemptions.md` (80 exempt form fields documented)
+### CI/CD Guard System — Complete (Feb 2026)
+- Two-tier freeze policy (freeze_policy.yml)
+- ci_frozen_guard: Tier-1 backend frozen files
+- ui_contract_guard: Tier-2 UI page data contracts locked
+- report_shell_guard: Report page UI consistency enforced
+- canonical_integrity_gate: Master gate — **44/44 checks passing**
 
-### UI Theme — Phase 1 Complete (Feb 2026) — Dashboard
-- `FF_THEME_DASHBOARD_V1 = true` enabled
-- DashboardPage wired to CSS token variables (T object) — visual parity confirmed, zero regression
-- UI Smoke tests: `tests/ui_smoke_phase1.py` — 17/17 PASS (5 priority areas + visual snapshots)
-- Multi-select verified: Sites (5 checkboxes), Party Types — Select All, single, multi, reset all PASS
-- All gates PASS: ci_frozen_guard ✅ | route_drift (UNCOVERED=0) ✅ | T1 14/14 ✅ | T3 26/26 ✅ | T4 79/79 ✅ | canonical_integrity 40/40 ✅
-### UI Theme — Phase 2 Complete (Feb 2026) — Ledgers
-- Two-tier freeze policy: `/app/backend/freeze_policy.yml`
-- `ci_frozen_guard.py` v2: Tier-1 backend-only frozen, Tier-2 UI-guarded (4 frontend pages)
-- `ui_contract_guard.py`: NEW — locks API endpoints/methods/params of Tier-2 pages; FAIL on any contract change
-- Baseline: `ui_contract_baseline.json` — 4 pages, hashes locked
-- `canonical_integrity_gate.py` extended: CHECK 2b added (ui_contract_guard), now 41/41
-- `FF_THEME_LEDGERS_V1 = true` — LedgersPage wired to CSS tokens, visual parity confirmed
-- UI Smoke Phase 2: `tests/ui_smoke_phase2.py` — 15/15 PASS
-- All gates PASS: frozen ✅ | ui_contract (4/4) ✅ | canonical_integrity (41/41) ✅ | T1 14/14 ✅ | T3 26/26 ✅ | T4 79/79 ✅
-- **Next:** Phase 3 — Govt Receipts theme + multi-select
+### WP Read-Only Documentation — Complete (Feb 2026)
+- **WP_READONLY_REFERENCE.md**: 869-line comprehensive read-only reference for app agents
+- **WP_APP_GUIDE.md**: Full development guide with workflow
+- **WP_SAMPLE_RESPONSES.json**: All sample API responses
+- **WORK_PROGRAMME_PLAN.md**: Original planning document
+- API endpoints: GET /api/docs/wp-readonly-reference, /api/docs/wp-guide, /api/docs/wp-samples
+- WP backend files added to Tier-1 frozen + SHA256 checksum verification
+
+## Protection Layers for WP Module
+1. **Tier-1 Frozen**: work_programme.py and work_programme_reports.py in freeze_policy.yml
+2. **SHA256 Checksum**: Both files checksummed in canonical_integrity_gate.py
+3. **Git Diff Guard**: Any modification detected in git diff will fail CI
+4. **Documentation**: ABSOLUTE RULES clearly state NO modifications allowed
+5. **CI Gate**: 44/44 checks must pass before any deployment
 
 ## Prioritized Backlog
 
-### P0 (In Progress)
-- Multi-select Phase 5: Apply to remaining pages (Checking, Budget, BGPage, FDPage etc.)
+### P0 (Completed)
+- WP Read-Only Documentation + Freeze Lock
 
 ### P1
-- Mobile optimization, CI pipeline
+- Final Filter Logic Audit on reports
+- Mobile optimization
+- Configure nightly CI pipeline
 
 ### P2
-- CEO Dashboard, Saved Filters, Audit trail UI, Session rotation security
+- CEO Dashboard ("Site Pe" Project)
+- Saved Filters/Views feature
+- Enhanced audit trail UI
+- Session rotation security
