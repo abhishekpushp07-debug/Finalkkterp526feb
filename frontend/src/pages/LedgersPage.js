@@ -4,7 +4,7 @@ import { ledgerAPI, formatCurrency, formatDate } from '../services/api';
 import {
   BookOpen, Search, ArrowUpRight, ArrowDownRight, Loader2,
   FileSpreadsheet, FileText, Filter, CalendarDays, X, TrendingUp, TrendingDown,
-  ChevronRight, MapPin
+  ChevronRight, MapPin, Heart
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';

@@ -9,6 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const PaymentDetailPage = () => {
