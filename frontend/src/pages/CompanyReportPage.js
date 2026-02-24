@@ -1566,6 +1566,8 @@ const CompanyReportPage = () => {
   }, [filterSites, filterFrom, filterTo]);
 
   useEffect(() => { fetchData([], '', ''); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const exportCSV = () => {
     if (!data) return;
     const headers = ['#','Site','Bill Value','Payments','Other Cost','Transfer Net','Total Cost','Gross Recv','Income Src','Cheque','Retention','Status'];
     const rows = data.site_table.map(s => {
