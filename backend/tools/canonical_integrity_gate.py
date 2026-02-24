@@ -60,6 +60,7 @@ def check_git_diff(n_commits=20):
         "routers/p2.py",          "routers/roznamcha.py",
         "routers/site_transfers.py","routers/other_expenses.py",
         "routers/real_stock_status.py",
+        "routers/work_programme.py", "routers/work_programme_reports.py",
     ]
 
     violations = [f for f in changed
