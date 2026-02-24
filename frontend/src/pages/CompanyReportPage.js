@@ -1868,6 +1868,41 @@ const CompanyReportPage = () => {
           </div>
         </FloatCard>
 
+        {/* ── Advanced Filters: Site + Date ──────────────────────────── */}
+        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
+          <div style={{ padding: '12px 16px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
+              <div style={{ minWidth: 200 }}>
+                <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Site Filter</label>
+                <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filterSites} onChange={setFilterSites} placeholder="All Sites" allLabel="All Sites" data-testid="company-filter-site" />
+              </div>
+              <button onClick={() => setDateExpanded(e => !e)} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: dateExpanded ? 'rgba(124,58,237,0.08)' : 'transparent', border: '1px solid rgba(124,58,237,0.2)', alignSelf: 'flex-end' }}>
+                <CalIcon style={{ width: 12, height: 12 }} />Date {dateExpanded ? '▲' : '▼'}
+              </button>
+              <button onClick={() => fetchData(filterSites, filterFrom, filterTo)} data-testid="company-apply-filters" style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)', alignSelf: 'flex-end' }}>
+                <Filter style={{ width: 13, height: 13 }} />Apply
+              </button>
+            </div>
+            {dateExpanded && (
+              <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #f1f5f9', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {DATE_PRESETS.map(p => {
+                    const active = filterFrom === p.from && filterTo === p.to;
+                    return (<button key={p.label} onClick={() => { setFilterFrom(p.from); setFilterTo(p.to); }} style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', border: 'none', background: active ? '#7c3aed' : '#f1f5f9', color: active ? '#fff' : '#64748b' }}>{p.label}</button>);
+                  })}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>From</label>
+                  <input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)} data-testid="company-filter-from" style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+                  <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>To</label>
+                  <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} data-testid="company-filter-to" style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+                </div>
+                <button onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); fetchData([], '', ''); }} style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', border: 'none', background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Reset</button>
+              </div>
+            )}
+          </div>
+        </FloatCard>
+
         {/* ═══ PART A — 40-Point KPI CARDS ════════════════════════════ */}
         <div>
           <Label text="Part A · 40-Point Analysis" />
