@@ -110,11 +110,25 @@ const PaymentFormPage = () => {
     if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
     setLoading(true);
     try {
+      let entityId = id;
       if (isEdit) { await paymentAPI.updatePayment(id, formData); toast.success('Payment updated!'); }
-      else { await paymentAPI.createPayment(formData); toast.success('Payment created!'); }
+      else {
+        const res = await paymentAPI.createPayment(formData);
+        entityId = res.data?.payment?.id || res.data?.id;
+        toast.success('Payment created!');
+      }
+
+      if (queuedFiles.length > 0 && entityId) {
+        setUploadProgress({ current: 0, total: queuedFiles.length });
+        const result = await uploadQueuedFiles('payments', entityId, queuedFiles, (cur, tot) => {
+          setUploadProgress({ current: cur, total: tot });
+        });
+        if (result.failed > 0) toast.warning(`${result.success} photos uploaded, ${result.failed} failed`);
+        else if (result.success > 0) toast.success(`${result.success} photos attached`);
+      }
       navigate('/payments');
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setUploadProgress(null); }
   };
 
   if (loadingData) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
