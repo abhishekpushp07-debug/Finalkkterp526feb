@@ -152,40 +152,40 @@ const SimpleReportsPage = () => {
   const ptOptions = paymentTypes.map(p => ({ value: p.code, label: p.name }));
   const partyTypeOpts = [{ value: 'supplier', label: 'Supplier' }, { value: 'subcontractor', label: 'Subcontractor' }, { value: 'labour_contractor', label: 'Labour' }, { value: 'staff', label: 'Staff' }, { value: 'lender', label: 'Lender' }];
 
-  // Section-specific filters
+  // Section-specific EXTRA filters (site + date handled by ReportFilterPanel above)
   const getFiltersForSection = () => {
     if (!section) return null;
     const sid = section.id;
-    const common = (
-      <>
-        <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-36" value={filters.date_from} onChange={e => setFilters(f => ({...f, date_from: e.target.value}))} /></div>
-        <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-36" value={filters.date_to} onChange={e => setFilters(f => ({...f, date_to: e.target.value}))} /></div>
-      </>
-    );
-    const siteFilter = <MultiSelect label="Sites" options={siteOptions} value={filters.site_ids} onChange={v => setFilters(f => ({...f, site_ids: v}))} />;
     const checkedFilter = (
-      <div>
-        <label className="text-xs text-slate-500 block mb-1">Status</label>
+      <div style={{ minWidth: 130 }}>
+        <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
         <Select value={filters.checked} onValueChange={v => setFilters(f => ({...f, checked: v}))}>
-          <SelectTrigger className="h-9 w-32"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-9 w-32" data-testid="filter-checked"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="checked">Checked</SelectItem><SelectItem value="unchecked">Unchecked</SelectItem></SelectContent>
         </Select>
       </div>
     );
-
-    if (sid === 'suppliers') return <>{common}{siteFilter}<MultiSelect label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} /><MultiSelect label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} />{checkedFilter}</>;
-    if (sid === 'sites') return <>{common}{siteFilter}<MultiSelect label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} />{checkedFilter}</>;
-    if (sid === 'people') return <>{common}<MultiSelect label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} /><MultiSelect label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} />{siteFilter}{checkedFilter}</>;
-    if (sid === 'company') return <>{common}{siteFilter}{checkedFilter}</>;
-    if (sid === 'payments') return <>{common}{siteFilter}<MultiSelect label="Payment Types" options={ptOptions} value={filters.payment_types} onChange={v => setFilters(f => ({...f, payment_types: v}))} /><MultiSelect label="Party Types" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} /><MultiSelect label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} /><MultiSelect label="Banks" options={bankOptions} value={filters.bank_ids} onChange={v => setFilters(f => ({...f, bank_ids: v}))} />{checkedFilter}{report?.id === 'recent' && (
-        <div><label className="text-xs text-slate-500 block mb-1">Show</label>
+    if (sid === 'suppliers') return <><MSD label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} testId="filter-suppliers" placeholder="Suppliers" /><MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items" placeholder="Items" />{checkedFilter}</>;
+    if (sid === 'sites') return <><MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items-sites" placeholder="Items" />{checkedFilter}</>;
+    if (sid === 'people') return <><MSD label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-type" placeholder="Party Types" /><MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties" placeholder="Parties" />{checkedFilter}</>;
+    if (sid === 'company') return <>{checkedFilter}</>;
+    if (sid === 'payments') return <>
+      <MSD label="Payment Types" options={ptOptions} value={filters.payment_types} onChange={v => setFilters(f => ({...f, payment_types: v}))} testId="filter-payment-types" placeholder="Payment Types" />
+      <MSD label="Party Types" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-types" placeholder="Party Types" />
+      <MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties-pay" placeholder="Parties" />
+      <MSD label="Banks" options={bankOptions} value={filters.bank_ids} onChange={v => setFilters(f => ({...f, bank_ids: v}))} testId="filter-banks" placeholder="Banks" />
+      {checkedFilter}
+      {report?.id === 'recent' && (
+        <div style={{ minWidth: 100 }}>
+          <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Show</label>
           <Select value={String(filters.limit)} onValueChange={v => setFilters(f => ({...f, limit: parseInt(v)}))}>
             <SelectTrigger className="h-9 w-24"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="50">50</SelectItem><SelectItem value="100">100</SelectItem><SelectItem value="200">200</SelectItem><SelectItem value="500">500</SelectItem></SelectContent>
           </Select>
         </div>
-      )}</>;
-    return common;
+      )}
+    </>;
+    return null;
   };
 
   // ── Report Detail ──
