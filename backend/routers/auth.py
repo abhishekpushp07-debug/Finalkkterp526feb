@@ -4,7 +4,8 @@ from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
 from collections import defaultdict
-import uuid, random, time
+import uuid, random, time, logging
+logger = logging.getLogger("erp")
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
