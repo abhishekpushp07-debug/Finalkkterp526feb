@@ -1911,7 +1911,7 @@ const CompanyReportPage = () => {
                   <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>To</label>
                   <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} data-testid="company-filter-to" style={{ height: 32, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
                 </div>
-                <button onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); fetchData([], '', ''); }} style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', border: 'none', background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Reset</button>
+                <button onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); setFilterPartyTypes([]); fetchData([], '', '', []); }} style={{ padding: '4px 12px', borderRadius: 20, fontSize: 10, fontWeight: 700, cursor: 'pointer', border: 'none', background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Reset</button>
               </div>
             )}
           </div>
