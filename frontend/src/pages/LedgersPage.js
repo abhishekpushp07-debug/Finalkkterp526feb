@@ -623,7 +623,7 @@ const LedgersPage = () => {
                       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                         <thead>
                           <tr style={{ background: 'linear-gradient(90deg,rgba(79,70,229,0.07),rgba(79,70,229,0.03))' }}>
-                            {['Date', 'Type', 'Ref No', 'Site', 'Description', 'Debit (Bills)', 'Credit (Paid)', 'Balance'].map((h, i) => (
+                            {['Date', 'Type', 'Ref No', 'Attach', 'Site', 'Description', 'Debit (Bills)', 'Credit (Paid)', 'Balance'].map((h, i) => (
                               <th key={i} style={{
                                 padding: '10px 12px', fontSize: 9, fontWeight: 800, color: '#4f46e5',
                                 textTransform: 'uppercase', letterSpacing: '0.12em',
