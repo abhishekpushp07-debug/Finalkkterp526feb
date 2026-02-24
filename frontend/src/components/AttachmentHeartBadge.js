@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Heart, X, Download, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
-import { attachmentAPI } from '../services/api';
-import { Button } from './ui/button';
+import { Heart, X, Download, Loader2, FileText } from 'lucide-react';
+import axios from 'axios';
 
 /**
  * AttachmentHeartBadge — Blue heart icon with optional count badge.
