@@ -55,31 +55,32 @@ const BillFormPage = () => {
       const res = await billAPI.getBill(id);
       const b = res.data.bill;
       setFormData({
-        bill_date: b.bill_date || '', 
-        bill_type: b.bill_type || 'supplier_bill',
-        site_id: b.site_id || '', 
-        party_id: b.party_id || '', 
-        party_type: b.party_type || 'supplier',
-        due_date: b.due_date || '', 
-        remarks: b.remarks || '',
-        discount_type: b.discount_type || 'flat',
-        discount_value: b.discount_value || 0,
-        transport_charge: b.transport_charge || 0,
-        labour_charge: b.labour_charge || 0,
-        other_charge: b.other_charge || 0,
-        gst_percent: b.gst_percent || 0,
-        line_items: (b.line_items || []).map(l => ({
-          item_id: l.item_id || '',
-          item_name: l.item_name || '', 
-          description: l.description || '', 
-          unit: l.unit || '',
-          quantity: l.quantity || 0, 
-          rate: l.rate || 0, 
-          amount: l.amount || 0,
-          tax_percent: l.tax_percent || 0, 
-          tax_amount: l.tax_amount || 0, 
-          total_amount: l.total_amount || l.amount || 0
-        }))
+        bill_date: b.bill_date ?? '',
+        bill_type: b.bill_type ?? 'supplier_bill',
+        site_id: b.site_id ?? '',
+        party_id: b.party_id ?? '',
+        party_type: b.party_type ?? 'supplier',
+        due_date: b.due_date ?? '',
+        remarks: b.remarks ?? '',
+        discount_type: b.discount_type ?? 'flat',
+        discount_value: b.discount_value ?? 0,
+        transport_charge: b.transport_charge ?? 0,
+        labour_charge: b.labour_charge ?? 0,
+        other_charge: b.other_charge ?? 0,
+        gst_percent: b.gst_percent ?? 0,
+        line_items: (b.line_items && b.line_items.length > 0) ? b.line_items.map(l => ({
+          item_id: l.item_id ?? '',
+          item_name: l.item_name ?? '',
+          description: l.description ?? '',
+          unit: l.unit ?? '',
+          quantity: l.quantity ?? 0,
+          rate: l.rate ?? 0,
+          amount: l.amount ?? 0,
+          tax_percent: l.tax_percent ?? 0,
+          tax_amount: l.tax_amount ?? 0,
+          total_amount: l.total_amount ?? l.amount ?? 0,
+          wp_stage_id: l.wp_stage_id ?? ''
+        })) : [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
       });
     } catch { toast.error('Failed to load bill'); navigate('/bills'); }
     finally { setLoadingData(false); }
