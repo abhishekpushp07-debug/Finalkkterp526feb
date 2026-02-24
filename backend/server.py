@@ -226,12 +226,20 @@ async def root():
 @api_router.get("/health")
 async def health_check():
     try:
-        # Actually ping MongoDB to confirm DB connectivity
         await db.command("ping")
-        return {"status": "healthy", "db": "connected"}
+        # Show masked MONGO_URL for diagnosis (hide credentials)
+        import os
+        raw_url = os.environ.get('MONGO_URL', 'NOT_SET')
+        # Mask password in URL for safe display
+        import re
+        safe_url = re.sub(r'://([^:]+):([^@]+)@', r'://\1:***@', raw_url)
+        return {"status": "healthy", "db": "connected", "mongo_host": safe_url[:60]}
     except Exception as e:
+        import os, re
+        raw_url = os.environ.get('MONGO_URL', 'NOT_SET')
+        safe_url = re.sub(r'://([^:]+):([^@]+)@', r'://\1:***@', raw_url)
         from fastapi import HTTPException as HE
-        raise HE(status_code=503, detail=f"Database unavailable: {str(e)}")
+        raise HE(status_code=503, detail=f"DB unavailable: {type(e).__name__} | mongo_url_used: {safe_url[:60]}")
 
 
 @api_router.get("/admin/feature-flags")
