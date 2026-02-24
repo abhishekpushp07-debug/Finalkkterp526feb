@@ -1565,7 +1565,7 @@ const CompanyReportPage = () => {
       .then(r => setData(r.data)).catch(() => toast.error('Failed to load report')).finally(() => setLoading(false));
   }, [filterSites, filterFrom, filterTo]);
 
-  const exportCSV = () => {
+  useEffect(() => { fetchData([], '', ''); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     if (!data) return;
     const headers = ['#','Site','Bill Value','Payments','Other Cost','Transfer Net','Total Cost','Gross Recv','Income Src','Cheque','Retention','Status'];
     const rows = data.site_table.map(s => {
