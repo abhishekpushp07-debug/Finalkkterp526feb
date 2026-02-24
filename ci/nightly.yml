@@ -1,0 +1,66 @@
+# Nightly CI Pipeline — Schedule Configuration
+# For GitHub Actions / GitLab CI / cron
+
+# ── GitHub Actions (nightly.yml) ────────────────────────────────
+# Place this file at: .github/workflows/nightly.yml
+
+name: Nightly CI — Site Pe ERP
+
+on:
+  schedule:
+    # 02:00 IST = 20:30 UTC (previous day)
+    - cron: '30 20 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+env:
+  REACT_APP_BACKEND_URL: ${{ secrets.REACT_APP_BACKEND_URL }}
+
+jobs:
+  nightly-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Nightly Pipeline
+        run: python ci/nightly.py
+      - name: Upload Test Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-report-${{ github.run_number }}
+          path: |
+            ci/nightly_test_report.md
+            ci/nightly_results.json
+
+# ── GitLab CI (.gitlab-ci.yml snippet) ──────────────────────────
+# nightly:
+#   stage: test
+#   script:
+#     - python ci/nightly.py
+#   rules:
+#     - if: $CI_PIPELINE_SOURCE == "schedule"
+#   artifacts:
+#     paths:
+#       - ci/nightly_test_report.md
+#       - ci/nightly_results.json
+
+# ── Cron (Linux server) ─────────────────────────────────────────
+# Add to crontab -e:
+# 30 20 * * * cd /app && python ci/nightly.py >> /var/log/nightly-ci.log 2>&1
+# (20:30 UTC = 02:00 IST next day)
+
+# ── Manual Run ──────────────────────────────────────────────────
+# Full run:
+#   python ci/nightly.py
+#
+# Quick smoke only:
+#   python ci/nightly.py --smoke-only
+#
+# Reports regression only:
+#   python ci/nightly.py --reports-only
+#
+# Update performance baseline:
+#   python ci/nightly.py --update-baseline
