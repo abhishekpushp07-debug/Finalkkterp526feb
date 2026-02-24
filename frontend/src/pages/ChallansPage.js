@@ -109,7 +109,8 @@ const ChallansPage = () => {
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><Eye className="w-4 h-4" /></Button>
+        <AttachmentHeartBadge entityType="challan" entityId={r.id} count={(r.attachments || []).length} />
+        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><FileText className="w-4 h-4" /></Button>
         {hasPermission('challan_edit') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
         {hasPermission('challan_convert') && r.status === 'approved' && <Button size="sm" variant="ghost" className="text-sky-600" onClick={e => { e.stopPropagation(); handleConvert(r.id); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
       </div>
