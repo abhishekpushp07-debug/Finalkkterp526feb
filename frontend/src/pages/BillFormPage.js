@@ -42,6 +42,8 @@ const BillFormPage = () => {
     line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
   });
   const [wpStages, setWpStages] = useState([]);
+  const [queuedFiles, setQueuedFiles] = useState([]);
+  const [uploadProgress, setUploadProgress] = useState(null); // { current, total }
 
   useEffect(() => {
     if (isEdit) loadBill();
