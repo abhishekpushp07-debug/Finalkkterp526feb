@@ -31,6 +31,8 @@ const PaymentFormPage = () => {
   const [newTypeDialogOpen, setNewTypeDialogOpen] = useState(false);
   const [newTypeForm, setNewTypeForm] = useState({ name: '', code: '' });
   const [savingType, setSavingType] = useState(false);
+  const [queuedFiles, setQueuedFiles] = useState([]);
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [formData, setFormData] = useState({
     payment_date: new Date().toISOString().split('T')[0], payment_type: 'supplier_payment',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
