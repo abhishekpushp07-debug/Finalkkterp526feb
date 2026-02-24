@@ -161,6 +161,8 @@ CANONICAL_FILES = [
     f"{BASE}/routers/roznamcha.py",
     f"{BASE}/routers/other_expenses.py",
     f"{BASE}/routers/real_stock_status.py",
+    f"{BASE}/routers/work_programme.py",
+    f"{BASE}/routers/work_programme_reports.py",
     f"{MEMORY}/ABSOLUTE_RULES.md",
 ]
 

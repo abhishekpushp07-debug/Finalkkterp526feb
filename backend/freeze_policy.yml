@@ -21,6 +21,8 @@ tier1_frozen:
     - "backend/routers/finance.py"
     - "backend/routers/loans.py"
     - "backend/routers/other_expenses.py"
+    - "backend/routers/work_programme.py"
+    - "backend/routers/work_programme_reports.py"
   frontend:
     # No frontend files in Tier-1 anymore — moved to Tier-2 UI-guarded
 
