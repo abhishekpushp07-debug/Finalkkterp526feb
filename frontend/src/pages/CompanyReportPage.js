@@ -1893,7 +1893,7 @@ const CompanyReportPage = () => {
               <button onClick={() => setDateExpanded(e => !e)} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: dateExpanded ? 'rgba(124,58,237,0.08)' : 'transparent', border: '1px solid rgba(124,58,237,0.2)', alignSelf: 'flex-end' }}>
                 <CalIcon style={{ width: 12, height: 12 }} />Date {dateExpanded ? '▲' : '▼'}
               </button>
-              <button onClick={() => fetchData(filterSites, filterFrom, filterTo)} data-testid="company-apply-filters" style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)', alignSelf: 'flex-end' }}>
+              <button onClick={() => fetchData(filterSites, filterFrom, filterTo, filterPartyTypes)} data-testid="company-apply-filters" style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 8, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)', alignSelf: 'flex-end' }}>
                 <Filter style={{ width: 13, height: 13 }} />Apply
               </button>
             </div>
