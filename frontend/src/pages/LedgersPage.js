@@ -627,7 +627,7 @@ const LedgersPage = () => {
                               <th key={i} style={{
                                 padding: '10px 12px', fontSize: 9, fontWeight: 800, color: '#4f46e5',
                                 textTransform: 'uppercase', letterSpacing: '0.12em',
-                                textAlign: i >= 5 ? 'right' : 'left',
+                                textAlign: i >= 6 ? 'right' : 'left',
                                 borderBottom: '2px solid rgba(79,70,229,0.1)',
                                 whiteSpace: 'nowrap', position: 'sticky', top: 0,
                                 background: 'rgba(238,242,255,0.98)',
