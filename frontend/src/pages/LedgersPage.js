@@ -640,7 +640,7 @@ const LedgersPage = () => {
                         <tbody>
                           {/* Opening row */}
                           <tr style={{ background: 'rgba(79,70,229,0.04)', borderBottom: '1px solid rgba(79,70,229,0.08)' }}>
-                            <td colSpan={5} style={{ padding: '9px 12px', fontSize: 11, fontWeight: 700, color: '#4f46e5' }}>
+                            <td colSpan={6} style={{ padding: '9px 12px', fontSize: 11, fontWeight: 700, color: '#4f46e5' }}>
                               Opening Balance
                             </td>
                             <td style={{ padding: '9px 12px', textAlign: 'right', fontSize: 11, fontWeight: 700, color: '#e11d48' }}>
