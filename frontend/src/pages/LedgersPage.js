@@ -9,6 +9,7 @@ import {
 import { toast } from 'sonner';
 import axios from 'axios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FF_THEME_LEDGERS_V1 } from '../utils/featureFlags';
 
 // CSS token object — when flag ON, var(--sp-*); when OFF, hardcoded (zero visual diff)
