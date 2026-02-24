@@ -16,10 +16,19 @@ from auth import decode_access_token, DEFAULT_PERMISSIONS
 
 ROOT_DIR = Path(__file__).parent
 
-# MongoDB
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+# MongoDB — with production-safe timeout settings
+mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
+if not mongo_url:
+    raise RuntimeError("MONGO_URL environment variable is required")
+db_name = os.environ.get('DB_NAME', 'site_pe_db')
+
+client = AsyncIOMotorClient(
+    mongo_url,
+    serverSelectionTimeoutMS=10000,  # 10s timeout (fail fast in prod)
+    connectTimeoutMS=10000,
+    socketTimeoutMS=30000,
+)
+db = client[db_name]
 
 # Upload dir
 UPLOAD_DIR = ROOT_DIR / "uploads"
