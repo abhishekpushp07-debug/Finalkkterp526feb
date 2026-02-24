@@ -8,6 +8,7 @@ import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ServerSelect } from '../components/ServerSelect';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
