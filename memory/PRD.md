@@ -38,6 +38,14 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Input value display: `String(value ?? '')` prevents hiding real 0s
 - Testing: 100% pass — all values preserved correctly on edit
 
+### Attachment Heart Badge — Complete (Feb 2026)
+- Created `AttachmentHeartBadge.js` component (blue heart #2563eb, count badge, opens AttachmentViewer modal)
+- Created `AttachmentViewer` (modal: grid of images/files, full-screen preview, download)
+- **List Pages**: Bills, Challans, Payments — heart badge per row (replaces old eye icon)
+- **Detail Pages**: BillDetailPage, ChallanDetailPage, PaymentDetailPage — heart badge in header (next to Edit button)
+- **Ledger Page**: `LedgerEntryHeart` component — lazy-resolves ref_no→entity_id via API on click, spinner during fetch, cached per row lifecycle, opens AttachmentViewer
+- Testing: 100% PASS (testing agent iteration_39)
+
 ## Prioritized Backlog
 
 ### P2
@@ -45,4 +53,3 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Saved Filters/Views feature
 - Enhanced audit trail UI
 - Session rotation security
-- Attachment badge on list pages (eye icon with count)
