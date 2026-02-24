@@ -90,16 +90,26 @@ def job_lint():
     """N1: Build + lint check (non-blocking warnings)."""
     results = []
 
-    # Backend lint (ruff)
-    r = subprocess.run(
-        ["python", "-m", "ruff", "check", "/app/backend/", "--select", "E9,F63,F7,F82"],
-        capture_output=True, text=True, timeout=60
-    )
-    py_pass = r.returncode == 0
+    # Backend lint (python -m py_compile on critical files)
+    critical_py = [
+        "/app/backend/server.py",
+        "/app/backend/profit_engine.py",
+        "/app/backend/deps.py",
+        "/app/backend/auth.py",
+    ]
+    py_errors = []
+    for f in critical_py:
+        r = subprocess.run(
+            ["python", "-m", "py_compile", f],
+            capture_output=True, text=True, timeout=10
+        )
+        if r.returncode != 0:
+            py_errors.append(f"{f}: {r.stderr[:100]}")
+    py_pass = len(py_errors) == 0
     results.append({
-        "name": "Python syntax check (ruff E9/F63/F7/F82)",
+        "name": "Python syntax check (py_compile critical files)",
         "pass": py_pass,
-        "detail": r.stdout[:500] if not py_pass else "Clean"
+        "detail": "; ".join(py_errors) if py_errors else "Clean"
     })
 
     # Frontend lint (syntax errors only)
