@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-02-20T17:14:21.264639+00:00",
+  "captured_at": "2026-02-24T19:56:14.274002+00:00",
   "checksums": {
     "/app/backend/report_logic_canonical/oracle.py": "a54448b2bc7634bd0c896141b6871185e7be63afd29ff9a06b95b0d11ebbff57",
     "/app/backend/profit_engine.py": "7cdd35b537e836aa9ef6af73c7c5040e7c9b19839330bb12af789080f01fdb3b",
@@ -11,6 +11,8 @@
     "/app/backend/routers/roznamcha.py": "75185b43c116ae56b5b8cb650998cffb1f93c09efac68a1703818a36b2015966",
     "/app/backend/routers/other_expenses.py": "c91e6d70a8dcb5c152e6a0710c72b903a57f5b9525d6d11873325c48e3e0b97a",
     "/app/backend/routers/real_stock_status.py": "2907ca44e214cf4442a0c9036b645e4f203073f375c18bf520eee46411553900",
+    "/app/backend/routers/work_programme.py": "1ce53ff44e916b2c1d30dca4cc23f9a6be382bf9ce4b3fec11476d42be6384df",
+    "/app/backend/routers/work_programme_reports.py": "f6cc7ea9553fc2e120864b8fa4017dd84d28744184ee8fec895cbf501ae01bf6",
     "/app/memory/ABSOLUTE_RULES.md": "872293a2f99870f643b2a77bbb5bdba37ed3bd082036ad9924f52ea4969ff87e"
   }
 }
