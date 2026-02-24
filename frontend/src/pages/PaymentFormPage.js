@@ -59,11 +59,11 @@ const PaymentFormPage = () => {
       const p = res.data.payment;
       const pt = p.party_type || 'supplier';
       setFormData({
-        payment_date: p.payment_date || '', payment_type: p.payment_type || 'supplier_payment',
-        site_id: p.site_id || '', party_id: p.party_id || '', party_type: pt,
-        bank_account_id: p.bank_account_id || '', is_cash: p.is_cash || false,
-        amount: p.amount || 0, reference_no: p.reference_no || '',
-        bill_references: p.bill_references || [], remarks: p.remarks || ''
+        payment_date: p.payment_date ?? '', payment_type: p.payment_type ?? 'supplier_payment',
+        site_id: p.site_id ?? '', party_id: p.party_id ?? '', party_type: pt,
+        bank_account_id: p.bank_account_id ?? '', is_cash: p.is_cash ?? false,
+        amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
+        bill_references: p.bill_references ?? [], remarks: p.remarks ?? ''
       });
     } catch { toast.error('Failed to load payment'); navigate('/payments'); }
     finally { setLoadingData(false); }
