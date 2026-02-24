@@ -4,8 +4,9 @@ import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI } from '../services/api';
 import { 
-  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle, Star
+  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle, Star, Upload
 } from 'lucide-react';
+import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
