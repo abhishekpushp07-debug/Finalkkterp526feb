@@ -187,14 +187,25 @@ const ChallanFormPage = () => {
     setLoading(true);
     try {
       const submitData = { ...formData, discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
-      await challanAPI.createChallan(submitData);
+      const res = await challanAPI.createChallan(submitData);
+      const entityId = res.data?.challan?.id || res.data?.id;
       toast.success('Challan created successfully!');
+
+      if (queuedFiles.length > 0 && entityId) {
+        setUploadProgress({ current: 0, total: queuedFiles.length });
+        const result = await uploadQueuedFiles('challans', entityId, queuedFiles, (cur, tot) => {
+          setUploadProgress({ current: cur, total: tot });
+        });
+        if (result.failed > 0) toast.warning(`${result.success} photos uploaded, ${result.failed} failed`);
+        else if (result.success > 0) toast.success(`${result.success} photos attached`);
+      }
       navigate('/challans');
     } catch (error) {
       const message = error.response?.data?.detail || 'Failed to create challan';
       toast.error(message);
     } finally {
       setLoading(false);
+      setUploadProgress(null);
     }
   };
 
