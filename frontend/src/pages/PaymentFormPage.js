@@ -210,6 +210,23 @@ const PaymentFormPage = () => {
 
         <div className="glass-card p-6"><Label>Remarks</Label><Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Notes..." rows={3} className="mt-2" data-testid="payment-remarks" /></div>
 
+        {/* Pre-submit Attachments */}
+        {!isEdit && <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} />}
+
+        {/* Upload Progress */}
+        {uploadProgress && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" data-testid="upload-progress">
+            <div className="bg-white rounded-2xl p-8 shadow-2xl text-center max-w-xs w-full mx-4">
+              <Loader2 className="w-10 h-10 animate-spin text-teal-500 mx-auto mb-4" />
+              <p className="text-lg font-semibold text-slate-800">Uploading Photos</p>
+              <p className="text-sm text-slate-500 mt-1">{uploadProgress.current} of {uploadProgress.total}</p>
+              <div className="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-full bg-teal-500 rounded-full transition-all" style={{ width: `${(uploadProgress.current / uploadProgress.total) * 100}%` }} />
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/payments')}>Cancel</Button>
           <Button type="submit" className="btn-glossy-primary" disabled={loading} data-testid="submit-payment-btn">
