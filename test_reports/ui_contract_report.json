@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-02-24T17:02:47.053590+00:00",
-  "baseline_at": "2026-02-24T16:49:29.970417+00:00",
+  "run_at": "2026-02-24T17:03:50.090905+00:00",
+  "baseline_at": "2026-02-24T17:02:56.068679+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
@@ -25,12 +25,10 @@
     },
     {
       "page": "CompanyReportPage.js",
-      "status": "FAIL",
-      "violations": [
-        "NEW query param keys: ['party_types']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "2aae1368f3bd9d09",
-      "baseline_hash": "98a9783f46b6898c"
+      "baseline_hash": "2aae1368f3bd9d09"
     },
     {
       "page": "ChallansPage.js",
