@@ -1568,6 +1568,12 @@ const CompanyReportPage = () => {
       .then(r => setData(r.data)).catch(() => toast.error('Failed to load report')).finally(() => setLoading(false));
   }, [filterSites, filterFrom, filterTo, filterPartyTypes]);
 
+  const DATE_PRESETS = [
+    { label: 'This FY',    from: fyStart(), to: today() },
+    { label: 'This Month', from: (() => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; })(), to: today() },
+    { label: 'All Time',   from: '', to: '' },
+  ];
+
   useEffect(() => { fetchData([], '', '', []); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const exportCSV = () => {
