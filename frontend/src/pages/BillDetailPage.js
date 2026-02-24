@@ -57,9 +57,12 @@ const BillDetailPage = () => {
             </div>
           </div>
         </div>
-        {hasPermission('bill_edit') && (
-          <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
-        )}
+        <div className="flex items-center gap-2">
+          <AttachmentHeartBadge entityType="bill" entityId={id} count={(bill.attachments || []).length} size="md" />
+          {hasPermission('bill_edit') && (
+            <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
+          )}
+        </div>
       </div>
 
       {/* Info Cards */}

@@ -76,6 +76,7 @@ const ChallanDetailPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <AttachmentHeartBadge entityType="challan" entityId={id} count={(challan.attachments || []).length} size="md" />
           {hasPermission('challan_edit') && challan.status !== 'converted' && (
             <Button variant="outline" onClick={() => navigate(`/challans/${id}/edit`)} data-testid="edit-challan-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
           )}

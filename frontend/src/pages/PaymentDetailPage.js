@@ -83,6 +83,7 @@ const PaymentDetailPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <AttachmentHeartBadge entityType="payment" entityId={id} count={(payment.attachments || []).length} size="md" />
           {hasPermission('payment_edit') && (
             <Button variant="outline" onClick={() => navigate(`/payments/${id}/edit`)} data-testid="edit-payment-btn">
               <Edit className="w-4 h-4 mr-2" />Edit
