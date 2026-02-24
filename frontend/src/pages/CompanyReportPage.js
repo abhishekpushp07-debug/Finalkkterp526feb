@@ -1527,12 +1527,13 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
 const CompanyReportPage = () => {
   const navigate = useNavigate();
   const { company } = useAuth();
+  const { sites } = useSite();
   const [data, setData]           = useState(null);
   const [loading, setLoading]     = useState(true);
   const [selectedKpi, setSelectedKpi] = useState(null);
   const [showAllKpis, setShowAll] = useState(false);
   const [showSupplierAgg, setShowSupplierAgg] = useState(false);
-  const [partBDrill, setPartBDrill] = useState(null); // {field, siteId, siteName}
+  const [partBDrill, setPartBDrill] = useState(null);
   const [showPartyAgg, setShowPartyAgg] = useState(false);
   const [showConcurrentSup, setShowConcurrentSup] = useState(false);
   const [showConcurrentParty, setShowConcurrentParty] = useState(false);
@@ -1540,10 +1541,29 @@ const CompanyReportPage = () => {
   const [expenseAggKpi, setExpenseAggKpi] = useState(null);
   const companyName = company?.name || 'Company';
 
-  useEffect(() => {
-    api.get('/api/simple-reports/company/detailed-analysis')
-      .then(r => setData(r.data)).catch(() => {}).finally(() => setLoading(false));
-  }, []);
+  // ── Advanced Filters ─────────────────────────────────────────────────────
+  const today = () => new Date().toISOString().slice(0, 10);
+  const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
+  const [filterSites, setFilterSites] = useState([]);  // [] = all sites
+  const [filterFrom,  setFilterFrom]  = useState('');
+  const [filterTo,    setFilterTo]    = useState('');
+  const [dateExpanded, setDateExpanded] = useState(false);
+
+  const DATE_PRESETS = [
+    { label: 'This FY',    from: fyStart(), to: today() },
+    { label: 'This Month', from: (() => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; })(), to: today() },
+    { label: 'All Time',   from: '', to: '' },
+  ];
+
+  const fetchData = useCallback((siteIds = filterSites, from = filterFrom, to = filterTo) => {
+    setLoading(true);
+    const params = {};
+    if (siteIds.length) params.site_ids = siteIds.join(',');
+    if (from) params.date_from = from;
+    if (to)   params.date_to   = to;
+    api.get('/api/simple-reports/company/detailed-analysis', { params })
+      .then(r => setData(r.data)).catch(() => toast.error('Failed to load report')).finally(() => setLoading(false));
+  }, [filterSites, filterFrom, filterTo]);
 
   const exportCSV = () => {
     if (!data) return;
