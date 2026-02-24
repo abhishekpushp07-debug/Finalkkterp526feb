@@ -1,0 +1,257 @@
+{
+  "summary": {
+    "total": 31,
+    "passed": 31,
+    "failed": 0
+  },
+  "tests": [
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/company/detailed-analysis",
+      "desc": "TC-01: no filters (FY default)",
+      "status": 200,
+      "duration_s": 0.142,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/company/detailed-analysis?date_from=2025-04-01&date_to=2025-06-30",
+      "desc": "TC-02: custom dates Q1",
+      "status": 200,
+      "duration_s": 0.144,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/company/detailed-analysis?include_office=false",
+      "desc": "TC-06: exclude office",
+      "status": 200,
+      "duration_s": 0.155,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/company/detailed-analysis?party_types=supplier",
+      "desc": "TC-07: party_types=supplier",
+      "status": 200,
+      "duration_s": 0.119,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/sites/money-snapshot",
+      "desc": "TC-03: all sites",
+      "status": 200,
+      "duration_s": 0.105,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/company/net-profit?debug=1",
+      "desc": "TC-34: debug mode",
+      "status": 200,
+      "duration_s": 0.129,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/suppliers/due-summary",
+      "desc": "TC-09: supplier due all",
+      "status": 200,
+      "duration_s": 0.225,
+      "pass": true
+    },
+    {
+      "group": "simple-reports",
+      "endpoint": "/api/simple-reports/suppliers/due-summary?checked=checked",
+      "desc": "TC-08: supplier due checked",
+      "status": 200,
+      "duration_s": 0.106,
+      "pass": true
+    },
+    {
+      "group": "comprehensive",
+      "endpoint": "/api/reports/financial/summary?period=fy",
+      "desc": "TC-11: period=fy",
+      "status": 200,
+      "duration_s": 0.099,
+      "pass": true
+    },
+    {
+      "group": "comprehensive",
+      "endpoint": "/api/reports/financial/summary?period=month",
+      "desc": "TC-12: period=month",
+      "status": 200,
+      "duration_s": 0.127,
+      "pass": true
+    },
+    {
+      "group": "comprehensive",
+      "endpoint": "/api/reports/inventory/stock-summary",
+      "desc": "TC-14: no filters",
+      "status": 200,
+      "duration_s": 0.148,
+      "pass": true
+    },
+    {
+      "group": "expense-reports",
+      "endpoint": "/api/expense-reports/summary",
+      "desc": "TC-19: no filter",
+      "status": 200,
+      "duration_s": 0.12,
+      "pass": true
+    },
+    {
+      "group": "expense-reports",
+      "endpoint": "/api/expense-reports/by-site",
+      "desc": "TC: by-site no filter",
+      "status": 200,
+      "duration_s": 0.133,
+      "pass": true
+    },
+    {
+      "group": "inventory-reports",
+      "endpoint": "/api/inventory-reports/valuation",
+      "desc": "TC-20: no filter",
+      "status": 200,
+      "duration_s": 0.124,
+      "pass": true
+    },
+    {
+      "group": "inventory-reports",
+      "endpoint": "/api/inventory-reports/movement",
+      "desc": "TC-21a: no filter",
+      "status": 200,
+      "duration_s": 0.151,
+      "pass": true
+    },
+    {
+      "group": "fd-bg-reports",
+      "endpoint": "/api/fd-bg-reports/fd-summary?status=ACTIVE",
+      "desc": "TC-22: status=ACTIVE",
+      "status": 200,
+      "duration_s": 0.141,
+      "pass": true
+    },
+    {
+      "group": "fd-bg-reports",
+      "endpoint": "/api/fd-bg-reports/fd-summary",
+      "desc": "TC-23: no filter",
+      "status": 200,
+      "duration_s": 0.109,
+      "pass": true
+    },
+    {
+      "group": "roznamcha-reports",
+      "endpoint": "/api/roznamcha-reports/wallet-balances",
+      "desc": "TC-24: no filter",
+      "status": 200,
+      "duration_s": 0.133,
+      "pass": true
+    },
+    {
+      "group": "site-transfer-reports",
+      "endpoint": "/api/site-transfer-reports/summary",
+      "desc": "TC-25: no filter",
+      "status": 200,
+      "duration_s": 0.133,
+      "pass": true
+    },
+    {
+      "group": "p2-reports",
+      "endpoint": "/api/p2-reports/deal-summary",
+      "desc": "TC-27: no filter",
+      "status": 200,
+      "duration_s": 0.117,
+      "pass": true
+    },
+    {
+      "group": "salary-ctc",
+      "endpoint": "/api/salary-v2/ctc-reports/catalog",
+      "desc": "TC-29a: catalog",
+      "status": 200,
+      "duration_s": 0.109,
+      "pass": true
+    },
+    {
+      "group": "wp-reports",
+      "endpoint": "/api/wp-reports/catalog",
+      "desc": "TC: wp catalog",
+      "status": 200,
+      "duration_s": 0.093,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/simple-reports/catalog",
+      "desc": "simple catalog",
+      "status": 200,
+      "duration_s": 0.114,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/detailed-reports/catalog",
+      "desc": "detailed catalog",
+      "status": 200,
+      "duration_s": 0.119,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/expense-reports/catalog",
+      "desc": "expense catalog",
+      "status": 200,
+      "duration_s": 0.112,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/inventory-reports/catalog",
+      "desc": "inventory catalog",
+      "status": 200,
+      "duration_s": 0.122,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/fd-bg-reports/catalog",
+      "desc": "fd-bg catalog",
+      "status": 200,
+      "duration_s": 0.126,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/roznamcha-reports/catalog",
+      "desc": "roznamcha catalog",
+      "status": 200,
+      "duration_s": 0.112,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/site-transfer-reports/catalog",
+      "desc": "site-transfer catalog",
+      "status": 200,
+      "duration_s": 0.112,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/p2-reports/catalog",
+      "desc": "p2 catalog",
+      "status": 200,
+      "duration_s": 0.121,
+      "pass": true
+    },
+    {
+      "group": "catalog",
+      "endpoint": "/api/reports/catalog",
+      "desc": "comprehensive catalog",
+      "status": 200,
+      "duration_s": 0.102,
+      "pass": true
+    }
+  ]
+}
