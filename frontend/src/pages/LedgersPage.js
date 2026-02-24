@@ -684,7 +684,7 @@ const LedgersPage = () => {
 
                           {/* Closing row — deep purple */}
                           <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
-                            <td colSpan={5} style={{ padding: '10px 12px', fontSize: 11, fontWeight: 900, color: 'rgba(255,255,255,0.7)', letterSpacing: '0.05em' }}>
+                            <td colSpan={6} style={{ padding: '10px 12px', fontSize: 11, fontWeight: 900, color: 'rgba(255,255,255,0.7)', letterSpacing: '0.05em' }}>
                               CLOSING BALANCE
                             </td>
                             <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 12, color: '#fca5a5' }}>
