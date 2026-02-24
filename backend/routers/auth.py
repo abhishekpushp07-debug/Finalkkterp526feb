@@ -137,10 +137,21 @@ async def login(request: LoginRequest, req: Request):
     client_ip = req.client.host if req.client else "unknown"
     _check_rate_limit(client_ip)
 
-    company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
+    try:
+        company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
+    except Exception as e:
+        logger.error(f"DB error on login (companies): {type(e).__name__}: {e}")
+        raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
+
     if not company:
         raise HTTPException(status_code=401, detail="Invalid company code")
-    user = await db.users.find_one({"company_id": company["id"], "phone": request.phone}, {"_id": 0})
+
+    try:
+        user = await db.users.find_one({"company_id": company["id"], "phone": request.phone}, {"_id": 0})
+    except Exception as e:
+        logger.error(f"DB error on login (users): {type(e).__name__}: {e}")
+        raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
+
     if not user:
         raise HTTPException(status_code=401, detail="Phone number not found in this company")
     if user["status"] == "pending":
