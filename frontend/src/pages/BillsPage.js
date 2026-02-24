@@ -112,7 +112,8 @@ const BillsPage = () => {
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); navigate(`/bills/${r.id}`); }} data-testid={`view-bill-${r.id}`}><Eye className="w-4 h-4" /></Button>
+        <AttachmentHeartBadge entityType="bill" entityId={r.id} count={(r.attachments || []).length} />
+        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); navigate(`/bills/${r.id}`); }} data-testid={`view-bill-${r.id}`}><Receipt className="w-4 h-4" /></Button>
         {hasPermission('bill_edit') && <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); navigate(`/bills/${r.id}/edit`); }} data-testid={`edit-bill-${r.id}`}><Edit className="w-4 h-4" /></Button>}
       </div>
     )},
