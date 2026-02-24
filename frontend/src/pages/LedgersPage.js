@@ -88,6 +88,66 @@ const PARTY_CATS = [
   { key: 'lender',            label: 'Lenders',         pal: PALETTE[5] },
 ];
 
+// ── Per-row lazy attachment resolver ────────────────────────────────────
+// Resolves ref_no → entity _id on first click, then opens AttachmentViewer.
+// Result is cached in component state — no duplicate fetches per row.
+const LedgerEntryHeart = ({ entry }) => {
+  const [resolvedId, setResolvedId] = useState(null);
+  const [fetching, setFetching]     = useState(false);
+  const [open, setOpen]             = useState(false);
+
+  const resolve = async (e) => {
+    e.stopPropagation();
+    if (resolvedId) { setOpen(true); return; }
+    if (!entry.ref_no || !entry.type) return;
+
+    setFetching(true);
+    try {
+      const mod      = entry.type === 'bill' ? 'bills' : 'payments';
+      const paramKey = entry.type === 'bill' ? 'bill_no' : 'payment_no';
+      const r = await api.get(`/api/${mod}`, { params: { [paramKey]: entry.ref_no, limit: 1 } });
+      const items    = r.data?.[mod] || [];
+      const id       = items[0]?.id;
+      if (id) { setResolvedId(id); setOpen(true); }
+    } catch { /* silently swallow — no toast, non-critical UI */ }
+    finally { setFetching(false); }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={resolve}
+        disabled={fetching}
+        title="View attachments"
+        data-testid={`ledger-heart-${entry.ref_no}`}
+        style={{
+          width: 28, height: 28, borderRadius: 8, border: 'none',
+          cursor: fetching ? 'wait' : 'pointer',
+          background: 'rgba(37,99,235,0.08)',
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          transition: 'background 0.15s, transform 0.15s',
+          flexShrink: 0,
+        }}
+        onMouseEnter={e => { if (!fetching) { e.currentTarget.style.background = 'rgba(37,99,235,0.18)'; e.currentTarget.style.transform = 'scale(1.1)'; } }}
+        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(37,99,235,0.08)'; e.currentTarget.style.transform = 'scale(1)'; }}
+      >
+        {fetching
+          ? <Loader2 style={{ width: 12, height: 12, color: '#2563eb', animation: 'spin 1s linear infinite' }} />
+          : <Heart style={{ width: 12, height: 12, color: '#2563eb' }} />
+        }
+      </button>
+      {open && resolvedId && (
+        <AttachmentViewer
+          entityType={entry.type}
+          entityId={resolvedId}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+};
+
 // ── Tiny badge ────────────────────────────────────────────────────────────
 const TypeBadge = ({ type }) => {
   const colors = {
