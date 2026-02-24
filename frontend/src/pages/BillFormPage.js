@@ -450,9 +450,9 @@ const BillFormPage = () => {
                   <Input type="number" className="h-8 text-xs" value={formData.discount_value !== undefined && formData.discount_value !== null ? formData.discount_value : ''} onChange={e => updatePricing('discount_value', e.target.value)} placeholder="0" data-testid="bill-discount-value" />
                 </div>
               </div>
-              <div className="space-y-1"><Label className="text-xs">Transport</Label><Input type="number" className="h-8 text-xs" value={formData.transport_charge || ''} onChange={e => updatePricing('transport_charge', e.target.value)} placeholder="0" data-testid="bill-transport" /></div>
-              <div className="space-y-1"><Label className="text-xs">Labour Charge</Label><Input type="number" className="h-8 text-xs" value={formData.labour_charge || ''} onChange={e => updatePricing('labour_charge', e.target.value)} placeholder="0" data-testid="bill-labour" /></div>
-              <div className="space-y-1"><Label className="text-xs">Other Charge</Label><Input type="number" className="h-8 text-xs" value={formData.other_charge || ''} onChange={e => updatePricing('other_charge', e.target.value)} placeholder="0" data-testid="bill-other" /></div>
+              <div className="space-y-1"><Label className="text-xs">Transport</Label><Input type="number" className="h-8 text-xs" value={String(formData.transport_charge ?? '')} onChange={e => updatePricing('transport_charge', e.target.value)} placeholder="0" data-testid="bill-transport" /></div>
+              <div className="space-y-1"><Label className="text-xs">Labour Charge</Label><Input type="number" className="h-8 text-xs" value={String(formData.labour_charge ?? '')} onChange={e => updatePricing('labour_charge', e.target.value)} placeholder="0" data-testid="bill-labour" /></div>
+              <div className="space-y-1"><Label className="text-xs">Other Charge</Label><Input type="number" className="h-8 text-xs" value={String(formData.other_charge ?? '')} onChange={e => updatePricing('other_charge', e.target.value)} placeholder="0" data-testid="bill-other" /></div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
               <div className="space-y-1"><Label className="text-xs">GST %</Label><Input type="number" className="h-8 text-xs" value={formData.gst_percent || ''} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="bill-gst-percent" /></div>
