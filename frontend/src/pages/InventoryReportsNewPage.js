@@ -127,67 +127,69 @@ const InventoryReportsNewPage = () => {
 
   if (activeReport) {
     return (
-      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }} data-testid="inventory-report-detail">
-        <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
-            <div className="p-2 rounded-lg bg-gradient-to-br from-emerald-600 to-emerald-800"><Package className="w-5 h-5 text-white" /></div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1>
-              <p className="text-xs text-slate-500">{activeReport.description}</p>
+      <ReportShell
+        title={activeReport.name}
+        subtitle={activeReport.description}
+        icon={Package}
+        palette={PAL}
+        breadcrumbs={['Reports', 'Inventory Reports', activeReport.name]}
+        onBack={goBack}
+        actions={reportData ? (
+          <>
+            <ReportExportBtn format="excel" onClick={() => handleExport('excel')} />
+            <ReportExportBtn format="pdf" onClick={() => handleExport('pdf')} />
+          </>
+        ) : null}
+        testId="inventory-report-detail"
+      >
+        {/* ReportFilterPanel — Site + Items (multi) + Date */}
+        <ReportFilterPanel
+          sites={sites || []}
+          selectedSites={filters.sites}
+          onSitesChange={v => setFilters(f => ({ ...f, sites: v }))}
+          showParty={false}
+          showDate={true}
+          dateFrom={filters.date_from}
+          dateTo={filters.date_to}
+          onDateFromChange={v => setFilters(f => ({ ...f, date_from: v }))}
+          onDateToChange={v => setFilters(f => ({ ...f, date_to: v }))}
+          onApply={() => loadReport(activeReport)}
+          palette={PAL}
+          testId="inventory-report-filters"
+          extraFilters={
+            <div style={{ minWidth: 200 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Items</label>
+              <MultiSelectDropdown options={items.map(i => ({ value: i.id, label: i.name }))} selected={filters.items} onChange={v => setFilters(f => ({ ...f, items: v }))} placeholder="All Items" allLabel="All Items" data-testid="filter-items" />
             </div>
-          </div>
-          {reportData && (
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => handleExport('excel')} data-testid="export-excel-btn"><FileSpreadsheet className="w-4 h-4 mr-1" />Excel</Button>
-              <Button size="sm" variant="outline" onClick={() => handleExport('pdf')} data-testid="export-pdf-btn"><FileText className="w-4 h-4 mr-1" />PDF</Button>
-            </div>
-          )}
-        </div>
+          }
+        />
 
-        <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-lg p-3" data-testid="inventory-filters">
-          <MultiSelect label="Sites" options={(sites || []).map(s => ({ value: s.id, label: s.name }))} value={filters.sites} onChange={v => setFilters(f => ({ ...f, sites: v }))} />
-          <MultiSelect label="Items" options={items.map(i => ({ value: i.id, label: i.name }))} value={filters.items} onChange={v => setFilters(f => ({ ...f, items: v }))} />
-          <MultiSelect label="Suppliers" options={parties.map(p => ({ value: p.id, label: p.name }))} value={filters.parties} onChange={v => setFilters(f => ({ ...f, parties: v }))} />
-          <div><label className="text-xs text-slate-500 block mb-1">From</label><Input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>
-          <div><label className="text-xs text-slate-500 block mb-1">To</label><Input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>
-          <Button size="sm" className="h-9" onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn"><Filter className="w-4 h-4 mr-1" /> Apply</Button>
-        </div>
         <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
           config={[{key:'amount_min',label:'Value Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Value Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Item / Keyword',type:'text',placeholder:'Search item...'}]} />
 
-        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div> : reportData ? (
-          <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-4" data-testid="report-content">
-            {Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
-          </div>
+        {loading ? <ReportLoadingState palette={PAL} />
+          : reportData ? (
+          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
+            <div style={{ padding: '16px' }} data-testid="report-content">
+              {Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+            </div>
+          </FloatCard>
         ) : null}
-      </div>
-    </div>
+      </ReportShell>
     );
   }
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }} data-testid="inventory-reports-home">
-      <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Inventory Reports</h1>
-        <p className="text-sm text-slate-500 mt-1">10 dynamic, filterable inventory reports</p>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {catalog.reports.map(rpt => (
-          <button key={rpt.id} onClick={() => selectReport(rpt)} className="text-left p-4 rounded-lg border bg-emerald-50 border-emerald-200 hover:shadow-md transition-all group" data-testid={`inventory-report-card-${rpt.id}`}>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono text-slate-400">#{rpt.id}</span>
-              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
-            </div>
-            <h3 className="font-semibold text-slate-800 text-sm">{rpt.name}</h3>
-            <p className="text-xs text-slate-500 mt-1">{rpt.description}</p>
-          </button>
-        ))}
-      </div>
-      </div>
-    </div>
+    <ReportShell
+      title="Inventory Reports"
+      subtitle={`${catalog.reports.length} dynamic inventory reports`}
+      icon={Package}
+      palette={PAL}
+      breadcrumbs={['Reports', 'Inventory Reports']}
+      testId="inventory-reports-home"
+    >
+      <ReportHomeGrid reports={catalog.reports} onSelect={selectReport} testIdPrefix="inventory-report" />
+    </ReportShell>
   );
 };
 
