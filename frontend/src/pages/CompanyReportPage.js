@@ -1885,6 +1885,11 @@ const CompanyReportPage = () => {
                 <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Site Filter</label>
                 <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filterSites} onChange={setFilterSites} placeholder="All Sites" allLabel="All Sites" data-testid="company-filter-site" />
               </div>
+              {/* Party Type filter — narrows 40-point KPI to specific vendor categories */}
+              <div style={{ minWidth: 220 }}>
+                <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Party Type</label>
+                <MultiSelectDropdown options={PARTY_TYPE_OPTS} selected={filterPartyTypes} onChange={setFilterPartyTypes} placeholder="All Vendor Types" allLabel="All Vendor Types" data-testid="company-filter-party-type" />
+              </div>
               <button onClick={() => setDateExpanded(e => !e)} style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 14px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 8, cursor: 'pointer', background: dateExpanded ? 'rgba(124,58,237,0.08)' : 'transparent', border: '1px solid rgba(124,58,237,0.2)', alignSelf: 'flex-end' }}>
                 <CalIcon style={{ width: 12, height: 12 }} />Date {dateExpanded ? '▲' : '▼'}
               </button>
