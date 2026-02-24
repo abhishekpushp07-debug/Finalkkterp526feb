@@ -300,6 +300,17 @@ async def get_wp_samples():
         return {"error": "File not found"}
 
 
+@api_router.get("/docs/wp-readonly-reference")
+async def get_wp_readonly_reference():
+    """Serve the WP Read-Only Reference for app agents."""
+    from fastapi.responses import PlainTextResponse
+    try:
+        with open("/app/memory/WP_READONLY_REFERENCE.md") as f:
+            return PlainTextResponse(f.read(), media_type="text/plain")
+    except Exception:
+        return PlainTextResponse("File not found", status_code=404)
+
+
 # ── CONVENIENCE ALIASES (prevent 404 on common shorthand paths) ──
 from fastapi.responses import RedirectResponse
 
