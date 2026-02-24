@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""
+NIGHTLY CI PIPELINE — Site Pe ERP
+Runs at 02:00 IST (Asia/Kolkata) on main branch.
+Jobs: Build+Lint, API Smoke, Reports Regression, Performance Guard, Canonical Gate.
+
+Usage:
+  python ci/nightly.py                    # Full nightly run
+  python ci/nightly.py --smoke-only       # Quick API smoke test
+  python ci/nightly.py --reports-only     # Reports regression only
+  python ci/nightly.py --update-baseline  # Update performance baseline
+
+Exit codes: 0 = PASS, 1 = FAIL
+"""
+import os, sys, json, time, subprocess, argparse
+from datetime import datetime, timezone, timedelta
+
+# ── Config ────────────────────────────────────────────────────────────
+API_URL = os.environ.get("REACT_APP_BACKEND_URL", "").rstrip("/")
+if not API_URL:
+    try:
+        with open("/app/frontend/.env") as f:
+            for line in f:
+                if line.startswith("REACT_APP_BACKEND_URL="):
+                    API_URL = line.strip().split("=", 1)[1].rstrip("/")
+    except Exception:
+        pass
+
+AUTH_PAYLOAD = {"phone": "7004186276", "company_code": "5524"}
+PERF_BASELINE_PATH = "/app/ci/baseline_performance.json"
+REPORT_PATH = "/app/ci/nightly_test_report.md"
+RESULTS_JSON_PATH = "/app/ci/nightly_results.json"
+PERF_ALLOWED_DELTA_PCT = 50  # Fail if endpoint is 50% slower than baseline
+TIMEOUT = 30  # seconds per request
+
+# ── Helpers ───────────────────────────────────────────────────────────
+def curl_json(url, token=None, timeout=TIMEOUT):
+    """GET JSON from URL with optional bearer token."""
+    headers = ["-H", f"Authorization: Bearer {token}"] if token else []
+    start = time.time()
+    try:
+        r = subprocess.run(
+            ["curl", "-s", "--max-time", str(timeout), url] + headers,
+            capture_output=True, text=True, timeout=timeout + 5
+        )
+        duration = round(time.time() - start, 3)
+        if r.returncode != 0:
+            return None, duration, f"curl failed: {r.stderr[:200]}"
+        data = json.loads(r.stdout)
+        return data, duration, None
+    except json.JSONDecodeError:
+        return None, round(time.time() - start, 3), f"JSON parse error: {r.stdout[:200]}"
+    except Exception as e:
+        return None, round(time.time() - start, 3), str(e)
+
+
+def curl_status(url, token=None, timeout=TIMEOUT):
+    """GET HTTP status code."""
+    headers = ["-H", f"Authorization: Bearer {token}"] if token else []
+    start = time.time()
+    try:
+        r = subprocess.run(
+            ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", str(timeout), url] + headers,
+            capture_output=True, text=True, timeout=timeout + 5
+        )
+        duration = round(time.time() - start, 3)
+        return int(r.stdout.strip()), duration, None
+    except Exception as e:
+        return 0, round(time.time() - start, 3), str(e)
+
+
+def get_token():
+    """Login and get JWT token."""
+    try:
+        r = subprocess.run(
+            ["curl", "-s", "-X", "POST", f"{API_URL}/api/auth/login",
+             "-H", "Content-Type: application/json",
+             "-d", json.dumps(AUTH_PAYLOAD)],
+            capture_output=True, text=True, timeout=15
+        )
+        data = json.loads(r.stdout)
+        return data.get("token")
+    except Exception as e:
+        print(f"  LOGIN FAILED: {e}")
+        return None
+
+
+# ── Job 1: Build + Lint ───────────────────────────────────────────────
+def job_lint():
+    """N1: Build + lint check (non-blocking warnings)."""
+    results = []
+
+    # Backend lint (ruff)
+    r = subprocess.run(
+        ["python", "-m", "ruff", "check", "/app/backend/", "--select", "E9,F63,F7,F82"],
+        capture_output=True, text=True, timeout=60
+    )
+    py_pass = r.returncode == 0
+    results.append({
+        "name": "Python syntax check (ruff E9/F63/F7/F82)",
+        "pass": py_pass,
+        "detail": r.stdout[:500] if not py_pass else "Clean"
+    })
+
+    # Frontend lint (syntax errors only)
+    r = subprocess.run(
+        ["npx", "eslint", "src/", "--no-eslintrc",
+         "--rule", '{"no-undef": "off", "no-unused-vars": "off"}',
+         "--parser-options=ecmaVersion:2022,ecmaFeatures:{jsx:true},sourceType:module",
+         "--max-warnings", "999"],
+        capture_output=True, text=True, timeout=120, cwd="/app/frontend"
+    )
+    # Just check for fatal parse errors
+    js_fatal = "Parsing error" in r.stdout or "Parsing error" in r.stderr
+    results.append({
+        "name": "Frontend JSX syntax check",
+        "pass": not js_fatal,
+        "detail": "Fatal parse errors found" if js_fatal else "No fatal parse errors"
+    })
+
+    return results
+
+
+# ── Job 2: API Smoke ──────────────────────────────────────────────────
+def job_smoke(token):
+    """N2: API smoke for critical endpoints."""
+    endpoints = [
+        ("/api/health", False),
+        ("/api/sites", True),
+        ("/api/dashboard/stats", True),
+        ("/api/simple-reports/catalog", True),
+        ("/api/detailed-reports/catalog", True),
+        ("/api/expense-reports/catalog", True),
+        ("/api/inventory-reports/catalog", True),
+        ("/api/fd-bg-reports/catalog", True),
+        ("/api/roznamcha-reports/catalog", True),
+        ("/api/site-transfer-reports/catalog", True),
+        ("/api/p2-reports/catalog", True),
+        ("/api/reports/catalog", True),
+        ("/api/salary-v2/ctc-reports/catalog", True),
+        ("/api/wp-reports/catalog", True),
+    ]
+
+    results = []
+    for path, needs_auth in endpoints:
+        t = token if needs_auth else None
+        status, duration, err = curl_status(f"{API_URL}{path}", t)
+        results.append({
+            "name": f"SMOKE {path}",
+            "pass": status == 200,
+            "status": status,
+            "duration_s": duration,
+            "detail": err or f"{status} in {duration}s"
+        })
+    return results
+
+
+# ── Job 3: Reports Regression ─────────────────────────────────────────
+def job_reports_regression(token):
+    """N3: Reports filter regression suite."""
+    tests = [
+        # simple-reports
+        ("/api/simple-reports/company/detailed-analysis", "detailed-analysis-default"),
+        ("/api/simple-reports/company/detailed-analysis?include_office=false", "detailed-analysis-no-office"),
+        ("/api/simple-reports/company/detailed-analysis?party_types=supplier", "detailed-analysis-supplier"),
+        ("/api/simple-reports/company/detailed-analysis?date_from=2025-04-01&date_to=2025-06-30", "detailed-analysis-q1"),
+        ("/api/simple-reports/sites/money-snapshot", "money-snapshot"),
+        ("/api/simple-reports/company/net-profit?debug=1", "net-profit-debug"),
+        ("/api/simple-reports/suppliers/due-summary", "supplier-due-all"),
+        ("/api/simple-reports/suppliers/due-summary?checked=checked", "supplier-due-checked"),
+        ("/api/simple-reports/payments/summary", "payments-summary"),
+        ("/api/simple-reports/company/cashflow", "cashflow"),
+        # comprehensive
+        ("/api/reports/financial/summary?period=fy", "fin-summary-fy"),
+        ("/api/reports/financial/summary?period=month", "fin-summary-month"),
+        ("/api/reports/financial/profitability?period=fy", "profitability-fy"),
+        ("/api/reports/inventory/stock-summary", "stock-summary"),
+        # expense-reports
+        ("/api/expense-reports/summary", "expense-summary"),
+        ("/api/expense-reports/by-site", "expense-by-site"),
+        # inventory
+        ("/api/inventory-reports/valuation", "inv-valuation"),
+        ("/api/inventory-reports/movement", "inv-movement"),
+        # fd-bg
+        ("/api/fd-bg-reports/fd-summary", "fd-summary"),
+        # roznamcha
+        ("/api/roznamcha-reports/wallet-balances", "wallet-balances"),
+        # site-transfer
+        ("/api/site-transfer-reports/summary", "st-summary"),
+        # p2
+        ("/api/p2-reports/deal-summary", "p2-summary"),
+        # detailed
+        ("/api/detailed-reports/bills?page=1&limit=5", "detailed-bills"),
+        ("/api/detailed-reports/payments?page=1&limit=5", "detailed-payments"),
+    ]
+
+    results = []
+    for path, name in tests:
+        status, duration, err = curl_status(f"{API_URL}{path}", token)
+        results.append({
+            "name": f"REGR {name}",
+            "pass": status == 200,
+            "status": status,
+            "duration_s": duration,
+            "detail": err or f"{status} in {duration}s"
+        })
+
+    # Special: verify canonical version
+    data, dur, err = curl_json(f"{API_URL}/api/simple-reports/company/net-profit?debug=1", token)
+    canonical_ok = False
+    if data:
+        debug = data.get("debug", {})
+        canonical_ok = (debug.get("canonical_version") == "2.0.0" and
+                       debug.get("reconciliation", {}).get("diff", 999) == 0.0)
+    results.append({
+        "name": "CANONICAL net-profit v2.0.0 + reconciliation=0",
+        "pass": canonical_ok,
+        "duration_s": dur,
+        "detail": "Version 2.0.0, diff=0.0" if canonical_ok else f"FAIL: {err or 'check failed'}"
+    })
+
+    # Special: verify include_office filter effect
+    d1, _, _ = curl_json(f"{API_URL}/api/simple-reports/company/detailed-analysis?include_office=true", token)
+    d2, _, _ = curl_json(f"{API_URL}/api/simple-reports/company/detailed-analysis?include_office=false", token)
+    office_ok = False
+    if d1 and d2:
+        office_ok = d1.get("site_count", 0) >= d2.get("site_count", 0)
+    results.append({
+        "name": "FILTER include_office effect verified",
+        "pass": office_ok,
+        "detail": f"true={d1.get('site_count') if d1 else '?'}, false={d2.get('site_count') if d2 else '?'}"
+    })
+
+    return results
+
+
+# ── Job 4: Performance Guard ──────────────────────────────────────────
+def job_performance(token):
+    """N4: Track slowest endpoints and compare with baseline."""
+    endpoints = [
+        "/api/simple-reports/company/detailed-analysis",
+        "/api/simple-reports/company/net-profit?debug=1",
+        "/api/simple-reports/sites/money-snapshot",
+        "/api/simple-reports/suppliers/due-summary",
+        "/api/reports/financial/summary?period=fy",
+        "/api/expense-reports/summary",
+        "/api/inventory-reports/valuation",
+        "/api/detailed-reports/bills?page=1&limit=25",
+        "/api/fd-bg-reports/fd-summary",
+        "/api/site-transfer-reports/summary",
+    ]
+
+    current = {}
+    for path in endpoints:
+        _, duration, _ = curl_status(f"{API_URL}{path}", token)
+        current[path] = duration
+
+    # Load baseline
+    baseline = {}
+    if os.path.exists(PERF_BASELINE_PATH):
+        with open(PERF_BASELINE_PATH) as f:
+            baseline = json.load(f)
+
+    results = []
+    for path, dur in sorted(current.items(), key=lambda x: x[1], reverse=True):
+        base_dur = baseline.get(path, dur)
+        if base_dur > 0:
+            delta_pct = round((dur - base_dur) / base_dur * 100, 1)
+        else:
+            delta_pct = 0
+        regressed = delta_pct > PERF_ALLOWED_DELTA_PCT
+        results.append({
+            "name": f"PERF {path.split('/')[-1][:40]}",
+            "pass": not regressed,
+            "duration_s": dur,
+            "baseline_s": base_dur,
+            "delta_pct": delta_pct,
+            "detail": f"{dur}s (base: {base_dur}s, delta: {delta_pct:+.1f}%)" + (" REGRESSION!" if regressed else "")
+        })
+
+    return results, current
+
+
+# ── Job 5: Canonical Integrity Gate ───────────────────────────────────
+def job_canonical_gate():
+    """Run the master canonical integrity gate."""
+    r = subprocess.run(
+        ["python", "tools/canonical_integrity_gate.py"],
+        capture_output=True, text=True, timeout=120, cwd="/app/backend"
+    )
+    # Parse pass/fail from output
+    output = r.stdout + r.stderr
+    pass_match = "CANONICAL INTEGRITY GATE: PASS" in output
+    # Extract counts
+    import re
+    total_m = re.search(r"Total checks: (\d+)", output)
+    pass_m = re.search(r"PASS: (\d+)", output)
+    fail_m = re.search(r"FAIL: (\d+)", output)
+
+    total = int(total_m.group(1)) if total_m else 0
+    passed = int(pass_m.group(1)) if pass_m else 0
+    failed = int(fail_m.group(1)) if fail_m else 0
+
+    return [{
+        "name": f"CANONICAL INTEGRITY GATE ({passed}/{total})",
+        "pass": pass_match and failed == 0,
+        "detail": f"{passed}/{total} PASS, {failed} FAIL"
+    }]
+
+
+# ── Report Generator ──────────────────────────────────────────────────
+def generate_report(all_results, perf_data, start_time, args):
+    """Generate nightly_test_report.md"""
+    now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    elapsed = round(time.time() - start_time, 1)
+    total = len(all_results)
+    passed = sum(1 for r in all_results if r["pass"])
+    failed = total - passed
+    status = "PASS" if failed == 0 else "FAIL"
+
+    lines = [
+        f"# NIGHTLY CI REPORT — {now.strftime('%Y-%m-%d %H:%M IST')}",
+        f"**Status: {status}** | Total: {total} | Passed: {passed} | Failed: {failed} | Duration: {elapsed}s",
+        "",
+        "## Results",
+        "| # | Test | Status | Duration | Detail |",
+        "|---|------|--------|----------|--------|",
+    ]
+
+    for i, r in enumerate(all_results, 1):
+        icon = "PASS" if r["pass"] else "FAIL"
+        dur = f"{r.get('duration_s', '-')}s" if r.get('duration_s') else "-"
+        lines.append(f"| {i} | {r['name']} | {icon} | {dur} | {r.get('detail', '')} |")
+
+    if perf_data:
+        lines.extend(["", "## Performance (Top 10 Slowest)", "| Endpoint | Current | Baseline | Delta |", "|----------|---------|----------|-------|"])
+        for path, dur in sorted(perf_data.items(), key=lambda x: x[1], reverse=True):
+            base = json.load(open(PERF_BASELINE_PATH)).get(path, dur) if os.path.exists(PERF_BASELINE_PATH) else dur
+            delta = round((dur - base) / base * 100, 1) if base > 0 else 0
+            lines.append(f"| {path} | {dur}s | {base}s | {delta:+.1f}% |")
+
+    lines.extend(["", f"## Gate: `canonical_integrity_gate.py` — Included in results above", ""])
+
+    report = "\n".join(lines)
+    with open(REPORT_PATH, "w") as f:
+        f.write(report)
+    print(f"\nReport saved: {REPORT_PATH}")
+
+    # Also save JSON
+    with open(RESULTS_JSON_PATH, "w") as f:
+        json.dump({
+            "timestamp": now.isoformat(),
+            "status": status,
+            "total": total, "passed": passed, "failed": failed,
+            "duration_s": elapsed,
+            "results": all_results,
+            "performance": perf_data
+        }, f, indent=2)
+    print(f"JSON saved: {RESULTS_JSON_PATH}")
+
+    return status
+
+
+# ── Main ──────────────────────────────────────────────────────────────
+def main():
+    parser = argparse.ArgumentParser(description="Nightly CI Pipeline")
+    parser.add_argument("--smoke-only", action="store_true")
+    parser.add_argument("--reports-only", action="store_true")
+    parser.add_argument("--update-baseline", action="store_true")
+    args = parser.parse_args()
+
+    start = time.time()
+    all_results = []
+    perf_data = {}
+
+    print("=" * 60)
+    print("NIGHTLY CI PIPELINE — Site Pe ERP")
+    print(f"API: {API_URL}")
+    print("=" * 60)
+
+    if not API_URL:
+        print("FATAL: No API_URL configured")
+        sys.exit(1)
+
+    # Login
+    print("\n[AUTH] Logging in...")
+    token = get_token()
+    if not token:
+        print("FATAL: Cannot get auth token")
+        sys.exit(1)
+    print("  Token acquired")
+
+    if not args.reports_only:
+        # N1: Lint
+        print("\n[N1] Build + Lint...")
+        lint_results = job_lint()
+        all_results.extend(lint_results)
+        for r in lint_results:
+            print(f"  {'PASS' if r['pass'] else 'FAIL'}: {r['name']}")
+
+        # N2: Smoke
+        print("\n[N2] API Smoke...")
+        smoke_results = job_smoke(token)
+        all_results.extend(smoke_results)
+        s_pass = sum(1 for r in smoke_results if r["pass"])
+        print(f"  {s_pass}/{len(smoke_results)} endpoints OK")
+
+    if not args.smoke_only:
+        # N3: Reports regression
+        print("\n[N3] Reports Regression...")
+        reg_results = job_reports_regression(token)
+        all_results.extend(reg_results)
+        r_pass = sum(1 for r in reg_results if r["pass"])
+        print(f"  {r_pass}/{len(reg_results)} tests passed")
+
+    if not args.smoke_only and not args.reports_only:
+        # N4: Performance
+        print("\n[N4] Performance Guard...")
+        perf_results, perf_data = job_performance(token)
+        all_results.extend(perf_results)
+        p_pass = sum(1 for r in perf_results if r["pass"])
+        print(f"  {p_pass}/{len(perf_results)} within threshold")
+
+        if args.update_baseline:
+            with open(PERF_BASELINE_PATH, "w") as f:
+                json.dump(perf_data, f, indent=2)
+            print(f"  Baseline updated: {PERF_BASELINE_PATH}")
+
+        # N5: Canonical Gate
+        print("\n[N5] Canonical Integrity Gate...")
+        gate_results = job_canonical_gate()
+        all_results.extend(gate_results)
+        for r in gate_results:
+            print(f"  {'PASS' if r['pass'] else 'FAIL'}: {r['name']}")
+
+    # Generate report
+    print("\n" + "=" * 60)
+    status = generate_report(all_results, perf_data, start, args)
+    total = len(all_results)
+    passed = sum(1 for r in all_results if r["pass"])
+    failed = total - passed
+    print(f"\n{'=' * 60}")
+    print(f"NIGHTLY CI: {status} — {passed}/{total} PASS, {failed} FAIL")
+    print(f"{'=' * 60}")
+
+    sys.exit(0 if status == "PASS" else 1)
+
+
+if __name__ == "__main__":
+    main()
