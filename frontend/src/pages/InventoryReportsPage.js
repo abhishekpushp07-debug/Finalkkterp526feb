@@ -54,15 +54,15 @@ const ValuationReportTab = ({ sites }) => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass-card p-4 bg-gradient-to-br from-sky-50 to-blue-50">
+        <div style={{ padding: 14, background: "linear-gradient(145deg,#f0f9ff,#dbeafe)", borderRadius: 12, border: "1px solid rgba(37,99,235,0.1)" }}>
           <p className="text-sm text-slate-500">Total Items</p>
           <p className="text-2xl font-bold text-sky-600">{data.length}</p>
         </div>
-        <div className="glass-card p-4 bg-gradient-to-br from-emerald-50 to-teal-50">
+        <div style={{ padding: 14, background: "linear-gradient(145deg,#f0fdf4,#ccfbf1)", borderRadius: 12, border: "1px solid rgba(5,150,105,0.1)" }}>
           <p className="text-sm text-slate-500">Total Quantity</p>
           <p className="text-2xl font-bold text-emerald-600">{totals.totalQty.toLocaleString('en-IN')}</p>
         </div>
-        <div className="glass-card p-4 bg-gradient-to-br from-amber-50 to-yellow-50">
+        <div style={{ padding: 14, background: "linear-gradient(145deg,#fff7ed,#fef9c3)", borderRadius: 12, border: "1px solid rgba(202,138,4,0.1)" }}>
           <p className="text-sm text-slate-500">Total Value</p>
           <p className="text-2xl font-bold text-amber-600">₹{totals.totalValue.toLocaleString('en-IN')}</p>
         </div>
@@ -73,13 +73,13 @@ const ValuationReportTab = ({ sites }) => {
           <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
         </div>
       ) : data.length === 0 ? (
-        <div className="glass-card p-12 text-center">
+        <div style={{ padding: "48px 20px", textAlign: "center", background: "linear-gradient(145deg,#f0fdf4,#e0f2fe)", borderRadius: 12, border: "1px solid rgba(5,150,105,0.08)" }}>
           <Package className="w-16 h-16 mx-auto text-slate-300 mb-4" />
           <h3 className="text-lg font-semibold text-slate-600">No Stock Data</h3>
           <p className="text-slate-400">No inventory items found for the selected criteria</p>
         </div>
       ) : (
-        <div className="glass-card overflow-hidden">
+        <div style={{ background: "linear-gradient(145deg,#ffffff,#f8fafc)", borderRadius: 12, border: "1px solid rgba(5,150,105,0.1)", boxShadow: "0 2px 8px rgba(5,150,105,0.08)", overflow: "hidden" }}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-slate-50 border-b">
@@ -190,13 +190,13 @@ const MovementReportTab = ({ sites }) => {
           <Loader2 className="w-8 h-8 animate-spin text-sky-500" />
         </div>
       ) : data.length === 0 ? (
-        <div className="glass-card p-12 text-center">
+        <div style={{ padding: "48px 20px", textAlign: "center", background: "linear-gradient(145deg,#f0fdf4,#e0f2fe)", borderRadius: 12, border: "1px solid rgba(5,150,105,0.08)" }}>
           <ArrowLeftRight className="w-16 h-16 mx-auto text-slate-300 mb-4" />
           <h3 className="text-lg font-semibold text-slate-600">No Movement Data</h3>
           <p className="text-slate-400">No stock movements found for the selected period</p>
         </div>
       ) : (
-        <div className="glass-card overflow-hidden">
+        <div style={{ background: "linear-gradient(145deg,#ffffff,#f8fafc)", borderRadius: 12, border: "1px solid rgba(5,150,105,0.1)", boxShadow: "0 2px 8px rgba(5,150,105,0.08)", overflow: "hidden" }}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-slate-50 border-b">
@@ -266,7 +266,7 @@ const InventoryReportsPage = () => {
         </div>
       </div>
 
-      <div className="glass-card p-6">
+      <div style={{ padding: 24, background: "linear-gradient(145deg,#ffffff,#f8fafc)", borderRadius: 16, border: "1px solid rgba(5,150,105,0.1)", boxShadow: "0 2px 8px rgba(5,150,105,0.08)" }}>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">
             <TabsTrigger value="valuation" className="flex items-center gap-2">
