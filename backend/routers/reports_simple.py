@@ -1291,12 +1291,20 @@ async def company_detailed_analysis(
               "bill_type": {"$ne": "site_transfer_bill"}}
     if active_site_ids:
         bill_q["site_id"] = {"$in": active_site_ids}
+    # Apply party_type filter to bill_type mapping
+    if party_type_filter:
+        _pt_to_bill = {"supplier": "supplier_bill", "subcontractor": "subcontractor_bill", "labour_contractor": "labour_bill", "staff": "staff_claim"}
+        allowed_bill_types = [_pt_to_bill[pt] for pt in party_type_filter if pt in _pt_to_bill]
+        if allowed_bill_types:
+            bill_q["bill_type"] = {"$in": allowed_bill_types}
     all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(50000)
 
     # ── 3. Dynamic Payments by party_type ──────────────────────────────
     pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
     if active_site_ids:
         pay_q["site_id"] = {"$in": active_site_ids}
+    if party_type_filter:
+        pay_q["party_type"] = {"$in": party_type_filter}
     all_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(50000)
 
     payments_by_type: dict = defaultdict(float)
