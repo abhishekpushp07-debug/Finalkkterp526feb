@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI, formatCurrency, formatDate } from '../services/api';
-import { Plus, Filter, FileText, Eye, Edit, CheckCircle, ArrowRightCircle, ChevronLeft, ChevronRight, Download, Calendar, X } from 'lucide-react';
+import { Plus, Filter, FileText, Edit, CheckCircle, ArrowRightCircle, ChevronLeft, ChevronRight, Download, Calendar, X } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ServerSelect } from '../components/ServerSelect';
