@@ -1245,6 +1245,7 @@ async def company_detailed_analysis(
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
     site_ids: Optional[str] = None,
+    party_types: Optional[str] = None,   # comma-sep: supplier,subcontractor,labour_contractor
     include_office: str = "true",
     user: dict = Depends(get_current_user),
 ):
@@ -1255,6 +1256,7 @@ async def company_detailed_analysis(
     df = date_from or fy_start
     dt = date_to or now.strftime("%Y-%m-%d")
     sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
+    party_type_filter = [p.strip() for p in party_types.split(",") if p.strip()] if party_types else None
     show_office = include_office.lower() != "false"
 
     # ── All active sites ──────────────────────────────────────────────
