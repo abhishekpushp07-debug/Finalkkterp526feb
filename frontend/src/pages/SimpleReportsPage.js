@@ -24,50 +24,13 @@ const ICONS = { suppliers: Truck, sites: Building2, people: Users, company: Tren
 const COLORS = { suppliers: 'from-orange-600 to-orange-800', sites: 'from-sky-600 to-sky-800', people: 'from-violet-600 to-violet-800', company: 'from-teal-600 to-teal-800', payments: 'from-rose-600 to-rose-800' };
 const SECTION_PALS = { suppliers: PALETTE[2], sites: PALETTE[6], people: PALETTE[1], company: PALETTE[0], payments: PALETTE[4] };
 
-// ── Multi Select with search ──
-const MultiSelect = ({ label, options, value, onChange, placeholder = "All" }) => {
-  const [search, setSearch] = useState('');
-  const [open, setOpen] = useState(false);
-  const filtered = options.filter(o => o.label.toLowerCase().includes(search.toLowerCase()));
-  const selected = value || [];
-  const allSelected = selected.length === 0;  // empty = "All"
-
-  const toggle = (id) => {
-    const next = selected.includes(id) ? selected.filter(v => v !== id) : [...selected, id];
-    onChange(next);
-  };
-
-  const selectAll = () => onChange([]);  // empty array = all selected
-
-  return (
-    <div className="relative">
-      <label className="text-xs text-slate-500 block mb-1">{label}</label>
-      <button type="button" onClick={() => setOpen(!open)} className="w-full h-9 px-3 text-left text-sm border rounded-md bg-white flex items-center justify-between" data-testid={`filter-${label.toLowerCase().replace(/\s+/g,'-')}`}>
-        <span className="truncate text-slate-700">{selected.length === 0 ? placeholder : `${selected.length} selected`}</span>
-        <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform ${open ? 'rotate-90' : ''}`} />
-      </button>
-      {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-56 overflow-hidden">
-          <div className="p-2 border-b"><Input className="h-7 text-xs" placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} /></div>
-          <div className="overflow-y-auto max-h-44 p-1">
-            {/* Select All */}
-            <label className="flex items-center gap-2 px-2 py-1.5 hover:bg-teal-50 rounded cursor-pointer text-sm font-semibold text-teal-700">
-              <input type="checkbox" checked={allSelected} onChange={selectAll} className="rounded border-slate-300 accent-teal-600" />
-              <span>Select All</span>
-            </label>
-            {selected.length > 0 && <button onClick={() => onChange([])} className="text-xs text-sky-600 px-2 py-1 hover:bg-sky-50 w-full text-left rounded">Clear all</button>}
-            {filtered.map(o => (
-              <label key={o.value} className="flex items-center gap-2 px-2 py-1.5 hover:bg-slate-50 rounded cursor-pointer text-sm">
-                <input type="checkbox" checked={selected.includes(o.value)} onChange={() => toggle(o.value)} className="rounded border-slate-300" />
-                <span className="truncate">{o.label}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
+// ── Helper: Labeled MultiSelectDropdown for sub-report filters ──
+const MSD = ({ label, options, value, onChange, testId, placeholder = "All" }) => (
+  <div style={{ minWidth: 160 }}>
+    <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>{label}</label>
+    <MultiSelectDropdown options={options} selected={value || []} onChange={onChange} placeholder={`All ${placeholder}`} allLabel={`All ${placeholder}`} data-testid={testId || `filter-${label.toLowerCase().replace(/\s+/g, '-')}`} />
+  </div>
+);
 
 // ── Tile ──
 const Tile = ({ label, value, isCurrency = true }) => (
