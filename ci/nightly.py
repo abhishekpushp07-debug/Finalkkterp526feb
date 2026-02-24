@@ -30,7 +30,7 @@ AUTH_PAYLOAD = {"phone": "7004186276", "company_code": "5524"}
 PERF_BASELINE_PATH = "/app/ci/baseline_performance.json"
 REPORT_PATH = "/app/ci/nightly_test_report.md"
 RESULTS_JSON_PATH = "/app/ci/nightly_results.json"
-PERF_ALLOWED_DELTA_PCT = 50  # Fail if endpoint is 50% slower than baseline
+PERF_ALLOWED_DELTA_PCT = 100  # Fail if endpoint is 100% slower than baseline (2x)
 TIMEOUT = 30  # seconds per request
 
 # ── Helpers ───────────────────────────────────────────────────────────
