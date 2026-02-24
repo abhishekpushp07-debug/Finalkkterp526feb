@@ -14,6 +14,7 @@ import axios from 'axios';
 import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
