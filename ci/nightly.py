@@ -262,8 +262,13 @@ def job_performance(token):
 
     current = {}
     for path in endpoints:
-        _, duration, _ = curl_status(f"{API_URL}{path}", token)
-        current[path] = duration
+        # Run 3 times, take median to reduce network jitter
+        durations = []
+        for _ in range(3):
+            _, duration, _ = curl_status(f"{API_URL}{path}", token)
+            durations.append(duration)
+        durations.sort()
+        current[path] = durations[1]  # median of 3
 
     # Load baseline
     baseline = {}
