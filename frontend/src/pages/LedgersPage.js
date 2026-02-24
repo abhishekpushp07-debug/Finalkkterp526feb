@@ -664,6 +664,7 @@ const LedgersPage = () => {
                               <td style={{ padding: '9px 12px', whiteSpace: 'nowrap', color: '#475569', fontSize: 11 }}>{formatDate(entry.date)}</td>
                               <td style={{ padding: '9px 12px' }}><TypeBadge type={entry.type} /></td>
                               <td style={{ padding: '9px 12px', fontWeight: 700, color: '#0f172a', fontSize: 11, whiteSpace: 'nowrap' }}>{entry.ref_no}</td>
+                              <td style={{ padding: '6px 12px' }}><LedgerEntryHeart entry={entry} /></td>
                               <td style={{ padding: '9px 12px', fontSize: 10, color: '#64748b', whiteSpace: 'nowrap' }}>{entry.site_name || '—'}</td>
                               <td style={{ padding: '9px 12px', maxWidth: 240 }}>
                                 <p style={{ fontSize: 11, color: '#1e293b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.description}</p>
