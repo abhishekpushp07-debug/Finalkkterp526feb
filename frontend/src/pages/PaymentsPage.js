@@ -111,7 +111,8 @@ const PaymentsPage = () => {
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}`); }}><Eye className="w-4 h-4" /></Button>
+        <AttachmentHeartBadge entityType="payment" entityId={r.id} count={(r.attachments || []).length} />
+        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}`); }}><CreditCard className="w-4 h-4" /></Button>
         {hasPermission('payment_edit') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/payments/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
       </div>
     )},
