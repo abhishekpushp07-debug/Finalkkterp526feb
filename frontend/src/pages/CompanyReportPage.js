@@ -1547,6 +1547,7 @@ const CompanyReportPage = () => {
   const [filterSites, setFilterSites] = useState([]);  // [] = all sites
   const [filterFrom,  setFilterFrom]  = useState('');
   const [filterTo,    setFilterTo]    = useState('');
+  const [filterPartyTypes, setFilterPartyTypes] = useState([]);  // [] = all party types
   const [dateExpanded, setDateExpanded] = useState(false);
 
   const DATE_PRESETS = [
