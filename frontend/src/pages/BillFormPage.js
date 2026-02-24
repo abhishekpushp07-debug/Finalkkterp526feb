@@ -447,7 +447,7 @@ const BillFormPage = () => {
                     <SelectTrigger className="w-16 h-8 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent><SelectItem value="flat">Flat</SelectItem><SelectItem value="percent">%</SelectItem></SelectContent>
                   </Select>
-                  <Input type="number" className="h-8 text-xs" value={formData.discount_value || ''} onChange={e => updatePricing('discount_value', e.target.value)} placeholder="0" data-testid="bill-discount-value" />
+                  <Input type="number" className="h-8 text-xs" value={formData.discount_value !== undefined && formData.discount_value !== null ? formData.discount_value : ''} onChange={e => updatePricing('discount_value', e.target.value)} placeholder="0" data-testid="bill-discount-value" />
                 </div>
               </div>
               <div className="space-y-1"><Label className="text-xs">Transport</Label><Input type="number" className="h-8 text-xs" value={formData.transport_charge || ''} onChange={e => updatePricing('transport_charge', e.target.value)} placeholder="0" data-testid="bill-transport" /></div>
