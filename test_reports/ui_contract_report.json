@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-24T16:44:38.716363+00:00",
+  "run_at": "2026-02-24T16:49:12.053241+00:00",
   "baseline_at": "2026-02-20T20:32:05.929658+00:00",
   "results": [
     {
@@ -25,9 +25,11 @@
     },
     {
       "page": "CompanyReportPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "dc723b08a6e73e96",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['site_ids']"
+      ],
+      "current_hash": "98a9783f46b6898c",
       "baseline_hash": "dc723b08a6e73e96"
     },
     {
