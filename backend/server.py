@@ -225,7 +225,13 @@ async def root():
 
 @api_router.get("/health")
 async def health_check():
-    return {"status": "healthy"}
+    try:
+        # Actually ping MongoDB to confirm DB connectivity
+        await db.command("ping")
+        return {"status": "healthy", "db": "connected"}
+    except Exception as e:
+        from fastapi import HTTPException as HE
+        raise HE(status_code=503, detail=f"Database unavailable: {str(e)}")
 
 
 @api_router.get("/admin/feature-flags")
