@@ -68,14 +68,21 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
   const fetchAttachments = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await attachmentAPI.list(entityType, entityId);
-      setFiles(res.data?.attachments || res.data || []);
+      // Attachments are stored on the entity document itself
+      // Use existing detail endpoints to get them
+      const moduleMap = { bill: 'bills', challan: 'challans', payment: 'payments' };
+      const mod = moduleMap[entityType] || entityType;
+      const res = await axios.get(`${API}/api/${mod}/${entityId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
+      const entity = res.data?.[entityType] || res.data?.bill || res.data?.challan || res.data?.payment || res.data || {};
+      setFiles(entity.attachments || []);
     } catch {
       setFiles([]);
     } finally {
       setLoading(false);
     }
-  }, [entityType, entityId]);
+  }, [entityType, entityId, API]);
 
   useEffect(() => { fetchAttachments(); }, [fetchAttachments]);
 
