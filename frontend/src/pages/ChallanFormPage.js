@@ -49,6 +49,8 @@ const ChallanFormPage = () => {
     ]
   });
   const [wpStages, setWpStages] = useState([]);
+  const [queuedFiles, setQueuedFiles] = useState([]);
+  const [uploadProgress, setUploadProgress] = useState(null);
 
   // Fetch WP stages when site changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
