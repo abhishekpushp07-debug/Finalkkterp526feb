@@ -1550,21 +1550,23 @@ const CompanyReportPage = () => {
   const [filterPartyTypes, setFilterPartyTypes] = useState([]);  // [] = all party types
   const [dateExpanded, setDateExpanded] = useState(false);
 
-  const DATE_PRESETS = [
-    { label: 'This FY',    from: fyStart(), to: today() },
-    { label: 'This Month', from: (() => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; })(), to: today() },
-    { label: 'All Time',   from: '', to: '' },
+  const PARTY_TYPE_OPTS = [
+    { value: 'supplier', label: 'Suppliers' },
+    { value: 'subcontractor', label: 'Subcontractors' },
+    { value: 'labour_contractor', label: 'Labour / Contractors' },
+    { value: 'staff', label: 'Staff' },
   ];
 
-  const fetchData = useCallback((siteIds = filterSites, from = filterFrom, to = filterTo) => {
+  const fetchData = useCallback((siteIds = filterSites, from = filterFrom, to = filterTo, partyTypes = filterPartyTypes) => {
     setLoading(true);
     const params = {};
     if (siteIds.length) params.site_ids = siteIds.join(',');
     if (from) params.date_from = from;
     if (to)   params.date_to   = to;
+    if (partyTypes.length) params.party_types = partyTypes.join(',');
     api.get('/api/simple-reports/company/detailed-analysis', { params })
       .then(r => setData(r.data)).catch(() => toast.error('Failed to load report')).finally(() => setLoading(false));
-  }, [filterSites, filterFrom, filterTo]);
+  }, [filterSites, filterFrom, filterTo, filterPartyTypes]);
 
   useEffect(() => { fetchData([], '', ''); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
