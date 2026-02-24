@@ -8,7 +8,7 @@ import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 
-API = "https://erp-wp-module.preview.emergentagent.com"
+API = "https://erp-icon-refresh.preview.emergentagent.com"
 RESULTS = {"passed": 0, "failed": 0, "details": []}
 
 def check(name, expected, actual, tolerance=0.01):

@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://erp-wp-module.preview.emergentagent.com
-SWAGGER: https://erp-wp-module.preview.emergentagent.com/docs
-OPENAPI: https://erp-wp-module.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://erp-icon-refresh.preview.emergentagent.com
+SWAGGER: https://erp-icon-refresh.preview.emergentagent.com/docs
+OPENAPI: https://erp-icon-refresh.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
