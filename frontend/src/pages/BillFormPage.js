@@ -224,11 +224,29 @@ const BillFormPage = () => {
     setLoading(true);
     try {
       const payload = { ...formData, subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: grandTotal, grand_total: grandTotal };
+      let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
-      else { await billAPI.createBill(payload); toast.success('Bill created!'); }
+      else {
+        const res = await billAPI.createBill(payload);
+        entityId = res.data?.bill?.id || res.data?.id;
+        toast.success('Bill created!');
+      }
+
+      // Upload queued files after entity creation
+      if (queuedFiles.length > 0 && entityId) {
+        setUploadProgress({ current: 0, total: queuedFiles.length });
+        const result = await uploadQueuedFiles('bills', entityId, queuedFiles, (cur, tot) => {
+          setUploadProgress({ current: cur, total: tot });
+        });
+        if (result.failed > 0) {
+          toast.warning(`${result.success} photos uploaded, ${result.failed} failed — retry from bill details`);
+        } else if (result.success > 0) {
+          toast.success(`${result.success} photos attached`);
+        }
+      }
       navigate('/bills');
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save bill'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setUploadProgress(null); }
   };
 
   if (loadingData) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>;
