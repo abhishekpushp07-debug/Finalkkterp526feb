@@ -282,11 +282,11 @@ export const SmartSupplierSelector = ({
         )}
         onClick={() => !disabled && setOpen(true)}
       >
-        {selectedSupplier ? (
+        {displaySupplier ? (
           <div className="flex-1 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-slate-800">{selectedSupplier.name}</span>
-              {selectedSupplier.is_preferred && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+              <span className="font-medium text-slate-800">{displaySupplier.name}</span>
+              {displaySupplier.is_preferred && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
             </div>
             {!disabled && (
               <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
