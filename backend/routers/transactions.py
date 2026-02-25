@@ -517,7 +517,8 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     if module: modules_to_check = [module] if module != "stock_transactions" else []
     for mod in modules_to_check:
         collection = db[mod]
-        docs = await collection.find({"company_id": company_id, "checked_status": "unchecked"}, {"_id": 0}).to_list(100)
+        # Show both unchecked + flagged entries
+        docs = await collection.find({"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}, {"_id": 0}).to_list(100)
         # Bulk prefetch sites + parties for this batch
         _sids = {d.get("site_id") for d in docs if d.get("site_id")}
         _pids = {d.get("party_id") for d in docs if d.get("party_id")}
