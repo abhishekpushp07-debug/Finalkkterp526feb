@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
-import { Building2, Phone, ArrowRight, Loader2, Shield, Zap, BarChart3 } from 'lucide-react';
+import { Building2, Phone, ArrowRight, Loader2, CheckCircle, Shield, BarChart3, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 
 const LoginPage = () => {
@@ -19,296 +18,358 @@ const LoginPage = () => {
     setLoading(true);
     try {
       await login(formData.companyCode, formData.phone);
-      toast.success('Login successful!');
+      toast.success('Welcome back!');
       navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Login failed');
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   return (
     <div data-testid="login-page" style={{
       minHeight: '100vh',
       display: 'flex',
-      background: '#f9f7ff',
-      fontFamily: "'Manrope', 'Inter', sans-serif",
+      fontFamily: "'Manrope','Inter',sans-serif",
+      background: '#080810',
       position: 'relative',
       overflow: 'hidden',
     }}>
 
-      {/* Soft aurora blobs — very faint on light bg */}
-      <div style={{ position:'absolute', width:900, height:900, borderRadius:'50%',
-        background:'radial-gradient(circle, rgba(124,58,237,0.07) 0%, transparent 60%)',
-        top:'-25%', left:'-15%', pointerEvents:'none' }} />
-      <div style={{ position:'absolute', width:700, height:700, borderRadius:'50%',
-        background:'radial-gradient(circle, rgba(236,72,153,0.05) 0%, transparent 60%)',
-        top:'5%', right:'-10%', pointerEvents:'none' }} />
-      <div style={{ position:'absolute', width:600, height:600, borderRadius:'50%',
-        background:'radial-gradient(circle, rgba(20,184,166,0.06) 0%, transparent 60%)',
-        bottom:'-15%', left:'25%', pointerEvents:'none' }} />
+      {/* ── GOLDEN AURORA BLOBS ────────────────────────────── */}
+      <div style={{ position:'absolute', inset:0, pointerEvents:'none', overflow:'hidden' }}>
+        {/* Main gold glow — top left */}
+        <div style={{ position:'absolute', width:700, height:700, borderRadius:'50%',
+          background:'radial-gradient(circle,rgba(245,158,11,0.12) 0%,transparent 65%)',
+          top:-200, left:-100 }}/>
+        {/* Secondary amber — bottom right */}
+        <div style={{ position:'absolute', width:600, height:600, borderRadius:'50%',
+          background:'radial-gradient(circle,rgba(217,119,6,0.1) 0%,transparent 65%)',
+          bottom:-150, right:-100 }}/>
+        {/* Teal accent — mid */}
+        <div style={{ position:'absolute', width:400, height:400, borderRadius:'50%',
+          background:'radial-gradient(circle,rgba(20,184,166,0.06) 0%,transparent 65%)',
+          top:'40%', left:'30%' }}/>
+        {/* Grid overlay */}
+        <div style={{ position:'absolute', inset:0,
+          backgroundImage:'linear-gradient(rgba(245,158,11,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(245,158,11,0.025) 1px,transparent 1px)',
+          backgroundSize:'60px 60px' }}/>
+        {/* Vignette */}
+        <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse at center,transparent 50%,rgba(8,8,16,0.7) 100%)' }}/>
+      </div>
 
-      {/* ── LEFT: Form ── */}
-      <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'32px 24px', position:'relative', zIndex:1 }}>
-        <div data-testid="login-card" style={{ width:'100%', maxWidth:420 }}>
+      {/* ════════════════════════════════════════════════════
+          LEFT — Brand + CTA
+      ═══════════════════════════════════════════════════════ */}
+      <div style={{
+        flex:'0 0 55%', display:'flex', flexDirection:'column',
+        justifyContent:'center', padding:'60px 64px',
+        position:'relative', zIndex:1,
+      }}>
 
-          {/* Logo */}
-          <div style={{ textAlign:'center', marginBottom:32 }}>
-            <div style={{
-              width:80, height:80, margin:'0 auto 14px', borderRadius:22,
-              background:'linear-gradient(135deg, #7c3aed, #ec4899, #f97316, #14b8a6)',
-              padding:3, boxShadow:'0 12px 40px rgba(124,58,237,0.2)',
-            }}>
-              <img src="/sitepe-logo.png" alt="SitePe"
-                style={{ width:'100%', height:'100%', borderRadius:19, display:'block' }} />
-            </div>
-            <h1 style={{ fontSize:26, fontWeight:900, margin:'0 0 4px', letterSpacing:'-0.02em' }}>
-              <span style={{ color:'#0f172a' }}>site</span>
-              <span style={{
-                background:'linear-gradient(135deg, #7c3aed, #ec4899, #f97316)',
-                WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
-              }}>pe</span>
-            </h1>
-            <p style={{ fontSize:11, color:'#94a3b8', letterSpacing:'0.14em', textTransform:'uppercase', fontWeight:600 }}>
-              Construction ERP
-            </p>
-          </div>
-
-          {/* Form card */}
+        {/* Logo + wordmark */}
+        <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:52 }}>
           <div style={{
-            background:'rgba(255,255,255,0.85)',
-            borderRadius:24,
-            padding:'32px 28px',
-            boxShadow:'0 4px 6px rgba(0,0,0,0.03), 0 20px 60px rgba(124,58,237,0.08), 0 1px 0 rgba(255,255,255,0.8)',
-            border:'1px solid rgba(124,58,237,0.08)',
-            backdropFilter:'blur(20px)',
+            width:52, height:52, borderRadius:14,
+            background:'linear-gradient(135deg,#f59e0b,#d97706,#b45309)',
+            padding:3,
+            boxShadow:'0 0 32px rgba(245,158,11,0.4), 0 4px 16px rgba(245,158,11,0.2)',
           }}>
-            <h2 style={{ fontSize:20, fontWeight:800, color:'#0f172a', marginBottom:4 }}>Welcome back</h2>
-            <p style={{ fontSize:13, color:'#94a3b8', marginBottom:26 }}>Sign in to your company account</p>
+            <img src="/sitepe-logo.png" alt="SitePe"
+              style={{ width:'100%',height:'100%',borderRadius:11,display:'block' }} />
+          </div>
+          <div>
+            <div style={{ fontSize:22, fontWeight:900, letterSpacing:'-0.03em', lineHeight:1 }}>
+              <span style={{ color:'#fff' }}>site</span>
+              <span style={{ background:'linear-gradient(135deg,#f59e0b,#fbbf24)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>pe</span>
+            </div>
+            <div style={{ fontSize:9, letterSpacing:'0.2em', color:'rgba(245,158,11,0.6)', fontWeight:700, textTransform:'uppercase', marginTop:2 }}>Construction ERP</div>
+          </div>
+        </div>
 
-            <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:18 }}>
-
-              {/* Company Code */}
-              <div>
-                <Label htmlFor="companyCode" style={{
-                  fontSize:11, fontWeight:700, color:'#64748b', letterSpacing:'0.08em',
-                  textTransform:'uppercase', display:'block', marginBottom:7,
-                }}>Company Code</Label>
-                <div style={{ position:'relative' }}>
-                  <Building2 style={{
-                    position:'absolute', left:13, top:'50%', transform:'translateY(-50%)',
-                    width:17, height:17, transition:'color 0.2s',
-                    color: focusedField==='code' ? '#7c3aed' : '#94a3b8',
-                  }} />
-                  <Input id="companyCode" type="text" placeholder="4-digit code"
-                    value={formData.companyCode}
-                    onChange={(e) => setFormData({ ...formData, companyCode: e.target.value })}
-                    onFocus={() => setFocusedField('code')}
-                    onBlur={() => setFocusedField(null)}
-                    required maxLength={4} data-testid="login-company-code"
-                    style={{
-                      width:'100%', height:48, paddingLeft:42, fontSize:17,
-                      fontWeight:700, letterSpacing:'0.2em',
-                      background:'#fff',
-                      border: focusedField==='code'
-                        ? '1.5px solid #7c3aed'
-                        : '1.5px solid #e2e8f0',
-                      borderRadius:12, color:'#0f172a', outline:'none',
-                      boxShadow: focusedField==='code' ? '0 0 0 3px rgba(124,58,237,0.1)' : 'none',
-                      transition:'all 0.2s',
-                    }} />
-                </div>
-              </div>
-
-              {/* Phone */}
-              <div>
-                <Label htmlFor="phone" style={{
-                  fontSize:11, fontWeight:700, color:'#64748b', letterSpacing:'0.08em',
-                  textTransform:'uppercase', display:'block', marginBottom:7,
-                }}>Phone Number</Label>
-                <div style={{ position:'relative' }}>
-                  <Phone style={{
-                    position:'absolute', left:13, top:'50%', transform:'translateY(-50%)',
-                    width:17, height:17, transition:'color 0.2s',
-                    color: focusedField==='phone' ? '#ec4899' : '#94a3b8',
-                  }} />
-                  <Input id="phone" type="tel" placeholder="Your registered phone"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    onFocus={() => setFocusedField('phone')}
-                    onBlur={() => setFocusedField(null)}
-                    required data-testid="login-phone"
-                    style={{
-                      width:'100%', height:48, paddingLeft:42, fontSize:15, fontWeight:500,
-                      background:'#fff',
-                      border: focusedField==='phone'
-                        ? '1.5px solid #ec4899'
-                        : '1.5px solid #e2e8f0',
-                      borderRadius:12, color:'#0f172a', outline:'none',
-                      boxShadow: focusedField==='phone' ? '0 0 0 3px rgba(236,72,153,0.1)' : 'none',
-                      transition:'all 0.2s',
-                    }} />
-                </div>
-              </div>
-
-              {/* Sign In button — still vibrant gradient */}
-              <Button type="submit" disabled={loading} data-testid="login-submit" style={{
-                width:'100%', height:50, marginTop:4,
-                background: loading
-                  ? '#c4b5fd'
-                  : 'linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #f97316 100%)',
-                border:'none', borderRadius:13, color:'#fff', fontSize:14, fontWeight:700,
-                cursor: loading ? 'wait' : 'pointer',
-                display:'flex', alignItems:'center', justifyContent:'center', gap:8,
-                boxShadow: loading ? 'none' : '0 8px 28px rgba(124,58,237,0.25), 0 4px 12px rgba(236,72,153,0.15)',
-                transition:'all 0.2s',
-                letterSpacing:'0.01em',
-              }}>
-                {loading
-                  ? <Loader2 style={{ width:18, height:18, animation:'spin 1s linear infinite' }} />
-                  : <>Sign In <ArrowRight style={{ width:16, height:16 }} /></>
-                }
-              </Button>
-            </form>
+        {/* Main headline */}
+        <div style={{ marginBottom:28 }}>
+          <div style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'4px 14px', borderRadius:20,
+            background:'rgba(245,158,11,0.1)', border:'1px solid rgba(245,158,11,0.25)', marginBottom:18 }}>
+            <div style={{ width:6,height:6,borderRadius:'50%',background:'#f59e0b',boxShadow:'0 0 8px #f59e0b' }}/>
+            <span style={{ fontSize:10,fontWeight:800,color:'#f59e0b',letterSpacing:'0.12em' }}>TRUSTED BY 500+ COMPANIES</span>
           </div>
 
-          {/* Links */}
-          <div style={{ marginTop:20 }}>
-            {/* ═══ OPTION C: Full-width rocket banner ═══ */}
-            <div style={{ marginTop:20 }}>
+          <h1 style={{ fontSize:52, fontWeight:900, color:'#fff', margin:'0 0 14px',
+            lineHeight:1.08, letterSpacing:'-0.03em' }}>
+            Build Your<br/>
+            <span style={{
+              background:'linear-gradient(135deg,#f59e0b 0%,#fbbf24 40%,#fde68a 70%,#f59e0b 100%)',
+              WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
+              display:'inline-block',
+            }}>
+              Golden Empire
+            </span>
+          </h1>
+          <p style={{ fontSize:16, color:'rgba(255,255,255,0.45)', margin:0, lineHeight:1.65, maxWidth:440, fontWeight:400 }}>
+            The complete construction management platform. Sites, bills, inventory, ledgers — all in one powerful ERP.
+          </p>
+        </div>
+
+        {/* Stats */}
+        <div style={{ display:'flex', gap:0, marginBottom:36, borderRadius:16, overflow:'hidden',
+          border:'1px solid rgba(245,158,11,0.12)', background:'rgba(245,158,11,0.04)' }}>
+          {[
+            { n:'500+', l:'Companies' },
+            { n:'50K+', l:'Records' },
+            { n:'100+', l:'Reports' },
+            { n:'99.9%', l:'Uptime' },
+          ].map((s,i)=>(
+            <div key={i} style={{ flex:1, padding:'14px 0', textAlign:'center',
+              borderRight: i<3 ? '1px solid rgba(245,158,11,0.1)' : 'none' }}>
+              <p style={{ fontSize:20,fontWeight:900,color:'#f59e0b',margin:0,letterSpacing:'-0.02em' }}>{s.n}</p>
+              <p style={{ fontSize:9,color:'rgba(255,255,255,0.35)',margin:'3px 0 0',fontWeight:600,letterSpacing:'0.08em',textTransform:'uppercase' }}>{s.l}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Feature list */}
+        <div style={{ display:'flex', flexDirection:'column', gap:10, marginBottom:44 }}>
+          {[
+            'Real-time inventory tracking across all sites',
+            'Complete bill, challan & payment management',
+            '100+ powerful reports & dashboards',
+            'Bank-grade security with role-based access',
+          ].map((f,i)=>(
+            <div key={i} style={{ display:'flex', alignItems:'center', gap:10 }}>
+              <div style={{ width:18,height:18,borderRadius:'50%',background:'rgba(245,158,11,0.15)',
+                display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
+                <CheckCircle style={{ width:10,height:10,color:'#f59e0b' }} />
+              </div>
+              <span style={{ fontSize:13,color:'rgba(255,255,255,0.55)',fontWeight:500 }}>{f}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* CTA Cards */}
+        <div>
+          <p style={{ fontSize:11,fontWeight:700,color:'rgba(255,255,255,0.25)',letterSpacing:'0.12em',
+            textTransform:'uppercase',marginBottom:14 }}>New to SitePe?</p>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
+
+            {/* Create Company — GOLD */}
+            <Link to="/signup/company" style={{ textDecoration:'none' }}>
               <div style={{
-                borderRadius:20, padding:'20px',
-                background:'linear-gradient(135deg,#fef3c7 0%,#fde68a 30%,#fed7aa 60%,#fecaca 100%)',
-                border:'2px solid #fbbf24',
-                boxShadow:'0 8px 32px rgba(251,191,36,0.2)',
-                position:'relative',overflow:'hidden',
-              }}>
-                {/* Confetti dots */}
-                {[
-                  {t:8,l:12,c:'#f97316',s:6},{t:20,r:18,c:'#8b5cf6',s:4},
-                  {b:12,l:30,c:'#ec4899',s:5},{t:14,r:45,c:'#14b8a6',s:7},
-                ].map((d,i)=>(
-                  <div key={i} style={{ position:'absolute',width:d.s,height:d.s,borderRadius:'50%',background:d.c,
-                    top:d.t,bottom:d.b,left:d.l,right:d.r,opacity:0.6,pointerEvents:'none' }}/>
-                ))}
-                <div style={{ textAlign:'center',marginBottom:14 }}>
-                  <div style={{ display:'inline-flex',alignItems:'center',gap:6,padding:'3px 12px',borderRadius:20,background:'#f97316',marginBottom:8 }}>
-                    <span style={{ fontSize:9,fontWeight:900,color:'#fff',letterSpacing:'0.1em' }}>FREE TO START</span>
-                  </div>
-                  <p style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:'0 0 2px',letterSpacing:'-0.02em' }}>
-                    Ready to level up? 🚀
-                  </p>
-                  <p style={{ fontSize:10,color:'#92400e',margin:0 }}>Join 500+ construction companies already using SitePe</p>
-                </div>
-                <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:10 }}>
-                  <Link to="/signup/company" style={{ textDecoration:'none' }}>
-                    <div style={{
-                      borderRadius:14,padding:'14px',textAlign:'center',
-                      background:'#0f172a',
-                      boxShadow:'0 4px 14px rgba(15,18,41,0.3)',
-                      cursor:'pointer',transition:'transform 0.15s',
-                    }}
-                    onMouseEnter={e=>e.currentTarget.style.transform='translateY(-2px)'}
-                    onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
-                      <div style={{ fontSize:22,marginBottom:6 }}>🏗️</div>
-                      <p style={{ fontSize:12,fontWeight:900,color:'#fff',margin:'0 0 2px' }}>Create Company</p>
-                      <p style={{ fontSize:9,color:'rgba(255,255,255,0.5)',margin:'0 0 10px' }}>For contractors & owners</p>
-                      <div style={{ padding:'5px',borderRadius:10,background:'linear-gradient(135deg,#f97316,#ec4899,#8b5cf6)',fontSize:10,fontWeight:800,color:'#fff' }}>
-                        Get Started Free →
-                      </div>
-                    </div>
-                  </Link>
-                  <Link to="/signup/employee" style={{ textDecoration:'none' }}>
-                    <div style={{
-                      borderRadius:14,padding:'14px',textAlign:'center',
-                      background:'rgba(255,255,255,0.7)',
-                      backdropFilter:'blur(8px)',
-                      border:'1.5px solid rgba(15,18,41,0.1)',
-                      cursor:'pointer',transition:'transform 0.15s',
-                    }}
-                    onMouseEnter={e=>e.currentTarget.style.transform='translateY(-2px)'}
-                    onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
-                      <div style={{ fontSize:22,marginBottom:6 }}>👷</div>
-                      <p style={{ fontSize:12,fontWeight:900,color:'#0f172a',margin:'0 0 2px' }}>Join Team</p>
-                      <p style={{ fontSize:9,color:'#64748b',margin:'0 0 10px' }}>Have a company code?</p>
-                      <div style={{ padding:'5px',borderRadius:10,background:'#0f172a',fontSize:10,fontWeight:800,color:'#fff' }}>
-                        Join Now →
-                      </div>
-                    </div>
-                  </Link>
+                borderRadius:18, padding:'20px 18px',
+                background:'linear-gradient(135deg,#f59e0b 0%,#d97706 50%,#b45309 100%)',
+                boxShadow:'0 12px 40px rgba(245,158,11,0.3), 0 4px 16px rgba(245,158,11,0.15)',
+                cursor:'pointer', transition:'all 0.2s',
+                position:'relative', overflow:'hidden',
+              }}
+              onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-3px)';e.currentTarget.style.boxShadow='0 20px 50px rgba(245,158,11,0.4)';}}
+              onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';e.currentTarget.style.boxShadow='0 12px 40px rgba(245,158,11,0.3)';}}>
+                {/* Shine effect */}
+                <div style={{ position:'absolute',top:0,left:'-100%',width:'60%',height:'100%',
+                  background:'linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent)',
+                  transform:'skewX(-20deg)',pointerEvents:'none' }}/>
+                <div style={{ fontSize:28,marginBottom:10 }}>🏗️</div>
+                <p style={{ fontSize:15,fontWeight:900,color:'#fff',margin:'0 0 4px',letterSpacing:'-0.02em' }}>
+                  Create Company
+                </p>
+                <p style={{ fontSize:10,color:'rgba(255,255,255,0.75)',margin:'0 0 14px',lineHeight:1.4 }}>
+                  Launch your construction empire. Free to start.
+                </p>
+                <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between' }}>
+                  <span style={{ fontSize:11,fontWeight:800,color:'rgba(255,255,255,0.9)',
+                    padding:'5px 12px',borderRadius:20,background:'rgba(0,0,0,0.2)' }}>
+                    Get Started Free
+                  </span>
+                  <ArrowRight style={{ width:16,height:16,color:'rgba(255,255,255,0.8)' }} />
                 </div>
               </div>
-            </div>
+            </Link>
+
+            {/* Join Team — DARK GLASS */}
+            <Link to="/signup/employee" style={{ textDecoration:'none' }}>
+              <div style={{
+                borderRadius:18, padding:'20px 18px',
+                background:'rgba(255,255,255,0.04)',
+                border:'1.5px solid rgba(245,158,11,0.2)',
+                backdropFilter:'blur(20px)',
+                boxShadow:'0 8px 32px rgba(0,0,0,0.3)',
+                cursor:'pointer', transition:'all 0.2s',
+              }}
+              onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-3px)';e.currentTarget.style.borderColor='rgba(245,158,11,0.5)';e.currentTarget.style.background='rgba(245,158,11,0.06)';}}
+              onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';e.currentTarget.style.borderColor='rgba(245,158,11,0.2)';e.currentTarget.style.background='rgba(255,255,255,0.04)';}}>
+                <div style={{ fontSize:28,marginBottom:10 }}>👷</div>
+                <p style={{ fontSize:15,fontWeight:900,color:'#fff',margin:'0 0 4px',letterSpacing:'-0.02em' }}>
+                  Join Team
+                </p>
+                <p style={{ fontSize:10,color:'rgba(255,255,255,0.45)',margin:'0 0 14px',lineHeight:1.4 }}>
+                  Have a company code? Join your team now.
+                </p>
+                <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between' }}>
+                  <span style={{ fontSize:11,fontWeight:800,color:'#f59e0b',
+                    padding:'5px 12px',borderRadius:20,background:'rgba(245,158,11,0.1)' }}>
+                    Join Now
+                  </span>
+                  <ArrowRight style={{ width:16,height:16,color:'rgba(245,158,11,0.6)' }} />
+                </div>
+              </div>
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* ── RIGHT: Brand panel ── */}
-      <div className="hidden lg:flex" style={{
-        flex:1, position:'relative', overflow:'hidden', zIndex:1,
-        background:'linear-gradient(160deg, #f3eeff 0%, #fce7f3 50%, #ecfdf5 100%)',
-        alignItems:'center', justifyContent:'center',
+      {/* ════════════════════════════════════════════════════
+          RIGHT — Login Form
+      ═══════════════════════════════════════════════════════ */}
+      <div style={{
+        flex:'0 0 45%', display:'flex', alignItems:'center', justifyContent:'center',
+        padding:'48px 56px', position:'relative', zIndex:1,
       }}>
-        {/* Subtle grid */}
-        <div style={{ position:'absolute', inset:0,
-          backgroundImage:'radial-gradient(circle at 1px 1px, rgba(124,58,237,0.08) 1px, transparent 0)',
-          backgroundSize:'28px 28px' }} />
+        {/* Golden vertical divider line */}
+        <div style={{ position:'absolute', left:0, top:'15%', height:'70%', width:1,
+          background:'linear-gradient(to bottom,transparent,rgba(245,158,11,0.3),transparent)' }}/>
 
-        <div style={{ position:'relative', zIndex:2, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', width:'100%', padding:'48px 60px' }}>
+        <div style={{ width:'100%', maxWidth:400 }}>
 
-          {/* Large logo */}
-          <div style={{
-            width:140, height:140, borderRadius:38, position:'relative',
-            background:'linear-gradient(135deg, #7c3aed, #ec4899, #f97316, #14b8a6)',
-            padding:4, marginBottom:28,
-            boxShadow:'0 20px 60px rgba(124,58,237,0.2), 0 8px 24px rgba(236,72,153,0.12)',
-          }}>
-            <img src="/sitepe-logo.png" alt="SitePe"
-              style={{ width:'100%', height:'100%', borderRadius:34, display:'block' }} />
+          {/* Form header */}
+          <div style={{ marginBottom:32 }}>
+            <h2 style={{ fontSize:28,fontWeight:900,color:'#fff',margin:'0 0 8px',letterSpacing:'-0.02em' }}>
+              Welcome back
+            </h2>
+            <p style={{ fontSize:13,color:'rgba(255,255,255,0.35)',margin:0 }}>
+              Sign in to your command center
+            </p>
           </div>
 
-          <h1 style={{ fontSize:44, fontWeight:900, marginBottom:12, textAlign:'center', letterSpacing:'-0.03em' }}>
-            <span style={{ color:'#0f172a' }}>site</span>
-            <span style={{
-              background:'linear-gradient(135deg, #7c3aed, #ec4899, #f97316, #14b8a6)',
-              WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
-            }}>pe</span>
-          </h1>
-          <p style={{ fontSize:15, color:'#64748b', textAlign:'center', maxWidth:340, lineHeight:1.65, marginBottom:44 }}>
-            Construction management simplified.<br/>
-            Sites, bills, inventory — all in one place.
-          </p>
+          {/* Login card */}
+          <div style={{
+            background:'rgba(255,255,255,0.04)',
+            borderRadius:24,
+            padding:'32px 28px',
+            border:'1px solid rgba(245,158,11,0.15)',
+            boxShadow:'0 0 0 1px rgba(245,158,11,0.05), 0 24px 64px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06)',
+            backdropFilter:'blur(24px)',
+          }}>
 
-          {/* Feature cards — light + colorful left accent */}
-          <div style={{ display:'flex', flexDirection:'column', gap:10, width:'100%', maxWidth:340 }}>
+            {/* Company Code */}
+            <div style={{ marginBottom:20 }}>
+              <Label style={{ fontSize:10,fontWeight:700,color:'rgba(255,255,255,0.45)',
+                letterSpacing:'0.12em',textTransform:'uppercase',display:'block',marginBottom:8 }}>
+                Company Code
+              </Label>
+              <div style={{ position:'relative' }}>
+                <Building2 style={{ position:'absolute',left:13,top:'50%',transform:'translateY(-50%)',
+                  width:16,height:16,color: focusedField==='code'?'#f59e0b':'rgba(255,255,255,0.3)',
+                  transition:'color 0.2s' }}/>
+                <Input
+                  id="companyCode"
+                  type="text"
+                  placeholder="4-digit code"
+                  value={formData.companyCode}
+                  onChange={e => setFormData({ ...formData, companyCode: e.target.value })}
+                  onFocus={() => setFocusedField('code')}
+                  onBlur={() => setFocusedField(null)}
+                  required maxLength={4}
+                  data-testid="login-company-code"
+                  style={{
+                    width:'100%', height:48, paddingLeft:42, fontSize:18,
+                    fontWeight:700, letterSpacing:'0.25em',
+                    background:'rgba(255,255,255,0.05)',
+                    border: focusedField==='code'
+                      ? '1.5px solid rgba(245,158,11,0.6)'
+                      : '1.5px solid rgba(255,255,255,0.1)',
+                    borderRadius:12, color:'#fff', outline:'none',
+                    boxShadow: focusedField==='code' ? '0 0 0 3px rgba(245,158,11,0.12),0 0 16px rgba(245,158,11,0.08)' : 'none',
+                    transition:'all 0.2s',
+                  }}/>
+              </div>
+            </div>
+
+            {/* Phone */}
+            <div style={{ marginBottom:28 }}>
+              <Label style={{ fontSize:10,fontWeight:700,color:'rgba(255,255,255,0.45)',
+                letterSpacing:'0.12em',textTransform:'uppercase',display:'block',marginBottom:8 }}>
+                Phone Number
+              </Label>
+              <div style={{ position:'relative' }}>
+                <Phone style={{ position:'absolute',left:13,top:'50%',transform:'translateY(-50%)',
+                  width:16,height:16,color: focusedField==='phone'?'#f59e0b':'rgba(255,255,255,0.3)',
+                  transition:'color 0.2s' }}/>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="Your registered phone"
+                  value={formData.phone}
+                  onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                  onFocus={() => setFocusedField('phone')}
+                  onBlur={() => setFocusedField(null)}
+                  required
+                  data-testid="login-phone"
+                  style={{
+                    width:'100%', height:48, paddingLeft:42, fontSize:15, fontWeight:500,
+                    background:'rgba(255,255,255,0.05)',
+                    border: focusedField==='phone'
+                      ? '1.5px solid rgba(245,158,11,0.6)'
+                      : '1.5px solid rgba(255,255,255,0.1)',
+                    borderRadius:12, color:'#fff', outline:'none',
+                    boxShadow: focusedField==='phone' ? '0 0 0 3px rgba(245,158,11,0.12),0 0 16px rgba(245,158,11,0.08)' : 'none',
+                    transition:'all 0.2s',
+                  }}/>
+              </div>
+            </div>
+
+            {/* Sign In button */}
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={loading}
+              data-testid="login-submit"
+              style={{
+                width:'100%', height:52, borderRadius:14, border:'none',
+                background: loading
+                  ? 'rgba(245,158,11,0.4)'
+                  : 'linear-gradient(135deg,#f59e0b 0%,#d97706 50%,#b45309 100%)',
+                color:'#fff', fontSize:14, fontWeight:800,
+                cursor: loading ? 'wait' : 'pointer',
+                display:'flex', alignItems:'center', justifyContent:'center', gap:8,
+                boxShadow: loading ? 'none' : '0 8px 32px rgba(245,158,11,0.35), 0 2px 8px rgba(245,158,11,0.2)',
+                transition:'all 0.2s',
+                letterSpacing:'0.01em',
+              }}
+              onMouseEnter={e => { if(!loading){ e.currentTarget.style.transform='translateY(-1px)'; e.currentTarget.style.boxShadow='0 12px 40px rgba(245,158,11,0.45)'; }}}
+              onMouseLeave={e => { e.currentTarget.style.transform='translateY(0)'; e.currentTarget.style.boxShadow='0 8px 32px rgba(245,158,11,0.35)'; }}>
+              {loading
+                ? <Loader2 style={{ width:18,height:18,animation:'spin 1s linear infinite' }} />
+                : <>Sign In <ArrowRight style={{ width:16,height:16 }} /></>
+              }
+            </button>
+          </div>
+
+          {/* Trust badges */}
+          <div style={{ display:'flex', justifyContent:'center', gap:20, marginTop:24 }}>
             {[
-              { icon:Shield,   text:'Bank-grade security',          accent:'#7c3aed', bg:'rgba(124,58,237,0.06)'  },
-              { icon:Zap,      text:'Real-time inventory tracking', accent:'#ec4899', bg:'rgba(236,72,153,0.06)'  },
-              { icon:BarChart3,text:'100+ reports & analytics',     accent:'#f97316', bg:'rgba(249,115,22,0.06)'  },
-            ].map(({ icon:Icon, text, accent, bg }, i) => (
-              <div key={i} style={{
-                display:'flex', alignItems:'center', gap:13,
-                padding:'13px 16px',
-                background:'rgba(255,255,255,0.7)',
-                borderRadius:14,
-                borderLeft:`3px solid ${accent}`,
-                backdropFilter:'blur(8px)',
-                boxShadow:'0 2px 8px rgba(0,0,0,0.04)',
-              }}>
-                <div style={{ width:34, height:34, borderRadius:10, background:bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                  <Icon style={{ width:17, height:17, color:accent }} />
-                </div>
-                <span style={{ fontSize:13, color:'#1e293b', fontWeight:600 }}>{text}</span>
+              { icon: Shield, label:'Secure' },
+              { icon: Zap, label:'Fast' },
+              { icon: BarChart3, label:'Powerful' },
+            ].map(({icon:Icon,label},i) => (
+              <div key={i} style={{ display:'flex',alignItems:'center',gap:5 }}>
+                <Icon style={{ width:12,height:12,color:'rgba(245,158,11,0.5)' }} />
+                <span style={{ fontSize:10,color:'rgba(255,255,255,0.25)',fontWeight:600 }}>{label}</span>
               </div>
             ))}
           </div>
+
+          {/* Bottom text */}
+          <p style={{ textAlign:'center',fontSize:11,color:'rgba(255,255,255,0.15)',marginTop:20,lineHeight:1.6 }}>
+            By signing in you agree to our{' '}
+            <span style={{ color:'rgba(245,158,11,0.4)',cursor:'pointer' }}>Terms</span>
+            {' & '}
+            <span style={{ color:'rgba(245,158,11,0.4)',cursor:'pointer' }}>Privacy Policy</span>
+          </p>
         </div>
       </div>
 
       <style>{`
         @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-        input::placeholder { color: #cbd5e1 !important; }
+        input::placeholder { color: rgba(255,255,255,0.2) !important; }
+        input { background-color: rgba(255,255,255,0.05) !important; }
       `}</style>
     </div>
   );
