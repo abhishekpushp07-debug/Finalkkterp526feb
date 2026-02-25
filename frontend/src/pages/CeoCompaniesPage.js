@@ -89,18 +89,49 @@ const CeoCompaniesPage = () => {
   const [loading, setLoading]     = useState(true);
   const [search,  setSearch]      = useState('');
   const [filter,  setFilter]      = useState('active'); // C1: active|disabled|archived|all
+  const [showFilters, setShowFilters] = useState(false);
+  
+  // Advanced filters
+  const [healthMin, setHealthMin] = useState('');
+  const [healthMax, setHealthMax] = useState('');
+  const [activeWithin, setActiveWithin] = useState('');
+  const [inactiveDays, setInactiveDays] = useState('');
+  const [outstandingMin, setOutstandingMin] = useState('');
+  const [outstandingMax, setOutstandingMax] = useState('');
+  const [moduleFilter, setModuleFilter] = useState('');
+  const [sortBy, setSortBy] = useState('health_score');
+  const [sortOrder, setSortOrder] = useState('desc');
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const params = { status_filter: filter==='all'?undefined:filter };
       if (search) params.search = search;
+      if (healthMin) params.health_min = parseInt(healthMin);
+      if (healthMax) params.health_max = parseInt(healthMax);
+      if (activeWithin) params.active_within_days = parseInt(activeWithin);
+      if (inactiveDays) params.inactive_days = parseInt(inactiveDays);
+      if (outstandingMin) params.outstanding_min = parseFloat(outstandingMin);
+      if (outstandingMax) params.outstanding_max = parseFloat(outstandingMax);
+      if (moduleFilter) params.module_filter = moduleFilter;
+      if (sortBy) params.sort_by = sortBy;
+      if (sortOrder) params.sort_order = sortOrder;
+      
       const r = await api.get('/api/ceo/companies', { params });
       setCompanies(r.data.companies || []);
     } catch {} finally { setLoading(false); }
-  }, [search, filter]);
+  }, [search, filter, healthMin, healthMax, activeWithin, inactiveDays, outstandingMin, outstandingMax, moduleFilter, sortBy, sortOrder]);
 
-  useEffect(() => { const t=setTimeout(load,300); return()=>clearTimeout(t); }, [search, filter, load]);
+  useEffect(() => { const t=setTimeout(load,300); return()=>clearTimeout(t); }, [load]);
+
+  const clearFilters = () => {
+    setHealthMin(''); setHealthMax('');
+    setActiveWithin(''); setInactiveDays('');
+    setOutstandingMin(''); setOutstandingMax('');
+    setModuleFilter(''); setSortBy('health_score'); setSortOrder('desc');
+  };
+
+  const hasActiveFilters = healthMin || healthMax || activeWithin || inactiveDays || outstandingMin || outstandingMax || moduleFilter;
 
   const all      = companies.length;
   const healthy  = companies.filter(c=>c.health_label==='green').length;
@@ -118,10 +149,116 @@ const CeoCompaniesPage = () => {
   return (
     <div style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1280 }}>
       {/* Header */}
-      <div style={{ marginBottom:20 }}>
-        <h1 style={{ fontSize:26,fontWeight:900,color:C.text,margin:'0 0 2px',letterSpacing:'-0.03em' }}>Companies</h1>
-        <p style={{ fontSize:11,color:C.textMuted,margin:0 }}>All {all} customer companies</p>
+      <div style={{ marginBottom:20, display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+        <div>
+          <h1 style={{ fontSize:26,fontWeight:900,color:C.text,margin:'0 0 2px',letterSpacing:'-0.03em' }}>Companies</h1>
+          <p style={{ fontSize:11,color:C.textMuted,margin:0 }}>All {all} customer companies</p>
+        </div>
+        <button onClick={() => setShowFilters(!showFilters)}
+          data-testid="toggle-advanced-filters"
+          style={{ display:'flex',alignItems:'center',gap:6,padding:'8px 14px',borderRadius:8,
+            border:`1px solid ${hasActiveFilters ? C.blue : C.border}`,
+            background: hasActiveFilters ? 'rgba(10,132,255,0.1)' : 'transparent',
+            fontSize:11,fontWeight:600,color: hasActiveFilters ? C.blue : C.textSub,cursor:'pointer' }}>
+          <Filter style={{ width:12,height:12 }}/>
+          Advanced Filters {hasActiveFilters && `(${[healthMin,healthMax,activeWithin,inactiveDays,outstandingMin,outstandingMax,moduleFilter].filter(Boolean).length})`}
+          <ChevronDown style={{ width:10,height:10,transition:'transform 0.2s',transform: showFilters ? 'rotate(180deg)' : 'rotate(0)' }}/>
+        </button>
       </div>
+
+      {/* Advanced Filters Panel */}
+      {showFilters && (
+        <div style={{ background:C.bgCard,borderRadius:12,padding:'16px 20px',border:`1px solid ${C.border}`,marginBottom:16 }}>
+          <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14 }}>
+            <p style={{ fontSize:11,fontWeight:700,color:C.label,margin:0,textTransform:'uppercase' }}>Advanced Filters</p>
+            {hasActiveFilters && (
+              <button onClick={clearFilters}
+                style={{ display:'flex',alignItems:'center',gap:4,padding:'4px 10px',borderRadius:6,
+                  border:'none',background:'rgba(255,59,48,0.1)',fontSize:10,fontWeight:600,color:C.red,cursor:'pointer' }}>
+                <X style={{ width:10,height:10 }}/>Clear All
+              </button>
+            )}
+          </div>
+          
+          <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))',gap:12 }}>
+            {/* Health Score Range */}
+            <div>
+              <label style={{ fontSize:9,fontWeight:600,color:C.textMuted,display:'block',marginBottom:4 }}>Health Score</label>
+              <div style={{ display:'flex',gap:4 }}>
+                <input type="number" placeholder="Min" value={healthMin} onChange={e=>setHealthMin(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}/>
+                <input type="number" placeholder="Max" value={healthMax} onChange={e=>setHealthMax(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}/>
+              </div>
+            </div>
+            
+            {/* Activity Days */}
+            <div>
+              <label style={{ fontSize:9,fontWeight:600,color:C.textMuted,display:'block',marginBottom:4 }}>Activity</label>
+              <div style={{ display:'flex',gap:4 }}>
+                <input type="number" placeholder="Active in X days" value={activeWithin} onChange={e=>setActiveWithin(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}/>
+                <input type="number" placeholder="Inactive > X days" value={inactiveDays} onChange={e=>setInactiveDays(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}/>
+              </div>
+            </div>
+            
+            {/* Outstanding Range */}
+            <div>
+              <label style={{ fontSize:9,fontWeight:600,color:C.textMuted,display:'block',marginBottom:4 }}>Outstanding (₹)</label>
+              <div style={{ display:'flex',gap:4 }}>
+                <input type="number" placeholder="Min" value={outstandingMin} onChange={e=>setOutstandingMin(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}/>
+                <input type="number" placeholder="Max" value={outstandingMax} onChange={e=>setOutstandingMax(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}/>
+              </div>
+            </div>
+            
+            {/* Module Filter */}
+            <div>
+              <label style={{ fontSize:9,fontWeight:600,color:C.textMuted,display:'block',marginBottom:4 }}>Using Module</label>
+              <select value={moduleFilter} onChange={e=>setModuleFilter(e.target.value)}
+                style={{ width:'100%',height:32,padding:'0 10px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                  borderRadius:6,color:C.text,outline:'none' }}>
+                <option value="">All</option>
+                <option value="bills">Has Bills</option>
+                <option value="payments">Has Payments</option>
+                <option value="challans">Has Challans</option>
+                <option value="bills,payments">Bills + Payments</option>
+              </select>
+            </div>
+            
+            {/* Sort */}
+            <div>
+              <label style={{ fontSize:9,fontWeight:600,color:C.textMuted,display:'block',marginBottom:4 }}>Sort By</label>
+              <div style={{ display:'flex',gap:4 }}>
+                <select value={sortBy} onChange={e=>setSortBy(e.target.value)}
+                  style={{ flex:1,height:32,padding:'0 8px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}>
+                  <option value="health_score">Health Score</option>
+                  <option value="outstanding">Outstanding</option>
+                  <option value="bills">Bills Value</option>
+                  <option value="payments">Payments Value</option>
+                  <option value="last_activity">Last Activity</option>
+                  <option value="created_at">Created Date</option>
+                </select>
+                <select value={sortOrder} onChange={e=>setSortOrder(e.target.value)}
+                  style={{ width:70,height:32,padding:'0 8px',fontSize:11,background:C.bg,border:`1px solid ${C.border}`,
+                    borderRadius:6,color:C.text,outline:'none' }}>
+                  <option value="desc">Desc</option>
+                  <option value="asc">Asc</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Stats tabs */}
       <div style={{ display:'flex',gap:6,marginBottom:16,flexWrap:'wrap' }}>
