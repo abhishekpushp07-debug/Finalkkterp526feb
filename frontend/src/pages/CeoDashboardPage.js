@@ -176,24 +176,27 @@ const CeoDashboardPage = () => {
           {/* Module Adoption */}
           <Divider title="Module Adoption" />
           <div style={{ background:C.bgCard,borderRadius:12,padding:'18px 20px',border:`1px solid ${C.border}` }}>
-            <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))',gap:20 }}>
+            <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:16 }}>
               {[
-                { label:'Bills',    count:ma.bills||0,    color:C.text },
-                { label:'Payments', count:ma.payments||0, color:C.blue },
-                { label:'Challans', count:ma.challans||0, color:C.textSub },
+                { label:'Bills',         count:ma.bills||0,         color:C.text },
+                { label:'Payments',      count:ma.payments||0,      color:C.blue },
+                { label:'Challans',      count:ma.challans||0,      color:C.green },
+                { label:'Govt Receipts', count:ma.govt_receipts||0, color:C.yellow },
+                { label:'Salary',        count:ma.salary||0,        color:'#ff9f0a' },
+                { label:'Ledger',        count:ma.ledger||0,        color:C.textSub },
               ].map(({label,count,color})=>{
                 const total = Math.max(k.total_companies||1, 1);
                 const pct   = Math.round((count/total)*100);
                 return (
                   <div key={label}>
-                    <div style={{ display:'flex',justifyContent:'space-between',marginBottom:7 }}>
-                      <span style={{ fontSize:12,fontWeight:700,color:C.textSub }}>{label}</span>
-                      <span style={{ fontSize:12,fontWeight:700,color }}>{count} co.</span>
+                    <div style={{ display:'flex',justifyContent:'space-between',marginBottom:6 }}>
+                      <span style={{ fontSize:11,fontWeight:700,color:C.textSub }}>{label}</span>
+                      <span style={{ fontSize:11,fontWeight:700,color }}>{count}</span>
                     </div>
                     <div style={{ height:3,background:'rgba(255,255,255,0.06)',borderRadius:2,overflow:'hidden' }}>
                       <div style={{ height:'100%',width:`${pct}%`,background:color,borderRadius:2,transition:'width 0.6s' }}/>
                     </div>
-                    <p style={{ fontSize:9,color:C.textMuted,margin:'4px 0 0' }}>{pct}% of {total} companies</p>
+                    <p style={{ fontSize:8,color:C.textMuted,margin:'3px 0 0' }}>{pct}% adoption</p>
                   </div>
                 );
               })}
