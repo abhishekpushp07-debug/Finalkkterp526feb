@@ -326,25 +326,53 @@ const WP_OverviewPage = () => {
               ))}
             </div>
 
-          {summary.stages?.length > 0 && (
-            <div className="glass-card overflow-hidden">
-              <div className="p-4 border-b"><h2 className="font-bold text-slate-800">Stages</h2></div>
-              <div className="divide-y divide-slate-100">
-                {summary.stages.map(s => (
-                  <div key={s.id} className="flex items-center justify-between p-4 hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/work-programme/stage/${s.id}`)}>
-                    <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white" style={{backgroundColor: s.status === 'completed' ? '#10b981' : s.status === 'in_progress' ? '#3b82f6' : '#94a3b8'}}>{s.sequence}</span>
-                      <div><p className="font-medium text-slate-800">{s.name}</p><p className="text-xs text-slate-500 capitalize">{(s.status || 'pending').replace('_', ' ')}</p></div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="w-32 bg-slate-200 rounded-full h-2"><div className="h-2 rounded-full bg-violet-500 transition-all" style={{width: `${Math.min(100, s.percent)}%`}} /></div>
-                      <span className="text-sm font-bold text-slate-700 w-12 text-right">{s.percent}%</span>
-                    </div>
-                  </div>
-                ))}
+            {/* Stages list */}
+            {summary.stages?.length > 0 && (
+              <div style={{ borderRadius:16,overflow:'hidden',border:'1px solid rgba(124,58,237,0.1)',
+                background:'rgba(255,255,255,0.8)',backdropFilter:'blur(12px)',boxShadow:'0 4px 16px rgba(124,58,237,0.06)' }}>
+                <div style={{ padding:'14px 20px',borderBottom:'1px solid rgba(124,58,237,0.08)',
+                  background:'linear-gradient(135deg,rgba(124,58,237,0.04),rgba(79,70,229,0.02))' }}>
+                  <h2 style={{ fontSize:13,fontWeight:800,color:'#0f172a',margin:0 }}>Stages</h2>
+                </div>
+                <div>
+                  {summary.stages.map((s,idx) => {
+                    const statusColor = s.status==='completed'?'#059669':s.status==='in_progress'?'#0284c7':s.status==='delayed'?'#e11d48':'#94a3b8';
+                    return (
+                      <div key={s.id}
+                        style={{ display:'flex',alignItems:'center',justifyContent:'space-between',
+                          padding:'12px 20px',cursor:'pointer',transition:'background 0.1s',
+                          borderBottom: idx < summary.stages.length-1 ? '1px solid rgba(124,58,237,0.05)' : 'none' }}
+                        onClick={() => navigate(`/work-programme/stage/${s.id}`)}
+                        onMouseEnter={e=>e.currentTarget.style.background='rgba(124,58,237,0.03)'}
+                        onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                        <div style={{ display:'flex',alignItems:'center',gap:12 }}>
+                          <div style={{ width:32,height:32,borderRadius:9,flexShrink:0,
+                            background:statusColor,display:'flex',alignItems:'center',justifyContent:'center',
+                            fontSize:11,fontWeight:900,color:'#fff' }}>{s.sequence}</div>
+                          <div>
+                            <p style={{ fontSize:13,fontWeight:700,color:'#0f172a',margin:0 }}>{s.name}</p>
+                            <p style={{ fontSize:10,color:'#94a3b8',margin:'1px 0 0',textTransform:'capitalize' }}>
+                              {(s.status||'pending').replace('_',' ')}
+                            </p>
+                          </div>
+                        </div>
+                        <div style={{ display:'flex',alignItems:'center',gap:12,flexShrink:0 }}>
+                          <div style={{ width:100,height:4,background:'rgba(124,58,237,0.1)',borderRadius:3,overflow:'hidden' }}>
+                            <div style={{ height:'100%',width:`${Math.min(100,s.percent)}%`,
+                              background:`linear-gradient(90deg,${statusColor},${statusColor}99)`,
+                              borderRadius:3,transition:'width 0.5s' }}/>
+                          </div>
+                          <span style={{ fontSize:12,fontWeight:800,color:statusColor,width:36,textAlign:'right' }}>
+                            {s.percent}%
+                          </span>
+                          <ArrowRight style={{ width:13,height:13,color:'#cbd5e1' }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {summary.total_stages === 0 && (
             <div style={{ borderRadius:16,padding:'48px 20px',textAlign:'center',
