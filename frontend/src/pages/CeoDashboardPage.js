@@ -100,6 +100,53 @@ const CeoDashboardPage = () => {
         </button>
       </div>
 
+      {/* C2: KPI Filters — date range + segment */}
+      <div style={{ display:'flex',flexWrap:'wrap',gap:10,marginBottom:4,
+        padding:'12px 14px',background:C.bgCard,borderRadius:10,border:`1px solid ${C.border}` }}>
+        {/* Date range */}
+        <div style={{ display:'flex',alignItems:'center',gap:6 }}>
+          <span style={{ fontSize:9,fontWeight:700,color:C.label,textTransform:'uppercase',letterSpacing:'0.1em' }}>From</span>
+          <input type="date" value={fromDate} onChange={e=>setFromDate(e.target.value)}
+            style={{ height:30,padding:'0 8px',fontSize:11,background:'rgba(255,255,255,0.05)',
+              border:`1px solid ${C.border}`,borderRadius:6,color:C.text,outline:'none' }}/>
+          <span style={{ fontSize:9,fontWeight:700,color:C.label,textTransform:'uppercase',letterSpacing:'0.1em' }}>To</span>
+          <input type="date" value={toDate} onChange={e=>setToDate(e.target.value)}
+            style={{ height:30,padding:'0 8px',fontSize:11,background:'rgba(255,255,255,0.05)',
+              border:`1px solid ${C.border}`,borderRadius:6,color:C.text,outline:'none' }}/>
+        </div>
+        {/* Segment */}
+        <div style={{ display:'flex',gap:5,flexWrap:'wrap' }}>
+          {[
+            {k:'all',l:'All',c:C.text},
+            {k:'healthy',l:'Healthy',c:'#30d158'},
+            {k:'atrisk',l:'At Risk',c:'#ffd60a'},
+            {k:'critical',l:'Critical',c:'#ff3b30'},
+            {k:'inactive_7d',l:'7d Inactive',c:'#ff9f0a'},
+          ].map(({k,l,c})=>(
+            <button key={k} onClick={()=>setSegment(k)}
+              style={{ padding:'4px 10px',borderRadius:20,cursor:'pointer',fontSize:10,fontWeight:700,
+                background:segment===k?`${c}18`:'transparent',border:`1px solid ${segment===k?`${c}40`:C.border}`,
+                color:segment===k?c:C.textSub,transition:'all 0.12s' }}>
+              {l}
+            </button>
+          ))}
+          {(fromDate||toDate||segment!=='all') && (
+            <button onClick={()=>{setFromDate('');setToDate('');setSegment('all');}}
+              style={{ padding:'4px 10px',borderRadius:20,cursor:'pointer',fontSize:10,fontWeight:700,
+                background:'transparent',border:`1px solid ${C.border}`,color:C.textMuted }}>
+              Clear ×
+            </button>
+          )}
+        </div>
+        {/* Active filter badge */}
+        {data?.segment && data.segment !== 'all' && (
+          <span style={{ fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,
+            background:'rgba(10,132,255,0.12)',color:C.blue,marginLeft:'auto',alignSelf:'center' }}>
+            Filtered: {data.segment} · {data.period?.from} → {data.period?.to}
+          </span>
+        )}
+      </div>
+
       {loading ? (
         <div style={{ display:'flex',alignItems:'center',justifyContent:'center',padding:'100px 0',flexDirection:'column',gap:12 }}>
           <Loader2 style={{ width:28,height:28,color:C.blue,animation:'spin 1s linear infinite' }}/>
