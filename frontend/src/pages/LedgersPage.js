@@ -241,21 +241,36 @@ const LedgersPage = () => {
     ? { from: customFrom, to: customTo }
     : dateRange;
 
+  // ── Error state for ledger loading ────────────────────────────────────
+  const [loadError, setLoadError] = useState(null);
+
+  // Refs to avoid stale closures — always have latest dateRange + siteIds
+  const dateRangeRef = React.useRef(effectiveDateRange);
+  const siteIdsRef   = React.useRef(selectedSiteIds);
+  useEffect(() => { dateRangeRef.current = effectiveDateRange; });
+  useEffect(() => { siteIdsRef.current   = selectedSiteIds; });
+
   // ── Load ledger ────────────────────────────────────────────────────────
   const loadLedger = useCallback(async (partyId) => {
     if (!partyId) return;
     setLoading(true);
+    setLoadError(null);
     setSelectedPartyId(partyId);
     try {
+      const dr   = dateRangeRef.current;
+      const sids = siteIdsRef.current;
       const params = {};
-      if (effectiveDateRange.from) params.from_date = effectiveDateRange.from;
-      if (effectiveDateRange.to)   params.to_date   = effectiveDateRange.to;
-      if (selectedSiteIds.length)  params.site_ids  = selectedSiteIds.join(',');
+      if (dr?.from)    params.from_date = dr.from;
+      if (dr?.to)      params.to_date   = dr.to;
+      if (sids?.length) params.site_ids  = sids.join(',');
       const r = await ledgerAPI.getPartyLedger(partyId, params);
       setLedger(r.data);
-    } catch { toast.error('Failed to load ledger'); }
-    finally { setLoading(false); }
-  }, [effectiveDateRange, selectedSiteIds]);
+    } catch (e) {
+      const msg = e?.response?.data?.detail || 'Failed to load ledger';
+      setLoadError(msg);
+      toast.error(msg);
+    } finally { setLoading(false); }
+  }, []); // refs handle latest values — no stale closure
 
   const refresh = () => loadLedger(selectedPartyId);
 
