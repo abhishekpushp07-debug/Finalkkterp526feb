@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-02-25T21:30:56.773205+05:30",
-  "status": "FAIL",
+  "timestamp": "2026-02-25T21:32:25.294738+05:30",
+  "status": "PASS",
   "total": 62,
-  "passed": 60,
-  "failed": 2,
-  "duration_s": 25.3,
+  "passed": 62,
+  "failed": 0,
+  "duration_s": 47.8,
   "results": [
     {
       "name": "PERF GUARD (COLLSCAN check)",
@@ -30,293 +30,293 @@
       "name": "SMOKE /api/health",
       "pass": true,
       "status": 200,
-      "duration_s": 0.15,
-      "detail": "200 in 0.15s"
+      "duration_s": 11.359,
+      "detail": "200 in 11.359s"
     },
     {
       "name": "SMOKE /api/sites",
       "pass": true,
       "status": 200,
-      "duration_s": 0.193,
-      "detail": "200 in 0.193s"
+      "duration_s": 0.21,
+      "detail": "200 in 0.21s"
     },
     {
       "name": "SMOKE /api/dashboard/stats",
       "pass": true,
       "status": 200,
-      "duration_s": 0.256,
-      "detail": "200 in 0.256s"
+      "duration_s": 0.129,
+      "detail": "200 in 0.129s"
     },
     {
       "name": "SMOKE /api/simple-reports/catalog",
       "pass": true,
       "status": 200,
-      "duration_s": 0.205,
-      "detail": "200 in 0.205s"
+      "duration_s": 0.489,
+      "detail": "200 in 0.489s"
     },
     {
       "name": "SMOKE /api/detailed-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.219,
-      "detail": "200 in 0.219s"
-    },
-    {
-      "name": "SMOKE /api/expense-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.197,
-      "detail": "200 in 0.197s"
-    },
-    {
-      "name": "SMOKE /api/inventory-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.205,
-      "detail": "200 in 0.205s"
-    },
-    {
-      "name": "SMOKE /api/fd-bg-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.159,
-      "detail": "200 in 0.159s"
-    },
-    {
-      "name": "SMOKE /api/roznamcha-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.122,
-      "detail": "200 in 0.122s"
-    },
-    {
-      "name": "SMOKE /api/site-transfer-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.173,
-      "detail": "200 in 0.173s"
-    },
-    {
-      "name": "SMOKE /api/p2-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.361,
-      "detail": "200 in 0.361s"
-    },
-    {
-      "name": "SMOKE /api/reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.177,
-      "detail": "200 in 0.177s"
-    },
-    {
-      "name": "SMOKE /api/salary-v2/ctc-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.352,
-      "detail": "200 in 0.352s"
-    },
-    {
-      "name": "SMOKE /api/wp-reports/catalog",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.196,
-      "detail": "200 in 0.196s"
-    },
-    {
-      "name": "SMOKE /api/budget/monthly?month=2026-02-01",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.172,
-      "detail": "200 in 0.172s"
-    },
-    {
-      "name": "SMOKE /api/budget/categories",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.193,
-      "detail": "200 in 0.193s"
-    },
-    {
-      "name": "SMOKE /api/admin/backups",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.128,
-      "detail": "200 in 0.128s"
-    },
-    {
-      "name": "REGR detailed-analysis-default",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.163,
-      "detail": "200 in 0.163s"
-    },
-    {
-      "name": "REGR detailed-analysis-no-office",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.267,
-      "detail": "200 in 0.267s"
-    },
-    {
-      "name": "REGR detailed-analysis-supplier",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.167,
-      "detail": "200 in 0.167s"
-    },
-    {
-      "name": "REGR detailed-analysis-q1",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.207,
-      "detail": "200 in 0.207s"
-    },
-    {
-      "name": "REGR money-snapshot",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.466,
-      "detail": "200 in 0.466s"
-    },
-    {
-      "name": "REGR net-profit-debug",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.16,
-      "detail": "200 in 0.16s"
-    },
-    {
-      "name": "REGR supplier-due-all",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.14,
-      "detail": "200 in 0.14s"
-    },
-    {
-      "name": "REGR supplier-due-checked",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.284,
-      "detail": "200 in 0.284s"
-    },
-    {
-      "name": "REGR payments-summary",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.46,
-      "detail": "200 in 0.46s"
-    },
-    {
-      "name": "REGR cashflow",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.133,
-      "detail": "200 in 0.133s"
-    },
-    {
-      "name": "REGR fin-summary-fy",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.182,
-      "detail": "200 in 0.182s"
-    },
-    {
-      "name": "REGR fin-summary-month",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.51,
-      "detail": "200 in 0.51s"
-    },
-    {
-      "name": "REGR profitability-fy",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.174,
-      "detail": "200 in 0.174s"
-    },
-    {
-      "name": "REGR stock-summary",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.111,
-      "detail": "200 in 0.111s"
-    },
-    {
-      "name": "REGR expense-summary",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.213,
-      "detail": "200 in 0.213s"
-    },
-    {
-      "name": "REGR expense-by-site",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.298,
-      "detail": "200 in 0.298s"
-    },
-    {
-      "name": "REGR inv-valuation",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.193,
-      "detail": "200 in 0.193s"
-    },
-    {
-      "name": "REGR inv-movement",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.114,
-      "detail": "200 in 0.114s"
-    },
-    {
-      "name": "REGR fd-summary",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.127,
-      "detail": "200 in 0.127s"
-    },
-    {
-      "name": "REGR wallet-balances",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.147,
-      "detail": "200 in 0.147s"
-    },
-    {
-      "name": "REGR st-summary",
-      "pass": true,
-      "status": 200,
-      "duration_s": 0.142,
-      "detail": "200 in 0.142s"
-    },
-    {
-      "name": "REGR p2-summary",
       "pass": true,
       "status": 200,
       "duration_s": 0.138,
       "detail": "200 in 0.138s"
     },
     {
+      "name": "SMOKE /api/expense-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.144,
+      "detail": "200 in 0.144s"
+    },
+    {
+      "name": "SMOKE /api/inventory-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.162,
+      "detail": "200 in 0.162s"
+    },
+    {
+      "name": "SMOKE /api/fd-bg-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.12,
+      "detail": "200 in 0.12s"
+    },
+    {
+      "name": "SMOKE /api/roznamcha-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.124,
+      "detail": "200 in 0.124s"
+    },
+    {
+      "name": "SMOKE /api/site-transfer-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.152,
+      "detail": "200 in 0.152s"
+    },
+    {
+      "name": "SMOKE /api/p2-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.147,
+      "detail": "200 in 0.147s"
+    },
+    {
+      "name": "SMOKE /api/reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.17,
+      "detail": "200 in 0.17s"
+    },
+    {
+      "name": "SMOKE /api/salary-v2/ctc-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.226,
+      "detail": "200 in 0.226s"
+    },
+    {
+      "name": "SMOKE /api/wp-reports/catalog",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.29,
+      "detail": "200 in 0.29s"
+    },
+    {
+      "name": "SMOKE /api/budget/monthly?month=2026-02-01",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.374,
+      "detail": "200 in 0.374s"
+    },
+    {
+      "name": "SMOKE /api/budget/categories",
+      "pass": true,
+      "status": 200,
+      "duration_s": 11.342,
+      "detail": "200 in 11.342s"
+    },
+    {
+      "name": "SMOKE /api/admin/backups",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.209,
+      "detail": "200 in 0.209s"
+    },
+    {
+      "name": "REGR detailed-analysis-default",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.196,
+      "detail": "200 in 0.196s"
+    },
+    {
+      "name": "REGR detailed-analysis-no-office",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.25,
+      "detail": "200 in 0.25s"
+    },
+    {
+      "name": "REGR detailed-analysis-supplier",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.242,
+      "detail": "200 in 0.242s"
+    },
+    {
+      "name": "REGR detailed-analysis-q1",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.134,
+      "detail": "200 in 0.134s"
+    },
+    {
+      "name": "REGR money-snapshot",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.127,
+      "detail": "200 in 0.127s"
+    },
+    {
+      "name": "REGR net-profit-debug",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.187,
+      "detail": "200 in 0.187s"
+    },
+    {
+      "name": "REGR supplier-due-all",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.247,
+      "detail": "200 in 0.247s"
+    },
+    {
+      "name": "REGR supplier-due-checked",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.185,
+      "detail": "200 in 0.185s"
+    },
+    {
+      "name": "REGR payments-summary",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.138,
+      "detail": "200 in 0.138s"
+    },
+    {
+      "name": "REGR cashflow",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.153,
+      "detail": "200 in 0.153s"
+    },
+    {
+      "name": "REGR fin-summary-fy",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.183,
+      "detail": "200 in 0.183s"
+    },
+    {
+      "name": "REGR fin-summary-month",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.206,
+      "detail": "200 in 0.206s"
+    },
+    {
+      "name": "REGR profitability-fy",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.246,
+      "detail": "200 in 0.246s"
+    },
+    {
+      "name": "REGR stock-summary",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.194,
+      "detail": "200 in 0.194s"
+    },
+    {
+      "name": "REGR expense-summary",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.16,
+      "detail": "200 in 0.16s"
+    },
+    {
+      "name": "REGR expense-by-site",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.176,
+      "detail": "200 in 0.176s"
+    },
+    {
+      "name": "REGR inv-valuation",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.15,
+      "detail": "200 in 0.15s"
+    },
+    {
+      "name": "REGR inv-movement",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.148,
+      "detail": "200 in 0.148s"
+    },
+    {
+      "name": "REGR fd-summary",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.37,
+      "detail": "200 in 0.37s"
+    },
+    {
+      "name": "REGR wallet-balances",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.146,
+      "detail": "200 in 0.146s"
+    },
+    {
+      "name": "REGR st-summary",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.132,
+      "detail": "200 in 0.132s"
+    },
+    {
+      "name": "REGR p2-summary",
+      "pass": true,
+      "status": 200,
+      "duration_s": 0.168,
+      "detail": "200 in 0.168s"
+    },
+    {
       "name": "REGR detailed-bills",
       "pass": true,
       "status": 200,
-      "duration_s": 0.445,
-      "detail": "200 in 0.445s"
+      "duration_s": 0.148,
+      "detail": "200 in 0.148s"
     },
     {
       "name": "REGR detailed-payments",
       "pass": true,
       "status": 200,
-      "duration_s": 0.159,
-      "detail": "200 in 0.159s"
+      "duration_s": 0.131,
+      "detail": "200 in 0.131s"
     },
     {
       "name": "CANONICAL net-profit v2.0.0 + reconciliation=0",
       "pass": true,
-      "duration_s": 0.175,
+      "duration_s": 0.198,
       "detail": "Version 2.0.0, diff=0.0"
     },
     {
@@ -328,8 +328,8 @@
       "name": "BUDGET categories GET",
       "pass": true,
       "status": 200,
-      "duration_s": 0.17,
-      "detail": "200 in 0.17s"
+      "duration_s": 0.23,
+      "detail": "200 in 0.23s"
     },
     {
       "name": "BUDGET recalculate POST",
@@ -341,8 +341,8 @@
       "name": "BUDGET monthly GET",
       "pass": true,
       "status": 200,
-      "duration_s": 0.168,
-      "detail": "200 in 0.168s"
+      "duration_s": 0.171,
+      "detail": "200 in 0.171s"
     },
     {
       "name": "BUDGET monthly PATCH + revert",
@@ -350,84 +350,84 @@
       "detail": "PATCH\u2192200 REVERT\u2192200 | row=0f0a43ae\u2026 | budget_amount 0.0\u21921.0\u21920.0 | canonical data NOT touched"
     },
     {
-      "name": "PERF detailed-analysis",
-      "pass": false,
-      "duration_s": 0.511,
-      "baseline_s": 0.178,
-      "delta_pct": 187.1,
-      "detail": "0.511s (base: 0.178s, delta: +187.1%) REGRESSION!"
-    },
-    {
-      "name": "PERF net-profit?debug=1",
-      "pass": false,
-      "duration_s": 0.41,
-      "baseline_s": 0.162,
-      "delta_pct": 153.1,
-      "detail": "0.41s (base: 0.162s, delta: +153.1%) REGRESSION!"
-    },
-    {
-      "name": "PERF due-summary",
+      "name": "PERF bills?page=1&limit=25",
       "pass": true,
-      "duration_s": 0.239,
-      "baseline_s": 0.141,
-      "delta_pct": 69.5,
-      "detail": "0.239s (base: 0.141s, delta: +69.5%)"
+      "duration_s": 0.219,
+      "baseline_s": 0.147,
+      "delta_pct": 49.0,
+      "detail": "0.219s (base: 0.147s, delta: +49.0%)"
     },
     {
       "name": "PERF valuation",
       "pass": true,
-      "duration_s": 0.221,
+      "duration_s": 0.205,
       "baseline_s": 0.215,
-      "delta_pct": 2.8,
-      "detail": "0.221s (base: 0.215s, delta: +2.8%)"
+      "delta_pct": -4.7,
+      "detail": "0.205s (base: 0.215s, delta: -4.7%)"
     },
     {
-      "name": "PERF bills?page=1&limit=25",
+      "name": "PERF net-profit?debug=1",
       "pass": true,
-      "duration_s": 0.204,
-      "baseline_s": 0.147,
-      "delta_pct": 38.8,
-      "detail": "0.204s (base: 0.147s, delta: +38.8%)"
+      "duration_s": 0.196,
+      "baseline_s": 0.162,
+      "delta_pct": 21.0,
+      "detail": "0.196s (base: 0.162s, delta: +21.0%)"
+    },
+    {
+      "name": "PERF summary",
+      "pass": true,
+      "duration_s": 0.167,
+      "baseline_s": 0.149,
+      "delta_pct": 12.1,
+      "detail": "0.167s (base: 0.149s, delta: +12.1%)"
     },
     {
       "name": "PERF money-snapshot",
       "pass": true,
-      "duration_s": 0.192,
+      "duration_s": 0.164,
       "baseline_s": 0.173,
-      "delta_pct": 11.0,
-      "detail": "0.192s (base: 0.173s, delta: +11.0%)"
-    },
-    {
-      "name": "PERF summary?period=fy",
-      "pass": true,
-      "duration_s": 0.185,
-      "baseline_s": 0.135,
-      "delta_pct": 37.0,
-      "detail": "0.185s (base: 0.135s, delta: +37.0%)"
+      "delta_pct": -5.2,
+      "detail": "0.164s (base: 0.173s, delta: -5.2%)"
     },
     {
       "name": "PERF summary",
       "pass": true,
-      "duration_s": 0.156,
+      "duration_s": 0.164,
       "baseline_s": 0.136,
-      "delta_pct": 14.7,
-      "detail": "0.156s (base: 0.136s, delta: +14.7%)"
+      "delta_pct": 20.6,
+      "detail": "0.164s (base: 0.136s, delta: +20.6%)"
+    },
+    {
+      "name": "PERF detailed-analysis",
+      "pass": true,
+      "duration_s": 0.163,
+      "baseline_s": 0.178,
+      "delta_pct": -8.4,
+      "detail": "0.163s (base: 0.178s, delta: -8.4%)"
     },
     {
       "name": "PERF fd-summary",
       "pass": true,
-      "duration_s": 0.154,
+      "duration_s": 0.155,
       "baseline_s": 0.124,
-      "delta_pct": 24.2,
-      "detail": "0.154s (base: 0.124s, delta: +24.2%)"
+      "delta_pct": 25.0,
+      "detail": "0.155s (base: 0.124s, delta: +25.0%)"
     },
     {
-      "name": "PERF summary",
+      "name": "PERF summary?period=fy",
       "pass": true,
-      "duration_s": 0.154,
-      "baseline_s": 0.149,
-      "delta_pct": 3.4,
-      "detail": "0.154s (base: 0.149s, delta: +3.4%)"
+      "duration_s": 0.138,
+      "baseline_s": 0.135,
+      "delta_pct": 2.2,
+      "detail": "0.138s (base: 0.135s, delta: +2.2%)"
+    },
+    {
+      "name": "PERF due-summary",
+      "pass": true,
+      "duration_s": 0.123,
+      "baseline_s": 0.141,
+      "delta_pct": -12.8,
+      "detail": "0.123s (base: 0.141s, delta: -12.8%)"
     },
     {
       "name": "CANONICAL INTEGRITY GATE (44/44)",
@@ -436,15 +436,15 @@
     }
   ],
   "performance": {
-    "/api/simple-reports/company/detailed-analysis": 0.511,
-    "/api/simple-reports/company/net-profit?debug=1": 0.41,
-    "/api/simple-reports/sites/money-snapshot": 0.192,
-    "/api/simple-reports/suppliers/due-summary": 0.239,
-    "/api/reports/financial/summary?period=fy": 0.185,
-    "/api/expense-reports/summary": 0.156,
-    "/api/inventory-reports/valuation": 0.221,
-    "/api/detailed-reports/bills?page=1&limit=25": 0.204,
-    "/api/fd-bg-reports/fd-summary": 0.154,
-    "/api/site-transfer-reports/summary": 0.154
+    "/api/simple-reports/company/detailed-analysis": 0.163,
+    "/api/simple-reports/company/net-profit?debug=1": 0.196,
+    "/api/simple-reports/sites/money-snapshot": 0.164,
+    "/api/simple-reports/suppliers/due-summary": 0.123,
+    "/api/reports/financial/summary?period=fy": 0.138,
+    "/api/expense-reports/summary": 0.164,
+    "/api/inventory-reports/valuation": 0.205,
+    "/api/detailed-reports/bills?page=1&limit=25": 0.219,
+    "/api/fd-bg-reports/fd-summary": 0.155,
+    "/api/site-transfer-reports/summary": 0.167
   }
 }

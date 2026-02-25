@@ -1,12 +1,12 @@
 {
-  "/api/simple-reports/company/detailed-analysis": 0.178,
-  "/api/simple-reports/company/net-profit?debug=1": 0.162,
-  "/api/simple-reports/sites/money-snapshot": 0.173,
-  "/api/simple-reports/suppliers/due-summary": 0.141,
-  "/api/reports/financial/summary?period=fy": 0.135,
-  "/api/expense-reports/summary": 0.136,
-  "/api/inventory-reports/valuation": 0.215,
-  "/api/detailed-reports/bills?page=1&limit=25": 0.147,
-  "/api/fd-bg-reports/fd-summary": 0.124,
-  "/api/site-transfer-reports/summary": 0.149
+  "/api/simple-reports/company/detailed-analysis": 0.165,
+  "/api/simple-reports/company/net-profit?debug=1": 0.115,
+  "/api/simple-reports/sites/money-snapshot": 0.134,
+  "/api/simple-reports/suppliers/due-summary": 0.138,
+  "/api/reports/financial/summary?period=fy": 0.124,
+  "/api/expense-reports/summary": 0.164,
+  "/api/inventory-reports/valuation": 0.205,
+  "/api/detailed-reports/bills?page=1&limit=25": 0.219,
+  "/api/fd-bg-reports/fd-summary": 0.155,
+  "/api/site-transfer-reports/summary": 0.167
 }
