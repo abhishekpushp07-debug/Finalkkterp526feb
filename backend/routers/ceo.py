@@ -56,7 +56,7 @@ async def ceo_overview(
         challans_count,
         expenses_sum,
     ) = await asyncio.gather(
-        db.companies.find({}, {"_id":0,"id":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
+        db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
         db.bills.aggregate([
             {"$match": {"bill_date": {"$gte": _from, "$lte": _to}}},
             {"$group": {"_id": "$company_id",
