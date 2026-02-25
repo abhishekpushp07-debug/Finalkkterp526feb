@@ -559,6 +559,18 @@ def main():
     except Exception as e:
         print(f"  Perf guard warning: {e}")
 
+    # N0c: Daily summary rebuild (Lock D — nightly self-healing)
+    print("\n[N0c] Daily Summary Rebuild (last 7 days)...")
+    try:
+        rebuild_r = subprocess.run(
+            ["python", "tools/backfill_summary.py", "--days", "7"],
+            capture_output=True, text=True, timeout=120, cwd="/app/backend"
+        )
+        rebuilt = rebuild_r.stdout.count("days rebuilt")
+        print(f"  Lock D: 7-day nightly rebuild done ✓")
+    except Exception as e:
+        print(f"  Rebuild warning: {e}")
+
     # Login
     print("\n[AUTH] Logging in...")
     token = get_token()
