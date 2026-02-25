@@ -147,7 +147,7 @@ async def get_party(party_id: str, user: dict = Depends(get_current_user)):
 
 @api_router.post("/parties")
 async def create_party(request: PartyRequest, user: dict = Depends(require_permission("master_party"))):
-    party = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "party_type": request.party_type, "name": request.name, "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    party = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.parties.insert_one(party)
     await create_audit_log(user["company_id"], "party", party["id"], "create", user["id"], user["name"], after_data=party)
     return {"message": "Party created", "party": serialize_doc(party)}
@@ -156,7 +156,7 @@ async def create_party(request: PartyRequest, user: dict = Depends(require_permi
 async def update_party(party_id: str, request: PartyRequest, user: dict = Depends(require_permission("master_party"))):
     before = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Party not found")
-    update_data = {"party_type": request.party_type, "name": request.name, "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    update_data = {"party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     return {"message": "Party updated"}
 
