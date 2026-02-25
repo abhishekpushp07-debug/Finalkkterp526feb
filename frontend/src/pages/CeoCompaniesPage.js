@@ -92,15 +92,10 @@ const CeoCompaniesPage = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const params = {};
+      const params = { status_filter: filter==='all'?undefined:filter };
       if (search) params.search = search;
       const r = await api.get('/api/ceo/companies', { params });
-      let data = r.data.companies || [];
-      if (filter === 'healthy')  data = data.filter(c=>c.health_label==='green');
-      if (filter === 'atrisk')   data = data.filter(c=>c.health_label==='amber');
-      if (filter === 'critical') data = data.filter(c=>c.health_label==='red');
-      if (filter === 'inactive') data = data.filter(c=>c.inactive_days>14);
-      setCompanies(data);
+      setCompanies(r.data.companies || []);
     } catch {} finally { setLoading(false); }
   }, [search, filter]);
 
