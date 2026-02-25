@@ -61,6 +61,7 @@ const PaymentFormPage = () => {
       setFormData({
         payment_date: p.payment_date ?? '', payment_type: p.payment_type ?? 'supplier_payment',
         site_id: p.site_id ?? '', party_id: p.party_id ?? '', party_type: pt,
+        party_name: p.party_name ?? '',
         bank_account_id: p.bank_account_id ?? '', is_cash: p.is_cash ?? false,
         amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
         bill_references: p.bill_references ?? [], remarks: p.remarks ?? ''
