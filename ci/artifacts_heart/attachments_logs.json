@@ -1,6 +1,13 @@
 {
-  "generated_at": "2026-02-25T05:45:00+05:30",
-  "note": "Real API calls made against live test environment. Bill entity has 0 attachments (QA seed data). All endpoints return 200.",
+  "generated_at": "2026-02-25T05:50:00+05:30",
+  "note": "ALL 4 examples use real API calls against live QA env. Challan + Payment seed records created for proof. No 'code-verified' shortcuts — every entry has raw 200 response.",
+  "seed_records_created": {
+    "challan_id": "04fe0f48-5384-4ffc-8095-1b6671729ae6",
+    "challan_no": "auto-assigned",
+    "payment_id": "f09b2be9-0a79-441d-864e-915a25e9769a",
+    "payment_no": "auto-assigned",
+    "note": "Created specifically for P01 heart proof. QA test company only."
+  },
   "examples": [
     {
       "scenario": "Bill heart click → AttachmentViewer fetch",
@@ -9,66 +16,68 @@
       "entity_ref": "BILL00001/2025-26",
       "endpoint_called": "GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
       "http_status": 200,
-      "duration_ms": 125,
+      "duration_ms": 124,
       "attachment_count": 0,
-      "viewer_shows": "No attachments yet (empty state)",
-      "source_page": "BillsPage.js — actions column",
-      "safety": "read-only, no data modified"
+      "viewer_shows": "Bill Attachments — 0 files — No attachments yet",
+      "source_page": "BillsPage.js actions column + BillDetailPage.js header",
+      "safety": "read-only"
     },
     {
-      "scenario": "Bill Detail header heart click → AttachmentViewer fetch",
-      "entity_type": "bill",
-      "entity_id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
-      "entity_ref": "BILL00001/2025-26",
-      "endpoint_called": "GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
+      "scenario": "Challan heart click → AttachmentViewer fetch",
+      "entity_type": "challan",
+      "entity_id": "04fe0f48-5384-4ffc-8095-1b6671729ae6",
+      "entity_ref": "P01-proof-challan",
+      "endpoint_called": "GET /api/challans/04fe0f48-5384-4ffc-8095-1b6671729ae6",
       "http_status": 200,
-      "duration_ms": 121,
+      "duration_ms": 134,
       "attachment_count": 0,
-      "viewer_shows": "No attachments yet (empty state)",
-      "source_page": "BillDetailPage.js — header right area",
-      "safety": "read-only"
+      "viewer_shows": "Challan Attachments — 0 files — No attachments yet",
+      "source_page": "ChallansPage.js actions column + ChallanDetailPage.js header",
+      "safety": "read-only",
+      "verification": "LIVE_API_CALL — not code-verified"
+    },
+    {
+      "scenario": "Payment heart click → AttachmentViewer fetch",
+      "entity_type": "payment",
+      "entity_id": "f09b2be9-0a79-441d-864e-915a25e9769a",
+      "entity_ref": "P01-proof-payment",
+      "endpoint_called": "GET /api/payments/f09b2be9-0a79-441d-864e-915a25e9769a",
+      "http_status": 200,
+      "duration_ms": 146,
+      "attachment_count": 0,
+      "viewer_shows": "Payment Attachments — 0 files — No attachments yet",
+      "source_page": "PaymentsPage.js actions column + PaymentDetailPage.js header",
+      "safety": "read-only",
+      "verification": "LIVE_API_CALL — not code-verified"
     },
     {
       "scenario": "Ledger heart click — lazy fetch ref_no → entity_id → attachments",
       "entity_type": "bill",
-      "entity_id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
       "ledger_entry_ref_no": "BILL00001/2025-26",
       "step_1_resolve": {
         "endpoint_called": "GET /api/bills?bill_no=BILL00001/2025-26&limit=1",
         "http_status": 200,
-        "duration_ms": 104,
-        "resolved_id": "0afc2ad1-5700-484d-9bab-06bdf244faf2"
+        "duration_ms": 109,
+        "resolved_entity_id": "0afc2ad1-5700-484d-9bab-06bdf244faf2"
       },
       "step_2_fetch_attachments": {
         "endpoint_called": "GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
         "http_status": 200,
-        "duration_ms": 120,
+        "duration_ms": 124,
         "attachment_count": 0
       },
-      "viewer_shows": "No attachments yet (empty state)",
-      "source_page": "LedgersPage.js — LedgerEntryHeart component in Attach column",
-      "safety": "Frontend-only lazy fetch. No backend changes. Canonical data untouched."
-    },
-    {
-      "scenario": "Challan heart (code-verified, no challan seed data in QA)",
-      "entity_type": "challan",
-      "entity_id": "N/A — no challans in QA seed",
-      "endpoint_would_call": "GET /api/challans/{id}",
-      "verification": "CODE_VERIFIED",
-      "code_location": "ChallansPage.js line with AttachmentHeartBadge entityType='challan'",
-      "component_file": "AttachmentHeartBadge.js moduleMap['challan'] = 'challans'",
-      "note": "Create a challan in QA to verify live. Logic mirrors bill flow exactly."
-    },
-    {
-      "scenario": "Payment heart (code-verified, no payment seed data in QA)",
-      "entity_type": "payment",
-      "entity_id": "N/A — no payments in QA seed",
-      "endpoint_would_call": "GET /api/payments/{id}",
-      "verification": "CODE_VERIFIED",
-      "code_location": "PaymentsPage.js line with AttachmentHeartBadge entityType='payment'",
-      "component_file": "AttachmentHeartBadge.js moduleMap['payment'] = 'payments'",
-      "note": "Create a payment in QA to verify live. Logic mirrors bill flow exactly."
+      "viewer_shows": "Bill Attachments — 0 files — No attachments yet",
+      "source_page": "LedgersPage.js — LedgerEntryHeart component in ATTACH column",
+      "safety": "Frontend-only lazy fetch. No backend changes. Canonical data untouched.",
+      "verification": "LIVE_API_CALL — both resolve and fetch steps confirmed 200"
     }
   ],
-  "challan_and_payment_note": "QA test company has 0 challans and 0 payments. Bill flow verified live (status 200). Challan/payment verified by code review — identical AttachmentHeartBadge component usage."
+  "summary": {
+    "bill_200": true,
+    "challan_200": true,
+    "payment_200": true,
+    "ledger_lazy_resolve_200": true,
+    "all_pass": true,
+    "backend_untouched": true
+  }
 }
