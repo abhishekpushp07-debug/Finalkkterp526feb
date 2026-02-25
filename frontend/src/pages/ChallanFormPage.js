@@ -470,22 +470,6 @@ const ChallanFormPage = () => {
           </div>
         </div>
 
-        {/* Remarks */}
-        <div className="glass-card p-6">
-          <h2 className="text-lg font-semibold text-slate-800 mb-4">Additional Info</h2>
-          <div className="space-y-2">
-            <Label htmlFor="remarks">Remarks</Label>
-            <Textarea
-              id="remarks"
-              value={formData.remarks}
-              onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-              placeholder="Any additional notes..."
-              rows={3}
-              data-testid="challan-remarks"
-            />
-          </div>
-        </div>
-
         {/* Pre-submit Attachments */}
         <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} />
 
