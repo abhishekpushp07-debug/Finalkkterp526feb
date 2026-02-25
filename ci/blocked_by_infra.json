@@ -1,0 +1,37 @@
+{
+  "proof_title": "Admin Backup Endpoint — Infrastructure Status",
+  "generated_at": "2026-02-25T05:05:00Z",
+  "endpoint": "POST /api/admin/backups/run",
+  "mongodump_available": true,
+  "mongodump_version": "100.14.1",
+  "mongodump_path": "/usr/bin/mongodump",
+  "status": "WORKING",
+  "blocked_by_infra": false,
+  "test_sequence": [
+    {
+      "attempt": 1,
+      "body_sent": {"note": "ci-test"},
+      "missing": "confirm field not set to true",
+      "http_status": 400,
+      "error_detail": "Must confirm: set confirm=true",
+      "root_cause": "API guard — not infra/mongodump issue. Missing required confirm=true in request body.",
+      "data_modified": false
+    },
+    {
+      "attempt": 2,
+      "body_sent": {"note": "ci-test", "confirm": true},
+      "http_status": 200,
+      "status_returned": "SUCCESS",
+      "backup_name": "ERP_BACKUP_production_2026-02-25_0504",
+      "size_mb": 0.04,
+      "collections": 35,
+      "total_docs": 578,
+      "duration_seconds": 0.2,
+      "root_cause": "N/A — worked correctly",
+      "data_modified": false,
+      "safety_note": "Backup is read-only — creates a compressed archive. Does not modify any DB records."
+    }
+  ],
+  "ci_recommendation": "SKIP_DESTRUCTIVE flag should NOT apply to backup/run. Endpoint is safe — requires confirm=true. Include in nightly CI as: POST /admin/backups/run with body {confirm:true} → expect 200.",
+  "infra_note": "mongodump IS installed at /usr/bin/mongodump v100.14.1. Previous 400 was a missing API parameter, not a missing binary."
+}
