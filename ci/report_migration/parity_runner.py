@@ -64,7 +64,27 @@ def _normalize(obj: Any, depth: int = 0) -> Any:
 
 
 def _diff_report(old: Any, new: Any, path: str = "root") -> list:
-    """Recursively find diffs between two normalized outputs."""
+    """Recursively find diffs between two normalized outputs.
+
+    Money rules (tolerance=0):
+      - Any numeric field in a path containing amount/total/balance/due/paid/qty/count
+        must be EXACT match (0.00 tolerance).
+    Non-money fields:
+      - ratio/percent/pct/rate: tolerance 0.01 allowed.
+    """
+    MONEY_KEYWORDS = ("amount","total","balance","due","paid","received","cost","profit",
+                      "revenue","expense","outstanding","qty","quantity","count","net","gross",
+                      "gst","tax","discount","charge","bill","payment")
+    RATIO_KEYWORDS = ("ratio","pct","percent","rate","efficiency","utilization")
+
+    def _is_money_path(p: str) -> bool:
+        pl = p.lower()
+        return any(k in pl for k in MONEY_KEYWORDS)
+
+    def _is_ratio_path(p: str) -> bool:
+        pl = p.lower()
+        return any(k in pl for k in RATIO_KEYWORDS)
+
     diffs = []
     if type(old) != type(new):
         diffs.append({"path": path, "old_type": type(old).__name__, "new_type": type(new).__name__})
@@ -84,14 +104,19 @@ def _diff_report(old: Any, new: Any, path: str = "root") -> list:
         else:
             for i, (o, n) in enumerate(zip(old, new)):
                 diffs.extend(_diff_report(o, n, f"{path}[{i}]"))
-    elif isinstance(old, float) and isinstance(new, float):
-        if abs(old - new) > 0.01:
-            diffs.append({"path": path, "issue": "value_mismatch", "old": old, "new": new, "delta": round(abs(old-new), 4)})
+    elif isinstance(old, (int, float)) and isinstance(new, (int, float)):
+        diff = abs(float(old) - float(new))
+        if _is_ratio_path(path):
+            # Non-money: 1% tolerance
+            if diff > 0.01:
+                diffs.append({"path": path, "issue": "ratio_mismatch", "old": old, "new": new, "delta": round(diff, 6)})
+        else:
+            # MONEY / QUANTITY: EXACT match (tolerance = 0)
+            if diff != 0:
+                diffs.append({"path": path, "issue": "EXACT_MISMATCH_MONEY", "old": old, "new": new, "delta": round(diff, 6)})
     else:
         if old != new:
-            old_s = str(old)[:100]
-            new_s = str(new)[:100]
-            diffs.append({"path": path, "issue": "value_mismatch", "old": old_s, "new": new_s})
+            diffs.append({"path": path, "issue": "value_mismatch", "old": str(old)[:100], "new": str(new)[:100]})
     return diffs
 
 
