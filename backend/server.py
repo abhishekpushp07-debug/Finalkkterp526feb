@@ -370,6 +370,10 @@ app.include_router(market_router)
 from routers.summary_admin import router as summary_admin_router
 app.include_router(summary_admin_router)
 
+# ── CEO Control Center (ONLY accessible with is_ceo=True JWT) ────────────
+from routers.ceo import router as ceo_router
+app.include_router(ceo_router)
+
 from routers.dashboard import router as dashboard_router
 app.include_router(dashboard_router)
 
