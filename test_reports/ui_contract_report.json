@@ -1,15 +1,13 @@
 {
-  "run_at": "2026-02-25T07:51:34.366220+00:00",
-  "baseline_at": "2026-02-25T07:24:08.572244+00:00",
+  "run_at": "2026-02-25T07:51:53.467134+00:00",
+  "baseline_at": "2026-02-25T07:51:43.086462+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
-      "status": "FAIL",
-      "violations": [
-        "NEW query param keys: ['include_links']"
-      ],
+      "status": "PASS",
+      "violations": [],
       "current_hash": "383cc40a42d4ad3f",
-      "baseline_hash": "e9cd2f01368a03e3"
+      "baseline_hash": "383cc40a42d4ad3f"
     },
     {
       "page": "BillsPage.js",
