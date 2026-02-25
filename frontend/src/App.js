@@ -177,6 +177,7 @@ const PublicRoute = ({ children }) => {
   }
   
   if (isAuthenticated) {
+    // CEO users go straight to CEO dashboard, not normal app
     return <Navigate to="/dashboard" replace />;
   }
   
