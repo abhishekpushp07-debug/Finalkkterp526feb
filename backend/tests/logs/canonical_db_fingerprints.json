@@ -1,9 +1,9 @@
 {
-  "captured_at": "2026-02-25T05:54:28.816701+00:00",
+  "captured_at": "2026-02-25T07:23:28.948404+00:00",
   "fingerprints": {
     "bills": {
-      "count": 1,
-      "sum": 120432239.6
+      "count": 2,
+      "sum": 75000000.0
     },
     "payments": {
       "count": 1,
