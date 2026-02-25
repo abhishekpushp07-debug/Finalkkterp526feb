@@ -1,0 +1,162 @@
+{
+  "gate": "C0",
+  "ts": "2026-02-26 01:08 IST",
+  "security": {
+    "scenarios": [
+      {
+        "id": "S1",
+        "desc": "Normal \u2192 /ceo/overview",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S2",
+        "desc": "Normal \u2192 /ceo/companies",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S3",
+        "desc": "Normal \u2192 /ceo PATCH",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S4",
+        "desc": "No token \u2192 /ceo/overview",
+        "expected": [
+          401
+        ],
+        "actual": 401,
+        "pass": true
+      },
+      {
+        "id": "S5",
+        "desc": "CEO \u2192 /bills",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S6",
+        "desc": "CEO \u2192 /payments",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S7",
+        "desc": "CEO \u2192 /challans",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S8",
+        "desc": "CEO \u2192 /ledgers (blocked)",
+        "expected": [
+          403,
+          404
+        ],
+        "actual": 404,
+        "pass": true
+      },
+      {
+        "id": "S9",
+        "desc": "CEO \u2192 /reports (blocked)",
+        "expected": [
+          401,
+          403
+        ],
+        "actual": 401,
+        "pass": true
+      },
+      {
+        "id": "S10",
+        "desc": "CEO \u2192 /dashboard/stats (403)",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S11",
+        "desc": "CEO \u2192 /expenses",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      },
+      {
+        "id": "S12",
+        "desc": "CEO \u2192 /ceo/overview 200",
+        "expected": [
+          200
+        ],
+        "actual": 200,
+        "pass": true
+      },
+      {
+        "id": "S13",
+        "desc": "CEO \u2192 /ceo/companies 200",
+        "expected": [
+          200
+        ],
+        "actual": 200,
+        "pass": true
+      },
+      {
+        "id": "S14",
+        "desc": "CEO \u2192 /ceo/alerts 200",
+        "expected": [
+          200
+        ],
+        "actual": 200,
+        "pass": true
+      },
+      {
+        "id": "S15",
+        "desc": "Normal \u2192 /ceo/alerts 403",
+        "expected": [
+          403
+        ],
+        "actual": 403,
+        "pass": true
+      }
+    ],
+    "all_pass": true
+  },
+  "code_references": {
+    "CEO_LOGIN_INTERCEPTOR": "/app/backend/routers/auth.py:line 135 \u2014 @router.post('/auth/login') \u2192 CEO fast-lane before existing logic",
+    "REQUIRE_CEO": "/app/backend/deps.py:require_ceo() \u2192 checks is_ceo in JWT, 403 if false",
+    "REQUIRE_NOT_CEO": "/app/backend/deps.py:require_not_ceo() \u2192 checks is_ceo, 403 if true",
+    "DASHBOARD_BLOCKED": "/app/backend/routers/dashboard.py:get_dashboard_stats uses require_not_ceo",
+    "BILLS_BLOCKED": "/app/backend/routers/transactions.py:require_permission('bill_view') \u2192 CEO has no bill_view permission \u2192 auto 403",
+    "CEO_ROUTER": "/app/backend/routers/ceo.py:all routes use require_ceo dependency"
+  },
+  "soft_delete": {
+    "method": "ceo_status=disabled field",
+    "hard_deleted": 0,
+    "disabled": 13,
+    "active": 1
+  },
+  "nightly_ci": "62/62 PASS",
+  "canonical_gate": "44/44 PASS"
+}
