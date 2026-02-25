@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowLeft, Loader2, Building2, Users, Package, MapPin,
-  Download, Ban, CheckCircle, Archive, Trash2, AlertTriangle, X } from 'lucide-react';
+  Download, Ban, CheckCircle, Archive, Trash2, AlertTriangle, X, KeyRound } from 'lucide-react';
 import { formatCurrency, formatDate } from '../services/api';
 import { C } from '../components/CeoLayout';
 
@@ -26,6 +26,7 @@ const ConfirmModal = ({ action, companyId, companyName, onClose, onDone }) => {
     enable:  { title:'Enable Company',  sub:'Company access will be restored.',           btn:'Enable',  color:C.green },
     archive: { title:'Archive Company', sub:'Data preserved for 90 days then auto-deleted. Reversible within 90 days.', btn:'Archive', color:C.yellow },
     delete:  { title:'Delete All Data', sub:'IRREVERSIBLE. All company data will be permanently deleted.', btn:'Delete Everything', color:C.red },
+    'revoke-sessions': { title:'Revoke All Sessions', sub:'All users will be logged out and must re-authenticate.', btn:'Revoke Sessions', color:C.blue },
   };
   const lbl = LABELS[action] || {};
 
