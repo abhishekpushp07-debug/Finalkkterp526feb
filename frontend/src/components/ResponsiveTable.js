@@ -84,7 +84,10 @@ export const ResponsiveTable = ({
                   >
                     {getCellValue(row, col)}
                     {ci === 0 && remarkKey && row[remarkKey] && (
-                      <p className="text-xs text-slate-400 mt-0.5 italic truncate max-w-[250px]">{row[remarkKey]}</p>
+                      <div className="flex items-start gap-1 mt-1">
+                        <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0 mt-0.5" />
+                        <span className="text-xs text-slate-500 truncate max-w-[280px] leading-snug">{row[remarkKey]}</span>
+                      </div>
                     )}
                   </td>
                 ))}
