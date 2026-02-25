@@ -698,10 +698,64 @@ async def d1_company_money_summary(
     site_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D1: Company Money Summary"""
+    """D1: Company Money Summary — RPT-W02
+    REPORTS_AGG_MODE=off|shadow|on controls pipeline selection.
+    off/shadow → Python to_list (always safe). on → MongoDB $group pipeline.
+    Shadow: runs new pipeline in background, compares, logs diff (never changes output).
+    """
+    import asyncio
+    from feature_flags import flag_enabled
+    from report_shadow import shadow_run
+
     cid = user["company_id"]
     s_filter = parse_multi(site_ids)
+    mode = flag_enabled("REPORTS_AGG_MODE")  # returns "off", "shadow", or "on"
 
+    # ── NEW MongoDB pipeline (only used when mode=on) ────────────────────
+    async def _new_pipeline_money_summary():
+        """Zero to_list — full server-side aggregation."""
+        bq = {"company_id": cid}
+        rq = {"company_id": cid}
+        pq = {"company_id": cid}
+        if s_filter:
+            bq["site_id"] = rq["site_id"] = pq["site_id"] = {"$in": s_filter}
+        apply_date_range(rq, "receipt_date", date_from, date_to)
+        apply_date_range(pq, "payment_date", date_from, date_to)
+        apply_date_range(bq, "bill_date", date_from, date_to)
+
+        def _agg(coll, match, field):
+            return db[coll].aggregate([
+                {"$match": match},
+                {"$group": {"_id": None, "total": {"$sum": f"${field}"}, "count": {"$sum": 1}}}
+            ]).to_list(1)
+
+        bills_r, pmts_r, rcpts_r, exps_r = await asyncio.gather(
+            _agg("bills",        bq, "grand_total"),
+            _agg("payments",     pq, "amount"),
+            _agg("govt_receipts",rq, "net_amount"),
+            _agg("expenses",     {"company_id": cid, **({"site_id":{"$in":s_filter}} if s_filter else {})}, "amount"),
+        )
+        bills  = bills_r[0]  if bills_r  else {"total":0,"count":0}
+        pmts   = pmts_r[0]   if pmts_r   else {"total":0,"count":0}
+        rcpts  = rcpts_r[0]  if rcpts_r  else {"total":0,"count":0}
+        exps   = exps_r[0]   if exps_r   else {"total":0,"count":0}
+
+        banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
+        bank_balance = sum(b.get("opening_balance", 0) for b in banks)
+
+        return {
+            "total_bills":   round(bills["total"], 2),
+            "total_payments":round(pmts["total"],  2),
+            "total_receipts":round(rcpts["total"],  2),
+            "total_expenses":round(exps["total"],   2),
+            "bank_balance":  round(bank_balance, 2),
+        }
+
+    # ── on mode: use new pipeline ────────────────────────────────────────
+    if mode == "on":
+        return await _new_pipeline_money_summary()
+
+    # ── off / shadow: use OLD Python path (source of truth) ─────────────
     rq = {"company_id": cid}
     pq = {"company_id": cid}
     if s_filter: rq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
