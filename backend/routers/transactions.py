@@ -124,7 +124,9 @@ class CheckRequest(BaseModel):
 # ═══ CHALLANS ═══
 
 @router.get("/challans")
-async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = None, status: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("challan_view"))):
+async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = None, status: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
+                       cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
+                       user: dict = Depends(require_permission("challan_view"))):
     query = {"company_id": user["company_id"]}
     if site_id:
         ids = [s.strip() for s in site_id.split(",") if s.strip()]
@@ -135,19 +137,26 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["challan_date"] = {"$gte": from_date}
     if to_date: query.setdefault("challan_date", {})["$lte"] = to_date
-    skip = (page - 1) * limit
+    if cursor_date and cursor_id:
+        query["$or"] = [{"challan_date": {"$lt": cursor_date}}, {"challan_date": cursor_date, "_id": {"$lt": cursor_id}}]
+        skip = 0
+    else:
+        skip = (page - 1) * limit
     total = await db.challans.count_documents(query)
-    challans = await db.challans.find(query, {"_id": 0, "line_items": 0}).sort("challan_date", -1).skip(skip).limit(limit).to_list(limit)
-    # Bulk prefetch sites + parties (eliminates N+1)
+    challans = await db.challans.find(query, {"_id": 1, "line_items": 0}).sort([("challan_date",-1),("_id",-1)]).skip(skip).limit(limit).to_list(limit)
+    next_cursor = {}
+    if challans:
+        last = challans[-1]; raw_id = last.get("_id")
+        next_cursor = {"cursor_date": last.get("challan_date",""), "cursor_id": str(raw_id) if raw_id else ""}
+    for c in challans: c.pop("_id", None)
     site_ids_set = {c.get("site_id") for c in challans if c.get("site_id")}
     party_ids_set = {c.get("party_id") for c in challans if c.get("party_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
     for challan in challans:
         challan["site_name"] = site_map.get(challan.get("site_id"))
-        if challan.get("party_id"):
-            challan["party_name"] = party_map.get(challan["party_id"])
-    return {"challans": challans, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+        if challan.get("party_id"): challan["party_name"] = party_map.get(challan["party_id"])
+    return {"challans": challans, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit, "next_cursor": next_cursor}
 
 @router.get("/challans/{challan_id}")
 async def get_challan(challan_id: str, user: dict = Depends(require_permission("challan_view"))):
