@@ -794,10 +794,17 @@ async def d1_company_money_summary(
 
     rows = [{"site": sm.get(k, "Unknown"), "received": v["received"], "paid": v["paid"], "due": v["due"] - v["paid"] + v["received"], "net": v["received"] - v["paid"], "unchecked": v["unchecked"]} for k, v in site_rows.items() if k]
 
-    return {
+    result = {
         "tiles": {"total_received": t_received, "total_paid": t_paid, "total_due": t_due, "bank_balance": bank_bal, "cash_balance": 0},
         "table": sorted(rows, key=lambda x: x["net"], reverse=True)
     }
+
+    # Shadow: run new pipeline in background, compare, never change result
+    if mode == "shadow":
+        import asyncio as _aio
+        _aio.create_task(shadow_run("RPT-W02", result, _new_pipeline_money_summary))
+
+    return result
 
 
 @router.get("/company/gross-profit")
