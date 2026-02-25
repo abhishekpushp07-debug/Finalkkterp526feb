@@ -436,7 +436,7 @@ const CheckingPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize:18,fontWeight:900,color:'#0f172a',margin:0 }}>Checking Dashboard</h1>
-                <p style={{ fontSize:10,color:'#94a3b8',margin:'2px 0 0' }}>Verify and approve pending entries · Minimum 30s review enforced</p>
+                <p style={{ fontSize:10,color:'#94a3b8',margin:'2px 0 0' }}>Verify and approve pending entries · Minimum {MIN_REVIEW_SECONDS}s review enforced</p>
               </div>
             </div>
             <div style={{ display:'flex',alignItems:'center',gap:8 }}>
