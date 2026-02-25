@@ -326,8 +326,9 @@ const ChallanFormPage = () => {
               <Label>Supplier / Party *</Label>
               <SmartSupplierSelector
                 value={formData.party_id}
-                onChange={(id) => setFormData({ ...formData, party_id: id })}
-                onSupplierSelect={handleSupplierSelect}
+                initialLabel={formData.party_name}
+                onChange={(id) => setFormData({ ...formData, party_id: id, party_name: '' })}
+                onSupplierSelect={s => { handleSupplierSelect(s); setFormData(prev => ({ ...prev, party_name: s?.name ?? '' })); }}
                 siteId={selectedSite?.id}
                 placeholder="Search supplier..."
                 data-testid="party-select"
