@@ -26,9 +26,10 @@ export const C = {
 };
 
 const CEO_NAV = [
-  { path:'/ceo',           icon:LayoutDashboard, label:'Command Center', exact:true },
-  { path:'/ceo/companies', icon:Building2,        label:'Companies' },
-  { path:'/ceo/alerts',    icon:Bell,             label:'Alerts & Risk' },
+  { path:'/ceo',             icon:LayoutDashboard, label:'Command Center', exact:true },
+  { path:'/ceo/companies',   icon:Building2,        label:'Companies' },
+  { path:'/ceo/broadcasts',  icon:Megaphone,        label:'Broadcasts' },
+  { path:'/ceo/alerts',      icon:Bell,             label:'Alerts & Risk' },
 ];
 
 const CeoLayout = () => {
