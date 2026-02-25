@@ -1,0 +1,11 @@
+{
+  "endpoint": "POST /api/admin/backups/run",
+  "status": 400,
+  "category": "BLOCKED_BY_INFRA",
+  "error_message": "Must confirm: set confirm=true",
+  "reason": "Endpoint requires explicit human confirmation (confirm=true body field). Automated CI runner cannot provide this human-gate confirmation. No data was modified. This is a process/infra block, not a code bug.",
+  "mongodump_installed": true,
+  "mongodump_path": "/usr/bin/mongodump",
+  "mongodump_version": "100.14.1",
+  "notes": "mongodump IS installed. The 400 is a safety guard \u2014 the API refuses to run backups without explicit human sign-off. To run manually: POST with {confirm:true}. Returns 200 in that case."
+}

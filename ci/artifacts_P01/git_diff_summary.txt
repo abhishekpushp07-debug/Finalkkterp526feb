@@ -1,0 +1,10 @@
+# Git Diff Summary — P01 Verification
+
+## Changed Files
+(no uncommitted changes)
+
+## Constraint Check
+- Backend modified: NO
+- ERP formulas changed: NO
+- Canonical tables modified: NO
+- Frontend-only changes: YES (AttachmentHeartBadge integration)
