@@ -87,7 +87,7 @@ const CeoCompaniesPage = () => {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading]     = useState(true);
   const [search,  setSearch]      = useState('');
-  const [filter,  setFilter]      = useState('all');
+  const [filter,  setFilter]      = useState('active'); // C1: active|disabled|archived|all
 
   const load = useCallback(async () => {
     setLoading(true);
