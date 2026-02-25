@@ -116,7 +116,10 @@ export const ResponsiveTable = ({
                     </div>
                   ))}
                   {remarkKey && row[remarkKey] && (
-                    <p className="text-xs text-slate-400 mt-0.5 italic truncate">{row[remarkKey]}</p>
+                    <div className="flex items-start gap-1 mt-1">
+                      <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0 mt-0.5" />
+                      <span className="text-xs text-slate-500 truncate leading-snug">{row[remarkKey]}</span>
+                    </div>
                   )}
                 </div>
                 {hiddenOnMobile.length > 0 && (
