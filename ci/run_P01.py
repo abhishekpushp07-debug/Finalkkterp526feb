@@ -535,7 +535,7 @@ def main():
         "test_phone": "7004186276",
         "site_id_used": site_id,
         "site_name_used": test_site.get("name", ""),
-        "month_used": month,
+        "month_used": month_ym,
         "bill_id_used": bill_id,
         "party_id_used": party_id,
         "budget_row_id": None,
