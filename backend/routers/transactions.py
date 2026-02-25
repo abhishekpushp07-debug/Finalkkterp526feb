@@ -612,6 +612,20 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
             except Exception:
                 pass
 
+    # Validate status — flagged also allowed (Tag for Review)
+    valid_statuses = {"checked", "rejected", "flagged"}
+    if request.checked_status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+
+    # For flagged: skip 30-sec enforcement (operator just wants to tag, not verify)
+    if request.checked_status == "flagged":
+        await collection.update_one({"id": entry_id}, {"$set": {
+            "checked_status": "flagged",
+            "flagged_by": user["id"], "flagged_at": datetime.now(timezone.utc).isoformat(),
+            "flag_reason": request.comment or "Flagged for senior review",
+        }})
+        return {"message": "Entry flagged for review"}
+
     await collection.update_one({"id": entry_id}, {"$set": {"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat(), "checker_comment": request.comment}})
     return {"message": f"Entry marked as {request.checked_status}"}
 
