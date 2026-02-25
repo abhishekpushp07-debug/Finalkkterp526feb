@@ -1,0 +1,41 @@
+{
+  "ts": "2026-02-26 01:06 IST",
+  "performance": [
+    {
+      "name": "CEO companies list",
+      "collection": "companies",
+      "stage": "COLLSCAN",
+      "ms": 0
+    },
+    {
+      "name": "CEO users owner lookup",
+      "collection": "users",
+      "stage": "IXSCAN",
+      "ms": 1
+    },
+    {
+      "name": "CEO bills by company",
+      "collection": "bills",
+      "stage": "IXSCAN",
+      "ms": 1
+    },
+    {
+      "name": "CEO payments by company",
+      "collection": "payments",
+      "stage": "IXSCAN",
+      "ms": 1
+    },
+    {
+      "name": "CEO expenses by company",
+      "collection": "expenses",
+      "stage": "IXSCAN",
+      "ms": 1
+    }
+  ],
+  "soft_delete": {
+    "total_preserved": 14,
+    "hard_deleted": 0,
+    "disabled": 14,
+    "enabled": 0
+  }
+}
