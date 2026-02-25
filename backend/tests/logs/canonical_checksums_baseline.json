@@ -1,10 +1,10 @@
 {
-  "captured_at": "2026-02-25T09:21:03.824390+00:00",
+  "captured_at": "2026-02-25T09:35:02.058381+00:00",
   "checksums": {
     "/app/backend/report_logic_canonical/oracle.py": "a54448b2bc7634bd0c896141b6871185e7be63afd29ff9a06b95b0d11ebbff57",
     "/app/backend/profit_engine.py": "7cdd35b537e836aa9ef6af73c7c5040e7c9b19839330bb12af789080f01fdb3b",
     "/app/backend/routers/salary_v2.py": "e083011b1dce5b0f71e777a2199b83c6f56ef2c306d48b22d6160bf791bde7cc",
-    "/app/backend/routers/transactions.py": "b92e8d6787a2541581a45fdc18c02eee90e51f440effe9bbe610ac534377f11e",
+    "/app/backend/routers/transactions.py": "0961d1b0521890766776737b117a904269b452f900585c33e91b079f8c02cc99",
     "/app/backend/routers/loans.py": "04b90c4bc8fe20928dcaec559d73d17e2704f21f3fd273232952e4c733de0f52",
     "/app/backend/routers/site_transfers.py": "f2e97482e9c486e20c367017564600b9f1dc646a3ab3a41ec10f644741135968",
     "/app/backend/routers/p2.py": "1795f84493fb2e6c568751fab092669384b010ff70fb6e100f4dc8ef196dc819",
