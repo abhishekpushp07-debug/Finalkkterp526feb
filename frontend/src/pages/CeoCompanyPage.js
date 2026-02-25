@@ -241,7 +241,7 @@ const CeoCompanyPage = () => {
   const m = kpis?.masters    || {};
   const coStatus = kpis?.company_status || 'active';
 
-  const TABS = ['overview','bills','payments','activity'];
+  const TABS = ['overview','bills','payments','challans','expenses','audit','activity'];
 
   const BILL_COLS = [
     { key:'bill_no',      label:'Bill No',    bold:true, color:r=>C.text },
@@ -266,6 +266,29 @@ const CeoCompanyPage = () => {
     { key:'is_cash',      label:'Mode', render:r=>(
       <span style={{ fontSize:9,color:r.is_cash?C.yellow:C.blue }}>{r.is_cash?'Cash':'Bank'}</span>
     )},
+  ];
+
+  const CHALLAN_COLS = [
+    { key:'challan_no',   label:'Challan No', bold:true, color:r=>C.text },
+    { key:'challan_date', label:'Date' },
+    { key:'party_name',   label:'Party' },
+    { key:'site_name',    label:'Site' },
+    { key:'grand_total',  label:'Amount', right:true, render:r=>formatCurrency(r.grand_total||r.total_amount||0), color:r=>C.text, bold:true },
+  ];
+
+  const EXPENSE_COLS = [
+    { key:'expense_no',   label:'Expense No', bold:true, color:r=>C.text },
+    { key:'expense_date', label:'Date' },
+    { key:'description',  label:'Description' },
+    { key:'category',     label:'Category' },
+    { key:'site_name',    label:'Site' },
+    { key:'amount',       label:'Amount', right:true, render:r=>formatCurrency(r.amount||0), color:r=>C.red, bold:true },
+  ];
+
+  const AUDIT_COLS = [
+    { key:'ts',      label:'Time', render:r=>(r.ts||'').slice(0,16).replace('T',' ') },
+    { key:'action',  label:'Action', bold:true, color:r=>C.text },
+    { key:'actor',   label:'Actor' },
   ];
 
   return (
