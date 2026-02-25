@@ -566,6 +566,20 @@ const LedgersPage = () => {
               </FloatCard>
             )}
 
+            {/* Error state */}
+            {loadError && !loading && (
+              <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent="#e11d48" shadow="225,29,72">
+                <div style={{ padding: '40px 20px', textAlign: 'center' }}>
+                  <p style={{ fontSize: 13, fontWeight: 700, color: '#e11d48', margin: '0 0 6px' }}>Failed to load ledger</p>
+                  <p style={{ fontSize: 11, color: '#64748b', margin: '0 0 16px' }}>{loadError}</p>
+                  <button onClick={refresh}
+                    style={{ padding: '8px 20px', borderRadius: 8, background: '#e11d48', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+                    Retry
+                  </button>
+                </div>
+              </FloatCard>
+            )}
+
             {/* Ledger content */}
             {ledger && !loading && (
               <>
