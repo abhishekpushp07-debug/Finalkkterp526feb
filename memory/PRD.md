@@ -80,17 +80,11 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - **Ledger Page**: `LedgerEntryHeart` component — lazy-resolves ref_no→entity_id via API on click, spinner during fetch, cached per row lifecycle, opens AttachmentViewer
 - Testing: 100% PASS (testing agent iteration_39)
 
-## Prioritized Backlog
-
-### P2
-- CEO Dashboard ("Site Pe" Project)
-- Saved Filters/Views feature
-- Enhanced audit trail UI
-- Session rotation security
 ### Ledger Page Rebuild v3 — 7 UX Fixes (Feb 2026)
 - FIX-1 through FIX-7 all PASS (iteration_43)
 - include_links=true, entity_id direct in entries, portal DateDropdown, inline detail card
 - Nightly CI: 60/60 PASS
+
 ### Checking Module v1 — 3 Fixes (Feb 2026)
 - Issue 1: Removed stock_transactions from checking queue (was creating duplicate entry alongside bill)
 - Issue 2: 30-sec timer moved from list to popup. Frontend: countdown starts when popup opens. Backend: POST /checking/{module}/{id}/open stamps first_opened_at; verify enforces from first_opened_at (not created_at)
