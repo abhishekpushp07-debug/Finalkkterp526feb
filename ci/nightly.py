@@ -356,7 +356,8 @@ def job_budget_regression(token):
                 return 0
 
         patch_s = _do_patch(new_val, "ci-nightly-probe")
-        revert_s = _do_patch(original_budget, "ci-nightly-probe-revert")        results.append({
+        revert_s = _do_patch(original_budget, "ci-nightly-probe-revert")
+        results.append({
             "name": "BUDGET monthly PATCH + revert",
             "pass": patch_s == 200 and revert_s == 200,
             "detail": (
