@@ -136,7 +136,7 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     if to_date: query.setdefault("challan_date", {})["$lte"] = to_date
     skip = (page - 1) * limit
     total = await db.challans.count_documents(query)
-    challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).skip(skip).limit(limit).to_list(limit)
+    challans = await db.challans.find(query, {"_id": 0, "line_items": 0}).sort("challan_date", -1).skip(skip).limit(limit).to_list(limit)
     # Bulk prefetch sites + parties (eliminates N+1)
     site_ids_set = {c.get("site_id") for c in challans if c.get("site_id")}
     party_ids_set = {c.get("party_id") for c in challans if c.get("party_id")}
@@ -369,7 +369,7 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
     skip = (page - 1) * limit
     total = await db.payments.count_documents(query)
-    payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).skip(skip).limit(limit).to_list(limit)
+    payments = await db.payments.find(query, {"_id": 0, "line_items": 0}).sort("payment_date", -1).skip(skip).limit(limit).to_list(limit)
     # Bulk prefetch sites + parties + banks (eliminates N+1)
     site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
