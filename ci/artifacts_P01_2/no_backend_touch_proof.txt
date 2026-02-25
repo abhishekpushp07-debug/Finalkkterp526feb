@@ -1,0 +1,12 @@
+# P01.2 No Backend Touch Proof
+
+Backend files changed: NONE
+
+Git diff (backend/ only):
+(no uncommitted changes)
+
+Verification:
+- Backend code changed: NO
+- New endpoints added: NO
+- Schema changed: NO
+- Canonical logic touched: NO

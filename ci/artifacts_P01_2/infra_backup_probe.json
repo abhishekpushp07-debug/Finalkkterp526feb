@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-02-25 12:41 IST",
+  "runtime_env": "kubernetes_pod",
+  "hostname": "agent-env-6a70c39e-7a22-4854-8174-817cdd8b4c47",
+  "which_mongodump": "/usr/bin/mongodump",
+  "mongodump_version": "100.14.1",
+  "mongodump_git": "c37ea81e07ba30acc06c5cf60c7304ed1085519f",
+  "path": "/root/.venv/bin:/opt/plugins-venv/bin:/opt/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "service_user": "root",
+  "mongodump_in_path": true,
+  "permissions": "root can execute mongodump",
+  "verdict": "mongodump IS installed and accessible. No infra block."
+}

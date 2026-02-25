@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-02-25 12:41 IST",
+  "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+  "site_name": "520 (non-office)",
+  "month": "2026-02",
+  "before_recalc": {
+    "endpoint": "GET /api/budget/monthly?month=2026-02-01",
+    "status": 200,
+    "rows_in_api_response": 0,
+    "explanation": "API filters rows with budget_amount=0 from response. Rows may exist in DB."
+  },
+  "recalculate": {
+    "endpoint": "POST /api/budget/recalculate?month=2026-02-01&site_id=43d5fc82-fb94-4875-82f9-84c48405d02a",
+    "status": 200,
+    "updated_rows": 6
+  },
+  "after_recalc": {
+    "endpoint": "GET /api/budget/monthly?month=2026-02-01",
+    "status": 200,
+    "rows_in_api_response": 0,
+    "db_raw_rows": 12,
+    "explanation": "12 rows exist in DB but all have budget_amount=0. GET /budget/monthly filters these out (line 272-273 in budget.py: if budget==0: continue). API response shows 0 rows BUT rows DO EXIST in DB. PATCH /budget/monthly/{id} works correctly \u2014 uses row.id directly from DB."
+  },
+  "root_cause": "rows_in_response=0 does NOT mean rows_missing. Budget rows exist with budget_amount=0. API hides zero-budget rows from display. PATCH test works by fetching row_id from DB via subprocess \u2014 this is the correct approach.",
+  "verdict": "NOT_BLOCKED_BY_DATA. Budget rows exist. PATCH works. recalculate\u2192DB_query\u2192PATCH\u2192REVERT is valid.",
+  "known_row_id": "0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+  "original_budget_amount": 0.0
+}
