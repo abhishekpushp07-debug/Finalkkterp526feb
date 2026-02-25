@@ -200,6 +200,9 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent style={{ maxWidth:640, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
+        <DialogTitle style={{ position:'absolute', width:1, height:1, overflow:'hidden', clip:'rect(0,0,0,0)', whiteSpace:'nowrap' }}>
+          Verify {cfg.label}: {entryNo}
+        </DialogTitle>
         {/* ── Header ── */}
         <div style={{ background: cfg.accentBg, padding:'20px 24px', borderBottom:`2px solid ${cfg.color}22` }}>
           <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:4 }}>
