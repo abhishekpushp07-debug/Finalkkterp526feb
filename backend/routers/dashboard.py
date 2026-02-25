@@ -4,7 +4,7 @@ from typing import Optional
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 
-from deps import db, get_current_user
+from deps import db, get_current_user, require_not_ceo
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled
 from materialization import get_summary_range, rebuild_range
