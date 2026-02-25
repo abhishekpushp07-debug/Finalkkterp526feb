@@ -1,0 +1,102 @@
+==========================
+HANDOFF TO APP AGENT
+Site Pe ERP — Delivery Pack
+Generated: 2026-02-25 11:24 IST
+==========================
+
+== 1. TEST ENVIRONMENT FACTS ==
+backend_base_url: https://erp-icon-refresh.preview.emergentagent.com
+test_company_code: 5524
+test_phone: 7004186276
+token_ok: true
+timestamp_ist: 2026-02-25 11:22
+
+== 2. ENTITY IDs ==
+bill_id:     0afc2ad1-5700-484d-9bab-06bdf244faf2  (BILL00001/2025-26)
+challan_id:  04fe0f48-5384-4ffc-8095-1b6671729ae6  (P01 seed)
+payment_id:  f09b2be9-0a79-441d-864e-915a25e9769a  (P01 seed)
+party_id:    2529ca91-b82d-4750-b433-3e8afcd4487c  (Sunny — supplier)
+site_id:     43d5fc82-fb94-4875-82f9-84c48405d02a  (520 — non-office)
+
+== 3. ATTACHMENT API CONTRACT ==
+CRITICAL FINDING: Attachments are NOT at a separate GET endpoint.
+They are EMBEDDED in the entity detail response.
+
+  bill:    GET /api/bills/{id}      → response.bill.attachments[]
+  challan: GET /api/challans/{id}   → response.challan.attachments[]
+  payment: GET /api/payments/{id}   → response.payment.attachments[]
+
+UPLOAD:   POST /api/{module}/{entity_id}/attachments  (multipart)
+DELETE:   DELETE /api/{module}/{entity_id}/attachments/{filename}
+FILE URL: GET /api/files/{company_id}/{filename}
+
+WARNING: GET /api/{module}/{id}/attachments → 405 Method Not Allowed
+         (There is NO separate GET attachments endpoint — use entity detail)
+
+Rules:
+  - Upload ONLY after entity_id returned from submit
+  - Max file size: 10 MB
+  - Allowed: jpg, jpeg, png, gif, webp, pdf, doc, docx, xls, xlsx
+
+== 4. ATTACHMENT PROOF (real calls, all 200) ==
+  bill    → GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2          → 200  attachments=[]
+  challan → GET /api/challans/04fe0f48-5384-4ffc-8095-1b6671729ae6    → 200  attachments=[]
+  payment → GET /api/payments/f09b2be9-0a79-441d-864e-915a25e9769a    → 200  attachments=[]
+  ledger  → GET /api/bills?bill_no=BILL00001/2025-26 → 200  resolved_id=0afc2ad1-5700-484d-9bab-06bdf244faf2
+
+== 5. LEDGER LINKABILITY (KEY FINDING) ==
+entity_id PRESENT in ledger entries: FALSE
+entity_type PRESENT: FALSE
+Ledger entry fields: ['date', 'type', 'ref_no', 'description', 'remarks', 'debit', 'credit', 'site_id', 'site_name', 'balance']
+
+APPROACH: Frontend lazy-fetch ONLY (backend frozen).
+  Click heart → entry.type + entry.ref_no 
+              → GET /api/bills?bill_no={ref} OR GET /api/payments?payment_no={ref}
+              → extract bills[0].id OR payments[0].id
+              → open AttachmentViewer
+
+IMPLEMENTATION: LedgerEntryHeart component in LedgersPage.js (already done)
+
+== 6. BUDGET BOOTSTRAP FACTS ==
+site_id:         43d5fc82-fb94-4875-82f9-84c48405d02a (520)
+month:           2026-02
+budget_row_id:   0f0a43ae-e83e-4ce6-9dc1-a9f513875449
+allocated_orig:  0.0
+bootstrap_chain: recalculate(200) → GET(200) → PATCH(200) → REVERT(200)
+canonical_data_untouched: true
+
+== 7. BACKUP ENDPOINT TRUTH ==
+endpoint:     POST /api/admin/backups/run
+status:       200 (with confirm=true)
+category:     PASS
+mongodump:    INSTALLED at /usr/bin/mongodump v100.14.1
+NOTE: NOT blocked by infra. 200 with confirm=true.
+      Without confirm=true → 400 "Must confirm: set confirm=true" (safety guard only)
+
+== 8. WP DOCS ACCESS ==
+GET /api/docs/wp-guide              → 200
+GET /api/docs/wp-samples            → 200
+GET /api/docs/wp-readonly-reference → 200
+
+== 9. ENDPOINT COUNT RECONCILIATION ==
+OpenAPI spec: 518 method+path combos (447 unique paths)
+User target:  617
+Gap:          99 (labeled BLOCKED_NO_SPEC)
+WP in spec:   YES (53 WP method combos confirmed)
+Action:       Use 518 as confirmed spec coverage. DO NOT claim 617 without proof of gap 99.
+
+== 10. DELIVERY PACK FILES ==
+Location: /app/ci/delivery_pack/
+
+  test_env_facts.json              sha=a0f2ca79788985c3
+  attachments_contract.json        sha=86abc7cd546e3821
+  attachments_calls_proof.json     sha=c3db3a467dae838f
+  ledger_linkability_report.json   sha=72bbcd47fd9c46b5
+  budget_bootstrap_pack.json       sha=24e94971b0bcdba2
+  backups_run_result.json          sha=d78992e400dce491
+  wp_docs_access_proof.json        sha=4e9985a6e107bbe2
+  endpoint_count_reconciliation.json sha=ed83cefde56c648e
+  sha256_manifest.md               (full SHA256 table)
+
+STOP — Delivery pack complete. Pass to App Agent.
+==========================
