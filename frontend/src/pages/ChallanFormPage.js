@@ -224,7 +224,7 @@ const ChallanFormPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!selectedSite) {
+    if (!selectedSite && !isEdit) {
       toast.error('Please select a site first');
       return;
     }
