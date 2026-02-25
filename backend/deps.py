@@ -81,15 +81,6 @@ async def require_ceo(credentials: HTTPAuthorizationCredentials = Depends(securi
         "is_ceo": True,
         "role": "ceo",
     }
-
-
-async def require_not_ceo(user: dict = Depends(get_current_user)) -> dict:
-    """Blocks CEO from accessing regular company endpoints.
-    Applied to dashboard + any shared endpoint CEO shouldn't use.
-    """
-    if user.get("is_ceo"):
-        raise HTTPException(status_code=403, detail="CEO account cannot access company modules.")
-    return user
 def serialize_doc(doc: dict) -> dict:
     if doc is None:
         return None
