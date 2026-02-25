@@ -241,6 +241,7 @@ function AppRoutes() {
         <Route path="other-expenses" element={<OtherExpensesPage />} />
         <Route path="company-report" element={<CompanyReportPage />} />
         <Route path="budget" element={<BudgetPage />} />
+        <Route path="market-rates" element={<MarketRatesPage />} />
         
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
