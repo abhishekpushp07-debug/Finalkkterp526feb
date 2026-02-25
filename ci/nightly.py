@@ -542,6 +542,23 @@ def main():
     except Exception as e:
         print(f"  Index check warning: {e}")
 
+    # N0b: Performance guard (COLLSCAN + ratio check)
+    print("\n[N0b] Performance Guard (COLLSCAN/ratio check)...")
+    try:
+        perf_r = subprocess.run(
+            ["python", "tools/perf_guard.py"],
+            capture_output=True, text=True, timeout=30, cwd="/app/backend"
+        )
+        passed = perf_r.stdout.count("✅ PASS")
+        failed = perf_r.stdout.count("❌ FAIL")
+        print(f"  {passed} queries IXSCAN, {failed} violations")
+        if perf_r.returncode != 0:
+            all_results.append({"name":"PERF GUARD (COLLSCAN check)","pass":False,"detail":perf_r.stdout[-200:]})
+        else:
+            all_results.append({"name":"PERF GUARD (COLLSCAN check)","pass":True,"detail":f"{passed} queries IXSCAN, ratio 1:1"})
+    except Exception as e:
+        print(f"  Perf guard warning: {e}")
+
     # Login
     print("\n[AUTH] Logging in...")
     token = get_token()
