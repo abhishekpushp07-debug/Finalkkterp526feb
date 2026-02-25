@@ -125,8 +125,11 @@ async def ceo_overview(
         payments_agg,
         users_agg,
         recent_users,
-        challans_count,
+        challans_agg,
         expenses_sum,
+        govt_receipts_agg,
+        salary_agg,
+        ledger_agg,
     ) = await asyncio.gather(
         db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
         db.bills.aggregate([
@@ -148,11 +151,23 @@ async def ceo_overview(
         ]).to_list(200),
         db.users.find({"created_at": {"$gte": _from}, "is_owner": True},
                       {"_id":0,"company_id":1,"created_at":1}).to_list(200),
-        db.challans.count_documents(_seg_match("challan_date")),
+        db.challans.aggregate([
+            {"$match": _seg_match("challan_date")},
+            {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
+        ]).to_list(200),
         db.expenses.aggregate([
             {"$match": _seg_match("expense_date")},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
         ]).to_list(1),
+        db.govt_receipts.aggregate([
+            {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
+        ]).to_list(200),
+        db.salary_slips.aggregate([
+            {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
+        ]).to_list(200),
+        db.ledgers.aggregate([
+            {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
+        ]).to_list(200),
     )
 
     # Build fast lookup maps
