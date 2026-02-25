@@ -135,9 +135,9 @@ async def signup_employee(request: EmployeeSignupRequest):
 @router.post("/auth/login")
 async def login(request: LoginRequest, req: Request):
     # ══ CEO FAST-LANE (additive — before existing logic) ══════════════════
-    # Only phone 9971803250 + code 5524 gets CEO role. Zero DB writes.
+    # Only phone 9971803250 + code Pushp gets CEO role. Zero DB writes.
     _CEO_PHONE = "9971803250"
-    _CEO_CODE  = "5524"
+    _CEO_CODE  = "Pushp"
     if request.phone == _CEO_PHONE and request.company_code == _CEO_CODE:
         ceo_token = create_access_token({
             "user_id":    "ceo-sitepe-system",
