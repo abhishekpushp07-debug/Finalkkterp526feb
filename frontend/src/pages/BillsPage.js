@@ -52,6 +52,7 @@ const BillsPage = () => {
     to_date: '',
   });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
+  const [nextCursor, setNextCursor] = useState(null); // cursor for O(1) next-page
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadBills(); }, [filters, pagination.page]);
