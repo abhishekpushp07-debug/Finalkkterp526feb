@@ -166,7 +166,8 @@ async def pipeline_due_summary(
 
     suppliers = []
     for row in bills_by_party:
-        pid = row["_id"]; if not pid: continue
+        pid = row["_id"]
+        if not pid: continue
         billed = row["total_billed"]; paid = pay_map.get(pid, 0)
         pinfo  = party_map.get(pid, {})
         suppliers.append({
