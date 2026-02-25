@@ -394,6 +394,83 @@ INDEXES = {
         {"keys": [("company_id",ASC),("stage_id",ASC),("item_id",ASC)],
          "name": "wpmaterial_co_stage_item"},
     ],
+
+    # ──────────────────────────────────────────────────────────────────────
+    # CEO DASHBOARD COLLECTIONS (Platform-level, not per-company)
+    # ──────────────────────────────────────────────────────────────────────
+    "ceo_daily_company_summary": [
+        {"keys": [("date",DESC)],
+         "name": "ceo_summary_date",
+         "comment": "CEO overview - aggregate by date"},
+
+        {"keys": [("company_id",ASC),("date",DESC)],
+         "unique": True,
+         "name": "ceo_summary_co_date_unique",
+         "comment": "One row per company per date"},
+    ],
+
+    "ceo_company_profile": [
+        {"keys": [("company_id",ASC)], "unique": True,
+         "name": "ceo_profile_co_unique"},
+
+        {"keys": [("health_score",ASC),("status",ASC)],
+         "name": "ceo_profile_health_status",
+         "comment": "Filter by health score range + status"},
+
+        {"keys": [("status",ASC),("last_activity",DESC)],
+         "name": "ceo_profile_status_activity",
+         "comment": "Company list tabs (active/disabled/archived)"},
+
+        {"keys": [("owner_phone",ASC)],
+         "name": "ceo_profile_phone",
+         "comment": "Search by owner phone"},
+    ],
+
+    "ceo_audit_logs": [
+        {"keys": [("ts",DESC)],
+         "name": "ceo_audit_ts",
+         "comment": "Global audit timeline"},
+
+        {"keys": [("company_id",ASC),("ts",DESC)],
+         "name": "ceo_audit_co_ts",
+         "comment": "Per-company audit log"},
+
+        {"keys": [("action",ASC),("ts",DESC)],
+         "name": "ceo_audit_action_ts",
+         "comment": "Filter by action type"},
+    ],
+
+    "ceo_broadcasts": [
+        {"keys": [("created_at",DESC)],
+         "name": "ceo_broadcast_created"},
+
+        {"keys": [("status",ASC),("created_at",DESC)],
+         "name": "ceo_broadcast_status_created"},
+    ],
+
+    # ──────────────────────────────────────────────────────────────────────
+    # SUPPORT TICKETS (CEO + Company dual-access)
+    # ──────────────────────────────────────────────────────────────────────
+    "ceo_support_tickets": [
+        {"keys": [("company_id",ASC),("updated_at",DESC)],
+         "name": "support_co_updated",
+         "comment": "Company user: list their tickets"},
+
+        {"keys": [("status",ASC),("updated_at",DESC)],
+         "name": "support_status_updated",
+         "comment": "CEO: filter by status"},
+
+        {"keys": [("priority",ASC),("status",ASC),("updated_at",DESC)],
+         "name": "support_priority_status_updated",
+         "comment": "CEO: prioritized queue"},
+
+        {"keys": [("id",ASC)], "unique": True,
+         "name": "support_id_unique"},
+
+        {"keys": [("created_at",DESC)],
+         "name": "support_created",
+         "comment": "Recent tickets dashboard"},
+    ],
 }
 
 
