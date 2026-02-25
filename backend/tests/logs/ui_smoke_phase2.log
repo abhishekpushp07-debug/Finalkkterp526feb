@@ -1,0 +1,15 @@
+[PASS] Ledgers.ThemeToken.PageWrapper — data-testid=ledgers-page present (FF_THEME_LEDGERS_V1 ON)
+[PASS] Ledgers.Title — Ledgers title visible
+[PASS] Ledgers.Visual_Snapshot — Ledgers page snapshot saved
+[PASS] Ledgers.CategoryTabs.AllPresent — All 5 party category tabs found
+[PASS] Ledgers.CategoryTabs.Switch — Category tab switch works
+[PASS] Ledgers.CategoryTabs.SwitchBack — Category tab switch-back works
+[PASS] Ledgers.SiteFilter.AllPresent — All Sites button visible
+[PASS] Ledgers.SiteFilter.SitePills — 2 site pill(s) found
+[PASS] Ledgers.SiteFilter.SingleSelect — Single site selected — behaves same as before
+[PASS] Ledgers.SiteFilter.MultiSelect — Multi-site selection works — superset behavior
+[PASS] Ledgers.SiteFilter.ClearAll — Select All resets site filter
+[PASS] Ledgers.Search.Type — Search box accepts input
+[PASS] Ledgers.Search.Clear — Search box cleared
+[PASS] Ledgers.Visual.SubcontractorTab — Subcontractor tab visual snapshot saved
+[PASS] Ledgers.Visual.SiteFiltered — Site-filtered ledger snapshot saved

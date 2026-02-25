@@ -1,0 +1,33 @@
+[2026-02-24_2031] Nightly CI starting...
+============================================================
+NIGHTLY CI PIPELINE — Site Pe ERP
+API: https://erp-icon-refresh.preview.emergentagent.com
+============================================================
+
+[AUTH] Logging in...
+  Token acquired
+
+[N1] Build + Lint...
+  PASS: Python syntax check (py_compile critical files)
+  PASS: Frontend JSX syntax check
+
+[N2] API Smoke...
+  14/14 endpoints OK
+
+[N3] Reports Regression...
+  26/26 tests passed
+
+[N4] Performance Guard...
+  6/10 within threshold
+
+[N5] Canonical Integrity Gate...
+  PASS: CANONICAL INTEGRITY GATE (44/44)
+
+============================================================
+
+Report saved: /app/ci/nightly_test_report.md
+JSON saved: /app/ci/nightly_results.json
+
+============================================================
+NIGHTLY CI: FAIL — 49/53 PASS, 4 FAIL
+============================================================

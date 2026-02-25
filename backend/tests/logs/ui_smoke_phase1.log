@@ -1,0 +1,17 @@
+[PASS] Dashboard.KPI_Cards — KPI cards visible
+[PASS] Dashboard.Visual_Snapshot — Snapshot saved
+[PASS] Dashboard.ThemeToken.PageBg — data-testid=dashboard-page present (FF_THEME_DASHBOARD_V1 ON)
+[PASS] Dashboard.FilterPanel.Open — Filter panel opened
+[PASS] Dashboard.FilterPanel.Visual — Filter panel snapshot saved
+[PASS] Dashboard.FilterPanel.Close — Filter panel closed
+[PASS] MultiSelect.Sites.SelectAll_Present — All Sites button visible
+[PASS] MultiSelect.Sites.Checkboxes — 5 site checkbox(es) found
+[PASS] MultiSelect.Sites.SingleSelect — Single site selection works
+[PASS] MultiSelect.Sites.MultiSelect — Multi-site selection works
+[PASS] MultiSelect.Sites.ClearAll — Select All resets to all-sites state
+[PASS] MultiSelect.PartyTypes.Present — 5 checkbox(es) in filter panel
+[PASS] MultiSelect.PartyTypes.Toggle — Party type toggled successfully
+[PASS] Dashboard.ResetFilters — Reset filters clicked
+[PASS] Dashboard.ResetFilters.AllSitesActive — All Sites active post-reset
+[PASS] Visual.BillsPage — Bills page snapshot saved
+[PASS] Visual.Modal.WidgetSettings — Widget modal snapshot saved

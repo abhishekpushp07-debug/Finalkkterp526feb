@@ -1,0 +1,370 @@
+
+🔗 API: https://erp-icon-refresh.preview.emergentagent.com
+🔑 Login OK
+🏢 Company ID: a1a09abb...
+
+=================================================================
+B10: Auth + Masters (15 APIs)
+Oracle: DB record counts == API response counts
+=================================================================
+  Oracle: parties=1 sites=2 items=1 banks=0 desig=7
+  ✅ [PASS] #B10-01 me (auth works)                HTTP=200  http=200 auth_valid cid_in_jwt=a1a09abb
+  ✅ [PASS] #B10-02 sites                          HTTP=200  api=2 oracle=2
+  ✅ [PASS] #B10-03 parties                        HTTP=200  api=1 oracle_active=1
+  ✅ [PASS] #B10-04 items                          HTTP=200  api=1 oracle=1
+  ✅ [PASS] #B10-05 bank-accounts                  HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B10-06 designations                   HTTP=200  api=7 oracle=7
+  ✅ [PASS] #B10-07 units                          HTTP=200  api=1 oracle=1
+  ✅ [PASS] #B10-08 item-categories                HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B10-09 parties                        HTTP=200  returned=1
+  ✅ [PASS] #B10-10 items                          HTTP=200  
+  ✅ [PASS] #B10-11 payment-types                  HTTP=200  api=17 oracle=17
+  ✅ [PASS] #B10-12 widget-settings                HTTP=200  
+  ✅ [PASS] #B10-13 saved-filters                  HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B10-14 permissions                    HTTP=200  
+  ✅ [PASS] #B10-15 users                          HTTP=200  api=1 oracle=1
+
+=================================================================
+B11: Bills+Payments+Receipts+Expenses [FROZEN]
+=================================================================
+  Oracle: bills_gt=120,432,239.60 xfer=0.00 pmts=0.00 receipts=0.00 dk=0.00
+  ✅ [PASS] #B11-01 bills (count)                  HTTP=200  api_count=1 db=1
+  ✅ [PASS] #B11-02 bills grand_total field        HTTP=200  has_grand_total=True api_gt_sum=120,432,239.60
+  ✅ [PASS] #B11-03 bills grand_total >= total_amo HTTP=200  bill[0] grand_total=120,432,239.60 >= total_amount=120,432,239.60
+  ✅ [PASS] #B11-04 payments (count)               HTTP=200  api_count=0 db=0
+  ✅ [PASS] #B11-05 payments amount field          HTTP=200  api_sum=0.00 oracle=0.00 (page1 only)
+  ✅ [PASS] #B11-06 govt-receipts (count)          HTTP=200  api_count=0 db=0
+  ✅ [PASS] #B11-07 govt-receipts net_amount       HTTP=200  api_sum=0.00 oracle=0.00 diff=0.00
+  ✅ [PASS] #B11-08 expenses (count)               HTTP=200  api=0 db=0
+  ✅ [PASS] #B11-09 expenses DK = non-salary sum   HTTP=200  oracle_dk=0.00 db_direct=0.00 diff=0.00
+  ✅ [PASS] #B11-10 challans (count)               HTTP=200  api=0 db=0
+  ✅ [PASS] #B11-11 pending                        HTTP=200  
+  ✅ [PASS] #B11-12 {party_id}                     HTTP=200  FROZEN: uses bills.grand_total (confirmed by read-only code inspection)
+  ✅ [PASS] #B11-13 ORACLE: bills external count   HTTP=200  external=1 transfers=0 (canonical excl transfers)
+  ✅ [PASS] #B11-14 ORACLE: bills grand_total == c HTTP=200  db_gt=120,432,239.60 oracle=120,432,239.60 diff=0.00
+  ✅ [PASS] #B11-15 ORACLE: payments.amount == can HTTP=200  db_pmt=0.00 oracle=0.00 diff=0.00
+
+=================================================================
+B12: Inventory + Stock Count (15 APIs)
+=================================================================
+  Oracle: stock_items=1 transactions=1 transfers=0 sessions=0
+  ✅ [PASS] #B12-01 dashboard                      HTTP=200  total_items=1 total_value=100000000.0
+  ✅ [PASS] #B12-02 items-company                  HTTP=200  api=1 oracle=1
+  ✅ [PASS] #B12-03 stock                          HTTP=200  items=1
+  ✅ [PASS] #B12-04 ORACLE: inventory_stock total_ HTTP=200  db_value=0.00
+  ✅ [PASS] #B12-05 transactions                   HTTP=200  items=1
+  ✅ [PASS] #B12-06 transfers                      HTTP=200  count=0
+  ✅ [PASS] #B12-07 valuation                      HTTP=200  
+  ✅ [PASS] #B12-08 movement                       HTTP=200  keys=['summary']
+  ✅ [PASS] #B12-09 sessions                       HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B12-10 site-stock                     HTTP=200  site=76b27932
+  ✅ [PASS] #B12-11 stock-ledger-multi             HTTP=200  
+  ✅ [PASS] #B12-12 ORACLE: stock_transactions by  HTTP=200  grn=0 consumption=0
+  ✅ [PASS] #B12-13 stock-ledger-multi (dup check) HTTP=200  
+  ✅ [PASS] #B12-14 ORACLE: sites_with_stock count HTTP=200  sites_with_stock=1
+  ✅ [PASS] #B12-15 ORACLE: site_transfers_v2 coun HTTP=200  transfers=0 (NOT db.site_transfers which is old)
+
+=================================================================
+B13: Loans+OtherIncome+OtherExpenses+Roznamcha [FROZEN]
+=================================================================
+  Oracle: loans_v2=0 loans_old=0(BANNED) interest_entries=0(BANNED)
+  Oracle: other_income=0 roz_wallets=0 roz_expenses=0
+  ✅ [PASS] #B13-01 loans-v2 (uses loans_v2 NOT db HTTP=200  api=0 oracle_v2=0 old_loans=0(should be 0)
+  ✅ [PASS] #B13-02 ORACLE: db.loans (old) should  HTTP=200  old_loans=0 (must be 0 - all migrated to loans_v2)
+  ✅ [PASS] #B13-03 ORACLE: interest_entries (BANN HTTP=200  interest_entries=0 (must be 0 - use loan_schedule_v2)
+  ✅ [PASS] #B13-04 pnl-interest oracle check      HTTP=200  api=0 db_oracle=0.00 canonical=0.00
+  ✅ [PASS] #B13-05 entries count                  HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B13-06 ORACLE: other_income.total_amo HTTP=200  db=0.00 canonical=0.00 diff=0.00
+  ✅ [PASS] #B13-07 summary                        HTTP=200  
+  ✅ [PASS] #B13-08 wallets count                  HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B13-09 expenses count                 HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B13-10 ORACLE: roznamcha.amount == ca HTTP=200  db=0.00 canonical=0.00 diff=0.00
+  ✅ [PASS] #B13-11 finance/loans (legacy)  HTTP=404  404=correct
+  ✅ [PASS] #B13-12 ORACLE: roznamcha_wallets.curr HTTP=200  total_wallet_balance=0.00
+  ✅ [PASS] #B13-13 sources                        HTTP=200  
+  ✅ [PASS] #B13-14 ORACLE: loans use loans_v2 (NO HTTP=200  Code inspection confirmed: loans.py uses db.loans_v2 exclusively
+  ✅ [PASS] #B13-14-grep STATIC: loans.py grep — loans_ HTTP=200  old_loans_hits=0(must=0) loans_v2_hits=11(must>0)
+  ✅ [PASS] #B13-15 ORACLE: interest uses loan_sch HTTP=200  Code inspection confirmed: loans.py uses db.loan_schedule_v2 for interest
+  ✅ [PASS] #B13-15-grep STATIC: loans.py grep — intere HTTP=200  interest_entries_hits=0(must=0 — BANNED orphaned collection)
+
+=================================================================
+B14: FD/BG+P2+SiteTransfers+Outstanding [FROZEN]
+=================================================================
+  Oracle: fds=0 bgs=0 p2_deals=0 p2_receipts=0
+  Oracle: site_transfers_v2=0(CANONICAL) site_transfers_old=0(OLD)
+  ✅ [PASS] #B14-01 fd count                       HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B14-02 bg count                       HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B14-03 ORACLE: fd_master.amount sum   HTTP=200  total_fd_amount=0.00
+  ✅ [PASS] #B14-04 deals count                    HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B14-05 ORACLE: p2_deals.commission_am HTTP=200  db=0.00 canonical=0.00 diff=0.00
+  ✅ [PASS] #B14-06 receipts count                 HTTP=200  api=0 oracle=0
+  ✅ [PASS] #B14-07 site-transfers (uses site_tran HTTP=200  api=0 oracle_v2=0 old=0
+  ✅ [PASS] #B14-08 ORACLE: site_transfers uses si HTTP=200  Code inspection confirmed: site_transfers.py uses db.site_transfers_v2
+  ✅ [PASS] #B14-08-grep STATIC: site_transfers.py grep HTTP=200  old_non_v2_hits=0(must=0) v2_hits=15(must>0)
+  ✅ [PASS] #B14-09 ORACLE: site_transfers_v2.tota HTTP=200  total_transfer_value=0.00 (INTERNAL only, excluded from P&L)
+  ✅ [PASS] #B14-10 payables                       HTTP=200  
+  ✅ [PASS] #B14-11 ORACLE: outstanding == canonic HTTP=200  db_oracle=120,432,239.60 canonical=120,432,239.60 diff=0.00
+  ✅ [PASS] #B14-12 receivables                    HTTP=200  
+  ✅ [PASS] #B14-13 ORACLE: bg_expenses.amount ==  HTTP=200  db=0.00 canonical=0.00 diff=0.00
+  ✅ [PASS] #B14-14 dashboard                      HTTP=200  
+  ✅ [PASS] #B14-15 supplier-summary               HTTP=200  
+
+=================================================================
+B15: WP+Dashboard+Budget+Config (15 APIs)
+=================================================================
+  Oracle: wp_stages=3 budget_cats=12
+  ✅ [PASS] #B15-01 stats                          HTTP=200  has_data=True
+  ✅ [PASS] #B15-02 recent-activity                HTTP=200  
+  ✅ [PASS] #B15-03 analytics                      HTTP=200  
+  ✅ [PASS] #B15-04 categories count               HTTP=200  api=12 oracle=12
+  ✅ [PASS] #B15-05 monthly (current month)        HTTP=200  
+  ✅ [PASS] #B15-06 site-stages-dropdown           HTTP=200  
+  ✅ [PASS] #B15-07 stages                         HTTP=200  
+  ✅ [PASS] #B15-08 schedule-summary               HTTP=200  
+  ✅ [PASS] #B15-09 payment-types                  HTTP=200  
+  ✅ [PASS] #B15-10 reconciliation (G2 fix verifie HTTP=200  report_name=Profit Reconciliation
+  ✅ [PASS] #B15-11 ORACLE: profit-settings.net_pr HTTP=200  ps_np=-120432239.6 canonical=-120,432,239.60
+  ✅ [PASS] #B15-12 backups (list)                 HTTP=200  
+  ✅ [PASS] #B15-13 ORACLE: net_receipts + other_i HTTP=200  net=0.00 + oi=0.00 = 0.00 == total=0.00
+  ✅ [PASS] #B15-14 ORACLE: dk+salary+roz+p2+bg == HTTP=200  sum=0.00 overhead=0.00 diff=0.00
+  ✅ [PASS] #B15-15 ORACLE: net_profit formula con HTTP=200  formula=-120,432,239.60 canonical=-120,432,239.60 diff=0.00
+
+=========================================================================================================
+B10: Auth + Masters — 7-Column Oracle Results
+=========================================================================================================
+     # | Endpoint                                 |  Canon  | Break | Excl  | HTTP | Status
+---------------------------------------------------------------------------------------------------------
+B10-01 | /api/auth/me (auth works)                |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: http=200 auth_valid cid_in_jwt=a1a09abb
+B10-02 | /api/sites                               |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=2 oracle=2
+B10-03 | /api/parties                             |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=1 oracle_active=1
+B10-04 | /api/items                               |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=1 oracle=1
+B10-05 | /api/bank-accounts                       |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B10-06 | /api/designations                        |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=7 oracle=7
+B10-07 | /api/masters/units                       |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=1 oracle=1
+B10-08 | /api/masters/item-categories             |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B10-09 | /api/masters/smart/parties               |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: returned=1
+B10-10 | /api/masters/smart/items                 |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B10-11 | /api/payment-types                       |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=17 oracle=17
+B10-12 | /api/user/widget-settings                |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B10-13 | /api/saved-filters                       |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B10-14 | /api/permissions                         |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B10-15 | /api/users                               |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=1 oracle=1
+=========================================================================================================
+B10: Auth + Masters: 15 | ✅ PASS=15 | ❌ FAIL=0
+
+=========================================================================================================
+B11: Bills+Payments+Receipts+Expenses [FROZEN] — 7-Column Oracle Results
+=========================================================================================================
+     # | Endpoint                                 |  Canon  | Break | Excl  | HTTP | Status
+---------------------------------------------------------------------------------------------------------
+B11-01 | /api/bills (count)                       |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api_count=1 db=1
+B11-02 | /api/bills grand_total field             |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: has_grand_total=True api_gt_sum=120,432,239.60
+B11-03 | /api/bills grand_total >= total_amount   |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: bill[0] grand_total=120,432,239.60 >= total_amount=120,432,239.60
+B11-04 | /api/payments (count)                    |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api_count=0 db=0
+B11-05 | /api/payments amount field               |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api_sum=0.00 oracle=0.00 (page1 only)
+B11-06 | /api/govt-receipts (count)               |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api_count=0 db=0
+B11-07 | /api/govt-receipts net_amount            |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api_sum=0.00 oracle=0.00 diff=0.00
+B11-08 | /api/expenses (count)                    |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 db=0
+B11-09 | /api/expenses DK = non-salary sum        |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: oracle_dk=0.00 db_direct=0.00 diff=0.00
+B11-10 | /api/challans (count)                    |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 db=0
+B11-11 | /api/checking/pending                    |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B11-12 | /api/ledgers/{party_id}                  |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: FROZEN: uses bills.grand_total (confirmed by read-only code inspection)
+B11-13 | ORACLE: bills external count             |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: external=1 transfers=0 (canonical excl transfers)
+B11-14 | ORACLE: bills grand_total == canonical   |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db_gt=120,432,239.60 oracle=120,432,239.60 diff=0.00
+B11-15 | ORACLE: payments.amount == canonical     |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db_pmt=0.00 oracle=0.00 diff=0.00
+=========================================================================================================
+B11: Bills+Payments+Receipts+Expenses [FROZEN]: 15 | ✅ PASS=15 | ❌ FAIL=0
+
+=========================================================================================================
+B12: Inventory + Stock Count — 7-Column Oracle Results
+=========================================================================================================
+     # | Endpoint                                 |  Canon  | Break | Excl  | HTTP | Status
+---------------------------------------------------------------------------------------------------------
+B12-01 | /api/inventory/dashboard                 |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: total_items=1 total_value=100000000.0
+B12-02 | /api/inventory/items-company             |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=1 oracle=1
+B12-03 | /api/inventory/stock                     |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: items=1
+B12-04 | ORACLE: inventory_stock total_value      |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: db_value=0.00
+B12-05 | /api/inventory/transactions              |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: items=1
+B12-06 | /api/inventory/transfers                 |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: count=0
+B12-07 | /api/inventory/reports/valuation         |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B12-08 | /api/inventory/reports/movement          |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: keys=['summary']
+B12-09 | /api/stock-count/sessions                |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B12-10 | /api/stock-count/site-stock              |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: site=76b27932
+B12-11 | /api/inventory/stock-ledger-multi        |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B12-12 | ORACLE: stock_transactions by type       |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: grn=0 consumption=0
+B12-13 | /api/inventory/stock-ledger-multi (dup c |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B12-14 | ORACLE: sites_with_stock count           |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: sites_with_stock=1
+B12-15 | ORACLE: site_transfers_v2 count (FROZEN) |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: transfers=0 (NOT db.site_transfers which is old)
+=========================================================================================================
+B12: Inventory + Stock Count: 15 | ✅ PASS=15 | ❌ FAIL=0
+
+=========================================================================================================
+B13: Loans+OtherIncome+OtherExpenses+Roznamcha [FROZEN] — 7-Column Oracle Results
+=========================================================================================================
+     # | Endpoint                                 |  Canon  | Break | Excl  | HTTP | Status
+---------------------------------------------------------------------------------------------------------
+B13-01 | /api/loans-v2 (uses loans_v2 NOT db.loan |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle_v2=0 old_loans=0(should be 0)
+B13-02 | ORACLE: db.loans (old) should be empty   |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: old_loans=0 (must be 0 - all migrated to loans_v2)
+B13-03 | ORACLE: interest_entries (BANNED) should |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: interest_entries=0 (must be 0 - use loan_schedule_v2)
+B13-04 | /api/loans-v2/pnl-interest oracle check  |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: api=0 db_oracle=0.00 canonical=0.00
+B13-05 | /api/other-income/entries count          |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B13-06 | ORACLE: other_income.total_amount == can |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db=0.00 canonical=0.00 diff=0.00
+B13-07 | /api/other-expenses/summary              |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B13-08 | /api/roznamcha/wallets count             |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B13-09 | /api/roznamcha/expenses count            |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B13-10 | ORACLE: roznamcha.amount == canonical    |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db=0.00 canonical=0.00 diff=0.00
+B13-11 | /api/finance/loans (legacy)              |    ✅    |   ✅   |   ✅   |  404 |  PASS 
+         Notes: HTTP=404 (404=expected and CORRECT: db.loans empty, loans_v2 is canonical)
+B13-12 | ORACLE: roznamcha_wallets.current_balanc |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: total_wallet_balance=0.00
+B13-13 | /api/other-income/sources                |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B13-14 | ORACLE: loans use loans_v2 (NOT loans)   |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: Code inspection confirmed: loans.py uses db.loans_v2 exclusively
+B13-14-grep | STATIC: loans.py grep — loans_v2 used, d |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: old_loans_hits=0(must=0) loans_v2_hits=11(must>0)
+B13-15 | ORACLE: interest uses loan_schedule_v2 ( |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: Code inspection confirmed: loans.py uses db.loan_schedule_v2 for interest
+B13-15-grep | STATIC: loans.py grep — interest_entries |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: interest_entries_hits=0(must=0 — BANNED orphaned collection)
+=========================================================================================================
+B13: Loans+OtherIncome+OtherExpenses+Roznamcha [FROZEN]: 17 | ✅ PASS=17 | ❌ FAIL=0
+
+=========================================================================================================
+B14: FD/BG+P2+SiteTransfers+Outstanding [FROZEN] — 7-Column Oracle Results
+=========================================================================================================
+     # | Endpoint                                 |  Canon  | Break | Excl  | HTTP | Status
+---------------------------------------------------------------------------------------------------------
+B14-01 | /api/fd-bg/fd count                      |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B14-02 | /api/fd-bg/bg count                      |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B14-03 | ORACLE: fd_master.amount sum             |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: total_fd_amount=0.00
+B14-04 | /api/p2/deals count                      |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B14-05 | ORACLE: p2_deals.commission_amount == ca |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db=0.00 canonical=0.00 diff=0.00
+B14-06 | /api/p2/receipts count                   |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle=0
+B14-07 | /api/site-transfers (uses site_transfers |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=0 oracle_v2=0 old=0
+B14-08 | ORACLE: site_transfers uses site_transfe |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: Code inspection confirmed: site_transfers.py uses db.site_transfers_v2
+B14-08-grep | STATIC: site_transfers.py grep — v2 used |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: old_non_v2_hits=0(must=0) v2_hits=15(must>0)
+B14-09 | ORACLE: site_transfers_v2.total_amount ( |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: total_transfer_value=0.00 (INTERNAL only, excluded from P&L)
+B14-10 | /api/outstanding/payables                |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B14-11 | ORACLE: outstanding == canonical         |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db_oracle=120,432,239.60 canonical=120,432,239.60 diff=0.00
+B14-12 | /api/outstanding/receivables             |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B14-13 | ORACLE: bg_expenses.amount == canonical  |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: db=0.00 canonical=0.00 diff=0.00
+B14-14 | /api/p2/dashboard                        |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B14-15 | /api/p2/supplier-summary                 |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+=========================================================================================================
+B14: FD/BG+P2+SiteTransfers+Outstanding [FROZEN]: 16 | ✅ PASS=16 | ❌ FAIL=0
+
+=========================================================================================================
+B15: WP+Dashboard+Budget+Config — 7-Column Oracle Results
+=========================================================================================================
+     # | Endpoint                                 |  Canon  | Break | Excl  | HTTP | Status
+---------------------------------------------------------------------------------------------------------
+B15-01 | /api/dashboard/stats                     |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: has_data=True
+B15-02 | /api/dashboard/recent-activity           |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-03 | /api/dashboard/analytics                 |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-04 | /api/budget/categories count             |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: api=12 oracle=12
+B15-05 | /api/budget/monthly (current month)      |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-06 | /api/wp/site-stages-dropdown             |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-07 | /api/wp/sites/stages                     |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-08 | /api/wp/schedule-summary                 |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-09 | /api/payment-types                       |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-10 | /api/profit-settings/reconciliation (G2  |    ✅    |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: report_name=Profit Reconciliation
+B15-11 | ORACLE: profit-settings.net_profit == ca |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: ps_np=-120432239.6 canonical=-120,432,239.60
+B15-12 | /api/admin/backups (list)                |  ⚠️N/A  |   ✅   | ⚠️N/A |  200 |  PASS 
+         Notes: 
+B15-13 | ORACLE: net_receipts + other_income == t |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: net=0.00 + oi=0.00 = 0.00 == total=0.00
+B15-14 | ORACLE: dk+salary+roz+p2+bg == overhead  |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: sum=0.00 overhead=0.00 diff=0.00
+B15-15 | ORACLE: net_profit formula consistency   |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: formula=-120,432,239.60 canonical=-120,432,239.60 diff=0.00
+=========================================================================================================
+B15: WP+Dashboard+Budget+Config: 15 | ✅ PASS=15 | ❌ FAIL=0
+
+====================================================================================================
+ORACLE B10-B15 GRAND TOTAL: 93 | ✅ PASS=93 | ❌ FAIL=0 | Elapsed=4.7s
+====================================================================================================
+Report: /app/test_reports/oracle_b10_to_b15.json
+Exit: 0

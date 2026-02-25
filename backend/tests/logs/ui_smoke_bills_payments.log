@@ -1,0 +1,23 @@
+[PASS] Bills.PageLoads — Bills page rendered
+[PASS] Bills.Visual_Snapshot — Bills page snapshot saved
+[PASS] Bills.SiteFilter.Present — Site multi-select visible
+[PASS] Bills.SiteFilter.AllOption — All Sites option present
+[PASS] Bills.SiteFilter.Close — Dropdown closed
+[PASS] Bills.TypeFilter.Present — Bill type multi-select visible
+[PASS] Bills.TypeFilter.SingleSelect — Supplier type selected
+[PASS] Bills.PartyFilter.Present — Party search field visible and clickable
+[PASS] Bills.DateRange.Toggle — Date range panel expanded
+[PASS] Bills.DateRange.Preset_ThisFY — This FY preset applied
+[PASS] Bills.DateRange.CustomFrom — Custom from date set
+[PASS] Bills.DateRange.CustomTo — Custom to date set
+[PASS] Bills.DateRange.Apply — Apply button clicked
+[PASS] Bills.DateRange.Reset — Reset filters clicked
+[PASS] Payments.PageLoads — Payments page rendered
+[PASS] Payments.Visual_Snapshot — Payments page snapshot saved
+[PASS] Payments.SiteFilter.Present — Site multi-select visible
+[PASS] Payments.TypeFilter.Present — Payment type multi-select visible
+[PASS] Payments.TypeFilter.SingleSelect — Supplier payment type selected
+[PASS] Payments.PartyFilter.Present — Party search visible and clickable
+[PASS] Payments.DateRange.Toggle — Date range panel expanded
+[PASS] Payments.DateRange.Preset_ThisMonth — This Month preset applied
+[PASS] Payments.DateRange.Apply — Applied date filter

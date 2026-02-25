@@ -1,0 +1,96 @@
+=== T1 Unit Tests ===
+
+Seeding synthetic data into 'site_pe_canonical_test'...
+  Seeded 36 documents across 13 collections.
+
+════════════════════════════════════════════════════════════
+T1: CANONICAL UNIT TESTS (Synthetic Fixtures)
+════════════════════════════════════════════════════════════
+  ✅ [PASS] T1.1 canonical_net_receipts = SUM(govt_receipts.net_amount)
+  ✅ [PASS] T1.2 canonical_other_income
+  ✅ [PASS] T1.3 canonical_total_revenue = net_receipts + other_income
+  ✅ [PASS] T1.4 canonical_bills EXCLUDES site_transfer_bill, uses grand_total
+  ✅ [PASS] T1.5 canonical_transfer_bills = only site_transfer_bill
+  ✅ [PASS] T1.6 RECONCILE: ext_bills + transfer_bills == ALL bills grand_total
+  ✅ [PASS] T1.7 canonical_payments total
+  ✅ [PASS] T1.8 canonical_payments supplier
+  ✅ [PASS] T1.9 canonical_payments non_supplier
+  ✅ [PASS] T1.10 RECONCILE: supplier + non_supplier == total
+  ✅ [PASS] T1.11 canonical_daily_kharch EXCLUDES expense_type='salary' (trap=999999)
+  ✅ [PASS] T1.12 canonical_salary uses salary_payments (NOT expenses)
+  ✅ [PASS] T1.13 canonical_salary != salary_trap from expenses (999999)
+  ✅ [PASS] T1.14 canonical_interest uses loan_schedule_v2 (NOT interest_entries)
+  ✅ [PASS] T1.15 canonical_bg_charges = SUM(bg_expenses.amount)
+  ✅ [PASS] T1.16 canonical_roznamcha = SUM(roznamcha_expenses.amount)
+  ✅ [PASS] T1.17 canonical_p2_commission = SUM(p2_deals.commission_amount)
+  ✅ [PASS] T1.18 canonical_overhead total == breakdown sum (dk+sal+roz+p2+bg)
+  ✅ [PASS] T1.19 canonical_gross_profit = net_receipts - bills - nsup - overhead
+  ✅ [PASS] T1.20 canonical_net_profit = total_revenue - bills - nsup - overhead - interest
+  ✅ [PASS] T1.21 DESIGN INVARIANT: net_profit == gross_profit + other_income - interest
+  ✅ [PASS] T1.22 canonical_party_outstanding uses grand_total + OB, excl site_transfer_bill
+  ✅ [PASS] T1.23 FULL SNAPSHOT: all internal reconciliations pass
+  ✅ [PASS] T1.24 Site filter: site-A bills == 2424000 (b1+b2+b4, all excl transfers)
+  ✅ [PASS] T1.25 Date filter: June 2025 bills == 1144000 (b2+b5)
+  ✅ [PASS] T1.26 CRITICAL: canonical_salary != expenses.salary (trap), == salary_payments
+
+============================================================
+T1 CANONICAL UNIT TESTS: 26 tests
+  ✅ PASS : 26
+  ❌ FAIL : 0
+============================================================
+
+All tests PASSED ✅
+Results: /app/test_reports/canonical_unit_results.json
+T1_EXIT: 0
+
+=== Oracle B10-B15 ===
+         Notes: sum=0.00 overhead=0.00 diff=0.00
+B15-15 | ORACLE: net_profit formula consistency   |    ✅    |   ✅   |   ✅   |  200 |  PASS 
+         Notes: formula=-120,432,239.60 canonical=-120,432,239.60 diff=0.00
+=========================================================================================================
+B15: WP+Dashboard+Budget+Config: 15 | ✅ PASS=15 | ❌ FAIL=0
+
+====================================================================================================
+ORACLE B10-B15 GRAND TOTAL: 93 | ✅ PASS=93 | ❌ FAIL=0 | Elapsed=5.0s
+====================================================================================================
+Report: /app/test_reports/oracle_b10_to_b15.json
+ORACLE_EXIT: 0
+
+=== Salary Oracle B16 ===
+==============================================================================================================
+TOTAL: 14 | ✅ PASS=14 | ❌ FAIL=0
+Elapsed: 0.5s
+Seeded test data cleaned up.
+Report: /app/test_reports/batch16_salary_oracle.json
+SALARY_EXIT: 0
+
+=== Negative Contracts ===
+═
+═
+NEGATIVE CONTRACTS: 10 | ✅ PASS=10 | ❌ FAIL=0
+════════════════════════════════════════════════════════════
+Report: /app/test_reports/batch16_negative_contracts.json
+NEG_EXIT: 0
+
+=== T3 Snapshots ===
+═
+T3 SNAPSHOT VERIFICATION: 26 checks | ✅ PASS=26 | ❌ FAIL=0
+Report: /app/test_reports/t3_snapshot_results.json
+T3_EXIT: 0
+
+=== T4 Perf Guard ===
+        true N+1 detection requires Motor instrumentation at server level
+══════════════════════════════════════════════════════════════════════
+Report: /app/test_reports/t4_perf_guard.json
+T4_EXIT: 0
+
+=== Canonical Assertions ===
+..............                                                           [100%]
+14 passed in 0.02s
+ASSERT_EXIT: 0
+
+=== Coverage Drift Guard ===
+  [92m✅ coverage_matrix.json is fresh (not stale vs routers)[0m
+=======================================================
+[92mROUTE DRIFT GUARD: PASS ✅[0m
+DRIFT_EXIT: 0
