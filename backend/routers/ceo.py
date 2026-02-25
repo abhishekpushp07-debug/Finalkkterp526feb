@@ -191,12 +191,16 @@ async def ceo_overview(
     active_7d |= {r["_id"] for r in payments_agg}
     churn_risk = len([c for c in real_companies if c["id"] not in active_7d])
 
-    # Module adoption
-    bill_cos    = {r["_id"] for r in bills_agg}
-    payment_cos = {r["_id"] for r in payments_agg}
-    challan_cos = set()  # could add if needed
+    # Module adoption — companies using each module
+    bill_cos       = {r["_id"] for r in bills_agg}
+    payment_cos    = {r["_id"] for r in payments_agg}
+    challan_cos    = {r["_id"] for r in challans_agg}
+    govt_rec_cos   = {r["_id"] for r in govt_receipts_agg}
+    salary_cos     = {r["_id"] for r in salary_agg}
+    ledger_cos     = {r["_id"] for r in ledger_agg}
 
     new_signups = len(recent_users)
+    challans_count = sum(r.get("count",0) for r in challans_agg)
 
     return {
         "period": {"from": _from, "to": _to},
@@ -213,9 +217,12 @@ async def ceo_overview(
             "challans_mtd":     challans_count,
         },
         "module_adoption": {
-            "bills":    len(bill_cos),
-            "payments": len(payment_cos),
-            "challans": 0,  # extend as needed
+            "bills":        len(bill_cos),
+            "payments":     len(payment_cos),
+            "challans":     len(challan_cos),
+            "govt_receipts":len(govt_rec_cos),
+            "salary":       len(salary_cos),
+            "ledger":       len(ledger_cos),
         },
     }
 
