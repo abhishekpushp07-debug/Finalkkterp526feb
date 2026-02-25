@@ -752,11 +752,11 @@ async def d1_company_money_summary(
             "bank_balance":  round(bank_balance, 2),
         }
 
-    # ── on mode: use new pipeline ────────────────────────────────────────
+    # ── on mode: use new pipeline (only after gate passes) ──────────────
     if mode == "on":
-        return await _new_pipeline_money_summary()
+        return await pipeline_money_summary(cid, s_filter, date_from, date_to)
 
-    # ── off / shadow: use OLD Python path (source of truth) ─────────────
+    # ── off / shadow: use OLD Python path (always safe, source of truth) ──
     rq = {"company_id": cid}
     pq = {"company_id": cid}
     if s_filter: rq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
