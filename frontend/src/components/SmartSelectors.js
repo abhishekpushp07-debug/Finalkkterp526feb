@@ -729,6 +729,10 @@ export const SmartUnitSelector = ({
       )}
     >
       <option value="">Select unit</option>
+      {/* Fallback: show pre-set unit while list loads — prevents blank display in edit mode */}
+      {value && !units.find(u => u.symbol === value) && (
+        <option value={value}>{value}</option>
+      )}
       {units.map(unit => (
         <option key={unit.id || unit.symbol} value={unit.symbol}>
           {unit.symbol} - {unit.name} {unit.is_primary && '★'}
