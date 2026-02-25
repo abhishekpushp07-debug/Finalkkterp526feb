@@ -68,6 +68,16 @@ FLAG_REGISTRY: dict = {
     "PROFIT_SETTINGS_RECONCILIATION_SAFE_V2":("ENABLED",  "profit-settings/reconciliation: .get('diagnostic',{}) instead of KeyError→520", "2025-12-01"),
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
+
+    # ── Backend Safe Patch v1 (Feb 2026) — additive only, default DISABLED ──
+    # Fix A: Ledger entries get entity_id/entity_type when include_links=true
+    "FF_LEDGER_INCLUDE_LINKS":    ("DISABLED", "Ledger GET: add entity_id+entity_type per entry when include_links=true", "2026-02-25"),
+    # Fix B: Ledger summary gets due_amount/advance_amount/settlement_status (derived)
+    "FF_LEDGER_DUE_ADV_SUMMARY":  ("DISABLED", "Ledger summary: add due_amount/advance_amount/settlement_status (derived from closing_balance)", "2026-02-25"),
+    # Fix C: List remarks already present — flag is no-op marker for audit
+    "FF_LIST_REMARKS_EXPOSE":     ("ENABLED",  "List bills/challans/payments: remarks already in serializer — confirmed Feb 2026", "2026-02-25"),
+    # Fix D: File serve endpoint hardened with Content-Type + Content-Disposition
+    "FF_FILES_AUTH_HARDEN":       ("DISABLED", "GET /api/files: set proper Content-Type + Content-Disposition headers", "2026-02-25"),
 }
 
 
