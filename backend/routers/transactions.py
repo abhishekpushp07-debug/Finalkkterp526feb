@@ -213,6 +213,8 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     total_amount = sum(line.amount for line in request.line_items)
     update_data = {"challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.challans.update_one({"id": challan_id}, {"$set": update_data})
+    # Edit resets checking — operator must re-verify the corrected challan
+    await db.challans.update_one({"id": challan_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
     # Apply new inventory from updated line items
     for line in request.line_items:
         if line.item_name and line.quantity > 0:
