@@ -92,6 +92,15 @@ const WP_OverviewPage = () => {
   useEffect(() => { if (siteId) loadSite(siteId); }, [siteId]);
   useEffect(() => { loadAllSitesKPI(); }, [sites]);
 
+  // Auto-select site: global selectedSite → first non-office (if nothing saved)
+  useEffect(() => {
+    if (siteId || !sites?.length) return;
+    const candidate = selectedSite?.id
+      || sites.find(s => !s.is_office)?.id
+      || '';
+    if (candidate) { setSiteId(candidate); saveSiteChoice(candidate); }
+  }, [sites, selectedSite, siteId]);
+
   const saveConfig = async () => {
     if (!siteId) return;
     try {
