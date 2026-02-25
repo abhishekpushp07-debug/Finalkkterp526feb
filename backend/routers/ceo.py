@@ -287,7 +287,8 @@ async def ceo_companies(
     page      = cards[:limit]
     next_cur  = cards[limit]["company_id"] if len(cards) > limit else None
 
-    return {"companies": page, "total": len(cards), "next_cursor": next_cur}
+    return {"companies": page, "total": len(cards), "next_cursor": next_cur,
+            "status_filter": _status}
 
 
 # ─────────────────────────────────────────────────────────────────────────
