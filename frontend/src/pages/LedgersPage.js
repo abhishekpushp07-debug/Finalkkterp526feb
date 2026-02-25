@@ -395,9 +395,10 @@ const LedgersPage = () => {
                         </span>
                       )}
                     </p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }} data-testid="site-filter">
+                    {/* Site filter — horizontal scroll, no wrap */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, overflowX: 'auto', paddingBottom: 2, scrollbarWidth: 'none' }} data-testid="site-filter">
                       <button onClick={() => setSelectedSiteIds([])} data-testid="site-filter-all"
-                        style={{ fontSize: 10, fontWeight: 700, padding: '4px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                        style={{ fontSize: 9, fontWeight: 700, padding: '3px 10px', borderRadius: 20, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
                           background: selectedSiteIds.length === 0 ? activeCat.pal.accent : 'rgba(255,255,255,0.7)',
                           color: selectedSiteIds.length === 0 ? '#fff' : '#64748b',
                           boxShadow: selectedSiteIds.length === 0 ? `0 2px 6px rgba(${activeCat.pal.shadow},0.3)` : 'none',
@@ -407,7 +408,7 @@ const LedgersPage = () => {
                       {(sites || []).map(s => (
                         <button key={s.id} onClick={() => setSelectedSiteIds(p => p.includes(s.id) ? p.filter(x => x !== s.id) : [...p, s.id])}
                           data-testid={`site-filter-${s.id}`}
-                          style={{ fontSize: 10, fontWeight: 700, padding: '4px 12px', borderRadius: 20, border: 'none', cursor: 'pointer',
+                          style={{ fontSize: 9, fontWeight: 700, padding: '3px 10px', borderRadius: 20, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0,
                             background: selectedSiteIds.includes(s.id) ? activeCat.pal.accent : 'rgba(255,255,255,0.7)',
                             color: selectedSiteIds.includes(s.id) ? '#fff' : '#64748b',
                             boxShadow: selectedSiteIds.includes(s.id) ? `0 2px 6px rgba(${activeCat.pal.shadow},0.3)` : 'none',
