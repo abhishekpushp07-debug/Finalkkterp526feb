@@ -102,6 +102,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
     user_id = payload.get("user_id")
 
+    # ── CEO Fast-lane: skip DB lookup for CEO token ───────────────────────
+    if payload.get("is_ceo") and user_id == "ceo-sitepe-system":
+        ceo_user = {
+            "id": "ceo-sitepe-system", "name": "SitePe CEO",
+            "company_id": "sitepe-platform", "is_owner": False,
+            "role": "ceo", "is_ceo": True, "status": "approved",
+            "permissions": ["ceo_access"],
+        }
+        return ceo_user
+
     # ── Cache hit: skip 2 DB queries (users + designations) ────────────
     cached = _auth_cache_get(user_id)
     if cached:
