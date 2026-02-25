@@ -45,12 +45,13 @@ export const ServerSelect = ({
   testId = 'server-select',
   className,
   initialOptions,
+  initialLabel = '',   // Label to show immediately in edit mode before async resolve
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [options, setOptions] = useState(initialOptions || []);
   const [loading, setLoading] = useState(false);
-  const [selectedLabel, setSelectedLabel] = useState('');
+  const [selectedLabel, setSelectedLabel] = useState(initialLabel || '');
   const ref = useRef(null);
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
