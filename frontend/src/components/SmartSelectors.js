@@ -204,6 +204,7 @@ export const SmartSupplierSelector = ({
   onSupplierSelect,
   itemId,
   siteId,
+  initialLabel = '',   // supplier name for edit mode display
   placeholder = "Search suppliers...",
   disabled = false,
   className
@@ -214,6 +215,9 @@ export const SmartSupplierSelector = ({
   const [loading, setLoading] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const dropdownRef = useRef(null);
+
+  // Synthetic display supplier — uses initialLabel in edit mode
+  const displaySupplier = selectedSupplier || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   // Search suppliers
   const searchSuppliers = useCallback(async (query) => {
