@@ -185,10 +185,19 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
-// CEO Guard — only is_ceo=true can access /ceo/*
+// CEO Guard — decode JWT directly to avoid state timing issues
 const CeoGuard = () => {
-  const { user } = useAuth();
-  if (!user?.is_ceo) return <Navigate to="/dashboard" replace />;
+  const { user, token } = useAuth();
+  // Decode JWT directly (handles state timing where user not yet updated)
+  const isCeo = React.useMemo(() => {
+    if (user?.is_ceo) return true;
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload?.is_ceo === true;
+    } catch { return false; }
+  }, [user, token]);
+  if (!isCeo) return <Navigate to="/dashboard" replace />;
   return <React.Suspense fallback={<PageLoader />}><CeoLayout /></React.Suspense>;
 };
 
