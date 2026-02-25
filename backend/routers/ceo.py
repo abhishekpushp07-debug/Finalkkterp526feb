@@ -75,16 +75,48 @@ async def ceo_overview(
 
     import asyncio
 
-    # Parallel — all at once, no N+1
-    (
-        companies,
-        bills_agg,
-        payments_agg,
-        users_agg,
-        recent_users,
-        challans_count,
-        expenses_sum,
-    ) = await asyncio.gather(
+    # C2: Segment filter — filter companies by health/activity before KPI aggregation
+    all_companies = await db.companies.find(
+        {"ceo_status": {"$not": {"$in": ["disabled","archived"]}}},
+        {"_id":0,"id":1,"company_name":1}
+    ).to_list(500)
+
+    # Compute activity map for segment filtering
+    seven_ago  = (now_ist - timedelta(days=7)).strftime("%Y-%m-%d")
+    thirty_ago = (now_ist - timedelta(days=30)).strftime("%Y-%m-%d")
+    all_bills_recent = await db.bills.aggregate([
+        {"$group": {"_id":"$company_id","last":{"$max":"$bill_date"},"count":{"$sum":1},"total":{"$sum":{"$ifNull":["$grand_total","$total_amount"]}}}}
+    ]).to_list(500)
+    all_pmts_recent = await db.payments.aggregate([
+        {"$group": {"_id":"$company_id","last":{"$max":"$payment_date"},"pmt_total":{"$sum":"$amount"}}}
+    ]).to_list(500)
+    bills_map = {r["_id"]:r for r in all_bills_recent}
+    pmts_map  = {r["_id"]:r for r in all_pmts_recent}
+
+    # Apply segment filter
+    if segment and segment != "all":
+        filtered_ids = set()
+        for co in all_companies:
+            cid  = co["id"]
+            bm   = bills_map.get(cid, {})
+            last = bm.get("last", "")
+            bc   = bm.get("count", 0)
+            pm   = pmts_map.get(cid, {})
+            score = compute_health_score(bc, pm.get("count",0) if hasattr(pm,"get") else 0, 999 if not last else max(0,(now_ist.date()-__import__('datetime').date.fromisoformat(last[:10])).days))
+            if segment == "healthy"     and score >= 70: filtered_ids.add(cid)
+            if segment == "atrisk"      and 40 <= score < 70: filtered_ids.add(cid)
+            if segment == "critical"    and score < 40:  filtered_ids.add(cid)
+            if segment == "inactive_7d" and last < seven_ago:  filtered_ids.add(cid)
+            if segment == "inactive_30d"and last < thirty_ago: filtered_ids.add(cid)
+    else:
+        filtered_ids = {co["id"] for co in all_companies}
+
+    # Build bill/payment match scoped to segment + date
+    def _seg_match(date_field: str):
+        q = {date_field: {"$gte": _from, "$lte": _to}}
+        if segment and segment != "all":
+            q["company_id"] = {"$in": list(filtered_ids)}
+        return q
         db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
         db.bills.aggregate([
             {"$match": {"bill_date": {"$gte": _from, "$lte": _to}}},
