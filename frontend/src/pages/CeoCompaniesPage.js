@@ -131,7 +131,7 @@ const CeoCompaniesPage = () => {
               background: filter===k ? `${color}18` : 'transparent',
               border:`1px solid ${filter===k ? `${color}40` : C.border}`,
               color: filter===k ? color : C.textSub }}>
-            {label} ({n})
+            {label}{n !== undefined ? ` (${n})` : ''}
           </button>
         ))}
         <button onClick={load} style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',
