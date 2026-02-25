@@ -261,7 +261,9 @@ const ChallanFormPage = () => {
     }
   };
 
-  if (!selectedSite) {
+  if (loadingData) return <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'60vh'}}><p style={{fontSize:13,color:'#94a3b8'}}>Loading challan...</p></div>;
+
+  if (!selectedSite && !isEdit) {
     return (
       <div className="glass-card p-8 text-center">
         <AlertCircle className="w-16 h-16 mx-auto text-yellow-500 mb-4" />
