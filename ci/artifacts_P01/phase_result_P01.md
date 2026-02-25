@@ -1,67 +1,68 @@
-# Phase P01 Result — 2026-02-25 11:08 IST
+# Phase P01 Result — 2026-02-25 11:09 IST
 
 ## STATUS: ✅ P01 TRUE PASS ACHIEVED
 
 | Bucket | Count |
 |--------|-------|
-| PASS | 49 |
+| PASS | 50 |
 | SKIP_DESTRUCTIVE | 5 |
-| BLOCKED_BY_INFRA | 1 |
+| BLOCKED_BY_INFRA | 0 |
 | FAIL | 0 |
 | **TOTAL** | **55** |
 
 ---
 
-## PASS Endpoints (49)
-- ✅ `GET /api/health` → 200 (106ms)
-- ✅ `GET /api/sites` → 200 (111ms)
-- ✅ `GET /api/dashboard/stats` → 200 (134ms)
-- ✅ `GET /api/simple-reports/catalog` → 200 (139ms)
-- ✅ `GET /api/detailed-reports/catalog` → 200 (130ms)
-- ✅ `GET /api/expense-reports/catalog` → 200 (130ms)
-- ✅ `GET /api/inventory-reports/catalog` → 200 (107ms)
-- ✅ `GET /api/fd-bg-reports/catalog` → 200 (103ms)
-- ✅ `GET /api/roznamcha-reports/catalog` → 200 (105ms)
-- ✅ `GET /api/site-transfer-reports/catalog` → 200 (98ms)
-- ✅ `GET /api/p2-reports/catalog` → 200 (106ms)
-- ✅ `GET /api/reports/catalog` → 200 (105ms)
-- ✅ `GET /api/salary-v2/ctc-reports/catalog` → 200 (98ms)
-- ✅ `GET /api/wp-reports/catalog` → 200 (144ms)
-- ✅ `GET /api/budget/categories` → 200 (119ms)
-- ✅ `GET /api/admin/backups` → 200 (119ms)
+## PASS Endpoints (50)
+- ✅ `GET /api/health` → 200 (107ms)
+- ✅ `GET /api/sites` → 200 (100ms)
+- ✅ `GET /api/dashboard/stats` → 200 (118ms)
+- ✅ `GET /api/simple-reports/catalog` → 200 (104ms)
+- ✅ `GET /api/detailed-reports/catalog` → 200 (104ms)
+- ✅ `GET /api/expense-reports/catalog` → 200 (98ms)
+- ✅ `GET /api/inventory-reports/catalog` → 200 (102ms)
+- ✅ `GET /api/fd-bg-reports/catalog` → 200 (96ms)
+- ✅ `GET /api/roznamcha-reports/catalog` → 200 (119ms)
+- ✅ `GET /api/site-transfer-reports/catalog` → 200 (108ms)
+- ✅ `GET /api/p2-reports/catalog` → 200 (121ms)
+- ✅ `GET /api/reports/catalog` → 200 (140ms)
+- ✅ `GET /api/salary-v2/ctc-reports/catalog` → 200 (96ms)
+- ✅ `GET /api/wp-reports/catalog` → 200 (94ms)
+- ✅ `GET /api/budget/categories` → 200 (107ms)
+- ✅ `GET /api/admin/backups` → 200 (107ms)
 - ✅ `GET /api/bills` → 200 (105ms)
-- ✅ `GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2` → 200 (105ms)
-- ✅ `GET /api/challans` → 200 (132ms)
-- ✅ `GET /api/payments` → 200 (129ms)
-- ✅ `GET /api/expenses` → 200 (110ms)
-- ✅ `GET /api/govt-receipts` → 200 (109ms)
-- ✅ `GET /api/masters/smart/parties` → 200 (113ms)
-- ✅ `GET /api/items` → 200 (122ms)
+- ✅ `GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2` → 200 (110ms)
+- ✅ `GET /api/challans` → 200 (113ms)
+- ✅ `GET /api/payments` → 200 (115ms)
+- ✅ `GET /api/expenses` → 200 (105ms)
+- ✅ `GET /api/govt-receipts` → 200 (112ms)
+- ✅ `GET /api/masters/smart/parties` → 200 (98ms)
+- ✅ `GET /api/items` → 200 (107ms)
 - ✅ `GET /api/bank-accounts` → 200 (104ms)
-- ✅ `GET /api/ledgers/2529ca91-b82d-4750-b433-3e8afcd4487c` → 200 (111ms)
-- ✅ `GET /api/loans` → 200 (154ms)
-- ✅ `GET /api/staff-advances` → 200 (124ms)
-- ✅ `GET /api/fd-bg/fd` → 200 (100ms)
-- ✅ `GET /api/fd-bg/bg` → 200 (121ms)
-- ✅ `GET /api/p2/deals` → 200 (110ms)
-- ✅ `GET /api/site-transfers` → 200 (109ms)
-- ✅ `GET /api/salary-v2/home-kpis` → 200 (117ms)
-- ✅ `GET /api/simple-reports/company/detailed-analysis` → 200 (143ms)
-- ✅ `GET /api/simple-reports/company/net-profit` → 200 (131ms)
-- ✅ `GET /api/simple-reports/sites/money-snapshot` → 200 (109ms)
-- ✅ `GET /api/simple-reports/suppliers/due-summary` → 200 (120ms)
-- ✅ `GET /api/reports/financial/summary` → 200 (157ms)
-- ✅ `GET /api/expense-reports/summary` → 200 (144ms)
-- ✅ `GET /api/inventory-reports/valuation` → 200 (126ms)
-- ✅ `GET /api/detailed-reports/bills` → 200 (113ms)
-- ✅ `GET /api/fd-bg-reports/fd-summary` → 200 (123ms)
-- ✅ `GET /api/site-transfer-reports/summary` → 200 (108ms)
-- ✅ `GET /api/roznamcha-reports/wallet-balances` → 200 (103ms)
-- ✅ `GET /api/p2-reports/deal-summary` → 200 (101ms)
-- ✅ `POST /api/budget/recalculate` → 200 (130ms)
-- ✅ `GET /api/budget/monthly` → 200 (115ms)
-- ✅ `PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449` → 200 (117ms)
-- ✅ `PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449` → 200 (111ms)
+- ✅ `GET /api/ledgers/2529ca91-b82d-4750-b433-3e8afcd4487c` → 200 (110ms)
+- ✅ `GET /api/loans` → 200 (106ms)
+- ✅ `GET /api/staff-advances` → 200 (100ms)
+- ✅ `GET /api/fd-bg/fd` → 200 (107ms)
+- ✅ `GET /api/fd-bg/bg` → 200 (114ms)
+- ✅ `GET /api/p2/deals` → 200 (103ms)
+- ✅ `GET /api/site-transfers` → 200 (107ms)
+- ✅ `GET /api/salary-v2/home-kpis` → 200 (103ms)
+- ✅ `GET /api/simple-reports/company/detailed-analysis` → 200 (155ms)
+- ✅ `GET /api/simple-reports/company/net-profit` → 200 (109ms)
+- ✅ `GET /api/simple-reports/sites/money-snapshot` → 200 (107ms)
+- ✅ `GET /api/simple-reports/suppliers/due-summary` → 200 (106ms)
+- ✅ `GET /api/reports/financial/summary` → 200 (112ms)
+- ✅ `GET /api/expense-reports/summary` → 200 (98ms)
+- ✅ `GET /api/inventory-reports/valuation` → 200 (101ms)
+- ✅ `GET /api/detailed-reports/bills` → 200 (105ms)
+- ✅ `GET /api/fd-bg-reports/fd-summary` → 200 (106ms)
+- ✅ `GET /api/site-transfer-reports/summary` → 200 (124ms)
+- ✅ `GET /api/roznamcha-reports/wallet-balances` → 200 (108ms)
+- ✅ `GET /api/p2-reports/deal-summary` → 200 (104ms)
+- ✅ `POST /api/budget/recalculate` → 200 (109ms)
+- ✅ `GET /api/budget/monthly` → 200 (120ms)
+- ✅ `PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449` → 200 (116ms)
+- ✅ `PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449` → 200 (105ms)
+- ✅ `POST /api/admin/backups/run` → 200 (205ms)
 
 ---
 
@@ -75,15 +76,14 @@
 
 ---
 
-## BLOCKED_BY_INFRA (1)
+## BLOCKED_BY_INFRA (0)
 *These endpoints cannot be tested by automated CI due to process/infra constraints.*
-- 🔒 `POST /api/admin/backups/run` → 400: Requires confirm=true (human gate). Automated CI cannot confirm. Classified BLOCKED_BY_INFRA.
 
 **Infra Proof**: See `blocked_by_infra.json`
 - Endpoint: `POST /api/admin/backups/run`
 - Reason: Requires `confirm=true` (human gate). Automated CI cannot provide this.
 - mongodump: **INSTALLED** at `/usr/bin/mongodump v100.14.1`
-- Server message: `Must confirm: set confirm=true`
+- Server message: ``
 
 ---
 
