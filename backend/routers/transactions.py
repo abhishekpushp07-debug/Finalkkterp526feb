@@ -432,6 +432,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.payments.insert_one(payment)
     await create_audit_log(user["company_id"], "payment", payment["id"], "create", user["id"], user["name"], after_data=payment)
+    await on_payment_create(user["company_id"], payment["site_id"], payment["payment_date"], payment.get("amount",0))
     return {"message": "Payment created", "payment": serialize_doc(payment)}
 
 @router.put("/payments/{payment_id}")
