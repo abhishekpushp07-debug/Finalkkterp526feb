@@ -1,0 +1,23 @@
+[
+  {
+    "endpoint": "GET /api/docs/wp-guide",
+    "status": 200,
+    "duration_ms": 112,
+    "response_size_bytes": 220,
+    "accessible": true
+  },
+  {
+    "endpoint": "GET /api/docs/wp-samples",
+    "status": 200,
+    "duration_ms": 124,
+    "response_size_bytes": 20028,
+    "accessible": true
+  },
+  {
+    "endpoint": "GET /api/docs/wp-readonly-reference",
+    "status": 200,
+    "duration_ms": 110,
+    "response_size_bytes": 227,
+    "accessible": true
+  }
+]
