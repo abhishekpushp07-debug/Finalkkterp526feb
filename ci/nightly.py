@@ -529,6 +529,19 @@ def main():
         print("FATAL: No API_URL configured")
         sys.exit(1)
 
+    # N0: Ensure indexes (idempotent — only creates missing ones)
+    print("\n[N0] DB Index Check...")
+    try:
+        idx_r = subprocess.run(
+            ["python", "tools/create_indexes.py"],
+            capture_output=True, text=True, timeout=60, cwd="/app/backend"
+        )
+        created = idx_r.stdout.count("✨ CREATED")
+        existed = idx_r.stdout.count("✅ EXISTS")
+        print(f"  {existed} existing + {created} new indexes")
+    except Exception as e:
+        print(f"  Index check warning: {e}")
+
     # Login
     print("\n[AUTH] Logging in...")
     token = get_token()
