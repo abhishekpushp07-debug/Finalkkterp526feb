@@ -97,3 +97,13 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Issue 3: Beautiful popup — items table (item/unit/qty/rate/amount), totals, attachments, remarks, module-specific sections (BillDetail, PaymentDetail, GenericDetail)
 - Added GET /api/govt-receipts/{id} missing individual endpoint
 - Testing: iteration_44 — 16/17 PASS, nightly CI 60/60
+### Checking Module v3 + Edit Fix (Feb 2026)
+- Timer changed 30→45 seconds (frontend MIN_REVIEW_SECONDS + backend /open + /verify)
+- SmartItemSelector: initialLabel prop — item names now show in edit mode (no blank fields)
+- SmartPartySelector + SmartSupplierSelector: same initialLabel fix
+- BillFormPage: passes initialLabel={line.item_name} and party_name to selectors
+- ChallanFormPage: FULL EDIT MODE ADDED (useParams, loadExistingChallan, PUT on submit)
+- ChallanFormPage: crash fix (selectedSite?.name with fallback), header title, submit guard
+- CheckingPage: header shows '45s review enforced' (was hardcoded 30s)
+- Testing: iteration_45 — 100% PASS (4 bugs caught and fixed by testing agent)
+- Nightly CI: 60/60
