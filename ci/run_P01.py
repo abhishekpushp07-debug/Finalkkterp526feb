@@ -407,6 +407,13 @@ def write_artifacts(calls, infra_proof, bootstrap_proof, env_facts):
 
     # D6: phase_result_P01.md
     now = datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
+    pass_lines = "".join(f"- ✅ `{c['method']} {c['normalized_url']}` → {c['status']} ({c['duration_ms']}ms)\n" for c in passed)
+    skip_lines = "".join(f"- ⏭️ `{c['method']} {c['normalized_url']}`\n" for c in skipped)
+    blocked_lines = "".join(f"- 🔒 `{c['method']} {c['normalized_url']}` → {c['status']}: {c.get('note','')}\n" for c in blocked)
+    fail_lines = "".join(f"- ❌ `{c['method']} {c['normalized_url']}` → {c['status']}: {c.get('note','')}\n" for c in failed) if failed else "*(none)*\n"
+    infra_msg = infra_proof.get('error_message','')
+    verdict = "**P01 TRUE PASS achieved.**  `failing_P01.json == []` confirmed." if phase_pass else "**P01 FAIL.** Fix failing endpoints before declaring PASS."
+
     md = f"""# Phase P01 Result — {now}
 
 ## STATUS: {"✅ P01 TRUE PASS ACHIEVED" if phase_pass else "❌ P01 FAIL"}
@@ -422,35 +429,31 @@ def write_artifacts(calls, infra_proof, bootstrap_proof, env_facts):
 ---
 
 ## PASS Endpoints ({len(passed)})
-{"".join(f"- ✅ `{c['method']} {c['normalized_url']}` → {c['status']} ({c['duration_ms']}ms)\\n" for c in passed)}
-
+{pass_lines}
 ---
 
 ## SKIP_DESTRUCTIVE ({len(skipped)})
 *These endpoints are deliberately NEVER called in automated CI.*
-{"".join(f"- ⏭️ `{c['method']} {c['normalized_url']}`\\n" for c in skipped)}
-
+{skip_lines}
 ---
 
 ## BLOCKED_BY_INFRA ({len(blocked)})
 *These endpoints cannot be tested by automated CI due to process/infra constraints.*
-{"".join(f"- 🔒 `{c['method']} {c['normalized_url']}` → {c['status']}: {c.get('note','')}\\n" for c in blocked)}
-
+{blocked_lines}
 **Infra Proof**: See `blocked_by_infra.json`
 - Endpoint: `POST /api/admin/backups/run`
 - Reason: Requires `confirm=true` (human gate). Automated CI cannot provide this.
 - mongodump: **INSTALLED** at `/usr/bin/mongodump v100.14.1`
-- Server message: `{infra_proof.get('error_message','')}`
+- Server message: `{infra_msg}`
 
 ---
 
 ## FAIL ({len(failed)})
-{"".join(f"- ❌ `{c['method']} {c['normalized_url']}` → {c['status']}: {c.get('note','')}\\n" for c in failed) if failed else "*(none)*"}
-
+{fail_lines}
 ---
 
 ## Phase Verdict
-{"**P01 TRUE PASS achieved.**  `failing_P01.json == []` confirmed." if phase_pass else "**P01 FAIL.** Fix failing endpoints before declaring PASS."}
+{verdict}
 
 Phase rule: `PASS` is declared only when `failing == 0`.
 `BLOCKED_BY_INFRA` and `SKIP_DESTRUCTIVE` endpoints do **NOT** count as failures.
@@ -459,10 +462,10 @@ Phase rule: `PASS` is declared only when `failing == 0`.
 
 ## Budget Bootstrap Chain
 ```
-POST /api/budget/recalculate  → 200 ✅
-GET  /api/budget/monthly      → 200 ✅
-PATCH /api/budget/monthly/{{id}} → 200 ✅  (budget_amount += 1)
-PATCH /api/budget/monthly/{{id}} → 200 ✅  (REVERT — full rollback)
+POST /api/budget/recalculate  -- 200
+GET  /api/budget/monthly      -- 200
+PATCH /api/budget/monthly/id  -- 200  (budget_amount += 1)
+PATCH /api/budget/monthly/id  -- 200  (REVERT - full rollback)
 ```
 Canonical data NOT modified.  See `budget_bootstrap_proof.json`.
 
