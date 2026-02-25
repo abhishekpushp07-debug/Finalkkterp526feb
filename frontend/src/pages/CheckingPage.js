@@ -407,6 +407,7 @@ const CheckingPage = () => {
   const [dateTo,          setDateTo]           = useState('');
   const [showAdvanced,    setShowAdvanced]     = useState(false);
   const [activeEntry,     setActiveEntry]      = useState(null); // Issue 2: popup-controlled
+  const [viewMode,        setViewMode]         = useState('all'); // 'all' | 'flagged'
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadEntries(); }, [moduleFilter]);
