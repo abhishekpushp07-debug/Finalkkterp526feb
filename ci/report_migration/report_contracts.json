@@ -1,0 +1,174 @@
+{
+  "RPT-W01": {
+    "endpoint": "/api/simple-reports/company/net-profit",
+    "method": "GET",
+    "params": {
+      "from_date": "2025-04-01",
+      "to_date": "2026-03-31",
+      "debug": "1"
+    },
+    "batch": "W01-critical",
+    "to_list_size": 100000,
+    "output_keys": [
+      "net_profit",
+      "total_income",
+      "total_expense",
+      "breakdown"
+    ],
+    "ordering": "breakdown by category",
+    "rounding": "2 decimal places",
+    "inclusion": "all checked + unchecked entries",
+    "notes": "Most critical \u2014 drives company P&L"
+  },
+  "RPT-W02": {
+    "endpoint": "/api/simple-reports/company/money-summary",
+    "method": "GET",
+    "params": {
+      "from_date": "2025-04-01",
+      "to_date": "2026-03-31"
+    },
+    "batch": "W01-critical",
+    "to_list_size": 100000,
+    "output_keys": [
+      "bills",
+      "payments",
+      "expenses",
+      "summary"
+    ],
+    "ordering": "by module",
+    "rounding": "2 decimal places",
+    "inclusion": "all entries"
+  },
+  "RPT-W03": {
+    "endpoint": "/api/simple-reports/company/detailed-analysis",
+    "method": "GET",
+    "params": {
+      "from_date": "2025-04-01",
+      "to_date": "2026-03-31"
+    },
+    "batch": "W01-critical",
+    "to_list_size": 100000,
+    "output_keys": [
+      "total_bills",
+      "total_payments",
+      "net_outstanding",
+      "party_breakdown"
+    ],
+    "ordering": "by party",
+    "rounding": "2 decimal places"
+  },
+  "RPT-W04": {
+    "endpoint": "/api/simple-reports/suppliers/due-summary",
+    "method": "GET",
+    "params": {
+      "from_date": "2025-04-01",
+      "to_date": "2026-03-31"
+    },
+    "batch": "W02-supplier",
+    "to_list_size": 50000,
+    "output_keys": [
+      "suppliers",
+      "total_due",
+      "total_paid",
+      "outstanding"
+    ],
+    "ordering": "by outstanding desc",
+    "rounding": "2 decimal places"
+  },
+  "RPT-W05": {
+    "endpoint": "/api/simple-reports/sites/money-snapshot",
+    "method": "GET",
+    "params": {
+      "from_date": "2025-04-01",
+      "to_date": "2026-03-31"
+    },
+    "batch": "W02-supplier",
+    "to_list_size": 50000,
+    "output_keys": [
+      "sites",
+      "total_spent",
+      "by_category"
+    ],
+    "ordering": "by site name"
+  },
+  "RPT-W06": {
+    "endpoint": "/api/expense-reports/summary",
+    "method": "GET",
+    "params": {
+      "from_date": "2025-04-01",
+      "to_date": "2026-03-31"
+    },
+    "batch": "W03-reports",
+    "to_list_size": 10000,
+    "output_keys": [
+      "total_expenses",
+      "by_category",
+      "by_site"
+    ]
+  },
+  "RPT-W07": {
+    "endpoint": "/api/inventory-reports/valuation",
+    "method": "GET",
+    "params": {},
+    "batch": "W03-reports",
+    "to_list_size": 10000,
+    "output_keys": [
+      "total_value",
+      "by_item",
+      "by_site"
+    ]
+  },
+  "RPT-W08": {
+    "endpoint": "/api/detailed-reports/bills",
+    "method": "GET",
+    "params": {
+      "page": "1",
+      "limit": "50"
+    },
+    "batch": "W03-reports",
+    "to_list_size": 10000,
+    "output_keys": [
+      "bills",
+      "total",
+      "page",
+      "pages"
+    ],
+    "ordering": "bill_date desc"
+  },
+  "RPT-W09": {
+    "endpoint": "/api/reports/financial/summary",
+    "method": "GET",
+    "params": {
+      "period": "fy"
+    },
+    "batch": "W03-reports",
+    "to_list_size": 10000,
+    "output_keys": [
+      "income",
+      "expense",
+      "profit",
+      "summary"
+    ]
+  },
+  "RPT-W10": {
+    "endpoint": "/api/site-transfer-reports/summary",
+    "method": "GET",
+    "params": {},
+    "batch": "W03-reports",
+    "to_list_size": 10000
+  },
+  "RPT-W11": {
+    "endpoint": "/api/salary-v2/ctc-reports/month-wise",
+    "method": "GET",
+    "params": {},
+    "batch": "W04-module",
+    "to_list_size": 50000
+  },
+  "RPT-W12": {
+    "endpoint": "/api/roznamcha-reports/wallet-balances",
+    "method": "GET",
+    "params": {},
+    "batch": "W04-module",
+    "to_list_size": 50000
+  }
+}
