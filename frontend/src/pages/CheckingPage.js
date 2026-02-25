@@ -524,7 +524,7 @@ const CheckingPage = () => {
               return (
                 <div key={`${entry._module}-${entry.id}`}
                   style={{ background:'#fff',borderRadius:14,border:'1px solid #e2e8f0',padding:'14px 16px',
-                    borderLeft:`4px solid ${cfg.color}`,boxShadow:'0 2px 8px rgba(0,0,0,0.04)',transition:'box-shadow 0.15s' }}
+                    borderLeft:`4px solid ${entry.checked_status==='flagged' ? '#f59e0b' : cfg.color}`,boxShadow:'0 2px 8px rgba(0,0,0,0.04)',transition:'box-shadow 0.15s' }}
                   data-testid={`entry-${entry.id}`}
                   onMouseEnter={e=>e.currentTarget.style.boxShadow='0 6px 20px rgba(0,0,0,0.08)'}
                   onMouseLeave={e=>e.currentTarget.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'}>
