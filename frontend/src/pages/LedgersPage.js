@@ -668,7 +668,12 @@ const LedgersPage = () => {
                               <td style={{ padding: '9px 12px', fontSize: 10, color: '#64748b', whiteSpace: 'nowrap' }}>{entry.site_name || '—'}</td>
                               <td style={{ padding: '9px 12px', maxWidth: 240 }}>
                                 <p style={{ fontSize: 11, color: '#1e293b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.description}</p>
-                                {entry.remarks && <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0', fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.remarks}</p>}
+                                {entry.remarks && (
+                                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginTop: 3 }}>
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                    <p style={{ fontSize: 10, color: '#64748b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>{entry.remarks}</p>
+                                  </div>
+                                )}
                               </td>
                               <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#e11d48', fontFamily: 'monospace', fontSize: 12 }}>
                                 {entry.debit > 0 ? formatCurrency(entry.debit) : '—'}
