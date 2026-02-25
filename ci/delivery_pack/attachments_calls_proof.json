@@ -1,0 +1,42 @@
+[
+  {
+    "ts": "2026-02-25T11:22:56.331518+05:30",
+    "entity": "bill",
+    "id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
+    "request": "GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
+    "status": 200,
+    "duration_ms": 110,
+    "attachment_count": 0,
+    "note": "attachments embedded in bill.attachments"
+  },
+  {
+    "ts": "2026-02-25T11:22:56.331518+05:30",
+    "entity": "challan",
+    "id": "04fe0f48-5384-4ffc-8095-1b6671729ae6",
+    "request": "GET /api/challans/04fe0f48-5384-4ffc-8095-1b6671729ae6",
+    "status": 200,
+    "duration_ms": 114,
+    "attachment_count": 0,
+    "note": "attachments embedded in challan.attachments"
+  },
+  {
+    "ts": "2026-02-25T11:22:56.331518+05:30",
+    "entity": "payment",
+    "id": "f09b2be9-0a79-441d-864e-915a25e9769a",
+    "request": "GET /api/payments/f09b2be9-0a79-441d-864e-915a25e9769a",
+    "status": 200,
+    "duration_ms": 111,
+    "attachment_count": 0,
+    "note": "attachments embedded in payment.attachments"
+  },
+  {
+    "ts": "2026-02-25T11:22:56.331518+05:30",
+    "entity": "ledger_resolve",
+    "ref_no": "BILL00001/2025-26",
+    "request": "GET /api/bills?bill_no=BILL00001/2025-26&limit=1",
+    "status": 200,
+    "duration_ms": 106,
+    "resolved_id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
+    "note": "ledger lazy-resolve: ref_no\u2192entity_id used by LedgerEntryHeart component"
+  }
+]

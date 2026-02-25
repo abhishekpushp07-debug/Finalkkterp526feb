@@ -1,0 +1,13 @@
+{
+  "backend_base_url": "https://erp-icon-refresh.preview.emergentagent.com",
+  "test_company_code": "5524",
+  "test_phone": "7004186276",
+  "token_ok": true,
+  "timestamp_ist": "2026-02-25 11:22",
+  "bill_id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
+  "challan_id": "04fe0f48-5384-4ffc-8095-1b6671729ae6",
+  "payment_id": "f09b2be9-0a79-441d-864e-915a25e9769a",
+  "party_id": "2529ca91-b82d-4750-b433-3e8afcd4487c",
+  "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+  "month": "2026-02"
+}

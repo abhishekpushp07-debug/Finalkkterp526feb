@@ -1,0 +1,90 @@
+{
+  "key_finding": "Attachments are EMBEDDED in entity detail response. There is NO separate GET /attachments endpoint.",
+  "fetch_strategy": {
+    "method": "GET",
+    "how": "Fetch the entity detail endpoint. Attachments are in entity.attachments[]",
+    "bill": "GET /api/bills/{id} \u2192 response.bill.attachments[]",
+    "challan": "GET /api/challans/{id} \u2192 response.challan.attachments[]",
+    "payment": "GET /api/payments/{id} \u2192 response.payment.attachments[]"
+  },
+  "fetch_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/bills/{id}",
+      "how_entity_is_passed": "path",
+      "field": "response.bill.attachments",
+      "notes": "attachments embedded in entity"
+    },
+    {
+      "method": "GET",
+      "path": "/api/challans/{id}",
+      "how_entity_is_passed": "path",
+      "field": "response.challan.attachments",
+      "notes": "attachments embedded in entity"
+    },
+    {
+      "method": "GET",
+      "path": "/api/payments/{id}",
+      "how_entity_is_passed": "path",
+      "field": "response.payment.attachments",
+      "notes": "attachments embedded in entity"
+    }
+  ],
+  "upload_endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/{module}/{entity_id}/attachments",
+      "multipart_fields": [
+        "file"
+      ],
+      "notes": "module=bills|challans|payments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/upload",
+      "notes": "generic upload"
+    }
+  ],
+  "delete_endpoint": "DELETE /api/{module}/{entity_id}/attachments/{filename}",
+  "file_serve_endpoint": "GET /api/files/{company_id}/{filename}",
+  "entity_examples": {
+    "bill": {
+      "id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
+      "fetch_request": "GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
+      "status": 200,
+      "response_key": "bill.attachments",
+      "count": 0
+    },
+    "challan": {
+      "id": "04fe0f48-5384-4ffc-8095-1b6671729ae6",
+      "fetch_request": "GET /api/challans/04fe0f48-5384-4ffc-8095-1b6671729ae6",
+      "status": 200,
+      "response_key": "challan.attachments",
+      "count": 0
+    },
+    "payment": {
+      "id": "f09b2be9-0a79-441d-864e-915a25e9769a",
+      "fetch_request": "GET /api/payments/f09b2be9-0a79-441d-864e-915a25e9769a",
+      "status": 200,
+      "response_key": "payment.attachments",
+      "count": 0
+    }
+  },
+  "rules": {
+    "upload_only_after_submit_entity_id": true,
+    "note_GET_attachments_returns_405": "GET /api/{module}/{id}/attachments \u2192 405 Method Not Allowed. Use entity detail endpoint instead.",
+    "allowed_types": [
+      "jpg",
+      "jpeg",
+      "png",
+      "gif",
+      "webp",
+      "pdf",
+      "doc",
+      "docx",
+      "xls",
+      "xlsx"
+    ],
+    "max_size_mb": 10
+  }
+}

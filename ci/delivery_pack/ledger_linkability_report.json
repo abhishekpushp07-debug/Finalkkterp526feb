@@ -1,0 +1,56 @@
+{
+  "party_id": "2529ca91-b82d-4750-b433-3e8afcd4487c",
+  "party_name": "Sunny (supplier)",
+  "ledger_endpoint": "GET /api/ledgers/{party_id}",
+  "total_entries_found": 2,
+  "supports_direct_entity_link": false,
+  "entity_id_present_in_entry": false,
+  "entity_type_present_in_entry": false,
+  "entry_fields_available": [
+    "date",
+    "type",
+    "ref_no",
+    "description",
+    "remarks",
+    "debit",
+    "credit",
+    "site_id",
+    "site_name",
+    "balance"
+  ],
+  "link_rule_if_true": null,
+  "how_app_handles_this": {
+    "approach": "FRONTEND_LAZY_FETCH",
+    "implementation": "LedgerEntryHeart component in LedgersPage.js",
+    "on_click": "Use entry.type + entry.ref_no \u2192 GET /api/bills?bill_no={ref_no} or GET /api/payments?payment_no={ref_no} \u2192 extract entity_id \u2192 open AttachmentViewer",
+    "caching": "Resolved ID cached in React component state (no re-fetch per row lifecycle)",
+    "fallback_if_ref_not_found": "Heart remains clickable; AttachmentViewer shows empty state"
+  },
+  "fallback_if_false": "Disabled heart tooltip: 'Attachment available in record list/details' (backend frozen). ACTUAL implementation uses lazy ref_no lookup \u2014 frontend-only workaround.",
+  "sample_entries_redacted": [
+    {
+      "date": "2026-02-20",
+      "type": "bill",
+      "ref_no": "BILL00001/2025-26",
+      "description": "Supplier Bill - 520",
+      "remarks": "",
+      "debit": 120432239.6,
+      "credit": 0,
+      "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+      "site_name": "520",
+      "balance": 120432239.6
+    },
+    {
+      "date": "2026-02-25",
+      "type": "payment",
+      "ref_no": "PAY00001/2025-26",
+      "description": "Payment (Cash) - 520",
+      "remarks": "P01 proof seed - payment heart test",
+      "debit": 0,
+      "credit": 500.0,
+      "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+      "site_name": "520",
+      "balance": 120431739.6
+    }
+  ]
+}
