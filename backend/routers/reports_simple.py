@@ -61,9 +61,18 @@ async def a1_supplier_due_summary(
     user: dict = Depends(get_current_user)
 ):
     """A1: Supplier Due Summary - Who owes how much"""
+    from report_shadow import shadow_run_nonblocking, get_rpt_mode
+    from report_pipelines import pipeline_supplier_due_summary
+
     cid = user["company_id"]
     sites = parse_multi(site_ids)
     suppliers = parse_multi(supplier_ids)
+    mode = get_rpt_mode("RPT_SUPPLIER_DUE_SUMMARY_MODE")
+
+    # If mode=on, use new pipeline directly
+    if mode == "on":
+        return await pipeline_supplier_due_summary(cid, sites, suppliers, date_from, date_to)
+
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
 
@@ -134,10 +143,17 @@ async def a1_supplier_due_summary(
             unchecked_amt += unchecked
 
     results.sort(key=lambda x: abs(x["due"]), reverse=True)
-    return {
+    result = {
         "tiles": {"total_due": total_due, "total_bills": total_bills_amt, "total_paid": total_paid_amt, "unchecked_amount": unchecked_amt},
         "table": results
     }
+
+    # Shadow mode: run new pipeline in background, compare, log diffs
+    if mode == "shadow":
+        shadow_run_nonblocking("RPT-A1", result,
+            pipeline_supplier_due_summary(cid, sites, suppliers, date_from, date_to))
+
+    return result
 
 
 @router.get("/suppliers/transactions")
