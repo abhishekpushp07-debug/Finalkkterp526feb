@@ -60,9 +60,11 @@ const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(formData.companyCode, formData.phone);
+      const result = await login(formData.companyCode, formData.phone);
       toast.success('Welcome back!');
-      navigate('/dashboard');
+      // CEO goes to command center, others go to dashboard
+      const userData = result?.user || {};
+      navigate(userData.is_ceo ? '/ceo' : '/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Login failed');
     } finally { setLoading(false); }
