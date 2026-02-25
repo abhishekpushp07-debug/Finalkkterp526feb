@@ -90,8 +90,6 @@ async def require_not_ceo(user: dict = Depends(get_current_user)) -> dict:
     if user.get("is_ceo"):
         raise HTTPException(status_code=403, detail="CEO account cannot access company modules.")
     return user
-
-
 def serialize_doc(doc: dict) -> dict:
     if doc is None:
         return None
