@@ -168,6 +168,21 @@ const PaymentFormPage = () => {
                 placeholder="Search party..."
                 testId="payment-party"
               /></div>
+
+            {/* Quick Note — visible in payment list without clicking */}
+            <div className="space-y-2 md:col-span-2">
+              <Label className="flex items-center gap-2">
+                Quick Note
+                <span className="text-xs text-slate-400 font-normal">— dikhega list mein, click ke bina</span>
+              </Label>
+              <Input
+                value={formData.remarks}
+                onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
+                placeholder="e.g. 'Advance against bill B-12' · 'August salary' · 'Partial payment'"
+                data-testid="payment-remarks"
+                className="input-glossy"
+              />
+            </div>
           </div>
         </div>
 
