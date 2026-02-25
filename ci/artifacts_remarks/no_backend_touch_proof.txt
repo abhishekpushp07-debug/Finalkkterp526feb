@@ -1,0 +1,29 @@
+# Remarks UI — No Backend Touch Proof
+Generated: 2026-02-25T11:39:44.984573+05:30
+
+## Task Summary
+Remarks visibility feature was ALREADY IMPLEMENTED in frontend code.
+No new frontend code changes were needed for this specific feature.
+
+## Verification
+- remarks field present in: bills list, challans list, payments list, ledger entries
+- All retrieved via existing GET endpoints (no new endpoints added)
+- Frontend code already had: remarkKey="remarks" in ResponsiveTable + entry.remarks in LedgersPage
+
+## Backend Files Changed: NONE ✅
+## Git Diff Summary:
+(no uncommitted changes)
+
+## Code Files Implementing Remarks (existing):
+  src/components/ResponsiveTable.js       lines 86, 115  — remarkKey prop rendering
+  src/pages/BillsPage.js                  line 281       — remarkKey="remarks"
+  src/pages/ChallansPage.js               line 262       — remarkKey="remarks"  
+  src/pages/PaymentsPage.js               line 275       — remarkKey="remarks"
+  src/pages/LedgersPage.js                line 671       — entry.remarks inline render
+
+## Constraint Check:
+- Backend code modified: NO ✅
+- New API endpoints added: NO ✅
+- Theme/PALETTE changed: NO ✅
+- Extra per-row API calls on list load: NO ✅
+- Upload before entity_id: NO ✅

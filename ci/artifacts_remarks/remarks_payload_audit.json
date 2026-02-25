@@ -1,0 +1,59 @@
+{
+  "audit_ts": "2026-02-25T11:39:44.984573+05:30",
+  "verdict": "ALL 4 SCREENS HAVE REMARKS IN PAYLOAD \u2014 100% FRONTEND-ONLY IMPLEMENTATION POSSIBLE",
+  "no_extra_api_calls_needed": true,
+  "bills": {
+    "list_has_remarks": true,
+    "detail_has_remarks": true,
+    "field_name": "remarks",
+    "current_value_sample": "Iron delivery 1000 MT \u2014 Sunny supplier, site 520",
+    "sample_redacted": [
+      {
+        "bill_no": "BILL00001/2025-26",
+        "remarks": "Iron delivery 1000 MT \u2014 Sunny supplier, site 520"
+      }
+    ]
+  },
+  "challans": {
+    "list_has_remarks": true,
+    "detail_has_remarks": true,
+    "field_name": "remarks",
+    "current_value_sample": "P01 proof seed - challan heart test",
+    "sample_redacted": [
+      {
+        "challan_no": "CH00001/2025-26",
+        "remarks": "P01 proof seed - challan heart test"
+      }
+    ]
+  },
+  "payments": {
+    "list_has_remarks": true,
+    "detail_has_remarks": true,
+    "field_name": "remarks",
+    "current_value_sample": "P01 proof seed - payment heart test",
+    "sample_redacted": [
+      {
+        "payment_no": "PAY00001/2025-26",
+        "remarks": "P01 proof seed - payment heart test"
+      }
+    ]
+  },
+  "ledger": {
+    "has_remarks_directly": true,
+    "field_name": "remarks",
+    "how_to_show_in_ledger": "direct \u2014 remarks field present in ledger entry payload",
+    "implementation": "entry.remarks shown in description cell \u2014 ALREADY IMPLEMENTED",
+    "sample_redacted": [
+      {
+        "ref_no": "BILL00001/2025-26",
+        "type": "bill",
+        "remarks": "Iron delivery 1000 MT \u2014 Sunny supplier, site 520"
+      },
+      {
+        "ref_no": "PAY00001/2025-26",
+        "type": "payment",
+        "remarks": "P01 proof seed - payment heart test"
+      }
+    ]
+  }
+}

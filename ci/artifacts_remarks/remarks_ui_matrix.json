@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-02-25T11:39:44.984573+05:30",
+  "screens": {
+    "bills_list": {
+      "renders": true,
+      "field_used": "remarks",
+      "component": "ResponsiveTable with remarkKey='remarks'",
+      "placement": "Below Bill No (first column cell)",
+      "style": "text-xs text-slate-400 italic truncate",
+      "code_file": "src/pages/BillsPage.js:281 + src/components/ResponsiveTable.js:86,115",
+      "no_extra_api_calls": true,
+      "visual_proof": "screenshot_pack/bills_list_remarks.jpg"
+    },
+    "challans_list": {
+      "renders": true,
+      "field_used": "remarks",
+      "component": "ResponsiveTable with remarkKey='remarks'",
+      "placement": "Below Challan No (first column cell)",
+      "style": "text-xs text-slate-400 italic truncate",
+      "code_file": "src/pages/ChallansPage.js:262 + src/components/ResponsiveTable.js:86,115",
+      "no_extra_api_calls": true,
+      "visual_proof": "screenshot_pack/challans_list_remarks.jpg"
+    },
+    "payments_list": {
+      "renders": true,
+      "field_used": "remarks",
+      "component": "ResponsiveTable with remarkKey='remarks'",
+      "placement": "Below Payment No (first column cell)",
+      "style": "text-xs text-slate-400 italic truncate",
+      "code_file": "src/pages/PaymentsPage.js:275 + src/components/ResponsiveTable.js:86,115",
+      "no_extra_api_calls": true,
+      "visual_proof": "screenshot_pack/payments_list_remarks.jpg"
+    },
+    "ledger": {
+      "renders": true,
+      "field_used": "remarks",
+      "placement": "Below description text in Description column",
+      "style": "fontSize:9 color:#94a3b8 fontStyle:italic overflow:hidden textOverflow:ellipsis",
+      "code_file": "src/pages/LedgersPage.js:671",
+      "no_extra_api_calls": true,
+      "note": "entity_id not in ledger payload but remarks IS present directly \u2014 no join needed",
+      "visual_proof": "screenshot_pack/ledger_remarks.jpg"
+    }
+  },
+  "style_summary": {
+    "font_size": "9px\u201311px (xs/small)",
+    "color": "#94a3b8 (slate-400 \u2014 dull, non-intrusive)",
+    "style": "italic",
+    "overflow": "truncate/ellipsis",
+    "show_only_when_non_empty": true,
+    "no_blank_space_when_empty": true
+  },
+  "implementation_verdict": "ALREADY IMPLEMENTED in all 4 screens. No new code needed. Feature was always present, just required non-empty remarks data to be visible."
+}
