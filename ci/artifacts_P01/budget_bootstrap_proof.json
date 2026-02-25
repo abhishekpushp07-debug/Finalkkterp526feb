@@ -6,7 +6,7 @@
       "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a"
     },
     "status": 200,
-    "duration_ms": 115,
+    "duration_ms": 121,
     "response": {
       "success": true,
       "updated_rows": 6
@@ -20,8 +20,34 @@
       "month": "2026-02-01"
     },
     "status": 200,
-    "duration_ms": 138,
+    "duration_ms": 113,
     "rows_returned": 0,
     "note": "rows may be 0 if budget_amount=0 (filtered by API)"
+  },
+  {
+    "step": "DB read row_id",
+    "method": "MongoDB read-only (no mutation)",
+    "row_id": "0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+    "original_budget_amount": 0.0
+  },
+  {
+    "step": "PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+    "body": {
+      "budget_amount": 1.0,
+      "reason": "P01-ci-probe"
+    },
+    "status": 200,
+    "duration_ms": 116,
+    "canonical_data_modified": false
+  },
+  {
+    "step": "PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449 (REVERT)",
+    "body": {
+      "budget_amount": 0.0,
+      "reason": "P01-ci-probe-revert"
+    },
+    "status": 200,
+    "duration_ms": 110,
+    "note": "Full rollback \u2014 DB state identical to pre-test"
   }
 ]

@@ -1,13 +1,13 @@
 # Git Diff Summary — P01 Verification
 
 ## Changed Files
- ci/artifacts_P01/budget_bootstrap_proof.json |  41 +--
- ci/artifacts_P01/coverage_P01.csv            |  97 +++----
- ci/artifacts_P01/failing_P01.json            |  52 +---
- ci/artifacts_P01/phase_result_P01.md         | 102 +++----
- ci/artifacts_P01/raw_api_calls_P01.json      | 406 +++++++++++++--------------
+ ci/artifacts_P01/budget_bootstrap_proof.json |  30 ++-
+ ci/artifacts_P01/coverage_P01.csv            |  98 ++++----
+ ci/artifacts_P01/failing_P01.json            |  10 +-
+ ci/artifacts_P01/phase_result_P01.md         | 106 ++++-----
+ ci/artifacts_P01/raw_api_calls_P01.json      | 326 ++++++++++++++-------------
  ci/artifacts_P01/test_env_facts.json         |   2 +-
- 6 files changed, 317 insertions(+), 383 deletions(-)
+ 6 files changed, 303 insertions(+), 269 deletions(-)
 
 ## Constraint Check
 - Backend modified: NO

@@ -1,9 +1,1 @@
-[
-  {
-    "name": "BUDGET monthly PATCH + revert",
-    "method": "PATCH",
-    "path": "/api/budget/monthly/{id}",
-    "status": 0,
-    "note": "FAIL: no budget row found \u2014 run recalculate first"
-  }
-]
+[]
