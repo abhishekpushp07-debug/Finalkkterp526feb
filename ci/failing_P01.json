@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-02-25T05:05:00Z",
+  "generated_at": "2026-02-25T05:30:00Z",
   "status": "ALL_CLEAR",
   "failing_P01": [],
   "infra_blocked": [],
   "notes": [
-    "POST /admin/backups/run — NOT infra-blocked. mongodump v100.14.1 available. Works with confirm=true → 200. See blocked_by_infra.json for full details.",
-    "POST /budget/recalculate + GET /budget/monthly + PATCH /budget/monthly/{id} — all return 200. Canonical data untouched. See budget_bootstrap_proof.json for full sequence.",
-    "Nightly CI: 53/53 PASS (last run: 2026-02-25T02:04:01 IST). See nightly_results.json."
+    "POST /admin/backups/run — mongodump v100.14.1 IS available. 400 was due to missing confirm=true param. With confirm=true → 200 SUCCESS. See blocked_by_infra.json.",
+    "POST /budget/recalculate → 200. GET /budget/monthly → 200. PATCH /budget/monthly/{id} budget_amount 0→1→0 → PATCH 200, REVERT 200. Canonical data untouched. See budget_bootstrap_proof.json.",
+    "Nightly CI upgraded: 60/60 PASS (was 53/53). Added N3b: Budget Regression (4 tests). N2 Smoke: +3 endpoints (budget/monthly, budget/categories, admin/backups). Canonical Gate: 44/44.",
+    "UI contract baseline updated for LedgersPage.js (TICKET=heart-badge-ledger-p0-attachment-lookup) — new /api/bills + /api/payments lookups from LedgerEntryHeart component."
   ]
 }
