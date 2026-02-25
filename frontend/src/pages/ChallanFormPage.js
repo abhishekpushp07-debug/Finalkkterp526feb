@@ -299,6 +299,21 @@ const ChallanFormPage = () => {
                 data-testid="vehicle-no"
               />
             </div>
+
+            {/* Quick Note — full width, shows in challan list without clicking */}
+            <div className="space-y-2 md:col-span-2">
+              <Label className="flex items-center gap-2">
+                Quick Note
+                <span className="text-xs text-slate-400 font-normal">— dikhega list mein, click ke bina</span>
+              </Label>
+              <Input
+                value={formData.remarks}
+                onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
+                placeholder="e.g. 'Cement for slab' · 'Unloading site B' · 'Extra material'"
+                data-testid="challan-remarks"
+                className="input-glossy"
+              />
+            </div>
           </div>
         </div>
 
