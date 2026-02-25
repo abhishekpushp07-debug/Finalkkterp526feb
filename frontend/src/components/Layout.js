@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -18,6 +18,9 @@ import {
   DropdownMenuSeparator,
 } from '../components/ui/dropdown-menu';
 import { ScrollArea } from '../components/ui/scroll-area';
+
+// Lazy load support widget (company users only)
+const SupportWidget = lazy(() => import('./SupportWidget'));
 
 const Layout = () => {
   const { user, company, logout, hasPermission } = useAuth();
