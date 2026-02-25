@@ -127,8 +127,11 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 ## Prioritized Backlog
 
 ### P1
-- Report Migration to MongoDB Aggregation (20+ reports remaining)
-- Use parity_runner.py framework (shadow mode → parity check → rollout)
+- Report Migration to MongoDB Aggregation: **IN PROGRESS**
+  - 11 pipelines created and enabled in SHADOW mode (safe background testing)
+  - 12 more reports need pipeline implementation
+  - Use `/ceo/reports` to monitor shadow metrics and gate status
+  - Enable `on` mode only after 100+ runs with 0 diffs
 
 ### P2
 - Saved Filters/Views feature
