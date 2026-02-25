@@ -307,8 +307,9 @@ const BillFormPage = () => {
               <Label>Party / Supplier *</Label>
               <SmartPartySelector
                 value={formData.party_id}
-                onChange={(id) => setFormData({ ...formData, party_id: id })}
-                onPartySelect={handlePartySelect}
+                initialLabel={formData.party_name}
+                onChange={(id) => setFormData({ ...formData, party_id: id, party_name: '' })}
+                onPartySelect={p => { handlePartySelect(p); setFormData(prev => ({ ...prev, party_name: p?.name ?? '' })); }}
                 partyType={formData.party_type}
                 placeholder={`Search ${formData.party_type.replace('_', ' ')}...`}
                 data-testid="bill-party"
