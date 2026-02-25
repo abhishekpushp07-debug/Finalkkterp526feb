@@ -1,0 +1,58 @@
+{
+  "user_target": 617,
+  "openapi_spec_path": "GET http://localhost:8001/openapi.json",
+  "spec_unique_paths": 447,
+  "spec_method_combos": 518,
+  "gap": 99,
+  "wp_included_in_openapi": true,
+  "wp_method_combos": 53,
+  "docs_method_combos": 5,
+  "category_breakdown": {
+    "bills_challans_payments": {
+      "paths": 20,
+      "combos": 28
+    },
+    "reports": {
+      "paths": 212,
+      "combos": 212
+    },
+    "work_programme": {
+      "paths": 44,
+      "combos": 53
+    },
+    "budget": {
+      "paths": 7,
+      "combos": 8
+    },
+    "admin_backup": {
+      "paths": 6,
+      "combos": 6
+    },
+    "docs": {
+      "paths": 5,
+      "combos": 5
+    },
+    "masters": {
+      "paths": 46,
+      "combos": 63
+    },
+    "auth": {
+      "paths": 5,
+      "combos": 5
+    }
+  },
+  "gap_analysis": {
+    "spec_shows": 518,
+    "target": 617,
+    "delta": 99,
+    "possible_reasons": [
+      "Some internal/admin endpoints may not be in OpenAPI spec",
+      "WebSocket or streaming endpoints not counted in HTTP spec",
+      "Versioned endpoints (v1/v2) may be counted separately by user but merged in spec",
+      "Background task endpoints may not appear in spec",
+      "The 617 target may include WP + docs subpath expansions counted differently"
+    ],
+    "recommendation": "Treat 518 as confirmed spec coverage. Gap of 99 = BLOCKED_NO_SPEC. Do not claim full 617 coverage without proof of those extra 99 endpoints."
+  },
+  "action_for_app_agent": "Use 518 as your confirmed spec coverage. Do NOT claim full 617 coverage. Gap endpoints (99) should be labeled BLOCKED_NO_SPEC in coverage report. WP endpoints (53 combos) ARE in spec and accessible."
+}
