@@ -532,7 +532,12 @@ const PARTY_TYPES = [
 
 ---
 
-## Formulas & Calculations
+## Formulas & Calculations (Backend Reference)
+
+> **NOTE FOR APP DEVELOPER**: These formulas are for UNDERSTANDING only. 
+> The backend already applies all these calculations. 
+> App receives `value` field with the final computed number.
+> App should NEVER implement these formulas - just display what API returns!
 
 ### Revenue Formulas
 ```javascript
