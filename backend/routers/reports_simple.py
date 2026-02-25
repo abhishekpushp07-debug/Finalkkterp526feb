@@ -800,10 +800,14 @@ async def d1_company_money_summary(
         "table": sorted(rows, key=lambda x: x["net"], reverse=True)
     }
 
-    # Shadow: run new pipeline in background, compare, never change result
+    # Shadow: sampled 10%, non-blocking, circuit-broken, 5s timeout
     if mode == "shadow":
         import asyncio as _aio
-        _aio.create_task(shadow_run("RPT-W02", result, _new_pipeline_money_summary))
+        shadow_run_nonblocking(
+            "RPT-W02", result,
+            pipeline_money_summary(cid, s_filter, date_from, date_to),
+            sample_rate=0.10
+        )
 
     return result
 
