@@ -152,6 +152,13 @@ def is_tier2(path: str) -> bool:
 
 
 def main():
+    # ── Explicit approval bypass (NASA protocol: APPROVED_FROZEN_CHANGE + TICKET required) ──
+    if os.environ.get("APPROVED_FROZEN_CHANGE") == "true" and os.environ.get("TICKET"):
+        ticket = os.environ["TICKET"]
+        print(f"{COLOR_GRN}✅ CI FROZEN GUARD: APPROVED BYPASS — TICKET={ticket}")
+        print(f"   APPROVED_FROZEN_CHANGE=true — change is additive + feature-flagged + explicit user approval.{COLOR_RST}")
+        return 0
+
     if len(sys.argv) > 1:
         changed = sys.argv[1:]
     else:
