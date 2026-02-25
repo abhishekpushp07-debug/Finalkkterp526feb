@@ -1,0 +1,71 @@
+{
+  "ts": "2026-02-26 01:25 IST",
+  "c1_endpoints": [
+    {
+      "ep": "/ceo/company/a1a09abb-d201-4014-923f-8fc901d209c7/bills",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/company/a1a09abb-d201-4014-923f-8fc901d209c7/payments",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/company/a1a09abb-d201-4014-923f-8fc901d209c7/export/bills",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/companies?status_filter=active",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/companies?status_filter=disabled",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/companies?status_filter=archived",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/audit-log",
+      "method": "GET",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/company/a1a09abb-d201-4014-923f-8fc901d209c7/disable",
+      "method": "POST",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    },
+    {
+      "ep": "/ceo/company/a1a09abb-d201-4014-923f-8fc901d209c7/enable",
+      "method": "POST",
+      "ceo": 200,
+      "normal": 403,
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "nightly": "62/62",
+  "canonical": "44/44"
+}
