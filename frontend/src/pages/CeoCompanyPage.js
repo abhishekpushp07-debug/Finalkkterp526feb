@@ -167,9 +167,15 @@ const CeoCompanyPage = () => {
   const [activity, setActivity] = useState([]);
   const [bills,    setBills]    = useState([]);
   const [payments, setPayments] = useState([]);
+  const [challans, setChallans] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [auditLog, setAuditLog] = useState([]);
   const [loading,  setLoading]  = useState(true);
-  const [billsLoading, setBillsLoading]   = useState(true);
-  const [pmtsLoading,  setPmtsLoading]    = useState(true);
+  const [billsLoading, setBillsLoading]       = useState(true);
+  const [pmtsLoading,  setPmtsLoading]        = useState(true);
+  const [challansLoading, setChallansLoading] = useState(true);
+  const [expensesLoading, setExpensesLoading] = useState(true);
+  const [auditLoading, setAuditLoading]       = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [modal, setModal] = useState(null); // null | 'disable'|'enable'|'archive'|'delete'
 
@@ -201,7 +207,31 @@ const CeoCompanyPage = () => {
     } catch {} finally { setPmtsLoading(false); }
   };
 
-  useEffect(() => { loadMain(); loadBills(); loadPayments(); }, [companyId]);
+  const loadChallans = async () => {
+    setChallansLoading(true);
+    try {
+      const r = await api.get(`/api/ceo/company/${companyId}/challans?limit=50`);
+      setChallans(r.data.challans || []);
+    } catch {} finally { setChallansLoading(false); }
+  };
+
+  const loadExpenses = async () => {
+    setExpensesLoading(true);
+    try {
+      const r = await api.get(`/api/ceo/company/${companyId}/expenses?limit=50`);
+      setExpenses(r.data.expenses || []);
+    } catch {} finally { setExpensesLoading(false); }
+  };
+
+  const loadAuditLog = async () => {
+    setAuditLoading(true);
+    try {
+      const r = await api.get(`/api/ceo/company/${companyId}/audit-log?limit=50`);
+      setAuditLog(r.data.logs || []);
+    } catch {} finally { setAuditLoading(false); }
+  };
+
+  useEffect(() => { loadMain(); loadBills(); loadPayments(); loadChallans(); loadExpenses(); loadAuditLog(); }, [companyId]);
 
   const exportBills = () => {
     window.open(`${API}/api/ceo/company/${companyId}/export/bills?from_date=2025-04-01`, '_blank');
