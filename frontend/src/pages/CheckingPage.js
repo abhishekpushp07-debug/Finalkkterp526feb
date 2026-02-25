@@ -11,7 +11,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { Dialog, DialogContent } from '../components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import { useSite } from '../context/SiteContext';
 import { Input } from '../components/ui/input';
