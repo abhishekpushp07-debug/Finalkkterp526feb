@@ -1,0 +1,96 @@
+{
+  "generated_at": "2026-02-25T05:45:00+05:30",
+  "summary": "Heart icon appears in all required places. entityId strategy per screen documented below.",
+  "screens": {
+    "bills_list": {
+      "heart_visible": true,
+      "placement": "Right-side actions column, every row",
+      "component": "AttachmentHeartBadge (named export)",
+      "entity_id_source": "bill.id from list API response (direct field)",
+      "entity_type": "bill",
+      "count_source": "(bill.attachments || []).length — from list response",
+      "api_fetches_attachments": "GET /api/bills/{entityId} → entity.attachments[]",
+      "fallback": "N/A — entityId always present in list response",
+      "data_testid": "heart-badge-bill-{id}",
+      "file": "src/pages/BillsPage.js"
+    },
+    "challans_list": {
+      "heart_visible": true,
+      "placement": "Right-side actions column, every row",
+      "component": "AttachmentHeartBadge (named export)",
+      "entity_id_source": "challan.id from list API response (direct field)",
+      "entity_type": "challan",
+      "count_source": "(challan.attachments || []).length",
+      "api_fetches_attachments": "GET /api/challans/{entityId} → entity.attachments[]",
+      "fallback": "N/A — entityId always present in list response",
+      "data_testid": "heart-badge-challan-{id}",
+      "file": "src/pages/ChallansPage.js"
+    },
+    "payments_list": {
+      "heart_visible": true,
+      "placement": "Right-side actions column, every row",
+      "component": "AttachmentHeartBadge (named export)",
+      "entity_id_source": "payment.id from list API response (direct field)",
+      "entity_type": "payment",
+      "count_source": "(payment.attachments || []).length",
+      "api_fetches_attachments": "GET /api/payments/{entityId} → entity.attachments[]",
+      "fallback": "N/A — entityId always present in list response",
+      "data_testid": "heart-badge-payment-{id}",
+      "file": "src/pages/PaymentsPage.js"
+    },
+    "ledger": {
+      "heart_visible": true,
+      "placement": "Dedicated 'Attach' column in transaction table, every row",
+      "component": "LedgerEntryHeart (inline component in LedgersPage.js)",
+      "entity_id_source": "LAZY FETCH — resolved on first click only",
+      "entity_type": "bill OR payment (from entry.type field)",
+      "lazy_fetch_strategy": {
+        "bill_entry": "GET /api/bills?bill_no={entry.ref_no}&limit=1 → bills[0].id",
+        "payment_entry": "GET /api/payments?payment_no={entry.ref_no}&limit=1 → payments[0].id"
+      },
+      "caching": "Resolved ID cached in component state — no duplicate fetches per row lifecycle",
+      "spinner": "Loader2 icon shown during fetch",
+      "api_fetches_attachments": "GET /api/bills/{resolvedId} OR GET /api/payments/{resolvedId}",
+      "fallback": "Heart grayed/disabled if entry.type not bill/payment (handled by null check in LedgerEntryHeart)",
+      "data_testid": "ledger-heart-{ref_no}",
+      "file": "src/pages/LedgersPage.js",
+      "safety": "FRONTEND ONLY — no backend changes"
+    },
+    "bill_detail": {
+      "heart_visible": true,
+      "placement": "Page header — top right, next to Edit button",
+      "component": "AttachmentHeartBadge (named export)",
+      "entity_id_source": "id from useParams() — same as page route param",
+      "entity_type": "bill",
+      "count_source": "(bill.attachments || []).length from loaded detail data",
+      "api_fetches_attachments": "GET /api/bills/{id}",
+      "data_testid": "heart-badge-bill-{id}",
+      "file": "src/pages/BillDetailPage.js"
+    },
+    "challan_detail": {
+      "heart_visible": true,
+      "placement": "Page header — top right, next to Edit/Approve/Convert buttons",
+      "component": "AttachmentHeartBadge (named export)",
+      "entity_id_source": "id from useParams()",
+      "entity_type": "challan",
+      "count_source": "(challan.attachments || []).length",
+      "api_fetches_attachments": "GET /api/challans/{id}",
+      "data_testid": "heart-badge-challan-{id}",
+      "file": "src/pages/ChallanDetailPage.js"
+    },
+    "payment_detail": {
+      "heart_visible": true,
+      "placement": "Page header — top right, next to Edit button",
+      "component": "AttachmentHeartBadge (named export)",
+      "entity_id_source": "id from useParams()",
+      "entity_type": "payment",
+      "count_source": "(payment.attachments || []).length",
+      "api_fetches_attachments": "GET /api/payments/{id}",
+      "data_testid": "heart-badge-payment-{id}",
+      "file": "src/pages/PaymentDetailPage.js"
+    }
+  },
+  "backend_unchanged": true,
+  "upload_still_deferred": true,
+  "upload_note": "File upload only triggered AFTER entity_id is returned from submit. Pre-submit picker implemented in BillFormPage, ChallanFormPage, PaymentFormPage."
+}
