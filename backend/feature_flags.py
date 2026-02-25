@@ -81,10 +81,22 @@ FLAG_REGISTRY: dict = {
     # Dashboard Materialization (Safety Lock A — starts DISABLED)
     "FF_DASHBOARD_MATERIALIZED":  ("ENABLED",  "Dashboard: read from daily_summary collection instead of live aggregations. Enable after Lock-B dual-run passes for 7 days.", "2026-02-25"),
     # Report Aggregation Mode — Phase R3 Shadow Mode
-    # off    = current Python to_list() (safe, default)
-    # shadow = run both, return OLD, log diffs (7-day verify required)
-    # on     = use MongoDB $group pipeline (ONLY after 7 days shadow + 0 mismatches)
-    "REPORTS_AGG_MODE":           ("off",      "Report pipeline mode: off|shadow|on. Start shadow after R2 parity=100%. Switch on after 7 days shadow+0 mismatches.", "2026-02-25"),
+    # Global mode: max = shadow (never global ON)
+    "REPORTS_AGG_MODE":           ("off",      "Global mode: off|shadow. Never set to 'on' globally. Use per-endpoint RPT_<slug>_MODE.", "2026-02-25"),
+    # Per-endpoint modes (all start OFF — only enable after 7-day shadow + 0 diff gate)
+    # Format: RPT_<SLUG>_MODE = off|shadow|on
+    "RPT_MONEY_SUMMARY_MODE":     ("off",      "RPT-W02 company/money-summary: off|shadow|on", "2026-02-25"),
+    "RPT_NET_PROFIT_MODE":        ("off",      "RPT-W01 company/net-profit: off|shadow|on", "2026-02-25"),
+    "RPT_DETAILED_ANALYSIS_MODE": ("off",      "RPT-W03 company/detailed-analysis: off|shadow|on", "2026-02-25"),
+    "RPT_DUE_SUMMARY_MODE":       ("off",      "RPT-W04 suppliers/due-summary: off|shadow|on", "2026-02-25"),
+    "RPT_MONEY_SNAPSHOT_MODE":    ("off",      "RPT-W05 sites/money-snapshot: off|shadow|on", "2026-02-25"),
+    "RPT_EXPENSE_SUMMARY_MODE":   ("off",      "RPT-W06 expense-reports/summary: off|shadow|on", "2026-02-25"),
+    "RPT_INV_VALUATION_MODE":     ("off",      "RPT-W07 inventory-reports/valuation: off|shadow|on", "2026-02-25"),
+    "RPT_BILLS_DETAIL_MODE":      ("off",      "RPT-W08 detailed-reports/bills: off|shadow|on", "2026-02-25"),
+    "RPT_FINANCIAL_SUMMARY_MODE": ("off",      "RPT-W09 reports/financial/summary: off|shadow|on", "2026-02-25"),
+    "RPT_TRANSFER_SUMMARY_MODE":  ("off",      "RPT-W10 site-transfer-reports/summary: off|shadow|on", "2026-02-25"),
+    "RPT_SALARY_CTC_MODE":        ("off",      "RPT-W11 salary-v2/ctc-reports/month-wise: off|shadow|on", "2026-02-25"),
+    "RPT_ROZNAMCHA_WALLETS_MODE": ("off",      "RPT-W12 roznamcha-reports/wallet-balances: off|shadow|on", "2026-02-25"),
 }
 
 
