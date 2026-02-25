@@ -501,8 +501,9 @@ async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(
 async def get_pending_entries(module: Optional[str] = None, user: dict = Depends(require_permission("checking_view"))):
     company_id = user["company_id"]
     entries = []
-    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts", "stock_transactions"]
-    if module: modules_to_check = [module]
+    # Issue 1 FIX: stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
+    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts"]
+    if module: modules_to_check = [module] if module != "stock_transactions" else []
     for mod in modules_to_check:
         collection = db[mod]
         docs = await collection.find({"company_id": company_id, "checked_status": "unchecked"}, {"_id": 0}).to_list(100)
