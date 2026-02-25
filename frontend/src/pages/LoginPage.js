@@ -174,23 +174,67 @@ const LoginPage = () => {
           </div>
 
           {/* Links */}
-          <div style={{ marginTop:20, textAlign:'center' }}>
-            <p style={{ fontSize:13, color:'#94a3b8' }}>
-              Don't have an account?{' '}
-              <Link to="/signup/company" style={{
-                background:'linear-gradient(135deg, #7c3aed, #ec4899)',
-                WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
-                fontWeight:700, textDecoration:'none',
-              }}>Create Company</Link>
-            </p>
-            <p style={{ fontSize:13, color:'#94a3b8', marginTop:6 }}>
-              Employee?{' '}
-              <Link to="/signup/employee" style={{
-                background:'linear-gradient(135deg, #f97316, #14b8a6)',
-                WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent',
-                fontWeight:700, textDecoration:'none',
-              }}>Join Company</Link>
-            </p>
+          <div style={{ marginTop:20 }}>
+            {/* Divider */}
+            <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:16 }}>
+              <div style={{ flex:1,height:1,background:'linear-gradient(to right,transparent,#e2e8f0)' }}/>
+              <span style={{ fontSize:11,fontWeight:700,color:'#94a3b8',letterSpacing:'0.1em' }}>OR</span>
+              <div style={{ flex:1,height:1,background:'linear-gradient(to left,transparent,#e2e8f0)' }}/>
+            </div>
+
+            {/* CTA Banners — side by side */}
+            <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:10 }}>
+              {/* Create Company */}
+              <Link to="/signup/company" style={{ textDecoration:'none' }}>
+                <div style={{
+                  borderRadius:16, padding:'14px 14px 12px',
+                  background:'linear-gradient(135deg,#4f46e5 0%,#7c3aed 50%,#9333ea 100%)',
+                  boxShadow:'0 8px 24px rgba(79,70,229,0.25)',
+                  cursor:'pointer', transition:'all 0.2s',
+                  position:'relative', overflow:'hidden',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 12px 32px rgba(79,70,229,0.35)'; }}
+                onMouseLeave={e => { e.currentTarget.style.transform='translateY(0)'; e.currentTarget.style.boxShadow='0 8px 24px rgba(79,70,229,0.25)'; }}>
+                  {/* Decorative circle */}
+                  <div style={{ position:'absolute',top:-20,right:-20,width:80,height:80,borderRadius:'50%',background:'rgba(255,255,255,0.08)' }}/>
+                  <div style={{ fontSize:22,marginBottom:6 }}>🏗️</div>
+                  <p style={{ fontSize:13,fontWeight:900,color:'#fff',margin:'0 0 3px',lineHeight:1.2 }}>
+                    Create Company
+                  </p>
+                  <p style={{ fontSize:10,color:'rgba(255,255,255,0.75)',margin:'0 0 10px',lineHeight:1.4 }}>
+                    Launch your construction ERP free
+                  </p>
+                  <div style={{ display:'inline-flex',alignItems:'center',gap:4,fontSize:10,fontWeight:800,color:'#fff',padding:'4px 10px',borderRadius:20,background:'rgba(255,255,255,0.2)' }}>
+                    Get Started →
+                  </div>
+                </div>
+              </Link>
+
+              {/* Join Company */}
+              <Link to="/signup/employee" style={{ textDecoration:'none' }}>
+                <div style={{
+                  borderRadius:16, padding:'14px 14px 12px',
+                  background:'linear-gradient(135deg,#0d9488 0%,#059669 50%,#047857 100%)',
+                  boxShadow:'0 8px 24px rgba(13,148,136,0.25)',
+                  cursor:'pointer', transition:'all 0.2s',
+                  position:'relative', overflow:'hidden',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 12px 32px rgba(13,148,136,0.35)'; }}
+                onMouseLeave={e => { e.currentTarget.style.transform='translateY(0)'; e.currentTarget.style.boxShadow='0 8px 24px rgba(13,148,136,0.25)'; }}>
+                  <div style={{ position:'absolute',top:-20,right:-20,width:80,height:80,borderRadius:'50%',background:'rgba(255,255,255,0.08)' }}/>
+                  <div style={{ fontSize:22,marginBottom:6 }}>👷</div>
+                  <p style={{ fontSize:13,fontWeight:900,color:'#fff',margin:'0 0 3px',lineHeight:1.2 }}>
+                    Join Company
+                  </p>
+                  <p style={{ fontSize:10,color:'rgba(255,255,255,0.75)',margin:'0 0 10px',lineHeight:1.4 }}>
+                    Got a company code? Join your team
+                  </p>
+                  <div style={{ display:'inline-flex',alignItems:'center',gap:4,fontSize:10,fontWeight:800,color:'#fff',padding:'4px 10px',borderRadius:20,background:'rgba(255,255,255,0.2)' }}>
+                    Join Now →
+                  </div>
+                </div>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
