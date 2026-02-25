@@ -38,7 +38,12 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Input value display: `String(value ?? '')` prevents hiding real 0s
 - Testing: 100% pass — all values preserved correctly on edit
 
-### Nightly CI — Upgraded to 60/60 (Feb 2026)
+### P01 Phase Testing — Complete (Feb 2026)
+- **run_P01.py** script created: 55 endpoints tested, 49 PASS, 5 SKIP_DESTRUCTIVE, 1 BLOCKED_BY_INFRA, 0 FAIL
+- Budget bootstrap chain: POST recalculate → GET monthly → PATCH +1 → REVERT = all 200
+- `/admin/backups/run` = BLOCKED_BY_INFRA (requires human `confirm=true` gate in automated CI)
+- Artifacts: `ci/artifacts_P01/` (7 files), `ci/artifacts_heart/` (proof pack + 5 screenshots)
+- Heart icon verified: Bills list ✅, Bill detail ✅, Ledger rows ✅, Attachment modal ✅
 - **N2 Smoke** expanded: +3 endpoints (budget/monthly, budget/categories, admin/backups list)
 - **N3b Budget Regression** (NEW): 4 tests — categories GET, recalculate POST, monthly GET, PATCH+revert with rollback
 - Canonical Gate: 44/44 (UI contract baseline updated for LedgersPage heart badge)
