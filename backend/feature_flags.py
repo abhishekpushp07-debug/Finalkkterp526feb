@@ -78,6 +78,8 @@ FLAG_REGISTRY: dict = {
     "FF_LIST_REMARKS_EXPOSE":     ("ENABLED",  "List bills/challans/payments: remarks already in serializer — confirmed Feb 2026", "2026-02-25"),
     # Fix D: File serve endpoint hardened with Content-Type + Content-Disposition
     "FF_FILES_AUTH_HARDEN":       ("ENABLED",  "GET /api/files: set proper Content-Type + Content-Disposition headers", "2026-02-25"),
+    # Dashboard Materialization (Safety Lock A — starts DISABLED)
+    "FF_DASHBOARD_MATERIALIZED":  ("DISABLED", "Dashboard: read from daily_summary collection instead of live aggregations. Enable after Lock-B dual-run passes for 7 days.", "2026-02-25"),
 }
 
 
