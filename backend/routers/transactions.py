@@ -392,7 +392,9 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
 # ═══ PAYMENTS ═══
 
 @router.get("/payments")
-async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("payment_view"))):
+async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
+                       cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
+                       user: dict = Depends(require_permission("payment_view"))):
     query = {"company_id": user["company_id"]}
     if site_id:
         ids = [s.strip() for s in site_id.split(",") if s.strip()]
@@ -403,9 +405,18 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["payment_date"] = {"$gte": from_date}
     if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
-    skip = (page - 1) * limit
+    if cursor_date and cursor_id:
+        query["$or"] = [{"payment_date": {"$lt": cursor_date}}, {"payment_date": cursor_date, "_id": {"$lt": cursor_id}}]
+        skip = 0
+    else:
+        skip = (page - 1) * limit
     total = await db.payments.count_documents(query)
-    payments = await db.payments.find(query, {"_id": 0, "line_items": 0}).sort("payment_date", -1).skip(skip).limit(limit).to_list(limit)
+    payments = await db.payments.find(query, {"_id": 1, "line_items": 0}).sort([("payment_date",-1),("_id",-1)]).skip(skip).limit(limit).to_list(limit)
+    next_cursor = {}
+    if payments:
+        last = payments[-1]; raw_id = last.get("_id")
+        next_cursor = {"cursor_date": last.get("payment_date",""), "cursor_id": str(raw_id) if raw_id else ""}
+    for p in payments: p.pop("_id", None)
     # Bulk prefetch sites + parties + banks (eliminates N+1)
     site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
