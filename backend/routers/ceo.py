@@ -236,13 +236,31 @@ async def ceo_overview(
 async def ceo_companies(
     search:        Optional[str] = None,
     health_min:    Optional[int] = None,
+    health_max:    Optional[int] = None,      # NEW: upper bound for health score
     inactive_days: Optional[int] = None,
-    status_filter: Optional[str] = None,   # C1: active|disabled|archived|all
+    active_within_days: Optional[int] = None, # NEW: only companies active in last N days
+    outstanding_min: Optional[float] = None,  # NEW: min outstanding amount
+    outstanding_max: Optional[float] = None,  # NEW: max outstanding amount
+    module_filter: Optional[str] = None,      # NEW: filter by module usage (bills,payments,challans)
+    created_after: Optional[str] = None,      # NEW: companies created after date
+    created_before: Optional[str] = None,     # NEW: companies created before date
+    sort_by: Optional[str] = None,            # NEW: health_score|outstanding|last_activity|created_at
+    sort_order: Optional[str] = None,         # NEW: asc|desc
+    status_filter: Optional[str] = None,      # C1: active|disabled|archived|all
     cursor_id:     Optional[str] = None,
     limit: int = 20,
     ceo: dict = Depends(require_ceo),
 ):
-    """Paginated company cards. status_filter: active|disabled|archived (default: active)."""
+    """
+    Paginated company cards with advanced filtering.
+    - status_filter: active|disabled|archived|all (default: active)
+    - health_min/max: filter by health score range (0-100)
+    - inactive_days: only companies inactive for > N days
+    - active_within_days: only companies active in last N days
+    - outstanding_min/max: filter by outstanding amount range
+    - module_filter: comma-separated (bills,payments,challans) - companies using these modules
+    - sort_by: health_score|outstanding|last_activity|created_at
+    """
     # Default to active only (CEO sees real companies, not test/disabled)
     _status = status_filter or "active"
 
@@ -256,7 +274,7 @@ async def ceo_companies(
     # "all" = no filter
 
     # Get companies + their recent activity in parallel
-    companies, bills_agg, payments_agg, users_agg = await asyncio.gather(
+    companies, bills_agg, payments_agg, users_agg, challans_agg = await asyncio.gather(
         db.companies.find(base_q, {"_id":0}).to_list(500),
         db.bills.aggregate([
             {"$group": {"_id": "$company_id",
@@ -273,6 +291,9 @@ async def ceo_companies(
         ]).to_list(500),
         db.users.find({"is_owner": True, "status": "approved"},
                       {"_id":0,"company_id":1,"name":1,"phone":1,"created_at":1}).to_list(500),
+        db.challans.aggregate([
+            {"$group": {"_id": "$company_id", "count": {"$sum": 1}}}
+        ]).to_list(500),
     )
 
     bills_map    = {r["_id"]: r for r in bills_agg}
