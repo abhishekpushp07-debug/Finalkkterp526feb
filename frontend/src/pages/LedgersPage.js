@@ -684,38 +684,48 @@ const LedgersPage = () => {
                             </td>
                           </tr>
 
-                          {/* Entries */}
-                          {ledger.entries.map((entry, idx) => (
-                            <tr key={idx}
-                              style={{ background: idx % 2 === 0 ? '#fff' : 'rgba(79,70,229,0.015)', borderBottom: '1px solid rgba(79,70,229,0.05)', transition: 'background 0.1s' }}
-                              onMouseEnter={e => e.currentTarget.style.background = 'rgba(79,70,229,0.04)'}
-                              onMouseLeave={e => e.currentTarget.style.background = idx % 2 === 0 ? '#fff' : 'rgba(79,70,229,0.015)'}
-                            >
-                              <td style={{ padding: '9px 12px', whiteSpace: 'nowrap', color: '#475569', fontSize: 11 }}>{formatDate(entry.date)}</td>
-                              <td style={{ padding: '9px 12px' }}><TypeBadge type={entry.type} /></td>
-                              <td style={{ padding: '9px 12px', fontWeight: 700, color: '#0f172a', fontSize: 11, whiteSpace: 'nowrap' }}>{entry.ref_no}</td>
-                              <td style={{ padding: '6px 12px' }}><LedgerEntryHeart entry={entry} /></td>
-                              <td style={{ padding: '9px 12px', fontSize: 10, color: '#64748b', whiteSpace: 'nowrap' }}>{entry.site_name || '—'}</td>
-                              <td style={{ padding: '9px 12px', maxWidth: 240 }}>
-                                <p style={{ fontSize: 11, color: '#1e293b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.description}</p>
+                          {/* Entries — using React.Fragment for remarks sub-row */}
+                          {ledger.entries.map((entry, idx) => {
+                            const rowBg = idx % 2 === 0 ? '#fff' : 'rgba(79,70,229,0.015)';
+                            return (
+                              <React.Fragment key={idx}>
+                                <tr
+                                  style={{ background: rowBg, borderBottom: entry.remarks ? 'none' : '1px solid rgba(79,70,229,0.05)', transition: 'background 0.1s' }}
+                                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(79,70,229,0.04)'; if (e.currentTarget.nextElementSibling) e.currentTarget.nextElementSibling.style.background = 'rgba(79,70,229,0.04)'; }}
+                                  onMouseLeave={e => { e.currentTarget.style.background = rowBg; if (e.currentTarget.nextElementSibling) e.currentTarget.nextElementSibling.style.background = rowBg; }}
+                                >
+                                  <td style={{ padding: '9px 12px', whiteSpace: 'nowrap', color: '#475569', fontSize: 11 }}>{formatDate(entry.date)}</td>
+                                  <td style={{ padding: '9px 12px' }}><TypeBadge type={entry.type} /></td>
+                                  <td style={{ padding: '9px 12px', fontWeight: 700, color: '#0f172a', fontSize: 11, whiteSpace: 'nowrap' }}>{entry.ref_no}</td>
+                                  <td style={{ padding: '6px 12px' }}><LedgerEntryHeart entry={entry} /></td>
+                                  <td style={{ padding: '9px 12px', fontSize: 10, color: '#64748b', whiteSpace: 'nowrap' }}>{entry.site_name || '—'}</td>
+                                  <td style={{ padding: '9px 12px', maxWidth: 200 }}>
+                                    <p style={{ fontSize: 11, color: '#1e293b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.description}</p>
+                                  </td>
+                                  <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#e11d48', fontFamily: 'monospace', fontSize: 12 }}>
+                                    {entry.debit > 0 ? formatCurrency(entry.debit) : '—'}
+                                  </td>
+                                  <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#059669', fontFamily: 'monospace', fontSize: 12 }}>
+                                    {entry.credit > 0 ? formatCurrency(entry.credit) : '—'}
+                                  </td>
+                                  <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 800, color: '#0f172a', fontFamily: 'monospace', fontSize: 12 }}>
+                                    {formatCurrency(Math.abs(entry.balance))}
+                                  </td>
+                                </tr>
+                                {/* Full-width note row — starts from col 1, full table width */}
                                 {entry.remarks && (
-                                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 4, marginTop: 3 }}>
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                                    <p style={{ fontSize: 10, color: '#64748b', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 200 }}>{entry.remarks}</p>
-                                  </div>
+                                  <tr style={{ background: rowBg, borderBottom: '1px solid rgba(79,70,229,0.05)' }}>
+                                    <td colSpan={9} style={{ padding: '0 12px 8px 12px' }}>
+                                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 5 }}>
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                        <span style={{ fontSize: 10, color: '#64748b', lineHeight: 1.5, wordBreak: 'break-word' }}>{entry.remarks}</span>
+                                      </div>
+                                    </td>
+                                  </tr>
                                 )}
-                              </td>
-                              <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#e11d48', fontFamily: 'monospace', fontSize: 12 }}>
-                                {entry.debit > 0 ? formatCurrency(entry.debit) : '—'}
-                              </td>
-                              <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 700, color: '#059669', fontFamily: 'monospace', fontSize: 12 }}>
-                                {entry.credit > 0 ? formatCurrency(entry.credit) : '—'}
-                              </td>
-                              <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 800, color: '#0f172a', fontFamily: 'monospace', fontSize: 12 }}>
-                                {formatCurrency(Math.abs(entry.balance))}
-                              </td>
-                            </tr>
-                          ))}
+                              </React.Fragment>
+                            );
+                          })}
 
                           {/* Closing row — deep purple */}
                           <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
