@@ -415,6 +415,8 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     update_data = {"payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.payments.update_one({"id": payment_id}, {"$set": update_data})
+    # Edit resets checking — operator must re-verify the corrected payment
+    await db.payments.update_one({"id": payment_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
     return {"message": "Payment updated"}
 
 # ═══ EXPENSES ═══
