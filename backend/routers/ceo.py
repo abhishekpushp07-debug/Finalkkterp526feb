@@ -185,6 +185,7 @@ async def ceo_overview(
 
     return {
         "period": {"from": _from, "to": _to},
+        "segment": segment or "all",
         "kpis": {
             "total_companies":  len(real_companies),
             "active_7d":        len(active_7d),
