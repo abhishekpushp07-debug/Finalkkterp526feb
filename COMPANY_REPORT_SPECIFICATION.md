@@ -769,6 +769,155 @@ function formatCurrency(value) {
 
 ---
 
+## App Implementation Examples
+
+### Example 1: Fetching Report Data
+
+```javascript
+// React Native / Flutter / Any Mobile Framework
+async function fetchCompanyReport(token, dateFrom, dateTo) {
+  const response = await fetch(
+    `${API_BASE}/api/simple-reports/company/detailed-analysis?date_from=${dateFrom}&date_to=${dateTo}`,
+    {
+      headers: { 
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+  return response.json();
+}
+
+// Usage
+const report = await fetchCompanyReport(userToken, '2024-04-01', '2024-12-15');
+// report.kpis → Array of 40+ KPI objects (all pre-calculated)
+// report.site_table → Array of site summary rows (all pre-calculated)
+// report.grand_totals → Company totals (all pre-calculated)
+```
+
+### Example 2: Displaying KPI Card
+
+```javascript
+// App receives this from API:
+const kpi = {
+  "no": 1,
+  "group": "Revenue",
+  "label": "Gross Govt Receipt",
+  "value": 5000000,           // ← ALREADY CALCULATED BY BACKEND
+  "type": "currency"
+};
+
+// App just displays:
+function KPICard({ kpi }) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.group}>{kpi.group}</Text>
+      <Text style={styles.label}>{kpi.label}</Text>
+      <Text style={styles.value}>
+        {kpi.type === 'currency' ? formatCurrency(kpi.value) : 
+         kpi.type === 'percent' ? `${kpi.value}%` : kpi.value}
+      </Text>
+    </View>
+  );
+}
+
+// formatCurrency just adds ₹ symbol and commas - NO calculation!
+function formatCurrency(value) {
+  if (value === 0) return '₹0';
+  const abs = Math.abs(value).toLocaleString('en-IN');
+  return value < 0 ? `-₹${abs}` : `₹${abs}`;
+}
+```
+
+### Example 3: Displaying Site Card (Part B)
+
+```javascript
+// App receives this from API:
+const site = {
+  "site_name": "Site Alpha",
+  "total_bill_value": 500000,      // ← ALREADY CALCULATED
+  "non_supplier_cost": 100000,     // ← ALREADY CALCULATED
+  "total_expense": 650000,         // ← ALREADY CALCULATED
+  "status_value": -90000,          // ← ALREADY CALCULATED
+  "status": "red"                  // ← ALREADY DETERMINED
+};
+
+// App just displays:
+function SiteCard({ site }) {
+  return (
+    <View style={styles.siteCard}>
+      <Text>{site.site_name}</Text>
+      <Text>Bill Value: {formatCurrency(site.total_bill_value)}</Text>
+      <Text>Total Expense: {formatCurrency(site.total_expense)}</Text>
+      <Text style={{ color: site.status === 'red' ? '#dc2626' : '#059669' }}>
+        Status: {formatCurrency(site.status_value)}
+      </Text>
+    </View>
+  );
+}
+```
+
+### Example 4: Handling Drilldown
+
+```javascript
+// When user taps on a KPI or site metric:
+async function handleDrilldown(siteId, field, dateFrom, dateTo) {
+  const response = await fetch(
+    `${API_BASE}/api/simple-reports/company/partb-drilldown?site_id=${siteId}&field=${field}&date_from=${dateFrom}&date_to=${dateTo}`,
+    { headers: { 'Authorization': `Bearer ${token}` } }
+  );
+  const data = await response.json();
+  
+  // data.rows → Array of detailed entries (all pre-fetched)
+  // data.meta → Summary info (label, formula, total)
+  
+  // App just displays the rows - NO processing needed
+  showDrilldownModal(data);
+}
+```
+
+### Example 5: Complete Report Screen
+
+```javascript
+function CompanyReportScreen() {
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadReport() {
+      const data = await fetchCompanyReport(token, dateFrom, dateTo);
+      setReport(data);  // Store EXACTLY what API returns
+      setLoading(false);
+    }
+    loadReport();
+  }, []);
+
+  if (loading) return <Spinner />;
+
+  return (
+    <ScrollView>
+      {/* Period Header - from API */}
+      <Text>Report: {report.period.from} to {report.period.to}</Text>
+      
+      {/* KPI Cards - just map and display */}
+      {report.kpis.map(kpi => (
+        <KPICard key={kpi.no} kpi={kpi} />
+      ))}
+      
+      {/* Site Cards - just map and display */}
+      {report.site_table.map(site => (
+        <SiteCard key={site.site_id} site={site} />
+      ))}
+      
+      {/* Grand Total Card - from API */}
+      <GrandTotalCard totals={report.grand_totals} />
+    </ScrollView>
+  );
+}
+```
+
+---
+
 ## Authentication
 
 All endpoints require Bearer token authentication:
