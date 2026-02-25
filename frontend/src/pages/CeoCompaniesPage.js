@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Search, ArrowRight, Loader2, Building2, RefreshCw } from 'lucide-react';
+import { Search, ArrowRight, Loader2, Building2, RefreshCw, Filter, ChevronDown, X } from 'lucide-react';
 import { formatCurrency } from '../services/api';
 import { C } from '../components/CeoLayout';
 
@@ -26,6 +26,7 @@ const CompanyCard = ({ company, onClick }) => {
   const outstanding = company.outstanding || 0;
   return (
     <div onClick={() => onClick(company.company_id)}
+      data-testid={`company-card-${company.company_id}`}
       style={{ borderRadius:10,padding:'16px',cursor:'pointer',
         background:C.bgCard,border:`1px solid ${C.border}`,
         transition:'all 0.12s' }}
