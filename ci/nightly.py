@@ -254,7 +254,135 @@ def job_reports_regression(token):
     return results
 
 
-# ── Job 4: Performance Guard ──────────────────────────────────────────
+# ── Job 3b: Budget Module Regression ─────────────────────────────────
+def job_budget_regression(token):
+    """N3b: Budget planning-layer tests.
+    Safety:  Only budget rows touched.  No bills/payments/canonical data modified.
+    Rollback: budget_amount reverted to original after PATCH test.
+    """
+    from datetime import date as _date
+    import subprocess as _sp
+
+    results = []
+    today = _date.today()
+    month = today.replace(day=1).isoformat()
+
+    # --- 1. GET /budget/categories (read-only) ---
+    s, dur, err = curl_status(f"{API_URL}/api/budget/categories", token)
+    results.append({
+        "name": "BUDGET categories GET",
+        "pass": s == 200,
+        "status": s,
+        "duration_s": dur,
+        "detail": err or f"{s} in {dur}s",
+    })
+
+    # --- 2. POST /budget/recalculate (safe — only updates auto values) ---
+    import json as _json
+    try:
+        r = _sp.run(
+            ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+             "--max-time", "30",
+             "-X", "POST", f"{API_URL}/api/budget/recalculate?month={month}",
+             "-H", f"Authorization: Bearer {token}",
+             "-H", "Content-Type: application/json"],
+            capture_output=True, text=True, timeout=35
+        )
+        s = int(r.stdout.strip())
+    except Exception:
+        s = 0
+    results.append({
+        "name": "BUDGET recalculate POST",
+        "pass": s == 200,
+        "status": s,
+        "detail": f"{s} — updates auto values only, canonical data untouched",
+    })
+
+    # --- 3. GET /budget/monthly (read-only) ---
+    s2, dur2, err2 = curl_status(f"{API_URL}/api/budget/monthly?month={month}", token)
+    results.append({
+        "name": "BUDGET monthly GET",
+        "pass": s2 == 200,
+        "status": s2,
+        "duration_s": dur2,
+        "detail": err2 or f"{s2} in {dur2}s",
+    })
+
+    # --- 4. PATCH test with immediate rollback ---
+    # Get first row id from DB to test PATCH (safe: budget_amount only)
+    row_id = None
+    original_budget = 0.0
+    try:
+        env = {}
+        env_path = "/app/backend/.env"
+        if os.path.exists(env_path):
+            with open(env_path) as ef:
+                for line in ef:
+                    line = line.strip()
+                    if "=" in line and not line.startswith("#"):
+                        k, v = line.split("=", 1)
+                        env[k] = v
+        mongo_url = env.get("MONGO_URL", os.environ.get("MONGO_URL", ""))
+        db_name   = env.get("DB_NAME",   os.environ.get("DB_NAME", ""))
+        import sys as _sys
+        _sys.path.insert(0, "/app/backend")
+        import motor.motor_asyncio, asyncio
+        async def _get_row():
+            cli = motor.motor_asyncio.AsyncIOMotorClient(mongo_url)
+            db_ = cli[db_name]
+            row = await db_.monthly_budgets.find_one(
+                {"month": month}, {"_id": 0, "id": 1, "budget_amount": 1}
+            )
+            cli.close()
+            return row
+        row = asyncio.run(_get_row())
+        if row:
+            row_id = row["id"]
+            original_budget = row.get("budget_amount", 0.0)
+    except Exception as e:
+        row_id = None
+
+    if row_id:
+        # PATCH: increment budget_amount by 1 (non-destructive)
+        new_val = original_budget + 1.0
+        def _do_patch(val, reason):
+            try:
+                r = _sp.run(
+                    ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                     "--max-time", "15",
+                     "-X", "PATCH", f"{API_URL}/api/budget/monthly/{row_id}",
+                     "-H", f"Authorization: Bearer {token}",
+                     "-H", "Content-Type: application/json",
+                     "-d", _json.dumps({"budget_amount": val, "reason": reason})],
+                    capture_output=True, text=True, timeout=20
+                )
+                return int(r.stdout.strip())
+            except Exception:
+                return 0
+
+        patch_s = _do_patch(new_val, "ci-nightly-probe")
+        revert_s = _do_patch(original_budget, "ci-nightly-probe-revert")
+
+        results.append({
+            "name": "BUDGET monthly PATCH + revert",
+            "pass": patch_s == 200 and revert_s == 200,
+            "detail": (
+                f"PATCH→{patch_s} REVERT→{revert_s} | "
+                f"row={row_id[:8]}… | budget_amount {original_budget}→{new_val}→{original_budget} | "
+                "canonical data NOT touched"
+            ),
+        })
+    else:
+        results.append({
+            "name": "BUDGET monthly PATCH + revert",
+            "pass": False,
+            "detail": "SKIP — no budget rows found for this month (run recalculate first)",
+        })
+
+    return results
+
+
+
 def job_performance(token):
     """N4: Track slowest endpoints and compare with baseline."""
     endpoints = [
