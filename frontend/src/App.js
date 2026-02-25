@@ -179,7 +179,10 @@ const PublicRoute = ({ children }) => {
   
   if (isAuthenticated) {
     // CEO users go straight to CEO dashboard, not normal app
-    return <Navigate to="/dashboard" replace />;
+    const isCeo = user?.is_ceo || (() => {
+      try { return JSON.parse(atob((localStorage.getItem('token')||'').split('.')[1]))?.is_ceo; } catch { return false; }
+    })();
+    return <Navigate to={isCeo ? '/ceo' : '/dashboard'} replace />;
   }
   
   return children;
