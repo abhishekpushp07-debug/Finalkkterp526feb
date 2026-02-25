@@ -1,13 +1,13 @@
 {
-  "captured_at": "2026-02-25T05:10:02.430506+00:00",
+  "captured_at": "2026-02-25T05:54:28.816701+00:00",
   "fingerprints": {
     "bills": {
       "count": 1,
       "sum": 120432239.6
     },
     "payments": {
-      "count": 0,
-      "sum": 0.0
+      "count": 1,
+      "sum": 500.0
     },
     "salary_payments": {
       "count": 0,
