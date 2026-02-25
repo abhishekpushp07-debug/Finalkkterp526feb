@@ -115,7 +115,14 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - **Admin Actions**: Disable, Enable, Archive (90d auto-delete), Delete All Data, Revoke Sessions
 - **Broadcast Messaging**: Create styled broadcasts targeted by segment
 - **Audit Trail**: Every CEO action logged with before/after state
-- Testing: iteration_46 — 100% PASS (13/13 backend, all frontend features working)
+- **Support Inbox (NEW)**: 
+  - CEO can view/manage ALL support tickets across all companies
+  - Filter by status (Open, In Progress, Resolved, Closed), priority, company
+  - Reply to tickets, add internal notes (CEO-only), update status/priority
+  - Stats dashboard (total tickets, open, critical, companies with open tickets)
+  - Company users have floating Support Widget in ERP (create/view/reply to their tickets only)
+  - Complete isolation: new collection `ceo_support_tickets`, new router `support.py`
+- Testing: iteration_47 — 100% PASS (24/24 backend, all frontend features working)
 
 ## Prioritized Backlog
 
