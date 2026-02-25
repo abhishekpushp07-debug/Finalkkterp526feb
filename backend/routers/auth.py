@@ -218,13 +218,24 @@ async def login(request: LoginRequest, req: Request):
 
 @router.get("/auth/me")
 async def get_me(user: dict = Depends(get_current_user)):
+    # CEO fast path — no DB company lookup
+    if user.get("is_ceo"):
+        return {
+            "user": {
+                "id": user["id"], "name": user["name"], "phone": "9971803250",
+                "is_owner": False, "is_admin": True, "is_ceo": True, "role": "ceo",
+                "designation": "SitePe CEO",
+                "permissions": ["ceo_access"], "assigned_site_ids": [],
+            },
+            "company": {"company_name": "SitePe Platform", "code": "5524"}
+        }
     company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0})
     designation = None
     if user.get("designation_id"):
         designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
     return {
         "user": {
-            "id": user["id"], "name": user["name"], "phone": user["phone"],
+            "id": user["id"], "name": user["name"], "phone": user.get("phone",""),
             "is_owner": user.get("is_owner", False), "is_admin": user.get("is_admin", False),
             "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
             "permissions": user.get("permissions", []), "assigned_site_ids": user.get("assigned_site_ids", [])
