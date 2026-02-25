@@ -184,6 +184,13 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
+// CEO Guard — only is_ceo=true can access /ceo/*
+const CeoGuard = () => {
+  const { user } = useAuth();
+  if (!user?.is_ceo) return <Navigate to="/dashboard" replace />;
+  return <React.Suspense fallback={<PageLoader />}><CeoLayout /></React.Suspense>;
+};
+
 // Placeholder pages for modules not yet fully implemented
 const PlaceholderPage = ({ title, description }) => (
   <div className="glass-card p-8 text-center animate-slide-in">
