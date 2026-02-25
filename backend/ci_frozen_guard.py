@@ -159,6 +159,19 @@ def main():
         print(f"   APPROVED_FROZEN_CHANGE=true — change is additive + feature-flagged + explicit user approval.{COLOR_RST}")
         return 0
 
+    # ── Read approved_changes.json for persistent approvals ──
+    approved_files: set = set()
+    try:
+        import json as _json
+        approvals_path = os.path.join(os.path.dirname(__file__), "ci_approved_changes.json")
+        if os.path.exists(approvals_path):
+            data = _json.load(open(approvals_path))
+            for change in data.get("approved_changes", []):
+                for f in change.get("files", []):
+                    approved_files.add(f)
+    except Exception:
+        pass
+
     if len(sys.argv) > 1:
         changed = sys.argv[1:]
     else:
