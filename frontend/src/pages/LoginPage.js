@@ -175,67 +175,69 @@ const LoginPage = () => {
 
           {/* Links */}
           <div style={{ marginTop:20 }}>
-            {/* ═══ OPTION B: Vibrant side-by-side tall cards ═══ */}
+            {/* ═══ OPTION C: Full-width rocket banner ═══ */}
             <div style={{ marginTop:20 }}>
-              <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:14 }}>
-                <div style={{ flex:1,height:1,background:'#f1f5f9' }}/>
-                <span style={{ fontSize:10,fontWeight:700,color:'#cbd5e1',letterSpacing:'0.12em' }}>NEW HERE?</span>
-                <div style={{ flex:1,height:1,background:'#f1f5f9' }}/>
-              </div>
-              <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:10 }}>
-
-                {/* Create Company — rainbow gradient, big CTA */}
-                <Link to="/signup/company" style={{ textDecoration:'none' }}>
-                  <div style={{
-                    borderRadius:18,padding:'20px 16px 16px',
-                    background:'linear-gradient(160deg,#f97316 0%,#ec4899 45%,#8b5cf6 100%)',
-                    boxShadow:'0 12px 32px rgba(249,115,22,0.2),0 4px 12px rgba(139,92,246,0.2)',
-                    cursor:'pointer',transition:'all 0.2s',textAlign:'center',
-                    position:'relative',overflow:'hidden',
-                  }}
-                  onMouseEnter={e=>{e.currentTarget.style.transform='scale(1.02)';e.currentTarget.style.boxShadow='0 18px 40px rgba(249,115,22,0.3)';}}
-                  onMouseLeave={e=>{e.currentTarget.style.transform='scale(1)';e.currentTarget.style.boxShadow='0 12px 32px rgba(249,115,22,0.2),0 4px 12px rgba(139,92,246,0.2)';}}>
-                    {/* Grid pattern */}
-                    <div style={{ position:'absolute',inset:0,backgroundImage:'linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px)',backgroundSize:'20px 20px' }}/>
-                    <div style={{ position:'relative' }}>
-                      <div style={{ width:48,height:48,borderRadius:14,background:'rgba(255,255,255,0.2)',backdropFilter:'blur(8px)',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 10px',fontSize:24 }}>
-                        🏗️
-                      </div>
-                      <p style={{ fontSize:14,fontWeight:900,color:'#fff',margin:'0 0 4px',letterSpacing:'-0.02em' }}>Create Company</p>
-                      <p style={{ fontSize:9,color:'rgba(255,255,255,0.8)',margin:'0 0 12px',lineHeight:1.5 }}>
-                        Launch your ERP.<br/>Free for small teams.
-                      </p>
-                      <div style={{ padding:'7px 0',borderRadius:12,background:'rgba(255,255,255,0.25)',backdropFilter:'blur(8px)',fontSize:11,fontWeight:800,color:'#fff',letterSpacing:'0.03em' }}>
-                        Start Free ✦
-                      </div>
-                    </div>
+              <div style={{
+                borderRadius:20, padding:'20px',
+                background:'linear-gradient(135deg,#fef3c7 0%,#fde68a 30%,#fed7aa 60%,#fecaca 100%)',
+                border:'2px solid #fbbf24',
+                boxShadow:'0 8px 32px rgba(251,191,36,0.2)',
+                position:'relative',overflow:'hidden',
+              }}>
+                {/* Confetti dots */}
+                {[
+                  {t:8,l:12,c:'#f97316',s:6},{t:20,r:18,c:'#8b5cf6',s:4},
+                  {b:12,l:30,c:'#ec4899',s:5},{t:14,r:45,c:'#14b8a6',s:7},
+                ].map((d,i)=>(
+                  <div key={i} style={{ position:'absolute',width:d.s,height:d.s,borderRadius:'50%',background:d.c,
+                    top:d.t,bottom:d.b,left:d.l,right:d.r,opacity:0.6,pointerEvents:'none' }}/>
+                ))}
+                <div style={{ textAlign:'center',marginBottom:14 }}>
+                  <div style={{ display:'inline-flex',alignItems:'center',gap:6,padding:'3px 12px',borderRadius:20,background:'#f97316',marginBottom:8 }}>
+                    <span style={{ fontSize:9,fontWeight:900,color:'#fff',letterSpacing:'0.1em' }}>FREE TO START</span>
                   </div>
-                </Link>
-
-                {/* Join Company — clean glassmorphism */}
-                <Link to="/signup/employee" style={{ textDecoration:'none' }}>
-                  <div style={{
-                    borderRadius:18,padding:'20px 16px 16px',
-                    background:'rgba(255,255,255,0.6)',
-                    backdropFilter:'blur(12px)',
-                    border:'1.5px solid rgba(79,70,229,0.15)',
-                    boxShadow:'0 8px 24px rgba(79,70,229,0.08)',
-                    cursor:'pointer',transition:'all 0.2s',textAlign:'center',
-                  }}
-                  onMouseEnter={e=>{e.currentTarget.style.transform='scale(1.02)';e.currentTarget.style.borderColor='rgba(79,70,229,0.35)';e.currentTarget.style.boxShadow='0 12px 32px rgba(79,70,229,0.15)';}}
-                  onMouseLeave={e=>{e.currentTarget.style.transform='scale(1)';e.currentTarget.style.borderColor='rgba(79,70,229,0.15)';e.currentTarget.style.boxShadow='0 8px 24px rgba(79,70,229,0.08)';}}>
-                    <div style={{ width:48,height:48,borderRadius:14,background:'linear-gradient(135deg,rgba(79,70,229,0.1),rgba(124,58,237,0.1))',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 10px',fontSize:24 }}>
-                      👷
+                  <p style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:'0 0 2px',letterSpacing:'-0.02em' }}>
+                    Ready to level up? 🚀
+                  </p>
+                  <p style={{ fontSize:10,color:'#92400e',margin:0 }}>Join 500+ construction companies already using SitePe</p>
+                </div>
+                <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:10 }}>
+                  <Link to="/signup/company" style={{ textDecoration:'none' }}>
+                    <div style={{
+                      borderRadius:14,padding:'14px',textAlign:'center',
+                      background:'#0f172a',
+                      boxShadow:'0 4px 14px rgba(15,18,41,0.3)',
+                      cursor:'pointer',transition:'transform 0.15s',
+                    }}
+                    onMouseEnter={e=>e.currentTarget.style.transform='translateY(-2px)'}
+                    onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
+                      <div style={{ fontSize:22,marginBottom:6 }}>🏗️</div>
+                      <p style={{ fontSize:12,fontWeight:900,color:'#fff',margin:'0 0 2px' }}>Create Company</p>
+                      <p style={{ fontSize:9,color:'rgba(255,255,255,0.5)',margin:'0 0 10px' }}>For contractors & owners</p>
+                      <div style={{ padding:'5px',borderRadius:10,background:'linear-gradient(135deg,#f97316,#ec4899,#8b5cf6)',fontSize:10,fontWeight:800,color:'#fff' }}>
+                        Get Started Free →
+                      </div>
                     </div>
-                    <p style={{ fontSize:14,fontWeight:900,color:'#0f172a',margin:'0 0 4px',letterSpacing:'-0.02em' }}>Join Team</p>
-                    <p style={{ fontSize:9,color:'#64748b',margin:'0 0 12px',lineHeight:1.5 }}>
-                      Have a code?<br/>Join your company.
-                    </p>
-                    <div style={{ padding:'7px 0',borderRadius:12,background:'linear-gradient(135deg,#4f46e5,#7c3aed)',fontSize:11,fontWeight:800,color:'#fff',letterSpacing:'0.03em' }}>
-                      Join Now →
+                  </Link>
+                  <Link to="/signup/employee" style={{ textDecoration:'none' }}>
+                    <div style={{
+                      borderRadius:14,padding:'14px',textAlign:'center',
+                      background:'rgba(255,255,255,0.7)',
+                      backdropFilter:'blur(8px)',
+                      border:'1.5px solid rgba(15,18,41,0.1)',
+                      cursor:'pointer',transition:'transform 0.15s',
+                    }}
+                    onMouseEnter={e=>e.currentTarget.style.transform='translateY(-2px)'}
+                    onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
+                      <div style={{ fontSize:22,marginBottom:6 }}>👷</div>
+                      <p style={{ fontSize:12,fontWeight:900,color:'#0f172a',margin:'0 0 2px' }}>Join Team</p>
+                      <p style={{ fontSize:9,color:'#64748b',margin:'0 0 10px' }}>Have a company code?</p>
+                      <div style={{ padding:'5px',borderRadius:10,background:'#0f172a',fontSize:10,fontWeight:800,color:'#fff' }}>
+                        Join Now →
+                      </div>
                     </div>
-                  </div>
-                </Link>
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
