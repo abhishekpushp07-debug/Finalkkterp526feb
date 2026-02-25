@@ -163,3 +163,11 @@ frontend/node_modules/.cache/default-development/40.pack
 frontend/node_modules/.cache/default-development/41.pack
 frontend/node_modules/.cache/default-development/42.pack
 frontend/node_modules/.cache/default-development/43.pack
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
