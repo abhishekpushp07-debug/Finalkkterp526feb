@@ -64,9 +64,10 @@ def compute_health_score(bills_count: int, payments_count: int, last_active_days
 async def ceo_overview(
     from_date: Optional[str] = None,
     to_date:   Optional[str] = None,
+    segment:   Optional[str] = None,   # C2: all|healthy|atrisk|critical|inactive_7d|inactive_30d
     ceo: dict  = Depends(require_ceo),
 ):
-    """Global KPIs: companies, GMV, collections, signups, churn risk."""
+    """Global KPIs with optional date range + company segment filter."""
     now_ist = datetime.now(IST)
     today   = now_ist.strftime("%Y-%m-%d")
     _to     = to_date   or today
