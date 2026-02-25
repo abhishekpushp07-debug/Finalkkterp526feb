@@ -275,9 +275,28 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["bill_date"] = {"$gte": from_date}
     if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-    skip = (page - 1) * limit
+
+    # Cursor pagination: O(1) regardless of page depth (vs skip = O(N))
+    if cursor_date and cursor_id:
+        from bson import ObjectId as _OID
+        query["$or"] = [
+            {"bill_date": {"$lt": cursor_date}},
+            {"bill_date": cursor_date, "_id": {"$lt": _OID(cursor_id) if len(cursor_id)==24 else cursor_id}}
+        ]
+        skip = 0
+    else:
+        skip = (page - 1) * limit
+
     total = await db.bills.count_documents(query)
-    bills = await db.bills.find(query, {"_id": 0, "line_items": 0}).sort("bill_date", -1).skip(skip).limit(limit).to_list(limit)
+    bills = await db.bills.find(query, {"_id": 1, "line_items": 0}).sort([("bill_date",-1),("_id",-1)]).skip(skip).limit(limit).to_list(limit)
+    # Expose _id as cursor_id for next page (then strip from response)
+    next_cursor = {}
+    if bills:
+        last = bills[-1]
+        raw_id = last.get("_id")
+        next_cursor = {"cursor_date": last.get("bill_date",""), "cursor_id": str(raw_id) if raw_id else ""}
+    for b in bills:
+        b.pop("_id", None)
     # Bulk prefetch sites + parties (eliminates N+1)
     site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
     party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
