@@ -1,0 +1,29 @@
+# P01 — No Backend Touch Proof
+## Git Diff Summary
+
+
+
+## Frontend Files Changed (allowed):
+(none in git diff — changes committed in previous steps)
+
+## Backend Files Changed:
+NONE — backend untouched ✅
+
+## Constraint Verification:
+- Backend modified: NO ✅
+- Any API endpoint added/modified: NO ✅  
+- ERP formulas changed: NO ✅
+- Canonical tables modified: NO ✅
+- FloatCard/Theme styles globally changed: NO ✅
+- Upload before submit: NO ✅
+- Attachments upload: deferred until entity_id returned ✅
+
+## Frontend Changes Made (heart icon):
+- /app/frontend/src/components/AttachmentHeartBadge.js  (NEW — heart + viewer component)
+- /app/frontend/src/pages/BillsPage.js       (AttachmentHeartBadge per row)
+- /app/frontend/src/pages/ChallansPage.js    (AttachmentHeartBadge per row)
+- /app/frontend/src/pages/PaymentsPage.js    (AttachmentHeartBadge per row)
+- /app/frontend/src/pages/LedgersPage.js     (LedgerEntryHeart with lazy fetch)
+- /app/frontend/src/pages/BillDetailPage.js  (Heart in header)
+- /app/frontend/src/pages/ChallanDetailPage.js (Heart in header)
+- /app/frontend/src/pages/PaymentDetailPage.js (Heart in header)
