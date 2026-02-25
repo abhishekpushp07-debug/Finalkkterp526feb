@@ -572,11 +572,13 @@ const CheckingPage = () => {
               const Icon = cfg.icon;
               return (
                 <div key={`${entry._module}-${entry.id}`}
-                  style={{ background:'#fff',borderRadius:14,border:'1px solid #e2e8f0',padding:'14px 16px',
-                    borderLeft:`4px solid ${entry.checked_status==='flagged' ? '#f59e0b' : cfg.color}`,boxShadow:'0 2px 8px rgba(0,0,0,0.04)',transition:'box-shadow 0.15s' }}
+                  style={{ background:'#fff',borderRadius:14,padding:'14px 16px',transition:'box-shadow 0.15s',
+                    border: entry.checked_status==='flagged' ? '1.5px solid rgba(245,158,11,0.25)' : '1px solid #e2e8f0',
+                    borderLeft:`4px solid ${entry.checked_status==='flagged' ? '#f59e0b' : cfg.color}`,
+                    boxShadow: entry.checked_status==='flagged' ? '0 2px 12px rgba(245,158,11,0.08)' : '0 2px 8px rgba(0,0,0,0.04)' }}
                   data-testid={`entry-${entry.id}`}
-                  onMouseEnter={e=>e.currentTarget.style.boxShadow='0 6px 20px rgba(0,0,0,0.08)'}
-                  onMouseLeave={e=>e.currentTarget.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'}>
+                  onMouseEnter={e=>e.currentTarget.style.boxShadow= entry.checked_status==='flagged'?'0 6px 24px rgba(245,158,11,0.14)':'0 6px 20px rgba(0,0,0,0.08)'}
+                  onMouseLeave={e=>e.currentTarget.style.boxShadow= entry.checked_status==='flagged'?'0 2px 12px rgba(245,158,11,0.08)':'0 2px 8px rgba(0,0,0,0.04)'}>
                   <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
                     <div style={{ display:'flex',alignItems:'center',gap:12, flex:1,minWidth:0 }}>
                       <div style={{ width:42,height:42,borderRadius:11,flexShrink:0,
