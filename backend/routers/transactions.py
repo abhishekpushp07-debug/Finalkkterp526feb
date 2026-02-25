@@ -521,22 +521,26 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     # Issue 1 FIX: stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
     modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts"]
     if module: modules_to_check = [module] if module != "stock_transactions" else []
-    for mod in modules_to_check:
+
+    # PERF FIX: Run all module queries in PARALLEL instead of sequential loop
+    import asyncio as _asyncio
+
+    async def _fetch_module(mod):
         collection = db[mod]
-        # Show both unchecked + flagged entries
         docs = await collection.find({"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}, {"_id": 0}).to_list(100)
-        # Bulk prefetch sites + parties for this batch
-        _sids = {d.get("site_id") for d in docs if d.get("site_id")}
-        _pids = {d.get("party_id") for d in docs if d.get("party_id")}
-        _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+        sids = {d.get("site_id") for d in docs if d.get("site_id")}
+        pids = {d.get("party_id") for d in docs if d.get("party_id")}
+        sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if sids else {}
+        pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if pids else {}
         for doc in docs:
             doc["_module"] = mod
-            if doc.get("site_id"):
-                doc["site_name"] = _sm.get(doc["site_id"])
-            if doc.get("party_id"):
-                doc["party_name"] = _pm.get(doc["party_id"])
-            entries.append(doc)
+            if doc.get("site_id"): doc["site_name"] = sm.get(doc["site_id"])
+            if doc.get("party_id"): doc["party_name"] = pm.get(doc["party_id"])
+        return docs
+
+    results = await _asyncio.gather(*[_fetch_module(mod) for mod in modules_to_check])
+    for mod_docs in results:
+        entries.extend(mod_docs)
     entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     return {"entries": entries, "total": len(entries)}
 
