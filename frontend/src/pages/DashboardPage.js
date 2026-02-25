@@ -96,6 +96,13 @@ const DashboardPage = () => {
   const [visibleWidgets, setVisibleWidgets] = useState(["kpi_cards", "monthly_trend", "site_spending", "party_distribution", "expense_categories", "top_parties", "quick_actions", "recent_activity"]);
   const [widgetSettingsOpen, setWidgetSettingsOpen] = useState(false);
 
+  // CEO users should be on /ceo dashboard, not here
+  useEffect(() => {
+    if (user?.is_ceo) {
+      navigate('/ceo', { replace: true });
+    }
+  }, [user, navigate]);
+
   // Filter state - defaults to 1 year
   const [filters, setFilters] = useState({
     site_ids: [],
