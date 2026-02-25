@@ -27,14 +27,18 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 
 const ChallanFormPage = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEdit = !!id;
   const { selectedSite } = useSite();
   const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [loadingData, setLoadingData] = useState(isEdit);
   
   const [formData, setFormData] = useState({
     challan_date: new Date().toISOString().split('T')[0],
     site_id: selectedSite?.id || '',
     party_id: '',
+    party_name: '',
     party_type: 'supplier',
     vehicle_no: '',
     remarks: '',
