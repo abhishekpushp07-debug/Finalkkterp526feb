@@ -515,3 +515,228 @@ async def ceo_update_company(
     })
 
     return {"message": "Company updated", "company_id": company_id}
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# C1: COMPANY DRILLDOWNS (READ-ONLY)
+# ═══════════════════════════════════════════════════════════════════════════
+
+@router.get("/company/{company_id}/bills")
+async def ceo_company_bills(
+    company_id: str,
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    limit: int = 50, cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
+    ceo: dict = Depends(require_ceo),
+):
+    """CEO read-only bills drilldown for a company. Cursor paginated."""
+    now_ist = datetime.now(IST)
+    _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    _to   = to_date   or now_ist.strftime("%Y-%m-%d")
+    q = {"company_id": company_id, "bill_date": {"$gte": _from, "$lte": _to}}
+    if cursor_date and cursor_id:
+        q["$or"] = [{"bill_date": {"$lt": cursor_date}},
+                    {"bill_date": cursor_date, "_id": {"$lt": cursor_id}}]
+        skip = 0
+    else:
+        skip = 0
+    total = await db.bills.count_documents({"company_id": company_id,
+                                            "bill_date": {"$gte": _from, "$lte": _to}})
+    bills = await db.bills.find(q, {"_id": 1, "id":1, "bill_no":1, "bill_date":1,
+                                    "party_name":1, "site_name":1, "grand_total":1,
+                                    "total_amount":1, "checked_status":1, "bill_type":1}
+    ).sort([("bill_date",-1),("_id",-1)]).skip(skip).limit(limit).to_list(limit)
+    next_cursor = {}
+    if bills:
+        last = bills[-1]; raw_id = last.get("_id")
+        next_cursor = {"cursor_date": last.get("bill_date",""), "cursor_id": str(raw_id) if raw_id else ""}
+    for b in bills: b.pop("_id", None)
+    return {"bills": bills, "total": total, "next_cursor": next_cursor,
+            "period": {"from": _from, "to": _to}}
+
+
+@router.get("/company/{company_id}/payments")
+async def ceo_company_payments(
+    company_id: str,
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    limit: int = 50, ceo: dict = Depends(require_ceo),
+):
+    """CEO read-only payments drilldown."""
+    now_ist = datetime.now(IST)
+    _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    _to   = to_date   or now_ist.strftime("%Y-%m-%d")
+    q = {"company_id": company_id, "payment_date": {"$gte": _from, "$lte": _to}}
+    total = await db.payments.count_documents(q)
+    payments = await db.payments.find(q, {"_id":0,"id":1,"payment_no":1,"payment_date":1,
+                                          "party_name":1,"site_name":1,"amount":1,
+                                          "is_cash":1,"checked_status":1,"payment_type":1}
+    ).sort("payment_date",-1).limit(limit).to_list(limit)
+    return {"payments": payments, "total": total, "period": {"from": _from, "to": _to}}
+
+
+@router.get("/company/{company_id}/export/bills")
+async def ceo_export_bills(
+    company_id: str,
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    ceo: dict = Depends(require_ceo),
+):
+    """CEO CSV export of all bills for a company (read-only)."""
+    now_ist = datetime.now(IST)
+    _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    _to   = to_date   or now_ist.strftime("%Y-%m-%d")
+    bills = await db.bills.find(
+        {"company_id": company_id, "bill_date": {"$gte": _from, "$lte": _to}},
+        {"_id":0,"bill_no":1,"bill_date":1,"party_name":1,"site_name":1,
+         "grand_total":1,"total_amount":1,"checked_status":1,"bill_type":1,"remarks":1}
+    ).sort("bill_date",-1).to_list(10000)
+
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=["bill_no","bill_date","party_name","site_name",
+                                                  "grand_total","total_amount","checked_status","bill_type","remarks"])
+    writer.writeheader()
+    for b in bills: writer.writerow({k: b.get(k,"") for k in writer.fieldnames})
+    output.seek(0)
+
+    await _write_audit("export_bills", company_id, ceo.get("name","CEO"),
+                       meta={"from": _from, "to": _to, "rows": len(bills)})
+    return StreamingResponse(io.BytesIO(output.getvalue().encode()),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=bills_{company_id[:8]}_{_from}_{_to}.csv"})
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# C1: COMPANY LIFECYCLE ACTIONS (SAFE WRITE + AUDIT)
+# ═══════════════════════════════════════════════════════════════════════════
+
+class ActionRequest(BaseModel):
+    reason:  Optional[str] = None
+    confirm: Optional[str] = None   # typed confirmation for destructive actions
+
+
+@router.post("/company/{company_id}/disable")
+async def ceo_disable_company(company_id: str, body: ActionRequest,
+                               ceo: dict = Depends(require_ceo)):
+    """Soft-disable: company cannot login, data preserved. Reversible."""
+    co = await db.companies.find_one({"id": company_id}, {"_id":0})
+    if not co: raise HTTPException(404, "Company not found")
+    before = {"ceo_status": co.get("ceo_status","active")}
+    await db.companies.update_one({"id": company_id},
+        {"$set": {"ceo_status":"disabled","ceo_disabled_at":_ist_now(),
+                  "ceo_disabled_reason": body.reason or "CEO disabled"}})
+    await _write_audit("company_disable", company_id, ceo.get("name","CEO"),
+                       before=before, after={"ceo_status":"disabled"}, meta={"reason":body.reason})
+    return {"status":"disabled","company_id":company_id,"reversible":True,"audit":"logged"}
+
+
+@router.post("/company/{company_id}/enable")
+async def ceo_enable_company(company_id: str, body: ActionRequest,
+                              ceo: dict = Depends(require_ceo)):
+    """Re-enable a previously disabled company."""
+    co = await db.companies.find_one({"id": company_id}, {"_id":0})
+    if not co: raise HTTPException(404, "Company not found")
+    before = {"ceo_status": co.get("ceo_status","disabled")}
+    await db.companies.update_one({"id": company_id},
+        {"$unset":{"ceo_status":"","ceo_disabled_at":"","ceo_disabled_reason":"","ceo_archive_date":""},
+         "$set": {"ceo_enabled_at": _ist_now()}})
+    await _write_audit("company_enable", company_id, ceo.get("name","CEO"),
+                       before=before, after={"ceo_status":"active"})
+    return {"status":"enabled","company_id":company_id}
+
+
+@router.post("/company/{company_id}/archive")
+async def ceo_archive_company(company_id: str, body: ActionRequest,
+                               ceo: dict = Depends(require_ceo)):
+    """Archive company: disabled + auto-delete scheduled after 90 days.
+    Data is fully preserved until deletion date."""
+    co = await db.companies.find_one({"id": company_id}, {"_id":0})
+    if not co: raise HTTPException(404, "Company not found")
+    delete_at = (datetime.now(timezone.utc) + timedelta(days=90)).isoformat()
+    before = {"ceo_status": co.get("ceo_status","active")}
+    await db.companies.update_one({"id": company_id},
+        {"$set": {"ceo_status":"archived", "ceo_archived_at":_ist_now(),
+                  "ceo_auto_delete_at": delete_at,
+                  "ceo_archive_reason": body.reason or "CEO archived"}})
+    await _write_audit("company_archive", company_id, ceo.get("name","CEO"),
+                       before=before,
+                       after={"ceo_status":"archived","auto_delete_at":delete_at},
+                       meta={"reason":body.reason,"auto_delete_days":90})
+    return {"status":"archived","auto_delete_at":delete_at,
+            "message":"Data preserved for 90 days then auto-deleted","audit":"logged"}
+
+
+@router.post("/company/{company_id}/delete")
+async def ceo_delete_company(company_id: str, body: ActionRequest,
+                              ceo: dict = Depends(require_ceo)):
+    """HARD DELETE all company data. Requires typed confirmation.
+    Confirmation: body.confirm must equal "DELETE {company_id[:8]}"
+    This action is IRREVERSIBLE. Audit log written before deletion.
+    """
+    co = await db.companies.find_one({"id": company_id}, {"_id":0})
+    if not co: raise HTTPException(404, "Company not found")
+
+    # Typed confirmation gate
+    required_confirm = f"DELETE {company_id[:8]}"
+    if not body.confirm or body.confirm.strip() != required_confirm:
+        raise HTTPException(400,
+            f"Confirmation required. Type exactly: {required_confirm}")
+
+    # Count all data before deletion (for audit)
+    counts = {}
+    for coll in CEO_COLLECTIONS:
+        try:
+            n = await db[coll].count_documents({"company_id": company_id})
+            if n > 0: counts[coll] = n
+        except Exception:
+            pass
+
+    # Write audit BEFORE deletion (cannot write after)
+    await _write_audit("company_hard_delete", company_id, ceo.get("name","CEO"),
+                       before={"company": co, "data_counts": counts},
+                       after={"deleted": True},
+                       meta={"reason": body.reason, "confirmed": body.confirm,
+                             "total_docs_deleted": sum(counts.values())})
+
+    # Delete all data across all collections
+    for coll in CEO_COLLECTIONS:
+        try:
+            await db[coll].delete_many({"company_id": company_id})
+        except Exception:
+            pass
+    # Finally delete the company record
+    await db.companies.delete_one({"id": company_id})
+
+    return {
+        "status": "deleted",
+        "company_id": company_id,
+        "collections_cleaned": list(counts.keys()),
+        "docs_deleted": sum(counts.values()),
+        "audit": "written_before_deletion",
+        "irreversible": True,
+    }
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# C1: AUDIT LOG VIEWER
+# ═══════════════════════════════════════════════════════════════════════════
+
+@router.get("/audit-log")
+async def ceo_audit_log(
+    company_id: Optional[str] = None,
+    limit: int = 50,
+    ceo: dict = Depends(require_ceo),
+):
+    """CEO audit trail: every admin action with before/after."""
+    q = {}
+    if company_id: q["company_id"] = company_id
+    logs = await db.ceo_audit_logs.find(q, {"_id":0}).sort("ts",-1).limit(limit).to_list(limit)
+    return {"logs": logs, "total": len(logs)}
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# C1: COMPANIES LIST FILTERS (active/disabled/archived)
+# ═══════════════════════════════════════════════════════════════════════════
+
+def _build_status_filter(status_filter: str) -> dict:
+    if status_filter == "active":    return {"ceo_status": {"$ne": "disabled"}, "$or": [{"ceo_status":{"$exists":False}},{"ceo_status":{"$ne":"archived"}}]}
+    if status_filter == "disabled":  return {"ceo_status": "disabled"}
+    if status_filter == "archived":  return {"ceo_status": "archived"}
+    return {}  # all
