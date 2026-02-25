@@ -108,6 +108,29 @@ async def get_item_rates(
     items  = data.get("items", [])
     total  = data["total"][0]["n"] if data.get("total") else 0
 
+    # Batch-resolve party_id → name and site_id → name (single query each)
+    all_party_ids = {r["supplier_id"] for it in items for r in it.get("rates", []) if r.get("supplier_id")}
+    all_site_ids  = {r["site_id"]     for it in items for r in it.get("rates", []) if r.get("site_id")}
+
+    party_map = {}
+    site_map  = {}
+    if all_party_ids:
+        parties = await db.parties.find({"id": {"$in": list(all_party_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)
+        party_map = {p["id"]: p["name"] for p in parties}
+    if all_site_ids:
+        sites = await db.sites.find({"id": {"$in": list(all_site_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+        site_map = {s["id"]: s["name"] for s in sites}
+
+    # Enrich rates with resolved names
+    for item in items:
+        for r in item.get("rates", []):
+            r["supplier_name"] = party_map.get(r.get("supplier_id"), r.get("supplier_name") or "Unknown")
+            r["site_name"]     = site_map.get(r.get("site_id"),     r.get("site_name")     or "Unknown")
+        if item.get("latest_rate"):
+            lr = item["latest_rate"]
+            lr["supplier_name"] = party_map.get(lr.get("supplier_id"), lr.get("supplier_name") or "Unknown")
+            lr["site_name"]     = site_map.get(lr.get("site_id"),     lr.get("site_name")     or "Unknown")
+
     # Attach rate trend (up/down/same)
     for item in items:
         lr = item.get("latest_rate", {})
