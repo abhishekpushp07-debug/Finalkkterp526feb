@@ -188,13 +188,13 @@ async def get_items(category: Optional[str] = None, user: dict = Depends(get_cur
 
 @api_router.post("/items")
 async def create_item(request: ItemRequest, user: dict = Depends(require_permission("master_item"))):
-    item = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "name": request.name, "code": request.code, "unit": request.unit, "hsn_code": request.hsn_code, "category": request.category, "description": request.description, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    item = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "unit": request.unit, "hsn_code": request.hsn_code, "category": request.category, "description": request.description, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.items.insert_one(item)
     return {"message": "Item created", "item": serialize_doc(item)}
 
 @api_router.put("/items/{item_id}")
 async def update_item(item_id: str, request: ItemRequest, user: dict = Depends(require_permission("master_item"))):
-    result = await db.items.update_one({"id": item_id, "company_id": user["company_id"]}, {"$set": {"name": request.name, "code": request.code, "unit": request.unit, "hsn_code": request.hsn_code, "category": request.category, "description": request.description, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    result = await db.items.update_one({"id": item_id, "company_id": user["company_id"]}, {"$set": {"name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "unit": request.unit, "hsn_code": request.hsn_code, "category": request.category, "description": request.description, "updated_at": datetime.now(timezone.utc).isoformat()}})
     if result.modified_count == 0: raise HTTPException(status_code=404, detail="Item not found")
     return {"message": "Item updated"}
 
