@@ -129,17 +129,22 @@ const GenericDetail = ({ detail }) => (
 
 // ── Verify Popup (Issue 3 — beautiful + detailed) ─────────────────────────
 const VerifyPopup = ({ entry, onClose, onVerified }) => {
+  const navigate = useNavigate();
   const [detail, setDetail]       = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(true);
   const [secondsLeft, setSecondsLeft]     = useState(MIN_REVIEW_SECONDS);
   const [comment, setComment]     = useState('');
   const [verifying, setVerifying] = useState(false);
-  const [rejectMode, setRejectMode] = useState(false);
+  const [actionMode, setActionMode] = useState(null); // null | 'reject' | 'flag'
   const timerRef = useRef(null);
   const cfg = getModuleCfg(entry._module);
   const Icon = cfg.icon;
   const entryNo = entry.challan_no||entry.bill_no||entry.payment_no||entry.expense_no||entry.receipt_no||'-';
   const amount  = entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
+
+  // Edit page routing
+  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, govt_receipts:`/receipts/${entry.id}/edit` };
+  const editUrl = editRoutes[entry._module];
 
   // On mount: call /open and start countdown
   useEffect(() => {
@@ -155,7 +160,7 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
     // Fetch full detail
     const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
     const mod = modMap[entry._module];
-    const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', 'govt_receipts':'receipt' };
+    const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt' };
     if (mod) {
       api.get(`/api/${mod}/${entry.id}`)
         .then(r => {
@@ -179,14 +184,20 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
   }, [secondsLeft > 0 ? 1 : 0]); // eslint-disable-line
 
   const handleAction = async (status) => {
-    if (secondsLeft > 0) { toast.error(`${secondsLeft} seconds remaining`); return; }
+    if ((status === 'checked' || status === 'rejected') && secondsLeft > 0) {
+      toast.error(`${secondsLeft} seconds remaining`); return;
+    }
+    if ((status === 'rejected' || status === 'flagged') && !comment.trim()) {
+      toast.error('Please add a reason'); return;
+    }
     setVerifying(true);
     try {
       await checkingAPI.verifyEntry(entry._module, entry.id, { checked_status: status, comment: comment||null });
-      toast.success(status === 'checked' ? 'Entry verified ✓' : 'Entry rejected');
+      const msgs = { checked:'Entry verified ✓', rejected:'Entry rejected', flagged:'Tagged for senior review' };
+      toast.success(msgs[status]);
       onVerified();
     } catch (e) {
-      const msg = e?.response?.data?.detail || 'Failed to verify';
+      const msg = e?.response?.data?.detail || 'Failed';
       if (e?.response?.status === 429) {
         const match = msg.match(/(\d+) seconds/);
         if (match) setSecondsLeft(parseInt(match[1]));
@@ -200,81 +211,74 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent style={{ maxWidth:640, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
+      <DialogContent style={{ maxWidth:660, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
         <DialogTitle style={{ position:'absolute', width:1, height:1, overflow:'hidden', clip:'rect(0,0,0,0)', whiteSpace:'nowrap' }}>
           Verify {cfg.label}: {entryNo}
         </DialogTitle>
+
         {/* ── Header ── */}
-        <div style={{ background: cfg.accentBg, padding:'20px 24px', borderBottom:`2px solid ${cfg.color}22` }}>
+        <div style={{ background: cfg.accentBg, padding:'18px 22px', borderBottom:`2px solid ${cfg.color}22` }}>
           <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:4 }}>
             <div style={{ width:40,height:40,borderRadius:12,background:cfg.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
               <Icon style={{ width:20,height:20,color:cfg.color }} />
             </div>
-            <div>
+            <div style={{ flex:1,minWidth:0 }}>
               <div style={{ display:'flex',alignItems:'center',gap:8,flexWrap:'wrap' }}>
                 <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
-                <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'rgba(245,158,11,0.1)',color:'#d97706',textTransform:'uppercase' }}>Pending Verification</span>
+                <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,
+                  background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.1)' : 'rgba(245,158,11,0.1)',
+                  color: entry.checked_status==='flagged' ? '#d97706' : '#d97706',textTransform:'uppercase' }}>
+                  {entry.checked_status==='flagged' ? 'Flagged for Review' : 'Pending Verification'}
+                </span>
               </div>
-              <h2 style={{ fontSize:18,fontWeight:900,color:'#0f172a',margin:'3px 0 0',letterSpacing:'-0.02em' }} data-testid="popup-entry-no">{entryNo}</h2>
+              <h2 style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:'3px 0 0',letterSpacing:'-0.02em' }} data-testid="popup-entry-no">{entryNo}</h2>
             </div>
-            <div style={{ marginLeft:'auto', textAlign:'right' }}>
-              <p style={{ fontSize:11,fontWeight:700,color:'#94a3b8',margin:0 }}>Total</p>
-              <p style={{ fontSize:22,fontWeight:900,color:cfg.color,margin:0,letterSpacing:'-0.03em' }}>{formatCurrency(amount)}</p>
-            </div>
-          </div>
-
-          {/* Meta row */}
-          <div style={{ display:'flex',gap:16,marginTop:8,flexWrap:'wrap' }}>
-            {entry.site_name && (
-              <div style={{ display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#64748b' }}>
-                <MapPin style={{ width:12,height:12 }} />{entry.site_name}
-              </div>
-            )}
-            {entry.party_name && (
-              <div style={{ display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#64748b' }}>
-                <User style={{ width:12,height:12 }} />{entry.party_name}
-              </div>
-            )}
-            <div style={{ display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#64748b' }}>
-              <Clock style={{ width:12,height:12 }} />{formatDate(entry.created_at)}
+            <div style={{ textAlign:'right',flexShrink:0 }}>
+              <p style={{ fontSize:10,fontWeight:700,color:'#94a3b8',margin:0 }}>Total</p>
+              <p style={{ fontSize:20,fontWeight:900,color:cfg.color,margin:0,letterSpacing:'-0.03em' }}>{formatCurrency(amount)}</p>
             </div>
           </div>
+          <div style={{ display:'flex',gap:14,marginTop:6,flexWrap:'wrap' }}>
+            {entry.site_name && <div style={{ display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#64748b' }}><MapPin style={{width:11,height:11}}/>{entry.site_name}</div>}
+            {entry.party_name && <div style={{ display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#64748b' }}><User style={{width:11,height:11}}/>{entry.party_name}</div>}
+            <div style={{ display:'flex',alignItems:'center',gap:4,fontSize:11,color:'#64748b' }}><Clock style={{width:11,height:11}}/>{formatDate(entry.created_at)}</div>
+          </div>
+          {/* Flag reason if already flagged */}
+          {entry.flag_reason && (
+            <div style={{ marginTop:8,padding:'7px 10px',background:'rgba(245,158,11,0.1)',borderRadius:8,borderLeft:'3px solid #f59e0b' }}>
+              <p style={{ fontSize:10,fontWeight:700,color:'#d97706',margin:'0 0 2px' }}>Flagged: </p>
+              <p style={{ fontSize:11,color:'#92400e',margin:0 }}>{entry.flag_reason}</p>
+            </div>
+          )}
         </div>
 
         {/* ── Body ── */}
-        <div style={{ padding:'20px 24px', maxHeight:340, overflowY:'auto' }}>
+        <div style={{ padding:'18px 22px', maxHeight:300, overflowY:'auto' }}>
           {loadingDetail ? (
-            <div style={{ display:'flex',justifyContent:'center',padding:'24px 0' }}>
-              <Loader2 style={{ width:28,height:28,color:cfg.color,animation:'spin 1s linear infinite' }} />
+            <div style={{ display:'flex',justifyContent:'center',padding:'20px 0' }}>
+              <Loader2 style={{ width:26,height:26,color:cfg.color,animation:'spin 1s linear infinite' }} />
             </div>
           ) : (
             <div className="space-y-4">
-              {entry._module === 'bills' && detail && <BillDetail detail={detail} />}
-              {entry._module === 'challans' && detail && <BillDetail detail={detail} />}
+              {entry._module === 'bills'    && detail && <BillDetail    detail={detail} />}
+              {entry._module === 'challans' && detail && <BillDetail    detail={detail} />}
               {entry._module === 'payments' && detail && <PaymentDetail detail={detail} />}
               {!['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
-
-              {/* Attachments */}
               {detail?.attachments?.length > 0 && (
                 <div>
-                  <p style={{ fontSize:11,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:8 }}>
-                    Attachments ({detail.attachments.length})
-                  </p>
-                  <div style={{ display:'flex',gap:8,flexWrap:'wrap' }}>
+                  <p style={{ fontSize:11,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:7 }}>Attachments ({detail.attachments.length})</p>
+                  <div style={{ display:'flex',gap:7,flexWrap:'wrap' }}>
                     {detail.attachments.map((att,i)=>(
                       <a key={i} href={`${API}/api/files/${detail.company_id}/${att.filename||att}`} target="_blank" rel="noopener noreferrer"
-                        style={{ display:'flex',alignItems:'center',gap:6,padding:'6px 10px',background:'rgba(79,70,229,0.06)',borderRadius:8,fontSize:11,color:'#4f46e5',fontWeight:600,textDecoration:'none' }}>
-                        <Paperclip style={{ width:12,height:12 }} />
-                        {att.original_name||att.filename||`File ${i+1}`}
+                        style={{ display:'flex',alignItems:'center',gap:5,padding:'5px 10px',background:'rgba(79,70,229,0.06)',borderRadius:8,fontSize:11,color:'#4f46e5',fontWeight:600,textDecoration:'none' }}>
+                        <Paperclip style={{width:11,height:11}}/>{att.original_name||att.filename||`File ${i+1}`}
                       </a>
                     ))}
                   </div>
                 </div>
               )}
-
-              {/* Remarks */}
               {(entry.remarks||detail?.remarks) && (
-                <div style={{ padding:'10px 12px',background:'#f8fafc',borderRadius:10,borderLeft:'3px solid #cbd5e1' }}>
+                <div style={{ padding:'9px 12px',background:'#f8fafc',borderRadius:10,borderLeft:'3px solid #cbd5e1' }}>
                   <p style={{ fontSize:9,fontWeight:700,color:'#94a3b8',margin:'0 0 2px',textTransform:'uppercase' }}>Remarks</p>
                   <p style={{ fontSize:12,color:'#475569',margin:0 }}>{entry.remarks||detail?.remarks}</p>
                 </div>
@@ -284,61 +288,103 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
         </div>
 
         {/* ── Footer: Timer + Actions ── */}
-        <div style={{ padding:'16px 24px', background:'#f8fafc', borderTop:'1px solid #e2e8f0' }}>
-          {/* Timer progress bar */}
+        <div style={{ padding:'14px 22px', background:'#f8fafc', borderTop:'1px solid #e2e8f0' }}>
+          {/* Timer */}
           {secondsLeft > 0 ? (
-            <div style={{ marginBottom:14 }}>
-              <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6 }}>
-                <div style={{ display:'flex',alignItems:'center',gap:6,fontSize:12,fontWeight:700,color:'#d97706' }}>
-                  <Timer style={{ width:14,height:14 }} />
-                  Minimum review time: {secondsLeft}s remaining
+            <div style={{ marginBottom:12 }}>
+              <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:5 }}>
+                <div style={{ display:'flex',alignItems:'center',gap:5,fontSize:11,fontWeight:700,color:'#d97706' }}>
+                  <Timer style={{width:13,height:13}}/> Review time: {secondsLeft}s remaining
                 </div>
-                <span style={{ fontSize:11,color:'#94a3b8' }}>{progressPct}% reviewed</span>
+                <span style={{ fontSize:10,color:'#94a3b8' }}>{progressPct}% done</span>
               </div>
-              <div style={{ height:6,background:'#e2e8f0',borderRadius:3,overflow:'hidden' }}>
-                <div style={{ height:'100%',width:`${progressPct}%`,background:'linear-gradient(90deg,#f97316,#eab308)',borderRadius:3,transition:'width 1s linear' }} />
+              <div style={{ height:5,background:'#e2e8f0',borderRadius:3,overflow:'hidden' }}>
+                <div style={{ height:'100%',width:`${progressPct}%`,background:'linear-gradient(90deg,#f97316,#eab308)',borderRadius:3,transition:'width 1s linear' }}/>
               </div>
-              <p style={{ fontSize:10,color:'#94a3b8',margin:'4px 0 0' }}>Please review all details carefully. Verify button enables after 30 seconds.</p>
             </div>
           ) : (
-            <div style={{ display:'flex',alignItems:'center',gap:6,marginBottom:12,padding:'8px 12px',background:'rgba(5,150,105,0.08)',borderRadius:8 }}>
-              <CheckCircle style={{ width:14,height:14,color:'#059669' }} />
-              <span style={{ fontSize:12,fontWeight:700,color:'#059669' }}>Review complete — you may now verify</span>
+            <div style={{ display:'flex',alignItems:'center',gap:5,marginBottom:10,padding:'6px 10px',background:'rgba(5,150,105,0.08)',borderRadius:7 }}>
+              <CheckCircle style={{width:13,height:13,color:'#059669'}}/><span style={{ fontSize:11,fontWeight:700,color:'#059669' }}>Review complete — actions unlocked</span>
             </div>
           )}
 
-          {/* Comment */}
-          {(rejectMode || canVerify) && (
+          {/* Comment / Reason field */}
+          {(actionMode || canVerify) && (
             <Textarea value={comment} onChange={e => setComment(e.target.value)}
-              placeholder={rejectMode ? "Reason for rejection (required)..." : "Add a verification note (optional)..."}
-              rows={2} className="mb-3" data-testid="verify-comment"
-              style={{ fontSize:12 }} />
+              placeholder={
+                actionMode === 'reject' ? 'Reason for rejection (required)...' :
+                actionMode === 'flag'   ? 'Reason for flagging (required, will be shown to senior)...' :
+                'Add a verification note (optional)...'
+              }
+              rows={2} className="mb-3" data-testid="verify-comment" style={{ fontSize:12 }} />
           )}
 
-          <div style={{ display:'flex',gap:10 }}>
-            <Button variant="outline" onClick={onClose} style={{ flex:1 }}>Close</Button>
-            <Button
-              variant="outline"
+          {/* 5 Action buttons */}
+          <div style={{ display:'flex',gap:8,flexWrap:'wrap' }}>
+            {/* Close */}
+            <button onClick={onClose} style={{ flex:'0 0 auto',height:38,padding:'0 16px',borderRadius:9,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,color:'#64748b',cursor:'pointer' }}>
+              Close
+            </button>
+
+            {/* Edit — navigate to edit page */}
+            {editUrl && (
+              <button onClick={() => { onClose(); navigate(editUrl); }}
+                data-testid="edit-btn"
+                style={{ flex:'1 1 auto',height:38,padding:'0 14px',borderRadius:9,border:'1.5px solid rgba(79,70,229,0.3)',background:'rgba(79,70,229,0.06)',fontSize:12,fontWeight:700,color:'#4f46e5',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:5 }}>
+                <Edit3 style={{width:13,height:13}}/>Edit
+              </button>
+            )}
+
+            {/* Tag for Review */}
+            <button
+              disabled={verifying}
+              onClick={() => {
+                if (actionMode !== 'flag') { setActionMode('flag'); setComment(''); }
+                else if (comment.trim()) handleAction('flagged');
+                else toast.error('Add a reason before flagging');
+              }}
+              data-testid="flag-btn"
+              style={{ flex:'1 1 auto',height:38,padding:'0 14px',borderRadius:9,
+                border:'1.5px solid rgba(245,158,11,0.4)',
+                background: actionMode==='flag' ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.06)',
+                fontSize:12,fontWeight:700,color:'#d97706',cursor:'pointer',
+                display:'flex',alignItems:'center',justifyContent:'center',gap:5 }}>
+              <Flag style={{width:13,height:13}}/>
+              {actionMode==='flag' && comment.trim() ? 'Confirm Flag' : 'Tag for Review'}
+            </button>
+
+            {/* Reject */}
+            <button
               disabled={!canVerify || verifying}
-              onClick={() => { setRejectMode(true); if (rejectMode && comment.trim()) handleAction('rejected'); }}
-              style={{ flex:1, color:'#e11d48', borderColor:'#fecaca',
-                opacity: canVerify ? 1 : 0.4, cursor: canVerify ? 'pointer' : 'not-allowed' }}
-              data-testid="reject-btn">
-              <XCircle style={{ width:14,height:14,marginRight:4 }} />
-              {rejectMode && comment.trim() ? 'Confirm Reject' : 'Reject'}
-            </Button>
-            <Button
-              disabled={!canVerify || verifying || (rejectMode && !comment.trim())}
+              onClick={() => {
+                if (actionMode !== 'reject') { setActionMode('reject'); setComment(''); }
+                else if (comment.trim()) handleAction('rejected');
+                else toast.error('Add rejection reason');
+              }}
+              data-testid="reject-btn"
+              style={{ flex:'1 1 auto',height:38,padding:'0 14px',borderRadius:9,
+                border:'1.5px solid rgba(225,29,72,0.3)',
+                background: actionMode==='reject' ? 'rgba(225,29,72,0.1)' : 'rgba(225,29,72,0.05)',
+                fontSize:12,fontWeight:700,color:'#e11d48',cursor: canVerify?'pointer':'not-allowed',
+                opacity: canVerify?1:0.4,
+                display:'flex',alignItems:'center',justifyContent:'center',gap:5 }}>
+              <XCircle style={{width:13,height:13}}/>
+              {actionMode==='reject' && comment.trim() ? 'Confirm Reject' : 'Reject'}
+            </button>
+
+            {/* Verify */}
+            <button
+              disabled={!canVerify || verifying || actionMode === 'reject' || actionMode === 'flag'}
               onClick={() => handleAction('checked')}
-              style={{ flex:2, background: canVerify ? 'linear-gradient(135deg,#059669,#047857)' : '#94a3b8',
-                color:'#fff', border:'none', opacity: canVerify ? 1 : 0.4,
-                cursor: canVerify ? 'pointer' : 'not-allowed' }}
-              data-testid="approve-btn">
-              {verifying
-                ? <Loader2 style={{ width:14,height:14,animation:'spin 1s linear infinite' }} />
-                : <><CheckCircle style={{ width:14,height:14,marginRight:4 }} />Verify</>
-              }
-            </Button>
+              data-testid="approve-btn"
+              style={{ flex:'2 1 auto',height:38,padding:'0 14px',borderRadius:9,border:'none',
+                background: canVerify && !actionMode ? 'linear-gradient(135deg,#059669,#047857)' : '#94a3b8',
+                fontSize:12,fontWeight:700,color:'#fff',
+                cursor: canVerify && !actionMode ? 'pointer' : 'not-allowed',
+                opacity: canVerify && !actionMode ? 1 : 0.4,
+                display:'flex',alignItems:'center',justifyContent:'center',gap:5 }}>
+              {verifying ? <Loader2 style={{width:13,height:13,animation:'spin 1s linear infinite'}}/> : <><CheckCircle style={{width:13,height:13}}/>Verify</>}
+            </button>
           </div>
         </div>
       </DialogContent>
