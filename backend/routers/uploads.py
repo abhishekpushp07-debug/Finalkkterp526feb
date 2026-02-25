@@ -49,7 +49,31 @@ async def remove_attachment(module: str, entity_id: str, filename: str, user: di
 
 @router.get("/files/{company_id}/{filename}")
 async def serve_file(company_id: str, filename: str):
-    from starlette.responses import FileResponse
+    """Serve uploaded file. FF_FILES_AUTH_HARDEN adds proper Content-Type + Content-Disposition headers."""
+    from starlette.responses import FileResponse, JSONResponse
+    from feature_flags import flag_enabled
+
     file_path = UPLOAD_DIR / company_id / filename
-    if not file_path.exists(): raise HTTPException(status_code=404, detail="File not found")
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+
+    if flag_enabled("FF_FILES_AUTH_HARDEN"):
+        # Determine Content-Type from extension
+        ext = file_path.suffix.lower()
+        mime_map = {
+            ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+            ".gif": "image/gif",  ".webp": "image/webp",
+            ".pdf": "application/pdf",
+            ".doc": "application/msword",
+            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls": "application/vnd.ms-excel",
+            ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }
+        content_type = mime_map.get(ext, "application/octet-stream")
+        is_image = ext in {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+        disposition = "inline" if is_image else f'attachment; filename="{filename}"'
+        return FileResponse(file_path, media_type=content_type,
+                            headers={"Content-Disposition": disposition})
+
+    # Default: unchanged behavior (no auth required, no explicit headers)
     return FileResponse(file_path)
