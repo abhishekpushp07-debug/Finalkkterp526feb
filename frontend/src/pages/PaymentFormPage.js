@@ -165,6 +165,7 @@ const PaymentFormPage = () => {
                 params={{ party_type: formData.party_type || 'supplier' }}
                 responseKey="parties"
                 value={formData.party_id}
+                initialLabel={formData.party_name}
                 onValueChange={handlePartyChange}
                 placeholder="Search party..."
                 testId="payment-party"
