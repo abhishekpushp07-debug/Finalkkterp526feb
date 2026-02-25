@@ -292,9 +292,9 @@ const BillsPage = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', fontSize: 11, color: '#64748b' }}>
                   <span>Showing {(pagination.page-1)*pagination.limit+1}–{Math.min(pagination.page*pagination.limit, pagination.total)} of {pagination.total}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => setPagination(p => ({...p, page: p.page-1}))}><ChevronLeft className="w-4 h-4" /></Button>
+                    <Button size="sm" variant="outline" disabled={pagination.page===1} onClick={() => { setNextCursor(null); setPagination(p => ({...p, page: p.page-1})); }}><ChevronLeft className="w-4 h-4" /></Button>
                     <span style={{ fontWeight: 700 }}>Page {pagination.page}/{pagination.pages}</span>
-                    <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => setPagination(p => ({...p, page: p.page+1}))}><ChevronRight className="w-4 h-4" /></Button>
+                    <Button size="sm" variant="outline" disabled={pagination.page===pagination.pages} onClick={() => { if (nextCursor?.cursor_date) { setPagination(p => ({...p, page: p.page+1})); loadBills(true); } else { setPagination(p => ({...p, page: p.page+1})); } }}><ChevronRight className="w-4 h-4" /></Button>
                   </div>
                 </div>
               )}
