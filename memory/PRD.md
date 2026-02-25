@@ -126,12 +126,20 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 
 ## Prioritized Backlog
 
-### P1
-- Report Migration to MongoDB Aggregation: **IN PROGRESS**
-  - 11 pipelines created and enabled in SHADOW mode (safe background testing)
-  - 12 more reports need pipeline implementation
-  - Use `/ceo/reports` to monitor shadow metrics and gate status
-  - Enable `on` mode only after 100+ runs with 0 diffs
+### P1 - COMPLETED
+- Report Migration to MongoDB Aggregation: **DONE**
+  - All 23 pipelines created and enabled in SHADOW mode
+  - Monitor at `/ceo/reports` for shadow metrics and gate status
+  - When report shows "Gate Ready" (100+ runs, 0 diffs), enable `on` mode in feature_flags.py
+- Advanced Company Search/Filtering: **DONE**
+  - Health score range (min/max)
+  - Activity filters (active within X days, inactive > X days)
+  - Outstanding amount range
+  - Module usage filter (bills, payments, challans)
+  - Sort by (health_score, outstanding, bills, payments, last_activity, created_at) + asc/desc
+- Database Indexing: **DONE**
+  - 65 total indexes (55 existing, 10 new for CEO collections)
+  - Indexes for ceo_audit_logs, ceo_broadcasts, ceo_support_tickets
 
 ### P2
 - Saved Filters/Views feature
