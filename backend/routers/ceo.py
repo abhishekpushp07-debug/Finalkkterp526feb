@@ -406,8 +406,25 @@ async def ceo_companies(
             "outstanding":   outstanding,
         })
 
-    # Sort by health score desc, then by last_active
-    cards.sort(key=lambda x: (-x["health_score"], x["inactive_days"]))
+    # Dynamic sorting
+    sort_key = sort_by or "health_score"
+    reverse = (sort_order or "desc").lower() != "asc"
+    
+    if sort_key == "health_score":
+        cards.sort(key=lambda x: (x["health_score"], -x["inactive_days"]), reverse=reverse)
+    elif sort_key == "outstanding":
+        cards.sort(key=lambda x: abs(x["outstanding"]), reverse=reverse)
+    elif sort_key == "last_activity":
+        cards.sort(key=lambda x: x.get("last_active") or "", reverse=reverse)
+    elif sort_key == "created_at":
+        cards.sort(key=lambda x: x.get("created_at") or "", reverse=reverse)
+    elif sort_key == "bills":
+        cards.sort(key=lambda x: x.get("bills_value", 0), reverse=reverse)
+    elif sort_key == "payments":
+        cards.sort(key=lambda x: x.get("payments_value", 0), reverse=reverse)
+    else:
+        # Default: health score desc, then by inactive days
+        cards.sort(key=lambda x: (-x["health_score"], x["inactive_days"]))
 
     # Cursor pagination
     if cursor_id:
@@ -417,8 +434,24 @@ async def ceo_companies(
     page      = cards[:limit]
     next_cur  = cards[limit]["company_id"] if len(cards) > limit else None
 
-    return {"companies": page, "total": len(cards), "next_cursor": next_cur,
-            "status_filter": _status}
+    return {
+        "companies": page,
+        "total": len(cards),
+        "next_cursor": next_cur,
+        "status_filter": _status,
+        "filters_applied": {
+            "search": search,
+            "health_min": health_min,
+            "health_max": health_max,
+            "inactive_days": inactive_days,
+            "active_within_days": active_within_days,
+            "outstanding_min": outstanding_min,
+            "outstanding_max": outstanding_max,
+            "module_filter": module_filter,
+            "sort_by": sort_key,
+            "sort_order": "desc" if reverse else "asc",
+        }
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────
