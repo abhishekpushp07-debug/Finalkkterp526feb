@@ -336,18 +336,22 @@ async def ceo_company_kpis(
 
     outstanding = round((bills.get("total",0) or 0) - (payments.get("total",0) or 0), 2)
 
-    # Top parties by bill value
+    # Top parties by bill value — BATCH lookup (N+1 fix)
     top_parties = await db.bills.aggregate([
         {"$match": {"company_id": company_id}},
         {"$group": {"_id": "$party_id", "name": {"$first":"$party_name"}, "total":{"$sum":{"$ifNull":["$grand_total","$total_amount"]}}}},
         {"$sort": {"total": -1}}, {"$limit": 5},
         {"$project": {"_id":0,"party_id":"$_id","name":1,"total":1}},
     ]).to_list(5)
-    # Resolve party names
-    for tp in top_parties:
-        if not tp.get("name"):
-            p = await db.parties.find_one({"id": tp["party_id"]}, {"_id":0,"name":1})
-            if p: tp["name"] = p["name"]
+
+    # Batch-resolve missing party names via single $in query (NOT per-item find_one)
+    missing_ids = [tp["party_id"] for tp in top_parties if not tp.get("name") and tp.get("party_id")]
+    if missing_ids:
+        party_map = {p["id"]: p["name"] for p in
+                     await db.parties.find({"id": {"$in": missing_ids}}, {"_id":0,"id":1,"name":1}).to_list(20)}
+        for tp in top_parties:
+            if not tp.get("name") and tp.get("party_id") in party_map:
+                tp["name"] = party_map[tp["party_id"]]
 
     return {
         "company_id":   company_id,
