@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
+from feature_flags import flag_enabled
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
 
