@@ -38,6 +38,13 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Input value display: `String(value ?? '')` prevents hiding real 0s
 - Testing: 100% pass — all values preserved correctly on edit
 
+### Remarks/Quick Note Visibility — Complete (Feb 2026)
+- Moved "Remarks" from bottom to TOP of Bill/Challan/Payment forms (inside Details card, before line items)
+- Renamed to "Quick Note" with hint: "dikhega list mein, click ke bina"
+- List: MessageSquare icon + slate-500 (was barely-visible italic gray)
+- Ledger: inline SVG speech bubble icon + slate-600 text
+- Testing: iteration_40, 100% PASS (8/8)
+
 ### P01 Phase Testing — Complete (Feb 2026)
 - **run_P01.py** script created: 55 endpoints tested, 49 PASS, 5 SKIP_DESTRUCTIVE, 1 BLOCKED_BY_INFRA, 0 FAIL
 - Budget bootstrap chain: POST recalculate → GET monthly → PATCH +1 → REVERT = all 200
