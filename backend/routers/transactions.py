@@ -261,7 +261,11 @@ async def convert_challan_to_bill(challan_id: str, user: dict = Depends(require_
 # ═══ BILLS ═══
 
 @router.get("/bills")
-async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = None, bill_type: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("bill_view"))):
+async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = None, bill_type: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
+                    # Cursor pagination (Fix 5): pass last_date + last_id from previous page → skips skip() entirely
+                    cursor_date: Optional[str] = None,   # last bill_date from previous page
+                    cursor_id:   Optional[str] = None,   # last _id from previous page
+                    user: dict = Depends(require_permission("bill_view"))):
     query = {"company_id": user["company_id"]}
     if site_id:
         ids = [s.strip() for s in site_id.split(",") if s.strip()]
