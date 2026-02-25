@@ -21,6 +21,7 @@ export const SmartItemSelector = ({
   categoryId,
   supplierId,
   siteId,
+  initialLabel = '',   // Used when value is pre-set (edit mode) but item not in search results
   placeholder = "Search items...",
   disabled = false,
   className
@@ -39,8 +40,12 @@ export const SmartItemSelector = ({
       // Try to find from already loaded items
       const found = items.find(i => i.id === value);
       if (found) setSelectedItem(found);
+      // else: will use initialLabel as fallback display (see render below)
     }
   }, [value, items, selectedItem]);
+
+  // Synthetic display item — uses initialLabel in edit mode when real item not loaded yet
+  const displayItem = selectedItem || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   // Search items
   const searchItems = useCallback(async (query) => {
