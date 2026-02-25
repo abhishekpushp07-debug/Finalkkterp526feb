@@ -5,7 +5,7 @@ Generated: 2026-02-25 11:24 IST
 ==========================
 
 == 1. TEST ENVIRONMENT FACTS ==
-backend_base_url: https://erp-icon-refresh.preview.emergentagent.com
+backend_base_url: https://dashboard-kpi-suite.preview.emergentagent.com
 test_company_code: 5524
 test_phone: 7004186276
 token_ok: true
@@ -42,7 +42,7 @@ Rules:
   bill    → GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2          → 200  attachments=[]
   challan → GET /api/challans/04fe0f48-5384-4ffc-8095-1b6671729ae6    → 200  attachments=[]
   payment → GET /api/payments/f09b2be9-0a79-441d-864e-915a25e9769a    → 200  attachments=[]
-  ledger  → GET /api/bills?bill_no=BILL00001/2025-26 → 200  resolved_id=0afc2ad1-5700-484d-9bab-06bdf244faf2
+  ledger  → GET /api/bills?bill_no=BILL00001/2025-26 → 200  resolved_id=dashboard-kpi-suite
 
 == 5. LEDGER LINKABILITY (KEY FINDING) ==
 entity_id PRESENT in ledger entries: FALSE

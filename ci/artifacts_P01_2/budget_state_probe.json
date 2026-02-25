@@ -10,7 +10,7 @@
     "explanation": "API filters rows with budget_amount=0 from response. Rows may exist in DB."
   },
   "recalculate": {
-    "endpoint": "POST /api/budget/recalculate?month=2026-02-01&site_id=43d5fc82-fb94-4875-82f9-84c48405d02a",
+    "endpoint": "POST /api/budget/recalculate?month=2026-02-01&site_id=dashboard-kpi-suite",
     "status": 200,
     "updated_rows": 6
   },

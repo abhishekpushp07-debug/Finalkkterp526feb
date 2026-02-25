@@ -115,7 +115,7 @@
     "company_code": "5524",
     "phone": "7004186276"
   },
-  "seed_data_creation": "No new seed data. Used existing bill_id=0afc2ad1-5700-484d-9bab-06bdf244faf2 (Iron, 1000 qty, Sunny) and challan_id=04fe0f48-5384-4ffc-8095-1b6671729ae6 (Iron, 1 qty, Sunny). Note: calling /open stamped first_opened_at on both entries, so timer has expired in current state.",
+  "seed_data_creation": "No new seed data. Used existing bill_id=dashboard-kpi-suite (Iron, 1000 qty, Sunny) and challan_id=dashboard-kpi-suite (Iron, 1 qty, Sunny). Note: calling /open stamped first_opened_at on both entries, so timer has expired in current state.",
   "retest_needed": false,
   "should_main_agent_self_test": false,
   "context_for_next_testing_agent": "All 3 fix areas fully working: (1) Timer 45s — backend enforces 45s, frontend MIN_REVIEW_SECONDS=45, header now shows 45s. To see live 45s countdown, first_opened_at needs to be reset on test entries via DB (no reset API endpoint). (2) Bill edit — SmartItemSelector initialLabel fix works, Iron and Sunny are pre-populated. (3) Challan edit — was crashing with selectedSite.name crash, fixed. Now fully loads existing challan data. Critical bugs in ChallanFormPage.js were fixed in this iteration. Backend comment at line 588 still says '30-second timer' — stale comment only, no functional impact.",

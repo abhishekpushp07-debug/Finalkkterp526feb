@@ -261,7 +261,7 @@ Budget depends on bills/expenses existing for auto-values to populate.
 
 ### 7.1 Recalculate (always call before budget testing)
 ```http
-POST /api/budget/recalculate?month=2025-04-01&site_id=43d5fc82-fb94-4875-82f9-84c48405d02a
+POST /api/budget/recalculate?month=2025-04-01&site_id=dashboard-kpi-suite
 ```
 
 ### 7.2 Get rows (will show 0 if budget_amount=0 — this is normal)

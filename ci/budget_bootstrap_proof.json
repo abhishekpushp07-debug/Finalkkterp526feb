@@ -12,7 +12,7 @@
     {
       "step": 1,
       "action": "POST /api/budget/recalculate",
-      "params": "month=2026-02-01&site_id=43d5fc82-fb94-4875-82f9-84c48405d02a",
+      "params": "month=2026-02-01&site_id=dashboard-kpi-suite",
       "http_status": 200,
       "duration_ms": 223,
       "response": {"success": true, "updated_rows": 6},
