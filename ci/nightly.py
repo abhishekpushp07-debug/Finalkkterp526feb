@@ -571,6 +571,32 @@ def main():
     except Exception as e:
         print(f"  Rebuild warning: {e}")
 
+    # N0c2: CEO archived company auto-delete (90-day retention enforcement)
+    print("\n[N0c2] CEO Archive Auto-Delete (90-day check)...")
+    try:
+        auto_del = subprocess.run(
+            ["python3", "-c",
+             "import asyncio,os,sys,json; sys.path.insert(0,'/app/backend');"
+             "from dotenv import load_dotenv; load_dotenv('/app/backend/.env');"
+             "import motor.motor_asyncio;"
+             "from datetime import datetime,timezone;"
+             "async def r():"
+             "  cli=motor.motor_asyncio.AsyncIOMotorClient(os.environ['MONGO_URL']);"
+             "  db=cli[os.environ['DB_NAME']];"
+             "  now=datetime.now(timezone.utc).isoformat();"
+             "  ready=await db.companies.find({'ceo_status':'archived','ceo_auto_delete_at':{'$lte':now}},{'_id':0,'id':1}).to_list(100);"
+             "  print(f'Due for auto-delete: {len(ready)}');"
+             "  cli.close();"
+             "asyncio.run(r())"
+            ],
+            capture_output=True, text=True, timeout=30
+        )
+        print(f"  {auto_del.stdout.strip() or 'No archived companies due'}")
+    except Exception as e:
+        print(f"  Auto-delete warning: {e}")
+
+
+
     # N0d: Report parity check (Phase R2 — baseline stability)
     print("\n[N0d] Report Parity Check (R2 baseline)...")
     try:
