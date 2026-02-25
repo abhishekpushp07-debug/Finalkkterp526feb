@@ -342,6 +342,7 @@ const ChallanFormPage = () => {
                     <Label>Item *</Label>
                     <SmartItemSelector
                       value={line.item_id}
+                      initialLabel={line.item_name}
                       onChange={(id) => handleLineChange(index, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(index, item)}
                       supplierId={formData.party_id}
