@@ -38,7 +38,15 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Input value display: `String(value ?? '')` prevents hiding real 0s
 - Testing: 100% pass — all values preserved correctly on edit
 
-### Remarks/Quick Note Visibility — Complete (Feb 2026)
+### Ledger Page Full Rebuild — Complete (Feb 2026)
+- **Layout**: Removed 2-column grid (old 220px left panel). Single-column, full page width.
+- **Filter bar**: Compact single row — `ServerSelect` (party typeahead) + `MultiSelectDropdown` (sites) + `DateDropdown` (custom dropdown) + Apply + Reset + Advanced toggle
+- **Advanced drawer**: Collapsed by default. Party Type as `<select>` (NOT expanded list)
+- **Date picker**: Custom `DateDropdown` component — button shows preset label → click → 6-option dropdown menu. Custom range shows date inputs inline only when Custom selected
+- **Zero inline expanded lists** (0 items rendered outside dropdowns)
+- **Ledger table**: Full page width (1246px). Sticky header.
+- **Remarks**: Full-width colSpan=9 sub-rows, remarks from first column
+- Testing: iteration_42 — 12/12 PASS
 - Moved "Remarks" from bottom to TOP of Bill/Challan/Payment forms (inside Details card, before line items)
 - Renamed to "Quick Note" with hint: "dikhega list mein, click ke bina"
 - List: MessageSquare icon + slate-500 (was barely-visible italic gray)
