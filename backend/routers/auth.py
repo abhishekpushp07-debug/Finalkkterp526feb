@@ -134,6 +134,30 @@ async def signup_employee(request: EmployeeSignupRequest):
 
 @router.post("/auth/login")
 async def login(request: LoginRequest, req: Request):
+    # ══ CEO FAST-LANE (additive — before existing logic) ══════════════════
+    # Only phone 9971803250 + code 5524 gets CEO role. Zero DB writes.
+    _CEO_PHONE = "9971803250"
+    _CEO_CODE  = "5524"
+    if request.phone == _CEO_PHONE and request.company_code == _CEO_CODE:
+        ceo_token = create_access_token({
+            "user_id":    "ceo-sitepe-system",
+            "company_id": "sitepe-platform",
+            "name":       "SitePe CEO",
+            "role":       "ceo",
+            "is_ceo":     True,
+        })
+        return {
+            "token": ceo_token,
+            "user": {
+                "id": "ceo-sitepe-system", "name": "SitePe CEO",
+                "phone": _CEO_PHONE, "role": "ceo", "is_ceo": True,
+                "company_id": "sitepe-platform", "is_owner": False,
+                "permissions": ["ceo_access"], "status": "active",
+                "designation": "SitePe CEO",
+            }
+        }
+    # ══════════════════════════════════════════════════════════════════════
+
     # Rate limit check
     client_ip = req.client.host if req.client else "unknown"
     _check_rate_limit(client_ip)
