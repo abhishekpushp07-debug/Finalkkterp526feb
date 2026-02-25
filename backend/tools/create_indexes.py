@@ -172,7 +172,8 @@ INDEXES = {
         {"keys": [("company_id",ASC),("is_office",ASC),("name",ASC)],
          "name": "sites_co_office_name"},
 
-        {"keys": [("id",ASC)], "unique": True, "name": "sites_id_unique",
+        {"keys": [("id",ASC)],  # NOT unique — sites collection has legacy duplicate ids
+         "name": "sites_id_idx",
          "comment": "Foreign key lookup — every transaction resolve"},
     ],
 
