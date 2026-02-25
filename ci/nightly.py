@@ -571,6 +571,22 @@ def main():
     except Exception as e:
         print(f"  Rebuild warning: {e}")
 
+    # N0d: Report parity check (Phase R2 — baseline stability)
+    print("\n[N0d] Report Parity Check (R2 baseline)...")
+    try:
+        parity_r = subprocess.run(
+            ["python", "/app/ci/report_migration/parity_runner.py", "--mode", "shadow"],
+            capture_output=True, text=True, timeout=120
+        )
+        matches = parity_r.stdout.count("✅ MATCH")
+        mismatches = parity_r.stdout.count("❌ MISMATCH")
+        status_str = "✅ stable" if mismatches == 0 else f"❌ {mismatches} mismatches"
+        print(f"  Report parity: {matches}/{matches+mismatches} match — {status_str}")
+        all_results.append({"name": "REPORT PARITY (R2 baseline)", "pass": mismatches == 0,
+                            "detail": f"{matches} match, {mismatches} mismatch"})
+    except Exception as e:
+        print(f"  Parity warning: {e}")
+
     # Login
     print("\n[AUTH] Logging in...")
     token = get_token()
