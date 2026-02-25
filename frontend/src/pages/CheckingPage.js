@@ -396,6 +396,7 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
 const CheckingPage = () => {
   const { hasPermission } = useAuth();
   const { sites } = useSite();
+  const navigate = useNavigate();
   const [entries,         setEntries]         = useState([]);
   const [filteredEntries, setFilteredEntries] = useState([]);
   const [loading,         setLoading]         = useState(true);
