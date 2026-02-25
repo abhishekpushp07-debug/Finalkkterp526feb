@@ -414,9 +414,9 @@ const CheckingPage = () => {
 
   useEffect(() => {
     let r = [...entries];
-    // View mode filter
+    // View mode filter — strict separation
     if (viewMode === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
-    else r = r.filter(e => e.checked_status !== 'flagged' || viewMode === 'all');
+    else r = r.filter(e => e.checked_status === 'unchecked'); // All Pending = strictly unchecked only
     // Other filters
     if (siteFilter.length) r = r.filter(e => siteFilter.includes(e.site_id));
     if (searchQuery) {
