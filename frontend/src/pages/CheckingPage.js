@@ -127,20 +127,244 @@ const GenericDetail = ({ detail }) => (
   </div>
 );
 
-// ── Verify Popup (Issue 3 — beautiful + detailed) ─────────────────────────
+// ── Verify Popup — instant header, skeleton loading for detail ────────────
 const VerifyPopup = ({ entry, onClose, onVerified }) => {
   const navigate = useNavigate();
-  const [detail, setDetail]       = useState(null);
+  const [detail, setDetail]           = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(true);
-  const [secondsLeft, setSecondsLeft]     = useState(MIN_REVIEW_SECONDS);
-  const [comment, setComment]     = useState('');
-  const [verifying, setVerifying] = useState(false);
-  const [actionMode, setActionMode] = useState(null); // null | 'reject' | 'flag'
-  const timerRef = useRef(null);
-  const cfg = getModuleCfg(entry._module);
-  const Icon = cfg.icon;
+  const [secondsLeft, setSecondsLeft] = useState(null); // null = waiting for /open
+  const [comment, setComment]         = useState('');
+  const [verifying, setVerifying]     = useState(false);
+  const [actionMode, setActionMode]   = useState(null);
+  const timerRef   = useRef(null);
+  const startedRef = useRef(false);
+  const cfg    = getModuleCfg(entry._module);
+  const Icon   = cfg.icon;
   const entryNo = entry.challan_no||entry.bill_no||entry.payment_no||entry.expense_no||entry.receipt_no||'-';
   const amount  = entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
+
+  // Edit routes
+  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, govt_receipts:`/receipts/${entry.id}/edit` };
+  const editUrl = editRoutes[entry._module];
+
+  // On mount: parallel — (1) call /open for timer, (2) fetch detail
+  useEffect(() => {
+    let mounted = true;
+
+    // (1) /open — get remaining seconds
+    checkingAPI.openEntry(entry._module, entry.id)
+      .then(r => { if (mounted) setSecondsLeft(r.data?.remaining_seconds ?? 0); })
+      .catch(() => { if (mounted) setSecondsLeft(0); });
+
+    // (2) detail fetch
+    const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
+    const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt' };
+    const mod = modMap[entry._module];
+    if (mod) {
+      api.get(`/api/${mod}/${entry.id}`)
+        .then(r => { if (mounted) setDetail(r.data?.[detailKey[entry._module]] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data?.receipt || r.data || {}); })
+        .catch(() => { if (mounted) setDetail({}); })
+        .finally(() => { if (mounted) setLoadingDetail(false); });
+    } else { setLoadingDetail(false); }
+
+    return () => { mounted = false; clearInterval(timerRef.current); };
+  }, []); // eslint-disable-line
+
+  // Start countdown ONLY once secondsLeft is known from /open
+  useEffect(() => {
+    if (secondsLeft === null || startedRef.current) return;
+    if (secondsLeft <= 0) return; // already done — no timer needed
+    startedRef.current = true;
+    timerRef.current = setInterval(() => {
+      setSecondsLeft(s => {
+        if (s === null || s <= 1) { clearInterval(timerRef.current); return 0; }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timerRef.current);
+  }, [secondsLeft]); // eslint-disable-line
+
+  const handleAction = async (status) => {
+    const sl = secondsLeft ?? 0;
+    if ((status === 'checked' || status === 'rejected') && sl > 0) {
+      toast.error(`${sl} seconds remaining`); return;
+    }
+    if ((status === 'rejected' || status === 'flagged') && !comment.trim()) {
+      toast.error('Please add a reason'); return;
+    }
+    setVerifying(true);
+    try {
+      await checkingAPI.verifyEntry(entry._module, entry.id, { checked_status: status, comment: comment||null });
+      const msgs = { checked:'Entry verified ✓', rejected:'Entry rejected', flagged:'Tagged for senior review' };
+      toast.success(msgs[status]);
+      onVerified();
+    } catch (e) {
+      const msg = e?.response?.data?.detail || 'Failed';
+      if (e?.response?.status === 429) {
+        const match = msg.match(/(\d+) seconds/);
+        if (match) { startedRef.current = false; setSecondsLeft(parseInt(match[1])); }
+      }
+      toast.error(msg);
+    } finally { setVerifying(false); }
+  };
+
+  const sl         = secondsLeft ?? MIN_REVIEW_SECONDS;
+  const canVerify  = secondsLeft !== null && secondsLeft === 0;
+  const progressPct = secondsLeft === null ? 0 : Math.round(((MIN_REVIEW_SECONDS - sl) / MIN_REVIEW_SECONDS) * 100);
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent style={{ maxWidth:660, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
+        <DialogTitle style={{ position:'absolute', width:1, height:1, overflow:'hidden', clip:'rect(0,0,0,0)', whiteSpace:'nowrap' }}>
+          Verify {cfg.label}: {entryNo}
+        </DialogTitle>
+
+        {/* ── HEADER — shows INSTANTLY from props, no API needed ── */}
+        <div style={{ background:cfg.accentBg, padding:'16px 20px', borderBottom:`2px solid ${cfg.color}22` }}>
+          <div style={{ display:'flex',alignItems:'center',gap:11,marginBottom:3 }}>
+            <div style={{ width:38,height:38,borderRadius:11,background:cfg.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
+              <Icon style={{ width:18,height:18,color:cfg.color }} />
+            </div>
+            <div style={{ flex:1,minWidth:0 }}>
+              <div style={{ display:'flex',alignItems:'center',gap:7,flexWrap:'wrap' }}>
+                <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
+                <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,
+                  background:'rgba(245,158,11,0.1)',color:'#d97706',textTransform:'uppercase' }}>
+                  {entry.checked_status==='flagged' ? 'Flagged — 2nd Opinion' : 'Pending Verification'}
+                </span>
+              </div>
+              <h2 style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:'2px 0 0' }} data-testid="popup-entry-no">{entryNo}</h2>
+            </div>
+            <div style={{ textAlign:'right',flexShrink:0 }}>
+              <p style={{ fontSize:9,fontWeight:700,color:'#94a3b8',margin:0 }}>Total</p>
+              <p style={{ fontSize:20,fontWeight:900,color:cfg.color,margin:0,letterSpacing:'-0.03em' }}>{formatCurrency(amount)}</p>
+            </div>
+          </div>
+          <div style={{ display:'flex',gap:12,flexWrap:'wrap' }}>
+            {entry.site_name  && <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><MapPin style={{width:10,height:10}}/>{entry.site_name}</div>}
+            {entry.party_name && <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><User style={{width:10,height:10}}/>{entry.party_name}</div>}
+            <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><Clock style={{width:10,height:10}}/>{formatDate(entry.created_at)}</div>
+          </div>
+          {entry.flag_reason && (
+            <div style={{ marginTop:7,padding:'6px 10px',background:'rgba(245,158,11,0.08)',borderRadius:8,borderLeft:'3px solid #f59e0b',display:'flex',gap:5 }}>
+              <Flag style={{ width:10,height:10,color:'#d97706',flexShrink:0,marginTop:2 }} />
+              <p style={{ fontSize:11,fontWeight:600,color:'#92400e',margin:0 }}>{entry.flag_reason}</p>
+            </div>
+          )}
+        </div>
+
+        {/* ── BODY — skeleton while loading, rich detail after ── */}
+        <div style={{ padding:'16px 20px', maxHeight:290, overflowY:'auto' }}>
+          {loadingDetail ? (
+            /* Skeleton rows — feels faster than a spinner */
+            <div style={{ display:'flex',flexDirection:'column',gap:8 }}>
+              <div style={{ height:11,background:'linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%)',borderRadius:6,width:'60%',animation:'shimmer 1.5s infinite' }} />
+              <div style={{ height:36,background:'#f8fafc',borderRadius:8,border:'1px solid #f1f5f9',padding:'8px 10px',display:'flex',gap:12 }}>
+                {['40%','15%','10%','15%','18%'].map((w,i)=>(
+                  <div key={i} style={{ height:'100%',background:'#e2e8f0',borderRadius:4,width:w,animation:'shimmer 1.5s infinite',animationDelay:`${i*0.1}s` }} />
+                ))}
+              </div>
+              {[1,2].map(i=>(
+                <div key={i} style={{ height:36,background:'#fff',borderRadius:8,border:'1px solid #f1f5f9',padding:'8px 10px',display:'flex',gap:12 }}>
+                  {['40%','15%','10%','15%','18%'].map((w,j)=>(
+                    <div key={j} style={{ height:'100%',background:'#f1f5f9',borderRadius:4,width:w,animation:'shimmer 1.5s infinite',animationDelay:`${(i+j)*0.08}s` }} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {(entry._module==='bills'||entry._module==='challans') && detail && <BillDetail detail={detail} />}
+              {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
+              {!['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
+              {detail?.attachments?.length > 0 && (
+                <div>
+                  <p style={{ fontSize:10,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6 }}>Attachments ({detail.attachments.length})</p>
+                  <div style={{ display:'flex',gap:6,flexWrap:'wrap' }}>
+                    {detail.attachments.map((att,i)=>(
+                      <a key={i} href={`${API}/api/files/${detail.company_id}/${att.filename||att}`} target="_blank" rel="noopener noreferrer"
+                        style={{ display:'flex',alignItems:'center',gap:5,padding:'5px 10px',background:'rgba(79,70,229,0.06)',borderRadius:8,fontSize:11,color:'#4f46e5',fontWeight:600,textDecoration:'none' }}>
+                        <Paperclip style={{width:10,height:10}}/>{att.original_name||att.filename||`File ${i+1}`}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {(entry.remarks||detail?.remarks) && (
+                <div style={{ padding:'8px 10px',background:'#f8fafc',borderRadius:9,borderLeft:'3px solid #cbd5e1' }}>
+                  <p style={{ fontSize:9,fontWeight:700,color:'#94a3b8',margin:'0 0 2px',textTransform:'uppercase' }}>Remarks</p>
+                  <p style={{ fontSize:12,color:'#475569',margin:0 }}>{entry.remarks||detail?.remarks}</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* ── FOOTER: Timer + Actions ── */}
+        <div style={{ padding:'12px 20px', background:'#f8fafc', borderTop:'1px solid #e2e8f0' }}>
+          {/* Timer */}
+          {secondsLeft === null ? (
+            <div style={{ height:32,marginBottom:10,display:'flex',alignItems:'center',gap:6,color:'#94a3b8',fontSize:11 }}>
+              <Loader2 style={{width:12,height:12,animation:'spin 1s linear infinite'}}/> Connecting...
+            </div>
+          ) : sl > 0 ? (
+            <div style={{ marginBottom:10 }}>
+              <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4 }}>
+                <div style={{ display:'flex',alignItems:'center',gap:5,fontSize:11,fontWeight:700,color:'#d97706' }}>
+                  <Timer style={{width:12,height:12}}/>{sl}s remaining — review carefully
+                </div>
+                <span style={{ fontSize:10,color:'#94a3b8' }}>{progressPct}%</span>
+              </div>
+              <div style={{ height:4,background:'#e2e8f0',borderRadius:3,overflow:'hidden' }}>
+                <div style={{ height:'100%',width:`${progressPct}%`,background:'linear-gradient(90deg,#f97316,#eab308)',borderRadius:3,transition:'width 1s linear' }}/>
+              </div>
+            </div>
+          ) : (
+            <div style={{ display:'flex',alignItems:'center',gap:5,marginBottom:10,padding:'6px 10px',background:'rgba(5,150,105,0.08)',borderRadius:7 }}>
+              <CheckCircle style={{width:12,height:12,color:'#059669'}}/><span style={{ fontSize:11,fontWeight:700,color:'#059669' }}>Review complete — actions unlocked</span>
+            </div>
+          )}
+
+          {(actionMode || canVerify) && (
+            <Textarea value={comment} onChange={e => setComment(e.target.value)}
+              placeholder={actionMode==='reject'?'Rejection reason (required)...':actionMode==='flag'?'Flag reason (required)...':'Verification note (optional)...'}
+              rows={2} className="mb-2" data-testid="verify-comment" style={{ fontSize:12 }} />
+          )}
+
+          <div style={{ display:'flex',gap:7 }}>
+            <button onClick={onClose} style={{ flex:'0 0 auto',height:36,padding:'0 14px',borderRadius:8,border:'1.5px solid #e2e8f0',background:'#fff',fontSize:12,fontWeight:600,color:'#64748b',cursor:'pointer' }}>Close</button>
+            {editUrl && (
+              <button onClick={() => { onClose(); navigate(editUrl); }} data-testid="edit-btn"
+                style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(79,70,229,0.3)',background:'rgba(79,70,229,0.06)',fontSize:12,fontWeight:700,color:'#4f46e5',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
+                <Edit3 style={{width:12,height:12}}/>Edit
+              </button>
+            )}
+            <button disabled={verifying}
+              onClick={() => { if(actionMode!=='flag'){setActionMode('flag');setComment('');}else if(comment.trim())handleAction('flagged');else toast.error('Add a reason'); }}
+              data-testid="flag-btn"
+              style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(245,158,11,0.4)',background:actionMode==='flag'?'rgba(245,158,11,0.12)':'rgba(245,158,11,0.06)',fontSize:12,fontWeight:700,color:'#d97706',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
+              <Flag style={{width:12,height:12}}/>{actionMode==='flag'&&comment.trim()?'Confirm Flag':'Tag for Review'}
+            </button>
+            <button disabled={!canVerify||verifying}
+              onClick={() => { if(actionMode!=='reject'){setActionMode('reject');setComment('');}else if(comment.trim())handleAction('rejected');else toast.error('Add reason'); }}
+              data-testid="reject-btn"
+              style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(225,29,72,0.3)',background:actionMode==='reject'?'rgba(225,29,72,0.1)':'rgba(225,29,72,0.05)',fontSize:12,fontWeight:700,color:'#e11d48',cursor:canVerify?'pointer':'not-allowed',opacity:canVerify?1:0.4,display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
+              <XCircle style={{width:12,height:12}}/>{actionMode==='reject'&&comment.trim()?'Confirm Reject':'Reject'}
+            </button>
+            <button disabled={!canVerify||verifying||!!actionMode}
+              onClick={() => handleAction('checked')} data-testid="approve-btn"
+              style={{ flex:'2 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'none',
+                background:canVerify&&!actionMode?'linear-gradient(135deg,#059669,#047857)':'#94a3b8',
+                fontSize:12,fontWeight:700,color:'#fff',cursor:canVerify&&!actionMode?'pointer':'not-allowed',opacity:canVerify&&!actionMode?1:0.4,
+                display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
+              {verifying?<Loader2 style={{width:12,height:12,animation:'spin 1s linear infinite'}}/>:<><CheckCircle style={{width:12,height:12}}/>Verify</>}
+            </button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
   // Edit page routing
   const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, govt_receipts:`/receipts/${entry.id}/edit` };
