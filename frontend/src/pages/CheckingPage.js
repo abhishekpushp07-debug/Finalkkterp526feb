@@ -473,6 +473,42 @@ const CheckingPage = () => {
           </div>
         </FloatCard>
 
+        {/* ── Tab bar: All Pending | 2nd Opinion ── */}
+        <div style={{ display:'flex', gap:0, background:'#fff', borderRadius:14, border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
+          {[
+            { key:'all',     label:'All Pending',
+              count: entries.filter(e => e.checked_status !== 'flagged').length,
+              color:'#e11d48', bg:'#fff1f2' },
+            { key:'flagged', label:'2nd Opinion',
+              count: entries.filter(e => e.checked_status === 'flagged').length,
+              color:'#d97706', bg:'#fffbeb', icon: Flag },
+          ].map(tab => {
+            const active = viewMode === tab.key;
+            return (
+              <button key={tab.key}
+                onClick={() => setViewMode(tab.key)}
+                data-testid={`tab-${tab.key}`}
+                style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:8, padding:'13px 16px',
+                  background: active ? tab.bg : 'transparent',
+                  border:'none', cursor:'pointer', transition:'all 0.15s',
+                  borderBottom: active ? `3px solid ${tab.color}` : '3px solid transparent' }}>
+                {tab.icon && <tab.icon style={{ width:14, height:14, color: active ? tab.color : '#94a3b8' }} />}
+                <span style={{ fontSize:13, fontWeight: active ? 800 : 600,
+                  color: active ? tab.color : '#64748b' }}>
+                  {tab.label}
+                </span>
+                {tab.count > 0 && (
+                  <span style={{ fontSize:10, fontWeight:800, padding:'2px 7px', borderRadius:20,
+                    background: active ? tab.color : '#e2e8f0',
+                    color: active ? '#fff' : '#64748b' }}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Filters */}
         <div style={{ background:'#fff',borderRadius:16,border:'1px solid #e2e8f0',padding:'14px 16px',boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
           <div style={{ display:'flex',flexWrap:'wrap',alignItems:'center',gap:10 }}>
