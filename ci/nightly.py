@@ -309,37 +309,32 @@ def job_budget_regression(token):
     })
 
     # --- 4. PATCH test with immediate rollback ---
-    # Get first row id from DB to test PATCH (safe: budget_amount only)
+    # Get first row id via subprocess (avoids event-loop conflicts in CI context)
     row_id = None
     original_budget = 0.0
     try:
-        env = {}
-        env_path = "/app/backend/.env"
-        if os.path.exists(env_path):
-            with open(env_path) as ef:
-                for line in ef:
-                    line = line.strip()
-                    if "=" in line and not line.startswith("#"):
-                        k, v = line.split("=", 1)
-                        env[k] = v
-        mongo_url = env.get("MONGO_URL", os.environ.get("MONGO_URL", ""))
-        db_name   = env.get("DB_NAME",   os.environ.get("DB_NAME", ""))
-        import sys as _sys
-        _sys.path.insert(0, "/app/backend")
-        import motor.motor_asyncio, asyncio
-        async def _get_row():
-            cli = motor.motor_asyncio.AsyncIOMotorClient(mongo_url)
-            db_ = cli[db_name]
-            row = await db_.monthly_budgets.find_one(
-                {"month": month}, {"_id": 0, "id": 1, "budget_amount": 1}
-            )
-            cli.close()
-            return row
-        row = asyncio.run(_get_row())
-        if row:
-            row_id = row["id"]
+        helper = (
+            "import asyncio, os, sys, json\n"
+            "sys.path.insert(0,'/app/backend')\n"
+            "from dotenv import load_dotenv\n"
+            "load_dotenv('/app/backend/.env')\n"
+            "import motor.motor_asyncio\n"
+            "async def _q():\n"
+            "    cli = motor.motor_asyncio.AsyncIOMotorClient(os.environ['MONGO_URL'])\n"
+            f"    row = await cli[os.environ['DB_NAME']].monthly_budgets.find_one({{'month':'{month}'}}," + "{\"_id\":0,\"id\":1,\"budget_amount\":1})\n"
+            "    cli.close(); return row\n"
+            "r = asyncio.run(_q())\n"
+            "print(json.dumps(r) if r else 'null')\n"
+        )
+        res = _sp.run(
+            ["python3", "-c", helper],
+            capture_output=True, text=True, timeout=15, cwd="/app/backend"
+        )
+        if res.returncode == 0 and res.stdout.strip() not in ("", "null"):
+            row = _json.loads(res.stdout.strip())
+            row_id = row.get("id")
             original_budget = row.get("budget_amount", 0.0)
-    except Exception as e:
+    except Exception:
         row_id = None
 
     if row_id:
@@ -361,8 +356,7 @@ def job_budget_regression(token):
                 return 0
 
         patch_s = _do_patch(new_val, "ci-nightly-probe")
-        revert_s = _do_patch(original_budget, "ci-nightly-probe-revert")
-        results.append({
+        revert_s = _do_patch(original_budget, "ci-nightly-probe-revert")        results.append({
             "name": "BUDGET monthly PATCH + revert",
             "pass": patch_s == 200 and revert_s == 200,
             "detail": (
