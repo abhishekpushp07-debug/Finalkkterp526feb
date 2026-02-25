@@ -47,12 +47,19 @@ const CeoDashboardPage = () => {
   const [data, setData]     = useState(null);
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+  // C2: KPI filters
+  const [fromDate, setFromDate] = useState('');
+  const [toDate,   setToDate]   = useState('');
+  const [segment,  setSegment]  = useState('all');
 
   const load = async () => {
     setLoading(true);
     try {
+      const params = new URLSearchParams({ segment });
+      if (fromDate) params.append('from_date', fromDate);
+      if (toDate)   params.append('to_date', toDate);
       const [ov, al] = await Promise.all([
-        api.get('/api/ceo/overview'),
+        api.get(`/api/ceo/overview?${params}`),
         api.get('/api/ceo/alerts?limit=5'),
       ]);
       setData(ov.data);
@@ -60,7 +67,7 @@ const CeoDashboardPage = () => {
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [segment, fromDate, toDate]);
 
   const k  = data?.kpis || {};
   const ma = data?.module_adoption || {};
