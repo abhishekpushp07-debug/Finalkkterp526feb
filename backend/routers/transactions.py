@@ -495,6 +495,17 @@ async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(
     await create_audit_log(user["company_id"], "govt_receipt", receipt["id"], "create", user["id"], user["name"], after_data=receipt)
     return {"message": "Receipt created", "receipt": serialize_doc(receipt)}
 
+
+@router.get("/govt-receipts/{receipt_id}")
+async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permission("receipt_view"))):
+    """Individual receipt detail — used by checking popup."""
+    receipt = await db.govt_receipts.find_one({"id": receipt_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not receipt: raise HTTPException(status_code=404, detail="Receipt not found")
+    if receipt.get("site_id"):
+        site = await db.sites.find_one({"id": receipt["site_id"]}, {"_id": 0, "name": 1})
+        if site: receipt["site_name"] = site.get("name")
+    return {"receipt": serialize_doc(receipt)}
+
 # ═══ CHECKING / VERIFICATION ═══
 
 @router.get("/checking/pending")
