@@ -347,17 +347,23 @@ const WP_OverviewPage = () => {
           )}
 
           {summary.total_stages === 0 && (
-            <div className="glass-card p-12 text-center">
-              <Clock className="w-16 h-16 mx-auto text-slate-300 mb-4" />
-              <h2 className="text-lg font-bold text-slate-800 mb-2">No stages yet</h2>
-              <p className="text-slate-500 mb-4">Create stages in the Stage Matrix to get started</p>
-              <Button onClick={() => navigate(`/work-programme/matrix/${siteId}`)} className="bg-violet-600 hover:bg-violet-700">Open Stage Matrix</Button>
+            <div style={{ borderRadius:16,padding:'48px 20px',textAlign:'center',
+              background:'rgba(255,255,255,0.6)',border:'1px dashed rgba(124,58,237,0.15)' }}>
+              <Clock style={{ width:48,height:48,color:'rgba(124,58,237,0.3)',margin:'0 auto 14px' }} />
+              <h2 style={{ fontSize:15,fontWeight:800,color:'#0f172a',margin:'0 0 6px' }}>No stages yet</h2>
+              <p style={{ fontSize:12,color:'#94a3b8',marginBottom:16 }}>Create stages in the Stage Matrix to get started</p>
+              <button onClick={() => navigate(`/work-programme/matrix/${siteId}`)}
+                style={{ padding:'9px 20px',borderRadius:10,border:'none',
+                  background:'linear-gradient(135deg,#7c3aed,#4f46e5)',color:'#fff',fontSize:13,fontWeight:700,cursor:'pointer',
+                  boxShadow:'0 4px 14px rgba(124,58,237,0.3)' }}>
+                Open Stage Matrix
+              </button>
             </div>
           )}
         </>
       )}
 
-      {/* Config Dialog (Issue 2: custom months) */}
+      {/* Config Dialog */}
       {showConfig && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" onClick={() => setShowConfig(false)}>
           <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
@@ -376,6 +382,7 @@ const WP_OverviewPage = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };
