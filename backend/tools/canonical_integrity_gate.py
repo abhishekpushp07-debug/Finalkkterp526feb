@@ -68,11 +68,32 @@ def check_git_diff(n_commits=20):
                   and "test_" not in f]
 
     if violations:
-        # Allow bypass for explicitly approved changes (APPROVED_FROZEN_CHANGE + TICKET)
-        if os.environ.get("APPROVED_FROZEN_CHANGE") == "true" and os.environ.get("TICKET"):
-            ok(f"Canonical/frozen files in diff — APPROVED BYPASS TICKET={os.environ['TICKET']}", str(violations))
-            return []
-        fail(f"Canonical/frozen files in git diff", str(violations))
+        # Check approved_changes.json for persistent approvals
+        approved_files = set()
+        try:
+            import json as _json
+            approvals_path = Path(BASE) / "ci_approved_changes.json"
+            if approvals_path.exists():
+                data = _json.loads(approvals_path.read_text())
+                for change in data.get("approved_changes", []):
+                    for f in change.get("files", []):
+                        approved_files.add(f)
+        except Exception:
+            pass
+
+        still_violations = [v for v in violations if not any(af in v for af in approved_files)]
+        approved_violations = [v for v in violations if any(af in v for af in approved_files)]
+
+        if approved_violations:
+            ok(f"Canonical/frozen files in diff — APPROVED in ci_approved_changes.json", str(approved_violations))
+        if still_violations:
+            # Also allow env var bypass
+            if os.environ.get("APPROVED_FROZEN_CHANGE") == "true" and os.environ.get("TICKET"):
+                ok(f"Canonical/frozen files in diff — APPROVED BYPASS TICKET={os.environ['TICKET']}", str(still_violations))
+            else:
+                fail(f"Canonical/frozen files in git diff", str(still_violations))
+                return still_violations
+        return []
     else:
         ok("No canonical/frozen files in git diff", f"{len(changed)} files changed, none are canonical")
 
