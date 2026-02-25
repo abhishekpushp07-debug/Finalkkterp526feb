@@ -2,6 +2,14 @@
   "description": "Permanently approved frozen file changes — auditable, persistent.",
   "approved_changes": [
     {
+      "ticket": "ceo-dashboard-c0-c1-additive-new-module",
+      "files": ["backend/routers/ceo.py","backend/routers/auth.py","backend/deps.py","backend/routers/dashboard.py"],
+      "reason": "CEO dashboard: new /api/ceo/* router (read+write), CEO fast-lane in login, require_ceo/require_not_ceo middleware, dashboard blocked for CEO. Additive only, no existing logic changed.",
+      "approved_at": "2026-02-26",
+      "approved_by": "explicit_user_approval_ceo_dashboard_spec",
+      "rollback_tag": "pre_ceo_dashboard"
+    },
+    {
       "ticket": "checking-module-v1-duplicate-fix-timer-popup",
       "files": ["backend/routers/transactions.py"],
       "reason": "3 checking fixes: (1) Remove stock_transactions from checking queue (duplicates from bill creation). (2) Add POST /checking/{module}/{id}/open endpoint — stamps first_opened_at, returns remaining_seconds. (3) Update verify to enforce 30s from first_opened_at not created_at. Additive changes only, no canonical formula change.",
