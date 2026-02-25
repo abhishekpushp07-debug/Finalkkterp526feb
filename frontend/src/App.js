@@ -107,6 +107,7 @@ const CeoCompanyPage     = React.lazy(() => import('./pages/CeoCompanyPage'));
 const CeoAlertsPage      = React.lazy(() => import('./pages/CeoAlertsPage'));
 const CeoBroadcastPage   = React.lazy(() => import('./pages/CeoBroadcastPage'));
 const CeoSupportPage     = React.lazy(() => import('./pages/CeoSupportPage'));
+const CeoReportMigrationPage = React.lazy(() => import('./pages/CeoReportMigrationPage'));
 
 // Layout & Components
 import Layout from './components/Layout';
