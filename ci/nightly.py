@@ -566,6 +566,13 @@ def main():
         r_pass = sum(1 for r in reg_results if r["pass"])
         print(f"  {r_pass}/{len(reg_results)} tests passed")
 
+        # N3b: Budget regression (planning layer — safe, rollback included)
+        print("\n[N3b] Budget Module Regression...")
+        bud_results = job_budget_regression(token)
+        all_results.extend(bud_results)
+        b_pass = sum(1 for r in bud_results if r["pass"])
+        print(f"  {b_pass}/{len(bud_results)} tests passed")
+
     if not args.smoke_only and not args.reports_only:
         # N4: Performance
         print("\n[N4] Performance Guard...")
