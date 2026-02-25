@@ -57,13 +57,18 @@ const BillsPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadBills(); }, [filters, pagination.page]);
 
-  const loadBills = async () => {
+  const loadBills = async (useCursor = false) => {
     setLoading(true);
     try {
-      const params = { page: pagination.page, limit: pagination.limit };
-      // site_ids → site_id (comma-separated, backend supports)
+      const params = { limit: pagination.limit };
+      // Cursor pagination: O(1) for deep pages (Next button)
+      if (useCursor && nextCursor?.cursor_date && nextCursor?.cursor_id) {
+        params.cursor_date = nextCursor.cursor_date;
+        params.cursor_id   = nextCursor.cursor_id;
+      } else {
+        params.page = pagination.page;
+      }
       if (filters.site_ids.length)  params.site_id  = filters.site_ids.join(',');
-      // bill_types → bill_type (single value only, backend limitation)
       if (filters.bill_types.length === 1) params.bill_type = filters.bill_types[0];
       if (filters.checked_status)   params.checked_status = filters.checked_status;
       if (filters.party_id)         params.party_id = filters.party_id;
@@ -73,6 +78,7 @@ const BillsPage = () => {
       const response = await billAPI.getBills(params);
       setBills(response.data.bills || []);
       setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
+      setNextCursor(response.data.next_cursor || null);
     } catch { toast.error('Failed to load bills'); }
     finally { setLoading(false); }
   };
