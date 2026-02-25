@@ -442,6 +442,46 @@ const CeoCompanyPage = () => {
               loading={pmtsLoading} emptyMsg="No payments in this period" />
           )}
 
+          {activeTab === 'challans' && (
+            <DataTable title={`Challans (${challans.length})`} data={challans} columns={CHALLAN_COLS}
+              loading={challansLoading} emptyMsg="No challans in this period" />
+          )}
+
+          {activeTab === 'expenses' && (
+            <DataTable title={`Expenses (${expenses.length})`} data={expenses} columns={EXPENSE_COLS}
+              loading={expensesLoading} emptyMsg="No expenses in this period" />
+          )}
+
+          {activeTab === 'audit' && (
+            <div style={{ background:C.bgCard,borderRadius:10,padding:'16px',border:`1px solid ${C.border}` }}>
+              <p style={{ fontSize:9,fontWeight:700,color:C.label,margin:'0 0 12px',textTransform:'uppercase',letterSpacing:'0.1em' }}>
+                CEO Audit Log ({auditLog.length} entries)
+              </p>
+              {auditLoading ? (
+                <div style={{ display:'flex',justifyContent:'center',padding:'30px' }}>
+                  <Loader2 style={{ width:20,height:20,color:C.blue,animation:'spin 1s linear infinite' }}/>
+                </div>
+              ) : auditLog.length === 0 ? (
+                <p style={{ fontSize:12,color:C.textMuted,textAlign:'center',padding:'20px' }}>No audit entries for this company</p>
+              ) : auditLog.map((log,i)=>(
+                <div key={i} style={{ display:'flex',alignItems:'flex-start',gap:10,
+                  padding:'10px 0',borderBottom:i<auditLog.length-1?`1px solid ${C.divider}`:'none' }}>
+                  <div style={{ width:6,height:6,borderRadius:'50%',background:C.blue,flexShrink:0,marginTop:5 }}/>
+                  <div style={{ flex:1,minWidth:0 }}>
+                    <div style={{ display:'flex',alignItems:'center',gap:8,marginBottom:4 }}>
+                      <span style={{ fontSize:11,fontWeight:700,color:C.text }}>{log.action}</span>
+                      <span style={{ fontSize:9,color:C.textMuted }}>{(log.ts||'').slice(0,16).replace('T',' ')}</span>
+                    </div>
+                    <p style={{ fontSize:10,color:C.textSub,margin:0 }}>
+                      by {log.actor||log.ceo_user||'CEO'}
+                      {log.meta?.reason && <span style={{ color:C.textMuted }}> · {log.meta.reason}</span>}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {activeTab === 'activity' && (
             <div style={{ background:C.bgCard,borderRadius:10,padding:'16px',border:`1px solid ${C.border}` }}>
               <p style={{ fontSize:9,fontWeight:700,color:C.label,margin:'0 0 12px',textTransform:'uppercase',letterSpacing:'0.1em' }}>
