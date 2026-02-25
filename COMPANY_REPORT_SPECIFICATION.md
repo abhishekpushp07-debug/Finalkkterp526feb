@@ -638,6 +638,70 @@ for (const payment of salaryPayments) {
 
 ---
 
+## Module Visibility & Disabled Features
+
+### How Disabled Modules Affect KPIs
+
+Some companies may not have all modules enabled. When a module is disabled/not used:
+
+| Module | Affected KPIs | Behavior When Disabled |
+|--------|---------------|------------------------|
+| **P2 (Commission)** | KPI #15 (Total P2 Commission), Part B other_cost | Value = 0, KPI still shows with ₹0 |
+| **Loans Module** | KPI #29 (Active Loans), KPI #30 (Interest), KPI #40 (Loan Aggregate) | Value = 0, loan_summaries = [] |
+| **FD Module** | KPI #27 (Active FDs) | Value = 0, count = 0 |
+| **BG Module** | KPI #28 (Active BGs) | Value = 0, count = 0 |
+| **Salary Module** | KPI #14, #25 (Salary Paid), Part B other_cost | Value = 0 |
+| **Roznamcha/Wallet** | KPI #13 (Wallet Expenses) | Value = 0 |
+| **Other Income** | KPI #31+ (Other Income by source) | No KPIs generated for that group |
+
+### Dynamic KPI Generation
+
+The API **dynamically generates KPIs** based on actual data:
+
+1. **Payments by Party Type**: Only party types with data appear
+   - If no `lender` payments → no "Total Payment — Lender" KPI
+   
+2. **Dues by Party Type**: Only party types with outstanding dues appear
+   - If supplier dues = 0 → "Dues — Supplier" still shows with ₹0
+   
+3. **Other Income Sources**: Only sources with data appear
+   - If no `fd_interest` income → no "Other Income — FD Interest" KPI
+
+### App Display Logic
+
+```javascript
+// CORRECT: Just iterate and display what API returns
+kpis.forEach(kpi => {
+  renderKPICard(kpi);  // Display ALL KPIs returned
+});
+
+// WRONG: Don't filter or hide KPIs in app
+// Let backend decide what to return
+```
+
+### Zero Value Display
+
+KPIs with value = 0 are **intentionally returned** by API:
+- Shows user that module exists but has no data
+- User can tap to see drilldown (empty state)
+- Maintains consistent card layout
+
+**App should NOT hide zero-value KPIs** - display them with ₹0.
+
+### Module Detection (For Info Display)
+
+If app wants to show "Module not enabled" message:
+```javascript
+// Check if loan_summaries is empty
+if (kpi.drilldown_type === 'loan_aggregate' && kpi.loan_summaries?.length === 0) {
+  // Show "No active loans" instead of "Module disabled"
+}
+```
+
+The API does NOT return a "module_enabled" flag. It returns data or empty arrays.
+
+---
+
 ## UI/UX Guidelines
 
 ### Color Palette
