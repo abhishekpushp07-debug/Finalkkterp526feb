@@ -68,6 +68,21 @@ def auth_cache_invalidate(user_id: str):
     _USER_CACHE.pop(user_id, None)
 
 
+async def require_ceo(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    """CEO-only gate. Returns 403 for any non-CEO token. Use as dependency on /ceo/* routes."""
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    payload = decode_access_token(credentials.credentials)
+    if not payload or not payload.get("is_ceo"):
+        raise HTTPException(status_code=403, detail="CEO access only. Unauthorized.")
+    return {
+        "user_id": payload.get("user_id", "ceo-sitepe-system"),
+        "name": payload.get("name", "SitePe CEO"),
+        "is_ceo": True,
+        "role": "ceo",
+    }
+
+
 def serialize_doc(doc: dict) -> dict:
     if doc is None:
         return None
