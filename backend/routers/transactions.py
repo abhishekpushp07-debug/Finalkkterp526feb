@@ -273,7 +273,7 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
     skip = (page - 1) * limit
     total = await db.bills.count_documents(query)
-    bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).skip(skip).limit(limit).to_list(limit)
+    bills = await db.bills.find(query, {"_id": 0, "line_items": 0}).sort("bill_date", -1).skip(skip).limit(limit).to_list(limit)
     # Bulk prefetch sites + parties (eliminates N+1)
     site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
     party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
