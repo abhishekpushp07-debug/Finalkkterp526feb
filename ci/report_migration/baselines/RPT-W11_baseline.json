@@ -1,0 +1,17 @@
+{
+  "rpt_id": "RPT-W11",
+  "endpoint": "/api/salary-v2/ctc-reports/month-wise",
+  "params": {},
+  "captured_at": "2026-02-25",
+  "duration_ms": 139,
+  "response_size_bytes": 104,
+  "sha256": "f1ca0e7e8b426101e7bd74dc00d95d7123f27a970a723cd7e81e78c0f3b8c75d",
+  "data": {
+    "report_name": "Month-wise Salary Cost to Company",
+    "tiles": {
+      "total_ctc": 0,
+      "months": 0
+    },
+    "data": []
+  }
+}

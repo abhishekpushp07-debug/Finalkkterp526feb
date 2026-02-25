@@ -1,0 +1,143 @@
+{
+  "rpt_id": "RPT-W08",
+  "endpoint": "/api/detailed-reports/bills",
+  "params": {
+    "page": "1",
+    "limit": "50"
+  },
+  "captured_at": "2026-02-25",
+  "duration_ms": 182,
+  "response_size_bytes": 3855,
+  "sha256": "1219ee2a6d643958414c1164e071e1aacf77d9e3e748860f03c3e5fd89cfbccf",
+  "data": {
+    "cards": [
+      {
+        "id": "7403b087-be49-46c9-8a64-7c3d50d15ac4",
+        "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+        "bill_no": "BILL00002/2025-26",
+        "bill_date": "2026-02-25",
+        "bill_type": "supplier_bill",
+        "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+        "project_id": "89c27cdf-bbe7-424a-8b19-1c17bac56b50",
+        "party_id": "2529ca91-b82d-4750-b433-3e8afcd4487c",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "item_id": "b3690165-76cb-42de-b238-b4075f3465a7",
+            "item_name": "Iron",
+            "description": "",
+            "unit": "MT",
+            "quantity": 1500.0,
+            "rate": 50000.0,
+            "amount": 75000000.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 75000000.0,
+            "wp_stage_id": "c503ca1d-df45-4ec6-9a14-4fc9abb6f76b"
+          }
+        ],
+        "subtotal": 75000000.0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 75000000.0,
+        "grand_total": 75000000.0,
+        "due_date": "",
+        "remarks": "Abcdefghik. Hdjkwkkk. Hhjdjjdjejej. Hhdjejejejejje. Hjsjejejwjkzkkx. Kakwkwkwnnxjx. Jsjeowonxncndjej. Djjeoekxnnxjdkejxn. Djjeieodkdjekkdjdnd jsjejk2kejjdjdowksnxnd jekeowoxnekowksjd jekeowkdjjdkeow",
+        "attachments": [
+          {
+            "filename": "312a25f3-7322-4f25-a8d2-accae45b4362.jpg",
+            "original_name": "2qa24vao_Screenshot_20260220_223812_Chrome.jpg",
+            "path": "/uploads/a1a09abb-d201-4014-923f-8fc901d209c7/312a25f3-7322-4f25-a8d2-accae45b4362.jpg",
+            "size": 115723,
+            "uploaded_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+            "uploaded_at": "2026-02-25T06:27:32.194804+00:00"
+          }
+        ],
+        "checked_status": "unchecked",
+        "created_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+        "created_at": "2026-02-25T06:27:31.218414+00:00",
+        "updated_at": "2026-02-25T06:27:31.218424+00:00",
+        "open_count": 3,
+        "first_opened_at": "2026-02-25T12:59:08.420736+00:00",
+        "opened_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+        "site_name": "520",
+        "party_name": "Sunny ",
+        "party_type_display": "Supplier",
+        "bill_type_display": "Supplier Bill"
+      },
+      {
+        "id": "0afc2ad1-5700-484d-9bab-06bdf244faf2",
+        "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+        "bill_no": "BILL00001/2025-26",
+        "bill_date": "2026-02-20",
+        "bill_type": "supplier_bill",
+        "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+        "project_id": "89c27cdf-bbe7-424a-8b19-1c17bac56b50",
+        "party_id": "2529ca91-b82d-4750-b433-3e8afcd4487c",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "item_id": "b3690165-76cb-42de-b238-b4075f3465a7",
+            "item_name": "Iron",
+            "description": "",
+            "unit": "MT",
+            "quantity": 1000.0,
+            "rate": 100000.0,
+            "amount": 100000000.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 100000000.0,
+            "wp_stage_id": "c503ca1d-df45-4ec6-9a14-4fc9abb6f76b"
+          }
+        ],
+        "subtotal": 0.0,
+        "discount_type": "flat",
+        "discount_value": 850000.0,
+        "discount_amount": 0.0,
+        "transport_charge": 960000.0,
+        "labour_charge": 1386556.0,
+        "other_charge": 564664.0,
+        "gst_percent": 18.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 0.0,
+        "grand_total": 0.0,
+        "due_date": null,
+        "remarks": "Iron delivery 1000 MT \u2014 Sunny supplier, site 520",
+        "attachments": [],
+        "checked_status": "flagged",
+        "created_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+        "created_at": "2026-02-20T10:45:54.908040+00:00",
+        "updated_at": "2026-02-25T06:07:24.214110+00:00",
+        "updated_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+        "open_count": 3,
+        "flag_reason": "Rate looks high \u2014 senior please verify",
+        "flagged_at": "2026-02-25T09:36:05.154556+00:00",
+        "flagged_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+        "first_opened_at": "2026-02-25T13:01:46.184229+00:00",
+        "opened_by": "ee5a0a8c-8e56-45f3-97bb-7909e708a9b9",
+        "site_name": "520",
+        "party_name": "Sunny ",
+        "party_type_display": "Supplier",
+        "bill_type_display": "Supplier Bill"
+      }
+    ],
+    "total": 2,
+    "page": 1,
+    "pages": 1,
+    "summary": {
+      "total_amount": 75000000.0,
+      "count": 2,
+      "unchecked_count": 1
+    }
+  }
+}

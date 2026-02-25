@@ -1,0 +1,18 @@
+{
+  "rpt_id": "RPT-W12",
+  "endpoint": "/api/roznamcha-reports/wallet-balances",
+  "params": {},
+  "captured_at": "2026-02-25",
+  "duration_ms": 138,
+  "response_size_bytes": 112,
+  "sha256": "0ad31f36b13146691e489e9b6d40f755d6120e5d375e53cea83f7b4a88c30626",
+  "data": {
+    "report_name": "Wallet Balances",
+    "tiles": {
+      "total_wallets": 0,
+      "total_balance": 0
+    },
+    "by_type": [],
+    "data": []
+  }
+}

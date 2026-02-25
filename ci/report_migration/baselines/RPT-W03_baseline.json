@@ -1,0 +1,1163 @@
+{
+  "rpt_id": "RPT-W03",
+  "endpoint": "/api/simple-reports/company/detailed-analysis",
+  "params": {
+    "from_date": "2025-04-01",
+    "to_date": "2026-03-31"
+  },
+  "captured_at": "2026-02-25",
+  "duration_ms": 192,
+  "response_size_bytes": 22323,
+  "sha256": "52d91a5f546a21cdeaa212dc338577af714abbf26ccb403b7f805ece710d6ce5",
+  "data": {
+    "report_name": "Company Analysis \u2014 KPIs + Site Summary",
+    "period": {
+      "from": "2025-04-01",
+      "to": "2026-02-25"
+    },
+    "site_count": 2,
+    "kpis": [
+      {
+        "no": 1,
+        "group": "Revenue",
+        "label": "Gross Govt Receipt",
+        "value": 50000000.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(gross_amount) from Govt Receipts",
+          "data_source": "Govt Receipts module",
+          "note": "Total government payment received before any deductions.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 50000000.0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 2,
+        "group": "Revenue",
+        "label": "Retention Amount",
+        "value": 2500000.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(retention_deduction) from Govt Receipts",
+          "data_source": "Govt Receipts module",
+          "note": "Amount held back by government as security/retention.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 2500000.0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 3,
+        "group": "Revenue",
+        "label": "Net Govt Receipt",
+        "value": 46445001.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(net_amount) from Govt Receipts = Gross \u2212 TDS \u2212 GST \u2212 Retention \u2212 Other Deductions",
+          "data_source": "Govt Receipts module",
+          "note": "Actual amount received in hand after all deductions.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 46445001.0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Deduction Breakdown",
+              "rows": [
+                {
+                  "label": "TDS Deduction",
+                  "value": 50000.0
+                },
+                {
+                  "label": "GST Deduction",
+                  "value": 999999.0
+                },
+                {
+                  "label": "Retention Amount",
+                  "value": 2500000.0
+                },
+                {
+                  "label": "Other Deductions",
+                  "value": 5000.0
+                },
+                {
+                  "label": "Total Deductions",
+                  "value": 3554999.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 4,
+        "group": "Revenue",
+        "label": "GST Deduction",
+        "value": 999999.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(gst_deduction) from Govt Receipts",
+          "data_source": "Govt Receipts module",
+          "note": "GST amount deducted by government at source.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 999999.0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 5,
+        "group": "Revenue",
+        "label": "TDS Deduction",
+        "value": 50000.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(tds_deduction) from Govt Receipts",
+          "data_source": "Govt Receipts module",
+          "note": "Tax Deducted at Source by the government client.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 50000.0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 6,
+        "group": "Revenue",
+        "label": "Other Deductions",
+        "value": 5000.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(other_deduction) from Govt Receipts",
+          "data_source": "Govt Receipts module",
+          "note": "Miscellaneous deductions not classified as TDS/GST/Retention.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 5000.0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 7,
+        "group": "Bills",
+        "label": "Total Supplier Bills (excl. Transfer)",
+        "value": 75000000.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(grand_total) from Bills WHERE bill_type \u2260 'site_transfer_bill'",
+          "data_source": "Bills module",
+          "note": "All supplier bills across active sites, excluding internal site-to-site transfers to prevent double counting.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 75000000.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 8,
+        "group": "Payments",
+        "label": "Total Payment \u2014 Supplier",
+        "value": 500.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(amount) from Payments WHERE party_type = 'supplier'",
+          "data_source": "Payments module",
+          "note": "All payments made to Supplier parties across active sites.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 9,
+        "group": "Payments",
+        "label": "Total Payments (All Party Types)",
+        "value": 500.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM of all party-type payment totals",
+          "data_source": "Payments module",
+          "note": "Grand total of all payments made to all party types.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "By Party Type",
+              "rows": [
+                {
+                  "label": "Supplier",
+                  "value": 500.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 10,
+        "group": "Cost",
+        "label": "Daily Kharch (Total)",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(amount) from Expenses WHERE expense_type \u2260 'salary' (Daily Kharch module)",
+          "data_source": "Daily Kharch / Expenses module",
+          "note": "Day-to-day operational expenses across all active sites.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 11,
+        "group": "Cost",
+        "label": "Wallet / Roznamcha Expenses",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(amount) from Roznamcha Expenses (wallet-based entries)",
+          "data_source": "Roznamcha / Wallet module",
+          "note": "Petty cash and wallet-based expense entries across active sites.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 12,
+        "group": "Cost",
+        "label": "Total Salary Paid",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(amount) from Salary Payments (all staff, all sites)",
+          "data_source": "Salary Payments module",
+          "note": "Total salary disbursements to all staff members.",
+          "site_breakdown": [],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 13,
+        "group": "Cost",
+        "label": "Total P2 Commission",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(commission_amount) from P2 Deals (all sites)",
+          "data_source": "P2 Module (p2_deals)",
+          "note": "Total commission earned/incurred across all P2 deals for the company. This is a company-level expense, not distributed to individual site cards.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "Note",
+              "rows": [
+                {
+                  "label": "P2 Commission is company-level",
+                  "value": "Not included in site card Other Cost"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 14,
+        "group": "Cost",
+        "label": "Other Cost to Company",
+        "value": 0.0,
+        "type": "currency",
+        "details": {
+          "formula": "Site-level Other Cost + P2 Commission + Interest Paid",
+          "data_source": "Expenses + Salary + Roznamcha + P2 + Interest modules",
+          "note": "Total company other costs: site-specific (Daily Kharch + Salary + Wallet) PLUS company-level costs (P2 Commission + Interest Paid). Site cards show only site-specific portion.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 0.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0.0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Formula Breakdown",
+              "rows": [
+                {
+                  "label": "Daily Kharch (all sites)",
+                  "value": 0
+                },
+                {
+                  "label": "Salary Expense (all sites)",
+                  "value": 0
+                },
+                {
+                  "label": "Wallet / Roznamcha (all sites)",
+                  "value": 0
+                },
+                {
+                  "label": "P2 Commission (company)",
+                  "value": 0
+                },
+                {
+                  "label": "Interest Paid (company)",
+                  "value": 0.0
+                },
+                {
+                  "label": "= OTHER COST TO COMPANY",
+                  "value": 0.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 15,
+        "group": "Cost",
+        "label": "Total Expense (Bills + Payments + Other Cost)",
+        "value": 75000000.0,
+        "type": "currency",
+        "details": {
+          "formula": "Total Bills + Total Payments (All Types) + Other Cost to Company",
+          "data_source": "Bills + Payments + Expenses modules",
+          "note": "Comprehensive total of all company expenditure across all active sites.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 75000000.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0.0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Formula Breakdown",
+              "rows": [
+                {
+                  "label": "Total Supplier Bills",
+                  "value": 75000000.0
+                },
+                {
+                  "label": "Total Payments (All Types)",
+                  "value": 500.0
+                },
+                {
+                  "label": "Other Cost to Company",
+                  "value": 0.0
+                },
+                {
+                  "label": "= TOTAL EXPENSE",
+                  "value": 75000000.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 16,
+        "group": "Profit",
+        "label": "Gross Profit (Office Excluded)",
+        "value": -28554999.0,
+        "type": "currency",
+        "details": {
+          "formula": "Net Receipt (all sites) \u2212 Bills (excl. office) \u2212 Payments (excl. office) \u2212 Other Cost (excl. office) \u2212 P2 Commission \u2212 Interest Accrued",
+          "data_source": "Govt Receipts + Bills + Payments + Expenses + P2 + Loan Module",
+          "note": "Profitability of field operations. Office site costs excluded. Company-level P2 commission and interest accrued are deducted.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": -28554999.0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Formula Components",
+              "rows": [
+                {
+                  "label": "Net Govt Receipt (all sites)",
+                  "value": 46445001.0
+                },
+                {
+                  "label": "\u2212 Bills (excl. office site)",
+                  "value": -75000000.0
+                },
+                {
+                  "label": "\u2212 Payments (excl. office site)",
+                  "value": 0
+                },
+                {
+                  "label": "\u2212 Other Cost (excl. office, site-level)",
+                  "value": -0.0
+                },
+                {
+                  "label": "\u2212 P2 Commission (company)",
+                  "value": 0
+                },
+                {
+                  "label": "\u2212 Interest Accrued (Loan Module)",
+                  "value": -0.0
+                },
+                {
+                  "label": "= GROSS PROFIT",
+                  "value": -28554999.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 17,
+        "group": "Profit",
+        "label": "Gross Margin %",
+        "value": -61.5,
+        "type": "percent",
+        "details": {
+          "formula": "Gross Profit \u00f7 Net Receipt \u00d7 100",
+          "data_source": "Derived from Gross Profit and Net Receipt",
+          "note": "Percentage of net government receipt retained as gross profit after field operational costs.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "Calculation",
+              "rows": [
+                {
+                  "label": "Gross Profit",
+                  "value": -28554999.0
+                },
+                {
+                  "label": "Net Receipt",
+                  "value": 46445001.0
+                },
+                {
+                  "label": "= Gross Margin %",
+                  "value": "-61.5%"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 18,
+        "group": "Profit",
+        "label": "Net Profit (All Income \u2212 All Cost)",
+        "value": -28554999.0,
+        "type": "currency",
+        "details": {
+          "formula": "(Net Govt Receipt + Other Income) \u2212 Bills (all) \u2212 Payments (all) \u2212 Other Cost to Company (incl. P2 + Interest Accrued)",
+          "data_source": "Govt Receipts + Other Income + Bills + Payments + Expenses + P2 + Loan Module",
+          "note": "True net profitability including all income sources (govt + other) and all costs including office, P2 commission and interest accrued.",
+          "site_breakdown": [
+            {
+              "site": "OFFICE",
+              "value": 0.0
+            },
+            {
+              "site": "520",
+              "value": -28554999.0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Formula Components",
+              "rows": [
+                {
+                  "label": "Net Govt Receipt (all sites)",
+                  "value": 46445001.0
+                },
+                {
+                  "label": "+ Other Income (all sources)",
+                  "value": 0
+                },
+                {
+                  "label": "= Total Revenue",
+                  "value": 46445001.0
+                },
+                {
+                  "label": "\u2212 Total Bills (incl. office)",
+                  "value": -75000000.0
+                },
+                {
+                  "label": "\u2212 Total Payments (incl. office)",
+                  "value": -0.0
+                },
+                {
+                  "label": "\u2212 Other Cost (DK + Wallet + Salary)",
+                  "value": -0.0
+                },
+                {
+                  "label": "\u2212 P2 Commission",
+                  "value": 0
+                },
+                {
+                  "label": "\u2212 Interest Accrued (Loan Module)",
+                  "value": -0.0
+                },
+                {
+                  "label": "= NET PROFIT",
+                  "value": -28554999.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 19,
+        "group": "Profit",
+        "label": "Net Margin %",
+        "value": -61.5,
+        "type": "percent",
+        "details": {
+          "formula": "Net Profit \u00f7 Total Revenue \u00d7 100",
+          "data_source": "Derived from Net Profit and Total Revenue (Govt Receipt + Other Income)",
+          "note": "Percentage of total revenue retained after all costs including office overhead, P2 and interest.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "Calculation",
+              "rows": [
+                {
+                  "label": "Net Profit",
+                  "value": -28554999.0
+                },
+                {
+                  "label": "Total Revenue",
+                  "value": 46445001.0
+                },
+                {
+                  "label": "  (Net Govt Receipt + Other Income)",
+                  "value": ""
+                },
+                {
+                  "label": "= Net Margin %",
+                  "value": "-61.5%"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 20,
+        "group": "Dues",
+        "label": "Dues \u2014 Supplier",
+        "value": 74999500.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(bills_to_supplier) \u2212 SUM(payments_to_supplier) WHERE outstanding > 0",
+          "data_source": "Bills + Payments modules (party_type = 'supplier')",
+          "note": "Outstanding unpaid amount owed to Supplier parties.",
+          "site_breakdown": [],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 21,
+        "group": "Dues",
+        "label": "Total Dues (All Party Types)",
+        "value": 74999500.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM of all party-type dues",
+          "data_source": "Bills + Payments modules",
+          "note": "Total outstanding dues across all party types \u2014 the company's total payable position.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "By Party Type",
+              "rows": [
+                {
+                  "label": "Supplier",
+                  "value": 74999500.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 22,
+        "group": "Salary",
+        "label": "Total Salary Paid (All Staff)",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(amount) from Salary Payments across all staff and all sites",
+          "data_source": "Salary Payments module",
+          "note": "Total salary disbursed to all employees during the period.",
+          "site_breakdown": [],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 23,
+        "group": "Analysis",
+        "label": "Bills as % of Net Receipt",
+        "value": 161.5,
+        "type": "percent",
+        "details": {
+          "formula": "(Total Supplier Bills \u00f7 Net Receipt) \u00d7 100",
+          "data_source": "Bills + Govt Receipts modules",
+          "note": "Indicates what proportion of received money was spent on supplier bills. >100% means bills exceed receipts.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 75000000.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Calculation",
+              "rows": [
+                {
+                  "label": "Total Supplier Bills",
+                  "value": 75000000.0
+                },
+                {
+                  "label": "Net Receipt",
+                  "value": 46445001.0
+                },
+                {
+                  "label": "= Bills as % of Receipt",
+                  "value": "161.5%"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 24,
+        "group": "Finance",
+        "label": "Active Fixed Deposits (0 FDs)",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "COUNT + SUM(principal_amount) from FD Master WHERE status = 'ACTIVE'",
+          "data_source": "Fixed Deposit module",
+          "note": "Company has 0 active Fixed Deposit(s) with a total locked principal.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "0 Active FD(s)",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "no": 25,
+        "group": "Finance",
+        "label": "Active Bank Guarantees (0 BGs)",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "COUNT + SUM(bg_amount) from BG Master WHERE status = 'ACTIVE'",
+          "data_source": "Bank Guarantee module",
+          "note": "Company has 0 active Bank Guarantee(s) issued.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "0 Active BG(s)",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "no": 26,
+        "group": "Finance",
+        "label": "Active Loans (0 Loans)",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "COUNT + SUM(principal_amount) from Loans WHERE status \u2260 'closed'",
+          "data_source": "Loans module",
+          "note": "Company has 0 active loan(s) with total principal amount.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "0 Active Loan(s)",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "no": 27,
+        "group": "Finance",
+        "label": "Interest Expense (Accrued \u2014 Loan Module)",
+        "value": 0.0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(interest_due_final) from loan_schedule_v2 WHERE period_end within date range (accrual basis)",
+          "data_source": "Loan Module v2 (loan_schedule_v2)",
+          "note": "Total interest accrued on all active loans during the period. Uses accrual basis (interest due, not just paid). Included in Total Other Cost and Gross/Net Profit calculations.",
+          "site_breakdown": [],
+          "extra_sections": []
+        }
+      },
+      {
+        "no": 28,
+        "group": "Income",
+        "label": "Total Income from Other Source",
+        "value": 0,
+        "type": "currency",
+        "details": {
+          "formula": "SUM(total_amount) from Other Income module",
+          "data_source": "Income from Other Source module",
+          "note": "Non-government income such as FD interest, rental, consultancy etc. Internal site-transfer entries excluded.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "By Income Source",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "no": 29,
+        "group": "Materials",
+        "label": "Material Recent Rates (1 items)",
+        "value": 1,
+        "type": "number",
+        "drilldown_type": "material_rates",
+        "details": {
+          "formula": "Most recent purchase rate per item from supplier bills across all active sites",
+          "data_source": "Bills module (line_items)",
+          "note": "Shows the latest purchase rate for each material. If same item is bought on different dates across sites, only the most recent is shown.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "Recent Material Rates",
+              "rows": [
+                {
+                  "label": "Iron (MT) \u2014 520 [2026-02-25]",
+                  "value": 50000.0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 30,
+        "group": "Suppliers",
+        "label": "Supplier Aggregate Report (1 suppliers)",
+        "value": 1,
+        "type": "number",
+        "drilldown_type": "supplier_aggregate",
+        "details": {
+          "formula": "Site-wise Bills vs Payments per supplier \u2014 click to view full report",
+          "data_source": "Bills + Payments modules (party_type = supplier)",
+          "note": "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 75000000.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "How to Read",
+              "rows": [
+                {
+                  "label": "Status = Payment \u2212 Bill",
+                  "value": ""
+                },
+                {
+                  "label": "Status < 0 \u2192 DUE",
+                  "value": ""
+                },
+                {
+                  "label": "Status > 0 \u2192 ADVANCE",
+                  "value": ""
+                },
+                {
+                  "label": "Status = 0 \u2192 SETTLED",
+                  "value": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 31,
+        "group": "Parties",
+        "label": "Individual Aggregate \u2014 Non-Supplier (0 parties + 0 staff)",
+        "value": 0,
+        "type": "number",
+        "drilldown_type": "party_individual_aggregate",
+        "details": {
+          "formula": "Party Type \u2192 Individual \u2192 Site-wise Bills vs Payments (excludes suppliers; includes salary staff)",
+          "data_source": "Bills + Payments + Salary modules (all party types except supplier)",
+          "note": "All individual parties (lender, staff, contractor etc.) with bills, payments and salary staff with due vs paid salary.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "Party Types Included",
+              "rows": [
+                {
+                  "label": "Staff (Salary)",
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 32,
+        "group": "Suppliers",
+        "label": "Concurrent Supplier Report (Site-wise)",
+        "value": 0,
+        "type": "number",
+        "drilldown_type": "concurrent_suppliers",
+        "details": {
+          "formula": "Select sites \u2192 See all suppliers active on those sites with bill/payment/status",
+          "data_source": "Bills + Payments modules (supplier party type)",
+          "note": "Site-filter driven supplier view. Select one/multiple/all sites to see which suppliers worked there and their outstanding status.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 75000000.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "How to Use",
+              "rows": [
+                {
+                  "label": "Select site(s) in the report",
+                  "value": ""
+                },
+                {
+                  "label": "Grand total shows at top",
+                  "value": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 33,
+        "group": "Parties",
+        "label": "Concurrent Party Report (Site-wise)",
+        "value": 0,
+        "type": "number",
+        "drilldown_type": "concurrent_parties",
+        "details": {
+          "formula": "Select sites \u2192 See all parties (all types) active on those sites with bill/payment/status",
+          "data_source": "Bills + Payments modules (all party types)",
+          "note": "Site-filter driven all-party view. Select one/multiple/all sites to see who worked there and their outstanding status.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "How to Use",
+              "rows": [
+                {
+                  "label": "Select site(s) in the report",
+                  "value": ""
+                },
+                {
+                  "label": "Party type shown as sub-label",
+                  "value": ""
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "no": 34,
+        "group": "Loans",
+        "label": "Loan Aggregate Report (0 active loans)",
+        "value": 0,
+        "type": "number",
+        "drilldown_type": "loan_aggregate",
+        "details": {
+          "formula": "All active loans from Loan Module \u2014 principal, interest schedule, outstanding, next due",
+          "data_source": "Loan Module v2 (loans_v2 + loan_schedule_v2)",
+          "note": "0 active loan(s). Total outstanding principal: \u20b90. Total interest due unpaid: \u20b90.",
+          "site_breakdown": [],
+          "extra_sections": [
+            {
+              "title": "Summary",
+              "rows": [
+                {
+                  "label": "Active Loans",
+                  "value": 0
+                },
+                {
+                  "label": "Total Principal Outstanding",
+                  "value": 0
+                },
+                {
+                  "label": "Total Interest Due Unpaid",
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        },
+        "loan_summaries": []
+      },
+      {
+        "no": 35,
+        "group": "Expense",
+        "label": "Aggregate All Expense Report",
+        "value": 75000000.0,
+        "type": "currency",
+        "drilldown_type": "expense_aggregate",
+        "details": {
+          "formula": "Bills(excl.transfer) + Non-Supplier Payments + P2 Commission + Interest Accrued + Daily Kharch + Wallet + Salary",
+          "data_source": "Bills + Payments(non-supplier) + P2 + Loans + Expenses + Roznamcha + Salary modules",
+          "note": "Total company expense excluding double-counting: supplier bills and supplier payments are NOT both included. Bills cover the liability; supplier payments are excluded from this total.",
+          "site_breakdown": [
+            {
+              "site": "520",
+              "value": 75000000.0
+            },
+            {
+              "site": "OFFICE",
+              "value": 0.0
+            }
+          ],
+          "extra_sections": [
+            {
+              "title": "Expense Breakdown (No Double Count)",
+              "rows": [
+                {
+                  "label": "2. Bills (excl. site-to-site transfer)",
+                  "value": 75000000.0
+                },
+                {
+                  "label": "3. Payments \u2014 Non-Supplier only",
+                  "value": 0
+                },
+                {
+                  "label": "4. P2 Commission (active deals)",
+                  "value": 0
+                },
+                {
+                  "label": "5. Interest Accrued (loan module)",
+                  "value": 0.0
+                },
+                {
+                  "label": "6. Daily Kharch",
+                  "value": 0
+                },
+                {
+                  "label": "7. Wallet / Roznamcha",
+                  "value": 0
+                },
+                {
+                  "label": "8. Salary Expense",
+                  "value": 0
+                },
+                {
+                  "label": "= 1. TOTAL EXPENSE",
+                  "value": 75000000.0
+                },
+                {
+                  "label": "\u2139 Supplier Payments (excluded \u2014 already in Bills)",
+                  "value": 500.0
+                }
+              ]
+            }
+          ]
+        },
+        "expense_breakdown": {
+          "total": 75000000.0,
+          "bills": 75000000.0,
+          "payments_non_supplier": 0,
+          "supplier_payments_excl": 500.0,
+          "p2_commission": 0,
+          "interest": 0.0,
+          "daily_kharch": 0,
+          "wallet": 0,
+          "salary": 0,
+          "period": {
+            "from": "2025-04-01",
+            "to": "2026-02-25"
+          }
+        }
+      }
+    ],
+    "site_table": [
+      {
+        "sl_no": 1,
+        "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+        "site_name": "520",
+        "is_office": false,
+        "total_bill_value": 75000000.0,
+        "non_supplier_cost": 0,
+        "other_cost": 0.0,
+        "transfer_sent": 0,
+        "transfer_received": 0,
+        "transfer_net_effect": 0,
+        "total_cost": 0.0,
+        "total_expense": 75000000.0,
+        "gross_received": 50000000.0,
+        "cheque_received": 46445001.0,
+        "retention_money": 3554999.0,
+        "income_from_source": 0,
+        "status_value": -28554999.0,
+        "status": "red",
+        "status_label": "Deficit"
+      },
+      {
+        "sl_no": 2,
+        "site_id": "76b27932-2d40-48c4-90bd-56813d566a79",
+        "site_name": "OFFICE",
+        "is_office": true,
+        "total_bill_value": 0,
+        "non_supplier_cost": 0,
+        "other_cost": 0.0,
+        "transfer_sent": 0,
+        "transfer_received": 0,
+        "transfer_net_effect": 0,
+        "total_cost": 0.0,
+        "total_expense": 0.0,
+        "gross_received": 0,
+        "cheque_received": 0,
+        "retention_money": 0,
+        "income_from_source": 0,
+        "status_value": 0.0,
+        "status": "green",
+        "status_label": "Surplus"
+      }
+    ],
+    "grand_totals": {
+      "total_bill_value": 75000000.0,
+      "non_supplier_cost": 0,
+      "other_cost": 0.0,
+      "other_cost_site_only": 0.0,
+      "transfer_sent": 0,
+      "transfer_received": 0,
+      "transfer_net_effect": 0,
+      "total_cost": 0.0,
+      "total_expense": 75000000.0,
+      "gross_received": 50000000.0,
+      "cheque_received": 46445001.0,
+      "retention_money": 3554999.0,
+      "income_from_source": 0,
+      "p2_receivables": 0,
+      "bg_amount": 0,
+      "total_loan_amount": 0,
+      "total_interest_paid": 0.0,
+      "total_interest_accrued": 0.0,
+      "total_bg_charges": 0,
+      "total_other_income": 0,
+      "total_revenue": 46445001.0,
+      "net_govt_receipt": 46445001.0,
+      "company_other_cost": 0.0,
+      "total_expense_kpi": 75000000.0,
+      "net_profit": -28554999.0,
+      "gross_profit": -28554999.0,
+      "p2_commission": 0
+    },
+    "material_rates": [
+      {
+        "item_id": "b3690165-76cb-42de-b238-b4075f3465a7",
+        "item_name": "Iron",
+        "rate": 50000.0,
+        "unit": "MT",
+        "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+        "site_name": "520",
+        "date": "2026-02-25"
+      }
+    ]
+  }
+}

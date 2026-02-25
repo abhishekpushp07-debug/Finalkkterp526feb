@@ -1,0 +1,30 @@
+{
+  "rpt_id": "RPT-W05",
+  "endpoint": "/api/simple-reports/sites/money-snapshot",
+  "params": {
+    "from_date": "2025-04-01",
+    "to_date": "2026-03-31"
+  },
+  "captured_at": "2026-02-25",
+  "duration_ms": 268,
+  "response_size_bytes": 218,
+  "sha256": "607c498b218e987821b872c844dd52f557192232707912fc1ad938becaa916f0",
+  "data": {
+    "tiles": {
+      "received": 46445001.0,
+      "paid": 500.0,
+      "due": 74999500.0,
+      "net": 46444501.0
+    },
+    "table": [
+      {
+        "site": "520",
+        "received": 46445001.0,
+        "paid": 500.0,
+        "due": 74999500.0,
+        "net": 46444501.0,
+        "unchecked": 75000000.0
+      }
+    ]
+  }
+}

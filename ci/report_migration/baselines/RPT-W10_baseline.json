@@ -1,0 +1,19 @@
+{
+  "rpt_id": "RPT-W10",
+  "endpoint": "/api/site-transfer-reports/summary",
+  "params": {},
+  "captured_at": "2026-02-25",
+  "duration_ms": 189,
+  "response_size_bytes": 147,
+  "sha256": "34e64cfdb62b044c88ae30eb384432e2c4051546554e0595fa8c599cc236c910",
+  "data": {
+    "report_name": "Site-to-Site Transfer Summary",
+    "tiles": {
+      "total_transfers": 0,
+      "total_qty": 0,
+      "total_value": 0
+    },
+    "by_status": [],
+    "monthly": []
+  }
+}

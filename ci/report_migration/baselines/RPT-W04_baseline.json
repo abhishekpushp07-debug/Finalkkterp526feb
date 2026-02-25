@@ -1,0 +1,32 @@
+{
+  "rpt_id": "RPT-W04",
+  "endpoint": "/api/simple-reports/suppliers/due-summary",
+  "params": {
+    "from_date": "2025-04-01",
+    "to_date": "2026-03-31"
+  },
+  "captured_at": "2026-02-25",
+  "duration_ms": 192,
+  "response_size_bytes": 303,
+  "sha256": "433bfe1f1155bf9d16f93c7f920960ba4fc9e8643b8aeb77b14f4682f50d71c0",
+  "data": {
+    "tiles": {
+      "total_due": 74999500.0,
+      "total_bills": 75000000.0,
+      "total_paid": 500.0,
+      "unchecked_amount": 75000000.0
+    },
+    "table": [
+      {
+        "supplier": "Sunny ",
+        "type": "supplier",
+        "bills": 75000000.0,
+        "paid": 500.0,
+        "due": 74999500.0,
+        "oldest_due_days": 0,
+        "last_payment": "2026-02-25",
+        "unchecked": 75000000.0
+      }
+    ]
+  }
+}

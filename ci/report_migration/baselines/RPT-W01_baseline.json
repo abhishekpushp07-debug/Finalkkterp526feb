@@ -1,0 +1,107 @@
+{
+  "rpt_id": "RPT-W01",
+  "endpoint": "/api/simple-reports/company/net-profit",
+  "params": {
+    "from_date": "2025-04-01",
+    "to_date": "2026-03-31",
+    "debug": "1"
+  },
+  "captured_at": "2026-02-25",
+  "duration_ms": 332,
+  "response_size_bytes": 1856,
+  "sha256": "1439471e1f317afaf8ff9d573ccff1daeb114b078a792264bee586d80f81e08c",
+  "data": {
+    "tiles": {
+      "gross_profit": -28554999.0,
+      "overhead": 0.0,
+      "interest": 0.0,
+      "net_profit": -28554999.0
+    },
+    "table": [
+      {
+        "item": "Revenue (Net Receipts)",
+        "amount": 46445001.0
+      },
+      {
+        "item": "Supplier Bills (Accrual)",
+        "amount": 75000000.0
+      },
+      {
+        "item": "Non-supplier Payments (Cash)",
+        "amount": 0
+      },
+      {
+        "item": "Direct Cost",
+        "amount": 75000000.0
+      },
+      {
+        "item": "Gross Profit",
+        "amount": -28554999.0
+      },
+      {
+        "item": "Daily Kharch",
+        "amount": 0
+      },
+      {
+        "item": "Overhead",
+        "amount": 0.0
+      },
+      {
+        "item": "Interest",
+        "amount": 0.0
+      },
+      {
+        "item": "Net Profit",
+        "amount": -28554999.0
+      }
+    ],
+    "note": "Challans excluded. Supplier expense = Bills. Non-supplier expense = Payments.",
+    "debug": {
+      "canonical_used": [
+        "calculate_profit (profit_engine.py)",
+        "Source: bills.grand_total WHERE bill_type != site_transfer_bill",
+        "Source: salary_payments (Salary Module, FROZEN)",
+        "Source: loan_schedule_v2 (Loan Module, FROZEN)",
+        "Source: expenses WHERE expense_type != salary (Daily Kharch)",
+        "Source: bg_expenses (BG charges)",
+        "Source: roznamcha_expenses (Wallet)",
+        "Source: p2_deals.commission_amount (P2, FROZEN)"
+      ],
+      "filters_applied": {
+        "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+        "date_from": null,
+        "date_to": null,
+        "checked": "all",
+        "site_ids": "ALL (company-level)"
+      },
+      "data_sources": {
+        "bills": "bills collection",
+        "salary": "salary_payments collection (FROZEN)",
+        "interest": "loan_schedule_v2 collection (FROZEN)",
+        "dk": "expenses WHERE expense_type != salary",
+        "bg": "bg_expenses",
+        "roznamcha": "roznamcha_expenses",
+        "p2": "p2_deals",
+        "revenue": "govt_receipts.net_amount + other_income.total_amount"
+      },
+      "reconciliation": {
+        "total": -28554999.0,
+        "formula_check": -28554999.0,
+        "diff": 0.0,
+        "diff_ok": true,
+        "overhead_breakdown": {
+          "dk": 0,
+          "salary": 0.0,
+          "roznamcha": 0,
+          "p2_commission": 0,
+          "bg_charges": 0,
+          "sum": 0.0,
+          "reported_overhead": 0.0,
+          "diff": 0.0
+        }
+      },
+      "counts": {},
+      "canonical_version": "2.0.0"
+    }
+  }
+}

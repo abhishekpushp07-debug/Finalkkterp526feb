@@ -1,0 +1,75 @@
+{
+  "rpt_id": "RPT-W09",
+  "endpoint": "/api/reports/financial/summary",
+  "params": {
+    "period": "fy"
+  },
+  "captured_at": "2026-02-25",
+  "duration_ms": 291,
+  "response_size_bytes": 1349,
+  "sha256": "b046437b0aeded6af3ab22a739e7d2f55ceb9268b5e2019fd0bfbafe9b249ef4",
+  "data": {
+    "report_name": "Financial Summary Dashboard",
+    "period": {
+      "from": "2025-04-01",
+      "to": "2026-02-25"
+    },
+    "sections": {
+      "overview": {
+        "revenue": 46445001.0,
+        "revenue_basis": "net",
+        "supplier_bills_expense": 75000000.0,
+        "non_supplier_payments_expense": 0,
+        "daily_kharch": 0,
+        "total_expense": 75000000.0,
+        "gross_profit": -28554999.0,
+        "net_profit": -28554999.0,
+        "total_payments_cashflow": 500.0,
+        "challan_total_NOT_expense": 0
+      },
+      "cost_breakdown": {
+        "direct_cost": 75000000.0,
+        "overhead": 0.0,
+        "interest": 0.0,
+        "other_expense": 0.0
+      },
+      "cash_flow": {
+        "inflow": 46445001.0,
+        "outflow": 500.0,
+        "net_flow": 46444501.0
+      },
+      "payables": {
+        "total_supplier_bills": 75000000.0,
+        "total_supplier_payments": 500.0,
+        "supplier_dues": 74999500.0
+      },
+      "site_wise_pnl": [
+        {
+          "site_name": "520",
+          "income": 46445001.0,
+          "supplier_bills": 75000000.0,
+          "non_supplier_payments": 0,
+          "daily_kharch": 0,
+          "total_expense": 75000000.0,
+          "profit": -28554999.0
+        }
+      ],
+      "profit_margins": {
+        "gross_profit": -28554999.0,
+        "gross_margin_pct": -61.5,
+        "net_profit": -28554999.0,
+        "net_margin_pct": -61.5
+      },
+      "counts": {},
+      "insights": [
+        "Revenue: \u20b946,445,001 (net basis)",
+        "Total expense for profit: \u20b975,000,000",
+        "Supplier bills (accrual): \u20b975,000,000",
+        "Non-supplier payments (cash): \u20b90",
+        "Daily kharch: \u20b90",
+        "Challans: \u20b90 (NOT counted as expense)",
+        "Net profit: \u20b9-28,554,999 (-61.5%)"
+      ]
+    }
+  }
+}
