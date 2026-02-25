@@ -491,6 +491,13 @@ const Layout = () => {
           <Outlet />
         </div>
       </main>
+      
+      {/* Support Widget for company users (not CEO) */}
+      {!user?.is_ceo && (
+        <Suspense fallback={null}>
+          <SupportWidget />
+        </Suspense>
+      )}
     </div>
   );
 };
