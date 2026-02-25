@@ -97,6 +97,18 @@ FLAG_REGISTRY: dict = {
     "RPT_TRANSFER_SUMMARY_MODE":  ("off",      "RPT-W10 site-transfer-reports/summary: off|shadow|on", "2026-02-25"),
     "RPT_SALARY_CTC_MODE":        ("off",      "RPT-W11 salary-v2/ctc-reports/month-wise: off|shadow|on", "2026-02-25"),
     "RPT_ROZNAMCHA_WALLETS_MODE": ("off",      "RPT-W12 roznamcha-reports/wallet-balances: off|shadow|on", "2026-02-25"),
+    # ── Phase R3 Batch Migration (Feb 2026) — All reports start in SHADOW mode ──
+    "RPT_SUPPLIER_DUE_SUMMARY_MODE": ("shadow", "RPT-A1 suppliers/due-summary: off|shadow|on", "2026-02-26"),
+    "RPT_SITE_MONEY_SNAPSHOT_MODE":  ("shadow", "RPT-B1 sites/money-snapshot: off|shadow|on", "2026-02-26"),
+    "RPT_SITE_COST_SPLIT_MODE":      ("shadow", "RPT-B2 sites/cost-split: off|shadow|on", "2026-02-26"),
+    "RPT_SITE_DUE_SNAPSHOT_MODE":    ("shadow", "RPT-B4 sites/due-snapshot: off|shadow|on", "2026-02-26"),
+    "RPT_SITE_UNCHECKED_MODE":       ("shadow", "RPT-B5 sites/unchecked-control: off|shadow|on", "2026-02-26"),
+    "RPT_PARTY_SUMMARY_MODE":        ("shadow", "RPT-C1 people/party-summary: off|shadow|on", "2026-02-26"),
+    "RPT_WHERE_MONEY_WENT_MODE":     ("shadow", "RPT-D4 company/where-money-went: off|shadow|on", "2026-02-26"),
+    "RPT_CASHFLOW_MODE":             ("shadow", "RPT-D5 company/cashflow: off|shadow|on", "2026-02-26"),
+    "RPT_PAYMENT_SUMMARY_MODE":      ("shadow", "RPT-E1 payments/summary: off|shadow|on", "2026-02-26"),
+    "RPT_PAYMENTS_BY_TYPE_MODE":     ("shadow", "RPT-E3 payments/by-party-type: off|shadow|on", "2026-02-26"),
+    "RPT_DUE_VS_PAID_MODE":          ("shadow", "RPT-E4 payments/due-vs-paid: off|shadow|on", "2026-02-26"),
 }
 
 
