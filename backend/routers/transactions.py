@@ -477,6 +477,7 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
     expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.expenses.insert_one(expense)
     await create_audit_log(user["company_id"], "expense", expense["id"], "create", user["id"], user["name"], after_data=expense)
+    await on_expense_create(user["company_id"], expense["site_id"], expense["expense_date"], expense.get("amount",0))
     return {"message": "Expense created", "expense": serialize_doc(expense)}
 
 @router.get("/expenses/{expense_id}")
