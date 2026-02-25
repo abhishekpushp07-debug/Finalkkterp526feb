@@ -1,0 +1,14 @@
+{
+  "rpt_id": "RPT-W07",
+  "endpoint": "/api/inventory-reports/valuation",
+  "ts": "2026-02-25T21:03:04.239001+05:30",
+  "mode": "strict",
+  "status": "MATCH",
+  "exact_match": true,
+  "norm_match": true,
+  "duration_ms": 135,
+  "diffs_count": 0,
+  "diffs": [],
+  "old_sha": "772dab0efae82a47",
+  "cur_sha": "772dab0efae82a47"
+}

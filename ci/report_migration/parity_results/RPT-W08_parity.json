@@ -1,0 +1,14 @@
+{
+  "rpt_id": "RPT-W08",
+  "endpoint": "/api/detailed-reports/bills",
+  "ts": "2026-02-25T21:03:04.374928+05:30",
+  "mode": "strict",
+  "status": "MATCH",
+  "exact_match": true,
+  "norm_match": true,
+  "duration_ms": 153,
+  "diffs_count": 0,
+  "diffs": [],
+  "old_sha": "1219ee2a6d643958",
+  "cur_sha": "1219ee2a6d643958"
+}

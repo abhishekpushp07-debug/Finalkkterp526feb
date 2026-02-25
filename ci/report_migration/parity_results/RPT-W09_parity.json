@@ -1,0 +1,14 @@
+{
+  "rpt_id": "RPT-W09",
+  "endpoint": "/api/reports/financial/summary",
+  "ts": "2026-02-25T21:03:04.529121+05:30",
+  "mode": "strict",
+  "status": "MATCH",
+  "exact_match": true,
+  "norm_match": true,
+  "duration_ms": 234,
+  "diffs_count": 0,
+  "diffs": [],
+  "old_sha": "b046437b0aeded6a",
+  "cur_sha": "b046437b0aeded6a"
+}

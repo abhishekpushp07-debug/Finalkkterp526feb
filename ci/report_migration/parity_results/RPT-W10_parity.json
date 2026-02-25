@@ -1,0 +1,14 @@
+{
+  "rpt_id": "RPT-W10",
+  "endpoint": "/api/site-transfer-reports/summary",
+  "ts": "2026-02-25T21:03:04.763399+05:30",
+  "mode": "strict",
+  "status": "MATCH",
+  "exact_match": true,
+  "norm_match": true,
+  "duration_ms": 157,
+  "diffs_count": 0,
+  "diffs": [],
+  "old_sha": "34e64cfdb62b044c",
+  "cur_sha": "34e64cfdb62b044c"
+}
