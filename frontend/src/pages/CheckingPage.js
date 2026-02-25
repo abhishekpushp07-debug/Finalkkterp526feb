@@ -414,6 +414,10 @@ const CheckingPage = () => {
 
   useEffect(() => {
     let r = [...entries];
+    // View mode filter
+    if (viewMode === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
+    else r = r.filter(e => e.checked_status !== 'flagged' || viewMode === 'all');
+    // Other filters
     if (siteFilter.length) r = r.filter(e => siteFilter.includes(e.site_id));
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -421,13 +425,14 @@ const CheckingPage = () => {
         (e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
         (e.party_name||'').toLowerCase().includes(q) ||
         (e.site_name||'').toLowerCase().includes(q) ||
-        (e.remarks||'').toLowerCase().includes(q)
+        (e.remarks||'').toLowerCase().includes(q) ||
+        (e.flag_reason||'').toLowerCase().includes(q)
       );
     }
     if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') >= dateFrom);
     if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') <= dateTo);
     setFilteredEntries(r);
-  }, [entries, siteFilter, searchQuery, dateFrom, dateTo]);
+  }, [entries, siteFilter, searchQuery, dateFrom, dateTo, viewMode]);
 
   const loadEntries = async () => {
     setLoading(true);
