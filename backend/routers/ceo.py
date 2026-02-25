@@ -634,6 +634,96 @@ async def ceo_company_payments(
     return {"payments": payments, "total": total, "period": {"from": _from, "to": _to}}
 
 
+@router.get("/company/{company_id}/challans")
+async def ceo_company_challans(
+    company_id: str,
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    limit: int = 50, ceo: dict = Depends(require_ceo),
+):
+    """CEO read-only challans drilldown."""
+    now_ist = datetime.now(IST)
+    _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    _to   = to_date   or now_ist.strftime("%Y-%m-%d")
+    q = {"company_id": company_id, "challan_date": {"$gte": _from, "$lte": _to}}
+    total = await db.challans.count_documents(q)
+    challans = await db.challans.find(q, {"_id":0,"id":1,"challan_no":1,"challan_date":1,
+                                          "party_name":1,"site_name":1,"grand_total":1,
+                                          "total_amount":1,"challan_type":1}
+    ).sort("challan_date",-1).limit(limit).to_list(limit)
+    return {"challans": challans, "total": total, "period": {"from": _from, "to": _to}}
+
+
+@router.get("/company/{company_id}/expenses")
+async def ceo_company_expenses(
+    company_id: str,
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    limit: int = 50, ceo: dict = Depends(require_ceo),
+):
+    """CEO read-only expenses drilldown."""
+    now_ist = datetime.now(IST)
+    _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    _to   = to_date   or now_ist.strftime("%Y-%m-%d")
+    q = {"company_id": company_id, "expense_date": {"$gte": _from, "$lte": _to}}
+    total = await db.expenses.count_documents(q)
+    expenses = await db.expenses.find(q, {"_id":0,"id":1,"expense_no":1,"expense_date":1,
+                                          "description":1,"category":1,"site_name":1,"amount":1}
+    ).sort("expense_date",-1).limit(limit).to_list(limit)
+    return {"expenses": expenses, "total": total, "period": {"from": _from, "to": _to}}
+
+
+@router.get("/company/{company_id}/govt-receipts")
+async def ceo_company_govt_receipts(
+    company_id: str,
+    from_date: Optional[str] = None, to_date: Optional[str] = None,
+    limit: int = 50, ceo: dict = Depends(require_ceo),
+):
+    """CEO read-only govt receipts drilldown."""
+    now_ist = datetime.now(IST)
+    _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
+    _to   = to_date   or now_ist.strftime("%Y-%m-%d")
+    q = {"company_id": company_id, "receipt_date": {"$gte": _from, "$lte": _to}}
+    total = await db.govt_receipts.count_documents(q)
+    receipts = await db.govt_receipts.find(q, {"_id":0,"id":1,"receipt_no":1,"receipt_date":1,
+                                                "description":1,"site_name":1,"amount":1,
+                                                "receipt_type":1}
+    ).sort("receipt_date",-1).limit(limit).to_list(limit)
+    return {"receipts": receipts, "total": total, "period": {"from": _from, "to": _to}}
+
+
+@router.get("/company/{company_id}/audit-log")
+async def ceo_company_audit_log(
+    company_id: str,
+    limit: int = 50,
+    ceo: dict = Depends(require_ceo),
+):
+    """CEO audit trail for a specific company."""
+    logs = await db.ceo_audit_logs.find(
+        {"company_id": company_id}, {"_id":0}
+    ).sort("ts",-1).limit(limit).to_list(limit)
+    return {"logs": logs, "total": len(logs), "company_id": company_id}
+
+
+@router.post("/company/{company_id}/revoke-sessions")
+async def ceo_revoke_sessions(
+    company_id: str,
+    body: ActionRequest,
+    ceo: dict = Depends(require_ceo),
+):
+    """Force revoke all sessions for a company. Users will need to re-login."""
+    # Increment session version to invalidate all existing tokens
+    result = await db.companies.update_one(
+        {"id": company_id},
+        {"$inc": {"session_version": 1}, "$set": {"sessions_revoked_at": _ist_now()}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(404, "Company not found")
+
+    await _write_audit("sessions_revoke", company_id, ceo.get("name","CEO"),
+                       meta={"reason": body.reason or "CEO revoked sessions"})
+    return {"message": "All sessions revoked", "company_id": company_id,
+            "action": "Users must re-login", "audit": "logged"}
+
+
 @router.get("/company/{company_id}/export/bills")
 async def ceo_export_bills(
     company_id: str,
