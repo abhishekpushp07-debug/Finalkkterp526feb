@@ -289,8 +289,8 @@ const ChallanFormPage = () => {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">New Challan</h1>
-          <p className="text-slate-500">Site: {selectedSite.name}</p>
+          <h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit Challan' : 'New Challan'}</h1>
+          <p className="text-slate-500">Site: {selectedSite?.name || formData.site_id || 'Loading...'}</p>
         </div>
       </div>
 
