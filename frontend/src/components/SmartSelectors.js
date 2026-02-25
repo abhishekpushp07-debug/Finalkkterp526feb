@@ -436,9 +436,9 @@ export const SmartPartySelector = ({
         )}
         onClick={() => !disabled && setOpen(true)}
       >
-        {selectedParty ? (
+        {displayParty ? (
           <div className="flex-1 flex items-center justify-between">
-            <span className="font-medium text-slate-800">{selectedParty.name}</span>
+            <span className="font-medium text-slate-800">{displayParty.name}</span>
             {!disabled && (
               <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
                 <X className="w-4 h-4" />
