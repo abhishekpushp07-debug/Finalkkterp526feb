@@ -473,6 +473,9 @@ app.include_router(wp_router)
 from routers.work_programme_reports import router as wp_reports_router
 app.include_router(wp_reports_router)
 
+from routers.support import router as support_router
+app.include_router(support_router)
+
 
 # CORS
 app.add_middleware(
