@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-02-25T14:50:57.038923+00:00",
+  "run_at": "2026-02-25T15:02:24.339747+00:00",
   "baseline_at": "2026-02-25T13:24:22.707323+00:00",
   "results": [
     {
@@ -11,9 +11,11 @@
     },
     {
       "page": "BillsPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "fd415e5df727d795",
+      "status": "FAIL",
+      "violations": [
+        "NEW query param keys: ['cursor_date', 'cursor_id']"
+      ],
+      "current_hash": "4ce538cf8c9ec683",
       "baseline_hash": "fd415e5df727d795"
     },
     {
