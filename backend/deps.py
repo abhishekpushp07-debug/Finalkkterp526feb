@@ -154,6 +154,15 @@ def get_financial_year() -> str:
         return f"{today.year - 1}-{str(today.year)[-2:]}"
 
 
+async def require_not_ceo(user: dict = Depends(get_current_user)) -> dict:
+    """Blocks CEO from any regular company endpoint (403).
+    Must be defined AFTER get_current_user to avoid NameError.
+    """
+    if user.get("is_ceo"):
+        raise HTTPException(status_code=403, detail="CEO account cannot access company modules.")
+    return user
+
+
 async def get_next_number(company_id: str, series_type: str, prefix: str = "") -> str:
     fy = get_financial_year()
     series = await db.number_series.find_one(
