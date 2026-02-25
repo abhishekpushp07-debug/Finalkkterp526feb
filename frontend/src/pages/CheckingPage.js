@@ -551,11 +551,18 @@ const CheckingPage = () => {
             <Loader2 style={{ width:32,height:32,color:'#e11d48',animation:'spin 1s linear infinite' }} />
           </div>
         ) : filteredEntries.length === 0 ? (
-          <FloatCard bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" accent="#059669" shadow="5,150,105">
-            <div style={{ padding:'60px 20px',textAlign:'center' }}>
-              <CheckCircle style={{ width:56,height:56,color:'#059669',margin:'0 auto 14px' }} />
-              <h2 style={{ fontSize:16,fontWeight:900,color:'#0f172a',margin:'0 0 6px' }}>All Caught Up!</h2>
-              <p style={{ fontSize:13,color:'#94a3b8',margin:0 }}>No unchecked entries pending verification.</p>
+          <FloatCard bg={viewMode==='flagged' ? 'linear-gradient(145deg,#fffbeb,#fef3c7)' : 'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
+            accent={viewMode==='flagged' ? '#d97706' : '#059669'} shadow={viewMode==='flagged' ? '217,119,6' : '5,150,105'}>
+            <div style={{ padding:'52px 20px',textAlign:'center' }}>
+              {viewMode === 'flagged'
+                ? <Flag style={{ width:48,height:48,color:'#d97706',margin:'0 auto 14px' }} />
+                : <CheckCircle style={{ width:48,height:48,color:'#059669',margin:'0 auto 14px' }} />}
+              <h2 style={{ fontSize:16,fontWeight:900,color:'#0f172a',margin:'0 0 6px' }}>
+                {viewMode === 'flagged' ? 'No Flagged Entries' : 'All Caught Up!'}
+              </h2>
+              <p style={{ fontSize:13,color:'#94a3b8',margin:0 }}>
+                {viewMode === 'flagged' ? 'No entries need 2nd opinion right now.' : 'No unchecked entries pending verification.'}
+              </p>
             </div>
           </FloatCard>
         ) : (
