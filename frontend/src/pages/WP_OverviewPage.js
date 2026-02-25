@@ -113,91 +113,193 @@ const WP_OverviewPage = () => {
 
   const nonOffice = (sites || []).filter(s => !s.is_office);
   const summary = data?.summary;
+  const siteName = nonOffice.find(s => s.id === siteId)?.name || 'Site';
+
+  const KPICard = ({ label, value, color, bg, icon: Icon, suffix='' }) => (
+    <div style={{ background: bg, borderRadius:14, padding:'16px 14px',
+      border:`1px solid ${color}22`,
+      boxShadow:`0 4px 14px ${color}15, 0 1px 3px rgba(0,0,0,0.06)`,
+      textAlign:'center', transition:'transform 0.15s',
+    }}
+    onMouseEnter={e=>e.currentTarget.style.transform='translateY(-2px)'}
+    onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
+      {Icon && <div style={{ width:32,height:32,borderRadius:9,background:`${color}18`,
+        display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 8px' }}>
+        <Icon style={{ width:15,height:15,color }} />
+      </div>}
+      <p style={{ fontSize:8,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 4px' }}>{label}</p>
+      <p style={{ fontSize:22,fontWeight:900,color,margin:0,letterSpacing:'-0.02em',lineHeight:1 }}>
+        {value}{suffix}
+      </p>
+    </div>
+  );
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }} data-testid="wp-overview">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600">
-            <ClipboardList className="w-6 h-6 text-white" />
+    <div className="-m-4 sm:-m-6 min-h-screen"
+      style={{ background:'linear-gradient(160deg,#f5f3ff 0%,#fdf4ff 35%,#f8fafc 100%)' }}
+      data-testid="wp-overview">
+      <div style={{ maxWidth:1400, margin:'0 auto', padding:'24px 24px' }}>
+
+        {/* ── Header ── */}
+        <div style={{ background:'linear-gradient(145deg,rgba(124,58,237,0.08),rgba(79,70,229,0.05))',
+          borderRadius:20, padding:'20px 24px', marginBottom:20,
+          border:'1px solid rgba(124,58,237,0.12)',
+          boxShadow:'0 4px 20px rgba(124,58,237,0.06)',
+          display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:14 }}>
+          <div style={{ display:'flex',alignItems:'center',gap:14 }}>
+            <div style={{ width:46,height:46,borderRadius:13,
+              background:'linear-gradient(135deg,#7c3aed,#4f46e5)',
+              display:'flex',alignItems:'center',justifyContent:'center',
+              boxShadow:'0 6px 18px rgba(124,58,237,0.3)' }}>
+              <ClipboardList style={{ width:22,height:22,color:'#fff' }} />
+            </div>
+            <div>
+              <h1 style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0,letterSpacing:'-0.02em' }}
+                data-testid="wp-title">Work Programme</h1>
+              <p style={{ fontSize:11,color:'#94a3b8',margin:'2px 0 0',fontWeight:500 }}>
+                Stage planning · Materials · Progress tracking
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900" data-testid="wp-title">Work Programme</h1>
-            <p className="text-sm text-slate-500">Stage planning, materials & progress tracking</p>
+          <div style={{ display:'flex',alignItems:'center',gap:8 }}>
+            <Select value={siteId} onValueChange={handleSiteChange}>
+              <SelectTrigger style={{ width:200,height:38,borderRadius:10,
+                border:'1.5px solid rgba(124,58,237,0.2)',background:'rgba(255,255,255,0.8)',
+                fontSize:13,fontWeight:700 }} data-testid="wp-site-select">
+                <SelectValue placeholder="Select Site" />
+              </SelectTrigger>
+              <SelectContent>
+                {nonOffice.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {siteId && (
+              <Button variant="outline" size="sm" onClick={() => setShowConfig(true)}
+                style={{ height:38,borderRadius:10,border:'1.5px solid rgba(124,58,237,0.2)' }}>
+                <Settings style={{ width:14,height:14 }} />
+              </Button>
+            )}
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Select value={siteId} onValueChange={handleSiteChange}>
-            <SelectTrigger className="w-64" data-testid="wp-site-select"><SelectValue placeholder="Select Site" /></SelectTrigger>
-            <SelectContent>{nonOffice.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-          </Select>
-          {siteId && (
-            <Button variant="outline" size="sm" onClick={() => setShowConfig(true)} title="Project Settings">
-              <Settings className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
-      </div>
 
-      {/* ALL-SITES KPI Dashboard (Issue 4) */}
-      {kpiAll && (
-        <div className="glass-card p-4">
-          <h3 className="text-sm font-bold text-violet-700 mb-3">All Sites Overview</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
-            <div className="text-center p-2 bg-violet-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Sites</p><p className="text-lg font-bold text-violet-700">{kpiAll.sites}</p></div>
-            <div className="text-center p-2 bg-slate-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Total Stages</p><p className="text-lg font-bold">{kpiAll.totalStages}</p></div>
-            <div className="text-center p-2 bg-emerald-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Completed</p><p className="text-lg font-bold text-emerald-600">{kpiAll.completed}</p></div>
-            <div className="text-center p-2 bg-blue-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">In Progress</p><p className="text-lg font-bold text-blue-600">{kpiAll.inProgress}</p></div>
-            <div className="text-center p-2 bg-red-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Delayed</p><p className="text-lg font-bold text-red-600">{kpiAll.delayed}</p></div>
-            <div className="text-center p-2 bg-amber-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Avg Progress</p><p className="text-lg font-bold text-amber-600">{kpiAll.avgProgress}%</p></div>
-            <div className="text-center p-2 bg-sky-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Materials</p><p className="text-lg font-bold text-sky-600">{kpiAll.totalMaterials}</p></div>
-            <div className="text-center p-2 bg-rose-50 rounded-lg"><p className="text-[10px] text-slate-500 uppercase">Short Items</p><p className="text-lg font-bold text-rose-600">{kpiAll.shortItems}</p></div>
+        {/* ── ALL-SITES OVERVIEW KPIs ── */}
+        {kpiAll && (
+          <div style={{ marginBottom:20 }}>
+            <div style={{ display:'flex',alignItems:'center',gap:8,marginBottom:12 }}>
+              <div style={{ height:1,width:16,background:'linear-gradient(to right,transparent,rgba(124,58,237,0.4))' }}/>
+              <span style={{ fontSize:10,fontWeight:800,color:'rgba(124,58,237,0.6)',letterSpacing:'0.12em',textTransform:'uppercase' }}>All Sites Overview</span>
+              <div style={{ height:1,flex:1,background:'linear-gradient(to right,rgba(124,58,237,0.2),transparent)' }}/>
+            </div>
+            <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:10 }}>
+              <KPICard label="Sites"        value={kpiAll.sites}          color="#7c3aed" bg="linear-gradient(145deg,#faf5ff,#f5f3ff)" icon={Building2} />
+              <KPICard label="Total Stages" value={kpiAll.totalStages}    color="#475569" bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" icon={ClipboardList} />
+              <KPICard label="Completed"    value={kpiAll.completed}      color="#059669" bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" icon={CheckCircle} />
+              <KPICard label="In Progress"  value={kpiAll.inProgress}     color="#0284c7" bg="linear-gradient(145deg,#f0f9ff,#e0f2fe)" icon={Clock} />
+              <KPICard label="Delayed"      value={kpiAll.delayed}        color="#e11d48" bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" icon={AlertTriangle} />
+              <KPICard label="Avg Progress" value={kpiAll.avgProgress}    color="#d97706" bg="linear-gradient(145deg,#fffbeb,#fef3c7)" icon={BarChart3} suffix="%" />
+              <KPICard label="Materials"    value={kpiAll.totalMaterials} color="#0891b2" bg="linear-gradient(145deg,#ecfeff,#cffafe)" icon={Package} />
+              <KPICard label="Short Items"  value={kpiAll.shortItems}     color="#e11d48" bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" icon={AlertTriangle} />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {!siteId && (
-        <div className="glass-card p-16 text-center">
-          <ClipboardList className="w-20 h-20 mx-auto text-slate-300 mb-4" />
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Select a Site</h2>
-          <p className="text-slate-500">Choose a construction site to view or create its work programme</p>
-        </div>
-      )}
-
-      {loading && <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-slate-400" /></div>}
-
-      {siteId && !loading && summary && (
-        <>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-            <div className="glass-card p-4 text-center"><p className="text-xs text-slate-500 uppercase">Stages</p><p className="text-2xl font-bold text-slate-800 mt-1">{summary.total_stages}</p></div>
-            <div className="glass-card p-4 text-center"><p className="text-xs text-slate-500 uppercase">Completed</p><p className="text-2xl font-bold text-emerald-600 mt-1">{summary.completed}</p></div>
-            <div className="glass-card p-4 text-center"><p className="text-xs text-slate-500 uppercase">In Progress</p><p className="text-2xl font-bold text-blue-600 mt-1">{summary.in_progress}</p></div>
-            <div className="glass-card p-4 text-center"><p className="text-xs text-slate-500 uppercase">Delayed</p><p className="text-2xl font-bold text-red-600 mt-1">{summary.delayed}</p></div>
-            <div className="glass-card p-4 text-center"><p className="text-xs text-slate-500 uppercase">Not Started</p><p className="text-2xl font-bold text-slate-400 mt-1">{summary.not_started}</p></div>
-            <div className="glass-card p-4 text-center border-2 border-violet-200"><p className="text-xs text-slate-500 uppercase">Overall</p><p className="text-2xl font-bold text-violet-600 mt-1">{summary.overall_percent}%</p></div>
+        {/* ── Empty state ── */}
+        {!siteId && (
+          <div style={{ borderRadius:20,padding:'64px 20px',textAlign:'center',
+            background:'linear-gradient(145deg,rgba(124,58,237,0.04),rgba(79,70,229,0.03))',
+            border:'1px dashed rgba(124,58,237,0.15)' }}>
+            <div style={{ width:72,height:72,borderRadius:20,margin:'0 auto 18px',
+              background:'linear-gradient(135deg,rgba(124,58,237,0.1),rgba(79,70,229,0.08))',
+              display:'flex',alignItems:'center',justifyContent:'center' }}>
+              <ClipboardList style={{ width:32,height:32,color:'#7c3aed',opacity:0.5 }} />
+            </div>
+            <h2 style={{ fontSize:16,fontWeight:900,color:'#0f172a',margin:'0 0 6px' }}>Select a Site</h2>
+            <p style={{ fontSize:13,color:'#94a3b8' }}>Choose a construction site to view its work programme</p>
           </div>
+        )}
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/auto-progress`); toast.success(r.data.message); loadSite(siteId); }}>
-              <CheckCircle className="w-4 h-4 mr-1" />Auto-Progress
-            </Button>
-            <Button variant="outline" size="sm" onClick={async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/cascade-check`); toast.success(`${r.data.delayed_stages} delayed`); loadSite(siteId); }}>
-              <AlertTriangle className="w-4 h-4 mr-1" />Cascade Check
-            </Button>
-            <Button variant="outline" size="sm" onClick={async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/run-alerts`); toast.success(`${r.data.alerts_generated} alerts`); loadSite(siteId); }}>
-              <Clock className="w-4 h-4 mr-1" />Run Alerts
-            </Button>
+        {/* ── Loading ── */}
+        {loading && (
+          <div style={{ display:'flex',flexDirection:'column',alignItems:'center',padding:'60px 0',gap:12 }}>
+            <Loader2 style={{ width:28,height:28,color:'#7c3aed',animation:'spin 1s linear infinite' }} />
+            <p style={{ fontSize:12,color:'#94a3b8' }}>Loading {siteName}…</p>
           </div>
+        )}
 
-          {data?.alerts?.unread > 0 && (
-            <div className="glass-card p-4 border-l-4 border-amber-400 bg-amber-50">
-              <p className="font-medium text-amber-800">{data.alerts.unread} unread alert(s)</p>
-              <div className="mt-2 space-y-1">
-                {data.alerts.alerts?.filter(a => !a.is_read).slice(0, 5).map(a => (
-                  <p key={a.id} className="text-xs text-amber-700">{a.severity === 'critical' ? '🔴' : a.severity === 'high' ? '🟠' : '🟡'} {a.message}</p>
-                ))}
+        {/* ── SINGLE-SITE KPIs ── */}
+        {siteId && !loading && summary && (
+          <>
+            <div style={{ display:'flex',alignItems:'center',gap:8,marginBottom:12 }}>
+              <div style={{ height:1,width:16,background:'linear-gradient(to right,transparent,rgba(124,58,237,0.4))' }}/>
+              <span style={{ fontSize:10,fontWeight:800,color:'rgba(124,58,237,0.6)',letterSpacing:'0.12em',textTransform:'uppercase' }}>
+                {siteName} · Stage Summary
+              </span>
+              <div style={{ height:1,flex:1,background:'linear-gradient(to right,rgba(124,58,237,0.2),transparent)' }}/>
+            </div>
+            <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(130px,1fr))',gap:12,marginBottom:20 }}>
+              <KPICard label="Total Stages" value={summary.total_stages}    color="#475569" bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" icon={ClipboardList} />
+              <KPICard label="Completed"    value={summary.completed}       color="#059669" bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" icon={CheckCircle} />
+              <KPICard label="In Progress"  value={summary.in_progress}     color="#0284c7" bg="linear-gradient(145deg,#f0f9ff,#e0f2fe)" icon={Clock} />
+              <KPICard label="Delayed"      value={summary.delayed}         color="#e11d48" bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" icon={AlertTriangle} />
+              <KPICard label="Not Started"  value={summary.not_started}     color="#94a3b8" bg="linear-gradient(145deg,#f8fafc,#f1f5f9)" icon={ClipboardList} />
+              <div style={{ background:'linear-gradient(145deg,#faf5ff,#f3e8ff)',borderRadius:14,padding:'16px 14px',
+                border:'1.5px solid rgba(124,58,237,0.2)',textAlign:'center',
+                boxShadow:'0 6px 20px rgba(124,58,237,0.12)',
+                transition:'transform 0.15s',
+              }}
+              onMouseEnter={e=>e.currentTarget.style.transform='translateY(-2px)'}
+              onMouseLeave={e=>e.currentTarget.style.transform='translateY(0)'}>
+                <div style={{ width:32,height:32,borderRadius:9,background:'rgba(124,58,237,0.15)',
+                  display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 8px' }}>
+                  <BarChart3 style={{ width:15,height:15,color:'#7c3aed' }} />
+                </div>
+                <p style={{ fontSize:8,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 4px' }}>Overall</p>
+                <p style={{ fontSize:22,fontWeight:900,color:'#7c3aed',margin:0,letterSpacing:'-0.02em' }}>{summary.overall_percent}%</p>
+                {/* Mini progress bar */}
+                <div style={{ height:3,background:'rgba(124,58,237,0.1)',borderRadius:2,marginTop:6,overflow:'hidden' }}>
+                  <div style={{ height:'100%',width:`${summary.overall_percent}%`,
+                    background:'linear-gradient(90deg,#7c3aed,#a855f7)',borderRadius:2,transition:'width 0.5s' }}/>
+                </div>
               </div>
+            </div>
+
+            {/* ── Action buttons ── */}
+            <div style={{ display:'flex',flexWrap:'wrap',gap:8,marginBottom:20 }}>
+              {[
+                { label:'Auto-Progress', icon:CheckCircle, color:'#059669',
+                  action: async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/auto-progress`); toast.success(r.data.message); loadSite(siteId); }},
+                { label:'Cascade Check', icon:AlertTriangle, color:'#d97706',
+                  action: async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/cascade-check`); toast.success(`${r.data.delayed_stages} delayed`); loadSite(siteId); }},
+                { label:'Run Alerts', icon:Clock, color:'#0284c7',
+                  action: async () => { const r = await api.post(`/api/work-programme/sites/${siteId}/run-alerts`); toast.success(`${r.data.alerts_generated} alerts`); loadSite(siteId); }},
+              ].map(({label,icon:Icon,color,action},i)=>(
+                <button key={i} onClick={action}
+                  style={{ display:'flex',alignItems:'center',gap:6,padding:'7px 14px',borderRadius:9,
+                    border:`1.5px solid ${color}30`,background:`${color}08`,
+                    fontSize:11,fontWeight:700,color,cursor:'pointer',transition:'all 0.15s' }}
+                  onMouseEnter={e=>{e.currentTarget.style.background=`${color}15`;e.currentTarget.style.transform='translateY(-1px)';}}
+                  onMouseLeave={e=>{e.currentTarget.style.background=`${color}08`;e.currentTarget.style.transform='translateY(0)';}}>
+                  <Icon style={{ width:13,height:13 }}/>{label}
+                </button>
+              ))}
+            </div>
+
+            {/* ── Alerts ── */}
+            {data?.alerts?.unread > 0 && (
+              <div style={{ borderRadius:14,padding:'14px 16px',
+                background:'linear-gradient(135deg,#fffbeb,#fef3c7)',
+                border:'1px solid rgba(217,119,6,0.2)',marginBottom:20,
+                display:'flex',gap:10,alignItems:'flex-start' }}>
+                <AlertTriangle style={{ width:16,height:16,color:'#d97706',flexShrink:0,marginTop:1 }} />
+                <div>
+                  <p style={{ fontSize:12,fontWeight:700,color:'#92400e',margin:'0 0 4px' }}>{data.alerts.unread} alert(s) require attention</p>
+                  {data.alerts.alerts?.filter(a=>!a.is_read).slice(0,3).map(a=>(
+                    <p key={a.id} style={{ fontSize:10,color:'#a16207',margin:'2px 0' }}>
+                      {a.severity==='critical'?'🔴':a.severity==='high'?'🟠':'🟡'} {a.message}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
             </div>
           )}
 
