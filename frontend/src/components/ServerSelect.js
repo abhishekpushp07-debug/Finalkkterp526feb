@@ -85,12 +85,14 @@ export const ServerSelect = ({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endpoint, JSON.stringify(params)]);
 
-  // Resolve selected label
+  // Resolve selected label — use initialLabel immediately if provided, then refine from options
   useEffect(() => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     if (!value) { setSelectedLabel(''); return; }
     const found = options.find(o => o[valueKey] === value);
     if (found) { setSelectedLabel(found[labelKey]); return; }
+    // Show initialLabel immediately while async resolve runs
+    if (initialLabel && !selectedLabel) setSelectedLabel(initialLabel);
     // Try to resolve from backend
     loadOptions('').then((items) => {
       const f = items?.find(o => o[valueKey] === value);
