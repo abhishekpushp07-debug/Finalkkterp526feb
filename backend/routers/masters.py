@@ -878,9 +878,14 @@ async def smart_item_search(
         # MongoDB regex search on name and code
         import re
         escaped = re.escape(search_str)
-        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
-        regex = {"$regex": f"^{escaped}", "$options": "i"}
-        base_query["$or"] = [{"name": regex}, {"code": regex}]
+        # name_lower + case-sensitive prefix = TRUE IXSCAN (B-tree index on name_lower field)
+        search_lower = search_str.lower()
+        escaped_lower = re.escape(search_lower)
+        prefix_on_lower = {"$regex": f"^{escaped_lower}"}   # case-sensitive on stored lowercase
+        base_query["$or"] = [
+            {"name_lower": prefix_on_lower},                                        # index-covered!
+            {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},    # code fallback
+        ]
         items = await db.items.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
         # Score and rank
@@ -959,9 +964,14 @@ async def smart_supplier_search(
         suppliers = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
     else:
         escaped = re_mod.escape(search_str)
-        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
-        regex = {"$regex": f"^{escaped}", "$options": "i"}
-        base_query["$or"] = [{"name": regex}, {"code": regex}]
+        # name_lower + case-sensitive prefix = TRUE IXSCAN (B-tree index on name_lower field)
+        search_lower = search_str.lower()
+        escaped_lower = re.escape(search_lower)
+        prefix_on_lower = {"$regex": f"^{escaped_lower}"}   # case-sensitive on stored lowercase
+        base_query["$or"] = [
+            {"name_lower": prefix_on_lower},                                        # index-covered!
+            {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},    # code fallback
+        ]
         suppliers = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
         search_lower = search_str.lower()
@@ -1052,9 +1062,14 @@ async def smart_party_search(
         parties = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
     else:
         escaped = re_mod.escape(search_str)
-        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
-        regex = {"$regex": f"^{escaped}", "$options": "i"}
-        base_query["$or"] = [{"name": regex}, {"code": regex}]
+        # name_lower + case-sensitive prefix = TRUE IXSCAN (B-tree index on name_lower field)
+        search_lower = search_str.lower()
+        escaped_lower = re.escape(search_lower)
+        prefix_on_lower = {"$regex": f"^{escaped_lower}"}   # case-sensitive on stored lowercase
+        base_query["$or"] = [
+            {"name_lower": prefix_on_lower},                                        # index-covered!
+            {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},    # code fallback
+        ]
         parties = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
         search_lower = search_str.lower()
