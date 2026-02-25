@@ -359,7 +359,18 @@ INDEXES = {
     ],
 
     # ──────────────────────────────────────────────────────────────────────
-    # AUDIT LOGS
+    # DAILY SUMMARY (materialized dashboard cache — NOT source of truth)
+    # ──────────────────────────────────────────────────────────────────────
+    "daily_summary": [
+        {"keys": [("company_id",ASC),("date",DESC),("site_id",ASC)],
+         "unique": True,
+         "name": "summary_co_date_site_unique",
+         "comment": "Primary key: one doc per company+date+site"},
+
+        {"keys": [("company_id",ASC),("updated_at",DESC)],
+         "name": "summary_co_updated",
+         "comment": "Freshness check (reconciliation endpoint)"},
+    ],
     # ──────────────────────────────────────────────────────────────────────
     "audit_logs": [
         {"keys": [("company_id",ASC),("created_at",DESC)],
