@@ -189,9 +189,14 @@ def main():
     for f in changed:
         frozen, reason = is_frozen(f)
         if frozen:
-            violations.append((f, reason))
-            print(f"  {COLOR_RED}❌ TIER-1 FROZEN: {f}{COLOR_RST}")
-            print(f"       Reason: {reason}")
+            # Check if this file is in the approved changes list
+            if any(af in f for af in approved_files):
+                print(f"  {COLOR_GRN}✅ APPROVED FROZEN CHANGE: {f} — in ci_approved_changes.json{COLOR_RST}")
+                safe_count += 1
+            else:
+                violations.append((f, reason))
+                print(f"  {COLOR_RED}❌ TIER-1 FROZEN: {f}{COLOR_RST}")
+                print(f"       Reason: {reason}")
         elif is_tier2(f):
             tier2_changed.append(f)
             print(f"  {COLOR_BLU}🔒 TIER-2 UI-GUARDED: {f} — ui_contract_guard.py must pass{COLOR_RST}")
