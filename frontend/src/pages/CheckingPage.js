@@ -578,17 +578,21 @@ const CheckingPage = () => {
                   onMouseEnter={e=>e.currentTarget.style.boxShadow='0 6px 20px rgba(0,0,0,0.08)'}
                   onMouseLeave={e=>e.currentTarget.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)'}>
                   <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
-                    <div style={{ display:'flex',alignItems:'center',gap:12 }}>
-                      <div style={{ width:42,height:42,borderRadius:11,background:cfg.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
-                        <Icon style={{ width:20,height:20,color:cfg.color }} />
+                    <div style={{ display:'flex',alignItems:'center',gap:12, flex:1,minWidth:0 }}>
+                      <div style={{ width:42,height:42,borderRadius:11,flexShrink:0,
+                        background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.1)' : cfg.bg,
+                        display:'flex',alignItems:'center',justifyContent:'center' }}>
+                        {entry.checked_status==='flagged'
+                          ? <Flag style={{ width:20,height:20,color:'#d97706' }} />
+                          : <Icon style={{ width:20,height:20,color:cfg.color }} />}
                       </div>
-                      <div>
+                      <div style={{ flex:1,minWidth:0 }}>
                         <div style={{ display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:2 }}>
                           <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
                           <span style={{ fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,
                             background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.1)',
-                            color: entry.checked_status==='flagged' ? '#d97706' : '#d97706' }}>
-                            {entry.checked_status==='flagged' ? '⚑ Flagged for Review' : 'Unchecked'}
+                            color: '#d97706' }}>
+                            {entry.checked_status==='flagged' ? '⚑ 2nd Opinion Needed' : 'Unchecked'}
                           </span>
                         </div>
                         <p style={{ fontSize:14,fontWeight:800,color:'#0f172a',margin:0 }}>{getEntryNo(entry)}</p>
@@ -597,10 +601,26 @@ const CheckingPage = () => {
                           {entry.site_name  && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><MapPin style={{ width:10,height:10 }} />{entry.site_name}</span>}
                           <span style={{ fontSize:11,color:'#94a3b8' }}>{formatDate(entry.created_at)}</span>
                         </div>
-                        {entry.remarks && <p style={{ fontSize:10,color:'#94a3b8',margin:'3px 0 0',fontStyle:'italic' }}>{entry.remarks.slice(0,60)}{entry.remarks.length>60?'…':''}</p>}
+                        {/* Flag reason — prominent in 2nd Opinion view */}
+                        {entry.flag_reason && (
+                          <div style={{ marginTop:7,padding:'6px 10px',
+                            background:'linear-gradient(135deg,rgba(245,158,11,0.08),rgba(251,191,36,0.05))',
+                            borderRadius:8,borderLeft:'3px solid #f59e0b',
+                            display:'flex',alignItems:'flex-start',gap:5 }}>
+                            <Flag style={{ width:10,height:10,color:'#d97706',flexShrink:0,marginTop:2 }} />
+                            <p style={{ fontSize:11,fontWeight:600,color:'#92400e',margin:0,lineHeight:1.4 }}>
+                              {entry.flag_reason}
+                            </p>
+                          </div>
+                        )}
+                        {!entry.flag_reason && entry.remarks && (
+                          <p style={{ fontSize:10,color:'#94a3b8',margin:'3px 0 0',fontStyle:'italic' }}>
+                            {entry.remarks.slice(0,60)}{entry.remarks.length>60?'…':''}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    <div style={{ display:'flex',alignItems:'center',gap:14 }}>
+                    <div style={{ display:'flex',alignItems:'center',gap:12,flexShrink:0 }}>
                       <div style={{ textAlign:'right' }}>
                         <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
                       </div>
@@ -608,10 +628,23 @@ const CheckingPage = () => {
                         <button
                           onClick={() => setActiveEntry(entry)}
                           data-testid={`verify-${entry.id}`}
-                          style={{ display:'flex',alignItems:'center',gap:6,padding:'8px 16px',borderRadius:10,border:`1.5px solid ${cfg.color}44`,background:cfg.bg,color:cfg.color,fontSize:12,fontWeight:700,cursor:'pointer',transition:'all 0.15s' }}
-                          onMouseEnter={e=>{e.currentTarget.style.background=cfg.color;e.currentTarget.style.color='#fff';}}
-                          onMouseLeave={e=>{e.currentTarget.style.background=cfg.bg;e.currentTarget.style.color=cfg.color;}}>
-                          <ShieldCheck style={{ width:14,height:14 }} />Verify
+                          style={{ display:'flex',alignItems:'center',gap:6,padding:'8px 16px',borderRadius:10,
+                            border: entry.checked_status==='flagged' ? '1.5px solid rgba(245,158,11,0.4)' : `1.5px solid ${cfg.color}44`,
+                            background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.08)' : cfg.bg,
+                            color: entry.checked_status==='flagged' ? '#d97706' : cfg.color,
+                            fontSize:12,fontWeight:700,cursor:'pointer',transition:'all 0.15s',whiteSpace:'nowrap' }}
+                          onMouseEnter={e=>{
+                            const c = entry.checked_status==='flagged' ? '#d97706' : cfg.color;
+                            e.currentTarget.style.background=c; e.currentTarget.style.color='#fff';
+                          }}
+                          onMouseLeave={e=>{
+                            e.currentTarget.style.background = entry.checked_status==='flagged' ? 'rgba(245,158,11,0.08)' : cfg.bg;
+                            e.currentTarget.style.color = entry.checked_status==='flagged' ? '#d97706' : cfg.color;
+                          }}>
+                          {entry.checked_status==='flagged'
+                            ? <><ShieldCheck style={{width:14,height:14}}/>Review</>
+                            : <><ShieldCheck style={{width:14,height:14}}/>Verify</>
+                          }
                         </button>
                       )}
                     </div>
