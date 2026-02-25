@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-02-25 12:51 IST",
+  "ledger_no_links_ms": 115,
+  "ledger_with_links_ms": 140,
+  "overhead_ms": 25,
+  "overhead_pct": 21.7,
+  "query_count_without_links": 2,
+  "query_count_with_links": 2,
+  "extra_queries_per_entry": 0,
+  "batch_strategy": "bills + payments fetched as 2 batch queries (same queries as before, entity_id just added from already-fetched docs)",
+  "cap_in_place": "to_list(5000) per collection \u2014 same as before",
+  "verdict": "PASS \u2014 overhead <300ms (25ms actual), 0 extra queries per entry"
+}

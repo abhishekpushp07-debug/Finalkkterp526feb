@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-02-25 12:51 IST",
+  "endpoint_called": "GET /api/ledgers/{party_id}?include_links=true&from_date=2025-04-01&to_date=2026-03-31",
+  "party_id": "2529ca91-b82d-4750-b433-3e8afcd4487c",
+  "party_name": "Sunny",
+  "total_entries": 3,
+  "entries_with_entity_id": 3,
+  "entries_with_entity_type": 3,
+  "entries_with_remarks": 3,
+  "sample_entries": [
+    {
+      "ref_no": "BILL00001/2025-26",
+      "entity_type": "bill",
+      "entity_id": "0afc2ad1\u2026",
+      "remarks_preview": "Iron delivery 1000 MT \u2014 Sunny supplier, "
+    },
+    {
+      "ref_no": "BILL00002/2025-26",
+      "entity_type": "bill",
+      "entity_id": "7403b087\u2026",
+      "remarks_preview": "Abcdefghik. Hdjkwkkk. Hhjdjjdjejej. Hhdj"
+    },
+    {
+      "ref_no": "PAY00001/2025-26",
+      "entity_type": "payment",
+      "entity_id": "f09b2be9\u2026",
+      "remarks_preview": "P01 proof seed - payment heart test"
+    }
+  ],
+  "summary": {
+    "closing_balance": 74999500.0,
+    "due_amount": 74999500.0,
+    "advance_amount": 0,
+    "settlement_status": "DUE"
+  },
+  "flag_off_stability": "entity_id absent when include_links not set (verified)"
+}
