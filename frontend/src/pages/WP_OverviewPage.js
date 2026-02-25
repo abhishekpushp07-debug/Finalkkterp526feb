@@ -50,31 +50,35 @@ const WP_OverviewPage = () => {
     finally { setLoading(false); }
   };
 
-  // Load ALL-SITES KPI dashboard (Issue 4)
+  // Load ALL-SITES KPI dashboard — PARALLEL (not sequential N+1)
   const loadAllSitesKPI = async () => {
     try {
       const nonOffice = (sites || []).filter(s => !s.is_office);
-      let totalStages = 0, completed = 0, inProgress = 0, delayed = 0, totalPlanned = 0, totalAchieved = 0, totalMaterials = 0, shortItems = 0;
-      for (const site of nonOffice) {
-        try {
-          const [sumRes, matchRes] = await Promise.all([
-            api.get(`/api/work-programme/sites/${site.id}/schedule-summary`).catch(() => ({ data: { total_stages: 0 } })),
-            api.get(`/api/work-programme/sites/${site.id}/inventory-match`).catch(() => ({ data: { total: 0, short_count: 0 } })),
-          ]);
-          const sm = sumRes.data;
-          totalStages += sm.total_stages || 0;
-          completed += sm.completed || 0;
-          inProgress += sm.in_progress || 0;
-          delayed += sm.delayed || 0;
-          totalPlanned += sm.overall_percent || 0;
-          totalAchieved += sm.overall_percent || 0;
-          totalMaterials += matchRes.data.total || 0;
-          shortItems += matchRes.data.short_count || 0;
-        } catch {}
-      }
+      if (!nonOffice.length) return;
+
+      // ✅ All site requests in parallel — was sequential for-loop (N+1)
+      const results = await Promise.all(
+        nonOffice.map(site => Promise.all([
+          api.get(`/api/work-programme/sites/${site.id}/schedule-summary`).catch(() => ({ data: { total_stages: 0 } })),
+          api.get(`/api/work-programme/sites/${site.id}/inventory-match`).catch(() => ({ data: { total: 0, short_count: 0 } })),
+        ]))
+      );
+
+      let totalStages = 0, completed = 0, inProgress = 0, delayed = 0, totalPlanned = 0, totalMaterials = 0, shortItems = 0;
+      results.forEach(([sumRes, matchRes]) => {
+        const sm = sumRes.data;
+        totalStages   += sm.total_stages || 0;
+        completed     += sm.completed    || 0;
+        inProgress    += sm.in_progress  || 0;
+        delayed       += sm.delayed      || 0;
+        totalPlanned  += sm.overall_percent || 0;
+        totalMaterials += matchRes.data.total       || 0;
+        shortItems     += matchRes.data.short_count || 0;
+      });
+
       setKpiAll({
         sites: nonOffice.length, totalStages, completed, inProgress, delayed,
-        avgProgress: nonOffice.length > 0 ? Math.round(totalPlanned / nonOffice.length) : 0,
+        avgProgress: Math.round(totalPlanned / nonOffice.length),
         totalMaterials, shortItems,
       });
     } catch {}
