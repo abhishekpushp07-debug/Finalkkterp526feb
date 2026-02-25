@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Building2, Bell, LogOut, Shield, Menu } from 'lucide-react';
+import { LayoutDashboard, Building2, Bell, LogOut, Shield, Menu, Megaphone } from 'lucide-react';
 
 /* ── CEO Design Tokens ────────────────────────────────────────────────────
    Deep black + bright white. Accents: red #ff3b30, blue #0a84ff.
