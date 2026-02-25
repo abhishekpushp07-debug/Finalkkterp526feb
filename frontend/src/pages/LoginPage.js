@@ -76,7 +76,7 @@ const LoginPage = () => {
       fontFamily:"'Manrope','Inter',sans-serif",
       /* Light teal-pearl-lavender palace */
       background:'linear-gradient(150deg,#f0fdfa 0%,#fdf4ff 35%,#fff7ed 65%,#f0fdf9 100%)',
-      position:'relative', overflow:'hidden',
+      position:'relative', overflowX:'hidden', overflowY:'auto',
     }}>
 
       {/* ── ORNAMENTAL BACKGROUND ─────────────────────────── */}
