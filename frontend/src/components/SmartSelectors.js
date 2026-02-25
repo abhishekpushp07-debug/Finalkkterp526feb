@@ -359,6 +359,7 @@ export const SmartPartySelector = ({
   onPartySelect,
   partyType,
   siteId,
+  initialLabel = '',   // party name for edit mode display
   placeholder = "Search parties...",
   disabled = false,
   className
@@ -369,6 +370,9 @@ export const SmartPartySelector = ({
   const [loading, setLoading] = useState(false);
   const [selectedParty, setSelectedParty] = useState(null);
   const dropdownRef = useRef(null);
+
+  // Synthetic display party — uses initialLabel in edit mode
+  const displayParty = selectedParty || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   const searchParties = useCallback(async (query) => {
     if (!query || query.length < 1) {
