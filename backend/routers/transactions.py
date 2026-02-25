@@ -522,6 +522,39 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     return {"entries": entries, "total": len(entries)}
 
+@router.post("/checking/{module}/{entry_id}/open")
+async def open_entry_for_review(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
+    """Issue 2 FIX: Track first time operator opens popup. Returns remaining_seconds for 30-sec timer."""
+    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts}
+    collection = module_map.get(module)
+    if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
+    entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not entry: raise HTTPException(status_code=404, detail="Entry not found")
+
+    now = datetime.now(timezone.utc)
+    first_opened_at = entry.get("first_opened_at")
+    if not first_opened_at:
+        # First open — stamp the timestamp
+        await collection.update_one(
+            {"id": entry_id},
+            {"$set": {"first_opened_at": now.isoformat(), "opened_by": user["id"], "open_count": 1}}
+        )
+        first_opened_at = now.isoformat()
+    else:
+        await collection.update_one({"id": entry_id}, {"$inc": {"open_count": 1}})
+
+    # Calculate remaining seconds
+    try:
+        opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
+        if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
+        elapsed = (now - opened_dt).total_seconds()
+        remaining = max(0, int(30 - elapsed))
+    except Exception:
+        remaining = 30
+
+    return {"first_opened_at": first_opened_at, "remaining_seconds": remaining, "min_review_seconds": 30}
+
+
 @router.post("/checking/{module}/{entry_id}/verify")
 async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: dict = Depends(require_permission("checking_verify"))):
     module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "loans": db.loans, "interest_entries": db.interest_entries, "staff_advances": db.staff_advances, "stock_transactions": db.stock_transactions, "stock_transfers": db.stock_transfers}
@@ -530,24 +563,36 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not entry: raise HTTPException(status_code=404, detail="Entry not found")
 
-    # 30-second verification cooldown
-    created_at = entry.get("created_at", "")
-    if created_at:
+    # Issue 2 FIX: 30-second timer from first_opened_at (not created_at)
+    first_opened_at = entry.get("first_opened_at")
+    if first_opened_at:
         try:
-            if created_at.endswith("Z"):
-                created_at = created_at[:-1] + "+00:00"
-            created_dt = datetime.fromisoformat(created_at)
-            if created_dt.tzinfo is None:
-                created_dt = created_dt.replace(tzinfo=timezone.utc)
-            now = datetime.now(timezone.utc)
-            elapsed = (now - created_dt).total_seconds()
+            opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
+            if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
+            elapsed = (datetime.now(timezone.utc) - opened_dt).total_seconds()
             if elapsed < 30:
                 remaining = int(30 - elapsed)
-                raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds")
+                raise HTTPException(status_code=429, detail=f"Minimum 30 seconds review required. {remaining} seconds remaining.")
         except HTTPException:
             raise
         except Exception:
-            pass  # If date parsing fails, allow verification (legacy data)
+            pass
+    else:
+        # Never opened via /open endpoint — legacy entries: fall back to created_at check
+        created_at = entry.get("created_at", "")
+        if created_at:
+            try:
+                if created_at.endswith("Z"): created_at = created_at[:-1] + "+00:00"
+                created_dt = datetime.fromisoformat(created_at)
+                if created_dt.tzinfo is None: created_dt = created_dt.replace(tzinfo=timezone.utc)
+                elapsed = (datetime.now(timezone.utc) - created_dt).total_seconds()
+                if elapsed < 30:
+                    remaining = int(30 - elapsed)
+                    raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds")
+            except HTTPException:
+                raise
+            except Exception:
+                pass
 
     await collection.update_one({"id": entry_id}, {"$set": {"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat(), "checker_comment": request.comment}})
     return {"message": f"Entry marked as {request.checked_status}"}
