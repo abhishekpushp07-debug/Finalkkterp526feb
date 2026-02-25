@@ -554,8 +554,10 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
-async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """Party ledger with optional site filter. site_ids = comma-separated site IDs."""
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(get_current_user)):
+    """Party ledger with optional site filter. site_ids = comma-separated site IDs.
+    include_links=true (requires FF_LEDGER_INCLUDE_LINKS ON): adds entity_id + entity_type to each entry.
+    """
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
 
@@ -579,15 +581,26 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
         bill_query["site_id"] = {"$in": site_filter}
         payment_query["site_id"] = {"$in": site_filter}
 
+    # ── Fix A: include_links — expose entity_id + entity_type (FF_LEDGER_INCLUDE_LINKS, default DISABLED) ──
+    _links_on = include_links and flag_enabled("FF_LEDGER_INCLUDE_LINKS")
+
     bills = await db.bills.find(bill_query, {"_id": 0}).to_list(5000)
     for b in bills:
         sname = site_map.get(b.get("site_id"), "N/A")
-        entries.append({"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {sname}", "remarks": b.get("remarks", ""), "debit": b.get("grand_total", b.get("total_amount", 0)), "credit": 0, "site_id": b.get("site_id"), "site_name": sname})
+        entry = {"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {sname}", "remarks": b.get("remarks", ""), "debit": b.get("grand_total", b.get("total_amount", 0)), "credit": 0, "site_id": b.get("site_id"), "site_name": sname}
+        if _links_on:
+            entry["entity_type"] = "bill"
+            entry["entity_id"]   = b.get("id")
+        entries.append(entry)
 
     payments = await db.payments.find(payment_query, {"_id": 0}).to_list(5000)
     for p in payments:
         sname = site_map.get(p.get("site_id"), "N/A")
-        entries.append({"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {sname}", "remarks": p.get("remarks", ""), "debit": 0, "credit": p.get("amount", 0), "site_id": p.get("site_id"), "site_name": sname})
+        entry = {"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {sname}", "remarks": p.get("remarks", ""), "debit": 0, "credit": p.get("amount", 0), "site_id": p.get("site_id"), "site_name": sname}
+        if _links_on:
+            entry["entity_type"] = "payment"
+            entry["entity_id"]   = p.get("id")
+        entries.append(entry)
 
     entries.sort(key=lambda x: x["date"])
     opening = party.get("opening_balance", 0)
@@ -596,7 +609,15 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     for e in entries:
         running = running + e["debit"] - e["credit"]
         e["balance"] = running
-    return {"party": {"id": party["id"], "name": party["name"], "party_type": party["party_type"], "opening_balance": party.get("opening_balance", 0), "opening_balance_type": party.get("opening_balance_type", "cr")}, "entries": entries, "summary": {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": running}, "filters_applied": {"from_date": from_date, "to_date": to_date, "site_ids": site_filter}}
+
+    # ── Fix B: due_amount/advance_amount/settlement_status (FF_LEDGER_DUE_ADV_SUMMARY, default DISABLED) ──
+    summary = {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": running}
+    if flag_enabled("FF_LEDGER_DUE_ADV_SUMMARY"):
+        summary["due_amount"]         = max(running, 0)
+        summary["advance_amount"]     = max(-running, 0)
+        summary["settlement_status"]  = "DUE" if running > 0 else ("ADVANCE" if running < 0 else "SETTLED")
+
+    return {"party": {"id": party["id"], "name": party["name"], "party_type": party["party_type"], "opening_balance": party.get("opening_balance", 0), "opening_balance_type": party.get("opening_balance_type", "cr")}, "entries": entries, "summary": summary, "filters_applied": {"from_date": from_date, "to_date": to_date, "site_ids": site_filter}}
 
 
 @router.get("/ledgers/{party_id}/export/{fmt}")
