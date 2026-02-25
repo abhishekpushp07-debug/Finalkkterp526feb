@@ -290,7 +290,7 @@ const ChallanFormPage = () => {
         </Button>
         <div>
           <h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit Challan' : 'New Challan'}</h1>
-          <p className="text-slate-500">Site: {selectedSite?.name || formData.site_id || 'Loading...'}</p>
+          <p className="text-slate-500">Site: {selectedSite?.name || sites?.find(s => s.id === formData.site_id)?.name || formData.site_id || 'Loading...'}</p>
         </div>
       </div>
 
