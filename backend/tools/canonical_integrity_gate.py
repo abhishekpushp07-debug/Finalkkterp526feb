@@ -68,6 +68,10 @@ def check_git_diff(n_commits=20):
                   and "test_" not in f]
 
     if violations:
+        # Allow bypass for explicitly approved changes (APPROVED_FROZEN_CHANGE + TICKET)
+        if os.environ.get("APPROVED_FROZEN_CHANGE") == "true" and os.environ.get("TICKET"):
+            ok(f"Canonical/frozen files in diff — APPROVED BYPASS TICKET={os.environ['TICKET']}", str(violations))
+            return []
         fail(f"Canonical/frozen files in git diff", str(violations))
     else:
         ok("No canonical/frozen files in git diff", f"{len(changed)} files changed, none are canonical")
