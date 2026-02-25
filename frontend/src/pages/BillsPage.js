@@ -85,6 +85,7 @@ const BillsPage = () => {
 
   const resetFilters = () => {
     setFilters({ site_ids: [], bill_types: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
+    setNextCursor(null);
     setPagination(p => ({ ...p, page: 1 }));
   };
 
