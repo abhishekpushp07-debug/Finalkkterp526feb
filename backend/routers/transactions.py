@@ -528,6 +528,7 @@ async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(
     receipt = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "receipt_no": receipt_no, "receipt_date": request.receipt_date, "site_id": request.site_id, "project_id": site["project_id"], "ra_bill_no": request.ra_bill_no, "expected_amount": expected, "gross_amount": request.gross_amount, "tds_deduction": request.tds_deduction, "gst_deduction": request.gst_deduction, "retention_deduction": request.retention_deduction, "other_deduction": request.other_deduction, "net_amount": request.net_amount, "pending_amount": expected - request.net_amount, "payment_mode": request.payment_mode, "cheque_no": request.cheque_no, "bank_account_id": request.bank_account_id, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.govt_receipts.insert_one(receipt)
     await create_audit_log(user["company_id"], "govt_receipt", receipt["id"], "create", user["id"], user["name"], after_data=receipt)
+    await on_receipt_create(user["company_id"], receipt["site_id"], receipt["receipt_date"], receipt.get("net_amount", receipt.get("amount",0)))
     return {"message": "Receipt created", "receipt": serialize_doc(receipt)}
 
 
