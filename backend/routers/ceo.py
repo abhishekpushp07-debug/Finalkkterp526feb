@@ -149,7 +149,8 @@ async def ceo_companies(
 
     # Get companies + their recent activity in parallel
     companies, bills_agg, payments_agg, users_agg = await asyncio.gather(
-        db.companies.find({}, {"_id":0}).to_list(500),
+        # Only show active (non-disabled) companies in CEO dashboard
+        db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0}).to_list(500),
         db.bills.aggregate([
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
