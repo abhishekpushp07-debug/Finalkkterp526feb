@@ -1,0 +1,80 @@
+{
+  "summary": "Complete frontend testing of LedgersPage.js 7-UX-fix rebuild. All 7 fixes verified PASS via Playwright. Sunny party (entity_id=2529ca91) loaded, all inline components working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "LedgersPage - BILL00001 inline detail card",
+        "issues": ["Total shows ₹0 but line item amount is ₹10,00,00,000 — likely a data/backend grand_total field mismatch (grand_total=0 in DB). NOT a frontend code issue."]
+      }
+    ]
+  },
+  "test_report_links": ["/app/test_reports/iteration_43.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor console warning: `<span> cannot contain a nested <tr>` — React DOM nesting warning. Triggered during detail card render but non-blocking. Worth investigating if InlineDetailCard tr has any parent span somewhere in reconciliation.",
+    "Minor console warning: React style shorthand/non-shorthand conflict (background / backgroundSize) on page load — non-blocking, cosmetic only.",
+    "BILL00001 inline detail card shows Total: ₹0 while line item shows ₹10,00,00,000. grand_total field in DB is 0. If this is intentional (bill at ₹0 for testing), no action needed. Otherwise backend data needs update."
+  ],
+  "tests_executed": [
+    {
+      "test": "FIX-1: Advanced drawer Party Type <select>",
+      "result": "PASS",
+      "detail": "data-testid=ledger-advanced-toggle opens drawer. Party type hidden before toggle. After toggle: <SELECT> tag with 6 options (All Types/Suppliers/Subcontractors/Labour/Staff/Lenders). Compact dropdown, NOT inline list."
+    },
+    {
+      "test": "FIX-2: Date portal dropdown not hidden behind table",
+      "result": "PASS",
+      "detail": "data-testid=ledger-date-btn opens a fixed-position div with z-index=99999 rendered in document.body via ReactDOM.createPortal. Presets visible above all table content."
+    },
+    {
+      "test": "FIX-3: Due/Advance in header + party card",
+      "result": "PASS",
+      "detail": "Header shows 'Due: ₹7,49,99,500' badge (data-testid=ledger-settlement-badge). Party header card shows AMOUNT DUE ₹7,49,99,500 (data-testid=ledger-due-advance-amount). Direction label '▲ We owe them' visible."
+    },
+    {
+      "test": "FIX-4: No Description column + Remarks sub-rows",
+      "result": "PASS",
+      "detail": "Table headers: [DATE, TYPE, REF NO, '', SITE, DEBIT (BILLS), CREDIT (PAID), BALANCE] — no DESCRIPTION. 3 remark sub-rows with colspan=8, starting from Date column position."
+    },
+    {
+      "test": "FIX-5: Sticky Balance column",
+      "result": "PASS",
+      "detail": "Balance <th> has position=sticky, right=0px, zIndex=6. Last <td> also sticky: position=sticky, right=0px. Closing balance row also has sticky TD."
+    },
+    {
+      "test": "FIX-6: Ref No clickable + inline detail card toggle",
+      "result": "PASS",
+      "detail": "3 ref buttons found (data-testid=ref-btn-BILL00001/2025-26, etc). cursor=pointer, text-decoration=underline. Click opens InlineDetailCard (data-testid=detail-card-BILL00001/2025-26) with item table (Item/Unit/Qty/Rate/Amount). Second click closes card."
+    },
+    {
+      "test": "FIX-7: Heart uses entity_id directly (no lazy fetch)",
+      "result": "PASS",
+      "detail": "3 AttachmentHeartBadge instances rendered: heart-badge-bill-0afc2ad1-5700-484d-9bab-06bdf244faf2, heart-badge-bill-7403b087-be49-46c9-8a64-7c3d50d15ac4, heart-badge-payment-f09b2be9-0a79-441d-864e-915a25e9769a. entity_id is directly from entry, not lazy-fetched via ref_no."
+    },
+    {
+      "test": "include_links=true in loadLedger params",
+      "result": "PASS",
+      "detail": "Code verified: LedgersPage.js line 288 has `const params = { include_links: true }`. All 3 entries have entity_id and entity_type present."
+    }
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A (frontend only)",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "company_code": "5524",
+    "phone": "7004186276"
+  },
+  "seed_data_creation": "No new seed data. Existing: Sunny supplier (id: 2529ca91-b82d-4750-b433-3e8afcd4487c), 3 entries (BILL00001/2025-26 entity_id=0afc2ad1, BILL00002/2025-26, PAY00001/2025-26).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All 7 LedgersPage UX fixes verified passing at 100%. Filter bar: ServerSelect (trigger+portal pattern), MultiSelectDropdown, portal DateDropdown, Advanced drawer with <select> party type. Ledger loads on party select. Table: no Description, sticky Balance (right:0,z:6), underlined Ref No buttons, InlineDetailCard opens/closes on toggle, AttachmentHeartBadge with entity_id. include_links=true in params. Minor: React DOM nesting warning (<span> cannot contain <tr>) and style shorthand warning - non-blocking.",
+  "rca_of_the_issue": "N/A - All 7 fixes verified working. Minor non-blocking console warnings: (1) React DOM nesting `<span> cannot contain <tr>` - possibly from FloatCard/Fragment interaction during reconciliation, (2) background/backgroundSize shorthand conflict."
+}
