@@ -367,6 +367,9 @@ app.include_router(budget_router)
 from routers.market import router as market_router
 app.include_router(market_router)
 
+from routers.summary_admin import router as summary_admin_router
+app.include_router(summary_admin_router)
+
 from routers.dashboard import router as dashboard_router
 app.include_router(dashboard_router)
 
