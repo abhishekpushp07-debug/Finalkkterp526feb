@@ -570,11 +570,11 @@ async def open_entry_for_review(module: str, entry_id: str, user: dict = Depends
         opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
         if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
         elapsed = (now - opened_dt).total_seconds()
-        remaining = max(0, int(30 - elapsed))
+        remaining = max(0, int(45 - elapsed))
     except Exception:
         remaining = 30
 
-    return {"first_opened_at": first_opened_at, "remaining_seconds": remaining, "min_review_seconds": 30}
+    return {"first_opened_at": first_opened_at, "remaining_seconds": remaining, "min_review_seconds": 45}
 
 
 @router.post("/checking/{module}/{entry_id}/verify")
@@ -592,9 +592,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
             opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
             if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
             elapsed = (datetime.now(timezone.utc) - opened_dt).total_seconds()
-            if elapsed < 30:
-                remaining = int(30 - elapsed)
-                raise HTTPException(status_code=429, detail=f"Minimum 30 seconds review required. {remaining} seconds remaining.")
+            if elapsed < 45:
+                remaining = int(45 - elapsed)
+                raise HTTPException(status_code=429, detail=f"Minimum 45 seconds review required. {remaining} seconds remaining.")
         except HTTPException:
             raise
         except Exception:
@@ -608,9 +608,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
                 created_dt = datetime.fromisoformat(created_at)
                 if created_dt.tzinfo is None: created_dt = created_dt.replace(tzinfo=timezone.utc)
                 elapsed = (datetime.now(timezone.utc) - created_dt).total_seconds()
-                if elapsed < 30:
-                    remaining = int(30 - elapsed)
-                    raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds")
+                if elapsed < 45:
+                    remaining = int(45 - elapsed)
+                    raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds (45s required)")
             except HTTPException:
                 raise
             except Exception:
