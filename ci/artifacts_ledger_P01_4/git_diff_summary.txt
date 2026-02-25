@@ -1,0 +1,6 @@
+# Git Diff — LedgersPage Rebuild v3
+
+Frontend only:
+(staged changes)
+
+Backend: 0 files changed

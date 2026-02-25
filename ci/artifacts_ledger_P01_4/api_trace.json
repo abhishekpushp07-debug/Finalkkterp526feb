@@ -1,0 +1,30 @@
+[
+  {
+    "ts": "2026-02-25T13:20:54.654112+05:30",
+    "endpoint": "/ledgers/2529ca91-b82d-4750-b433-3e8afcd4487c?include_links=true&from_date=2025-04-01&to_date=2026-03-31",
+    "description": "Apply filters (include_links=true)",
+    "status": 200,
+    "ms": 197
+  },
+  {
+    "ts": "2026-02-25T13:20:54.654112+05:30",
+    "endpoint": "/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
+    "description": "Click Ref No \u2192 fetch bill detail for InlineDetailCard",
+    "status": 200,
+    "ms": 132
+  },
+  {
+    "ts": "2026-02-25T13:20:54.654112+05:30",
+    "endpoint": "/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2",
+    "description": "Click Heart \u2192 AttachmentHeartBadge uses entity_id directly",
+    "status": 200,
+    "ms": 126
+  },
+  {
+    "ts": "2026-02-25T13:20:54.654112+05:30",
+    "endpoint": "/files/a1a09abb-d201-4014-923f-8fc901d209c7/test.jpg",
+    "description": "File serve endpoint (hardened)",
+    "status": 404,
+    "ms": 133
+  }
+]
