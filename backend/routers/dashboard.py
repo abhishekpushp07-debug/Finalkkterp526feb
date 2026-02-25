@@ -38,60 +38,104 @@ async def get_dashboard_stats(
     td = to_date or _date_today()
     sites = _parse_multi(site_ids)
 
-    # Check cache (60s TTL for dashboard)
+    # ── FF_DASHBOARD_MATERIALIZED: use daily_summary (Safety Lock A) ──────
+    if flag_enabled("FF_DASHBOARD_MATERIALIZED"):
+        ck_m = cache_key("dash:stats:mat", cid, sites=sites, fd=fd, td=td)
+        cached_m = await report_cache.get(ck_m)
+        if cached_m:
+            return cached_m
+
+        totals, days_found = await get_summary_range(cid, fd, td, sites)
+        result_mat = {
+            "challans": {"total": totals["challans"]["count"], "unchecked": totals["challans"]["unchecked"], "total_amount": totals["challans"]["total"]},
+            "bills":    {"total": totals["bills"]["count"],    "unchecked": totals["bills"]["unchecked"],    "total_amount": totals["bills"]["total"]},
+            "payments": {"total": totals["payments"]["count"], "unchecked": totals["payments"]["unchecked"], "total_amount": totals["payments"]["total"]},
+            "expenses": {"total": totals["expenses"]["count"], "unchecked": totals["expenses"]["unchecked"], "total_amount": totals["expenses"]["total"]},
+            "receipts": {"total_amount": totals["receipts"]["total"]},
+            "pending_users": await db.users.count_documents({"company_id": cid, "status": "pending"}),
+            "total_unchecked": totals["challans"]["unchecked"] + totals["bills"]["unchecked"] + totals["payments"]["unchecked"] + totals["expenses"]["unchecked"],
+            "period": {"from": fd, "to": td},
+            "_source": "materialized",
+            "_summary_days": days_found,
+        }
+
+        # Lock B: dual-run mode — compare materialized vs live (log diff only, don't fail)
+        # Keep dual-run for 7 days after enabling flag, then disable by setting to DISABLED
+        if flag_enabled("FF_DASHBOARD_DUAL_RUN_CHECK"):
+            live_result = await _compute_live_stats(cid, fd, td, sites)
+            _check_drift(result_mat, live_result, cid, fd)
+
+        await report_cache.set(ck_m, result_mat, ttl=120)
+        return result_mat
+
+    # ── Default: live aggregation path (source of truth) ─────────────────
     ck = cache_key("dash:stats", cid, sites=sites, fd=fd, td=td)
     cached = await report_cache.get(ck)
     if cached:
         return cached
 
+    result = await _compute_live_stats(cid, fd, td, sites)
+    await report_cache.set(ck, result, ttl=60)
+    return result
+
+
+async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
+    """Live aggregation from canonical collections (source of truth — never remove)."""
     def _q(date_field):
         q = {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}
         if sites:
             q["site_id"] = {"$in": sites}
         return q
 
-    # Challans
     ch_q = _q("challan_date")
     total_challans = await db.challans.count_documents(ch_q)
     unchecked_challans = await db.challans.count_documents({**ch_q, "checked_status": "unchecked"})
     ch_amt = await db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "total": {"$sum": "$grand_total"}}}]).to_list(1)
 
-    # Bills
     bl_q = _q("bill_date")
     total_bills = await db.bills.count_documents(bl_q)
     unchecked_bills = await db.bills.count_documents({**bl_q, "checked_status": "unchecked"})
     bl_amt = await db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
 
-    # Payments
     py_q = _q("payment_date")
     total_payments = await db.payments.count_documents(py_q)
     unchecked_payments = await db.payments.count_documents({**py_q, "checked_status": "unchecked"})
     py_amt = await db.payments.aggregate([{"$match": py_q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
 
-    # Expenses
     ex_q = _q("expense_date")
     total_expenses = await db.expenses.count_documents(ex_q)
     unchecked_expenses = await db.expenses.count_documents({**ex_q, "checked_status": "unchecked"})
     ex_amt = await db.expenses.aggregate([{"$match": ex_q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
 
-    # Receipts
     rc_q = _q("receipt_date")
     rc_amt = await db.govt_receipts.aggregate([{"$match": rc_q}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
 
     pending_users = await db.users.count_documents({"company_id": cid, "status": "pending"})
 
-    result = {
+    return {
         "challans": {"total": total_challans, "unchecked": unchecked_challans, "total_amount": ch_amt[0]["total"] if ch_amt else 0},
-        "bills": {"total": total_bills, "unchecked": unchecked_bills, "total_amount": bl_amt[0]["total"] if bl_amt else 0},
+        "bills":    {"total": total_bills,    "unchecked": unchecked_bills,    "total_amount": bl_amt[0]["total"] if bl_amt else 0},
         "payments": {"total": total_payments, "unchecked": unchecked_payments, "total_amount": py_amt[0]["total"] if py_amt else 0},
         "expenses": {"total": total_expenses, "unchecked": unchecked_expenses, "total_amount": ex_amt[0]["total"] if ex_amt else 0},
         "receipts": {"total_amount": rc_amt[0]["total"] if rc_amt else 0},
         "pending_users": pending_users,
         "total_unchecked": unchecked_challans + unchecked_bills + unchecked_payments + unchecked_expenses,
-        "period": {"from": fd, "to": td}
+        "period": {"from": fd, "to": td},
     }
-    await report_cache.set(ck, result, ttl=60)
-    return result
+
+
+def _check_drift(mat: dict, live: dict, cid: str, period_fd: str):
+    """Lock B: log any mismatch between materialized and live. Never raises."""
+    import logging
+    logger = logging.getLogger("erp.materialization.drift")
+    for module in ["bills", "challans", "payments", "expenses"]:
+        mat_v = mat.get(module, {})
+        live_v = live.get(module, {})
+        for field in ["total", "unchecked"]:
+            mv = mat_v.get(field if field=="total" else field, mat_v.get("total_amount",0) if field=="total" else mat_v.get("unchecked",0))
+            lv = live_v.get(field if field=="total" else field, live_v.get("total_amount",0) if field=="total" else live_v.get("unchecked",0))
+            if abs((mv or 0) - (lv or 0)) > 1:  # tolerance = 1 (rounding)
+                logger.warning(f"DRIFT company={cid} fd={period_fd} module={module} field={field} mat={mv} live={lv}")
 
 
 @router.get("/dashboard/recent-activity")
