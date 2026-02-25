@@ -1,51 +1,9 @@
 [
   {
-    "name": "CRUD parties",
-    "method": "GET",
-    "path": "/api/masters/parties",
-    "status": 404,
-    "note": ""
-  },
-  {
-    "name": "CRUD items",
-    "method": "GET",
-    "path": "/api/masters/items",
-    "status": 404,
-    "note": ""
-  },
-  {
-    "name": "CRUD banks",
-    "method": "GET",
-    "path": "/api/masters/banks",
-    "status": 404,
-    "note": ""
-  },
-  {
-    "name": "CRUD fds",
-    "method": "GET",
-    "path": "/api/fd-bg/fds",
-    "status": 404,
-    "note": ""
-  },
-  {
-    "name": "CRUD salary-staff",
-    "method": "GET",
-    "path": "/api/salary-v2/salary-staff",
-    "status": 404,
-    "note": ""
-  },
-  {
-    "name": "BUDGET recalculate POST",
-    "method": "POST",
-    "path": "/api/budget/recalculate",
-    "status": 400,
-    "note": "safe: updates planning auto-values only"
-  },
-  {
-    "name": "BUDGET monthly GET",
-    "method": "GET",
-    "path": "/api/budget/monthly",
-    "status": 400,
-    "note": "read-only, returns planning rows"
+    "name": "BUDGET monthly PATCH + revert",
+    "method": "PATCH",
+    "path": "/api/budget/monthly/{id}",
+    "status": 0,
+    "note": "FAIL: no budget row found \u2014 run recalculate first"
   }
 ]

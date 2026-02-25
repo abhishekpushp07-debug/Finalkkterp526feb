@@ -1,59 +1,65 @@
-# Phase P01 Result — 2026-02-25 10:54 IST
+# Phase P01 Result — 2026-02-25 10:56 IST
 
 ## STATUS: ❌ P01 FAIL
 
 | Bucket | Count |
 |--------|-------|
-| PASS | 41 |
+| PASS | 47 |
 | SKIP_DESTRUCTIVE | 5 |
 | BLOCKED_BY_INFRA | 1 |
-| FAIL | 7 |
+| FAIL | 1 |
 | **TOTAL** | **54** |
 
 ---
 
-## PASS Endpoints (41)
-- ✅ `GET /api/health` → 200 (149ms)
-- ✅ `GET /api/sites` → 200 (109ms)
-- ✅ `GET /api/dashboard/stats` → 200 (116ms)
-- ✅ `GET /api/simple-reports/catalog` → 200 (111ms)
-- ✅ `GET /api/detailed-reports/catalog` → 200 (152ms)
-- ✅ `GET /api/expense-reports/catalog` → 200 (103ms)
-- ✅ `GET /api/inventory-reports/catalog` → 200 (111ms)
-- ✅ `GET /api/fd-bg-reports/catalog` → 200 (103ms)
-- ✅ `GET /api/roznamcha-reports/catalog` → 200 (109ms)
-- ✅ `GET /api/site-transfer-reports/catalog` → 200 (104ms)
-- ✅ `GET /api/p2-reports/catalog` → 200 (119ms)
-- ✅ `GET /api/reports/catalog` → 200 (103ms)
-- ✅ `GET /api/salary-v2/ctc-reports/catalog` → 200 (113ms)
-- ✅ `GET /api/wp-reports/catalog` → 200 (112ms)
-- ✅ `GET /api/budget/categories` → 200 (113ms)
-- ✅ `GET /api/admin/backups` → 200 (104ms)
-- ✅ `GET /api/bills` → 200 (114ms)
-- ✅ `GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2` → 200 (113ms)
-- ✅ `GET /api/challans` → 200 (113ms)
-- ✅ `GET /api/payments` → 200 (141ms)
-- ✅ `GET /api/expenses` → 200 (106ms)
-- ✅ `GET /api/govt-receipts` → 200 (114ms)
-- ✅ `GET /api/ledgers/2529ca91-b82d-4750-b433-3e8afcd4487c` → 200 (154ms)
-- ✅ `GET /api/loans` → 200 (107ms)
-- ✅ `GET /api/staff-advances` → 200 (100ms)
+## PASS Endpoints (47)
+- ✅ `GET /api/health` → 200 (111ms)
+- ✅ `GET /api/sites` → 200 (113ms)
+- ✅ `GET /api/dashboard/stats` → 200 (115ms)
+- ✅ `GET /api/simple-reports/catalog` → 200 (106ms)
+- ✅ `GET /api/detailed-reports/catalog` → 200 (115ms)
+- ✅ `GET /api/expense-reports/catalog` → 200 (107ms)
+- ✅ `GET /api/inventory-reports/catalog` → 200 (106ms)
+- ✅ `GET /api/fd-bg-reports/catalog` → 200 (113ms)
+- ✅ `GET /api/roznamcha-reports/catalog` → 200 (111ms)
+- ✅ `GET /api/site-transfer-reports/catalog` → 200 (126ms)
+- ✅ `GET /api/p2-reports/catalog` → 200 (111ms)
+- ✅ `GET /api/reports/catalog` → 200 (107ms)
+- ✅ `GET /api/salary-v2/ctc-reports/catalog` → 200 (111ms)
+- ✅ `GET /api/wp-reports/catalog` → 200 (115ms)
+- ✅ `GET /api/budget/categories` → 200 (124ms)
+- ✅ `GET /api/admin/backups` → 200 (111ms)
+- ✅ `GET /api/bills` → 200 (115ms)
+- ✅ `GET /api/bills/0afc2ad1-5700-484d-9bab-06bdf244faf2` → 200 (112ms)
+- ✅ `GET /api/challans` → 200 (128ms)
+- ✅ `GET /api/payments` → 200 (129ms)
+- ✅ `GET /api/expenses` → 200 (104ms)
+- ✅ `GET /api/govt-receipts` → 200 (115ms)
+- ✅ `GET /api/masters/smart/parties` → 200 (107ms)
+- ✅ `GET /api/items` → 200 (101ms)
+- ✅ `GET /api/bank-accounts` → 200 (113ms)
+- ✅ `GET /api/ledgers/2529ca91-b82d-4750-b433-3e8afcd4487c` → 200 (107ms)
+- ✅ `GET /api/loans` → 200 (104ms)
+- ✅ `GET /api/staff-advances` → 200 (104ms)
+- ✅ `GET /api/fd-bg/fd` → 200 (105ms)
+- ✅ `GET /api/fd-bg/bg` → 200 (120ms)
 - ✅ `GET /api/p2/deals` → 200 (103ms)
 - ✅ `GET /api/site-transfers` → 200 (105ms)
-- ✅ `GET /api/simple-reports/company/detailed-analysis` → 200 (117ms)
-- ✅ `GET /api/simple-reports/company/net-profit` → 200 (181ms)
-- ✅ `GET /api/simple-reports/sites/money-snapshot` → 200 (122ms)
-- ✅ `GET /api/simple-reports/suppliers/due-summary` → 200 (133ms)
-- ✅ `GET /api/reports/financial/summary` → 200 (129ms)
-- ✅ `GET /api/expense-reports/summary` → 200 (144ms)
-- ✅ `GET /api/inventory-reports/valuation` → 200 (112ms)
-- ✅ `GET /api/detailed-reports/bills` → 200 (104ms)
-- ✅ `GET /api/fd-bg-reports/fd-summary` → 200 (107ms)
-- ✅ `GET /api/site-transfer-reports/summary` → 200 (102ms)
-- ✅ `GET /api/roznamcha-reports/wallet-balances` → 200 (118ms)
-- ✅ `GET /api/p2-reports/deal-summary` → 200 (105ms)
-- ✅ `PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449` → 200 (101ms)
-- ✅ `PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449` → 200 (100ms)
+- ✅ `GET /api/salary-v2/home-kpis` → 200 (108ms)
+- ✅ `GET /api/simple-reports/company/detailed-analysis` → 200 (123ms)
+- ✅ `GET /api/simple-reports/company/net-profit` → 200 (108ms)
+- ✅ `GET /api/simple-reports/sites/money-snapshot` → 200 (134ms)
+- ✅ `GET /api/simple-reports/suppliers/due-summary` → 200 (102ms)
+- ✅ `GET /api/reports/financial/summary` → 200 (113ms)
+- ✅ `GET /api/expense-reports/summary` → 200 (115ms)
+- ✅ `GET /api/inventory-reports/valuation` → 200 (107ms)
+- ✅ `GET /api/detailed-reports/bills` → 200 (121ms)
+- ✅ `GET /api/fd-bg-reports/fd-summary` → 200 (103ms)
+- ✅ `GET /api/site-transfer-reports/summary` → 200 (116ms)
+- ✅ `GET /api/roznamcha-reports/wallet-balances` → 200 (107ms)
+- ✅ `GET /api/p2-reports/deal-summary` → 200 (110ms)
+- ✅ `POST /api/budget/recalculate` → 200 (115ms)
+- ✅ `GET /api/budget/monthly` → 200 (138ms)
 
 ---
 
@@ -79,14 +85,8 @@
 
 ---
 
-## FAIL (7)
-- ❌ `GET /api/masters/parties` → 404: 
-- ❌ `GET /api/masters/items` → 404: 
-- ❌ `GET /api/masters/banks` → 404: 
-- ❌ `GET /api/fd-bg/fds` → 404: 
-- ❌ `GET /api/salary-v2/salary-staff` → 404: 
-- ❌ `POST /api/budget/recalculate` → 400: safe: updates planning auto-values only
-- ❌ `GET /api/budget/monthly` → 400: read-only, returns planning rows
+## FAIL (1)
+- ❌ `PATCH /api/budget/monthly/{id}` → 0: FAIL: no budget row found — run recalculate first
 
 ---
 
