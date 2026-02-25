@@ -20,8 +20,13 @@ const saveSiteChoice = (id) => { localStorage.setItem('wp_selected_site', id); }
 
 const WP_OverviewPage = () => {
   const navigate = useNavigate();
-  const { sites } = useSite();
-  const [siteId, setSiteId] = useState(getSavedSite());
+  const { sites, selectedSite } = useSite();  // ← use global site too
+  // Auto-select: try localStorage first, then global selectedSite, then first non-office
+  const [siteId, setSiteId] = useState(() => {
+    const saved = getSavedSite();
+    if (saved) return saved;
+    return '';  // will be set in useEffect once sites load
+  });
   const [data, setData] = useState(null);
   const [kpiAll, setKpiAll] = useState(null);
   const [loading, setLoading] = useState(false);
