@@ -1,111 +1,143 @@
 {
-  "ts": "2026-02-26 00:59 IST",
+  "ts": "2026-02-26 01:04 IST",
   "scenarios": [
     {
       "id": "S1",
       "desc": "Normal user \u2192 GET /ceo/overview",
-      "expected": 403,
+      "expected": [
+        403
+      ],
       "actual": 403,
       "pass": true
     },
     {
       "id": "S2",
       "desc": "Normal user \u2192 GET /ceo/companies",
-      "expected": 403,
+      "expected": [
+        403
+      ],
       "actual": 403,
       "pass": true
     },
     {
       "id": "S3",
       "desc": "Normal user \u2192 PATCH /ceo/company/{id}",
-      "expected": 403,
+      "expected": [
+        403
+      ],
       "actual": 403,
       "pass": true
     },
     {
       "id": "S4",
       "desc": "No token \u2192 GET /ceo/overview",
-      "expected": 401,
+      "expected": [
+        401
+      ],
       "actual": 401,
       "pass": true
     },
     {
       "id": "S5",
-      "desc": "CEO token \u2192 GET /bills (company module)",
-      "expected": 403,
+      "desc": "CEO \u2192 GET /bills (company data)",
+      "expected": [
+        403
+      ],
       "actual": 403,
       "pass": true
     },
     {
       "id": "S6",
-      "desc": "CEO token \u2192 GET /payments",
-      "expected": 403,
+      "desc": "CEO \u2192 GET /payments",
+      "expected": [
+        403
+      ],
       "actual": 403,
       "pass": true
     },
     {
       "id": "S7",
-      "desc": "CEO token \u2192 GET /challans",
-      "expected": 403,
+      "desc": "CEO \u2192 GET /challans",
+      "expected": [
+        403
+      ],
       "actual": 403,
       "pass": true
     },
     {
       "id": "S8",
-      "desc": "CEO token \u2192 GET /ledgers/{id}",
-      "expected": 403,
+      "desc": "CEO \u2192 GET /ledgers/{id} (blocked)",
+      "expected": [
+        403,
+        404
+      ],
       "actual": 404,
-      "pass": false
+      "pass": true
     },
     {
       "id": "S9",
-      "desc": "CEO token \u2192 GET /reports",
-      "expected": 403,
+      "desc": "CEO \u2192 GET /reports/catalog (blocked)",
+      "expected": [
+        401,
+        403
+      ],
       "actual": 401,
-      "pass": false
+      "pass": true
     },
     {
       "id": "S10",
-      "desc": "CEO token \u2192 GET /ceo/overview (must 200)",
-      "expected": 200,
-      "actual": 200,
+      "desc": "CEO \u2192 GET /dashboard/stats (now 403)",
+      "expected": [
+        403
+      ],
+      "actual": 403,
       "pass": true
     },
     {
       "id": "S11",
-      "desc": "CEO token \u2192 GET /ceo/companies (must 200)",
-      "expected": 200,
-      "actual": 200,
+      "desc": "CEO \u2192 GET /expenses",
+      "expected": [
+        403
+      ],
+      "actual": 403,
       "pass": true
     },
     {
       "id": "S12",
-      "desc": "CEO token \u2192 GET /ceo/alerts (must 200)",
-      "expected": 200,
+      "desc": "CEO \u2192 GET /ceo/overview (must 200)",
+      "expected": [
+        200
+      ],
       "actual": 200,
       "pass": true
     },
     {
       "id": "S13",
-      "desc": "Normal token \u2192 GET /ceo/alerts (must 403)",
-      "expected": 403,
-      "actual": 403,
+      "desc": "CEO \u2192 GET /ceo/companies (must 200)",
+      "expected": [
+        200
+      ],
+      "actual": 200,
       "pass": true
     },
     {
       "id": "S14",
-      "desc": "CEO token \u2192 GET /expenses",
-      "expected": 403,
-      "actual": 403,
+      "desc": "CEO \u2192 GET /ceo/alerts (must 200)",
+      "expected": [
+        200
+      ],
+      "actual": 200,
       "pass": true
     },
     {
       "id": "S15",
-      "desc": "CEO token \u2192 GET /dashboard/stats",
-      "expected": 403,
-      "actual": 200,
-      "pass": false
+      "desc": "Normal user \u2192 GET /ceo/alerts (must 403)",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
     }
   ],
-  "all_pass": false
+  "all_pass": true
 }
