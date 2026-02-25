@@ -80,6 +80,11 @@ FLAG_REGISTRY: dict = {
     "FF_FILES_AUTH_HARDEN":       ("ENABLED",  "GET /api/files: set proper Content-Type + Content-Disposition headers", "2026-02-25"),
     # Dashboard Materialization (Safety Lock A — starts DISABLED)
     "FF_DASHBOARD_MATERIALIZED":  ("ENABLED",  "Dashboard: read from daily_summary collection instead of live aggregations. Enable after Lock-B dual-run passes for 7 days.", "2026-02-25"),
+    # Report Aggregation Mode — Phase R3 Shadow Mode
+    # off    = current Python to_list() (safe, default)
+    # shadow = run both, return OLD, log diffs (7-day verify required)
+    # on     = use MongoDB $group pipeline (ONLY after 7 days shadow + 0 mismatches)
+    "REPORTS_AGG_MODE":           ("off",      "Report pipeline mode: off|shadow|on. Start shadow after R2 parity=100%. Switch on after 7 days shadow+0 mismatches.", "2026-02-25"),
 }
 
 
