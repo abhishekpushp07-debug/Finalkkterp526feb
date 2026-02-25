@@ -29,7 +29,7 @@ const ChallanFormPage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const isEdit = !!id;
-  const { selectedSite } = useSite();
+  const { selectedSite, sites } = useSite();
   const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
