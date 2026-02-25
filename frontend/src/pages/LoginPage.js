@@ -148,7 +148,7 @@ const LoginPage = () => {
             WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',
             display:'inline-block',
           }}>
-            Golden Empire
+            Construction Empire
           </span>
         </h1>
         <p style={{ fontSize:15,color:'#64748b',margin:'0 0 30px',lineHeight:1.7,maxWidth:420,fontWeight:400 }}>
