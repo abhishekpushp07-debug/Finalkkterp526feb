@@ -168,11 +168,23 @@ async def ceo_companies(
     search:        Optional[str] = None,
     health_min:    Optional[int] = None,
     inactive_days: Optional[int] = None,
+    status_filter: Optional[str] = None,   # C1: active|disabled|archived|all
     cursor_id:     Optional[str] = None,
     limit: int = 20,
     ceo: dict = Depends(require_ceo),
 ):
-    """Paginated company cards with health score. Cursor-based O(1) pagination."""
+    """Paginated company cards. status_filter: active|disabled|archived (default: active)."""
+    # Default to active only (CEO sees real companies, not test/disabled)
+    _status = status_filter or "active"
+
+    base_q: dict = {}
+    if _status == "active":
+        base_q["ceo_status"] = {"$not": {"$in": ["disabled","archived"]}}
+    elif _status == "disabled":
+        base_q["ceo_status"] = "disabled"
+    elif _status == "archived":
+        base_q["ceo_status"] = "archived"
+    # "all" = no filter
     import asyncio
 
     # Get companies + their recent activity in parallel
