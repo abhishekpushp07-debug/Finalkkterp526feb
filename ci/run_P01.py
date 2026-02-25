@@ -570,9 +570,9 @@ def main():
     calls, bootstrap_proof, budget_row_id = run_budget_bootstrap(calls, token, site_id, month)
     env_facts["budget_row_id"] = budget_row_id
 
-    # N5: Backup — BLOCKED_BY_INFRA
-    print("[N5] Backup (BLOCKED_BY_INFRA)...")
-    calls, infra_proof = run_backup_blocked(calls, token)
+    # N5: Backup — verify honestly (confirm=true)
+    print("[N5] Backup verification (with confirm=true)...")
+    calls, infra_proof = run_backup_check(calls, token)
 
     # N6: Skip destructive
     print("[N6] Marking destructive endpoints...")
