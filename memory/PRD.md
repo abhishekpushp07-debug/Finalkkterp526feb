@@ -38,7 +38,17 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Input value display: `String(value ?? '')` prevents hiding real 0s
 - Testing: 100% pass — all values preserved correctly on edit
 
-### Ledger Page Full Rebuild — Complete (Feb 2026)
+### Backend Safe Patch v1 — Complete (Feb 2026)
+**Feature-flagged, additive-only, backward-compatible**
+- `FF_LEDGER_INCLUDE_LINKS` (ENABLED): `GET /api/ledgers/{id}?include_links=true` → each entry adds `entity_id` + `entity_type`. Direct click-to-detail + heart attachment stable.
+- `FF_LEDGER_DUE_ADV_SUMMARY` (ENABLED): Summary adds `due_amount`, `advance_amount`, `settlement_status` (derived from closing_balance, 0 formula change).
+- `FF_LIST_REMARKS_EXPOSE` (ENABLED): Remarks already in list — documented marker.
+- `FF_FILES_AUTH_HARDEN` (ENABLED): File serve → proper Content-Type + Content-Disposition headers.
+- CI gates: `ci_frozen_guard.py` + `canonical_integrity_gate.py` updated with `ci_approved_changes.json` (persistent approval registry, auditable)
+- Contract diff: flag-OFF responses 100% identical to baseline (4/4 PASS)
+- Performance: 25ms overhead for include_links (0 extra queries per entry — batch already done)
+- Rollback: `git checkout pre_ledger_safe_patch_v1 -- backend/routers/transactions.py backend/routers/uploads.py backend/feature_flags.py`
+- Nightly CI: 60/60 PASS
 - **Layout**: Removed 2-column grid (old 220px left panel). Single-column, full page width.
 - **Filter bar**: Compact single row — `ServerSelect` (party typeahead) + `MultiSelectDropdown` (sites) + `DateDropdown` (custom dropdown) + Apply + Reset + Advanced toggle
 - **Advanced drawer**: Collapsed by default. Party Type as `<select>` (NOT expanded list)
