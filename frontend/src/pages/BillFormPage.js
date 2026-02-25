@@ -325,6 +325,21 @@ const BillFormPage = () => {
                 data-testid="bill-due-date" 
               />
             </div>
+
+            {/* Quick Note — full width, shows in bill list without clicking */}
+            <div className="space-y-2 md:col-span-2">
+              <Label className="flex items-center gap-2">
+                Quick Note
+                <span className="text-xs text-slate-400 font-normal">— dikhega list mein, click ke bina</span>
+              </Label>
+              <Input
+                value={formData.remarks}
+                onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
+                placeholder="e.g. 'Iron for slab work' · 'Advance against PO 12' · 'Site A cement'"
+                data-testid="bill-remarks"
+                className="input-glossy"
+              />
+            </div>
           </div>
         </div>
 
