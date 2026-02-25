@@ -325,7 +325,7 @@ const LedgersPage = () => {
           </div>
         </FloatCard>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: 16, alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 14, alignItems: 'start' }}>
 
           {/* ══ LEFT PANEL ══════════════════════════════════════════════ */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
