@@ -1,20 +1,48 @@
 """
 CEO Control Center API — /api/ceo/*
 Only accessible with is_ceo=True JWT claim (phone 9971803250 + code 5524).
-READ-ONLY v1 + Safe Writes (tags, notes, enable/disable).
+C0: Read + Safe Writes. C1: Drilldowns + Export + Lifecycle Actions.
 Zero touch to existing collections logic.
 """
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
-import uuid
+import uuid, io, csv, asyncio
 
 from deps import db, require_ceo
 
 router = APIRouter(prefix="/api/ceo", tags=["CEO Control Center"])
-
 IST = timezone(timedelta(hours=5, minutes=30))
+
+CEO_COLLECTIONS = [
+    "bills", "challans", "payments", "expenses", "govt_receipts",
+    "parties", "items", "sites", "users", "monthly_budgets",
+    "inventory_stock", "stock_transactions", "inventory_transfers",
+    "salary_slips", "salary_staff", "loans", "fd_entries", "bg_entries",
+    "roznamcha_wallets", "roznamcha_expenses", "p2_deals",
+    "staff_advances", "interest_entries", "checking_sessions",
+    "daily_summary", "ceo_audit_logs",
+]
+
+DATE_FIELDS = {
+    "bills":"bill_date", "challans":"challan_date", "payments":"payment_date",
+    "expenses":"expense_date", "govt_receipts":"receipt_date",
+}
+
+def _ist_now() -> str:
+    return datetime.now(IST).isoformat()
+
+async def _write_audit(action: str, company_id: str, ceo_name: str,
+                       before: dict = None, after: dict = None, meta: dict = None):
+    await db.ceo_audit_logs.insert_one({
+        "id": str(uuid.uuid4()), "ts": _ist_now(),
+        "actor": ceo_name, "actor_role": "ceo",
+        "action": action, "company_id": company_id,
+        "before": before or {}, "after": after or {},
+        "meta": meta or {},
+    })
 
 # ── Health score formula ──────────────────────────────────────────────────
 def compute_health_score(bills_count: int, payments_count: int, last_active_days: int) -> int:
