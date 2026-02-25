@@ -60,6 +60,7 @@ const BillFormPage = () => {
         site_id: b.site_id ?? '',
         party_id: b.party_id ?? '',
         party_type: b.party_type ?? 'supplier',
+        party_name: b.party_name ?? '',
         due_date: b.due_date ?? '',
         remarks: b.remarks ?? '',
         discount_type: b.discount_type ?? 'flat',
