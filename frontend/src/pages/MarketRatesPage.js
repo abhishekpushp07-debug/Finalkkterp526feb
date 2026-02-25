@@ -217,7 +217,7 @@ const MarketRatesPage = () => {
   const load = useCallback(async (pg = 1) => {
     setLoading(true);
     try {
-      const params: any = { sort_by: sortBy, page: pg, limit: 24 };
+      const params = { sort_by: sortBy, page: pg, limit: 24 };
       if (search.trim())        params.item_search = search.trim();
       if (siteFilter.length===1) params.site_id = siteFilter[0];
       if (fromDate)             params.from_date  = fromDate;
