@@ -705,11 +705,12 @@ async def d1_company_money_summary(
     """
     import asyncio
     from feature_flags import flag_enabled
-    from report_shadow import shadow_run
+    from report_shadow import shadow_run_nonblocking, get_rpt_mode
+    from report_pipelines import pipeline_money_summary
 
     cid = user["company_id"]
     s_filter = parse_multi(site_ids)
-    mode = flag_enabled("REPORTS_AGG_MODE")  # returns "off", "shadow", or "on"
+    mode = get_rpt_mode("RPT_MONEY_SUMMARY_MODE")  # per-endpoint flag
 
     # ── NEW MongoDB pipeline (only used when mode=on) ────────────────────
     async def _new_pipeline_money_summary():
