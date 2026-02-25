@@ -38,7 +38,11 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Input value display: `String(value ?? '')` prevents hiding real 0s
 - Testing: 100% pass — all values preserved correctly on edit
 
-### Attachment Heart Badge — Complete (Feb 2026)
+### Nightly CI — Upgraded to 60/60 (Feb 2026)
+- **N2 Smoke** expanded: +3 endpoints (budget/monthly, budget/categories, admin/backups list)
+- **N3b Budget Regression** (NEW): 4 tests — categories GET, recalculate POST, monthly GET, PATCH+revert with rollback
+- Canonical Gate: 44/44 (UI contract baseline updated for LedgersPage heart badge)
+- Proof files created: `ci/budget_bootstrap_proof.json`, `ci/blocked_by_infra.json`, `ci/failing_P01.json`
 - Created `AttachmentHeartBadge.js` component (blue heart #2563eb, count badge, opens AttachmentViewer modal)
 - Created `AttachmentViewer` (modal: grid of images/files, full-screen preview, download)
 - **List Pages**: Bills, Challans, Payments — heart badge per row (replaces old eye icon)
