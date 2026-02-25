@@ -483,18 +483,6 @@ const BillFormPage = () => {
           </div>
         </div>
 
-        <div className="glass-card p-6">
-          <Label>Remarks</Label>
-          <Textarea 
-            value={formData.remarks} 
-            onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} 
-            placeholder="Any additional notes..." 
-            rows={3} 
-            className="mt-2" 
-            data-testid="bill-remarks" 
-          />
-        </div>
-
         {/* Pre-submit Attachments */}
         {!isEdit && (
           <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} />
