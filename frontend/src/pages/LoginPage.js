@@ -307,61 +307,62 @@ const LoginPage = () => {
 
           <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:10 }}>
 
-            {/* Create Company — Premium Gold Construction Card */}
+            {/* Create Company — Pure Gold Bar */}
             <Link to="/signup/company" style={{ textDecoration:'none' }}>
               <div style={{
                 borderRadius:16, padding:'16px 14px',
-                background:'linear-gradient(145deg,#1c1408 0%,#2d1e08 25%,#3d2a0a 50%,#b45309 80%,#d97706 100%)',
-                boxShadow:'0 10px 28px rgba(180,83,9,0.35),0 4px 12px rgba(245,158,11,0.2),inset 0 1px 0 rgba(255,215,0,0.15)',
+                background:'linear-gradient(145deg,#7C5800 0%,#C8940A 12%,#FFD700 28%,#FFC200 42%,#FFD700 55%,#E8A800 68%,#C8940A 80%,#A07000 90%,#C8940A 100%)',
+                boxShadow:'0 10px 28px rgba(200,148,10,0.45),0 4px 12px rgba(255,215,0,0.3),inset 0 1px 0 rgba(255,245,150,0.6),inset 0 -1px 0 rgba(100,70,0,0.3)',
                 cursor:'pointer',transition:'all 0.2s',position:'relative',overflow:'hidden',
                 minHeight:140,
               }}
-              onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-3px) scale(1.02)';e.currentTarget.style.boxShadow='0 18px 40px rgba(180,83,9,0.45),0 6px 18px rgba(245,158,11,0.25)';}}
-              onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0) scale(1)';e.currentTarget.style.boxShadow='0 10px 28px rgba(180,83,9,0.35)';}}>
+              onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-3px) scale(1.02)';e.currentTarget.style.boxShadow='0 18px 40px rgba(200,148,10,0.55),0 6px 18px rgba(255,215,0,0.35)';}}
+              onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0) scale(1)';e.currentTarget.style.boxShadow='0 10px 28px rgba(200,148,10,0.45),0 4px 12px rgba(255,215,0,0.3),inset 0 1px 0 rgba(255,245,150,0.6)';}}>
 
-                {/* Card metallic sheen */}
-                <div style={{ position:'absolute',top:0,left:'-60%',width:'50%',height:'100%',
-                  background:'linear-gradient(105deg,transparent,rgba(255,215,0,0.12),transparent)',
-                  transform:'skewX(-15deg)',pointerEvents:'none' }}/>
+                {/* Gold bar shine streaks */}
+                <div style={{ position:'absolute',top:0,left:'8%',width:'18%',height:'100%',
+                  background:'linear-gradient(180deg,rgba(255,255,200,0.35),rgba(255,245,100,0.15),transparent)',
+                  borderRadius:'0 0 4px 4px',pointerEvents:'none' }}/>
+                <div style={{ position:'absolute',top:0,left:'55%',width:'10%',height:'100%',
+                  background:'linear-gradient(180deg,rgba(255,255,180,0.2),transparent)',
+                  pointerEvents:'none' }}/>
 
-                {/* Construction silhouette BG */}
-                <div style={{ position:'absolute',bottom:0,right:0,opacity:0.12,fontSize:72,lineHeight:1,
-                  pointerEvents:'none',userSelect:'none' }}>
-                  🏗️
-                </div>
-
-                {/* Card chip (credit card vibe) */}
-                <div style={{ position:'absolute',top:14,right:14,
+                {/* Chip — gold on gold */}
+                <div style={{ position:'absolute',top:12,right:13,
                   width:22,height:17,borderRadius:4,
-                  background:'linear-gradient(135deg,#fde68a,#f59e0b,#d97706)',
-                  boxShadow:'0 1px 4px rgba(0,0,0,0.3)',
+                  background:'linear-gradient(135deg,#A07000,#FFD700,#8B6000)',
+                  border:'1px solid rgba(255,245,100,0.4)',
+                  boxShadow:'0 1px 4px rgba(0,0,0,0.25)',
                   display:'flex',flexDirection:'column',justifyContent:'center',gap:2,padding:'3px' }}>
-                  <div style={{ height:2,background:'rgba(0,0,0,0.2)',borderRadius:1 }}/>
-                  <div style={{ height:2,background:'rgba(0,0,0,0.15)',borderRadius:1,width:'70%' }}/>
-                  <div style={{ height:2,background:'rgba(0,0,0,0.2)',borderRadius:1 }}/>
+                  <div style={{ height:2,background:'rgba(255,255,150,0.3)',borderRadius:1 }}/>
+                  <div style={{ height:2,background:'rgba(255,255,100,0.25)',borderRadius:1,width:'70%' }}/>
+                  <div style={{ height:2,background:'rgba(255,255,150,0.3)',borderRadius:1 }}/>
                 </div>
+
+                {/* Engraved construction silhouette */}
+                <div style={{ position:'absolute',bottom:-4,right:-2,opacity:0.15,fontSize:70,lineHeight:1,
+                  filter:'sepia(1)',pointerEvents:'none',userSelect:'none' }}>🏗️</div>
 
                 <div style={{ position:'relative' }}>
-                  {/* Hard hat icon */}
+                  {/* Hard hat on gold */}
                   <div style={{ width:34,height:34,borderRadius:10,
-                    background:'linear-gradient(135deg,rgba(255,215,0,0.2),rgba(245,158,11,0.15))',
-                    border:'1px solid rgba(255,215,0,0.25)',
-                    display:'flex',alignItems:'center',justifyContent:'center',
-                    marginBottom:8,fontSize:18 }}>
+                    background:'linear-gradient(135deg,rgba(255,255,150,0.25),rgba(255,215,0,0.15))',
+                    border:'1px solid rgba(255,245,100,0.35)',
+                    display:'flex',alignItems:'center',justifyContent:'center',marginBottom:8,fontSize:18 }}>
                     🪖
                   </div>
-                  <p style={{ fontSize:13,fontWeight:900,color:'#fde68a',margin:'0 0 3px',letterSpacing:'-0.01em',
-                    textShadow:'0 1px 3px rgba(0,0,0,0.3)' }}>
+                  <p style={{ fontSize:13,fontWeight:900,color:'#3D2800',margin:'0 0 3px',letterSpacing:'-0.01em',
+                    textShadow:'0 1px 0 rgba(255,245,100,0.4)' }}>
                     Create Company
                   </p>
-                  <p style={{ fontSize:9,color:'rgba(253,230,138,0.6)',margin:'0 0 12px',lineHeight:1.4 }}>
+                  <p style={{ fontSize:9,color:'rgba(61,40,0,0.6)',margin:'0 0 12px',lineHeight:1.4,fontWeight:600 }}>
                     Launch your empire free
                   </p>
                   <div style={{ display:'inline-flex',alignItems:'center',gap:4,padding:'4px 10px',
                     borderRadius:20,
-                    background:'linear-gradient(135deg,rgba(253,230,138,0.2),rgba(245,158,11,0.15))',
-                    border:'1px solid rgba(253,230,138,0.3)',
-                    fontSize:10,fontWeight:800,color:'#fde68a',backdropFilter:'blur(4px)' }}>
+                    background:'rgba(61,40,0,0.15)',
+                    border:'1px solid rgba(61,40,0,0.2)',
+                    fontSize:10,fontWeight:800,color:'#3D2800' }}>
                     Get Started <ArrowRight style={{ width:10,height:10 }} />
                   </div>
                 </div>
