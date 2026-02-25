@@ -118,7 +118,7 @@ export const ResponsiveTable = ({
                   {remarkKey && row[remarkKey] && (
                     <div className="flex items-start gap-1 mt-1">
                       <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs text-slate-500 truncate leading-snug">{row[remarkKey]}</span>
+                      <span className="text-xs text-slate-500 line-clamp-2 leading-snug">{row[remarkKey]}</span>
                     </div>
                   )}
                 </div>
