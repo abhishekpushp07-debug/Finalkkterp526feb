@@ -27,7 +27,7 @@ api.interceptors.request.use(c => {
   return c;
 });
 
-const MIN_REVIEW_SECONDS = 30;
+const MIN_REVIEW_SECONDS = 45;
 
 // ── Module config ─────────────────────────────────────────────────────────
 const MODULE_CFG = {
