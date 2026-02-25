@@ -226,6 +226,7 @@ function AppRoutes() {
         <Route index element={<CeoDashboardPage />} />
         <Route path="companies" element={<CeoCompaniesPage />} />
         <Route path="company/:companyId" element={<CeoCompanyPage />} />
+        <Route path="broadcasts" element={<CeoBroadcastPage />} />
         <Route path="alerts" element={<CeoAlertsPage />} />
       </Route>
       
