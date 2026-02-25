@@ -724,27 +724,6 @@ async def ceo_company_audit_log(
     return {"logs": logs, "total": len(logs), "company_id": company_id}
 
 
-@router.post("/company/{company_id}/revoke-sessions")
-async def ceo_revoke_sessions(
-    company_id: str,
-    body: ActionRequest,
-    ceo: dict = Depends(require_ceo),
-):
-    """Force revoke all sessions for a company. Users will need to re-login."""
-    # Increment session version to invalidate all existing tokens
-    result = await db.companies.update_one(
-        {"id": company_id},
-        {"$inc": {"session_version": 1}, "$set": {"sessions_revoked_at": _ist_now()}}
-    )
-    if result.matched_count == 0:
-        raise HTTPException(404, "Company not found")
-
-    await _write_audit("sessions_revoke", company_id, ceo.get("name","CEO"),
-                       meta={"reason": body.reason or "CEO revoked sessions"})
-    return {"message": "All sessions revoked", "company_id": company_id,
-            "action": "Users must re-login", "audit": "logged"}
-
-
 @router.get("/company/{company_id}/export/bills")
 async def ceo_export_bills(
     company_id: str,
