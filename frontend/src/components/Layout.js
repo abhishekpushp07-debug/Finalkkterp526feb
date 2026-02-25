@@ -229,6 +229,7 @@ const Layout = () => {
   ];
 
   const p2Items = [
+    { path: '/market-rates', label: 'Rate Intelligence', icon: TrendingUp, permission: null },
     { path: '/p2', label: 'P2 Dashboard', icon: FileText, permission: null },
     { path: '/reports/p2', label: 'P2 Reports', icon: BarChart3, permission: 'report_view' },
   ];
