@@ -316,8 +316,17 @@ async def b1_site_money_snapshot(
     user: dict = Depends(get_current_user)
 ):
     """B1: Site Money Snapshot"""
+    from report_shadow import shadow_run_nonblocking, get_rpt_mode
+    from report_pipelines import pipeline_site_money_snapshot
+
     cid = user["company_id"]
     sites_filter = parse_multi(site_ids)
+    mode = get_rpt_mode("RPT_SITE_MONEY_SNAPSHOT_MODE")
+
+    # If mode=on, use new pipeline directly
+    if mode == "on":
+        return await pipeline_site_money_snapshot(cid, sites_filter, date_from, date_to)
+
     sm = await site_name_map(cid)
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
 
@@ -352,10 +361,17 @@ async def b1_site_money_snapshot(
             rows.append({"site": site["name"], "received": received, "paid": paid, "due": due, "net": received - paid, "unchecked": unchecked})
             total_received += received; total_paid += paid; total_due += due
 
-    return {
+    result = {
         "tiles": {"received": total_received, "paid": total_paid, "due": total_due, "net": total_received - total_paid},
         "table": sorted(rows, key=lambda x: x["net"], reverse=True)
     }
+
+    # Shadow mode
+    if mode == "shadow":
+        shadow_run_nonblocking("RPT-B1", result,
+            pipeline_site_money_snapshot(cid, sites_filter, date_from, date_to))
+
+    return result
 
 
 @router.get("/sites/cost-split")
@@ -365,8 +381,17 @@ async def b2_site_cost_split(
     user: dict = Depends(get_current_user)
 ):
     """B2: Site Cost Split - Material/Labour/Subcontract/Other"""
+    from report_shadow import shadow_run_nonblocking, get_rpt_mode
+    from report_pipelines import pipeline_site_cost_split
+
     cid = user["company_id"]
     sites_filter = parse_multi(site_ids)
+    mode = get_rpt_mode("RPT_SITE_COST_SPLIT_MODE")
+
+    # If mode=on, use new pipeline directly
+    if mode == "on":
+        return await pipeline_site_cost_split(cid, sites_filter, date_from, date_to)
+
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
     t_mat = 0; t_lab = 0; t_sub = 0; t_other = 0
     rows = []
@@ -391,10 +416,17 @@ async def b2_site_cost_split(
             rows.append({"site": site["name"], "material": mat, "labour": lab, "subcontract": sub, "other": other, "total": mat + lab + sub + other})
             t_mat += mat; t_lab += lab; t_sub += sub; t_other += other
 
-    return {
+    result = {
         "tiles": {"material": t_mat, "labour": t_lab, "subcontract": t_sub, "other": t_other},
         "table": sorted(rows, key=lambda x: x["total"], reverse=True)
     }
+
+    # Shadow mode
+    if mode == "shadow":
+        shadow_run_nonblocking("RPT-B2", result,
+            pipeline_site_cost_split(cid, sites_filter, date_from, date_to))
+
+    return result
 
 
 @router.get("/sites/material-summary")
