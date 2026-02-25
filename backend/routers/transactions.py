@@ -198,6 +198,8 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
         }
         await db.stock_transactions.insert_one(stock_txn)
     await create_audit_log(user["company_id"], "challan", challan["id"], "create", user["id"], user["name"], after_data=challan)
+    # Materialization: increment daily_summary (non-blocking — never fails main flow)
+    await on_challan_create(user["company_id"], challan["site_id"], challan["challan_date"], challan.get("grand_total", 0))
     return {"message": "Challan created", "challan": serialize_doc(challan)}
 
 @router.put("/challans/{challan_id}")
