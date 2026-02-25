@@ -9,7 +9,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
-import uuid, io, csv, asyncio
+import uuid
+import io
+import csv
+import asyncio
 
 from deps import db, require_ceo
 
@@ -73,7 +76,6 @@ async def ceo_overview(
     _to     = to_date   or today
     _from   = from_date or (now_ist.replace(day=1)).strftime("%Y-%m-%d")
 
-    import asyncio
 
     # C2: Segment filter — filter companies by health/activity before KPI aggregation
     all_companies = await db.companies.find(
@@ -252,7 +254,6 @@ async def ceo_companies(
     elif _status == "archived":
         base_q["ceo_status"] = "archived"
     # "all" = no filter
-    import asyncio
 
     # Get companies + their recent activity in parallel
     companies, bills_agg, payments_agg, users_agg = await asyncio.gather(
@@ -369,7 +370,6 @@ async def ceo_company_kpis(
     ceo: dict  = Depends(require_ceo),
 ):
     """Per-company KPI snapshot — fast, parallel, no to_list(10k+)."""
-    import asyncio
     now_ist = datetime.now(IST)
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
     _from = from_date or now_ist.replace(day=1).strftime("%Y-%m-%d")
@@ -489,7 +489,6 @@ async def ceo_alerts(
     ceo: dict = Depends(require_ceo),
 ):
     """Auto-generated alerts from company activity patterns."""
-    import asyncio
     now_ist   = datetime.now(IST)
     today     = now_ist.strftime("%Y-%m-%d")
     ago_7     = (now_ist - timedelta(days=7)).strftime("%Y-%m-%d")
