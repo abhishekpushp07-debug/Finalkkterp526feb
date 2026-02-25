@@ -103,6 +103,39 @@ const WP_TemplatePage        = React.lazy(() => import('./pages/WP_TemplatePage'
 import Layout from './components/Layout';
 import { PermissionGate } from './components/PermissionGate';
 
+// ── Page loading skeleton ─────────────────────────────────────────────────
+const PageLoader = () => (
+  <div style={{
+    minHeight:'100vh', display:'flex', flexDirection:'column',
+    alignItems:'center', justifyContent:'center',
+    background:'linear-gradient(160deg,#f8fafc,#f1f5f9)',
+    gap:16,
+  }}>
+    <div style={{
+      width:44, height:44, borderRadius:12,
+      background:'linear-gradient(135deg,#0d9488,#7c3aed,#ec4899)',
+      padding:3, boxShadow:'0 8px 24px rgba(13,148,136,0.2)',
+      animation:'pulse 1.5s ease-in-out infinite',
+    }}>
+      <img src="/sitepe-logo.png" alt="" style={{ width:'100%',height:'100%',borderRadius:9,display:'block' }} />
+    </div>
+    <div style={{ display:'flex', gap:6 }}>
+      {[0,1,2].map(i => (
+        <div key={i} style={{
+          width:8, height:8, borderRadius:'50%',
+          background:'linear-gradient(135deg,#0d9488,#7c3aed)',
+          animation:`bounce 1.2s ease-in-out infinite`,
+          animationDelay:`${i*0.15}s`,
+        }}/>
+      ))}
+    </div>
+    <style>{`
+      @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+      @keyframes bounce{0%,100%{transform:translateY(0);opacity:0.4}50%{transform:translateY(-6px);opacity:1}}
+    `}</style>
+  </div>
+);
+
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
