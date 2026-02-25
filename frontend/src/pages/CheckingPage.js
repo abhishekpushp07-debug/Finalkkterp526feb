@@ -477,7 +477,7 @@ const CheckingPage = () => {
         <div style={{ display:'flex', gap:0, background:'#fff', borderRadius:14, border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
           {[
             { key:'all',     label:'All Pending',
-              count: entries.filter(e => e.checked_status !== 'flagged').length,
+              count: entries.filter(e => e.checked_status === 'unchecked').length,
               color:'#e11d48', bg:'#fff1f2' },
             { key:'flagged', label:'2nd Opinion',
               count: entries.filter(e => e.checked_status === 'flagged').length,
