@@ -235,7 +235,7 @@ def run_budget_bootstrap(calls, token, site_id, month):
             "import motor.motor_asyncio\n"
             "async def _q():\n"
             "    cli = motor.motor_asyncio.AsyncIOMotorClient(os.environ['MONGO_URL'])\n"
-            f"    row = await cli[os.environ['DB_NAME']].monthly_budgets.find_one({{'month':'{month}-01'}}, {{'_id':0,'id':1,'budget_amount':1}})\n"
+            f"    row = await cli[os.environ['DB_NAME']].monthly_budgets.find_one({{'month':'{month}'}}, {{'_id':0,'id':1,'budget_amount':1}})\n"
             "    cli.close(); return row\n"
             "r = asyncio.run(_q())\n"
             "print(json.dumps(r) if r else 'null')\n"
