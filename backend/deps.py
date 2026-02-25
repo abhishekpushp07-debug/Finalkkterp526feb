@@ -84,7 +84,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     payload = decode_access_token(credentials.credentials)
     if not payload:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0})
+
+    user_id = payload.get("user_id")
+
+    # ── Cache hit: skip 2 DB queries (users + designations) ────────────
+    cached = _auth_cache_get(user_id)
+    if cached:
+        return cached
+
+    # ── Cache miss: DB lookup (cold or post-TTL) ────────────────────────
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     if user.get("status") != "approved":
@@ -99,6 +108,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         user["is_admin"] = True
         permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
     user["permissions"] = permissions
+
+    _auth_cache_set(user_id, user)
     return user
 
 
