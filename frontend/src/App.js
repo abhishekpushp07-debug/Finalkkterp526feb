@@ -232,6 +232,7 @@ function AppRoutes() {
         <Route path="broadcasts" element={<CeoBroadcastPage />} />
         <Route path="alerts" element={<CeoAlertsPage />} />
         <Route path="support" element={<CeoSupportPage />} />
+        <Route path="reports" element={<CeoReportMigrationPage />} />
       </Route>
       
       {/* Protected Routes */}
