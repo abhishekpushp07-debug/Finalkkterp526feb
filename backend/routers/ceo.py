@@ -117,16 +117,27 @@ async def ceo_overview(
         if segment and segment != "all":
             q["company_id"] = {"$in": list(filtered_ids)}
         return q
+
+    # Parallel KPI aggregation (date + segment scoped)
+    (
+        companies,
+        bills_agg,
+        payments_agg,
+        users_agg,
+        recent_users,
+        challans_count,
+        expenses_sum,
+    ) = await asyncio.gather(
         db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
         db.bills.aggregate([
-            {"$match": {"bill_date": {"$gte": _from, "$lte": _to}}},
+            {"$match": _seg_match("bill_date")},
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
                         "total": {"$sum": {"$ifNull":["$grand_total","$total_amount"]}},
                         "last_bill": {"$max": "$bill_date"}}}
         ]).to_list(200),
         db.payments.aggregate([
-            {"$match": {"payment_date": {"$gte": _from, "$lte": _to}}},
+            {"$match": _seg_match("payment_date")},
             {"$group": {"_id": "$company_id",
                         "count": {"$sum": 1},
                         "total": {"$sum": "$amount"}}}
@@ -137,9 +148,9 @@ async def ceo_overview(
         ]).to_list(200),
         db.users.find({"created_at": {"$gte": _from}, "is_owner": True},
                       {"_id":0,"company_id":1,"created_at":1}).to_list(200),
-        db.challans.count_documents({"challan_date": {"$gte": _from, "$lte": _to}}),
+        db.challans.count_documents(_seg_match("challan_date")),
         db.expenses.aggregate([
-            {"$match": {"expense_date": {"$gte": _from, "$lte": _to}}},
+            {"$match": _seg_match("expense_date")},
             {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
         ]).to_list(1),
     )
