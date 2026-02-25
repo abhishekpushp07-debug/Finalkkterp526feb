@@ -6,7 +6,7 @@
       "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a"
     },
     "status": 200,
-    "duration_ms": 109,
+    "duration_ms": 137,
     "response": {
       "success": true,
       "updated_rows": 6
@@ -20,7 +20,7 @@
       "month": "2026-02-01"
     },
     "status": 200,
-    "duration_ms": 120,
+    "duration_ms": 131,
     "rows_returned": 0,
     "note": "rows may be 0 if budget_amount=0 (filtered by API)"
   },
@@ -37,7 +37,7 @@
       "reason": "P01-ci-probe"
     },
     "status": 200,
-    "duration_ms": 116,
+    "duration_ms": 100,
     "canonical_data_modified": false
   },
   {
@@ -47,7 +47,7 @@
       "reason": "P01-ci-probe-revert"
     },
     "status": 200,
-    "duration_ms": 105,
+    "duration_ms": 136,
     "note": "Full rollback \u2014 DB state identical to pre-test"
   }
 ]

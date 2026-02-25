@@ -1,12 +1,12 @@
 # Git Diff Summary — P01 Verification
 
 ## Changed Files
- ci/artifacts_P01/blocked_by_infra.json       |  10 +-
  ci/artifacts_P01/budget_bootstrap_proof.json |   8 +-
- ci/artifacts_P01/coverage_P01.csv            |  98 ++++-----
- ci/artifacts_P01/phase_result_P01.md         | 108 ++++-----
- ci/artifacts_P01/raw_api_calls_P01.json      | 316 +++++++++++++--------------
- 5 files changed, 270 insertions(+), 270 deletions(-)
+ ci/artifacts_P01/coverage_P01.csv            |  98 ++++----
+ ci/artifacts_P01/phase_result_P01.md         |  98 ++++----
+ ci/artifacts_P01/raw_api_calls_P01.json      | 338 +++++++++++++--------------
+ ci/artifacts_P01/test_env_facts.json         |   2 +-
+ 5 files changed, 272 insertions(+), 272 deletions(-)
 
 ## Constraint Check
 - Backend modified: NO
