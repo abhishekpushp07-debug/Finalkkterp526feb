@@ -133,6 +133,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     hasPermission,
     canAccessSite,
+    token,
     isAuthenticated: !!user && !!token
   };
 
