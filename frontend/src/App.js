@@ -200,6 +200,14 @@ function AppRoutes() {
       <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
       <Route path="/signup/company" element={<PublicRoute><CompanySignupPage /></PublicRoute>} />
       <Route path="/signup/employee" element={<PublicRoute><EmployeeSignupPage /></PublicRoute>} />
+
+      {/* ── CEO Control Center (isolated namespace) ── */}
+      <Route path="/ceo" element={<ProtectedRoute><CeoGuard /></ProtectedRoute>}>
+        <Route index element={<CeoDashboardPage />} />
+        <Route path="companies" element={<CeoCompaniesPage />} />
+        <Route path="company/:companyId" element={<CeoCompanyPage />} />
+        <Route path="alerts" element={<CeoAlertsPage />} />
+      </Route>
       
       {/* Protected Routes */}
       <Route path="/" element={<ProtectedRoute><SiteProvider><Layout /></SiteProvider></ProtectedRoute>}>
