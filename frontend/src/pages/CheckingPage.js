@@ -154,9 +154,13 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
     // Fetch full detail
     const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
     const mod = modMap[entry._module];
+    const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', 'govt_receipts':'receipt' };
     if (mod) {
       api.get(`/api/${mod}/${entry.id}`)
-        .then(r => { if (mounted) setDetail(r.data?.[entry._module.replace('_','')] || r.data?.[entry._module] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data || {}); })
+        .then(r => {
+          const key = detailKey[entry._module];
+          if (mounted) setDetail(r.data?.[key] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data?.receipt || r.data || {});
+        })
         .catch(() => { if (mounted) setDetail({}); })
         .finally(() => { if (mounted) setLoadingDetail(false); });
     } else { setLoadingDetail(false); }
