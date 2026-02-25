@@ -1,27 +1,14 @@
 {
   "rpt_id": "RPT-W02",
   "endpoint": "/api/simple-reports/company/money-summary",
-  "ts": "2026-02-25T21:29:33.170497+05:30",
+  "ts": "2026-02-25T21:30:16.908703+05:30",
   "mode": "strict",
-  "status": "MISMATCH",
-  "exact_match": false,
-  "norm_match": false,
-  "duration_ms": 176,
-  "diffs_count": 3,
-  "diffs": [
-    {
-      "path": "root._parse_error",
-      "issue": "missing_in_old"
-    },
-    {
-      "path": "root.table",
-      "issue": "missing_in_new"
-    },
-    {
-      "path": "root.tiles",
-      "issue": "missing_in_new"
-    }
-  ],
+  "status": "MATCH",
+  "exact_match": true,
+  "norm_match": true,
+  "duration_ms": 1625,
+  "diffs_count": 0,
+  "diffs": [],
   "old_sha": "a57b03b1cb0bc416",
-  "cur_sha": "d3506a58711868a8"
+  "cur_sha": "a57b03b1cb0bc416"
 }
