@@ -300,29 +300,31 @@ const WP_OverviewPage = () => {
                 </div>
               </div>
             )}
-            </div>
-          )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <button onClick={() => navigate(`/work-programme/matrix/${siteId}`)} className="glass-card p-6 text-left hover:shadow-lg transition-shadow group">
-              <BarChart3 className="w-8 h-8 text-violet-500 mb-3" />
-              <h3 className="font-bold text-slate-800 group-hover:text-violet-600">Stage Matrix</h3>
-              <p className="text-sm text-slate-500 mt-1">View & edit the monthly % grid</p>
-              <ArrowRight className="w-4 h-4 text-slate-400 mt-2 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button onClick={() => navigate(`/work-programme/materials/${siteId}`)} className="glass-card p-6 text-left hover:shadow-lg transition-shadow group">
-              <ClipboardList className="w-8 h-8 text-amber-500 mb-3" />
-              <h3 className="font-bold text-slate-800 group-hover:text-amber-600">Stage Materials</h3>
-              <p className="text-sm text-slate-500 mt-1">Expected, Target & Achieved tracking</p>
-              <ArrowRight className="w-4 h-4 text-slate-400 mt-2 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <button onClick={() => navigate(`/work-programme/reports`)} className="glass-card p-6 text-left hover:shadow-lg transition-shadow group">
-              <CheckCircle className="w-8 h-8 text-emerald-500 mb-3" />
-              <h3 className="font-bold text-slate-800 group-hover:text-emerald-600">Reports & Analytics</h3>
-              <p className="text-sm text-slate-500 mt-1">10 reports: Stock, Execution, Consumption</p>
-              <ArrowRight className="w-4 h-4 text-slate-400 mt-2 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
+            {/* Navigation cards */}
+            <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:12,marginBottom:20 }}>
+              {[
+                { label:'Stage Matrix', desc:'View & edit monthly % grid', icon:BarChart3, color:'#7c3aed', path:`/work-programme/matrix/${siteId}` },
+                { label:'Stage Materials', desc:'Expected, Target & Achieved', icon:ClipboardList, color:'#d97706', path:`/work-programme/materials/${siteId}` },
+                { label:'Reports', desc:'10 reports: Stock, Execution', icon:CheckCircle, color:'#059669', path:`/work-programme/reports` },
+              ].map(({label,desc,icon:Icon,color,path},i)=>(
+                <button key={i} onClick={() => navigate(path)}
+                  style={{ borderRadius:14,padding:'16px',textAlign:'left',cursor:'pointer',
+                    background:'rgba(255,255,255,0.8)',border:`1px solid ${color}18`,
+                    boxShadow:`0 4px 14px ${color}10`,transition:'all 0.15s',
+                    backdropFilter:'blur(8px)' }}
+                  onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow=`0 8px 24px ${color}20`;}}
+                  onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';e.currentTarget.style.boxShadow=`0 4px 14px ${color}10`;}}>
+                  <div style={{ width:36,height:36,borderRadius:10,background:`${color}12`,
+                    display:'flex',alignItems:'center',justifyContent:'center',marginBottom:10 }}>
+                    <Icon style={{ width:18,height:18,color }} />
+                  </div>
+                  <p style={{ fontSize:13,fontWeight:800,color:'#0f172a',margin:'0 0 3px' }}>{label}</p>
+                  <p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 10px' }}>{desc}</p>
+                  <ArrowRight style={{ width:13,height:13,color }} />
+                </button>
+              ))}
+            </div>
 
           {summary.stages?.length > 0 && (
             <div className="glass-card overflow-hidden">
