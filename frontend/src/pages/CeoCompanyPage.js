@@ -313,6 +313,12 @@ const CeoCompanyPage = () => {
               color:C.blue,cursor:'pointer' }}>
             <Download style={{ width:12,height:12 }}/>Export Bills
           </button>
+          <button onClick={() => setModal('revoke-sessions')}
+            style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:7,
+              border:`1px solid rgba(10,132,255,0.3)`,background:'rgba(10,132,255,0.06)',
+              fontSize:11,fontWeight:600,color:C.blue,cursor:'pointer' }}>
+            <KeyRound style={{ width:12,height:12 }}/>Revoke Sessions
+          </button>
           {coStatus !== 'disabled' && (
             <button onClick={() => setModal('disable')}
               style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:7,
