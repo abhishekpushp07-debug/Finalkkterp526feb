@@ -1,12 +1,14 @@
 {
-  "run_at": "2026-02-24T21:12:56.065843+00:00",
+  "run_at": "2026-02-25T05:09:27.383588+00:00",
   "baseline_at": "2026-02-24T17:02:56.068679+00:00",
   "results": [
     {
       "page": "LedgersPage.js",
-      "status": "PASS",
-      "violations": [],
-      "current_hash": "855797abb43e1fb7",
+      "status": "FAIL",
+      "violations": [
+        "NEW endpoints: ['/api/']"
+      ],
+      "current_hash": "623c6c94faf70672",
       "baseline_hash": "855797abb43e1fb7"
     },
     {
