@@ -100,6 +100,7 @@ const WP_ApprovalsPage       = React.lazy(() => import('./pages/WP_ApprovalsPage
 const WP_TemplatePage        = React.lazy(() => import('./pages/WP_TemplatePage'));
 
 // ── CEO Control Center pages ─────────────────────────────────────────────
+const CeoLayout          = React.lazy(() => import('./components/CeoLayout'));
 const CeoDashboardPage   = React.lazy(() => import('./pages/CeoDashboardPage'));
 const CeoCompaniesPage   = React.lazy(() => import('./pages/CeoCompaniesPage'));
 const CeoCompanyPage     = React.lazy(() => import('./pages/CeoCompanyPage'));
