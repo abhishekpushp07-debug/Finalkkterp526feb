@@ -48,6 +48,13 @@ async def get_item_rates(
     pipeline = [
         {"$match": bill_match},
 
+        # Project only fields needed BEFORE unwind — reduces memory usage significantly
+        {"$project": {
+            "_id": 0, "company_id": 1, "bill_no": 1, "bill_date": 1,
+            "site_id": 1, "party_id": 1,
+            "line_items": 1,  # needed for unwind
+        }},
+
         # Unwind line_items so we get one doc per item-in-bill
         {"$unwind": "$line_items"},
         {"$match": item_match},
