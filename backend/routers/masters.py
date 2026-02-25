@@ -878,7 +878,8 @@ async def smart_item_search(
         # MongoDB regex search on name and code
         import re
         escaped = re.escape(search_str)
-        regex = {"$regex": escaped, "$options": "i"}
+        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
+        regex = {"$regex": f"^{escaped}", "$options": "i"}
         base_query["$or"] = [{"name": regex}, {"code": regex}]
         items = await db.items.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
@@ -958,7 +959,8 @@ async def smart_supplier_search(
         suppliers = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
     else:
         escaped = re_mod.escape(search_str)
-        regex = {"$regex": escaped, "$options": "i"}
+        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
+        regex = {"$regex": f"^{escaped}", "$options": "i"}
         base_query["$or"] = [{"name": regex}, {"code": regex}]
         suppliers = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
@@ -1050,7 +1052,8 @@ async def smart_party_search(
         parties = await db.parties.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
     else:
         escaped = re_mod.escape(search_str)
-        regex = {"$regex": escaped, "$options": "i"}
+        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
+        regex = {"$regex": f"^{escaped}", "$options": "i"}
         base_query["$or"] = [{"name": regex}, {"code": regex}]
         parties = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
@@ -1087,7 +1090,8 @@ async def smart_vehicle_search(
         vehicles = await db.vehicles.find(query, {"_id": 0}).sort("vehicle_no", 1).limit(limit).to_list(limit)
     else:
         escaped = re_mod.escape(search_str)
-        regex = {"$regex": escaped, "$options": "i"}
+        # Prefix-anchor: ^prefix regex uses index (IXSCAN vs COLLSCAN for mid-word)
+        regex = {"$regex": f"^{escaped}", "$options": "i"}
         query["vehicle_no"] = regex
         vehicles = await db.vehicles.find(query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
 
