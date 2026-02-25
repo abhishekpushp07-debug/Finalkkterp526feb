@@ -232,9 +232,16 @@ const ChallanFormPage = () => {
     setLoading(true);
     try {
       const submitData = { ...formData, discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
-      const res = await challanAPI.createChallan(submitData);
-      const entityId = res.data?.challan?.id || res.data?.id;
-      toast.success('Challan created successfully!');
+      let entityId;
+      if (isEdit) {
+        await challanAPI.updateChallan(id, submitData);
+        toast.success('Challan updated successfully!');
+        entityId = id;
+      } else {
+        const res = await challanAPI.createChallan(submitData);
+        entityId = res.data?.challan?.id || res.data?.id;
+        toast.success('Challan created successfully!');
+      }
 
       if (queuedFiles.length > 0 && entityId) {
         setUploadProgress({ current: 0, total: queuedFiles.length });
