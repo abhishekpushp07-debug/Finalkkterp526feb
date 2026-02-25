@@ -1,0 +1,83 @@
+{
+  "summary": "Frontend testing of 4 ledger/remarks fixes: (1) 2-line remark display in list views, (2) ledger stale-closure fix, (3) ledger left panel compact layout + site filter horizontal, (4) ledger remarks as full-width sub-row. All 8 test cases PASSED.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_41.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ResponsiveTable.js lines 86-89: line-clamp-2 + MessageSquare icon confirmed for desktop view.",
+    "ResponsiveTable.js line 121: line-clamp-2 confirmed for mobile card view.",
+    "LedgersPage.js line 328: gridTemplateColumns='220px 1fr' (reduced from 300px) — right panel gets 81.3% of total width.",
+    "LedgersPage.js site filter (line 399): display:flex, flexDirection:row, overflowX:auto, flexWrap:nowrap — All/OFFICE/520 render in ONE horizontal row.",
+    "LedgersPage.js loadLedger (lines 248-273): useRef pattern for dateRangeRef and siteIdsRef with deps=[] — stale closure resolved.",
+    "LedgersPage.js entries (lines 688-728): React.Fragment pattern with separate remarks <tr> having colSpan=9, paddingLeft=12px (aligned with DATE column). Each remarks row has SVG speech bubble icon."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A (frontend only)",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "company_code": "5524",
+    "phone": "7004186276"
+  },
+  "seed_data_creation": "No new seed data. DB has: 2 bills (BILL00001/2025-26 with short remark, BILL00002/2025-26 with long multi-line remark), 1 challan, 1 payment, all under party Sunny (id: 2529ca91-b82d-4750-b433-3e8afcd4487c).",
+  "tests_executed": [
+    {
+      "test": "Bills list - BILL00002/2025-26 long remark shows 2 lines (line-clamp-2)",
+      "result": "PASS",
+      "detail": "line-clamp-2=True, svg=True. Remark 'Abcdefghik. Hdjkwkkk...' displays in 2 lines with ellipsis. Chat bubble icon visible."
+    },
+    {
+      "test": "Bills list - BILL00001/2025-26 short remark with icon",
+      "result": "PASS",
+      "detail": "line-clamp-2=True, svg=True. Remark 'Iron delivery 1000 MT — Sunny supplier, site 520' visible."
+    },
+    {
+      "test": "Challans list - remark 'P01 proof seed - challan heart test' with icon",
+      "result": "PASS",
+      "detail": "line-clamp-2=True, svg=True confirmed on challan row."
+    },
+    {
+      "test": "Payments list - remark 'P01 proof seed - payment heart test' with icon",
+      "result": "PASS",
+      "detail": "line-clamp-2=True, svg=True confirmed on payment row."
+    },
+    {
+      "test": "Ledger page loads when party Sunny is clicked (party id: 2529ca91-b82d-4750-b433-3e8afcd4487c)",
+      "result": "PASS",
+      "detail": "Ledger loaded for 'Sunny' showing '3 transactions'. No load errors. useRef stale closure fix working."
+    },
+    {
+      "test": "Ledger left panel compact (220px) - site filter All/OFFICE/520 in ONE horizontal row",
+      "result": "PASS",
+      "detail": "gridTemplateColumns='220px 1fr'. Site filter: display=flex, flexDirection=row, flexWrap=nowrap, overflowX=auto, width=190px. Buttons=['All','OFFICE','520'] in single horizontal row."
+    },
+    {
+      "test": "Ledger remarks as FULL-WIDTH sub-row starting from leftmost (DATE) column",
+      "result": "PASS",
+      "detail": "3 remarks sub-rows with colSpan=9 and paddingLeft=12px (aligned with DATE column). All have SVG speech bubble icon. rowIndex 2, 4, 6 are full-width remark rows."
+    },
+    {
+      "test": "BILL00002/2025-26 long remark shows full text spanning table width",
+      "result": "PASS",
+      "detail": "Full text 'Abcdefghik. Hdjkwkkk. Hhjdjjdjejej...[full text]...' spans across all 9 columns with wordBreak=break-word."
+    },
+    {
+      "test": "Ledger layout - right panel has more space",
+      "result": "PASS",
+      "detail": "Left panel=220px, Right panel=1014px (81.3% of total 1248px). Table not pushed to corner."
+    }
+  ],
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All 4 ledger/remarks fixes are working correctly. Bills/Challans/Payments lists show line-clamp-2 with MessageSquare icon. Ledger: left panel=220px, site filter horizontal (no wrap), loadLedger uses useRef (no stale closure), remarks show as full-width colSpan=9 sub-rows below each transaction. Party Sunny has 3 transactions with remarks on all 3 entries.",
+  "rca_of_the_issue": "N/A - No bugs found. All 4 fixes correctly implemented and verified."
+}
