@@ -527,7 +527,7 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
 
     async def _fetch_module(mod):
         collection = db[mod]
-        docs = await collection.find({"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}, {"_id": 0}).to_list(100)
+        docs = await collection.find({"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}, {"_id": 0, "line_items": 0}).to_list(100)
         sids = {d.get("site_id") for d in docs if d.get("site_id")}
         pids = {d.get("party_id") for d in docs if d.get("party_id")}
         sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if sids else {}
