@@ -1,0 +1,101 @@
+{
+  "summary": "Complete frontend testing of LedgersPage.js rebuild. All 12 test cases PASSED. New compact layout verified: single filter row, no expanded inline lists, party typeahead auto-loads ledger, full-width table, full-width remarks sub-rows, export buttons, reset button, advanced toggle all working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_42.json"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "LedgersPage.js: Single compact filter row confirmed - all 6 elements (party, sites, date, apply, reset, advanced) at identical Y=124px (0px diff).",
+    "ServerSelect (testId=ledger-party-select): Portal dropdown opens, debounced search works, Sunny option at correct data-testid, auto-loads ledger on click.",
+    "MultiSelectDropdown (testId=ledger-sites): 160x36px compact button, portal dropdown opens with All Sites/OFFICE/520 options.",
+    "DateDropdown (testId=ledger-date-btn): Shows current preset label, dropdown menu has 6 preset options, selection updates button text.",
+    "Advanced toggle (testId=ledger-advanced-toggle): Collapsed by default, toggles open/close. Party Type is <select> tag (compact, NOT expanded list).",
+    "Table takes max-w-7xl container full width (1246px). No left panel grid - gridTemplateColumns removed.",
+    "3 remarks sub-rows with colSpan=9 confirmed. BILL00002 long remark spans 1246px full width.",
+    "Export buttons (Excel/PDF) appear in page header only when ledger loaded.",
+    "Reset clears ledger, party selection, and resets date to This FY."
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "N/A (frontend only)",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "company_code": "5524",
+    "phone": "7004186276"
+  },
+  "seed_data_creation": "No new seed data. Existing: Sunny supplier (id: 2529ca91-b82d-4750-b433-3e8afcd4487c) with 3 transactions (BILL00001/2025-26 ₹0+short remark, BILL00002/2025-26 ₹7.5Cr+long remark, PAY00001/2025-26 ₹500+remark).",
+  "tests_executed": [
+    {
+      "test": "TEST 1: Filter bar is single compact row",
+      "result": "PASS",
+      "detail": "All 6 elements (party, sites, date, apply, reset, advanced) at Y=124px, max Y diff=0px. All data-testids present."
+    },
+    {
+      "test": "TEST 2: Date dropdown button and presets",
+      "result": "PASS",
+      "detail": "Button shows 'This FY' by default. Click opens dropdown with 5 preset options. Selecting 'Last 30 Days' updates button text correctly."
+    },
+    {
+      "test": "TEST 3: Sites MultiSelectDropdown (compact portal)",
+      "result": "PASS",
+      "detail": "Sites button 160x36px compact. Click opens portal dropdown with All Sites/OFFICE/520 options. NOT inline expanded."
+    },
+    {
+      "test": "TEST 4: Advanced toggle collapses/expands Party Type select",
+      "result": "PASS",
+      "detail": "Party Type hidden by default. Click toggle shows <select> element with 6 options (All Types/Suppliers/Subcontractors/Labour/Staff/Lenders). Click again collapses."
+    },
+    {
+      "test": "TEST 5: Party typeahead - type Sunny → dropdown appears",
+      "result": "PASS",
+      "detail": "ServerSelect portal dropdown opens, search for 'Sunny' shows Sunny option. data-testid='ledger-party-select-option-2529ca91-b82d-4750-b433-3e8afcd4487c' found."
+    },
+    {
+      "test": "TEST 6: Ledger auto-loads after party selection (no Apply needed)",
+      "result": "PASS",
+      "detail": "Clicking Sunny option triggers loadLedger via onValueChange. Ledger loaded with party name 'Sunny', '3 transactions' chip shown."
+    },
+    {
+      "test": "TEST 7: Ledger table takes full page width, KPIs visible",
+      "result": "PASS",
+      "detail": "Table width=1246px (max-w-7xl container). No left panel. 4 KPI cards visible (Opening ₹0, Bills ₹7.5Cr, Paid ₹500, Closing ₹7.49Cr). No scrolling required."
+    },
+    {
+      "test": "TEST 8: Remarks sub-rows full width, BILL00002 long remark",
+      "result": "PASS",
+      "detail": "3 remarks rows with colSpan=9. BILL00002 long remark spans 1246px full width with word-break. All have chat bubble icon."
+    },
+    {
+      "test": "TEST 9: Export buttons (Excel/PDF) in page header when ledger loaded",
+      "result": "PASS",
+      "detail": "Excel (data-testid=export-excel-btn) and PDF (data-testid=export-pdf-btn) both visible and rendered in page header."
+    },
+    {
+      "test": "TEST 10: ZERO expanded inline lists anywhere on page",
+      "result": "PASS",
+      "detail": "No ul/ol with >5 li items. No fixed-panel gridTemplateColumns. Complete absence of old left-panel party list layout."
+    },
+    {
+      "test": "TEST 11: Reset button clears all filters and ledger",
+      "result": "PASS",
+      "detail": "After Reset click: party select shows 'Search party…', ledger cleared, 'Select a Party' prompt shown, date resets to 'This FY'."
+    },
+    {
+      "test": "TEST 12: Custom date range inputs appear",
+      "result": "PASS",
+      "detail": "Selecting 'Custom Range' from date dropdown shows from/to date inputs (data-testids: ledger-date-from, ledger-date-to)."
+    }
+  ],
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "LedgersPage.js rebuild complete and verified. Filter bar = single compact row (no left panel). ServerSelect for party (data-testid=ledger-party-select), MultiSelectDropdown for sites, DateDropdown for date, Advanced drawer with Party Type <select>. Ledger auto-loads on party selection. Full-width table with colSpan=9 remarks sub-rows. Export buttons in page header. All 12 test cases passed at 100%.",
+  "rca_of_the_issue": "N/A - No bugs found. Complete LedgersPage.js rebuild correctly implements: compact single-row filter bar, ServerSelect typeahead, MultiSelectDropdown sites, DateDropdown presets, Advanced collapsible drawer with compact <select> for party type, auto-loading ledger without Apply click, full-width table layout (gridTemplateColumns removed), full-width remarks sub-rows (colSpan=9), export buttons in header, reset functionality."
+}
