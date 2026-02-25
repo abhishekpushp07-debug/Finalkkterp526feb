@@ -113,11 +113,11 @@ export const SmartItemSelector = ({
         )}
         onClick={() => !disabled && setOpen(true)}
       >
-        {selectedItem ? (
+        {displayItem ? (
           <div className="flex-1 flex items-center justify-between">
             <div>
-              <span className="font-medium text-slate-800">{selectedItem.name}</span>
-              {selectedItem.code && <span className="ml-2 text-xs text-slate-500">({selectedItem.code})</span>}
+              <span className="font-medium text-slate-800">{displayItem.name}</span>
+              {displayItem.code && <span className="ml-2 text-xs text-slate-500">({displayItem.code})</span>}
             </div>
             {!disabled && (
               <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
