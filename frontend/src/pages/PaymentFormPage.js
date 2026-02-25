@@ -223,8 +223,6 @@ const PaymentFormPage = () => {
           )}
         </div>
 
-        <div className="glass-card p-6"><Label>Remarks</Label><Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Notes..." rows={3} className="mt-2" data-testid="payment-remarks" /></div>
-
         {/* Pre-submit Attachments */}
         {!isEdit && <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} />}
 
