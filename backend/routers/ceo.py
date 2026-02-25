@@ -1035,3 +1035,58 @@ async def ceo_delete_broadcast(broadcast_id: str, ceo: dict = Depends(require_ce
     await _write_audit("broadcast_delete", "ALL", ceo.get("name","CEO"),
                        before={"title": bc.get("title"), "type": bc.get("type")})
     return {"message": "Broadcast deleted", "broadcast_id": broadcast_id}
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# REPORT MIGRATION MONITORING (Shadow Mode)
+# ═══════════════════════════════════════════════════════════════════════════
+
+@router.get("/reports/shadow-metrics")
+async def ceo_shadow_metrics(ceo: dict = Depends(require_ceo)):
+    """Get shadow mode metrics for report migration monitoring."""
+    try:
+        from report_shadow import get_shadow_metrics
+        metrics = get_shadow_metrics()
+        
+        # Summary stats
+        total_runs = sum(m.get("runs", 0) for m in metrics.values())
+        total_matches = sum(m.get("matches", 0) for m in metrics.values())
+        total_mismatches = sum(m.get("mismatches", 0) for m in metrics.values())
+        gate_ready = [k for k, v in metrics.items() if v.get("gate_ready")]
+        
+        return {
+            "summary": {
+                "total_runs": total_runs,
+                "total_matches": total_matches,
+                "total_mismatches": total_mismatches,
+                "overall_match_rate": f"{round(total_matches/max(1,total_runs)*100)}%",
+                "reports_gate_ready": len(gate_ready),
+                "gate_ready_list": gate_ready,
+            },
+            "by_report": metrics,
+        }
+    except Exception as e:
+        return {"error": str(e), "summary": {}, "by_report": {}}
+
+
+@router.get("/reports/feature-flags")
+async def ceo_feature_flags(ceo: dict = Depends(require_ceo)):
+    """Get all feature flag states for audit/monitoring."""
+    try:
+        from feature_flags import get_flag_status
+        flags = get_flag_status()
+        
+        # Group by state
+        by_state = {}
+        for flag, info in flags.items():
+            state = info.get("state", "DISABLED")
+            by_state.setdefault(state, []).append({"flag": flag, **info})
+        
+        return {
+            "total_flags": len(flags),
+            "by_state": by_state,
+            "all_flags": flags,
+        }
+    except Exception as e:
+        return {"error": str(e), "total_flags": 0, "by_state": {}, "all_flags": {}}
+
