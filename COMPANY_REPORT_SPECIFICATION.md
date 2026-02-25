@@ -5,6 +5,45 @@ This specification is intended for another AI agent to build a mobile app versio
 
 ---
 
+## CRITICAL DESIGN PRINCIPLE
+
+### API Returns EVERYTHING Pre-Calculated - App Just Displays!
+
+The mobile app **MUST NOT** perform any calculations. The backend API returns:
+- All KPI values **pre-calculated**
+- All formulas **already applied**
+- All site totals **already computed**
+- Status values **already determined** (green/red)
+- Percentages **already calculated**
+
+**App's ONLY job**: Call API → Display returned data → Handle UI interactions
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    BACKEND (Server)                          │
+│  ✅ Fetches from MongoDB                                     │
+│  ✅ Applies all formulas                                     │
+│  ✅ Calculates KPIs, totals, percentages                     │
+│  ✅ Determines status (surplus/deficit)                      │
+│  ✅ Returns complete JSON with ALL values                    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    MOBILE APP (Client)                       │
+│  ✅ Calls GET /api/simple-reports/company/detailed-analysis  │
+│  ✅ Displays kpis[] array as cards                           │
+│  ✅ Displays site_table[] as list                            │
+│  ✅ Formats numbers for display (₹ symbol, commas)           │
+│  ✅ Applies colors based on status field                     │
+│  ❌ NO calculations                                          │
+│  ❌ NO formula logic                                         │
+│  ❌ NO database queries                                      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
 ## Table of Contents
 1. [Overview](#overview)
 2. [API Endpoints](#api-endpoints)
@@ -12,8 +51,9 @@ This specification is intended for another AI agent to build a mobile app versio
 4. [Part B: Site Summary Table](#part-b-site-summary-table)
 5. [Drilldown Modals](#drilldown-modals)
 6. [Data Sources & Collections](#data-sources--collections)
-7. [Formulas & Calculations](#formulas--calculations)
-8. [UI/UX Guidelines](#uiux-guidelines)
+7. [Formulas & Calculations (Backend Reference)](#formulas--calculations)
+8. [Module Visibility & Disabled Features](#module-visibility)
+9. [UI/UX Guidelines](#uiux-guidelines)
 
 ---
 
