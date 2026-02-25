@@ -526,7 +526,8 @@ def main():
     parties = parties_body.get("parties", [])
     party_id = parties[0]["id"] if parties else "NONE"
 
-    month = datetime.now(IST).strftime("%Y-%m")
+    month_ym = datetime.now(IST).strftime("%Y-%m")
+    month = month_ym + "-01"  # budget API needs YYYY-MM-DD (1st of month)
 
     env_facts = {
         "backend_base_url": API_URL,
