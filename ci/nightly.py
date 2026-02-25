@@ -134,6 +134,11 @@ def job_lint():
 # ── Job 2: API Smoke ──────────────────────────────────────────────────
 def job_smoke(token):
     """N2: API smoke for critical endpoints."""
+    # Current month for budget smoke (1st of this month)
+    from datetime import date as _date
+    _today = _date.today()
+    _budget_month = _today.replace(day=1).isoformat()
+
     endpoints = [
         ("/api/health", False),
         ("/api/sites", True),
@@ -149,6 +154,11 @@ def job_smoke(token):
         ("/api/reports/catalog", True),
         ("/api/salary-v2/ctc-reports/catalog", True),
         ("/api/wp-reports/catalog", True),
+        # Budget module (planning layer — canonical data NOT modified)
+        (f"/api/budget/monthly?month={_budget_month}", True),
+        ("/api/budget/categories", True),
+        # Backup list (read-only — does NOT run backup)
+        ("/api/admin/backups", True),
     ]
 
     results = []
