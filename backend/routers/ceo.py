@@ -299,6 +299,11 @@ async def ceo_companies(
     bills_map    = {r["_id"]: r for r in bills_agg}
     payments_map = {r["_id"]: r for r in payments_agg}
     users_map    = {u["company_id"]: u for u in users_agg}
+    challans_map = {r["_id"]: r.get("count", 0) for r in challans_agg}
+
+    # Parse module filter
+    module_filters = set((module_filter or "").lower().split(",")) if module_filter else set()
+    module_filters.discard("")
 
     now_ist = datetime.now(IST)
     today   = now_ist.date()
@@ -318,6 +323,7 @@ async def ceo_companies(
         bm  = bills_map.get(cid, {})
         pm  = payments_map.get(cid, {})
         usr = users_map.get(cid, {})
+        challan_count = challans_map.get(cid, 0)
 
         # Last active
         last_dates = [d for d in [bm.get("last_date"), pm.get("last_date")] if d]
@@ -331,21 +337,56 @@ async def ceo_companies(
         else:
             days_since = 999
 
+        # Inactive days filter (only inactive for > N days)
         if inactive_days and days_since < inactive_days:
+            continue
+
+        # Active within days filter (only active in last N days)
+        if active_within_days and days_since > active_within_days:
             continue
 
         # Health score
         score = compute_health_score(bm.get("count",0), pm.get("count",0), days_since)
         health_label = "green" if score >= 70 else "amber" if score >= 40 else "red"
 
+        # Health score range filter
         if health_min and score < health_min:
             continue
+        if health_max and score > health_max:
+            continue
 
-        # Created at
+        # Created at filter
         created_at = co.get("created_at","")
+        if created_after and created_at and created_at < created_after:
+            continue
+        if created_before and created_at and created_at > created_before:
+            continue
 
         # Outstanding (simplified: bills - payments)
         outstanding = round((bm.get("total",0) or 0) - (pm.get("total",0) or 0), 2)
+
+        # Outstanding range filter
+        if outstanding_min is not None and outstanding < outstanding_min:
+            continue
+        if outstanding_max is not None and outstanding > outstanding_max:
+            continue
+
+        # Module usage filter
+        if module_filters:
+            has_bills = bm.get("count", 0) > 0
+            has_payments = pm.get("count", 0) > 0
+            has_challans = challan_count > 0
+            
+            skip = False
+            for mf in module_filters:
+                if mf == "bills" and not has_bills:
+                    skip = True; break
+                elif mf == "payments" and not has_payments:
+                    skip = True; break
+                elif mf == "challans" and not has_challans:
+                    skip = True; break
+            if skip:
+                continue
 
         cards.append({
             "company_id":    cid,
