@@ -6,6 +6,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── GLOBAL PERFORMANCE + SCROLL IMPROVEMENTS ─────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html, body {
+  overscroll-behavior: none;     /* prevents bounce/overscroll jank */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent horizontal scroll flash on page transitions */
+body { overflow-x: hidden; }
+
+/* Page content fade-in — removes "pop-in" on lazy load */
+main > div > * {
+  animation: pageFadeIn 0.18s ease-out;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Content visibility — GPU-hint for long lists */
+.float-card, .glass-card {
+  contain: layout style;
+  will-change: transform;
+}
+
+/* Smooth table scroll */
+[style*="overflow-x: auto"],
+[style*="overflowX: auto"] {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: none;
+}
+
+/* Sticky headers — hardware accelerated */
+th[style*="sticky"] {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
 :root {
   --sky-400: #38bdf8;
   --sky-500: #0ea5e9;
