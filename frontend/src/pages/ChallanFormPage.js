@@ -59,6 +59,47 @@ const ChallanFormPage = () => {
   // Fetch WP stages when site changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
+    if (isEdit) loadExistingChallan();
+  }, []); // eslint-disable-line
+
+  const loadExistingChallan = async () => {
+    try {
+      const res = await challanAPI.getChallan(id);
+      const c = res.data.challan;
+      setFormData({
+        challan_date: c.challan_date ?? new Date().toISOString().split('T')[0],
+        site_id: c.site_id ?? '',
+        party_id: c.party_id ?? '',
+        party_name: c.party_name ?? '',
+        party_type: c.party_type ?? 'supplier',
+        vehicle_no: c.vehicle_no ?? '',
+        remarks: c.remarks ?? '',
+        discount_type: c.discount_type ?? 'flat',
+        discount_value: c.discount_value ?? 0,
+        transport_charge: c.transport_charge ?? 0,
+        labour_charge: c.labour_charge ?? 0,
+        other_charge: c.other_charge ?? 0,
+        gst_percent: c.gst_percent ?? 0,
+        line_items: (c.line_items && c.line_items.length > 0)
+          ? c.line_items.map(l => ({
+              item_id: l.item_id ?? '',
+              item_name: l.item_name ?? '',
+              unit: l.unit ?? '',
+              quantity: l.quantity ?? 0,
+              rate: l.rate ?? 0,
+              amount: l.amount ?? 0,
+              remarks: l.remarks ?? '',
+              wp_stage_id: l.wp_stage_id ?? '',
+            }))
+          : [{ item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' }]
+      });
+    } catch { toast.error('Failed to load challan'); navigate('/challans'); }
+    finally { setLoadingData(false); }
+  };
+
+  // Fetch WP stages when site changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
     const sid = formData.site_id;
     if (sid) {
       const tkn = localStorage.getItem('token');
