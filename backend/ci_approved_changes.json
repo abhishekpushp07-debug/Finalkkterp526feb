@@ -2,6 +2,13 @@
   "description": "Permanently approved frozen file changes — auditable, persistent.",
   "approved_changes": [
     {
+      "ticket": "checking-module-v1-duplicate-fix-timer-popup",
+      "files": ["backend/routers/transactions.py"],
+      "reason": "3 checking fixes: (1) Remove stock_transactions from checking queue (duplicates from bill creation). (2) Add POST /checking/{module}/{id}/open endpoint — stamps first_opened_at, returns remaining_seconds. (3) Update verify to enforce 30s from first_opened_at not created_at. Additive changes only, no canonical formula change.",
+      "approved_at": "2026-02-25",
+      "approved_by": "explicit_user_approval_in_spec"
+    },
+    {
       "ticket": "backend-safe-patch-v1-additive-feature-flagged",
       "files": ["backend/routers/transactions.py"],
       "reason": "Additive-only: added entity_id/entity_type to ledger entries (include_links param), due_amount/advance_amount to summary. Feature-flagged default DISABLED. Zero canonical formula change.",
