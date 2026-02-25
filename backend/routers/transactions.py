@@ -357,6 +357,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         }
         await db.stock_transactions.insert_one(stock_txn)
     await create_audit_log(user["company_id"], "bill", bill["id"], "create", user["id"], user["name"], after_data=bill)
+    await on_bill_create(user["company_id"], bill["site_id"], bill["bill_date"], bill.get("total_amount",0), bill.get("grand_total",0))
     return {"message": "Bill created", "bill": serialize_doc(bill)}
 
 @router.put("/bills/{bill_id}")
