@@ -106,11 +106,12 @@ const CeoCompaniesPage = () => {
   const atrisk   = companies.filter(c=>c.health_label==='amber').length;
   const critical = companies.filter(c=>c.health_label==='red').length;
 
+  // C1: status filters (active/disabled/archived + health)
   const FILTERS = [
-    { k:'all',      label:'All',      n:all,      color:C.text },
-    { k:'healthy',  label:'Healthy',  n:healthy,  color:C.green },
-    { k:'atrisk',   label:'At Risk',  n:atrisk,   color:C.yellow },
-    { k:'critical', label:'Critical', n:critical, color:C.red },
+    { k:'active',   label:'Active',   n:filter==='active'  ?all:undefined, color:C.text },
+    { k:'disabled', label:'Disabled', n:filter==='disabled'?all:undefined, color:C.yellow },
+    { k:'archived', label:'Archived', n:filter==='archived'?all:undefined, color:C.textSub },
+    { k:'all',      label:'All',      n:filter==='all'     ?all:undefined, color:C.textMuted },
   ];
 
   return (
