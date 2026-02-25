@@ -801,3 +801,127 @@ def _build_status_filter(status_filter: str) -> dict:
     if status_filter == "disabled":  return {"ceo_status": "disabled"}
     if status_filter == "archived":  return {"ceo_status": "archived"}
     return {}  # all
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# C2: BROADCAST MESSAGES — styled, targeted, audited
+# ═══════════════════════════════════════════════════════════════════════════
+
+BROADCAST_TYPES  = {"announcement", "offer", "warning", "tip", "maintenance"}
+BROADCAST_TARGETS= {"all", "healthy", "atrisk", "critical", "inactive_7d", "inactive_30d", "specific"}
+
+class BroadcastCreate(BaseModel):
+    title:      str
+    message:    str
+    type:       str = "announcement"    # announcement|offer|warning|tip|maintenance
+    target:     str = "all"             # all|healthy|atrisk|critical|inactive_7d|inactive_30d|specific
+    company_ids: Optional[List[str]] = None   # only when target=specific
+    cta_label:  Optional[str] = None
+    cta_url:    Optional[str] = None
+    expires_at: Optional[str] = None
+    emoji:      Optional[str] = None
+
+
+@router.post("/broadcasts")
+async def ceo_create_broadcast(body: BroadcastCreate, ceo: dict = Depends(require_ceo)):
+    """
+    Create + send a styled broadcast to targeted companies.
+    Stored in ceo_broadcasts collection. Companies read it via /api/ceo/broadcasts/inbox/{id}.
+    Fully audited.
+    """
+    if body.type not in BROADCAST_TYPES:
+        raise HTTPException(400, f"type must be one of: {BROADCAST_TYPES}")
+    if body.target not in BROADCAST_TARGETS:
+        raise HTTPException(400, f"target must be one of: {BROADCAST_TARGETS}")
+    if body.target == "specific" and not body.company_ids:
+        raise HTTPException(400, "company_ids required when target=specific")
+
+    # Compute recipient list
+    if body.target == "specific":
+        recipients = body.company_ids or []
+    elif body.target == "all":
+        cos = await db.companies.find({"ceo_status":{"$nin":["disabled","archived"]}},
+                                      {"_id":0,"id":1}).to_list(500)
+        recipients = [c["id"] for c in cos]
+    else:
+        # Health/activity-based targeting — same logic as segment filter
+        now_ist = datetime.now(IST)
+        seven_ago  = (now_ist - timedelta(days=7)).strftime("%Y-%m-%d")
+        thirty_ago = (now_ist - timedelta(days=30)).strftime("%Y-%m-%d")
+        cos = await db.companies.find({"ceo_status":{"$nin":["disabled","archived"]}},
+                                      {"_id":0,"id":1}).to_list(500)
+        bills_map = {r["_id"]:r for r in await db.bills.aggregate([
+            {"$group":{"_id":"$company_id","last":{"$max":"$bill_date"},"count":{"$sum":1}}}
+        ]).to_list(500)}
+        pmts_map = {r["_id"]:r for r in await db.payments.aggregate([
+            {"$group":{"_id":"$company_id","count":{"$sum":1}}}
+        ]).to_list(500)}
+        recipients = []
+        for co in cos:
+            cid = co["id"]
+            bm  = bills_map.get(cid,{}); last = bm.get("last",""); bc = bm.get("count",0)
+            pm  = pmts_map.get(cid,{})
+            days_since = max(0, (now_ist.date() - __import__('datetime').date.fromisoformat(last[:10])).days) if last else 999
+            score = compute_health_score(bc, pm.get("count",0), days_since)
+            if body.target == "healthy"      and score >= 70:          recipients.append(cid)
+            if body.target == "atrisk"       and 40 <= score < 70:     recipients.append(cid)
+            if body.target == "critical"     and score < 40:            recipients.append(cid)
+            if body.target == "inactive_7d"  and last < seven_ago:      recipients.append(cid)
+            if body.target == "inactive_30d" and last < thirty_ago:     recipients.append(cid)
+
+    broadcast_id = str(uuid.uuid4())
+    doc = {
+        "id":          broadcast_id,
+        "title":       body.title,
+        "message":     body.message,
+        "type":        body.type,
+        "target":      body.target,
+        "emoji":       body.emoji or ("📢" if body.type=="announcement" else "🎁" if body.type=="offer" else "⚠️" if body.type=="warning" else "💡"),
+        "cta_label":   body.cta_label,
+        "cta_url":     body.cta_url,
+        "expires_at":  body.expires_at,
+        "recipients":  recipients,
+        "recipient_count": len(recipients),
+        "created_at":  _ist_now(),
+        "created_by":  ceo.get("name","CEO"),
+        "read_by":     [],
+    }
+    await db.ceo_broadcasts.insert_one(doc)
+    doc.pop("_id", None)
+    await _write_audit("broadcast_create", "ALL", ceo.get("name","CEO"),
+                       meta={"broadcast_id": broadcast_id, "title": body.title,
+                             "type": body.type, "target": body.target,
+                             "recipient_count": len(recipients)})
+    return {"message": "Broadcast sent", "broadcast_id": broadcast_id,
+            "recipient_count": len(recipients), "recipients_sample": recipients[:3]}
+
+
+@router.get("/broadcasts")
+async def ceo_list_broadcasts(
+    limit: int = 20,
+    ceo: dict = Depends(require_ceo),
+):
+    """List all CEO broadcasts."""
+    broadcasts = await db.ceo_broadcasts.find({}, {"_id":0}).sort("created_at",-1).limit(limit).to_list(limit)
+    return {"broadcasts": broadcasts, "total": len(broadcasts)}
+
+
+@router.get("/broadcasts/inbox/{company_id}")
+async def ceo_broadcast_inbox(company_id: str, ceo: dict = Depends(require_ceo)):
+    """Get broadcasts sent to a specific company (for Company 360 view)."""
+    broadcasts = await db.ceo_broadcasts.find(
+        {"$or": [{"recipients": company_id}, {"target": "all"}]},
+        {"_id":0,"id":1,"title":1,"message":1,"type":1,"emoji":1,"created_at":1,"cta_label":1,"cta_url":1}
+    ).sort("created_at",-1).limit(10).to_list(10)
+    return {"broadcasts": broadcasts, "company_id": company_id}
+
+
+@router.delete("/broadcasts/{broadcast_id}")
+async def ceo_delete_broadcast(broadcast_id: str, ceo: dict = Depends(require_ceo)):
+    """Delete a broadcast. Audited."""
+    bc = await db.ceo_broadcasts.find_one({"id": broadcast_id}, {"_id":0})
+    if not bc: raise HTTPException(404, "Broadcast not found")
+    await db.ceo_broadcasts.delete_one({"id": broadcast_id})
+    await _write_audit("broadcast_delete", "ALL", ceo.get("name","CEO"),
+                       before={"title": bc.get("title"), "type": bc.get("type")})
+    return {"message": "Broadcast deleted", "broadcast_id": broadcast_id}
