@@ -536,7 +536,11 @@ const CheckingPage = () => {
                       <div>
                         <div style={{ display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:2 }}>
                           <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
-                          <span style={{ fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,background:'rgba(245,158,11,0.1)',color:'#d97706' }}>Unchecked</span>
+                          <span style={{ fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,
+                            background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.1)',
+                            color: entry.checked_status==='flagged' ? '#d97706' : '#d97706' }}>
+                            {entry.checked_status==='flagged' ? '⚑ Flagged for Review' : 'Unchecked'}
+                          </span>
                         </div>
                         <p style={{ fontSize:14,fontWeight:800,color:'#0f172a',margin:0 }}>{getEntryNo(entry)}</p>
                         <div style={{ display:'flex',gap:12,marginTop:2,flexWrap:'wrap' }}>
