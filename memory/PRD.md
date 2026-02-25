@@ -87,3 +87,7 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Saved Filters/Views feature
 - Enhanced audit trail UI
 - Session rotation security
+### Ledger Page Rebuild v3 — 7 UX Fixes (Feb 2026)
+- FIX-1 through FIX-7 all PASS (iteration_43)
+- include_links=true, entity_id direct in entries, portal DateDropdown, inline detail card
+- Nightly CI: 60/60 PASS
