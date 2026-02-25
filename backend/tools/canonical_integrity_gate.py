@@ -93,7 +93,8 @@ def check_frozen_guard():
     result = subprocess.run(
         ["python", f"{BASE}/ci_frozen_guard.py"],
         input="\n".join(changed) + "\n",
-        capture_output=True, text=True
+        capture_output=True, text=True,
+        env={**os.environ}  # Pass APPROVED_FROZEN_CHANGE + TICKET if set
     )
     passed = result.returncode == 0
     if passed:
