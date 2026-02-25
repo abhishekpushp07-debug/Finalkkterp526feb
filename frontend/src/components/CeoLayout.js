@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Building2, Bell, LogOut, Shield, Menu, Megaphone, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Building2, Bell, LogOut, Shield, Menu, Megaphone, MessageSquare, BarChart3 } from 'lucide-react';
 
 /* ── CEO Design Tokens ────────────────────────────────────────────────────
    Deep black + bright white. Accents: red #ff3b30, blue #0a84ff.
@@ -31,6 +31,7 @@ const CEO_NAV = [
   { path:'/ceo/support',     icon:MessageSquare,    label:'Support Inbox' },
   { path:'/ceo/broadcasts',  icon:Megaphone,        label:'Broadcasts' },
   { path:'/ceo/alerts',      icon:Bell,             label:'Alerts & Risk' },
+  { path:'/ceo/reports',     icon:BarChart3,        label:'Report Migration' },
 ];
 
 const CeoLayout = () => {
