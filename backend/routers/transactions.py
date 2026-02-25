@@ -347,6 +347,8 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
             if line.item_name and line.quantity > 0:
                 await update_stock(user["company_id"], request.site_id, line.item_id or "", line.item_name, line.unit, line.quantity, line.rate, line.wp_stage_id)
     await db.bills.update_one({"id": bill_id}, {"$set": update_data})
+    # Edit resets checking — operator must re-verify the corrected bill
+    await db.bills.update_one({"id": bill_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
     return {"message": "Bill updated"}
 
 # ═══ PAYMENTS ═══
