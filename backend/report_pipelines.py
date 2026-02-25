@@ -900,3 +900,231 @@ async def pipeline_due_vs_paid(
                   "highest_due_party": rows[0]["party"] if rows else ""},
         "table": rows
     }
+
+
+# ══ RPT-W01: company/net-profit ══════════════════════════════════════════
+async def pipeline_net_profit(
+    cid: str, site_filter: list,
+    from_date: Optional[str], to_date: Optional[str]
+) -> dict:
+    """Replace multiple to_list calls with parallel $group aggregations."""
+    rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}})
+    eq = _build_match(cid, "expense_date", site_filter, from_date, to_date, {"expense_type": {"$ne": "salary"}})
+    spq = _build_match(cid, "payment_date", None, from_date, to_date)
+
+    rcpts, bills, exps, sal, roz = await asyncio.gather(
+        db.govt_receipts.aggregate([{"$match": rq}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1),
+        db.bills.aggregate([{"$match": bq}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1),
+        db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
+        db.salary_payments.aggregate([{"$match": spq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
+        db.roznamcha_expenses.aggregate([
+            {"$match": {"company_id": cid, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+        ]).to_list(1),
+    )
+
+    income = rcpts[0]["total"] if rcpts else 0
+    cost_bills = bills[0]["total"] if bills else 0
+    cost_exp = exps[0]["total"] if exps else 0
+    cost_sal = sal[0]["total"] if sal else 0
+    cost_roz = roz[0]["total"] if roz else 0
+    total_cost = cost_bills + cost_exp + cost_sal + cost_roz
+    net_profit = income - total_cost
+
+    return {
+        "tiles": {
+            "total_income": round(income, 2),
+            "total_cost": round(total_cost, 2),
+            "net_profit": round(net_profit, 2),
+            "margin_pct": round((net_profit / income * 100) if income else 0, 1),
+        },
+        "breakdown": {
+            "income": {"govt_receipts": round(income, 2)},
+            "costs": {"bills": round(cost_bills, 2), "expenses": round(cost_exp, 2),
+                     "salary": round(cost_sal, 2), "roznamcha": round(cost_roz, 2)},
+        }
+    }
+
+
+# ══ RPT-W02: company/money-summary (already exists above) ════════════════
+
+
+# ══ RPT-W03: company/detailed-analysis ═══════════════════════════════════
+async def pipeline_detailed_analysis(
+    cid: str, site_filter: list,
+    from_date: Optional[str], to_date: Optional[str]
+) -> dict:
+    """Detailed financial analysis with breakdowns."""
+    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
+    rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
+
+    bills_by_type, pmts_by_type, rcpts_by_site = await asyncio.gather(
+        db.bills.aggregate([
+            {"$match": bq},
+            {"$group": {"_id": "$bill_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}}
+        ]).to_list(20),
+        db.payments.aggregate([
+            {"$match": pq},
+            {"$group": {"_id": "$payment_type", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
+        ]).to_list(20),
+        db.govt_receipts.aggregate([
+            {"$match": rq},
+            {"$group": {"_id": "$site_id", "total": {"$sum": "$net_amount"}, "count": {"$sum": 1}}}
+        ]).to_list(500),
+    )
+
+    total_billed = sum(r["total"] for r in bills_by_type)
+    total_paid = sum(r["total"] for r in pmts_by_type)
+    total_received = sum(r["total"] for r in rcpts_by_site)
+
+    return {
+        "tiles": {
+            "total_billed": round(total_billed, 2),
+            "total_paid": round(total_paid, 2),
+            "total_received": round(total_received, 2),
+            "outstanding": round(total_billed - total_paid, 2),
+        },
+        "bills_by_type": [{"type": r["_id"] or "other", "total": round(r["total"], 2), "count": r["count"]} for r in bills_by_type],
+        "payments_by_type": [{"type": r["_id"] or "other", "total": round(r["total"], 2), "count": r["count"]} for r in pmts_by_type],
+    }
+
+
+# ══ RPT-W06: expense-reports/summary (already exists above as pipeline_expense_summary) ══
+
+
+# ══ RPT-W09: reports/financial/summary ═══════════════════════════════════
+async def pipeline_financial_summary(
+    cid: str, site_filter: list,
+    from_date: Optional[str], to_date: Optional[str]
+) -> dict:
+    """Financial summary with income/expense/profit breakdown."""
+    rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
+    oiq = _build_match(cid, "income_date", site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}})
+    eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
+
+    rcpts, other_in, bills, exps = await asyncio.gather(
+        db.govt_receipts.aggregate([{"$match": rq}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1),
+        db.other_income.aggregate([{"$match": oiq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1),
+        db.bills.aggregate([{"$match": bq}, {"$group": {"_id": "$bill_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(20),
+        db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}}}]).to_list(100),
+    )
+
+    total_income = (rcpts[0]["total"] if rcpts else 0) + (other_in[0]["total"] if other_in else 0)
+    total_expense = sum(r["total"] for r in bills) + sum(r["total"] for r in exps)
+
+    return {
+        "tiles": {
+            "total_income": round(total_income, 2),
+            "total_expense": round(total_expense, 2),
+            "net_profit": round(total_income - total_expense, 2),
+        },
+        "income_breakdown": {
+            "govt_receipts": round(rcpts[0]["total"] if rcpts else 0, 2),
+            "other_income": round(other_in[0]["total"] if other_in else 0, 2),
+        },
+        "expense_by_type": [{"type": r["_id"] or "other", "total": round(r["total"], 2)} for r in bills],
+        "expense_by_category": [{"category": r["_id"] or "other", "total": round(r["total"], 2)} for r in exps],
+    }
+
+
+# ══ RPT-W10: site-transfer-reports/summary ═══════════════════════════════
+async def pipeline_transfer_summary(
+    cid: str, site_filter: list,
+    from_date: Optional[str], to_date: Optional[str]
+) -> dict:
+    """Site transfer summary."""
+    tq = {"company_id": cid}
+    if site_filter:
+        tq["$or"] = [{"source_site_id": {"$in": site_filter}}, {"destination_site_id": {"$in": site_filter}}]
+    if from_date:
+        tq["transfer_date"] = {"$gte": from_date}
+    if to_date:
+        tq.setdefault("transfer_date", {})["$lte"] = to_date
+
+    transfers_agg, sites = await asyncio.gather(
+        db.site_transfers.aggregate([
+            {"$match": tq},
+            {"$group": {
+                "_id": {"src": "$source_site_id", "dst": "$destination_site_id"},
+                "total_value": {"$sum": "$total_value"},
+                "count": {"$sum": 1}
+            }}
+        ]).to_list(1000),
+        db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
+    )
+
+    site_map = {s["id"]: s["name"] for s in sites}
+    total_value = sum(r["total_value"] for r in transfers_agg)
+    total_count = sum(r["count"] for r in transfers_agg)
+
+    rows = [{"from_site": site_map.get(r["_id"]["src"], "Unknown"),
+             "to_site": site_map.get(r["_id"]["dst"], "Unknown"),
+             "value": round(r["total_value"], 2), "count": r["count"]}
+            for r in transfers_agg]
+
+    return {
+        "tiles": {"total_transfers": total_count, "total_value": round(total_value, 2)},
+        "table": sorted(rows, key=lambda x: x["value"], reverse=True)
+    }
+
+
+# ══ RPT-W11: salary-v2/ctc-reports/month-wise ════════════════════════════
+async def pipeline_salary_ctc(
+    cid: str, site_filter: list,
+    from_date: Optional[str], to_date: Optional[str]
+) -> dict:
+    """Salary CTC month-wise report."""
+    spq = _build_match(cid, "payment_date", None, from_date, to_date)
+
+    sal_by_month, staff = await asyncio.gather(
+        db.salary_payments.aggregate([
+            {"$match": spq},
+            {"$addFields": {"month": {"$substr": ["$payment_date", 0, 7]}}},
+            {"$group": {"_id": "$month", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
+        ]).to_list(24),
+        db.salary_staff.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1, "ctc": 1}).to_list(1000),
+    )
+
+    total_paid = sum(r["total"] for r in sal_by_month)
+    total_ctc = sum(s.get("ctc", 0) for s in staff)
+
+    return {
+        "tiles": {
+            "total_paid": round(total_paid, 2),
+            "total_ctc": round(total_ctc, 2),
+            "active_staff": len(staff),
+        },
+        "by_month": sorted([{"month": r["_id"], "paid": round(r["total"], 2), "count": r["count"]}
+                           for r in sal_by_month], key=lambda x: x["month"], reverse=True)
+    }
+
+
+# ══ RPT-W12: roznamcha-reports/wallet-balances ═══════════════════════════
+async def pipeline_roznamcha_wallets(cid: str, site_filter: list) -> dict:
+    """Roznamcha wallet balances."""
+    wq = {"company_id": cid}
+    if site_filter:
+        wq["site_id"] = {"$in": site_filter}
+
+    wallets_agg, sites = await asyncio.gather(
+        db.roznamcha_wallets.aggregate([
+            {"$match": wq},
+            {"$group": {"_id": "$site_id", "total_balance": {"$sum": "$balance"}, "count": {"$sum": 1}}}
+        ]).to_list(500),
+        db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
+    )
+
+    site_map = {s["id"]: s["name"] for s in sites}
+    total_balance = sum(r["total_balance"] for r in wallets_agg)
+
+    rows = [{"site": site_map.get(r["_id"], "Unknown"), "balance": round(r["total_balance"], 2), "wallets": r["count"]}
+            for r in wallets_agg]
+
+    return {
+        "tiles": {"total_balance": round(total_balance, 2), "total_wallets": sum(r["wallets"] for r in rows)},
+        "table": sorted(rows, key=lambda x: x["balance"], reverse=True)
+    }
+
