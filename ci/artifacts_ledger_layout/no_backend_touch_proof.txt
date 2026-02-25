@@ -1,0 +1,16 @@
+# Ledger Layout Rebuild — No Backend Touch Proof
+
+Backend files changed: NONE
+
+Frontend files changed:
+  src/pages/LedgersPage.js  — Complete UI rebuild (no API changes)
+  src/components/ResponsiveTable.js — line-clamp-2 (earlier change)
+
+Constraints verified:
+  - No new API endpoints added: YES (unchanged)
+  - No backend code modified: YES (0 backend files changed)
+  - No schema changes: YES
+  - No canonical logic touched: YES
+  - Same API calls: GET /api/ledgers/{id}, GET /api/masters/smart/parties
+  - ServerSelect uses existing /api/masters/smart/parties endpoint
+  - MultiSelectDropdown uses site IDs from useSite() hook (already in component)

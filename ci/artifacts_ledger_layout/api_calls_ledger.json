@@ -1,0 +1,17 @@
+{
+  "test": "Ledger API still loads correctly after UI rebuild",
+  "calls": [
+    {
+      "ts": "2026-02-25T06:51:52+00:00",
+      "method": "GET",
+      "endpoint": "/api/ledgers/{party_id}",
+      "params": {"from_date": "2025-04-01", "to_date": "2026-02-25"},
+      "party_id": "2529ca91-b82d-4750-b433-3e8afcd4487c",
+      "status": 200,
+      "entries_returned": 3,
+      "duration_ms": 144
+    }
+  ],
+  "trigger_behavior": "Party selection in ServerSelect auto-triggers loadLedger(id). Apply button re-triggers with current date/site filters. No auto-refetch on filter change — only on Apply or party select.",
+  "backend_touched": false
+}
