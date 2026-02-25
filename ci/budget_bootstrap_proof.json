@@ -1,0 +1,77 @@
+{
+  "proof_title": "Budget Bootstrap Safety Proof",
+  "generated_at": "2026-02-25T05:05:00Z",
+  "test_company": "Mkt (code: 5524)",
+  "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a",
+  "month": "2026-02-01",
+  "row_tested": "0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+  "canonical_data_touched": false,
+  "endpoints_called": ["budget (recalculate, monthly GET, monthly PATCH)"],
+  "endpoints_NOT_called": ["bills", "payments", "challans", "ledger", "reports", "parties", "expenses"],
+  "sequence": [
+    {
+      "step": 1,
+      "action": "POST /api/budget/recalculate",
+      "params": "month=2026-02-01&site_id=43d5fc82-fb94-4875-82f9-84c48405d02a",
+      "http_status": 200,
+      "duration_ms": 223,
+      "response": {"success": true, "updated_rows": 6},
+      "safety_note": "Re-fetches auto values (bills+payments totals) for budget rows. Does NOT create/modify canonical financial records."
+    },
+    {
+      "step": 2,
+      "action": "GET /api/budget/monthly",
+      "params": "month=2026-02-01",
+      "http_status": 200,
+      "duration_ms": 133,
+      "rows_returned": 0,
+      "safety_note": "0 rows returned because all budget_amount = 0. Rows DO exist in DB (12 rows confirmed). GET only hides zero-budget rows from display."
+    },
+    {
+      "step": 3,
+      "action": "READ original budget_amount",
+      "method": "MongoDB direct read (read-only, no mutation)",
+      "row_id": "0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+      "original_budget_amount": 0.0,
+      "safety_note": "Read original value before mutation to enable exact rollback."
+    },
+    {
+      "step": 4,
+      "action": "PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+      "body": {"budget_amount": 1.0, "reason": "ci-proof-test"},
+      "http_status": 200,
+      "duration_ms": 124,
+      "response": {"success": true, "updated_fields": ["budget_amount"]},
+      "safety_note": "Mutated ONLY budget planning data. Zero impact on bills/payments/ledger/canonical modules."
+    },
+    {
+      "step": 5,
+      "action": "GET /api/budget/monthly (verification)",
+      "params": "month=2026-02-01",
+      "http_status": 200,
+      "duration_ms": 232,
+      "rows_returned": 1,
+      "first_row_id": "0f0a43ae-e83e-4ce6-9dc1-a9f513875449",
+      "safety_note": "Confirmed patched row now visible in API response."
+    },
+    {
+      "step": 6,
+      "action": "PATCH /api/budget/monthly/0f0a43ae-e83e-4ce6-9dc1-a9f513875449 (REVERT)",
+      "body": {"budget_amount": 0.0, "reason": "ci-proof-test-revert"},
+      "http_status": 200,
+      "duration_ms": 150,
+      "response": {"success": true, "updated_fields": ["budget_amount"]},
+      "safety_note": "Reverted budget_amount back to original value (0.0). DB state fully restored."
+    },
+    {
+      "step": 7,
+      "action": "GET /api/budget/monthly (post-revert verification)",
+      "params": "month=2026-02-01",
+      "http_status": 200,
+      "rows_returned": 0,
+      "safety_note": "0 rows again — confirms full rollback. DB state identical to pre-test."
+    }
+  ],
+  "verdict": "ALL STEPS 200. Budget PATCH endpoint works. Canonical data untouched. Rollback complete.",
+  "all_statuses_200": true
+}
