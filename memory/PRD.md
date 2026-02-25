@@ -91,3 +91,9 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - FIX-1 through FIX-7 all PASS (iteration_43)
 - include_links=true, entity_id direct in entries, portal DateDropdown, inline detail card
 - Nightly CI: 60/60 PASS
+### Checking Module v1 — 3 Fixes (Feb 2026)
+- Issue 1: Removed stock_transactions from checking queue (was creating duplicate entry alongside bill)
+- Issue 2: 30-sec timer moved from list to popup. Frontend: countdown starts when popup opens. Backend: POST /checking/{module}/{id}/open stamps first_opened_at; verify enforces from first_opened_at (not created_at)
+- Issue 3: Beautiful popup — items table (item/unit/qty/rate/amount), totals, attachments, remarks, module-specific sections (BillDetail, PaymentDetail, GenericDetail)
+- Added GET /api/govt-receipts/{id} missing individual endpoint
+- Testing: iteration_44 — 16/17 PASS, nightly CI 60/60
