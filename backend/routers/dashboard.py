@@ -31,7 +31,7 @@ async def get_dashboard_stats(
     site_ids: Optional[str] = None,
     from_date: Optional[str] = None,
     to_date: Optional[str] = None,
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(require_not_ceo)   # ← CEO explicitly blocked (403)
 ):
     cid = user["company_id"]
     fd = from_date or _date_1y_ago()
