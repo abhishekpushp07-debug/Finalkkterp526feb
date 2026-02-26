@@ -46,8 +46,8 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
         axios.get(`${MASTERS_API}/item-supplier-mappings`, { 
           params: { item_id: filterItem || undefined, supplier_id: filterSupplier || undefined } 
         }),
-        axios.get(`${API}/items`),
-        axios.get(`${API}/parties`, { params: { party_type: 'supplier' } })
+        axios.get(`${API}/items`, { params: { limit: 200 } }),
+        axios.get(`${API}/parties`, { params: { party_type: 'supplier', limit: 200 } })
       ]);
       setMappings(mappingsRes.data.mappings || []);
       setItems(itemsRes.data.items || []);

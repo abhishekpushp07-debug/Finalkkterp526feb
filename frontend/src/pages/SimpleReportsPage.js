@@ -99,8 +99,8 @@ const SimpleReportsPage = () => {
 
   useEffect(() => {
     api.get('/api/simple-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load'));
-    api.get('/api/parties').then(r => setParties(r.data?.parties || [])).catch(() => {});
-    api.get('/api/items').then(r => setItems(r.data?.items || [])).catch(() => {});
+    api.get('/api/parties', { params: { limit: 200 } }).then(r => setParties(r.data?.parties || [])).catch(() => {});
+    api.get('/api/items', { params: { limit: 200 } }).then(r => setItems(r.data?.items || [])).catch(() => {});
     api.get('/api/bank-accounts').then(r => setBanks(r.data?.accounts || [])).catch(() => {});
     api.get('/api/payment-types').then(r => setPaymentTypes(r.data?.payment_types || [])).catch(() => {});
   }, []);
