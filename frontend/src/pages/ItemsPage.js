@@ -108,7 +108,7 @@ const ItemsPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="items-title">Items Master</h1>
-                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{items.length} items · materials and services catalogue</p>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{totalCount} items · materials and services catalogue</p>
               </div>
             </div>
             {hasPermission('master_item') && (
