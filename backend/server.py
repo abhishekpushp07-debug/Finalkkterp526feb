@@ -161,36 +161,55 @@ async def update_site(site_id: str, request: SiteRequest, user: dict = Depends(r
 
 @api_router.get("/parties")
 async def get_parties(
+    request: Request,
     party_type: Optional[str] = None,
     status: Optional[str] = None,
     search: Optional[str] = None,
-    page: int = 1,
     limit: int = 50,
+    cursor: Optional[str] = None,
+    sort_by: str = "name_lower",
+    sort_dir: str = "asc",
     user: dict = Depends(get_current_user),
 ):
-    from feature_flags import flag_enabled
-    MAX_LIMIT = 200
-    limit = min(limit, MAX_LIMIT)
-    if page < 1: page = 1
+    import time as _t
+    from pagination import clamp_limit, decode_cursor, build_cursor_query, build_sort_spec, build_page_response, build_meta, make_filters_hash
+    _start = _t.perf_counter()
+    _db_start = 0.0; _db_total = 0.0; _qcount = 0
 
-    query = {"company_id": user["company_id"]}
-    if party_type: query["party_type"] = party_type
-    if status: query["status"] = status
-    if search:
-        query["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+    limit = clamp_limit(limit)
+    if sort_dir not in ("asc", "desc"): sort_dir = "asc"
+    if sort_by not in ("name_lower", "created_at", "opening_balance"): sort_by = "name_lower"
 
-    total = await db.parties.count_documents(query)
-    skip = (page - 1) * limit
-    parties = await db.parties.find(query, {"_id": 0}).sort("name_lower", 1).skip(skip).limit(limit).to_list(limit)
-    has_more = (skip + len(parties)) < total
-    return {
-        "parties": parties,
-        "total": total,
-        "page": page,
-        "limit": limit,
-        "has_more": has_more,
-        "pages": (total + limit - 1) // limit if limit else 1,
-    }
+    filters = {"company_id": user["company_id"]}
+    if party_type: filters["party_type"] = party_type
+    if status: filters["status"] = status
+    if search: filters["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+
+    fh = make_filters_hash(filters)
+    query = {**filters}
+
+    # Cursor-based pagination
+    if cursor:
+        cd = decode_cursor(cursor)
+        if cd and cd["filters_hash"] == fh:
+            cursor_q = build_cursor_query(cd, sort_by, sort_dir)
+            if cursor_q:
+                query = {"$and": [filters, cursor_q]}
+
+    _db_start = _t.perf_counter()
+    total = await db.parties.count_documents(filters)
+    _qcount += 1; _db_total += (_t.perf_counter() - _db_start)
+
+    _db_start = _t.perf_counter()
+    rows = await db.parties.find(query, {"_id": 0}).sort(build_sort_spec(sort_by, sort_dir)).limit(limit).to_list(limit)
+    _qcount += 1; _db_total += (_t.perf_counter() - _db_start)
+
+    import json as _json
+    resp_bytes = len(_json.dumps(rows, default=str).encode())
+    page_obj = build_page_response(rows, total, limit, sort_by, sort_dir, fh)
+    meta = build_meta(request.headers.get("x-request-id", str(uuid.uuid4())[:8]), _start, _db_total * 1000, _qcount, resp_bytes)
+
+    return {"data": rows, "page": page_obj, "meta": meta}
 
 @api_router.get("/parties/{party_id}")
 async def get_party(party_id: str, user: dict = Depends(get_current_user)):
