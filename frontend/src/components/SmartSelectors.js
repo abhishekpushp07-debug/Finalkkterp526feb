@@ -389,7 +389,7 @@ export const SmartPartySelector = ({
       if (partyType) params.party_type = partyType;
       if (siteId) params.site_id = siteId;
       
-      const res = await axios.get(`${API}/smart/parties`, { params });
+      const res = await axios.get(`${API}/masters/smart/parties`, { params });
       setParties(res.data.parties || []);
     } catch (err) {
       console.error('Failed to search parties:', err);
