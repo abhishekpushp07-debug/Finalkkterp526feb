@@ -47,7 +47,7 @@ const ChallansPage = () => {
     from_date: '',
     to_date: '',
   });
-  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
+  const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
