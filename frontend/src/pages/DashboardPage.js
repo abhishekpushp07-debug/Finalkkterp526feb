@@ -120,19 +120,30 @@ const DashboardPage = () => {
       if (filters.site_ids.length) params.site_ids = filters.site_ids.join(',');
       if (filters.from_date) params.from_date = filters.from_date;
       if (filters.to_date) params.to_date = filters.to_date;
-      if (filters.party_types.length) params.party_types = filters.party_types.join(',');
-      if (filters.bill_types.length) params.bill_types = filters.bill_types.join(',');
-      if (filters.checked_status !== 'all') params.checked_status = filters.checked_status;
 
-      const [statsRes, activityRes, analyticsRes, widgetRes] = await Promise.all([
-        api.get('/api/dashboard/stats', { params }),
-        api.get('/api/dashboard/recent-activity'),
-        api.get('/api/dashboard/analytics', { params }),
+      // Phase 1: Single KPI Pack call (replaces 3 separate calls)
+      const [packRes, widgetRes] = await Promise.all([
+        api.get('/api/kpi/pack', { params }),
         api.get('/api/user/widget-settings').catch(() => ({ data: {} }))
       ]);
-      setStats(statsRes.data);
-      setActivities(activityRes.data.activities || []);
-      setAnalytics(analyticsRes.data);
+      const pack = packRes.data;
+      // Extract stats from pack
+      setStats({
+        challans: pack.challans, bills: pack.bills, payments: pack.payments,
+        expenses: pack.expenses, receipts: pack.receipts,
+        pending_users: pack.pending_users, total_unchecked: pack.total_unchecked,
+        period: pack.period,
+      });
+      setActivities(pack.activities || []);
+      // Analytics data is already in the pack
+      setAnalytics({
+        site_spending: pack.site_spending || [],
+        monthly_trend: pack.monthly_trend || [],
+        expense_categories: pack.expense_categories || [],
+        party_distribution: pack.party_distribution || [],
+        top_parties: pack.top_parties || [],
+        period: pack.period,
+      });
       if (widgetRes.data.widgets) setVisibleWidgets(widgetRes.data.widgets);
     } catch {
       toast.error('Failed to load dashboard');
