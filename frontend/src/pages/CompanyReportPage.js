@@ -1539,6 +1539,7 @@ const CompanyReportPage = () => {
   const [showConcurrentParty, setShowConcurrentParty] = useState(false);
   const [loanAggKpi, setLoanAggKpi] = useState(null);
   const [expenseAggKpi, setExpenseAggKpi] = useState(null);
+  const [showSiteSummary, setShowSiteSummary] = useState(false);  // Part B modal
   const companyName = company?.name || 'Company';
 
   // ── Advanced Filters ─────────────────────────────────────────────────────
