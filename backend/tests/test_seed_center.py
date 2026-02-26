@@ -144,20 +144,12 @@ class TestGoldenDatasetApiCounts:
     @pytest.fixture(scope="class")
     def auth_token(self):
         """Get auth token for GOLDEN_A company."""
-        # Find company
-        resp = requests.post(f"{BASE_URL}/api/auth/find-company", json={"company_code": "0001"})
-        if resp.status_code != 200:
-            pytest.skip("GOLDEN_A company not found - run seed first")
-        company_id = resp.json()["company"]["id"]
-        
-        # Login
         resp = requests.post(f"{BASE_URL}/api/auth/login", json={
-            "company_id": company_id,
-            "phone": "9000000001",
-            "otp": "123456"
+            "company_code": "0001",
+            "phone": "9000000001"
         })
         if resp.status_code != 200:
-            pytest.skip("Login failed")
+            pytest.skip("GOLDEN_A company not found - run seed first")
         return resp.json()["token"]
     
     def test_parties_count(self, auth_token):
@@ -238,13 +230,10 @@ class TestGoldenDatasetApiCounts:
         print(f"✓ Payments count verified: {total}")
     
     def test_site_transfers_count(self, auth_token):
-        """GET /api/site-transfers-v2 returns 2 transfers."""
+        """GET /api/site-transfers returns 2 transfers."""
         headers = {"Authorization": f"Bearer {auth_token}"}
-        # Try v2 endpoint first
-        resp = requests.get(f"{BASE_URL}/api/site-transfers-v2", headers=headers, timeout=30)
-        if resp.status_code != 200:
-            # Fallback to site-transfers
-            resp = requests.get(f"{BASE_URL}/api/site-transfers", headers=headers, timeout=30)
+        # Use /api/site-transfers (not v2)
+        resp = requests.get(f"{BASE_URL}/api/site-transfers", headers=headers, timeout=30)
         
         assert resp.status_code == 200, f"Site transfers API failed: {resp.text}"
         data = resp.json()
