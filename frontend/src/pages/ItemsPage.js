@@ -178,7 +178,7 @@ const ItemsPage = () => {
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#059669" shadow="5,150,105">
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: '#059669', animation: 'spin 1s linear infinite' }} /></div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '48px 20px' }}><Package style={{ width: 48, height: 48, color: '#94a3b8', margin: '0 auto 12px' }} /><p style={{ color: '#94a3b8' }}>No items found</p></div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
