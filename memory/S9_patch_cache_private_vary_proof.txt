@@ -1,0 +1,68 @@
+# S9.1 Security Patch — Cache-Control: private + Vary Proof
+
+## Patch Summary
+Removed all `Cache-Control: public` from backend. Replaced with `private` + `Vary` headers.
+
+## Code Diff (server.py lines 66-79)
+```python
+# BEFORE (old code):
+response.headers["Cache-Control"] = "public, max-age=60"
+# No Vary header
+
+# AFTER (patched):
+# Masters/reference data: private cache 60s + Vary
+response.headers["Cache-Control"] = "private, max-age=60, stale-while-revalidate=300"
+response.headers["Vary"] = "Authorization, Cookie, X-Client"
+
+# KPI/dashboard stats: private short cache 10s
+response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
+response.headers["Vary"] = "Authorization, Cookie, X-Client"
+```
+
+## Grep Verification: Zero `public` in cache headers
+```
+$ grep -n "Cache-Control" /app/backend/server.py
+74: response.headers["Cache-Control"] = "private, max-age=60, stale-while-revalidate=300"
+78: response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
+
+$ grep "public" /app/backend/server.py | grep -i cache
+  (no output — zero matches)
+```
+
+## Live Header Proof (localhost:8001, no proxy)
+```
+--- /api/designations (masters) ---
+< HTTP/1.1 200 OK
+< cache-control: private, max-age=60, stale-while-revalidate=300
+< vary: Authorization, Cookie, X-Client
+
+--- /api/kpi/pack (dashboard) ---
+< HTTP/1.1 200 OK
+< cache-control: private, max-age=10, stale-while-revalidate=30
+< vary: Authorization, Cookie, X-Client
+
+--- /api/dashboard/stats (dashboard) ---
+< HTTP/1.1 200 OK
+< cache-control: private, max-age=10, stale-while-revalidate=30
+< vary: Authorization, Cookie, X-Client
+
+--- /api/parties?limit=2 (regular endpoint, NO cache header) ---
+< HTTP/1.1 200 OK
+(no cache-control header — correct, tenant-specific data should not be cached)
+
+--- /api/bills?limit=2 (regular endpoint, NO cache header) ---
+< HTTP/1.1 200 OK
+(no cache-control header — correct)
+```
+
+## Coverage
+| Endpoint Type | Cache-Control | Vary | Status |
+|---|---|---|---|
+| Masters (/api/masters/*, /api/designations, /api/feature-flags) | private, max-age=60 | Authorization, Cookie, X-Client | ✅ PATCHED |
+| KPI/Dashboard (/api/kpi/pack, /api/dashboard/stats) | private, max-age=10 | Authorization, Cookie, X-Client | ✅ PATCHED |
+| All other endpoints | No cache header | N/A | ✅ SAFE (no caching) |
+
+## Why `private` not `public`
+- `public` allows CDNs/shared proxies to cache tenant-specific data → cross-tenant data leak risk
+- `private` restricts caching to the user's browser only → multi-tenant safe
+- `Vary` ensures each user/session/client gets their own cache entry
