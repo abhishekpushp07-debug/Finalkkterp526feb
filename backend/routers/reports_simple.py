@@ -2255,7 +2255,7 @@ async def company_detailed_analysis(
         "p2_commission":         total_p2_commission,
     }
 
-    return {
+    result = {
         "report_name": "Company Analysis — KPIs + Site Summary",
         "period": {"from": df, "to": dt},
         "site_count": len(site_rows),
@@ -2264,6 +2264,10 @@ async def company_detailed_analysis(
         "grand_totals": grand,
         "material_rates": material_rates,
     }
+    
+    # Cache for 3 minutes (180 seconds)
+    await report_cache.set(ck, result, ttl=180)
+    return result
 
 
 # ── Part B Drilldown Endpoint ─────────────────────────────────────────────────
