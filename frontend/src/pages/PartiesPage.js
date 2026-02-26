@@ -11,6 +11,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
+import PageSkeleton from '../components/PageSkeleton';
 
 const PartiesPage = () => {
   const { hasPermission } = useAuth();
