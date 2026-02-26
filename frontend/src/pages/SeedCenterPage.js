@@ -131,6 +131,7 @@ export default function SeedCenterPage() {
               <StatCard icon={<FileCheck className="w-4 h-4" />} label="Total Bills" value={seedResult.summary.total_bills} />
               <StatCard icon={<CreditCard className="w-4 h-4" />} label="Payments" value={seedResult.summary.payments} />
               <StatCard icon={<ArrowLeftRight className="w-4 h-4" />} label="Transfers" value={seedResult.summary.site_transfers} />
+              <StatCard icon={<Receipt className="w-4 h-4" />} label="Other Expenses" value={seedResult.summary.other_expenses} />
               <StatCard icon={<Users className="w-4 h-4" />} label="Total Parties" value={seedResult.summary.total_parties} />
               <StatCard icon={<Package className="w-4 h-4" />} label="Total Items" value={seedResult.summary.total_items} />
             </div>
