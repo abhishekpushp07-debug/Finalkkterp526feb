@@ -16,8 +16,9 @@ rawAxios.interceptors.request.use((config) => {
 });
 
 // Managed wrapper — all calls go through concurrency limiter + dedupe
+// GET requests auto-tagged with 'page' cancel group for route-change abort
 const api = {
-  get: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'get', url }),
+  get: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'get', url, _cancelGroup: config._cancelGroup || 'page' }),
   post: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'post', url, data }),
   put: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'put', url, data }),
   delete: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'delete', url }),
