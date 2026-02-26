@@ -1,0 +1,24 @@
+=== app-api Stage-6 Regression Test ===
+Date: 2026-02-26
+Service: app-api (port 8002)
+Dataset: GOLDEN_A (code 0001)
+
+RESULTS: 14/15 PASS, 1 EXPECTED 403
+
+  PASS: health (200)
+  PASS: service-info (200)
+  PASS: challans (200)
+  PASS: bills (200)
+  PASS: payments (200)
+  PASS: expenses (200)
+  PASS: parties (200)
+  PASS: items (200)
+  PASS: dashboard/stats (200)
+  EXPECTED: checking/pending (403) — ERP-ONLY endpoint, blocked by isolation middleware
+  PASS: reports/dues-summary (200)
+  PASS: outstanding/payables (200)
+  PASS: outstanding/receivables (200)
+  PASS: salary/entries (200)
+  PASS: masters/units (200)
+
+VERDICT: PASS — checking/pending 403 is correct (ERP_ONLY_PREFIXES guard from STEP 7A)
