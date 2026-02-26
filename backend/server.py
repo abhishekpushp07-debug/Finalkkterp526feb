@@ -148,6 +148,18 @@ class BankAccountRequest(BaseModel):
     branch: Optional[str] = None
     opening_balance: float = 0.0
 
+
+# ═══ SERVICE INFO (TASK 1/3: Identify running service) ═══
+@api_router.get("/service-info")
+async def service_info():
+    return {
+        "service_role": SERVICE_ROLE,
+        "service_name": "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api",
+        "pool_max": 20 if SERVICE_ROLE == "ERP_API" else 8,
+        "pool_min": 5 if SERVICE_ROLE == "ERP_API" else 2,
+        "erp_only_prefixes": ERP_ONLY_PREFIXES,
+    }
+
 # ═══ PROJECT ROUTES ═══
 
 @api_router.get("/projects")
