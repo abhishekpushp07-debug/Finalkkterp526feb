@@ -218,6 +218,42 @@ PAYMENTS = [
     {"id": _det_id("pay_4"), "payment_no": "GPAY/004", "payment_date": _ch_date(30), "site_key": "site_a1", "party_key": "sup_1", "amount": 48656, "payment_type": "supplier_payment", "is_cash": False, "reference_no": "NEFT-003", "remarks": "Full settlement to Ambuja (opening 50k + bills - pay1)"},
 ]
 
+# Phase K: Other Expenses (12 deterministic entries: 6 per site)
+# Includes same-day entries for chronology test + one to-be-updated entry
+OTHER_EXPENSES = [
+    # SITE_A1 (Civil) — 6 entries
+    {"id": _det_id("exp_a1_diesel"),    "expense_no": "GEXP/001", "expense_date": _ch_date(2),  "site_key": "site_a1", "category": "Diesel/Fuel",       "description": "Diesel for DG set and JCB",         "amount": 8500,  "is_cash": True,  "remarks": "Weekly fuel purchase"},
+    {"id": _det_id("exp_a1_transport"), "expense_no": "GEXP/002", "expense_date": _ch_date(5),  "site_key": "site_a1", "category": "Transport",         "description": "Material transport local",          "amount": 3200,  "is_cash": True,  "remarks": "Tempo hire for cement bags"},
+    {"id": _det_id("exp_a1_labour"),    "expense_no": "GEXP/003", "expense_date": _ch_date(8),  "site_key": "site_a1", "category": "Labour Misc",       "description": "Helper wages for unloading",        "amount": 2500,  "is_cash": True,  "remarks": "4 helpers x 625"},
+    {"id": _det_id("exp_a1_repair"),    "expense_no": "GEXP/004", "expense_date": _ch_date(12), "site_key": "site_a1", "category": "Repair/Maintenance", "description": "Mixer machine repair",              "amount": 4200,  "is_cash": False, "remarks": "Motor winding replaced"},
+    {"id": _det_id("exp_a1_office"),    "expense_no": "GEXP/005", "expense_date": _ch_date(12), "site_key": "site_a1", "category": "Site Office",       "description": "Office supplies + printing",        "amount": 1800,  "is_cash": True,  "remarks": "Same-day entry #1 (chronology test)"},
+    {"id": _det_id("exp_a1_water"),     "expense_no": "GEXP/006", "expense_date": _ch_date(16), "site_key": "site_a1", "category": "Water/Supply",      "description": "Water tanker for curing",           "amount": 3000,  "is_cash": True,  "remarks": "2 tankers x 1500"},
+    # SITE_A2 (Finishing) — 6 entries
+    {"id": _det_id("exp_a2_elec"),      "expense_no": "GEXP/007", "expense_date": _ch_date(6),  "site_key": "site_a2", "category": "Electrical Petty",  "description": "Small electrical fittings",         "amount": 1500,  "is_cash": True,  "remarks": "Tape, connectors, clamps"},
+    {"id": _det_id("exp_a2_plumb"),     "expense_no": "GEXP/008", "expense_date": _ch_date(9),  "site_key": "site_a2", "category": "Plumbing Petty",   "description": "Teflon tape, solvent, misc fittings","amount": 950,   "is_cash": True,  "remarks": "Small plumbing consumables"},
+    {"id": _det_id("exp_a2_tiles_tr"),  "expense_no": "GEXP/009", "expense_date": _ch_date(12), "site_key": "site_a2", "category": "Transport",         "description": "Tiles transport from godown",       "amount": 2800,  "is_cash": True,  "remarks": "Same-day entry #2 (chronology test — same date as A1 repair+office)"},
+    {"id": _det_id("exp_a2_safety"),    "expense_no": "GEXP/010", "expense_date": _ch_date(14), "site_key": "site_a2", "category": "Safety/PPE",        "description": "Safety shoes + gloves for workers", "amount": 6500,  "is_cash": False, "remarks": "10 pairs shoes + 20 gloves"},
+    {"id": _det_id("exp_a2_tools"),     "expense_no": "GEXP/011", "expense_date": _ch_date(19), "site_key": "site_a2", "category": "Tools/Consumables", "description": "Drill bits, cutting discs, blades", "amount": 3800,  "is_cash": True,  "remarks": "Monthly tools replenishment"},
+    {"id": _det_id("exp_a2_petty"),     "expense_no": "GEXP/012", "expense_date": _ch_date(19), "site_key": "site_a2", "category": "Misc Petty Cash",   "description": "Tea, water, miscellaneous",         "amount": 1200,  "is_cash": True,  "remarks": "Same-day entry #3 (same date as tools — update test target)"},
+]
+
+# Expected totals for verification
+# SITE_A1: 8500 + 3200 + 2500 + 4200 + 1800 + 3000 = 23200
+# SITE_A2: 1500 + 950 + 2800 + 6500 + 3800 + 1200 = 16750
+# Total: 23200 + 16750 = 39950
+EXPECTED_OTHER_EXPENSES_TOTAL_A1 = 23200
+EXPECTED_OTHER_EXPENSES_TOTAL_A2 = 16750
+EXPECTED_OTHER_EXPENSES_TOTAL = 39950
+
+# Update test: after seeding, update exp_a2_petty amount from 1200 to 1500
+# New SITE_A2 total after update: 16750 - 1200 + 1500 = 17050
+# New total after update: 23200 + 17050 = 40250
+EXPENSE_UPDATE_TARGET_ID = _det_id("exp_a2_petty")
+EXPENSE_UPDATE_NEW_AMOUNT = 1500
+EXPENSE_UPDATE_NEW_REMARKS = "Tea, water, miscellaneous (updated: added snacks)"
+EXPECTED_OTHER_EXPENSES_TOTAL_A2_UPDATED = 17050
+EXPECTED_OTHER_EXPENSES_TOTAL_UPDATED = 40250
+
 # Phase L: Bulk items and parties for pagination stress
 BULK_PARTY_COUNT = 500  # Extra parties to reach 500+
 BULK_ITEM_COUNT = 2000  # Extra items to reach 2000+
