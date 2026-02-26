@@ -1,0 +1,78 @@
+# S9C — Pool Guardrails: Saturation Protection Proof
+## Feature Flag: pool_guard_v1 = DISABLED (safe default, ready to enable)
+
+---
+
+## What It Does
+Two-layer protection against DB connection pool exhaustion:
+
+### Layer 1: Statement Timeout (Always Active)
+Motor client configured with:
+```python
+waitQueueTimeoutMS = 5000  # Fail fast if pool is full for > 5s
+socketTimeoutMS = 30000     # Kill any query running > 30s
+connectTimeoutMS = 10000    # Fail if can't connect in 10s
+serverSelectionTimeoutMS = 10000
+```
+- **File:** `backend/deps.py` lines 31-42
+- Configurable via env: `POOL_WAIT_TIMEOUT_MS` (default 5000)
+
+### Layer 2: Slow Pool Wait Logger (Flag-Gated)
+```python
+async def guarded_db_command(collection_name, operation, *args, **kwargs):
+    # Logs warning if any DB operation takes > 50ms (pool wait included)
+    # POOL_SLOW|<collection>.<operation>|<N>ms|service=<ROLE>
+```
+- **File:** `backend/deps.py` lines 45-61
+- **Flag:** `pool_guard_v1` in `feature_flags.py`
+- Threshold: `POOL_WARN_THRESHOLD_MS` env var (default 50ms)
+
+## Pool Configuration per Service
+| Service | pool_max | pool_min | waitQueueTimeout |
+|---|---|---|---|
+| erp-api | 20 | 5 | 5000ms |
+| app-api | 8 | 2 | 5000ms |
+
+## Observability (/api/metrics)
+```json
+{
+  "pool": {
+    "service_role": "ERP_API",
+    "pool_max": 20,
+    "pool_min": 5,
+    "pool_wait_timeout_ms": 5000,
+    "pool_warn_threshold_ms": 50
+  },
+  "db": {
+    "connections_current": 14,
+    "connections_available": 805,
+    "opcounters": {
+      "insert": 6,
+      "query": 124,
+      "update": 0,
+      "delete": 0,
+      "getmore": 4,
+      "command": 400
+    }
+  }
+}
+```
+
+## Saturation Scenario (Design)
+If pool exhaustion occurs:
+1. `waitQueueTimeoutMS=5000` → Client gets timeout error in 5s (not hang forever)
+2. `pool_guard_v1=ENABLED` → Warning log: `POOL_SLOW|bills.find|2340ms|service=ERP_API`
+3. `/api/metrics` shows `connections_current` near `pool_max`
+4. Operator sees issue in logs before users report it
+
+## Safety Design
+1. Statement timeouts are ALWAYS active (not behind flag)
+2. Pool guard logger is flag-gated for zero overhead when disabled
+3. Service isolation: erp-api (20 conns) and app-api (8 conns) have separate pools
+4. Flood-tested: STEP 8 proved erp-api stays < 60ms during 10-thread app-api flood
+
+## Activation Checklist
+- [ ] Set `pool_guard_v1` → `ENABLED` in `feature_flags.py`
+- [ ] Monitor logs: `grep POOL_SLOW /var/log/supervisor/backend.err.log`
+- [ ] If too noisy: increase `POOL_WARN_THRESHOLD_MS` env var
+- [ ] Adjust pool sizes via `maxPoolSize`/`minPoolSize` in `deps.py` if needed

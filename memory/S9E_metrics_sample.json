@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "generated": "2026-02-26T21:44:00Z",
+    "service": "ERP_API",
+    "endpoint": "/api/metrics",
+    "flag": "observability_v1=ENABLED"
+  },
+  "service": "ERP_API",
+  "pool": {
+    "service_role": "ERP_API",
+    "pool_max": 20,
+    "pool_min": 5,
+    "pool_wait_timeout_ms": 5000,
+    "pool_warn_threshold_ms": 50
+  },
+  "cache": {
+    "entries": 0,
+    "live": 0,
+    "expired": 0,
+    "max": 200
+  },
+  "db": {
+    "connections_current": 14,
+    "connections_available": 805,
+    "opcounters": {
+      "insert": 6,
+      "query": 124,
+      "update": 0,
+      "delete": 0,
+      "getmore": 4,
+      "command": 400
+    }
+  },
+  "flags_9plus": {
+    "hot_cache_v1": "DISABLED",
+    "pool_guard_v1": "DISABLED",
+    "release_gates_v1": "DISABLED",
+    "observability_v1": "ENABLED",
+    "warmup_v1": "ENABLED",
+    "readiness_v1": "ENABLED"
+  },
+  "readiness": true,
+  "pid": 1119,
+  "uptime_s": 29,
+  "_deploy_markers": [
+    "DEPLOY|ERP_API|2026-02-26T21:39:39|startup",
+    "WARM|server_warm|53ms|pool+plans precompiled",
+    "DEPLOY|ERP_API|2026-02-26T21:42:25|startup",
+    "WARM|server_warm|33ms|pool+plans precompiled",
+    "DEPLOY|ERP_API|2026-02-26T21:43:26|startup",
+    "WARM|server_warm|41ms|pool+plans precompiled"
+  ]
+}
