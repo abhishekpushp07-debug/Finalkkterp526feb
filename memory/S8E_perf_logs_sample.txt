@@ -1,0 +1,63 @@
+# S8E — PERF Log Sample
+
+## erp-api (last 30 lines)
+Note service=erp-api, client=erp tags in each line
+
+```
+PERF|a0fb5966|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|8c9440f9|erp-api|erp|GET|/api/checking/pending|5ms|26468B|status=200
+PERF|edf1047d|erp-api|erp|GET|/api/dashboard/stats|1ms|384B|status=200
+PERF|bc6d5f68|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|0c319ba1|erp-api|erp|GET|/api/checking/pending|5ms|26468B|status=200
+PERF|9f55bbce|erp-api|erp|GET|/api/dashboard/stats|1ms|384B|status=200
+PERF|8849413b|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|02801201|erp-api|erp|GET|/api/checking/pending|5ms|26468B|status=200
+PERF|9af82595|erp-api|erp|GET|/api/dashboard/stats|1ms|384B|status=200
+PERF|479fb159|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|e3e2be44|erp-api|erp|GET|/api/checking/pending|5ms|26468B|status=200
+PERF|cbdc62ee|erp-api|erp|GET|/api/dashboard/stats|1ms|384B|status=200
+PERF|5e7fbad0|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|282d2758|erp-api|erp|GET|/api/checking/pending|5ms|26468B|status=200
+PERF|adc283a1|erp-api|erp|GET|/api/dashboard/stats|1ms|384B|status=200
+PERF|06f1a1fe|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|8a5704a1|erp-api|erp|GET|/api/checking/pending|11ms|26468B|status=200
+PERF|e491bd20|erp-api|erp|GET|/api/dashboard/stats|2ms|384B|status=200
+PERF|0b1b2bdc|erp-api|erp|GET|/api/kpi/pack|14ms|3224B|status=200
+PERF|c92755b4|erp-api|erp|GET|/api/checking/pending|16ms|26468B|status=200
+PERF|9146023b|erp-api|erp|GET|/api/dashboard/stats|1ms|384B|status=200
+PERF|1f859a6c|erp-api|erp|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|b37b4154|erp-api|erp|GET|/api/checking/pending|16ms|26468B|status=200
+PERF|7e7dc3c4|erp-api|erp|GET|/api/dashboard/stats|2ms|384B|status=200
+PERF|fa160e91|erp-api|erp|GET|/api/kpi/pack|5ms|3224B|status=200
+PERF|815ac973|erp-api|erp|GET|/api/checking/pending|17ms|26468B|status=200
+PERF|e33ddf23|erp-api|erp|GET|/api/dashboard/stats|5ms|384B|status=200
+PERF|de0b45f1|erp-api|erp|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|1510b1c3|erp-api|erp|GET|/api/checking/pending|10ms|26468B|status=200
+
+```
+
+## app-api (last 20 lines)
+Note service=app-api tags in each line
+
+```
+PERF|d9fe27d9|app-api|mobile|GET|/api/checking/pending|6ms|54B|status=403
+PERF|eeb015e6|app-api|mobile|GET|/api/checking/pending|0ms|54B|status=403
+PERF|68b538f1|app-api|mobile|GET|/api/reports/dues-summary|31ms|806B|status=200
+PERF|b70918da|app-api|mobile|GET|/api/checking/pending|0ms|54B|status=403
+PERF|dd2f82eb|app-api|mobile|GET|/api/reports/dues-summary|22ms|806B|status=200
+PERF|656a23ba|app-api|mobile|GET|/api/checking/pending|4ms|54B|status=403
+PERF|8b62b0a4|app-api|mobile|GET|/api/checking/pending|1ms|54B|status=403
+PERF|cd9af8de|app-api|mobile|GET|/api/dashboard/analytics|75ms|1978B|status=200
+PERF|39c03998|app-api|mobile|GET|/api/outstanding/payables|62ms|649B|status=200
+PERF|425b1c48|app-api|mobile|GET|/api/dashboard/analytics|73ms|1978B|status=200
+PERF|0bca31d5|app-api|mobile|GET|/api/dashboard/analytics|67ms|1978B|status=200
+PERF|a9d044ad|app-api|mobile|GET|/api/outstanding/payables|58ms|649B|status=200
+PERF|62b3f0ce|app-api|mobile|GET|/api/outstanding/payables|48ms|649B|status=200
+PERF|09d01f04|app-api|mobile|GET|/api/dashboard/analytics|62ms|1978B|status=200
+PERF|c50f57df|app-api|mobile|GET|/api/outstanding/payables|56ms|649B|status=200
+PERF|4a960f06|app-api|mobile|GET|/api/checking/pending|0ms|54B|status=403
+PERF|2bb8460e|app-api|mobile|GET|/api/outstanding/payables|29ms|649B|status=200
+PERF|fdfb51db|app-api|mobile|GET|/api/outstanding/payables|30ms|649B|status=200
+PERF|7769687a|app-api|mobile|GET|/api/reports/dues-summary|12ms|806B|status=200
+
+```
