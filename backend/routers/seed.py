@@ -776,6 +776,8 @@ async def run_golden_dataset(user: dict = Depends(_require_admin_seed)):
         full_report["phases"]["K_other_expenses"] = await seed_phase_k()
         logger.info("Golden Dataset v1: Starting Phase L (Bulk Stress Data)")
         full_report["phases"]["L_bulk_stress"] = await seed_phase_l()
+        logger.info("Golden Dataset v1: Starting Phase M (Salary Test Data)")
+        full_report["phases"]["M_salary"] = await seed_phase_m()
     except Exception as e:
         full_report["error"] = str(e)
         logger.error(f"Golden Dataset v1 FAILED: {e}")
