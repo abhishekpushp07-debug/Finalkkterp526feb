@@ -8,7 +8,7 @@ Controlled data:
   TMT: Only at Site A, 50MT @65000 = 3250000
 """
 import requests, json, sys
-API = "https://regression-gate.preview.emergentagent.com"
+API = "https://erp-verify-ux.preview.emergentagent.com"
 TOKEN = requests.post(f"{API}/api/auth/login", json={"company_code":"5524","phone":"7004186276"}).json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
 SA = "63bccd10-6d26-4d2a-b368-1964586759dd"

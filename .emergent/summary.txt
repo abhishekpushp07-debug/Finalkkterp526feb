@@ -1,83 +1,81 @@
 <analysis>**original_problem_statement:**
-The user's primary goal is to achieve Instagram-grade performance for their ERP application. They have provided a detailed and non-negotiable MASTER PROMPT v2 that outlines a strict, evidence-based, multi-stage plan to diagnose and fix performance issues. The key objectives are: UI shell loading in under 1 second, data appearing in under 2 seconds, and buttery-smooth scrolling.
-
-This new mandate has superseded all previous tasks and is the sole focus. The user has provided an extremely detailed Stage 6 Golden Dataset Parity + Regression Gate protocol and has now mandated the creation of a deterministic Golden Dataset Wizard to replace unreliable random data seeding for testing.
+The user's primary goal is to achieve Instagram-grade performance and customer-readiness for their ERP application. They have provided a series of ultra-detailed, non-negotiable MASTER PROMPTS that outline a strict, evidence-based, multi-stage plan. The user is now personally directing the development roadmap in a sequential, step-by-step manner. All work must be justified with proof artifacts, and the CEO dashboard is the lowest priority task.
 
 **PRODUCT REQUIREMENTS:**
-1.  **Instagram-Grade Performance (P0):** Execute the user's MASTER PROMPT v2 to systematically optimize the entire application.
-    - **Stage 0:** Baseline & Bottleneck Mapping (ACCEPTED)
-    - **Stage 1:** Instagram UI Shell (Code Splitting) (PENDING)
-    - **Stage 2:** Table/List Performance (Virtualization) (CONDITIONALLY ACCEPTED - PENDING STRESS PROOF)
-    - **Stage 3:** API Fast Path (Pagination) (ACCEPTED)
-    - **Stage 4:** DB Query Fixes (PENDING)
-    - **Stage 5:** Caching & Aggregation (PENDING)
-    - **Stage 6:** Regression & Parity Testing (PENDING - BLOCKED BY DATASET WIZARD)
-2.  **Build Golden Dataset Wizard (P0):** Create a deterministic, chronological, and idempotent data seeder for reliable regression testing, as per the user's detailed specification. This is the immediate highest priority.
-3.  **Salary Module Fix:** Add functionality to record salary payments. (BLOCKED)
-4.  **Party Fetching Bug:** Investigate why parties are not appearing in dropdowns. (BLOCKED)
+The user has defined a clear, sequential plan. The immediate priorities are customer-facing stability and bug fixes, followed by performance polishing.
+
+*   **P1 - Customer Stability:**
+    *   **STEP 1:** Salary Module Fix (DONE)
+    *   **STEP 2:** Party Fetching Bug Fix (DONE)
+    *   **STEP 3:** Async Export Endpoints (DONE)
+    *   **STEP 4:** Operator Verification UX (PENDING)
+*   **P2 - Performance Polish:**
+    *   **STEP 5:** KPI Fast Path Optimization (PENDING)
+    *   **STEP 6:** UI Shell Polish (Tree-shaking, code splitting) (PENDING)
+    *   **STEP 7:** DB Explain + Indexing (PENDING)
+*   **P3/P4 - Hardening & Operability:**
+    *   **STEP 8:** Reliability & Crash Proofing (PENDING)
+    *   **STEP 9:** Release SOP documentation (PENDING)
+*   **P5 - Growth:**
+    *   **STEP 10:** CEO Performance Dashboard (LAST PRIORITY)
 
 **User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Banao na mere erp ko best smooth scroll.
 
 **what currently exists?**
-The application is a full-stack ERP with a React frontend and FastAPI backend. The agent has successfully implemented **Stage 3 (API Pagination)**, introducing robust cursor-based pagination for the  and  endpoints, complete with the user-mandated response contract (, , ). The frontend has been updated with infinite scroll for these pages. **Stage 2 (Table Virtualization)** was also implemented using , but a critical bug was found where  icons crash inside the virtualized rows. A workaround is in place: virtualization is only active for lists over 200 rows (which is above the pagination limit), effectively disabling it for most standard list views but keeping the code for future reports. The backend has been instrumented with performance logging middleware. All previous random seed data has been deleted in preparation for building the new Golden Dataset Wizard.
+The application is a full-stack ERP with a robust, deterministic Golden Dataset Wizard for seeding test data. Major stability and feature work has been completed in this session:
+1.  **Golden Dataset Wizard:** Fully functional seeder (, , ) that creates a complex, consistent dataset () including masters, transactions, other expenses, and salary data.
+2.  **Security Gates:** The seeder endpoints and UI are now secure (admin-only, staging-only, feature-flagged, and audited).
+3.  **Virtualization Safe Mode:** A zero-crash policy is in place.  virtualization is disabled on list pages (where pagination is sufficient) and enabled on long ledger pages, but with  icons removed from virtual rows to prevent crashes.
+4.  **Salary Module (STEP 1):** The salary module is now stable. A critical bug (missing route decorator causing 405 errors) was fixed, validations were added (negative salary, duplicates), an async CSV export was implemented, and deterministic salary seed data was added.
+5.  **Party Fetching Bug (STEP 2):** The root cause for non-functional party dropdowns was fixed. The issue was a URL mismatch in the frontend ( vs ) and a Python bug in the backend search function. All related smart selector endpoints have been corrected.
+6.  **Async Export System (STEP 3):** A new, robust, asynchronous export system has been built. It uses a job-based pattern (, ) to handle large, filtered exports for Items, Parties, Ledger, Bills, and Payments without UI freezes or timeouts. The system is authorized and audited.
 
 **Last working item**:
-- Last item agent was working: Building the **Golden Dataset Wizard** as per the user's strict, chronological, and deterministic requirements. The agent has deleted all previous randomly seeded data and analyzed the database schema to understand the relationships between challans, bills, payments, and master data. The next step is to build the seeder script and UI.
-- Status: IN PROGRESS
-- Agent Testing Done: N
-- Which testing method agent to use? The agent needs to build the seeder first. Then, to test the seeder, the agent will need to run it and verify the created data against the user's spec (e.g., via  or by inspecting the database). After seeding, the agent must execute the full Stage 6 Golden Dataset Parity + Regression Gate protocol.
+- Last item agent was working: Implementing **STEP 3 - Async Export System**. The agent built the backend job management system, implemented the individual exporters (Items, Parties, Ledger, Bills, Payments), and verified functionality including job creation, status polling, file download, data correctness, permissions, and audit logging.
+- Status: USER VERIFICATION PENDING
+- Agent Testing Done: Y
+- Which testing method agent to use? Manual testing by user. The user needs to confirm the new async export system meets their requirements.
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - **Issue 1: Virtualization component crashes with lucide-react icons (P1)**
-     - **Attempted fixes:** The agent identified that rendering  icons inside a  virtualized row causes the component to crash. A workaround was implemented to only use virtualization for lists > 200 rows and render plain text in virtual rows, effectively disabling the feature for paginated lists while preventing crashes.
-     - **Next debug checklist:**
-        1. Investigate the root cause of the incompatibility between  and . This could be a context issue, a bug in either library, or an incorrect implementation pattern.
-        2. Try alternative virtualization libraries like  or .
-        3. Find a way to safely render icons within the virtualized container.
-     - **Why fix this issue and what will be achieved with the fix?** To enable smooth scrolling on very large data tables (like reports with >200 rows) without sacrificing UI elements like icons.
-     - **Status:** IN PROGRESS
-     - **Is recurring issue?** Y
-     - **Should Test frontend/backend/both after fix?** Frontend
-     - **Blocked on other issue:** None.
+  - No pending issues. The agent has successfully completed all assigned tasks up to STEP 3.
 
 **In progress Task List**:
-  - **Task 1: Build the Golden Dataset Wizard (P0)**
-     - **Where to resume:** The agent has cleared the database of old data and analyzed the schema. The next step is to create the seeding endpoint and logic in the backend ( or similar) following the user's detailed chronological steps (Masters -> Mappings -> Transactions).
-     - **What will be achieved with this?** A reliable, deterministic dataset for running the mandatory Stage 6 regression tests, which is the final gate before production deployment.
-     - **Status:** IN PROGRESS
-     - **Should Test frontend/backend/both after fix?** Backend (for the seeder endpoint)
-     - **Blocked on something:** Nothing. This is the highest priority task.
+  - No tasks are currently in progress.
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks:**
-    *   **Task 1: Execute Stage 6 Regression & Parity Testing (P0):** Once the Golden Dataset is ready, execute the user's exhaustive testing protocol and provide all required proof artifacts (screenshots, logs, traces).
-    *   **Task 2: Provide Stage 2 Virtualization Stress Proof (P1):** Use the golden dataset (with 2000+ items/ledger entries) to provide a Chrome Performance trace proving smooth scrolling on large tables.
-    *   **Task 3: Build CEO Real-Time Performance Dashboard (P2):** After Stage 6 passes, build the dashboard requested by the user, guarded by the  feature flag.
--   **Future Tasks:**
-    *   Gradual production rollout via feature flags.
-    *   Salary Module fix.
-    *   Party Fetching Bug investigation.
-    *   Implement View as company (Impersonation) feature.
-    *   Add a Saved Filters/Views feature for reports.
-    *   Implement a full session rotation security model.
+The user has defined a strict, sequential plan. The agent must follow this order.
+
+- **Upcoming Tasks:**
+    - **STEP 4: Operator Verification UX (P0):**
+        - **Goal:** Enhance the verification popup to be more robust and user-friendly.
+        - **Requirements:**
+            1.  Enforce a minimum 30-second timer before the Verify button becomes active.
+            2.  The popup must show rich, detailed information (site, party, total, item breakdown).
+            3.  Prevent duplicate checks (e.g., if a bill is created, only show the bill verification prompt).
+            4.  Log the  and  for auditing.
+        - The user has already provided a detailed MASTER PROMPT for this step.
+
+- **Future Tasks:**
+    - **STEP 5:** KPI Fast Path (Optimize all KPI pages to load data in <2s p95).
+    - **STEP 6:** Instagram UI Shell Polish (Bundle size reduction, code splitting, prefetching).
+    - **STEP 7:** DB EXPLAIN + Indexes (Optimize slow queries based on performance logs).
+    - **STEP 8:** Reliability + Crash Proofing (Implement frontend error boundary and crash reporting).
+    - **STEP 9:** Release SOP (Document the staging-to-prod release process).
+    - **STEP 10:** CEO Dashboard (To be built LAST, behind a feature flag).
 
 **Completed work in this session**
-- **Stage 3 - API Pagination (ACCEPTED):**
-  - Implemented robust, cursor-based pagination for  and  as per the user's strict Pagination Contract v1.
-  - Updated the frontend for  and  to use infinite scroll.
-  - Fixed all dropdowns to work with the new paginated API response.
-- **Stage 2 - Table Virtualization (CONDITIONALLY ACCEPTED):**
-  - Integrated  into  behind the  flag.
-  - Identified and created a workaround for a crash involving  icons in virtualized rows.
-- **Stage 6 Testing (Partial Run):**
-  - Performed a large part of the Stage 6 regression tests, which led to the discovery of the virtualization bug.
-- **Backend Instrumentation:**
-  - Added performance logging middleware () to track , , , and  for each API request.
-  - Created a utility for feature flags ().
+- **Golden Dataset Wizard v1 (DONE):** Built and secured a deterministic data seeder.
+- **P0-1: Security Gates (DONE):** Locked down seed endpoints to be admin-only, staging-only, and audited.
+- **P0-2: Other Expenses Seeding (DONE):** Integrated deterministic Other Expenses data into the seeder.
+- **P0-3: Virtualization Safe Mode (DONE):** Implemented a zero-crash policy for  by disabling it on list pages and removing  icons from virtualized ledger rows.
+- **STEP 1: Salary Module Fix (DONE):** Fixed critical bugs, added validation, CSV export, and seed data.
+- **STEP 2: Party Fetching Bug Fix (DONE):** Resolved URL mismatches and backend bugs causing smart selectors to fail.
+- **STEP 3: Async Export System (DONE):** Implemented a robust, job-based, audited system for asynchronous data exports.
 
 **Earlier issues found/mentioned but not fixed**
-   - The root cause of the  icons crashing inside  is still unknown. The current implementation is a temporary workaround.
+   - **Issue 1: Root cause of  +  crash.**
+     - The issue has been mitigated with a Safe Mode workaround that the user accepted. However, the underlying incompatibility between the two libraries has not been resolved. A future fix might involve replacing  with a more compatible library like .
 
 **Known issue recurrence from previous fork**
   - None.
@@ -86,71 +84,82 @@ The application is a full-stack ERP with a React frontend and FastAPI backend. T
 
 
 **Key Technical Concepts**
-- **Cursor-based Pagination:** Implemented a robust pagination strategy using opaque cursors that encode sort order and filter state, allowing for efficient and stable infinite scrolling.
-- **Deterministic Data Seeding:** The next critical task is to build a seeder that creates a consistent golden dataset for reliable regression testing, avoiding the pitfalls of random data.
-- **Table Virtualization:** Using  to render only the visible rows in a long list, improving scroll performance. A known issue with icon rendering exists.
-- **Performance Instrumentation:** Logging key performance metrics (latency, DB time, query count) for every backend request to identify bottlenecks.
+- **Async Task/Job Queue:** A new system for handling long-running background tasks like data exports. A job is created via a POST request, its status can be polled, and the result (e.g., a file URL) is retrieved upon completion.
+- **Deterministic Data Seeding:** The core of the testing strategy. The Golden Dataset Wizard creates a predictable and complex data environment for reliable regression testing.
+- **Virtualization Safe Mode:** A pragmatic approach to handling UI library conflicts by conditionally enabling features and modifying component rendering to prevent crashes, ensuring production stability.
+- **Cursor-based Pagination:** The foundation of the app's list performance, ensuring stable and efficient infinite scrolling.
 
 **key DB schema**
-  - No changes. The agent has analyzed the existing schema for , , , , , etc., to build the chronological seeder.
+- **New Collections:**
+  - : {job_id, type, status, progress, file_url, error, created_by, company_id}
+  - : {staff_id, month, year, gross_salary, deductions, net_salary}
+  - : {slip_id, amount, date, status}
+- **Implicitly New:** An  collection is being used to store records for security-sensitive actions like seeding and exporting.
 
 **changes in tech stack**
-  -  was added to the frontend dependencies.
+  - None. No new libraries were added.
 
 **All files of reference**
-- : Contains the core logic for creating and decoding pagination cursors and formatting the API response.
-- : The FastAPI middleware for logging performance metrics.
-- : Contains the virtualization logic and the workaround for the icon bug.
-- : Example of the new infinite scroll UI.
-- The user's multiple MASTER PROMPT messages are the most critical reference documents for all tasks.
+- : The core of the new async export system.
+- : Contains fixes, validation, and the new CSV export endpoint.
+- : Contains the fix for the  module bug in smart search.
+- : Contains the corrected URLs for all smart selector endpoints.
+- : Contains the Virtualization Safe Mode logic.
+- User's master prompts in the message history are the absolute source of truth for requirements.
 
 **Areas that need refactoring**:
-- : The current implementation for virtualization is a workaround. It should be revisited to find a proper fix for rendering icons, which would allow virtualization to be used more widely.
+- : The virtualization logic is a workaround. If smooth scrolling on very large ledgers with icons becomes a hard requirement, this component should be refactored, possibly by replacing  with a different library.
 
 **key api endpoints**
-- , : Now fully paginated with  and  parameters. Returns a  structure.
--  (to be created): The endpoint for the Golden Dataset Wizard.
--  (to be created): The endpoint to delete seeded data.
+- **New Export Endpoints:**
+  - : Create a new async export job.
+  - : Get the status of an export job.
+- **New Salary Endpoint:**
+  - : Download the salary register.
+- **Fixed Endpoints:**
+  - : Now works correctly (was 404/500).
+  - All other  endpoints are also fixed.
+- **Secured Endpoints:**
+  - All  endpoints now require admin role and a feature flag.
 
 **Critical Info for New Agent**
-- **Your ONLY priority is to build the Golden Dataset Wizard.** The user has rejected random seeding and provided a detailed, chronological specification for a deterministic seeder. Do not proceed to any other task until this is built, run, and the data is verified.
-- **Follow the User's Prompts EXACTLY:** The user is highly technical, strict, and demands proof for every step. Refer to their prompts for the Golden Dataset v1 flow, the Stage 6 testing protocol, and the Pagination Contract. Any deviation will be rejected.
-- **The Virtualization Bug:** Be aware of the  crash within . For now, the workaround is sufficient as it unblocks other work, but do not attempt to enable virtualization on new tables with icons without addressing the root cause.
+- **Follow the User's Plan Exactly:** The user is dictating the entire roadmap via sequential  prompts. Your next task is **STEP 4: Operator Verification UX**. Do not deviate.
+- **Use the ONE MASTER PROMPT:** The user has provided a standard World Best Fastest ERP prompt that must be used as a header for communications.
+- **Proof-Only Execution:** Do not ask for confirmation (shall I start?, waiting for response?). Execute the given step, gather all required proof artifacts (logs, screenshots, JSON reports, traces), and present them in the final summary for that step.
+- **Golden Dataset is mandatory for all testing.** Use the  company (user: , pass: ).
 
 **documents and test reports created in this job**
-- : Updated with progress on performance tasks.
-- : Updated to reflect completed pagination and virtualization work.
-- : Created to track the pass/fail status of regression tests.
+- : Has been updated with completed tasks.
+- : Multiple test reports exist from the testing agent, which successfully verified STEP 1, 2, and 3.
 
-**Last 10 User Messages and any pending HUMAN messages** 
-1.  **User:** Accepted the agent's work (Stage 0, 3) but made Stage 2 (Virtualization) and Stage 6 (Regression) conditional on more proof. Mandated a gradual production rollout using feature flags.
-2.  **User:** Provided an extremely detailed, copy-pasteable Stage 6 Golden Dataset Parity + Regression Gate protocol, defining the exact tests, artifacts, and pass/fail criteria.
-3.  **User:** Ran a manual test with seeded data, but the bills page crashed due to a schema mismatch in the seeded data and an icon rendering error in the virtualization component.
-4.  **User:** Identified that the agent's  approach is useless for regression testing.
-5.  **User:** Demanded the creation of an organized, deterministic Golden Dataset Wizard with a chronological flow.
-6.  **User:** Provided a detailed master prompt for the Seed Center / Golden Dataset Wizard, outlining the exact multi-phase flow from company setup to transaction creation and stress data generation.
-7.  **User:** Instructed the agent to delete the old random data first and then proceed with building the new seeder.
-8.  **Pending User Message**: The user is waiting for the agent to build and deliver the Golden Dataset Wizard as specified.
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User (MSG #322):** ACCEPTED STEP 2 fix for the party fetching bug. Stated it was a high-impact fix. Instructed the agent to start STEP 3 (Async Exports) immediately and provided a detailed world-class prompt for it.
+2.  **Agent (MSG #323):** Acknowledged the start of STEP 3.
+3.  **... (Agent Execution):** The agent proceeded to implement and test the entire async export system as per the user's prompt.
+4.  **Agent (MSG #352):** Finished STEP 3 and provided a summary of the work done.
+5.  **Pending Human Message:** The user is expected to respond with an acceptance of STEP 3 and provide the prompt for **STEP 4**.
 
 **Project Health Check:**
-- **Working:** Core ERP features, API pagination, and frontend infinite scroll are functional and tested.
-- **Broken:** Table virtualization is partially broken; it crashes when rendering icons, and a workaround is in place that limits its use.
-- **Mocked:** No mocked data. All previous random data has been deleted.
+- **Working:** Core ERP functionality, Golden Dataset Wizard, Salary Module, Smart Selectors/Dropdowns, Async Exports, Virtualization Safe Mode. The application is significantly more stable and feature-rich than at the start of the session.
+- **Broken:** No features are currently broken.
+- **Mocked:** No mocked data. All testing is done on the deterministic Golden Dataset.
 
 **3rd Party Integrations**
 -   
 -   
--    (for virtualization)
+-   
 
 **Testing status**
-  - Testing agent used after significant changes: YES, used successfully to test pagination and other UI changes.
+  - Testing agent used after significant changes: YES. The testing agent was used successfully to validate STEP 1 (Salary), STEP 2 (Party Bug), and STEP 3 (Exports), passing all tests.
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created:
-    - : A Python script using  and  to automate parts of the Stage 6 testing protocol.
-  - Known regressions: None. The virtualization bug was a pre-existing incompatibility discovered during stress testing.
+  - Test files created: The testing agent creates temporary test files during its run. No permanent test files were added in this session.
+  - Known regressions: None.
 
 **Credentials to test flow:**
-The database has been wiped clean. The next agent must build and run the Golden Dataset Wizard, which will create a new set of companies and users (e.g., Company ). Credentials will be defined within the seeder script.
+The Golden Dataset Wizard creates the primary test company.
+-   **Company:**  (code )
+-   **Username:** 
+-   **Password:** 
 
 **What agent forgot to execute**
-The agent correctly deferred all other tasks to focus on the user's explicit, high-priority demands for performance optimization and reliable testing infrastructure. Nothing was forgotten.</analysis>
+The agent has been meticulously following the user's detailed, sequential instructions. Nothing has been forgotten or skipped.</analysis>
