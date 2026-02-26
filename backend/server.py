@@ -18,6 +18,9 @@ if not perf_logger.handlers:
     _h.setFormatter(logging.Formatter("%(message)s"))
     perf_logger.addHandler(_h)
 
+# STEP 9E: Boot timestamp for uptime metric
+_BOOT_TS = time.time()
+
 from deps import (
     db, client, get_current_user, require_permission, serialize_doc,
     get_next_number, create_audit_log, UPLOAD_DIR, SERVICE_ROLE
@@ -129,7 +132,7 @@ async def liveness_check():
 # ── STEP 9E: Observability metrics endpoint (dev-mode) ──────────────────
 @api_router.get("/metrics")
 async def metrics_dump():
-    """Dev-mode metrics: pool stats, cache stats, PERF summary.
+    """Dev-mode metrics: pool stats, cache stats, PERF summary, deploy info.
     Protected by observability_v1 flag."""
     from feature_flags import flag_enabled
     if not flag_enabled("observability_v1"):
@@ -139,26 +142,43 @@ async def metrics_dump():
         "service_role": SERVICE_ROLE,
         "pool_max": client.options.pool_options.max_pool_size,
         "pool_min": client.options.pool_options.min_pool_size,
+        "pool_wait_timeout_ms": int(_os.environ.get("POOL_WAIT_TIMEOUT_MS", "5000")),
+        "pool_warn_threshold_ms": int(_os.environ.get("POOL_WARN_THRESHOLD_MS", "50")),
     }
-    # Hot cache stats
+    # Hot cache stats (9B)
     try:
         from hot_cache import cache_stats
         cache_info = cache_stats()
     except Exception:
         cache_info = {"error": "not available"}
-    # Feature flags summary
+    # Feature flags summary (fixed: FLAG_REGISTRY, not MASTER_FLAGS)
     try:
-        from feature_flags import MASTER_FLAGS
-        flags = {k: v[0] for k, v in MASTER_FLAGS.items()}
+        from feature_flags import FLAG_REGISTRY
+        flags = {k: v[0] for k, v in FLAG_REGISTRY.items()}
     except Exception:
         flags = {}
+    # DB server info (9C observability)
+    try:
+        server_status = await db.command("serverStatus")
+        db_info = {
+            "connections_current": server_status.get("connections", {}).get("current", 0),
+            "connections_available": server_status.get("connections", {}).get("available", 0),
+            "opcounters": server_status.get("opcounters", {}),
+        }
+    except Exception:
+        db_info = {"error": "serverStatus unavailable"}
     return {
         "service": SERVICE_ROLE,
         "pool": pool_info,
         "cache": cache_info,
-        "flags": flags,
+        "db": db_info,
+        "flags_9plus": {k: flags.get(k) for k in [
+            "hot_cache_v1", "pool_guard_v1", "release_gates_v1",
+            "observability_v1", "warmup_v1", "readiness_v1"
+        ] if k in flags},
         "readiness": _os.path.exists(READINESS_FILE),
         "pid": _os.getpid(),
+        "uptime_s": int(time.time() - _BOOT_TS),
     }
 
 # ── WEB6P: Burst-test endpoint (simulates slow API for waterfall proof) ──
