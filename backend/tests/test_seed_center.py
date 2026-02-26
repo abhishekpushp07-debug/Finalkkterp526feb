@@ -108,43 +108,34 @@ class TestGoldenDatasetLogin:
     
     def test_login_golden_a_company(self):
         """Login with company_code=0001, phone=9000000001 works."""
-        # Step 1: Find company by code
-        resp = requests.post(f"{BASE_URL}/api/auth/find-company", json={
-            "company_code": "0001"
-        }, timeout=10)
-        assert resp.status_code == 200, f"Find company failed: {resp.text}"
-        company_data = resp.json()
-        assert "company" in company_data
-        assert company_data["company"]["name"] == "GOLDEN_A"
-        company_id = company_data["company"]["id"]
-        print(f"✓ Found company GOLDEN_A (id={company_id[:8]}...)")
-        
-        # Step 2: Check user exists
-        resp = requests.post(f"{BASE_URL}/api/auth/check-user", json={
-            "company_id": company_id,
-            "phone": "9000000001"
-        }, timeout=10)
-        assert resp.status_code == 200, f"Check user failed: {resp.text}"
-        user_data = resp.json()
-        assert user_data.get("exists") == True, f"User not found: {user_data}"
-        assert user_data.get("status") == "approved", f"User not approved: {user_data}"
-        print(f"✓ User exists and is approved")
-        
-        # Step 3: Login (OTP-less - skip OTP flow)
+        # Login directly with company_code + phone (OTP-less login)
         resp = requests.post(f"{BASE_URL}/api/auth/login", json={
-            "company_id": company_id,
-            "phone": "9000000001",
-            "otp": "123456"  # Any OTP works in staging
+            "company_code": "0001",
+            "phone": "9000000001"
         }, timeout=10)
         assert resp.status_code == 200, f"Login failed: {resp.text}"
         login_data = resp.json()
-        assert "token" in login_data, f"No token in response: {login_data}"
-        assert "user" in login_data
-        assert login_data["user"]["name"] == "Golden Admin"
         
-        token = login_data["token"]
-        print(f"✓ Login successful, token received")
-        return token
+        # Verify response structure
+        assert "token" in login_data, f"No token in response: {login_data}"
+        assert "user" in login_data, f"No user in response"
+        assert "company" in login_data, f"No company in response"
+        
+        # Verify user data
+        user = login_data["user"]
+        assert user["name"] == "Golden Admin", f"Wrong user name: {user['name']}"
+        assert user["is_owner"] == True, "User should be owner"
+        assert user["phone"] == "9000000001"
+        
+        # Verify company data
+        company = login_data["company"]
+        assert company["name"] == "GOLDEN_A", f"Wrong company: {company['name']}"
+        assert company["code"] == "0001"
+        
+        print(f"✓ Login successful")
+        print(f"  User: {user['name']} (owner={user['is_owner']})")
+        print(f"  Company: {company['name']} (code={company['code']})")
+        print(f"  Token: {login_data['token'][:20]}...")
 
 
 class TestGoldenDatasetApiCounts:
