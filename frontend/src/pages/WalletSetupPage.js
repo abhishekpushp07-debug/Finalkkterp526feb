@@ -39,7 +39,7 @@ const WalletSetupPage = () => {
 
   useEffect(() => {
     load();
-    partyAPI.getParties('staff').then(r => setParties(r.data?.parties || [])).catch(() => {});
+    partyAPI.getParties('staff', undefined, 1, 200).then(r => setParties(r.data?.parties || [])).catch(() => {});
   }, []);
 
   const handleSubmit = async (e) => {
