@@ -91,7 +91,7 @@ const KpiCard = React.memo(({ icon: Icon, value, label, sub, pal, onClick, testI
       <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p>
     </div>
   );
-};
+});
 
 const DashboardPage = () => {
   const navigate = useNavigate();
