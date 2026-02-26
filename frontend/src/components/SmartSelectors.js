@@ -537,7 +537,7 @@ export const SmartVehicleSelector = ({
       const params = { search: query, limit: 20 };
       if (vehicleType) params.vehicle_type = vehicleType;
       
-      const res = await axios.get(`${API}/smart/vehicles`, { params });
+      const res = await axios.get(`${API}/masters/smart/vehicles`, { params });
       setVehicles(res.data.vehicles || []);
     } catch (err) {
       console.error('Failed to search vehicles:', err);
