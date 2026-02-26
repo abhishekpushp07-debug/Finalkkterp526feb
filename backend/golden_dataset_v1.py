@@ -257,3 +257,19 @@ EXPECTED_OTHER_EXPENSES_TOTAL_UPDATED = 40250
 # Phase L: Bulk items and parties for pagination stress
 BULK_PARTY_COUNT = 500  # Extra parties to reach 500+
 BULK_ITEM_COUNT = 2000  # Extra items to reach 2000+
+
+# Phase M: Salary Test Data
+# 5 staff, monthly payroll for Jan 2026, payments (partial + full + 0 balance)
+SALARY_STAFF = [
+    {"id": _det_id("staff_1"), "name": "Rajesh Kumar",   "phone": "9100000001", "designation": "Supervisor",  "salary_type": "monthly", "base_salary": 25000, "pf_enabled": True,  "esi_enabled": True,
+     "site_allocations": [{"site_id": _det_id("site_a1"), "allocation_pct": 60}, {"site_id": _det_id("site_a2"), "allocation_pct": 40}]},
+    {"id": _det_id("staff_2"), "name": "Mohan Singh",    "phone": "9100000002", "designation": "Mason",       "salary_type": "monthly", "base_salary": 18000, "pf_enabled": True,  "esi_enabled": False,
+     "site_allocations": [{"site_id": _det_id("site_a1"), "allocation_pct": 100}]},
+    {"id": _det_id("staff_3"), "name": "Suresh Yadav",   "phone": "9100000003", "designation": "Helper",      "salary_type": "daily",   "base_salary": 600,   "pf_enabled": False, "esi_enabled": False,
+     "site_allocations": [{"site_id": _det_id("site_a2"), "allocation_pct": 100}]},
+    {"id": _det_id("staff_4"), "name": "Priya Sharma",   "phone": "9100000004", "designation": "Accountant",  "salary_type": "monthly", "base_salary": 22000, "pf_enabled": True,  "esi_enabled": True,
+     "site_allocations": [{"site_id": _det_id("site_a1"), "allocation_pct": 50}, {"site_id": _det_id("site_a2"), "allocation_pct": 50}]},
+    {"id": _det_id("staff_5"), "name": "Amit Patel",     "phone": "9100000005", "designation": "Electrician", "salary_type": "monthly", "base_salary": 20000, "pf_enabled": False, "esi_enabled": False,
+     "site_allocations": [{"site_id": _det_id("site_a2"), "allocation_pct": 100}]},
+]
+SALARY_MONTHS = ["2026-01"]  # month for payroll run
