@@ -679,23 +679,9 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-async def create_kpi_indexes():
-    """Create compound indexes for KPI query performance."""
-    try:
-        # Most common KPI query pattern: company_id + date_field + site_id
-        await db.challans.create_index([("company_id", 1), ("challan_date", 1), ("site_id", 1)], background=True)
-        await db.bills.create_index([("company_id", 1), ("bill_date", 1), ("site_id", 1)], background=True)
-        await db.payments.create_index([("company_id", 1), ("payment_date", 1), ("site_id", 1)], background=True)
-        await db.expenses.create_index([("company_id", 1), ("expense_date", 1), ("site_id", 1)], background=True)
-        await db.govt_receipts.create_index([("company_id", 1), ("receipt_date", 1), ("site_id", 1)], background=True)
-        # Checked status queries (for checking page + unchecked counts)
-        await db.challans.create_index([("company_id", 1), ("checked_status", 1)], background=True)
-        await db.bills.create_index([("company_id", 1), ("checked_status", 1)], background=True)
-        await db.payments.create_index([("company_id", 1), ("checked_status", 1)], background=True)
-        await db.expenses.create_index([("company_id", 1), ("checked_status", 1)], background=True)
-    except Exception:
-        pass  # Indexes already exist or not critical for startup
+# NOTE: Runtime index creation removed in STEP 8 (TASK B).
+# All indexes managed by tools/create_indexes.py — run separately.
+# See /app/memory/S8B_index_migration_plan.md
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
