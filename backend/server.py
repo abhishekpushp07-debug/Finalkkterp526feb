@@ -266,12 +266,12 @@ async def get_parties(
                 query = {"$and": [filters, cursor_q]}
 
     _db_start = _t.perf_counter()
-    total = await db.parties.count_documents(filters)
-    _qcount += 1; _db_total += (_t.perf_counter() - _db_start)
-
-    _db_start = _t.perf_counter()
-    rows = await db.parties.find(query, {"_id": 0}).sort(build_sort_spec(sort_by, sort_dir)).limit(limit).to_list(limit)
-    _qcount += 1; _db_total += (_t.perf_counter() - _db_start)
+    import asyncio as _aio
+    # STEP 8 FIX: Run count + find in parallel instead of sequential
+    count_coro = db.parties.count_documents(filters)
+    find_coro = db.parties.find(query, {"_id": 0}).sort(build_sort_spec(sort_by, sort_dir)).limit(limit).to_list(limit)
+    total, rows = await _aio.gather(count_coro, find_coro)
+    _qcount += 2; _db_total += (_t.perf_counter() - _db_start)
 
     import json as _json
     resp_bytes = len(_json.dumps(rows, default=str).encode())
