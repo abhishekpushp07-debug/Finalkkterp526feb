@@ -712,6 +712,27 @@ app.add_middleware(
 # All indexes managed by tools/create_indexes.py — run separately.
 # See /app/memory/S8B_index_migration_plan.md
 
+# ── STEP 9A: Pre-warm DB connection pool + query plan cache on startup ──
+@app.on_event("startup")
+async def server_warm():
+    """Pre-warm the DB connection pool and compile common query patterns.
+    Read-only, no side effects. Runs once on process start."""
+    import time as _t
+    t0 = _t.perf_counter()
+    try:
+        # 1) Force open a connection (warms the pool's min connections)
+        await db.command("ping")
+        # 2) Touch collection stats to warm WiredTiger cache metadata
+        for coll in ["challans", "bills", "payments", "expenses", "parties", "items", "sites", "users"]:
+            await db[coll].estimated_document_count()
+        # 3) Run a trivial aggregation on each hot collection to compile query plans
+        for coll in ["challans", "bills", "payments"]:
+            await db[coll].find({"company_id": "__warm__"}, {"_id": 0}).limit(1).to_list(1)
+        ms = (_t.perf_counter() - t0) * 1000
+        logging.getLogger("startup").info(f"WARM|server_warm|{ms:.0f}ms|pool+plans precompiled")
+    except Exception as e:
+        logging.getLogger("startup").warning(f"WARM|server_warm|FAIL|{e}")
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
