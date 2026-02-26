@@ -289,7 +289,7 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
     try {
       const [mappingsRes, itemsRes, unitsRes] = await Promise.all([
         axios.get(`${MASTERS_API}/item-unit-mappings`, { params: { item_id: filterItem || undefined } }),
-        axios.get(`${API}/items`),
+        axios.get(`${API}/items`, { params: { limit: 200 } }),
         axios.get(`${MASTERS_API}/units`)
       ]);
       setMappings(mappingsRes.data.mappings || []);
