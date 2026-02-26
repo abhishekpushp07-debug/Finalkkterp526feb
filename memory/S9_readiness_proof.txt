@@ -1,0 +1,31 @@
+# S9D — Readiness Gate Proof
+
+## Before Warmup
+```
+curl http://localhost:8001/api/readyz
+→ HTTP 503 {"ready":false,"reason":"warming_up"}
+```
+
+## After Warmup (845ms total)
+```
+curl http://localhost:8001/api/readyz
+→ HTTP 200 {"ready":true}
+
+curl http://localhost:8001/api/livez
+→ HTTP 200 {"alive":true}
+```
+
+## Warmup Log
+```
+[WARMUP] Phase 1: Waiting for erp-api health...
+[WARMUP] Phase 2: Warming erp-api (PRIORITY)...
+[WARMUP] erp-api warmup done: 20/20 OK in 389ms
+[WARMUP] erp-api READY (readiness file: /tmp/erp_api_ready)
+[WARMUP] Phase 4: Warming app-api (non-priority)...
+[WARMUP] app-api warmup done: 20/20 OK in 371ms
+[WARMUP] Warmup complete in 845ms
+```
+
+## Order: erp-api first (priority), then app-api
+## Readiness file: /tmp/erp_api_ready
+## Safe: read-only GETs only, no side effects
