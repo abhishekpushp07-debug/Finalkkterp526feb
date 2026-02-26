@@ -52,7 +52,7 @@ export const ResponsiveTable = ({
   const shouldVirtualize = data.length > VIRTUALIZE_THRESHOLD;
   const listHeight = Math.min(data.length * ROW_HEIGHT, Math.max(400, typeof window !== 'undefined' ? window.innerHeight - 280 : 600));
 
-  // Memoized row renderer for virtual list
+  // Memoized row renderer for virtual list (text-only, no React component renderers)
   const VirtualRow = useCallback(({ index, style }) => {
     const row = data[index];
     if (!row) return null;
@@ -69,18 +69,13 @@ export const ResponsiveTable = ({
             style={{ flex: '1 1 0', minWidth: 80, padding: '0 16px', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: col.align === 'right' ? 'right' : 'left' }}
             className={`${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:flex' : ''}`}
           >
-            {getCellValue(row, col)}
-            {ci === 0 && remarkKey && row[remarkKey] && (
-              <div className="flex items-start gap-1 mt-0.5">
-                <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                <span className="text-xs text-slate-500 truncate">{row[remarkKey]}</span>
-              </div>
-            )}
+            {/* Plain text value for virtual rows — avoids lucide-react crash in react-window v2 */}
+            {row[col.key] ?? '-'}
           </div>
         ))}
       </div>
     );
-  }, [data, columns, onRowClick, testIdPrefix, remarkKey, getCellValue]);
+  }, [data, columns, onRowClick, testIdPrefix]);
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden" data-testid={`${testIdPrefix}-container`}>
