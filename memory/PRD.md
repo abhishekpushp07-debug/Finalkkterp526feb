@@ -43,19 +43,17 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - 9 compound DB indexes
 - **Testing: 14/14 PASS**
 
-### STEP 6: UI Shell Polish COMPLETE (2026-02-26)
-- **Lazy-loaded recharts** via React.lazy DashboardCharts — 403KB recharts chunk deferred (Phase 2)
-- **Route prefetch on idle** after login (Ledger, Payments, Bills via requestIdleCallback)
-- **Sidebar hover prefetch** — hovering nav items triggers early chunk download
-- **Memoized KPI cards** (React.memo) — reduced re-render storms
-- **Enhanced gzip compression** via nginx (gzip_comp_level 6, all content types)
-- **Named webpack chunks** (dashboard-charts, ledger, payments, bills) — better browser caching
-- **Feature flags**: ui_shell_v2=ENABLED, kpi_cache=ENABLED
-- **Bundle metrics**:
-  - main.js: 163KB gzip (~140KB brotli) < 250KB budget
-  - dashboard-charts: 2KB wrapper → recharts loads only when charts visible
-  - KPI cards visible without waiting for 403KB recharts chunk
-- **Testing: 14/14 backend + 100% frontend PASS**
+### STEP 7A: Backend Isolation COMPLETE (2026-02-26)
+- **Two runtime services** from same codebase:
+  - erp-api (port 8001, SERVICE_ROLE=ERP_API, pool=20/5)
+  - app-api (port 8002, SERVICE_ROLE=APP_API, pool=8/2)
+- **Routing isolation**: nginx /app-api/* → 8002 with rewrite to /api/*
+- **Client identity**: X-Client (erp/mobile), X-Service (erp-api/app-api), enhanced PERF logs
+- **ERP-only enforcement**: 6 prefix guards (seed, checking, ceo, admin/backups, cache/flush, summary-rebuild) return 403 on app-api
+- **Resource isolation**: Separate DB connection pools per service
+- **Safety-net flag**: client_protect_v1=DISABLED (ready to enable)
+- **Spike test**: ERP p95 unaffected during 10x app flood (0.004s vs 0.031s baseline)
+- **Testing: 19/19 PASS**
 
 ## Test Reports
 - iteration_52-53: Seed center + P0 gates
