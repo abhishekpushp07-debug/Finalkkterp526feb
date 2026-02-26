@@ -1,0 +1,21 @@
+# Phase 0: Existing artifacts for 9G-9N
+# Date: 2026-02-26
+# Status: No prior 9G-9N artifacts exist. Starting fresh.
+
+## STEP 9+ (9A-9F) Freeze Verification
+- Cache-Control: 0 occurrences of 'public' in server.py ✅
+- warmup_v1: ENABLED (frozen) ✅
+- readiness_v1: ENABLED (frozen) ✅
+- observability_v1: ENABLED (frozen) ✅
+- No edits to warmup/readiness/cache header code.
+
+## Existing Related Infrastructure
+- materialization.py: Daily summary materialization engine (for dashboard)
+- report_pipelines.py: Aggregation pipeline module (shadow mode)
+- routers/async_export.py: Existing async export system (items/parties/bills/payments)
+- daily_summary collection: 110 docs (dashboard materialization)
+
+## DB State (Golden Dataset)
+- bills: 11, challans: 6, payments: 5, expenses: 14
+- parties: 520, items: 2026, sites: 45, projects: 2
+- audit_logs: 972, daily_summary: 110, export_jobs: 26
