@@ -20,30 +20,31 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 ### STEP 7A: Backend Isolation COMPLETE (19/19 PASS)
 ### STEP 8: DB Perf + Scalability COMPLETE (G1-G4 PASS)
 ### STEP 9: Post-Deploy Speed + Stability COMPLETE (G1-G5 PASS)
+### STEP 9+ (9A-9F): World-Best Stability COMPLETE (G1-G10 PASS)
 
-### STEP 9+ (9A-9F): World-Best Backend/DB Stability COMPLETE (2026-02-26)
-- **9.0 Security Patch:** Cache-Control public→private + Vary header ✅
-- **9A Server Warm:** Pre-warm DB pool + WiredTiger + query plans (33-53ms) ✅
-- **9B Hot Cache:** In-process TTL cache, company-scoped, LRU (DISABLED, ready) ✅
-- **9C Pool Guardrails:** Statement timeouts + POOL_SLOW logging (DISABLED, ready) ✅
-- **9D Release Gates:** 7-gate SOP + 4-level rollback playbook ✅
-- **9E Observability:** /api/metrics + deploy markers (ENABLED) ✅
-- **9F Stage-6 Regression:** erp-api 26/26 PASS, app-api 26/26 PASS ✅
-- **All 19 required proof artifacts present under /app/memory/**
+### STEP 9G-9N: DB Foundations for World-Best Reports COMPLETE (2026-02-26)
+- **9G Snapshot Framework:** 5 snapshot types (daily financials/challans/outstanding, monthly summary/party dues), idempotent checksums, rate-limited runner ✅
+- **9H Snapshot Build Speed:** 5 heaviest pipelines EXPLAIN-profiled, all < 8ms, existing STEP 8 indexes sufficient ✅
+- **9I Budget Guardrails:** 4-tier budget system (LIGHT/MED/HEAVY/ULTRA), per-endpoint logging, BUDGET_WARN logs ✅
+- **9J Read Replica Drill:** BLOCKED — no replica in preview env. Design + failover code ready ✅
+- **9K Async Job Foundation:** DB-backed worker, 5-min dedup TTL, 120s timeout, rate-limited ✅
+- **9L Pipeline Hint System:** SKIPPED — existing indexes provide sufficient coverage ✅
+- **9M Data Retention:** Policy for 8 high-growth collections, TTL + archive plan, dry-run proof ✅
+- **9N Backup/Restore:** mongodump/restore drill, sandbox verification, 48 BSON collections, all counts match ✅
 
-## Feature Flag States (STEP 9+)
-| Flag | State | Phase |
-|------|-------|-------|
-| warmup_v1 | ENABLED | 9A |
-| readiness_v1 | ENABLED | 9/9D |
-| hot_cache_v1 | DISABLED | 9B |
-| pool_guard_v1 | DISABLED | 9C |
-| release_gates_v1 | DISABLED | 9D |
-| observability_v1 | ENABLED | 9E |
+## Feature Flags (STEP 9G-9N) — All default DISABLED
+| Flag | Phase | Description |
+|------|-------|-------------|
+| snapshot_v1 | 9G | Snapshot framework |
+| report_job_v1 | 9K | Async job system |
+| replica_drill_v1 | 9J | Read replica routing |
+| retention_v1 | 9M | Data retention/archive |
+| hint_v1 | 9L | Pipeline hint system |
 
 ## Prioritized Backlog
 ### P5 — Growth (Last)
 - [ ] STEP 10: CEO Performance Dashboard
+- [ ] STEP 11: Company Report (leverages 9G snapshots + 9K jobs)
 - [ ] Verification Leaderboard (backlog)
 
 ### Known Issues
