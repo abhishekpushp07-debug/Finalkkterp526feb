@@ -160,12 +160,37 @@ async def update_site(site_id: str, request: SiteRequest, user: dict = Depends(r
 # ═══ PARTY ROUTES ═══
 
 @api_router.get("/parties")
-async def get_parties(party_type: Optional[str] = None, status: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def get_parties(
+    party_type: Optional[str] = None,
+    status: Optional[str] = None,
+    search: Optional[str] = None,
+    page: int = 1,
+    limit: int = 50,
+    user: dict = Depends(get_current_user),
+):
+    from feature_flags import flag_enabled
+    MAX_LIMIT = 200
+    limit = min(limit, MAX_LIMIT)
+    if page < 1: page = 1
+
     query = {"company_id": user["company_id"]}
     if party_type: query["party_type"] = party_type
     if status: query["status"] = status
-    parties = await db.parties.find(query, {"_id": 0}).to_list(5000)
-    return {"parties": parties}
+    if search:
+        query["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+
+    total = await db.parties.count_documents(query)
+    skip = (page - 1) * limit
+    parties = await db.parties.find(query, {"_id": 0}).sort("name_lower", 1).skip(skip).limit(limit).to_list(limit)
+    has_more = (skip + len(parties)) < total
+    return {
+        "parties": parties,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "has_more": has_more,
+        "pages": (total + limit - 1) // limit if limit else 1,
+    }
 
 @api_router.get("/parties/{party_id}")
 async def get_party(party_id: str, user: dict = Depends(get_current_user)):
