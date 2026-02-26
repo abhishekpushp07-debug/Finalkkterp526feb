@@ -57,7 +57,7 @@ export const SearchableSelect = ({
           o.label?.toLowerCase().includes(q) || o.subtitle?.toLowerCase().includes(q)
         ).slice(0, 100) : options.slice(0, 100));
       }
-    }, onSearch ? 250 : 50);
+    }, onSearch ? 300 : 50);
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
   }, [query, options, onSearch]);
 

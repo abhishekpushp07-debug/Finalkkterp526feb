@@ -243,7 +243,7 @@ export const SmartSupplierSelector = ({
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (open && search) searchSuppliers(search);
-    }, 200);
+    }, 300);
     return () => clearTimeout(timeout);
   }, [search, open, searchSuppliers]);
 
@@ -401,7 +401,7 @@ export const SmartPartySelector = ({
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (open && search) searchParties(search);
-    }, 200);
+    }, 300);
     return () => clearTimeout(timeout);
   }, [search, open, searchParties]);
 
@@ -549,7 +549,7 @@ export const SmartVehicleSelector = ({
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (open && search) searchVehicles(search);
-    }, 200);
+    }, 300);
     return () => clearTimeout(timeout);
   }, [search, open, searchVehicles]);
 
