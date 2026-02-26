@@ -1,0 +1,7 @@
+=== app-api Stage-6 Regression (STEP 9) ===
+Date: 2026-02-26
+RESULT: 16/16 PASS, 0 FAIL
+
+Includes new endpoints: readyz, livez
+All permitted endpoints return 200.
+checking/pending correctly returns 403 (ERP-only).

@@ -1,0 +1,7 @@
+=== erp-api Stage-6 Regression (STEP 9) ===
+Date: 2026-02-26
+RESULT: 27/27 PASS, 0 FAIL
+
+Includes new endpoints: readyz, livez
+All existing endpoints return 200 with correct data.
+Cache-Control headers present on masters (60s) and kpi/stats (10s).
