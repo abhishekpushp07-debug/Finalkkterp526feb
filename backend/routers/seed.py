@@ -845,6 +845,7 @@ async def get_golden_report(user: dict = Depends(_require_admin_seed)):
         "companies", "users", "projects", "sites", "parties", "items",
         "challans", "bills", "payments", "site_transfers_v2",
         "item_supplier_mappings", "inventory_stock", "expenses",
+        "salary_staff", "salary_slips", "salary_payments",
     ]
     for coll_name in collections:
         counts[coll_name] = await db[coll_name].count_documents({"seed_run_id": SEED_RUN_ID})
