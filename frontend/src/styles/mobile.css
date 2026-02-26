@@ -19,6 +19,7 @@
 @media (max-width: 768px) {
   html, body {
     overflow-x: hidden;
+    overflow-y: auto !important;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
@@ -31,6 +32,16 @@
   /* Safe area insets for notched phones */
   .min-h-screen {
     min-height: 100dvh;
+    overflow-y: auto !important;
+  }
+  
+  /* Ensure all page containers allow scroll */
+  [data-testid*="-page"],
+  main,
+  .page-container {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 }
 
