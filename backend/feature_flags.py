@@ -118,6 +118,7 @@ FLAG_REGISTRY: dict = {
     "RPT_PAYMENT_SUMMARY_MODE":      ("shadow", "RPT-E1 payments/summary: off|shadow|on", "2026-02-26"),
     "RPT_PAYMENTS_BY_TYPE_MODE":     ("shadow", "RPT-E3 payments/by-party-type: off|shadow|on", "2026-02-26"),
     "RPT_DUE_VS_PAID_MODE":          ("shadow", "RPT-E4 payments/due-vs-paid: off|shadow|on", "2026-02-26"),
+    "seed_center":                    ("ENABLED", "Seed Center: Golden Dataset Wizard for staging/regression", "2026-02-28"),
 }
 
 
