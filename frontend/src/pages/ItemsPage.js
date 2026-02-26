@@ -93,7 +93,7 @@ const ItemsPage = () => {
     finally { setSaving(false); }
   };
 
-  const filtered = items.filter(i => !search || i.name.toLowerCase().includes(search.toLowerCase()) || (i.code || '').toLowerCase().includes(search.toLowerCase()));
+  const filtered = items; // Server-side search and filtering
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="items-page">
