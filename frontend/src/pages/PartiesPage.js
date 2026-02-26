@@ -192,8 +192,6 @@ const PartiesPage = () => {
     }
   };
 
-  const filteredParties = parties; // Server-side search now handles filtering
-
   const partyTypes = [
     { value: 'supplier', label: 'Suppliers', icon: Truck },
     { value: 'subcontractor', label: 'Subcontractors', icon: Building2 },
