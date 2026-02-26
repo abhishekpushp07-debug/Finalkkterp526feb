@@ -43,6 +43,13 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - 9 compound DB indexes
 - **Testing: 14/14 PASS**
 
+### WEB6P: Web Frontend Request Polish COMPLETE (2026-02-26)
+- All 65+ frontend files migrated from raw axios to managed API client
+- requestManager.js: Max 4 concurrent, FIFO queue, write priority, GET dedupe, cancel groups
+- managedAxios.js: Drop-in axios replacement routing through requestManager
+- api.js: Centralized API layer fully migrated
+- **Testing: 10/10 PASS (iteration_61)**
+
 ### STEP 7A: Backend Isolation COMPLETE (2026-02-26)
 - **Two runtime services** from same codebase:
   - erp-api (port 8001, SERVICE_ROLE=ERP_API, pool=20/5)
@@ -63,6 +70,8 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - iteration_57: STEP 4 Verification UX (12/12 PASS)
 - iteration_58: STEP 5 KPI Fast Path (14/14 PASS)
 - iteration_59: STEP 6 UI Shell Polish (14/14 + 100% frontend PASS)
+- iteration_60: STEP 7A Backend Isolation (19/19 PASS)
+- iteration_61: WEB6P Web Frontend Request Polish (10/10 PASS)
 
 ## Prioritized Backlog
 
@@ -72,11 +81,13 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 ### P2 — Performance Polish (ALL DONE)
 - [x] STEP 5: KPI Fast Path
 - [x] STEP 6: UI Shell Polish
+- [x] WEB6P: Web Frontend Request Polish (managed API client, concurrency limiter, dedupe)
 - [x] STEP 7 Prep: API Inventory & Classification (567 endpoints mapped)
 - [ ] STEP 7: DB EXPLAIN + Indexes (partially done — compound indexes added in STEP 5)
 
 ### P3/P4 — Hardening & Operability
-- [ ] STEP 7A/7B: ERP+App Isolation (canonical endpoint map ready)
+- [x] STEP 7A: Backend Isolation (erp-api + app-api, two services)
+- [ ] STEP 7B: App Isolation (mobile app frontend isolation)
 - [ ] STEP 8: Reliability + Crash Proofing
 - [ ] STEP 9: Release SOP documentation
 
