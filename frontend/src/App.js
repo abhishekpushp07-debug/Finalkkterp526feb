@@ -356,6 +356,7 @@ function AppRoutes() {
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />
         <Route path="settings/mappings" element={<PermissionGate permission="master_item"><MappingsPage /></PermissionGate>} />
         <Route path="settings/backups" element={<BackupPage />} />
+        <Route path="settings/seed-center" element={<SeedCenterPage />} />
         <Route path="work-programme" element={<WP_OverviewPage />} />
         <Route path="work-programme/matrix/:siteId" element={<WP_MatrixPage />} />
         <Route path="work-programme/stage/:stageId" element={<WP_StageDetailPage />} />
