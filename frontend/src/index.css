@@ -6,55 +6,80 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── GLOBAL PERFORMANCE + BUTTER-SMOOTH SCROLL ───────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════════
+   BUTTER-SMOOTH SCROLL + INSTANT UI PERFORMANCE
+   Applied to ALL pages globally
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Base HTML/Body - Maximum smoothness */
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html, body {
   -webkit-overflow-scrolling: touch;
   touch-action: manipulation;
   overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
 }
 
-/* Prevent horizontal scroll flash on page transitions */
 body { 
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-/* ── GPU-ACCELERATED SCROLL for all scrollable containers ────────────── */
+/* GPU Acceleration for ALL elements */
 * {
   -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
 }
 
+/* Smooth scroll containers - GPU accelerated */
 [style*="overflow"],
 .overflow-auto,
 .overflow-y-auto,
-.overflow-scroll {
+.overflow-x-auto,
+.overflow-scroll,
+main,
+[data-testid*="page"],
+[data-testid*="modal"],
+[data-testid*="list"],
+[data-testid*="table"] {
   -webkit-overflow-scrolling: touch;
   will-change: scroll-position;
   transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
-/* ── Prevent janky repaints during scroll ──────────────────────────────── */
+/* Prevent scroll jank on all page containers */
 .min-h-screen,
-[data-testid*="page"],
-[data-testid*="modal"] {
+.-m-4,
+.-m-6,
+[class*="Page"],
+[class*="page"] {
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
+  perspective: 1000px;
 }
 
-/* Page content fade-in — removes "pop-in" on lazy load */
+/* Instant page transitions - no pop-in */
 main > div > * {
-  animation: pageFadeIn 0.15s ease-out;
+  animation: pageFadeIn 0.12s ease-out;
 }
 
 @keyframes pageFadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+/* Shimmer animation for skeletons */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 /* Content visibility — GPU-hint for long lists */
