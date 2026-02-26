@@ -231,7 +231,7 @@ export const SmartSupplierSelector = ({
       if (itemId) params.item_id = itemId;
       if (siteId) params.site_id = siteId;
       
-      const res = await axios.get(`${API}/smart/suppliers`, { params });
+      const res = await axios.get(`${API}/masters/smart/suppliers`, { params });
       setSuppliers(res.data.suppliers || []);
     } catch (err) {
       console.error('Failed to search suppliers:', err);
