@@ -273,6 +273,26 @@ const PartiesPage = () => {
               })}
             </div>
           )}
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '16px 0' }} data-testid="parties-pagination">
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                data-testid="parties-prev-page"
+                style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, borderRadius: 8, border: '1px solid #e2e8f0', background: page <= 1 ? '#f1f5f9' : '#fff', color: page <= 1 ? '#94a3b8' : '#334155', cursor: page <= 1 ? 'default' : 'pointer' }}
+              >Prev</button>
+              <span style={{ fontSize: 12, color: '#64748b' }} data-testid="parties-page-info">
+                Page {page} of {totalPages} ({totalCount} total)
+              </span>
+              <button
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={!hasMore}
+                data-testid="parties-next-page"
+                style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, borderRadius: 8, border: '1px solid #e2e8f0', background: !hasMore ? '#f1f5f9' : '#fff', color: !hasMore ? '#94a3b8' : '#334155', cursor: !hasMore ? 'default' : 'pointer' }}
+              >Next</button>
+            </div>
+          )}
           </div>
         </FloatCard>
       </Tabs>
