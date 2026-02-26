@@ -460,6 +460,16 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     if req.amount > slip.get("balance", 0) + 0.01:
         raise HTTPException(400, f"Amount {req.amount} exceeds balance {slip.get('balance', 0)}")
 
+    # Duplicate payment prevention: check if same slip+amount was paid in last 2 minutes
+    from datetime import timedelta
+    two_min_ago = (datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat()
+    recent_dup = await db.salary_payments.find_one({
+        "company_id": cid, "slip_id": req.slip_id, "amount": req.amount,
+        "created_at": {"$gte": two_min_ago},
+    }, {"_id": 0, "id": 1, "pay_no": 1})
+    if recent_dup:
+        raise HTTPException(409, f"Duplicate payment detected. Payment {recent_dup.get('pay_no')} for same amount was created <2 min ago.")
+
     pay_no = await get_next_number(cid, "salary_payment", "SPAY")
     payment = {
         "id": str(uuid.uuid4()), "company_id": cid,
