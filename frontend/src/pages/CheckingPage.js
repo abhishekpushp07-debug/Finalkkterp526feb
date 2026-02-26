@@ -407,8 +407,10 @@ const CheckingPage = () => {
   const [dateFrom,        setDateFrom]         = useState('');
   const [dateTo,          setDateTo]           = useState('');
   const [showAdvanced,    setShowAdvanced]     = useState(false);
-  const [activeEntry,     setActiveEntry]      = useState(null); // Issue 2: popup-controlled
+  const [activeEntry,     setActiveEntry]      = useState(null);
   const [viewMode,        setViewMode]         = useState('all'); // 'all' | 'flagged'
+  // Page session ID — persists within the same page lifecycle, resets on refresh
+  const pageSessionRef = useRef(crypto.randomUUID ? crypto.randomUUID() : `ps-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadEntries(); }, [moduleFilter]);
