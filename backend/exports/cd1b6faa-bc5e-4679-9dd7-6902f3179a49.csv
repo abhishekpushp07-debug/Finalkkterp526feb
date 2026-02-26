@@ -1,0 +1,5 @@
+﻿Payment No,Date,Party,Site,Amount,Mode,Reference,Remarks
+GPAY/004,2026-02-14,Ambuja Cement Agency,SITE_A1 (Civil),48656,Bank,NEFT-003,Full settlement to Ambuja (opening 50k + bills - pay1)
+GPAY/003,2026-02-12,Krishna Electricals,SITE_A2 (Finishing),15000,Bank,NEFT-002,Payment to Krishna Electricals
+GPAY/002,2026-02-09,Tata Steel Distributor,SITE_A1 (Civil),20000,Cash,,Cash payment to Tata Steel
+GPAY/001,2026-02-06,Ambuja Cement Agency,SITE_A1 (Civil),30000,Bank,NEFT-001,Partial payment to Ambuja
