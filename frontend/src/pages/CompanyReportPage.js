@@ -2128,7 +2128,7 @@ const CompanyReportPage = () => {
                     borderRadius: 12,
                   }}>
                     <button
-                      onClick={selectAll}
+                      onClick={() => setFilterSites([])}
                       style={{
                         fontSize: 10, fontWeight: 800, padding: '6px 12px',
                         borderRadius: 8, border: '1px solid rgba(255,255,255,0.4)',
