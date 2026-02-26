@@ -667,6 +667,7 @@ const CheckingPage = () => {
           entry={activeEntry}
           onClose={() => setActiveEntry(null)}
           onVerified={() => { setActiveEntry(null); loadEntries(); }}
+          pageSessionId={pageSessionRef.current}
         />
       )}
 
