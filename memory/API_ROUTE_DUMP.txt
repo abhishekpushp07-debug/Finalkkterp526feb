@@ -1,0 +1,572 @@
+# API ROUTE DUMP — Generated from FastAPI OpenAPI spec
+# Source: curl http://localhost:8001/openapi.json | python3 parse_routes.py
+# Total endpoints: 567
+# Generated at: 2026-02-26T18:32Z
+
+GET    /api/                                                        tags=[]  params=[-]  summary=Root
+GET    /api/admin/backups                                           tags=['Backup & Restore']  params=[-]  summary=List Backups
+POST   /api/admin/backups/cleanup                                   tags=['Backup & Restore']  params=[-]  summary=Run Cleanup
+POST   /api/admin/backups/restore                                   tags=['Backup & Restore']  params=[-]  summary=Restore Backup
+POST   /api/admin/backups/restore-yesterday                         tags=['Backup & Restore']  params=[-]  summary=Restore Yesterday
+POST   /api/admin/backups/run                                       tags=['Backup & Restore']  params=[-]  summary=Run Backup Now
+POST   /api/admin/backups/wipe                                      tags=['Backup & Restore']  params=[-]  summary=Production Wipe
+GET    /api/admin/feature-flags                                     tags=[]  params=[-]  summary=Get Feature Flags
+GET    /api/admin/summary-health                                    tags=['Admin Summary']  params=[date]  summary=Summary Health
+POST   /api/admin/summary-rebuild                                   tags=['Admin Summary']  params=[days]  summary=Trigger Rebuild
+GET    /api/async-export/download/{job_id}                          tags=['Async Export']  params=[job_id]  summary=Download Export
+GET    /api/async-export/status/{job_id}                            tags=['Async Export']  params=[job_id]  summary=Get Export Status
+POST   /api/async-export/{export_type}                              tags=['Async Export']  params=[export_type]  summary=Start Export
+GET    /api/audit-logs                                              tags=['Finance']  params=[entity_type, entity_id, user_id, from_date, to_date, page, limit]  summary=Get Audit Logs
+POST   /api/auth/login                                              tags=['Auth']  params=[-]  summary=Login
+GET    /api/auth/me                                                 tags=['Auth']  params=[-]  summary=Get Me
+POST   /api/auth/refresh                                            tags=['Auth']  params=[-]  summary=Refresh Token
+POST   /api/auth/signup/company                                     tags=['Auth']  params=[-]  summary=Signup Company
+POST   /api/auth/signup/employee                                    tags=['Auth']  params=[-]  summary=Signup Employee
+GET    /api/bank-accounts                                           tags=[]  params=[-]  summary=Get Bank Accounts
+POST   /api/bank-accounts                                           tags=[]  params=[-]  summary=Create Bank Account
+PUT    /api/bank-accounts/{account_id}                              tags=[]  params=[account_id]  summary=Update Bank Account
+GET    /api/bg                                                      tags=[]  params=[-]  summary=Bg Alias
+GET    /api/bills                                                   tags=['Transactions']  params=[site_id, party_id, bill_type, checked_status, from_date, to_date, page, limit, cursor_date, cursor_id]  summary=Get Bills
+POST   /api/bills                                                   tags=['Transactions']  params=[-]  summary=Create Bill
+GET    /api/bills/{bill_id}                                         tags=['Transactions']  params=[bill_id]  summary=Get Bill
+PUT    /api/bills/{bill_id}                                         tags=['Transactions']  params=[bill_id]  summary=Update Bill
+GET    /api/budget/categories                                       tags=['Budget']  params=[-]  summary=List Categories
+POST   /api/budget/categories                                       tags=['Budget']  params=[-]  summary=Add Custom Category
+GET    /api/budget/monthly                                          tags=['Budget']  params=[month]  summary=Get Monthly Budget
+PATCH  /api/budget/monthly/{budget_id}                              tags=['Budget']  params=[budget_id]  summary=Update Monthly Budget
+POST   /api/budget/recalculate                                      tags=['Budget']  params=[month]  summary=Recalculate Auto
+POST   /api/cache/flush                                             tags=[]  params=[-]  summary=Cache Flush
+GET    /api/cache/stats                                             tags=[]  params=[-]  summary=Cache Stats
+GET    /api/ceo/alerts                                              tags=['CEO Control Center']  params=[severity, limit]  summary=Ceo Alerts
+GET    /api/ceo/audit-log                                           tags=['CEO Control Center']  params=[company_id, limit]  summary=Ceo Audit Log
+GET    /api/ceo/broadcasts                                          tags=['CEO Control Center']  params=[limit]  summary=Ceo List Broadcasts
+POST   /api/ceo/broadcasts                                          tags=['CEO Control Center']  params=[-]  summary=Ceo Create Broadcast
+GET    /api/ceo/broadcasts/inbox/{company_id}                       tags=['CEO Control Center']  params=[company_id]  summary=Ceo Broadcast Inbox
+DELETE /api/ceo/broadcasts/{broadcast_id}                           tags=['CEO Control Center']  params=[broadcast_id]  summary=Ceo Delete Broadcast
+GET    /api/ceo/companies                                           tags=['CEO Control Center']  params=[search, health_min, health_max, inactive_days, active_within_days, outstanding_min, outstanding_max, module_filter, created_after, created_before, sort_by, sort_order, status_filter, cursor_id, limit]  summary=Ceo Companies
+PATCH  /api/ceo/company/{company_id}                                tags=['CEO Control Center']  params=[company_id]  summary=Ceo Update Company
+GET    /api/ceo/company/{company_id}/activity                       tags=['CEO Control Center']  params=[company_id, limit]  summary=Ceo Company Activity
+POST   /api/ceo/company/{company_id}/archive                        tags=['CEO Control Center']  params=[company_id]  summary=Ceo Archive Company
+GET    /api/ceo/company/{company_id}/audit-log                      tags=['CEO Control Center']  params=[company_id, limit]  summary=Ceo Company Audit Log
+GET    /api/ceo/company/{company_id}/bills                          tags=['CEO Control Center']  params=[company_id, from_date, to_date, limit, cursor_date, cursor_id]  summary=Ceo Company Bills
+GET    /api/ceo/company/{company_id}/challans                       tags=['CEO Control Center']  params=[company_id, from_date, to_date, limit]  summary=Ceo Company Challans
+POST   /api/ceo/company/{company_id}/delete                         tags=['CEO Control Center']  params=[company_id]  summary=Ceo Delete Company
+POST   /api/ceo/company/{company_id}/disable                        tags=['CEO Control Center']  params=[company_id]  summary=Ceo Disable Company
+POST   /api/ceo/company/{company_id}/enable                         tags=['CEO Control Center']  params=[company_id]  summary=Ceo Enable Company
+GET    /api/ceo/company/{company_id}/expenses                       tags=['CEO Control Center']  params=[company_id, from_date, to_date, limit]  summary=Ceo Company Expenses
+GET    /api/ceo/company/{company_id}/export/bills                   tags=['CEO Control Center']  params=[company_id, from_date, to_date]  summary=Ceo Export Bills
+GET    /api/ceo/company/{company_id}/govt-receipts                  tags=['CEO Control Center']  params=[company_id, from_date, to_date, limit]  summary=Ceo Company Govt Receipts
+GET    /api/ceo/company/{company_id}/kpis                           tags=['CEO Control Center']  params=[company_id, from_date, to_date]  summary=Ceo Company Kpis
+GET    /api/ceo/company/{company_id}/payments                       tags=['CEO Control Center']  params=[company_id, from_date, to_date, limit]  summary=Ceo Company Payments
+POST   /api/ceo/company/{company_id}/revoke-sessions                tags=['CEO Control Center']  params=[company_id]  summary=Ceo Revoke Sessions
+GET    /api/ceo/overview                                            tags=['CEO Control Center']  params=[from_date, to_date, segment]  summary=Ceo Overview
+GET    /api/ceo/reports/feature-flags                               tags=['CEO Control Center']  params=[-]  summary=Ceo Feature Flags
+GET    /api/ceo/reports/shadow-metrics                              tags=['CEO Control Center']  params=[-]  summary=Ceo Shadow Metrics
+GET    /api/ceo/support/stats                                       tags=['Support Tickets']  params=[-]  summary=Ceo Support Stats
+GET    /api/ceo/support/tickets                                     tags=['Support Tickets']  params=[company_id, status, priority, category, limit]  summary=Ceo List All Tickets
+GET    /api/ceo/support/tickets/{ticket_id}                         tags=['Support Tickets']  params=[ticket_id]  summary=Ceo Get Ticket
+PATCH  /api/ceo/support/tickets/{ticket_id}                         tags=['Support Tickets']  params=[ticket_id]  summary=Ceo Update Ticket
+POST   /api/ceo/support/tickets/{ticket_id}/reply                   tags=['Support Tickets']  params=[ticket_id]  summary=Ceo Reply To Ticket
+GET    /api/challans                                                tags=['Transactions']  params=[site_id, party_id, status, checked_status, from_date, to_date, page, limit, cursor_date, cursor_id]  summary=Get Challans
+POST   /api/challans                                                tags=['Transactions']  params=[-]  summary=Create Challan
+GET    /api/challans/{challan_id}                                   tags=['Transactions']  params=[challan_id]  summary=Get Challan
+PUT    /api/challans/{challan_id}                                   tags=['Transactions']  params=[challan_id]  summary=Update Challan
+POST   /api/challans/{challan_id}/approve                           tags=['Transactions']  params=[challan_id]  summary=Approve Challan
+POST   /api/challans/{challan_id}/convert-to-bill                   tags=['Transactions']  params=[challan_id]  summary=Convert Challan To Bill
+GET    /api/checking/audit                                          tags=['Transactions']  params=[module, entity_id, limit]  summary=Get Verification Audit
+GET    /api/checking/pending                                        tags=['Transactions']  params=[module]  summary=Get Pending Entries
+POST   /api/checking/{module}/{entry_id}/open                       tags=['Transactions']  params=[module, entry_id]  summary=Open Entry For Review
+POST   /api/checking/{module}/{entry_id}/verify                     tags=['Transactions']  params=[module, entry_id]  summary=Verify Entry
+GET    /api/dashboard                                               tags=[]  params=[-]  summary=Dashboard Alias
+GET    /api/dashboard/analytics                                     tags=['Dashboard']  params=[site_ids, from_date, to_date, party_types, bill_types, checked_status]  summary=Get Dashboard Analytics
+GET    /api/dashboard/recent-activity                               tags=['Dashboard']  params=[limit]  summary=Get Recent Activity
+GET    /api/dashboard/stats                                         tags=['Dashboard']  params=[site_ids, from_date, to_date]  summary=Get Dashboard Stats
+GET    /api/designations                                            tags=['Auth']  params=[-]  summary=Get Designations
+POST   /api/designations                                            tags=['Auth']  params=[-]  summary=Create Designation
+PUT    /api/designations/{designation_id}                           tags=['Auth']  params=[designation_id]  summary=Update Designation
+GET    /api/detailed-reports/bills                                  tags=['Detailed Reports']  params=[sites, party_ids, bill_types, checked, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Bills
+GET    /api/detailed-reports/catalog                                tags=['Detailed Reports']  params=[-]  summary=Detailed Catalog
+GET    /api/detailed-reports/challans                               tags=['Detailed Reports']  params=[sites, party_ids, challan_types, challan_status, checked, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Challans
+GET    /api/detailed-reports/fd-bg                                  tags=['Detailed Reports']  params=[instrument_type, statuses, sites, date_from, date_to, keyword, page, limit]  summary=Detailed Fd Bg
+GET    /api/detailed-reports/filter-options/expense-categories      tags=['Detailed Reports']  params=[-]  summary=Expense Categories Options
+GET    /api/detailed-reports/filter-options/income-sources          tags=['Detailed Reports']  params=[-]  summary=Income Source Options
+GET    /api/detailed-reports/filter-options/items                   tags=['Detailed Reports']  params=[-]  summary=Item Options
+GET    /api/detailed-reports/filter-options/party-types             tags=['Detailed Reports']  params=[party_type]  summary=Party Type Options
+GET    /api/detailed-reports/filter-options/roznamcha-categories    tags=['Detailed Reports']  params=[-]  summary=Roznamcha Categories
+GET    /api/detailed-reports/filter-options/staff                   tags=['Detailed Reports']  params=[-]  summary=Staff Options
+GET    /api/detailed-reports/inventory-transactions                 tags=['Detailed Reports']  params=[sites, item_ids, txn_types, date_from, date_to, keyword, page, limit]  summary=Detailed Inventory Transactions
+GET    /api/detailed-reports/loans                                  tags=['Detailed Reports']  params=[loan_ids, statuses, txn_type, date_from, date_to, keyword, page, limit]  summary=Detailed Loans
+GET    /api/detailed-reports/other-income                           tags=['Detailed Reports']  params=[sites, income_sources, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Other Income
+GET    /api/detailed-reports/p2-deals                               tags=['Detailed Reports']  params=[sites, party_ids, statuses, txn_type, date_from, date_to, keyword, page, limit]  summary=Detailed P2 Deals
+GET    /api/detailed-reports/payments                               tags=['Detailed Reports']  params=[sites, party_ids, party_types, payment_modes, checked, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Payments
+GET    /api/detailed-reports/receipts                               tags=['Detailed Reports']  params=[sites, checked, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Receipts
+GET    /api/detailed-reports/roznamcha                              tags=['Detailed Reports']  params=[sites, categories, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Roznamcha
+GET    /api/detailed-reports/salary-payments                        tags=['Detailed Reports']  params=[staff_ids, month, payment_modes, date_from, date_to, keyword, page, limit]  summary=Detailed Salary Payments
+GET    /api/detailed-reports/site-transfers                         tags=['Detailed Reports']  params=[source_sites, dest_sites, any_sites, statuses, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Site Transfers
+GET    /api/detailed-reports/total-expense                          tags=['Detailed Reports']  params=[sites, expense_types, date_from, date_to, amount_min, amount_max, keyword, page, limit]  summary=Detailed Total Expense
+GET    /api/docs/api-reference                                      tags=[]  params=[-]  summary=Get Api Reference
+GET    /api/docs/app-guide                                          tags=[]  params=[-]  summary=Get App Guide
+GET    /api/docs/wp-guide                                           tags=[]  params=[-]  summary=Get Wp Guide
+GET    /api/docs/wp-readonly-reference                              tags=[]  params=[-]  summary=Get Wp Readonly Reference
+GET    /api/docs/wp-samples                                         tags=[]  params=[-]  summary=Get Wp Samples
+GET    /api/expense-reports/budget-vs-actual                        tags=['Expense Reports']  params=[-]  summary=Expense Budget
+GET    /api/expense-reports/by-category                             tags=['Expense Reports']  params=[sites, date_from, date_to, checked]  summary=Expense By Category
+GET    /api/expense-reports/by-party                                tags=['Expense Reports']  params=[sites, date_from, date_to]  summary=Expense By Party
+GET    /api/expense-reports/by-site                                 tags=['Expense Reports']  params=[date_from, date_to, checked]  summary=Expense By Site
+GET    /api/expense-reports/cash-vs-accrual                         tags=['Expense Reports']  params=[sites, date_from, date_to, checked]  summary=Expense Cash Vs Accrual
+GET    /api/expense-reports/catalog                                 tags=['Expense Reports']  params=[-]  summary=Expense Report Catalog
+GET    /api/expense-reports/checking-status                         tags=['Expense Reports']  params=[sites, date_from, date_to]  summary=Expense Checking
+GET    /api/expense-reports/daily                                   tags=['Expense Reports']  params=[sites, date_from, date_to]  summary=Expense Daily
+GET    /api/expense-reports/monthly-trend                           tags=['Expense Reports']  params=[sites, date_from, date_to]  summary=Expense Monthly Trend
+GET    /api/expense-reports/summary                                 tags=['Expense Reports']  params=[sites, date_from, date_to, checked]  summary=Expense Summary
+GET    /api/expense-reports/top-expenses                            tags=['Expense Reports']  params=[sites, date_from, date_to, limit]  summary=Top Expenses
+GET    /api/expenses                                                tags=['Transactions']  params=[site_id, category, checked_status, from_date, to_date, page, limit]  summary=Get Expenses
+POST   /api/expenses                                                tags=['Transactions']  params=[-]  summary=Create Expense
+GET    /api/expenses/{expense_id}                                   tags=['Transactions']  params=[expense_id]  summary=Get Expense
+PUT    /api/expenses/{expense_id}                                   tags=['Transactions']  params=[expense_id]  summary=Update Expense
+POST   /api/export/report                                           tags=['Export']  params=[-]  summary=Export Report
+GET    /api/fd                                                      tags=[]  params=[-]  summary=Fd Alias
+GET    /api/fd-bg-reports/bg-charges                                tags=['FD & BG Reports']  params=[site_ids, date_from, date_to]  summary=Bg Charges Register
+GET    /api/fd-bg-reports/bg-summary                                tags=['FD & BG Reports']  params=[site_ids, bank_ids, status, date_from, date_to]  summary=Bg Summary
+GET    /api/fd-bg-reports/catalog                                   tags=['FD & BG Reports']  params=[-]  summary=Fd Bg Catalog
+GET    /api/fd-bg-reports/fd-bg-linked                              tags=['FD & BG Reports']  params=[site_ids]  summary=Fd Bg Linked
+GET    /api/fd-bg-reports/fd-ledger                                 tags=['FD & BG Reports']  params=[site_ids, date_from, date_to]  summary=Fd Ledger
+GET    /api/fd-bg-reports/fd-maturity                               tags=['FD & BG Reports']  params=[site_ids, date_from, date_to]  summary=Fd Maturity
+GET    /api/fd-bg-reports/fd-summary                                tags=['FD & BG Reports']  params=[site_ids, bank_ids, status, date_from, date_to]  summary=Fd Summary
+GET    /api/fd-bg/bg                                                tags=['FD & BG']  params=[site_id, status, bank_account_id, linked_fd_id, date_from, date_to]  summary=List Bgs
+POST   /api/fd-bg/bg                                                tags=['FD & BG']  params=[-]  summary=Create Bg
+GET    /api/fd-bg/bg/{bg_id}                                        tags=['FD & BG']  params=[bg_id]  summary=Get Bg
+GET    /api/fd-bg/bg/{bg_id}/charges                                tags=['FD & BG']  params=[bg_id]  summary=List Bg Charges
+POST   /api/fd-bg/bg/{bg_id}/charges                                tags=['FD & BG']  params=[bg_id]  summary=Add Bg Charge
+POST   /api/fd-bg/bg/{bg_id}/close                                  tags=['FD & BG']  params=[bg_id]  summary=Close Bg
+GET    /api/fd-bg/fd                                                tags=['FD & BG']  params=[site_id, status, bank_account_id, date_from, date_to]  summary=List Fds
+POST   /api/fd-bg/fd                                                tags=['FD & BG']  params=[-]  summary=Create Fd
+GET    /api/fd-bg/fd/{fd_id}                                        tags=['FD & BG']  params=[fd_id]  summary=Get Fd
+POST   /api/fd-bg/fd/{fd_id}/close                                  tags=['FD & BG']  params=[fd_id]  summary=Close Fd
+GET    /api/files/{company_id}/{filename}                           tags=['Uploads']  params=[company_id, filename]  summary=Serve File
+GET    /api/govt-receipts                                           tags=['Transactions']  params=[site_id, checked_status, from_date, to_date, page, limit]  summary=Get Govt Receipts
+POST   /api/govt-receipts                                           tags=['Transactions']  params=[-]  summary=Create Govt Receipt
+GET    /api/govt-receipts/{receipt_id}                              tags=['Transactions']  params=[receipt_id]  summary=Get Govt Receipt
+GET    /api/health                                                  tags=[]  params=[-]  summary=Health Check
+GET    /api/inventory-reports/by-item                               tags=['Inventory Reports']  params=[sites]  summary=Stock By Item
+GET    /api/inventory-reports/by-site                               tags=['Inventory Reports']  params=[items]  summary=Stock By Site
+GET    /api/inventory-reports/catalog                               tags=['Inventory Reports']  params=[-]  summary=Inventory Report Catalog
+GET    /api/inventory-reports/consumption                           tags=['Inventory Reports']  params=[sites, date_from, date_to]  summary=Consumption Analysis
+GET    /api/inventory-reports/dead-stock                            tags=['Inventory Reports']  params=[sites, days]  summary=Dead Stock
+GET    /api/inventory-reports/low-stock                             tags=['Inventory Reports']  params=[sites]  summary=Low Stock Alert
+GET    /api/inventory-reports/movement                              tags=['Inventory Reports']  params=[sites, txn_types, date_from, date_to]  summary=Stock Movement
+GET    /api/inventory-reports/rate-history                          tags=['Inventory Reports']  params=[items, parties, date_from, date_to]  summary=Rate History
+GET    /api/inventory-reports/supplier-purchase                     tags=['Inventory Reports']  params=[sites, parties, date_from, date_to]  summary=Supplier Purchase
+GET    /api/inventory-reports/transfers                             tags=['Inventory Reports']  params=[date_from, date_to]  summary=Transfer Summary
+GET    /api/inventory-reports/valuation                             tags=['Inventory Reports']  params=[sites, items]  summary=Stock Valuation
+POST   /api/inventory/adjustment                                    tags=['Inventory']  params=[-]  summary=Create Adjustment
+POST   /api/inventory/consumption                                   tags=['Inventory']  params=[-]  summary=Create Consumption
+GET    /api/inventory/dashboard                                     tags=['Inventory']  params=[site_id]  summary=Inventory Dashboard
+POST   /api/inventory/grn                                           tags=['Inventory']  params=[-]  summary=Create Grn
+GET    /api/inventory/items-company                                 tags=['Inventory']  params=[search, site_ids]  summary=Items Company
+GET    /api/inventory/reports/movement                              tags=['Inventory']  params=[site_id, from_date, to_date]  summary=Inventory Movement
+GET    /api/inventory/reports/valuation                             tags=['Inventory']  params=[site_id]  summary=Inventory Valuation
+GET    /api/inventory/stock                                         tags=['Inventory']  params=[site_id, item_id, category, low_stock_only]  summary=Get Inventory Stock
+GET    /api/inventory/stock-ledger-multi                            tags=['Inventory']  params=[item_ids, site_id, from_date, to_date, txn_type]  summary=Get Stock Ledger Multi
+PUT    /api/inventory/stock/{stock_id}/reorder                      tags=['Inventory']  params=[stock_id, min_stock, reorder_level]  summary=Set Reorder Level
+GET    /api/inventory/transactions                                  tags=['Inventory']  params=[site_id, txn_type, checked_status, from_date, to_date, page, limit]  summary=Get Stock Transactions
+POST   /api/inventory/transfer                                      tags=['Inventory']  params=[-]  summary=Create Transfer
+POST   /api/inventory/transfer/{transfer_id}/approve                tags=['Inventory']  params=[transfer_id]  summary=Approve Transfer
+GET    /api/inventory/transfers                                     tags=['Inventory']  params=[status]  summary=Get Transfers
+GET    /api/items                                                   tags=[]  params=[category, search, limit, cursor, sort_by, sort_dir]  summary=Get Items
+POST   /api/items                                                   tags=[]  params=[-]  summary=Create Item
+PUT    /api/items/{item_id}                                         tags=[]  params=[item_id]  summary=Update Item
+GET    /api/kpi/pack                                                tags=['KPI']  params=[site_ids, from_date, to_date]  summary=Get Kpi Pack
+GET    /api/ledgers/{party_id}                                      tags=['Transactions']  params=[party_id, from_date, to_date, site_ids, include_links]  summary=Get Party Ledger
+GET    /api/ledgers/{party_id}/export/{fmt}                         tags=['Transactions']  params=[party_id, fmt, from_date, to_date, site_ids]  summary=Export Party Ledger
+GET    /api/loans                                                   tags=['Finance']  params=[status]  summary=Get Loans
+POST   /api/loans                                                   tags=['Finance']  params=[-]  summary=Create Loan
+GET    /api/loans-v2                                                tags=['Loans']  params=[status, lender_type, date_from, date_to]  summary=List Loans
+POST   /api/loans-v2                                                tags=['Loans']  params=[-]  summary=Create Loan
+GET    /api/loans-v2/lenders                                        tags=['Loans']  params=[-]  summary=Get Lenders
+GET    /api/loans-v2/pnl-interest                                   tags=['Loans']  params=[date_from, date_to]  summary=Pnl Interest
+GET    /api/loans-v2/{loan_id}                                      tags=['Loans']  params=[loan_id]  summary=Get Loan
+PUT    /api/loans-v2/{loan_id}                                      tags=['Loans']  params=[loan_id]  summary=Update Loan
+GET    /api/loans-v2/{loan_id}/audit                                tags=['Loans']  params=[loan_id]  summary=Get Audit
+GET    /api/loans-v2/{loan_id}/disbursements                        tags=['Loans']  params=[loan_id]  summary=Get Disbursements
+POST   /api/loans-v2/{loan_id}/disbursements                        tags=['Loans']  params=[loan_id]  summary=Add Disbursement
+GET    /api/loans-v2/{loan_id}/payments                             tags=['Loans']  params=[loan_id]  summary=Get Payments
+POST   /api/loans-v2/{loan_id}/payments                             tags=['Loans']  params=[loan_id]  summary=Add Payment
+GET    /api/loans-v2/{loan_id}/schedule                             tags=['Loans']  params=[loan_id, status, period, date_from, date_to]  summary=Get Schedule
+PATCH  /api/loans-v2/{loan_id}/schedule/{schedule_id}               tags=['Loans']  params=[loan_id, schedule_id]  summary=Override Interest
+GET    /api/loans/{loan_id}/interest-entries                        tags=['Finance']  params=[loan_id]  summary=Get Interest Entries
+POST   /api/loans/{loan_id}/interest-entries                        tags=['Finance']  params=[loan_id]  summary=Create Interest Entry
+GET    /api/market/item-rates                                       tags=['Market Intelligence']  params=[item_search, site_id, supplier_id, from_date, to_date, sort_by, page, limit]  summary=Get Item Rates
+GET    /api/masters/cost-centers                                    tags=['Masters']  params=[site_id]  summary=Get Cost Centers
+POST   /api/masters/cost-centers                                    tags=['Masters']  params=[-]  summary=Create Cost Center
+GET    /api/masters/departments                                     tags=['Masters']  params=[-]  summary=Get Departments
+POST   /api/masters/departments                                     tags=['Masters']  params=[-]  summary=Create Department
+GET    /api/masters/equipment                                       tags=['Masters']  params=[equipment_type, site_id]  summary=Get Equipment
+POST   /api/masters/equipment                                       tags=['Masters']  params=[-]  summary=Create Equipment
+GET    /api/masters/expense-categories                              tags=['Masters']  params=[-]  summary=Get Expense Categories
+POST   /api/masters/expense-categories                              tags=['Masters']  params=[-]  summary=Create Expense Category
+PUT    /api/masters/expense-categories/{category_id}                tags=['Masters']  params=[category_id]  summary=Update Expense Category
+GET    /api/masters/hsn-codes                                       tags=['Masters']  params=[search]  summary=Get Hsn Codes
+POST   /api/masters/hsn-codes                                       tags=['Masters']  params=[-]  summary=Create Hsn Code
+GET    /api/masters/item-categories                                 tags=['Masters']  params=[parent_id]  summary=Get Item Categories
+POST   /api/masters/item-categories                                 tags=['Masters']  params=[-]  summary=Create Item Category
+PUT    /api/masters/item-categories/{category_id}                   tags=['Masters']  params=[category_id]  summary=Update Item Category
+GET    /api/masters/item-supplier-mappings                          tags=['Masters']  params=[item_id, supplier_id]  summary=Get Item Supplier Mappings
+POST   /api/masters/item-supplier-mappings                          tags=['Masters']  params=[-]  summary=Create Item Supplier Mapping
+PUT    /api/masters/item-supplier-mappings/{mapping_id}             tags=['Masters']  params=[mapping_id]  summary=Update Item Supplier Mapping
+GET    /api/masters/item-unit-mappings                              tags=['Masters']  params=[item_id]  summary=Get Item Unit Mappings
+POST   /api/masters/item-unit-mappings                              tags=['Masters']  params=[-]  summary=Create Item Unit Mapping
+DELETE /api/masters/item-unit-mappings/{mapping_id}                 tags=['Masters']  params=[mapping_id]  summary=Delete Item Unit Mapping
+GET    /api/masters/labour-categories                               tags=['Masters']  params=[-]  summary=Get Labour Categories
+POST   /api/masters/labour-categories                               tags=['Masters']  params=[-]  summary=Create Labour Category
+GET    /api/masters/rate-contracts                                  tags=['Masters']  params=[supplier_id, item_id, active_only]  summary=Get Rate Contracts
+POST   /api/masters/rate-contracts                                  tags=['Masters']  params=[-]  summary=Create Rate Contract
+GET    /api/masters/site-party-mappings                             tags=['Masters']  params=[site_id, party_id, relationship]  summary=Get Site Party Mappings
+POST   /api/masters/site-party-mappings                             tags=['Masters']  params=[-]  summary=Create Site Party Mapping
+DELETE /api/masters/site-party-mappings/{mapping_id}                tags=['Masters']  params=[mapping_id]  summary=Delete Site Party Mapping
+GET    /api/masters/smart/expense-categories                        tags=['Masters']  params=[search]  summary=Get Expense Categories For Select
+GET    /api/masters/smart/items                                     tags=['Masters']  params=[search, category_id, supplier_id, site_id, limit]  summary=Smart Item Search
+GET    /api/masters/smart/parties                                   tags=['Masters']  params=[search, party_type, site_id, site_ids, limit]  summary=Smart Party Search
+GET    /api/masters/smart/rate                                      tags=['Masters']  params=[item_id, supplier_id, unit_id]  summary=Get Smart Rate
+GET    /api/masters/smart/suppliers                                 tags=['Masters']  params=[search, item_id, site_id, limit]  summary=Smart Supplier Search
+GET    /api/masters/smart/suppliers-for-item/{item_id}              tags=['Masters']  params=[item_id, site_id]  summary=Get Suppliers For Item
+GET    /api/masters/smart/units-for-item/{item_id}                  tags=['Masters']  params=[item_id]  summary=Get Units For Item
+GET    /api/masters/smart/vehicles                                  tags=['Masters']  params=[search, vehicle_type, limit]  summary=Smart Vehicle Search
+GET    /api/masters/units                                           tags=['Masters']  params=[unit_type, search]  summary=Get Units
+POST   /api/masters/units                                           tags=['Masters']  params=[-]  summary=Create Unit
+DELETE /api/masters/units/{unit_id}                                 tags=['Masters']  params=[unit_id]  summary=Delete Unit
+PUT    /api/masters/units/{unit_id}                                 tags=['Masters']  params=[unit_id]  summary=Update Unit
+GET    /api/masters/vehicles                                        tags=['Masters']  params=[vehicle_type, owner_type, search]  summary=Get Vehicles
+POST   /api/masters/vehicles                                        tags=['Masters']  params=[-]  summary=Create Vehicle
+PUT    /api/masters/vehicles/{vehicle_id}                           tags=['Masters']  params=[vehicle_id]  summary=Update Vehicle
+GET    /api/openapi-spec                                            tags=[]  params=[-]  summary=Get Openapi Spec
+GET    /api/other-expenses/summary                                  tags=['Other Expenses']  params=[site_id, date_from, date_to, expense_types]  summary=Other Expenses Summary
+GET    /api/other-expenses/types                                    tags=['Other Expenses']  params=[-]  summary=Expense Types
+GET    /api/other-income/entries                                    tags=['Other Income']  params=[site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount, auto_sync_fd, page, limit]  summary=List Entries
+POST   /api/other-income/entries                                    tags=['Other Income']  params=[-]  summary=Create Entry
+DELETE /api/other-income/entries/{entry_id}                         tags=['Other Income']  params=[entry_id]  summary=Delete Entry
+GET    /api/other-income/entries/{entry_id}                         tags=['Other Income']  params=[entry_id]  summary=Get Entry
+PUT    /api/other-income/entries/{entry_id}                         tags=['Other Income']  params=[entry_id]  summary=Update Entry
+GET    /api/other-income/reports/all-source                         tags=['Other Income']  params=[site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount]  summary=Report All Source
+GET    /api/other-income/reports/catalog                            tags=['Other Income']  params=[-]  summary=Catalog
+GET    /api/other-income/reports/ledger                             tags=['Other Income']  params=[site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount]  summary=Report Ledger
+GET    /api/other-income/reports/source-wise                        tags=['Other Income']  params=[site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount]  summary=Report Source Wise
+GET    /api/other-income/sources                                    tags=['Other Income']  params=[-]  summary=Get Sources
+GET    /api/other-income/sync-fd-interest                           tags=['Other Income']  params=[-]  summary=Sync Fd Interest
+GET    /api/outstanding/payables                                    tags=['Outstanding']  params=[site_ids, party_types, party_ids, date_from, date_to, checked]  summary=Outstanding Payables
+GET    /api/outstanding/receivable-entries                          tags=['Outstanding']  params=[site_id]  summary=List Receivable Entries
+POST   /api/outstanding/receivable-entries                          tags=['Outstanding']  params=[-]  summary=Create Receivable Entry
+PUT    /api/outstanding/receivable-entries/{entry_id}               tags=['Outstanding']  params=[entry_id]  summary=Update Receivable Entry
+GET    /api/outstanding/receivables                                 tags=['Outstanding']  params=[site_ids, receivable_types, date_from, date_to]  summary=Outstanding Receivables
+GET    /api/p2-reports/catalog                                      tags=['P2 Reports']  params=[-]  summary=P2 Report Catalog
+GET    /api/p2-reports/commission-cost                              tags=['P2 Reports']  params=[party_ids, date_from, date_to]  summary=Commission Cost
+GET    /api/p2-reports/deal-summary                                 tags=['P2 Reports']  params=[party_ids, status, date_from, date_to]  summary=Deal Summary
+GET    /api/p2-reports/party-statement                              tags=['P2 Reports']  params=[party_id, date_from, date_to]  summary=Party Statement
+GET    /api/p2-reports/pending                                      tags=['P2 Reports']  params=[party_ids, date_from, date_to]  summary=Pending Deals
+GET    /api/p2-reports/receipts                                     tags=['P2 Reports']  params=[party_ids, date_from, date_to]  summary=Receipts Register
+GET    /api/p2/dashboard                                            tags=['P2']  params=[date_from, date_to, party_id]  summary=P2 Dashboard
+GET    /api/p2/deals                                                tags=['P2']  params=[status, party_id, date_from, date_to, checked_status, page, limit]  summary=List Deals
+POST   /api/p2/deals                                                tags=['P2']  params=[-]  summary=Create Deal
+GET    /api/p2/deals/{deal_id}                                      tags=['P2']  params=[deal_id]  summary=Get Deal
+POST   /api/p2/deals/{deal_id}/cancel                               tags=['P2']  params=[deal_id]  summary=Cancel Deal
+GET    /api/p2/receipts                                             tags=['P2']  params=[deal_id, date_from, date_to, page, limit]  summary=List Receipts
+POST   /api/p2/receipts                                             tags=['P2']  params=[-]  summary=Create Receipt
+GET    /api/p2/supplier-summary                                     tags=['P2']  params=[date_from, date_to]  summary=P2 Supplier Summary
+GET    /api/parties                                                 tags=[]  params=[party_type, status, search, limit, cursor, sort_by, sort_dir]  summary=Get Parties
+POST   /api/parties                                                 tags=[]  params=[-]  summary=Create Party
+GET    /api/parties/{party_id}                                      tags=[]  params=[party_id]  summary=Get Party
+PUT    /api/parties/{party_id}                                      tags=[]  params=[party_id]  summary=Update Party
+GET    /api/payment-types                                           tags=['Payment Types']  params=[-]  summary=List Payment Types
+POST   /api/payment-types                                           tags=['Payment Types']  params=[-]  summary=Create Payment Type
+POST   /api/payment-types/seed                                      tags=['Payment Types']  params=[-]  summary=Seed Payment Types
+PUT    /api/payment-types/{type_id}                                 tags=['Payment Types']  params=[type_id]  summary=Update Payment Type
+GET    /api/payments                                                tags=['Transactions']  params=[site_id, party_id, payment_type, bank_account_id, checked_status, from_date, to_date, page, limit, cursor_date, cursor_id]  summary=Get Payments
+POST   /api/payments                                                tags=['Transactions']  params=[-]  summary=Create Payment
+GET    /api/payments/{payment_id}                                   tags=['Transactions']  params=[payment_id]  summary=Get Payment
+PUT    /api/payments/{payment_id}                                   tags=['Transactions']  params=[payment_id]  summary=Update Payment
+GET    /api/permissions                                             tags=['Auth']  params=[-]  summary=Get Permissions
+GET    /api/profit-settings                                         tags=['Profit Settings']  params=[-]  summary=Get Settings
+PUT    /api/profit-settings                                         tags=['Profit Settings']  params=[-]  summary=Update Settings
+GET    /api/profit-settings/reconciliation                          tags=['Profit Settings']  params=[site_ids, date_from, date_to, checked]  summary=Reconciliation View
+GET    /api/profit-settings/site-profit                             tags=['Profit Settings']  params=[date_from, date_to, checked]  summary=Site Wise Profit
+GET    /api/projects                                                tags=[]  params=[-]  summary=Get Projects
+POST   /api/projects                                                tags=[]  params=[-]  summary=Create Project
+PUT    /api/projects/{project_id}                                   tags=[]  params=[project_id]  summary=Update Project
+GET    /api/reports/bank-book                                       tags=['Reports Legacy']  params=[bank_account_id, from_date, to_date]  summary=Report Bank Book
+GET    /api/reports/bill-register                                   tags=['Reports Legacy']  params=[site_id, party_type, from_date, to_date]  summary=Report Bill Register
+GET    /api/reports/catalog                                         tags=['Reports']  params=[-]  summary=Get Report Catalog
+GET    /api/reports/challan-register                                tags=['Reports Legacy']  params=[site_id, from_date, to_date]  summary=Report Challan Register
+GET    /api/reports/checking-summary                                tags=['Reports Legacy']  params=[-]  summary=Report Checking Summary
+GET    /api/reports/dues-summary                                    tags=['Reports Legacy']  params=[site_id, party_type]  summary=Report Dues Summary
+GET    /api/reports/expense-register                                tags=['Reports Legacy']  params=[site_id, category, from_date, to_date]  summary=Report Expense Register
+GET    /api/reports/export/excel                                    tags=['Reports Legacy']  params=[report_type, site_id, party_type, from_date, to_date]  summary=Export Report Excel
+GET    /api/reports/export/pdf                                      tags=['Reports Legacy']  params=[report_type, site_id, party_type, from_date, to_date]  summary=Export Report Pdf
+GET    /api/reports/export/{section}/{report_slug}                  tags=['Reports']  params=[section, report_slug, format, period, from_date, to_date, site_id]  summary=Export Report
+GET    /api/reports/financial/bank-reconciliation                   tags=['Reports']  params=[period, from_date, to_date]  summary=Bank Reconciliation
+GET    /api/reports/financial/bills-analysis                        tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Bills Analysis
+GET    /api/reports/financial/budget-variance                       tags=['Reports']  params=[-]  summary=Budget Variance
+GET    /api/reports/financial/cash-flow                             tags=['Reports']  params=[period, from_date, to_date]  summary=Cash Flow
+GET    /api/reports/financial/expenses-analysis                     tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Expenses Analysis
+GET    /api/reports/financial/outstanding-payables                  tags=['Reports']  params=[from_date, to_date]  summary=Outstanding Payables
+GET    /api/reports/financial/outstanding-receivables               tags=['Reports']  params=[from_date, to_date]  summary=Outstanding Receivables
+GET    /api/reports/financial/payments-analysis                     tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Payments Analysis
+GET    /api/reports/financial/profitability                         tags=['Reports']  params=[period, from_date, to_date]  summary=Profitability
+GET    /api/reports/financial/receipts-analysis                     tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Receipts Analysis
+GET    /api/reports/financial/summary                               tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Financial Summary
+GET    /api/reports/financial/tax-summary                           tags=['Reports']  params=[period, from_date, to_date]  summary=Tax Summary
+GET    /api/reports/inventory/abc-analysis                          tags=['Reports']  params=[-]  summary=Abc Analysis
+GET    /api/reports/inventory/consumption-analysis                  tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Consumption Analysis
+GET    /api/reports/inventory/dead-stock                            tags=['Reports']  params=[-]  summary=Dead Stock
+GET    /api/reports/inventory/expiry-tracking                       tags=['Reports']  params=[-]  summary=Expiry Tracking
+GET    /api/reports/inventory/grn-register                          tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Grn Register
+GET    /api/reports/inventory/movement-summary                      tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Movement Summary
+GET    /api/reports/inventory/rate-variance                         tags=['Reports']  params=[period, from_date, to_date]  summary=Rate Variance
+GET    /api/reports/inventory/reorder-analysis                      tags=['Reports']  params=[-]  summary=Reorder Analysis
+GET    /api/reports/inventory/site-wise-stock                       tags=['Reports']  params=[-]  summary=Site Wise Stock
+GET    /api/reports/inventory/stock-summary                         tags=['Reports']  params=[site_id]  summary=Stock Summary
+GET    /api/reports/inventory/supplier-wise-purchase                tags=['Reports']  params=[period, from_date, to_date]  summary=Supplier Purchase
+GET    /api/reports/inventory/transfer-register                     tags=['Reports']  params=[period, from_date, to_date]  summary=Transfer Register
+GET    /api/reports/operations/approval-workflow                    tags=['Reports']  params=[-]  summary=Approval Workflow
+GET    /api/reports/operations/audit-trail                          tags=['Reports']  params=[period, from_date, to_date]  summary=Audit Trail
+GET    /api/reports/operations/challan-register                     tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Challan Register
+GET    /api/reports/operations/checking-status                      tags=['Reports']  params=[-]  summary=Checking Status
+GET    /api/reports/operations/compliance-checklist                 tags=['Reports']  params=[-]  summary=Compliance Checklist
+GET    /api/reports/operations/data-quality                         tags=['Reports']  params=[-]  summary=Data Quality
+GET    /api/reports/operations/document-aging                       tags=['Reports']  params=[-]  summary=Document Aging
+GET    /api/reports/operations/exception-report                     tags=['Reports']  params=[period, from_date, to_date]  summary=Exception Report
+GET    /api/reports/operations/kpi-dashboard                        tags=['Reports']  params=[period, from_date, to_date]  summary=Kpi Dashboard
+GET    /api/reports/operations/mismatch-report                      tags=['Reports']  params=[-]  summary=Mismatch Report
+GET    /api/reports/operations/summary-dashboard                    tags=['Reports']  params=[period, from_date, to_date]  summary=Operations Summary
+GET    /api/reports/operations/user-activity                        tags=['Reports']  params=[period, from_date, to_date]  summary=User Activity
+GET    /api/reports/parties/compliance-status                       tags=['Reports']  params=[-]  summary=Compliance Status
+GET    /api/reports/parties/credit-analysis                         tags=['Reports']  params=[-]  summary=Credit Analysis
+GET    /api/reports/parties/inactive-parties                        tags=['Reports']  params=[-]  summary=Inactive Parties
+GET    /api/reports/parties/labour-contractor-analysis              tags=['Reports']  params=[period, from_date, to_date]  summary=Labour Contractor Analysis
+GET    /api/reports/parties/ledger/{party_id}                       tags=['Reports']  params=[party_id, period, from_date, to_date]  summary=Party Ledger
+GET    /api/reports/parties/new-parties                             tags=['Reports']  params=[period, from_date, to_date]  summary=New Parties
+GET    /api/reports/parties/outstanding-summary                     tags=['Reports']  params=[-]  summary=Outstanding Summary
+GET    /api/reports/parties/payment-history                         tags=['Reports']  params=[party_id, period, from_date, to_date]  summary=Payment History
+GET    /api/reports/parties/rate-comparison                         tags=['Reports']  params=[item_name]  summary=Rate Comparison
+GET    /api/reports/parties/subcontractor-analysis                  tags=['Reports']  params=[period, from_date, to_date]  summary=Subcontractor Analysis
+GET    /api/reports/parties/supplier-analysis                       tags=['Reports']  params=[period, from_date, to_date]  summary=Supplier Analysis
+GET    /api/reports/parties/transaction-summary                     tags=['Reports']  params=[party_id, period, from_date, to_date]  summary=Transaction Summary
+GET    /api/reports/party-outstanding                               tags=['Reports Legacy']  params=[party_type]  summary=Report Party Outstanding
+GET    /api/reports/payment-register                                tags=['Reports Legacy']  params=[site_id, party_type, from_date, to_date]  summary=Report Payment Register
+GET    /api/reports/projects/cost-analysis                          tags=['Reports']  params=[project_id, period, from_date, to_date]  summary=Project Cost
+GET    /api/reports/projects/daily-progress                         tags=['Reports']  params=[site_id, date]  summary=Daily Progress
+GET    /api/reports/projects/equipment-utilization                  tags=['Reports']  params=[period, from_date, to_date]  summary=Equipment Utilization
+GET    /api/reports/projects/labour-analysis                        tags=['Reports']  params=[period, from_date, to_date, site_id]  summary=Labour Analysis
+GET    /api/reports/projects/material-consumption-vs-budget         tags=['Reports']  params=[project_id]  summary=Material Vs Budget
+GET    /api/reports/projects/monthly-review                         tags=['Reports']  params=[site_id, month]  summary=Monthly Review
+GET    /api/reports/projects/overview                               tags=['Reports']  params=[-]  summary=Project Overview
+GET    /api/reports/projects/progress-tracking                      tags=['Reports']  params=[-]  summary=Progress Tracking
+GET    /api/reports/projects/resource-utilization                   tags=['Reports']  params=[period, from_date, to_date]  summary=Resource Utilization
+GET    /api/reports/projects/site-performance                       tags=['Reports']  params=[period, from_date, to_date]  summary=Site Performance
+GET    /api/reports/projects/subcontractor-performance              tags=['Reports']  params=[period, from_date, to_date]  summary=Subcontractor Performance
+GET    /api/reports/projects/weekly-summary                         tags=['Reports']  params=[site_id]  summary=Weekly Summary
+GET    /api/reports/site-profit                                     tags=['Reports Legacy']  params=[from_date, to_date]  summary=Report Site Profit
+GET    /api/roznamcha-reports/catalog                               tags=['Roznamcha Reports']  params=[-]  summary=Catalog
+GET    /api/roznamcha-reports/pending-expenses                      tags=['Roznamcha Reports']  params=[site_ids, date_from, date_to]  summary=Pending Expenses
+GET    /api/roznamcha-reports/site-expenses                         tags=['Roznamcha Reports']  params=[date_from, date_to, site_ids, categories]  summary=Site Expenses
+GET    /api/roznamcha-reports/staff-expenses                        tags=['Roznamcha Reports']  params=[date_from, date_to, staff_ids, categories]  summary=Staff Expenses
+GET    /api/roznamcha-reports/transfers-summary                     tags=['Roznamcha Reports']  params=[date_from, date_to, staff_ids, site_ids]  summary=Transfers Summary
+GET    /api/roznamcha-reports/wallet-balances                       tags=['Roznamcha Reports']  params=[wallet_type]  summary=Wallet Balances
+POST   /api/roznamcha/adjustment                                    tags=['Roznamcha']  params=[-]  summary=Create Adjustment
+POST   /api/roznamcha/expense                                       tags=['Roznamcha']  params=[-]  summary=Create Expense Debit
+GET    /api/roznamcha/expense-categories                            tags=['Roznamcha']  params=[-]  summary=Get Expense Categories
+GET    /api/roznamcha/expenses                                      tags=['Roznamcha']  params=[site_id, wallet_id, category, checked_status, date_from, date_to, page, limit]  summary=List Expenses
+POST   /api/roznamcha/expenses/{expense_id}/check                   tags=['Roznamcha']  params=[expense_id, status]  summary=Check Expense
+GET    /api/roznamcha/ledger/{wallet_id}                            tags=['Roznamcha']  params=[wallet_id, date_from, date_to, page, limit]  summary=Get Ledger
+POST   /api/roznamcha/transfer                                      tags=['Roznamcha']  params=[-]  summary=Create Transfer
+GET    /api/roznamcha/wallets                                       tags=['Roznamcha']  params=[wallet_type, active]  summary=List Wallets
+POST   /api/roznamcha/wallets                                       tags=['Roznamcha']  params=[-]  summary=Create Wallet
+GET    /api/roznamcha/wallets/{wallet_id}                           tags=['Roznamcha']  params=[wallet_id]  summary=Get Wallet
+PUT    /api/roznamcha/wallets/{wallet_id}                           tags=['Roznamcha']  params=[wallet_id]  summary=Update Wallet
+PUT    /api/roznamcha/wallets/{wallet_id}/toggle                    tags=['Roznamcha']  params=[wallet_id]  summary=Toggle Wallet
+GET    /api/salary                                                  tags=[]  params=[-]  summary=Salary Alias
+GET    /api/salary-v2/ctc-reports/catalog                           tags=['Salary CTC']  params=[-]  summary=Catalog
+GET    /api/salary-v2/ctc-reports/month-wise                        tags=['Salary CTC']  params=[site_id, staff_id, date_from, date_to, designation, payment_status]  summary=Ctc Month Wise
+GET    /api/salary-v2/ctc-reports/period-wise                       tags=['Salary CTC']  params=[site_id, staff_id, date_from, date_to, designation, payment_status]  summary=Ctc Period Wise
+GET    /api/salary-v2/ctc-reports/site-wise                         tags=['Salary CTC']  params=[site_id, staff_id, month, date_from, date_to, designation, payment_status]  summary=Ctc Site Wise
+GET    /api/salary-v2/dropdown/months                               tags=['Salary V2']  params=[-]  summary=Months Dropdown
+GET    /api/salary-v2/dropdown/staff                                tags=['Salary V2']  params=[site_id]  summary=Staff Dropdown
+GET    /api/salary-v2/export/salary-register                        tags=['Salary V2']  params=[month, site_id, designation, payment_status]  summary=Export Salary Register
+GET    /api/salary-v2/home-kpis                                     tags=['Salary V2']  params=[site_id, date_from, date_to]  summary=Salary Home Kpis
+GET    /api/salary-v2/ledger/{staff_id}                             tags=['Salary V2']  params=[staff_id, date_from, date_to]  summary=Staff Salary Ledger
+GET    /api/salary-v2/payments                                      tags=['Salary V2']  params=[month, staff_id, date_from, date_to, page, limit]  summary=List Payments
+POST   /api/salary-v2/payments                                      tags=['Salary V2']  params=[-]  summary=Create Salary Payment
+POST   /api/salary-v2/payroll/run                                   tags=['Salary V2']  params=[-]  summary=Run Payroll
+GET    /api/salary-v2/reports/catalog                               tags=['Salary V2']  params=[-]  summary=Reports Catalog
+GET    /api/salary-v2/reports/components-breakdown                  tags=['Salary V2']  params=[month, site_id, designation]  summary=Report Components Breakdown
+GET    /api/salary-v2/reports/designation-summary                   tags=['Salary V2']  params=[month, site_id]  summary=Report Designation Summary
+GET    /api/salary-v2/reports/payment-status                        tags=['Salary V2']  params=[month, site_id, payment_status]  summary=Report Payment Status
+GET    /api/salary-v2/reports/salary-register                       tags=['Salary V2']  params=[month, site_id, designation, payment_status, search]  summary=Report Salary Register
+GET    /api/salary-v2/reports/site-cost-summary                     tags=['Salary V2']  params=[month, site_id, date_from, date_to]  summary=Report Site Cost Summary
+GET    /api/salary-v2/reports/staff-ledger-summary                  tags=['Salary V2']  params=[site_id, designation, search]  summary=Report Staff Ledger Summary
+GET    /api/salary-v2/reports/total-report                          tags=['Salary V2']  params=[site_id, staff_id, date_from, date_to]  summary=Report Total
+GET    /api/salary-v2/slips                                         tags=['Salary V2']  params=[month, staff_id, site_id, payment_status, designation, page, limit]  summary=List Slips
+GET    /api/salary-v2/slips/{slip_id}                               tags=['Salary V2']  params=[slip_id]  summary=Get Slip
+PUT    /api/salary-v2/slips/{slip_id}                               tags=['Salary V2']  params=[slip_id]  summary=Update Slip
+POST   /api/salary-v2/slips/{slip_id}/lock                          tags=['Salary V2']  params=[slip_id]  summary=Lock Slip
+POST   /api/salary-v2/slips/{slip_id}/unlock                        tags=['Salary V2']  params=[slip_id]  summary=Unlock Slip
+GET    /api/salary-v2/staff                                         tags=['Salary V2']  params=[status, site_id, search]  summary=List Staff
+POST   /api/salary-v2/staff                                         tags=['Salary V2']  params=[-]  summary=Create Staff
+DELETE /api/salary-v2/staff/{staff_id}                              tags=['Salary V2']  params=[staff_id]  summary=Delete Staff
+GET    /api/salary-v2/staff/{staff_id}                              tags=['Salary V2']  params=[staff_id]  summary=Get Staff
+PUT    /api/salary-v2/staff/{staff_id}                              tags=['Salary V2']  params=[staff_id]  summary=Update Staff
+GET    /api/salary-v2/templates                                     tags=['Salary V2']  params=[-]  summary=List Templates
+POST   /api/salary-v2/templates                                     tags=['Salary V2']  params=[-]  summary=Create Template
+DELETE /api/salary-v2/templates/{template_id}                       tags=['Salary V2']  params=[template_id]  summary=Delete Template
+PUT    /api/salary-v2/templates/{template_id}                       tags=['Salary V2']  params=[template_id]  summary=Update Template
+GET    /api/salary/entries                                          tags=['Salary']  params=[salary_month, staff_party_id, site_id, date_from, date_to, page, limit]  summary=List Salary Entries
+POST   /api/salary/entries                                          tags=['Salary']  params=[-]  summary=Create Salary Entry
+GET    /api/salary/site-resolution/{staff_party_id}                 tags=['Salary']  params=[staff_party_id]  summary=Get Salary Site Resolution
+GET    /api/saved-filters                                           tags=['Auth']  params=[page]  summary=List Saved Filters
+POST   /api/saved-filters                                           tags=['Auth']  params=[-]  summary=Create Saved Filter
+DELETE /api/saved-filters/{filter_id}                               tags=['Auth']  params=[filter_id]  summary=Delete Saved Filter
+GET    /api/seed/golden-v1/report                                   tags=['Seed Center']  params=[-]  summary=Get Golden Report
+POST   /api/seed/golden-v1/rollback                                 tags=['Seed Center']  params=[-]  summary=Rollback Golden Dataset
+POST   /api/seed/golden-v1/run                                      tags=['Seed Center']  params=[-]  summary=Run Golden Dataset
+GET    /api/simple-reports/catalog                                  tags=['Simple Reports']  params=[-]  summary=Simple Report Catalog
+GET    /api/simple-reports/company/cashflow                         tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=D5 Cashflow
+GET    /api/simple-reports/company/concurrent-parties               tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=Concurrent Parties
+GET    /api/simple-reports/company/concurrent-suppliers             tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=Concurrent Suppliers
+GET    /api/simple-reports/company/detailed-analysis                tags=['Simple Reports']  params=[date_from, date_to, site_ids, party_types, include_office]  summary=Company Detailed Analysis
+GET    /api/simple-reports/company/gross-profit                     tags=['Simple Reports']  params=[date_from, date_to, site_ids, checked]  summary=D2 Gross Profit
+GET    /api/simple-reports/company/money-summary                    tags=['Simple Reports']  params=[date_from, date_to, site_ids, checked]  summary=D1 Company Money Summary
+GET    /api/simple-reports/company/net-profit                       tags=['Simple Reports']  params=[date_from, date_to, checked, debug]  summary=D3 Net Profit
+GET    /api/simple-reports/company/partb-drilldown                  tags=['Simple Reports']  params=[site_id, field, date_from, date_to]  summary=Partb Drilldown
+GET    /api/simple-reports/company/party-individual-aggregate       tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=Party Individual Aggregate
+GET    /api/simple-reports/company/supplier-aggregate               tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=Supplier Aggregate Report
+GET    /api/simple-reports/company/where-money-went                 tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=D4 Where Money Went
+GET    /api/simple-reports/payments/by-bank                         tags=['Simple Reports']  params=[date_from, date_to, bank_ids, checked]  summary=E2 By Bank
+GET    /api/simple-reports/payments/by-party-type                   tags=['Simple Reports']  params=[date_from, date_to, site_ids, checked]  summary=E3 By Party Type
+GET    /api/simple-reports/payments/due-vs-paid                     tags=['Simple Reports']  params=[date_from, date_to, site_ids, party_ids]  summary=E4 Due Vs Paid
+GET    /api/simple-reports/payments/recent                          tags=['Simple Reports']  params=[party_types, site_ids, limit]  summary=E5 Recent Payments
+GET    /api/simple-reports/payments/summary                         tags=['Simple Reports']  params=[date_from, date_to, site_ids, payment_types, party_types, party_ids, bank_ids, checked]  summary=E1 Payment Summary
+GET    /api/simple-reports/people/labour-subcontract                tags=['Simple Reports']  params=[date_from, date_to, party_ids, site_ids]  summary=C4 Labour Subcontract
+GET    /api/simple-reports/people/lender-interest                   tags=['Simple Reports']  params=[-]  summary=C5 Lender Interest
+GET    /api/simple-reports/people/party-summary                     tags=['Simple Reports']  params=[date_from, date_to, party_type, party_ids, site_ids, checked]  summary=C1 Party Summary
+GET    /api/simple-reports/people/staff-advance                     tags=['Simple Reports']  params=[site_ids, party_ids]  summary=C3 Staff Advance
+GET    /api/simple-reports/people/transactions                      tags=['Simple Reports']  params=[date_from, date_to, party_ids, site_ids, checked]  summary=C2 Party Transactions
+GET    /api/simple-reports/sites/cost-split                         tags=['Simple Reports']  params=[date_from, date_to, site_ids]  summary=B2 Site Cost Split
+GET    /api/simple-reports/sites/due-snapshot                       tags=['Simple Reports']  params=[site_ids]  summary=B4 Site Due Snapshot
+GET    /api/simple-reports/sites/material-summary                   tags=['Simple Reports']  params=[site_ids, item_ids]  summary=B3 Site Material Summary
+GET    /api/simple-reports/sites/money-snapshot                     tags=['Simple Reports']  params=[date_from, date_to, site_ids, checked]  summary=B1 Site Money Snapshot
+GET    /api/simple-reports/sites/unchecked-control                  tags=['Simple Reports']  params=[site_ids]  summary=B5 Site Unchecked Control
+GET    /api/simple-reports/suppliers/due-summary                    tags=['Simple Reports']  params=[date_from, date_to, site_ids, supplier_ids, item_ids, checked]  summary=A1 Supplier Due Summary
+GET    /api/simple-reports/suppliers/item-spend                     tags=['Simple Reports']  params=[date_from, date_to, site_ids, supplier_ids, item_ids]  summary=A3 Supplier Item Spend
+GET    /api/simple-reports/suppliers/rate-compare                   tags=['Simple Reports']  params=[item_ids, supplier_ids, site_ids]  summary=A4 Supplier Rate Compare
+GET    /api/simple-reports/suppliers/transactions                   tags=['Simple Reports']  params=[date_from, date_to, site_ids, supplier_ids, checked]  summary=A2 Supplier Transactions
+GET    /api/simple-reports/suppliers/unchecked                      tags=['Simple Reports']  params=[date_from, date_to, site_ids, supplier_ids]  summary=A5 Supplier Unchecked
+GET    /api/site-transfer-kpi/1-summary                             tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Summary
+GET    /api/site-transfer-kpi/2-site-volume                         tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Site Volume
+GET    /api/site-transfer-kpi/3-item-register                       tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Item Register
+GET    /api/site-transfer-kpi/4-income                              tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Income
+GET    /api/site-transfer-kpi/5-cost                                tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Cost
+GET    /api/site-transfer-kpi/6-valuation-impact                    tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Valuation Impact
+GET    /api/site-transfer-kpi/7-ageing                              tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Ageing
+GET    /api/site-transfer-kpi/8-stock-utilization                   tags=['Site Transfer KPIs']  params=[source_site_id, dest_site_id, item_name, status, date_from, date_to]  summary=Kpi Stock Utilization
+GET    /api/site-transfer-kpi/catalog                               tags=['Site Transfer KPIs']  params=[-]  summary=Kpi Catalog
+GET    /api/site-transfer-kpi/filter-options                        tags=['Site Transfer KPIs']  params=[-]  summary=Filter Options
+GET    /api/site-transfer-reports/by-destination                    tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=By Destination
+GET    /api/site-transfer-reports/by-item                           tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=By Item
+GET    /api/site-transfer-reports/by-source                         tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=By Source
+GET    /api/site-transfer-reports/catalog                           tags=['Site Transfer Reports']  params=[-]  summary=Catalog
+GET    /api/site-transfer-reports/delayed-receipts                  tags=['Site Transfer Reports']  params=[days_threshold]  summary=Delayed Receipts
+GET    /api/site-transfer-reports/exceptions                        tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=Transfer Exceptions
+GET    /api/site-transfer-reports/in-transit                        tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=In Transit
+GET    /api/site-transfer-reports/register                          tags=['Site Transfer Reports']  params=[source_sites, dest_sites, statuses, date_from, date_to]  summary=Transfer Register
+GET    /api/site-transfer-reports/summary                           tags=['Site Transfer Reports']  params=[source_sites, dest_sites, date_from, date_to]  summary=Transfer Summary
+GET    /api/site-transfer-reports/value-impact                      tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=Value Impact
+GET    /api/site-transfer-reports/warehouse-movement                tags=['Site Transfer Reports']  params=[date_from, date_to]  summary=Warehouse Movement
+GET    /api/site-transfers                                          tags=['Site Transfers']  params=[status, source_site_id, destination_site_id, date_from, date_to, page, limit]  summary=List Transfers
+POST   /api/site-transfers                                          tags=['Site Transfers']  params=[-]  summary=Create Site Transfer
+GET    /api/site-transfers/accounting/cost-from-transfers           tags=['Site Transfers']  params=[site_id, date_from, date_to]  summary=Cost From Transfers
+GET    /api/site-transfers/accounting/income-from-transfers         tags=['Site Transfers']  params=[site_id, date_from, date_to]  summary=Income From Transfers
+GET    /api/site-transfers/accounting/transfer-summary              tags=['Site Transfers']  params=[date_from, date_to]  summary=Transfer Accounting Summary
+GET    /api/site-transfers/accounting/valuation-report              tags=['Site Transfers']  params=[site_id, date_from, date_to]  summary=Transfer Valuation Report
+GET    /api/site-transfers/available-stock/{site_id}                tags=['Site Transfers']  params=[site_id]  summary=Get Site Available Stock
+GET    /api/site-transfers/latest-purchase-rate/{item_id}           tags=['Site Transfers']  params=[item_id, source_site_id]  summary=Get Latest Purchase Rate
+GET    /api/site-transfers/{transfer_id}                            tags=['Site Transfers']  params=[transfer_id]  summary=Get Transfer
+POST   /api/site-transfers/{transfer_id}/approve                    tags=['Site Transfers']  params=[transfer_id]  summary=Approve Transfer
+POST   /api/site-transfers/{transfer_id}/close                      tags=['Site Transfers']  params=[transfer_id]  summary=Close Transfer
+POST   /api/site-transfers/{transfer_id}/dispatch                   tags=['Site Transfers']  params=[transfer_id]  summary=Dispatch Transfer
+POST   /api/site-transfers/{transfer_id}/quick-complete             tags=['Site Transfers']  params=[transfer_id]  summary=Quick Complete Transfer
+POST   /api/site-transfers/{transfer_id}/receive                    tags=['Site Transfers']  params=[transfer_id]  summary=Receive Transfer
+GET    /api/sites                                                   tags=[]  params=[project_id, status]  summary=Get Sites
+POST   /api/sites                                                   tags=[]  params=[-]  summary=Create Site
+PUT    /api/sites/{site_id}                                         tags=[]  params=[site_id]  summary=Update Site
+GET    /api/staff-advances                                          tags=['Finance']  params=[staff_party_id, status]  summary=Get Staff Advances
+POST   /api/staff-advances                                          tags=['Finance']  params=[-]  summary=Create Staff Advance
+POST   /api/staff-advances/{advance_id}/settle                      tags=['Finance']  params=[advance_id]  summary=Settle Advance
+GET    /api/staff/salary-site/{party_id}                            tags=[]  params=[party_id]  summary=Get Staff Salary Site
+GET    /api/stock-count/sessions                                    tags=['Stock Count']  params=[site_id, status]  summary=List Stock Counts
+POST   /api/stock-count/sessions                                    tags=['Stock Count']  params=[-]  summary=Create Stock Count
+GET    /api/stock-count/sessions/{session_id}                       tags=['Stock Count']  params=[session_id]  summary=Get Stock Count
+POST   /api/stock-count/sessions/{session_id}/approve               tags=['Stock Count']  params=[session_id]  summary=Approve Stock Count
+GET    /api/stock-count/site-stock/{site_id}                        tags=['Stock Count']  params=[site_id]  summary=Get Site Stock For Count
+GET    /api/support/tickets                                         tags=['Support Tickets']  params=[status, limit]  summary=List My Tickets
+POST   /api/support/tickets                                         tags=['Support Tickets']  params=[-]  summary=Create Ticket
+GET    /api/support/tickets/{ticket_id}                             tags=['Support Tickets']  params=[ticket_id]  summary=Get My Ticket
+POST   /api/support/tickets/{ticket_id}/reply                       tags=['Support Tickets']  params=[ticket_id]  summary=Reply To Ticket
+POST   /api/upload                                                  tags=['Uploads']  params=[-]  summary=Upload File
+GET    /api/user/widget-settings                                    tags=['Auth']  params=[-]  summary=Get Widget Settings
+PUT    /api/user/widget-settings                                    tags=['Auth']  params=[-]  summary=Update Widget Settings
+GET    /api/users                                                   tags=['Auth']  params=[status]  summary=Get Users
+POST   /api/users/approve                                           tags=['Auth']  params=[-]  summary=Approve User
+GET    /api/users/pending                                           tags=['Auth']  params=[-]  summary=Get Pending Users
+PUT    /api/users/{user_id}                                         tags=['Auth']  params=[user_id, designation_id, status]  summary=Update User
+POST   /api/users/{user_id}/reject                                  tags=['Auth']  params=[user_id]  summary=Reject User
+GET    /api/work-programme/approvals                                tags=['Work Programme']  params=[status]  summary=List Approvals
+GET    /api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id} tags=['Work Programme']  params=[site_id, stage_id, item_id]  summary=Check Stage Material
+GET    /api/work-programme/helpers/latest-rate                      tags=['Work Programme']  params=[item_id, site_id]  summary=Helper Latest Rate
+GET    /api/work-programme/helpers/site-achieved-suggestion         tags=['Work Programme']  params=[site_id, item_id, stage_id, month_from, month_to]  summary=Site Achieved Suggestion
+POST   /api/work-programme/materials/manual-executed                tags=['Work Programme']  params=[-]  summary=Manual Executed Entry
+POST   /api/work-programme/materials/recalc-executed                tags=['Work Programme']  params=[site_id]  summary=Recalc Executed From Inventory
+GET    /api/work-programme/site-config                              tags=['Work Programme']  params=[site_id]  summary=Get Site Config
+PUT    /api/work-programme/site-config                              tags=['Work Programme']  params=[-]  summary=Save Site Config
+GET    /api/work-programme/site-stages-dropdown/{site_id}           tags=['Work Programme']  params=[site_id]  summary=Site Stages Dropdown
+GET    /api/work-programme/sites/{site_id}/alerts                   tags=['Work Programme']  params=[site_id]  summary=Get Alerts
+POST   /api/work-programme/sites/{site_id}/apply-template/{template_id} tags=['Work Programme']  params=[site_id, template_id]  summary=Apply Template
+POST   /api/work-programme/sites/{site_id}/auto-progress            tags=['Work Programme']  params=[site_id]  summary=Auto Progress
+POST   /api/work-programme/sites/{site_id}/cascade-check            tags=['Work Programme']  params=[site_id]  summary=Cascade Check
+GET    /api/work-programme/sites/{site_id}/inventory-match          tags=['Work Programme']  params=[site_id]  summary=Inventory Match
+GET    /api/work-programme/sites/{site_id}/progress-snapshot        tags=['Work Programme']  params=[site_id, as_of_month]  summary=Progress Snapshot
+POST   /api/work-programme/sites/{site_id}/run-alerts               tags=['Work Programme']  params=[site_id]  summary=Run Alerts
+GET    /api/work-programme/sites/{site_id}/schedule-summary         tags=['Work Programme']  params=[site_id]  summary=Schedule Summary
+GET    /api/work-programme/sites/{site_id}/stages                   tags=['Work Programme']  params=[site_id]  summary=List Stages By Path
+GET    /api/work-programme/sites/{site_id}/timeline-grid            tags=['Work Programme']  params=[site_id]  summary=Get Timeline Grid
+POST   /api/work-programme/stage-materials/quick-add                tags=['Work Programme']  params=[site_id, stage_id, item_id, item_name, uom]  summary=Quick Add Stage Material
+GET    /api/work-programme/stages                                   tags=['Work Programme']  params=[site_id]  summary=List Stages
+POST   /api/work-programme/stages                                   tags=['Work Programme']  params=[site_id]  summary=Create Stage
+DELETE /api/work-programme/stages/{stage_id}                        tags=['Work Programme']  params=[stage_id]  summary=Delete Stage
+GET    /api/work-programme/stages/{stage_id}                        tags=['Work Programme']  params=[stage_id]  summary=Get Stage
+PATCH  /api/work-programme/stages/{stage_id}                        tags=['Work Programme']  params=[stage_id]  summary=Update Stage
+GET    /api/work-programme/stages/{stage_id}/achieved-monthly       tags=['Work Programme']  params=[stage_id]  summary=Get Achieved Monthly
+PUT    /api/work-programme/stages/{stage_id}/achieved-monthly       tags=['Work Programme']  params=[stage_id]  summary=Save Achieved Monthly
+GET    /api/work-programme/stages/{stage_id}/materials              tags=['Work Programme']  params=[stage_id]  summary=List Stage Materials
+POST   /api/work-programme/stages/{stage_id}/materials              tags=['Work Programme']  params=[stage_id]  summary=Add Stage Material
+DELETE /api/work-programme/stages/{stage_id}/materials/{material_id} tags=['Work Programme']  params=[stage_id, material_id]  summary=Delete Stage Material
+PATCH  /api/work-programme/stages/{stage_id}/materials/{material_id} tags=['Work Programme']  params=[stage_id, material_id]  summary=Update Stage Material
+GET    /api/work-programme/stages/{stage_id}/plan-monthly           tags=['Work Programme']  params=[stage_id]  summary=Get Plan Monthly
+PUT    /api/work-programme/stages/{stage_id}/plan-monthly           tags=['Work Programme']  params=[stage_id]  summary=Save Plan Monthly
+GET    /api/work-programme/templates                                tags=['Work Programme']  params=[-]  summary=List Templates
+POST   /api/work-programme/templates                                tags=['Work Programme']  params=[site_id]  summary=Create Template
+GET    /api/wp-reports/M1-target-vs-executed                        tags=['WP Reports']  params=[site_id, stage_id]  summary=M1 Target Vs Executed
+GET    /api/wp-reports/M2-material-by-stage                         tags=['WP Reports']  params=[site_id, item_name]  summary=M2 Material By Stage
+GET    /api/wp-reports/M3-monthly-trend                             tags=['WP Reports']  params=[site_id]  summary=M3 Monthly Trend
+GET    /api/wp-reports/R1-stage-stock-summary                       tags=['WP Reports']  params=[site_id]  summary=R1 Stage Stock Summary
+GET    /api/wp-reports/R2-stage-material-inflow                     tags=['WP Reports']  params=[site_id, stage_id, date_from, date_to]  summary=R2 Stage Material Inflow
+GET    /api/wp-reports/R3-stage-consumption-vs-target               tags=['WP Reports']  params=[site_id]  summary=R3 Stage Consumption Vs Target
+GET    /api/wp-reports/S1-stock-vs-planned                          tags=['WP Reports']  params=[site_id]  summary=S1 Stock Vs Planned
+GET    /api/wp-reports/S2-upcoming-need                             tags=['WP Reports']  params=[site_id, window_months]  summary=S2 Upcoming Need
+GET    /api/wp-reports/S3-availability-risk                         tags=['WP Reports']  params=[site_id]  summary=S3 Availability Risk
+GET    /api/wp-reports/S4-movement-variance                         tags=['WP Reports']  params=[site_id]  summary=S4 Movement Variance
+GET    /api/wp-reports/S5-excess-stock                              tags=['WP Reports']  params=[site_id]  summary=S5 Excess Stock
+GET    /api/wp-reports/T1-planned-vs-achieved                       tags=['WP Reports']  params=[site_id, as_of_month]  summary=T1 Planned Vs Achieved
+GET    /api/wp-reports/T2-slippage                                  tags=['WP Reports']  params=[site_id]  summary=T2 Slippage
+GET    /api/wp-reports/catalog                                      tags=['WP Reports']  params=[-]  summary=Catalog
+GET    /api/wp-reports/real-stock-status                            tags=['WP Reports - Real Stock']  params=[site_ids, item_ids, date_from, date_to, movement_types, only_positive]  summary=Real Stock Status
+POST   /api/{module}/{entity_id}/attachments                        tags=['Uploads']  params=[module, entity_id]  summary=Add Attachment
+DELETE /api/{module}/{entity_id}/attachments/{filename}             tags=['Uploads']  params=[module, entity_id, filename]  summary=Remove Attachment
