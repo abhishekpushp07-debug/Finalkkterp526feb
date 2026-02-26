@@ -60,7 +60,7 @@ export const SmartItemSelector = ({
       if (supplierId) params.supplier_id = supplierId;
       if (siteId) params.site_id = siteId;
       
-      const res = await axios.get(`${API}/masters/smart/items`, { params });
+      const res = await axios.get(`${API}/smart/items`, { params });
       setItems(res.data.items || []);
     } catch (err) {
       console.error('Failed to search items:', err);
@@ -231,7 +231,7 @@ export const SmartSupplierSelector = ({
       if (itemId) params.item_id = itemId;
       if (siteId) params.site_id = siteId;
       
-      const res = await axios.get(`${API}/masters/smart/suppliers`, { params });
+      const res = await axios.get(`${API}/smart/suppliers`, { params });
       setSuppliers(res.data.suppliers || []);
     } catch (err) {
       console.error('Failed to search suppliers:', err);
@@ -389,7 +389,7 @@ export const SmartPartySelector = ({
       if (partyType) params.party_type = partyType;
       if (siteId) params.site_id = siteId;
       
-      const res = await axios.get(`${API}/masters/smart/parties`, { params });
+      const res = await axios.get(`${API}/smart/parties`, { params });
       setParties(res.data.parties || []);
     } catch (err) {
       console.error('Failed to search parties:', err);
@@ -537,7 +537,7 @@ export const SmartVehicleSelector = ({
       const params = { search: query, limit: 20 };
       if (vehicleType) params.vehicle_type = vehicleType;
       
-      const res = await axios.get(`${API}/masters/smart/vehicles`, { params });
+      const res = await axios.get(`${API}/smart/vehicles`, { params });
       setVehicles(res.data.vehicles || []);
     } catch (err) {
       console.error('Failed to search vehicles:', err);
@@ -681,7 +681,7 @@ export const SmartUnitSelector = ({
       try {
         if (itemId) {
           // Try loading item-specific units first
-          const res = await axios.get(`${API}/masters/smart/units-for-item/${itemId}`);
+          const res = await axios.get(`${API}/smart/units-for-item/${itemId}`);
           const itemUnits = res.data.units || [];
           if (itemUnits.length > 0) {
             setUnits(itemUnits);
