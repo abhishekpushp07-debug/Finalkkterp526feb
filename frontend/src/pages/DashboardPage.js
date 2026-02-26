@@ -179,9 +179,40 @@ const DashboardPage = () => {
   };
 
   if (loading && !stats) {
+    // ── SKELETON UI: Show instantly while data loads ──
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 400 }}>
-        <div style={{ width: 40, height: 40, borderRadius: '50%', border: '4px solid rgba(13,148,136,0.2)', borderTopColor: '#0d9488', animation: 'spin 0.8s linear infinite' }} />
+      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
+        <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+          {/* Header Skeleton */}
+          <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 18, padding: '18px 20px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+              <div>
+                <div style={{ width: 180, height: 20, borderRadius: 8, background: 'linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite', marginBottom: 6 }} />
+                <div style={{ width: 120, height: 12, borderRadius: 6, background: 'linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+              </div>
+            </div>
+          </div>
+          
+          {/* KPI Cards Skeleton */}
+          <p style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em' }}>OVERVIEW</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 14 }}>
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} style={{ background: 'linear-gradient(145deg,#f0fdf4,#dcfce7)', borderRadius: 16, padding: 16, height: 110 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(90deg, rgba(5,150,105,0.2) 25%, rgba(5,150,105,0.3) 50%, rgba(5,150,105,0.2) 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite', marginBottom: 12 }} />
+                <div style={{ width: '70%', height: 24, borderRadius: 6, background: 'linear-gradient(90deg, rgba(5,150,105,0.15) 25%, rgba(5,150,105,0.25) 50%, rgba(5,150,105,0.15) 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite', marginBottom: 6 }} />
+                <div style={{ width: '50%', height: 12, borderRadius: 4, background: 'linear-gradient(90deg, rgba(5,150,105,0.1) 25%, rgba(5,150,105,0.2) 50%, rgba(5,150,105,0.1) 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+              </div>
+            ))}
+          </div>
+          
+          {/* Chart Skeleton */}
+          <p style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', marginTop: 24 }}>ANALYTICS</p>
+          <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 18, padding: 20, height: 260 }}>
+            <div style={{ width: '100%', height: '100%', borderRadius: 12, background: 'linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+          </div>
+        </div>
+        <style>{`@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
       </div>
     );
   }
