@@ -1,0 +1,9 @@
+﻿Party Ledger: Ambuja Cement Agency
+Date,Type,Reference,Site,Debit,Credit,Running Balance
+Opening,Opening Balance,-,-,50000,0,50000
+2026-01-15,Bill,GBL/C1,SITE_A1 (Civil),32000,0,82000
+2026-02-04,Bill,GBL/D03,SITE_A1 (Civil),19456,0,101456
+2026-02-06,Payment,GPAY/001,SITE_A1 (Civil),0,30000,71456
+2026-02-14,Payment,GPAY/004,SITE_A1 (Civil),0,48656,22800
+
+TOTALS,,,,101456,78656,22800

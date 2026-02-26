@@ -1,0 +1,10 @@
+﻿Bill No,Bill Date,Type,Party,Site,Subtotal,GST,Grand Total,Items Count
+STB/OUT/GST/8fa3,2026-02-22,site_transfer_bill,,SITE_A2 (Finishing),1600,0,1600,1
+STB/IN/GST/8fa3,2026-02-22,site_transfer_bill,,SITE_A1 (Civil),1600,0,1600,1
+STB/OUT/GST/0579,2026-02-19,site_transfer_bill,,SITE_A1 (Civil),7600,0,7600,1
+STB/IN/GST/0579,2026-02-19,site_transfer_bill,,SITE_A2 (Finishing),7600,0,7600,1
+GBL/D03,2026-02-04,supplier_bill,Ambuja Cement Agency,SITE_A1 (Civil),15200,4256,19456,1
+GBL/D02,2026-02-02,supplier_bill,Krishna Electricals,SITE_A2 (Finishing),6000,1080,7080,1
+GBL/D01,2026-01-30,supplier_bill,Tata Steel Distributor,SITE_A1 (Civil),18600,3348,21948,1
+GBL/C3,2026-01-20,supplier_bill,Rajesh Sand & Aggregate,SITE_A2 (Finishing),8000,0,8000,1
+GBL/C1,2026-01-15,supplier_bill,Ambuja Cement Agency,SITE_A1 (Civil),32000,0,32000,2
