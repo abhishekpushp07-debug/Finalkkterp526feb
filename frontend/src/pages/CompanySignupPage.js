@@ -123,7 +123,7 @@ const CompanySignupPage = () => {
         alignItems: 'center', justifyContent: 'center', padding: '24px 20px',
         fontFamily: "'Manrope', 'Inter', sans-serif",
         background: 'linear-gradient(165deg, #fffbeb 0%, #fef3c7 30%, #fde68a 60%, #fef9c3 100%)',
-        position: 'relative', overflow: 'hidden',
+        position: 'relative', overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
       }}>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%',
