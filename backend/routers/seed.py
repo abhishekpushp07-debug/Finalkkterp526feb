@@ -594,6 +594,148 @@ async def seed_phase_l():
     return report
 
 
+
+# ═════════════════════════════════════════════════════════════════════════
+# PHASE M: Salary Test Data (5 staff + payroll run + payments)
+# ═════════════════════════════════════════════════════════════════════════
+async def seed_phase_m():
+    """Seed salary staff, run payroll for Jan 2026, and create test payments."""
+    report = {"staff_created": 0, "slips_generated": 0, "payments_made": 0, "staff": [], "slips": [], "payments": []}
+
+    # Step 1: Create Staff
+    for s in SALARY_STAFF:
+        staff = {
+            "id": s["id"], "company_id": GOLDEN_COMPANY_ID,
+            "record_type": "staff_master",
+            "name": s["name"], "phone": s["phone"],
+            "designation": s["designation"],
+            "salary_type": s["salary_type"],
+            "base_salary": s["base_salary"],
+            "pf_enabled": s["pf_enabled"],
+            "esi_enabled": s["esi_enabled"],
+            "site_allocations": s["site_allocations"],
+            "status": "active",
+            "created_by": GOLDEN_OWNER_ID,
+            "created_at": NOW_ISO(), "updated_at": NOW_ISO(),
+            **_base_fields(),
+        }
+        await _upsert("salary_staff", s["id"], staff)
+        report["staff_created"] += 1
+        report["staff"].append({"id": s["id"], "name": s["name"], "base": s["base_salary"]})
+
+    # Step 2: Generate salary slips for each month
+    PF_PCT_EMPLOYEE = 12.0
+    ESI_PCT_EMPLOYEE = 0.75
+    for month in SALARY_MONTHS:
+        for s in SALARY_STAFF:
+            slip_id = _det_id(f"slip_{s['id']}_{month}")
+            base = s["base_salary"]
+
+            # Earnings
+            earnings = [{"name": "Basic Salary", "type": "fixed", "value": base, "amount": base}]
+            if s["salary_type"] == "daily":
+                # 26 working days for daily wage
+                daily_amount = base * 26
+                earnings = [{"name": "Daily Wage (26 days)", "type": "fixed", "value": base, "amount": daily_amount}]
+                base = daily_amount
+
+            gross = sum(e["amount"] for e in earnings)
+
+            # Deductions
+            deductions = []
+            if s["pf_enabled"]:
+                pf = round(base * PF_PCT_EMPLOYEE / 100, 2)
+                deductions.append({"name": "PF (12%)", "type": "pf", "value": PF_PCT_EMPLOYEE, "amount": pf})
+            if s["esi_enabled"]:
+                esi = round(base * ESI_PCT_EMPLOYEE / 100, 2)
+                deductions.append({"name": "ESI (0.75%)", "type": "esi", "value": ESI_PCT_EMPLOYEE, "amount": esi})
+
+            total_ded = round(sum(d["amount"] for d in deductions), 2)
+            net = round(gross - total_ded, 2)
+
+            # Site costs
+            site_costs = []
+            for a in s["site_allocations"]:
+                cost = round(net * a["allocation_pct"] / 100, 2)
+                site_costs.append({
+                    "site_id": a["site_id"],
+                    "site_name": "SITE_A1 (Civil)" if a["site_id"] == _det_id("site_a1") else "SITE_A2 (Finishing)",
+                    "allocation_pct": a["allocation_pct"],
+                    "cost": cost,
+                })
+
+            slip = {
+                "id": slip_id, "company_id": GOLDEN_COMPANY_ID,
+                "staff_id": s["id"], "staff_name": s["name"],
+                "month": month, "designation": s["designation"],
+                "salary_type": s["salary_type"],
+                "base_salary": s["base_salary"],
+                "earnings": earnings, "deductions": deductions,
+                "gross": gross, "total_deductions": total_ded,
+                "net_salary": net,
+                "paid_amount": 0, "balance": net,
+                "payment_status": "unpaid",
+                "site_costs": site_costs,
+                "created_by": GOLDEN_OWNER_ID,
+                "created_at": NOW_ISO(), "updated_at": NOW_ISO(),
+                **_base_fields(),
+            }
+            await _upsert("salary_slips", slip_id, slip)
+            report["slips_generated"] += 1
+            report["slips"].append({"id": slip_id, "staff": s["name"], "month": month, "net": net})
+
+    # Step 3: Test payments
+    # Staff 1 (Rajesh): full payment
+    slip1_id = _det_id(f"slip_{SALARY_STAFF[0]['id']}_2026-01")
+    slip1 = await db.salary_slips.find_one({"id": slip1_id}, {"_id": 0})
+    if slip1:
+        pay1_id = _det_id("sal_pay_1")
+        pay1 = {
+            "id": pay1_id, "company_id": GOLDEN_COMPANY_ID,
+            "pay_no": "GSPAY/001", "slip_id": slip1_id,
+            "staff_id": SALARY_STAFF[0]["id"], "staff_name": SALARY_STAFF[0]["name"],
+            "month": "2026-01", "amount": slip1["net_salary"],
+            "payment_date": "2026-02-05", "payment_mode": "bank",
+            "remarks": "Full salary Jan 2026",
+            "created_by": GOLDEN_OWNER_ID, "created_at": NOW_ISO(), "updated_at": NOW_ISO(),
+            **_base_fields(),
+        }
+        await _upsert("salary_payments", pay1_id, pay1)
+        await db.salary_slips.update_one({"id": slip1_id}, {"$set": {
+            "paid_amount": slip1["net_salary"], "balance": 0, "payment_status": "paid", "updated_at": NOW_ISO(),
+        }})
+        report["payments_made"] += 1
+        report["payments"].append({"staff": SALARY_STAFF[0]["name"], "amount": slip1["net_salary"], "status": "paid"})
+
+    # Staff 2 (Mohan): partial payment (10000 of 15840)
+    slip2_id = _det_id(f"slip_{SALARY_STAFF[1]['id']}_2026-01")
+    slip2 = await db.salary_slips.find_one({"id": slip2_id}, {"_id": 0})
+    if slip2:
+        partial_amount = 10000
+        pay2_id = _det_id("sal_pay_2")
+        pay2 = {
+            "id": pay2_id, "company_id": GOLDEN_COMPANY_ID,
+            "pay_no": "GSPAY/002", "slip_id": slip2_id,
+            "staff_id": SALARY_STAFF[1]["id"], "staff_name": SALARY_STAFF[1]["name"],
+            "month": "2026-01", "amount": partial_amount,
+            "payment_date": "2026-02-05", "payment_mode": "cash",
+            "remarks": "Partial salary - advance",
+            "created_by": GOLDEN_OWNER_ID, "created_at": NOW_ISO(), "updated_at": NOW_ISO(),
+            **_base_fields(),
+        }
+        await _upsert("salary_payments", pay2_id, pay2)
+        new_balance = round(slip2["net_salary"] - partial_amount, 2)
+        await db.salary_slips.update_one({"id": slip2_id}, {"$set": {
+            "paid_amount": partial_amount, "balance": new_balance, "payment_status": "partial", "updated_at": NOW_ISO(),
+        }})
+        report["payments_made"] += 1
+        report["payments"].append({"staff": SALARY_STAFF[1]["name"], "amount": partial_amount, "status": "partial", "balance": new_balance})
+
+    # Staff 3, 4, 5: unpaid (no payment)
+
+    return report
+
+
 # ═════════════════════════════════════════════════════════════════════════
 # ENDPOINTS
 # ═════════════════════════════════════════════════════════════════════════
