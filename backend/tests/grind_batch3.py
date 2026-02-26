@@ -3,7 +3,7 @@ BATCH 3: FD/BG + Roznamcha + ALL 62 Comprehensive Reports — Number verified.
 """
 import requests, json, sys
 
-API = "https://smooth-scroll-app-2.preview.emergentagent.com"
+API = "https://regression-gate.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
