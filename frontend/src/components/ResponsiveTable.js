@@ -1,19 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, memo } from 'react';
 import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
+import { FixedSizeList } from 'react-window';
+
+const ROW_HEIGHT = 44;
+const VIRTUALIZE_THRESHOLD = 30;
 
 /**
- * ResponsiveTable — Mobile-first table component
- * - Desktop (>=768px): Standard table with horizontal scroll + sticky first column
+ * ResponsiveTable — Mobile-first table component with virtualization
+ * - Desktop (>=768px): Virtualized table for 30+ rows, standard for fewer
  * - Mobile (<768px): Card-based layout with expandable details
- * 
- * Props:
- *   columns: [{ key, label, priority (1=always, 2=tablet+, 3=desktop only), align, render, className }]
- *   data: array of row objects
- *   keyField: unique key field name (default 'id')
- *   emptyMessage: string
- *   testIdPrefix: string for data-testid
- *   onRowClick: optional (row) => void
- *   footer: optional ReactNode
  */
 export const ResponsiveTable = ({
   columns = [],
