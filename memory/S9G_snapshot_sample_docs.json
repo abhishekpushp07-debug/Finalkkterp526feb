@@ -1,0 +1,79 @@
+[
+  {
+    "type": "daily_financials",
+    "id": "snap_daily_financials_co_d584ffa5_2026-01-15_all",
+    "checksum": "cd8e6cd75592f7c8",
+    "build_ms": 4.3,
+    "payload": {
+      "bills_total": 32000,
+      "bills_count": 1,
+      "payments_total": 0.0,
+      "payments_count": 0,
+      "expenses_total": 0.0,
+      "expenses_count": 0
+    }
+  },
+  {
+    "type": "daily_challans",
+    "id": "snap_daily_challans_co_d584ffa5_2026-01-15_all",
+    "checksum": "e9977ca1c231dfc4",
+    "build_ms": 1.6,
+    "payload": {
+      "challans_total": 32000,
+      "challans_count": 1
+    }
+  },
+  {
+    "type": "monthly_summary",
+    "id": "snap_monthly_summary_co_d584ffa5_2026-01_all",
+    "checksum": "89d98506e052f96d",
+    "build_ms": 5.8,
+    "payload": {
+      "bills_total": 61948,
+      "bills_count": 3,
+      "payments_total": 0.0,
+      "payments_count": 0,
+      "expenses_total": 34950,
+      "expenses_count": 10,
+      "challans_total": 58500,
+      "challans_count": 5
+    }
+  },
+  {
+    "type": "monthly_party_dues",
+    "id": "snap_monthly_party_dues_co_d584ffa5_2026-01_all",
+    "checksum": "a42ce6aa255f4fc4",
+    "build_ms": 1.4,
+    "payload": {
+      "top_billers": [
+        {
+          "party_id": "a4060360-3fbe-5d31-87af-16def6a37f2d",
+          "billed": 32000,
+          "count": 1
+        },
+        {
+          "party_id": "afdbe093-0ae9-5b22-a4ec-de4318c768d1",
+          "billed": 21948,
+          "count": 1
+        },
+        {
+          "party_id": "d1d008e0-d89c-55e3-ac4e-7862552e9d5f",
+          "billed": 8000,
+          "count": 1
+        }
+      ],
+      "total_parties_with_bills": 3
+    }
+  },
+  {
+    "type": "daily_outstanding",
+    "id": "snap_daily_outstanding_co_d584ffa5_2026-01-15_all",
+    "checksum": "fd8d535a0510c0cd",
+    "build_ms": 1.3,
+    "payload": {
+      "total_billed": 32000,
+      "total_paid": 0.0,
+      "outstanding": 32000.0
+    }
+  }
+]
