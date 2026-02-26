@@ -486,7 +486,7 @@ const Layout = () => {
 
       {/* Main Content */}
       <main className="lg:ml-72 min-h-screen pt-16 lg:pt-0"
-        style={{ overflowX:'hidden', overflowY:'visible', WebkitOverflowScrolling:'touch' }}>
+        style={{ overflowX:'hidden', WebkitOverflowScrolling:'touch' }}>
         <div className="p-4 lg:p-6">
           <Outlet />
         </div>
