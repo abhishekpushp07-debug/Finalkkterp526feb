@@ -47,49 +47,98 @@ export const ResponsiveTable = ({
     );
   }
 
+  const shouldVirtualize = data.length > VIRTUALIZE_THRESHOLD;
+  const listHeight = Math.min(data.length * ROW_HEIGHT, Math.max(400, typeof window !== 'undefined' ? window.innerHeight - 280 : 600));
+
+  // Memoized row renderer for virtual list
+  const VirtualRow = useCallback(({ index, style }) => {
+    const row = data[index];
+    if (!row) return null;
+    return (
+      <div
+        style={{ ...style, display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}
+        className={`hover:bg-slate-50 ${onRowClick ? 'cursor-pointer' : ''}`}
+        onClick={() => onRowClick?.(row)}
+        data-testid={`${testIdPrefix}-row-${index}`}
+      >
+        {columns.map((col, ci) => (
+          <div
+            key={col.key}
+            style={{ flex: '1 1 0', minWidth: 80, padding: '0 16px', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: col.align === 'right' ? 'right' : 'left' }}
+            className={`${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:flex' : ''}`}
+          >
+            {getCellValue(row, col)}
+            {ci === 0 && remarkKey && row[remarkKey] && (
+              <div className="flex items-start gap-1 mt-0.5">
+                <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                <span className="text-xs text-slate-500 truncate">{row[remarkKey]}</span>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }, [data, columns, onRowClick, testIdPrefix, remarkKey, getCellValue]);
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden" data-testid={`${testIdPrefix}-container`}>
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-sm" data-testid={`${testIdPrefix}-desktop`}>
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
-              {columns.map(col => (
-                <th
-                  key={col.key}
-                  className={`py-3 px-4 text-xs font-semibold text-slate-500 uppercase whitespace-nowrap ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:table-cell' : ''}`}
+        {/* Sticky Header */}
+        <div className="flex border-b border-slate-200 bg-slate-50" style={{ minHeight: 40, alignItems: 'center' }}>
+          {columns.map(col => (
+            <div
+              key={col.key}
+              style={{ flex: '1 1 0', minWidth: 80, padding: '0 16px', fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: col.align === 'right' ? 'right' : 'left' }}
+              className={`${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:flex' : ''}`}
+            >
+              {col.label}
+            </div>
+          ))}
+        </div>
+        {/* Virtualized or standard body */}
+        {shouldVirtualize ? (
+          <FixedSizeList
+            height={listHeight}
+            width="100%"
+            itemCount={data.length}
+            itemSize={ROW_HEIGHT}
+            overscanCount={10}
+          >
+            {VirtualRow}
+          </FixedSizeList>
+        ) : (
+          <table className="w-full text-sm" data-testid={`${testIdPrefix}-desktop`}>
+            <thead className="sr-only">
+              <tr>{columns.map(col => <th key={col.key}>{col.label}</th>)}</tr>
+            </thead>
+            <tbody>
+              {data.map((row, i) => (
+                <tr
+                  key={row[keyField] || i}
+                  className={`border-b border-slate-100 hover:bg-slate-50 ${onRowClick ? 'cursor-pointer' : ''}`}
+                  onClick={() => onRowClick?.(row)}
+                  data-testid={`${testIdPrefix}-row-${i}`}
                 >
-                  {col.label}
-                </th>
+                  {columns.map((col, ci) => (
+                    <td
+                      key={col.key}
+                      className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:table-cell' : ''}`}
+                    >
+                      {getCellValue(row, col)}
+                      {ci === 0 && remarkKey && row[remarkKey] && (
+                        <div className="flex items-start gap-1 mt-1">
+                          <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0 mt-0.5" />
+                          <span className="text-xs text-slate-500 line-clamp-2 leading-snug">{row[remarkKey]}</span>
+                        </div>
+                      )}
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((row, i) => (
-              <tr
-                key={row[keyField] || i}
-                className={`border-b border-slate-100 hover:bg-slate-50 ${onRowClick ? 'cursor-pointer' : ''}`}
-                onClick={() => onRowClick?.(row)}
-                data-testid={`${testIdPrefix}-row-${i}`}
-              >
-                {columns.map((col, ci) => (
-                  <td
-                    key={col.key}
-                    className={`py-3 px-4 ${col.align === 'right' ? 'text-right' : 'text-left'} ${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:table-cell' : ''}`}
-                  >
-                    {getCellValue(row, col)}
-                    {ci === 0 && remarkKey && row[remarkKey] && (
-                      <div className="flex items-start gap-1 mt-1">
-                        <MessageSquare className="w-3 h-3 text-slate-400 flex-shrink-0 mt-0.5" />
-                        <span className="text-xs text-slate-500 line-clamp-2 leading-snug">{row[remarkKey]}</span>
-                      </div>
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        )}
       </div>
 
       {/* Mobile Card View */}
