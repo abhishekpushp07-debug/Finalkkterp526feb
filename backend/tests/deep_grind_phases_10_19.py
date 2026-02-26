@@ -3,7 +3,7 @@ DEEP GRIND PHASES 10-18: Everything that was only "loads" before, now number-ver
 """
 import requests, json, sys
 
-API = "https://ceo-auth-refactor.preview.emergentagent.com"
+API = "https://smooth-scroll-app-2.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

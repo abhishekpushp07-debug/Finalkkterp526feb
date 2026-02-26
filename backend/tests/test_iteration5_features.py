@@ -14,7 +14,7 @@ import io
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://ceo-auth-refactor.preview.emergentagent.com"
+    BASE_URL = "https://smooth-scroll-app-2.preview.emergentagent.com"
 
 # Test credentials from previous iterations
 TEST_CREDENTIALS = {
