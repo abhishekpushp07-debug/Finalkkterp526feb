@@ -612,8 +612,9 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     return {"entries": entries, "total": len(entries)}
 
 @router.post("/checking/{module}/{entry_id}/open")
-async def open_entry_for_review(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
-    """Issue 2 FIX: Track first time operator opens popup. Returns remaining_seconds for 30-sec timer."""
+async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRequest = None, user: dict = Depends(require_permission("checking_view"))):
+    """Track first time operator opens popup. Returns remaining_seconds for 30-sec timer.
+    page_session_id: If different from stored, resets timer (page refresh detection)."""
     module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts}
     collection = module_map.get(module)
     if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
@@ -621,27 +622,38 @@ async def open_entry_for_review(module: str, entry_id: str, user: dict = Depends
     if not entry: raise HTTPException(status_code=404, detail="Entry not found")
 
     now = datetime.now(timezone.utc)
+    MIN_REVIEW = 30
+    page_session_id = request.page_session_id if request else None
+    stored_session = entry.get("page_session_id")
     first_opened_at = entry.get("first_opened_at")
-    if not first_opened_at:
-        # First open — stamp the timestamp
-        await collection.update_one(
-            {"id": entry_id},
-            {"$set": {"first_opened_at": now.isoformat(), "opened_by": user["id"], "open_count": 1}}
-        )
+
+    # Page refresh detection: if page_session_id changed, reset timer
+    session_changed = page_session_id and stored_session and page_session_id != stored_session
+
+    if not first_opened_at or session_changed:
+        # First open OR page refresh — stamp new timestamp + session
+        update = {"first_opened_at": now.isoformat(), "opened_by": user["id"], "open_count": 1}
+        if page_session_id:
+            update["page_session_id"] = page_session_id
+        await collection.update_one({"id": entry_id}, {"$set": update})
         first_opened_at = now.isoformat()
     else:
-        await collection.update_one({"id": entry_id}, {"$inc": {"open_count": 1}})
+        # Same session, popup close/reopen — increment open count, preserve timer
+        update = {"$inc": {"open_count": 1}}
+        if page_session_id and not stored_session:
+            update["$set"] = {"page_session_id": page_session_id}
+        await collection.update_one({"id": entry_id}, update)
 
     # Calculate remaining seconds
     try:
         opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
         if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
         elapsed = (now - opened_dt).total_seconds()
-        remaining = max(0, int(45 - elapsed))
+        remaining = max(0, int(MIN_REVIEW - elapsed))
     except Exception:
-        remaining = 30
+        remaining = MIN_REVIEW
 
-    return {"first_opened_at": first_opened_at, "remaining_seconds": remaining, "min_review_seconds": 45}
+    return {"first_opened_at": first_opened_at, "remaining_seconds": remaining, "min_review_seconds": MIN_REVIEW}
 
 
 @router.post("/checking/{module}/{entry_id}/verify")
