@@ -18,6 +18,7 @@ const PartiesPage = () => {
   const { sites } = useSite();
   const [parties, setParties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true);
   const [activeTab, setActiveTab] = useState('supplier');
   const [search, setSearch] = useState('');
   const [showDialog, setShowDialog] = useState(false);
