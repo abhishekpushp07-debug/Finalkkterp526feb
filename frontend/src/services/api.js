@@ -1,7 +1,31 @@
 import axios from 'axios';
+import { managedRequest, createCancelGroup, cancelGroup, debounce, getQueueStats } from './requestManager';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+// ── Managed axios instance (TASK A: max 4 concurrent, queue, priority) ──
+// Raw instance for direct calls — interceptors handle auth token
+const rawAxios = axios.create();
+
+// Auth token interceptor
+rawAxios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Managed wrapper — all calls go through concurrency limiter + dedupe
+const api = {
+  get: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'get', url }),
+  post: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'post', url, data }),
+  put: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'put', url, data }),
+  delete: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'delete', url }),
+  patch: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'patch', url, data }),
+};
+
+// Re-export cancel utilities for route/filter change cancellation
+export { createCancelGroup, cancelGroup, debounce, getQueueStats };
 
 // Auth API
 export const authAPI = {
