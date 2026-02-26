@@ -69,11 +69,11 @@ export const SmartItemSelector = ({
     }
   }, [categoryId, supplierId, siteId]);
 
-  // Debounced search
+  // Debounced search (≥300ms per WEB6P)
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (open && search) searchItems(search);
-    }, 200);
+    }, 300);
     return () => clearTimeout(timeout);
   }, [search, open, searchItems]);
 
