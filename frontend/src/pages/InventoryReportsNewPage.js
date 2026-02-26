@@ -87,8 +87,8 @@ const InventoryReportsNewPage = () => {
 
   useEffect(() => {
     api.get('/api/inventory-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load'));
-    api.get('/api/items', { params: { limit: 200 } }).then(r => setItems(r.data?.items || [])).catch(() => {});
-    api.get('/api/parties', { params: { party_type: 'supplier', limit: 200 } }).then(r => setParties(r.data?.parties || [])).catch(() => {});
+    api.get('/api/items', { params: { limit: 200 } }).then(r => setItems(r.data?.data || r.data?.items || [])).catch(() => {});
+    api.get('/api/parties', { params: { party_type: 'supplier', limit: 200 } }).then(r => setParties(r.data?.data || r.data?.parties || [])).catch(() => {});
   }, []);
 
   const loadReport = useCallback(async (rpt) => {
