@@ -1,0 +1,40 @@
+# WB7A PERF Logs Sample
+# Generated from erp-api and app-api during spike test
+
+=== ERP-API (port 8001) ===
+PERF|0fb61979|erp-api|erp|GET|/api/service-info|1ms|211B|status=200
+PERF|c9ac8325|erp-api|erp|HEAD|/api/service-info|2ms|31B|status=405
+PERF|1dcbe856|erp-api|erp|POST|/api/auth/login|4ms|1358B|status=200
+PERF|96572d2b|erp-api|erp|GET|/api/checking/pending|71ms|26468B|status=200
+PERF|4a587fb3|erp-api|erp|GET|/api/seed/golden-v1/report|33ms|901B|status=200
+PERF|0c95d67b|erp-api|erp|POST|/api/auth/login|4ms|1358B|status=200
+PERF|3a82e97c|erp-api|erp|GET|/api/kpi/pack|29ms|3225B|status=200
+PERF|dd92a9f5|erp-api|erp|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|dfdde79d|erp-api|erp|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|5e4711f2|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|c5cfc415|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|2587ab2f|erp-api|erp|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|29d01024|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|63ba2ac2|erp-api|erp|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|cc4f5745|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|20c5489a|erp-api|erp|GET|/api/kpi/pack|2ms|3224B|status=200
+
+=== APP-API (port 8002) ===
+PERF|3bd8e181|app-api|mobile|GET|/api/service-info|1ms|210B|status=200
+PERF|09e8858d|app-api|mobile|HEAD|/api/service-info|2ms|31B|status=405
+PERF|b77c2af2|app-api|mobile|HEAD|/api/service-info|2ms|31B|status=405
+PERF|24ba3c4a|app-api|mobile|POST|/api/auth/login|27ms|1358B|status=200
+PERF|3781a29a|app-api|mobile|GET|/api/seed/golden-v1/report|0ms|54B|status=403
+PERF|506dfec5|app-api|mobile|GET|/api/checking/pending|0ms|54B|status=403
+PERF|0216e0a7|app-api|mobile|GET|/api/ceo/overview|0ms|54B|status=403
+PERF|f0810c84|app-api|mobile|POST|/api/auth/login|5ms|1358B|status=200
+PERF|ee2b0856|app-api|mobile|GET|/api/kpi/pack|27ms|3225B|status=200
+PERF|6c0da395|app-api|mobile|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|d68a7fc5|app-api|mobile|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|bd0fcd60|app-api|mobile|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|20ddd525|app-api|mobile|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|7c286446|app-api|mobile|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|8c2b2432|app-api|mobile|GET|/api/kpi/pack|2ms|3224B|status=200
+PERF|5df05c69|app-api|mobile|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|d11c87bc|app-api|mobile|GET|/api/kpi/pack|3ms|3224B|status=200
+PERF|020dabb6|app-api|mobile|GET|/api/kpi/pack|3ms|3224B|status=200
