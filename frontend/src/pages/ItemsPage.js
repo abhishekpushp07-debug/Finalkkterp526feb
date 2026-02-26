@@ -19,22 +19,40 @@ const ItemsPage = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ name: '', code: '', unit: 'nos', hsn_code: '', category: '', description: '' });
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const PAGE_SIZE = 50;
 
   const [categoryFilters, setCategoryFilters] = useState([]);
 
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => { setPage(1); }, [categoryFilter]);
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadItems(); }, [categoryFilter]);
+  useEffect(() => { loadItems(); }, [categoryFilter, page, debouncedSearch]);
 
   const loadItems = async () => {
     setLoading(true);
     try {
-      const res = await itemAPI.getItems(categoryFilter || undefined, undefined);
-      setItems(res.data.items || []);
+      const res = await itemAPI.getItems(categoryFilter || undefined, debouncedSearch || undefined, page, PAGE_SIZE);
+      const data = res.data;
+      setItems(data.items || []);
+      setTotalPages(data.pages || 1);
+      setTotalCount(data.total || 0);
+      setHasMore(data.has_more || false);
     } catch { toast.error('Failed to load items'); }
     finally { setLoading(false); }
   };
