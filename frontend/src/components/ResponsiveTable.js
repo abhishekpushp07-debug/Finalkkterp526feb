@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
 import { List as VirtualList } from 'react-window';
 
 const ROW_HEIGHT = 44;
-const VIRTUALIZE_THRESHOLD = 30;
+const VIRTUALIZE_THRESHOLD = 200;
 
 /**
  * ResponsiveTable — Mobile-first table component with virtualization
