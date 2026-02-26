@@ -49,3 +49,12 @@ const managedAxios = {
 };
 
 export default managedAxios;
+
+// ── WEB6P proof: expose on window for burst testing (dev only) ──
+if (typeof window !== 'undefined') {
+  window.__managedAxios = managedAxios;
+  window.__rmStats = () => {
+    const { getQueueStats, getLogRing } = require('./requestManager');
+    return { stats: getQueueStats(), log: getLogRing() };
+  };
+}
