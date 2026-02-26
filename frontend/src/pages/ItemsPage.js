@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { itemAPI } from '../services/api';
 import { Plus, Edit, Package, Search, X, Save, Loader2 } from 'lucide-react';
@@ -18,6 +18,7 @@ const ItemsPage = () => {
   const { hasPermission } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -25,37 +26,69 @@ const ItemsPage = () => {
   const [saving, setSaving] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState({ name: '', code: '', unit: 'nos', hsn_code: '', category: '', description: '' });
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [nextCursor, setNextCursor] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const PAGE_SIZE = 50;
+  const scrollRef = useRef(null);
+  const abortRef = useRef(null);
 
   const [categoryFilters, setCategoryFilters] = useState([]);
 
   // Debounce search
   useEffect(() => {
-    const timer = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 300);
+    const timer = setTimeout(() => { setDebouncedSearch(search); }, 300);
     return () => clearTimeout(timer);
   }, [search]);
 
-  useEffect(() => { setPage(1); }, [categoryFilter]);
-
+  // Reset + reload on filter/search change
+  useEffect(() => {
+    setItems([]);
+    setNextCursor(null);
+    setHasMore(false);
+    loadItems(null, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadItems(); }, [categoryFilter, page, debouncedSearch]);
+  }, [categoryFilter, debouncedSearch]);
 
-  const loadItems = async () => {
-    setLoading(true);
+  const loadItems = useCallback(async (cursor = null, isReset = false) => {
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    if (isReset) setLoading(true);
+    else setLoadingMore(true);
+
     try {
-      const res = await itemAPI.getItems(categoryFilter || undefined, debouncedSearch || undefined, page, PAGE_SIZE);
-      const data = res.data;
-      setItems(data.items || []);
-      setTotalPages(data.pages || 1);
-      setTotalCount(data.total || 0);
-      setHasMore(data.has_more || false);
-    } catch { toast.error('Failed to load items'); }
-    finally { setLoading(false); }
-  };
+      const res = await itemAPI.getItems(categoryFilter || undefined, debouncedSearch || undefined, {
+        limit: PAGE_SIZE,
+        cursor: cursor || undefined,
+      });
+      const d = res.data;
+      const rows = d.data || [];
+      const pageInfo = d.page || {};
+
+      if (isReset) {
+        setItems(rows);
+      } else {
+        setItems(prev => [...prev, ...rows]);
+      }
+      setNextCursor(pageInfo.next_cursor || null);
+      setTotalCount(pageInfo.total_count || 0);
+      setHasMore(pageInfo.has_more || false);
+    } catch (e) {
+      if (e?.name !== 'CanceledError') toast.error('Failed to load items');
+    }
+    finally { setLoading(false); setLoadingMore(false); }
+  }, [categoryFilter, debouncedSearch]);
+
+  // Infinite scroll
+  const handleScroll = useCallback(() => {
+    if (!scrollRef.current || !hasMore || loadingMore) return;
+    const el = scrollRef.current;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+      loadItems(nextCursor, false);
+    }
+  }, [hasMore, loadingMore, nextCursor, loadItems]);
 
   // When multi-select changes, use first selected value for API (backend supports single)
   const handleCategoryChange = (vals) => {
