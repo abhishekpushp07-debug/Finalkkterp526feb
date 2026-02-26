@@ -679,18 +679,140 @@ const SalaryPaymentsPage = () => {
   const navigate = useNavigate();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [staffList, setStaffList] = useState([]);
+  const [slipsList, setSlipsList] = useState([]);
+  const [formData, setFormData] = useState({
+    staff_id: '',
+    slip_id: '',
+    amount: '',
+    payment_mode: 'bank',
+    payment_date: new Date().toISOString().slice(0, 10),
+    reference: '',
+  });
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  const loadPayments = useCallback(() => {
     api.get('/api/salary-v2/payments?limit=100').then(r => setPayments(r.data?.payments || [])).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    loadPayments();
+    // Load staff list for dropdown
+    api.get('/api/salary-v2/staff').then(r => setStaffList(r.data?.staff || [])).catch(() => {});
+  }, [loadPayments]);
+
+  // Load slips when staff selected
+  useEffect(() => {
+    if (formData.staff_id) {
+      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}&status=approved,partial`).then(r => setSlipsList(r.data?.slips || [])).catch(() => {});
+    }
+  }, [formData.staff_id]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.staff_id || !formData.amount) {
+      toast.error('Please fill required fields');
+      return;
+    }
+    setSaving(true);
+    try {
+      await api.post('/api/salary-v2/payments', {
+        staff_id: formData.staff_id,
+        slip_id: formData.slip_id || null,
+        amount: parseFloat(formData.amount),
+        payment_mode: formData.payment_mode,
+        payment_date: formData.payment_date,
+        reference: formData.reference,
+      });
+      toast.success('Payment recorded successfully');
+      setShowForm(false);
+      setFormData({ staff_id: '', slip_id: '', amount: '', payment_mode: 'bank', payment_date: new Date().toISOString().slice(0, 10), reference: '' });
+      loadPayments();
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Failed to record payment');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-5" data-testid="salary-payments-page">
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
-        <div className="p-2 rounded-lg bg-purple-600"><CreditCard className="w-5 h-5 text-white" /></div>
-        <div><h1 className="text-xl font-bold text-slate-900">Salary Payments</h1><p className="text-xs text-slate-500">{payments.length} payments</p></div>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+          <div className="p-2 rounded-lg bg-purple-600"><CreditCard className="w-5 h-5 text-white" /></div>
+          <div><h1 className="text-xl font-bold text-slate-900">Salary Payments</h1><p className="text-xs text-slate-500">{payments.length} payments</p></div>
+        </div>
+        <Button onClick={() => setShowForm(true)} className="bg-purple-600 hover:bg-purple-700" data-testid="new-payment-btn">
+          <Plus className="w-4 h-4 mr-2" /> New Payment
+        </Button>
       </div>
+
+      {/* New Payment Dialog */}
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-purple-600" /> Record Salary Payment</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-xs font-medium text-slate-700 block mb-1">Staff *</label>
+              <Select value={formData.staff_id} onValueChange={v => setFormData(p => ({ ...p, staff_id: v, slip_id: '' }))}>
+                <SelectTrigger><SelectValue placeholder="Select staff member" /></SelectTrigger>
+                <SelectContent>
+                  {staffList.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            {slipsList.length > 0 && (
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Against Slip (Optional)</label>
+                <Select value={formData.slip_id} onValueChange={v => setFormData(p => ({ ...p, slip_id: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Select salary slip" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">None - Advance Payment</SelectItem>
+                    {slipsList.map(s => <SelectItem key={s.id} value={s.id}>{s.slip_no} - {s.month} (Due: {formatCurrency(s.due_amount)})</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <div>
+              <label className="text-xs font-medium text-slate-700 block mb-1">Amount *</label>
+              <Input type="number" step="0.01" min="0" placeholder="Enter amount" value={formData.amount} onChange={e => setFormData(p => ({ ...p, amount: e.target.value }))} required />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Payment Mode</label>
+                <Select value={formData.payment_mode} onValueChange={v => setFormData(p => ({ ...p, payment_mode: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="bank">Bank Transfer</SelectItem>
+                    <SelectItem value="cash">Cash</SelectItem>
+                    <SelectItem value="cheque">Cheque</SelectItem>
+                    <SelectItem value="upi">UPI</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Payment Date</label>
+                <Input type="date" value={formData.payment_date} onChange={e => setFormData(p => ({ ...p, payment_date: e.target.value }))} />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-medium text-slate-700 block mb-1">Reference / Notes</label>
+              <Input placeholder="e.g. Bank ref #, cheque no" value={formData.reference} onChange={e => setFormData(p => ({ ...p, reference: e.target.value }))} />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={saving}>
+                {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />} Save Payment
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
@@ -706,7 +828,7 @@ const SalaryPaymentsPage = () => {
                   <td className="p-3 text-xs">{p.payment_date}</td>
                 </tr>
               ))}
-              {payments.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-slate-400">No payments yet</td></tr>}
+              {payments.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}
             </tbody>
           </table>
         </div>
