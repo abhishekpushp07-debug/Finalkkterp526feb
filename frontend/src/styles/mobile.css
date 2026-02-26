@@ -15,24 +15,42 @@
    Base resets, safe-area support, smooth scrolling, text rendering
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* CRITICAL: Force scroll to work on ALL pages */
+html, body, #root {
+  min-height: 100%;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y pan-x !important;
+}
+
 /* Prevent horizontal scroll on mobile */
 @media (max-width: 768px) {
   html, body {
-    overflow-x: hidden;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
+    touch-action: pan-y pan-x !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  
+  #root {
+    min-height: 100dvh;
+    overflow-y: auto !important;
   }
   
   /* Butter-smooth scroll everywhere */
   * {
-    -webkit-overflow-scrolling: touch;
+    -webkit-overflow-scrolling: touch !important;
   }
   
   /* GPU-accelerated scrolling for all containers */
   [style*="overflow"],
   .overflow-auto,
-  .overflow-y-auto {
+  .overflow-y-auto,
+  main,
+  [data-testid] {
     transform: translateZ(0);
     backface-visibility: hidden;
   }
