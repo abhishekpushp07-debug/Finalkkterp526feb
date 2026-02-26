@@ -251,14 +251,15 @@ const PartiesPage = () => {
 
           {loading ? (
             <div style={{ display: 'flex', justifyContent: 'center', padding: '24px 0' }}><div style={{ width: 28, height: 28, borderRadius: '50%', border: '3px solid rgba(37,99,235,0.2)', borderTopColor: '#2563eb', animation: 'spin 0.8s linear infinite' }} /></div>
-          ) : filteredParties.length === 0 ? (
+          ) : parties.length === 0 ? (
             <div className="text-center py-12">
               <Users className="w-12 h-12 mx-auto text-slate-300 mb-3" />
               <p className="text-slate-500">No parties found</p>
             </div>
           ) : (
+            <div ref={scrollRef} onScroll={handleScroll} style={{ maxHeight: 'calc(100vh - 280px)', overflowY: 'auto' }} data-testid="parties-scroll-container">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredParties.map(party => {
+              {parties.map(party => {
                 const Icon = getPartyIcon(party.party_type);
                 return (
                   <div 
@@ -306,25 +307,17 @@ const PartiesPage = () => {
                 );
               })}
             </div>
-          )}
-          {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '16px 0' }} data-testid="parties-pagination">
-              <button
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                disabled={page <= 1}
-                data-testid="parties-prev-page"
-                style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, borderRadius: 8, border: '1px solid #e2e8f0', background: page <= 1 ? '#f1f5f9' : '#fff', color: page <= 1 ? '#94a3b8' : '#334155', cursor: page <= 1 ? 'default' : 'pointer' }}
-              >Prev</button>
-              <span style={{ fontSize: 12, color: '#64748b' }} data-testid="parties-page-info">
-                Page {page} of {totalPages} ({totalCount} total)
-              </span>
-              <button
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                disabled={!hasMore}
-                data-testid="parties-next-page"
-                style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, borderRadius: 8, border: '1px solid #e2e8f0', background: !hasMore ? '#f1f5f9' : '#fff', color: !hasMore ? '#94a3b8' : '#334155', cursor: !hasMore ? 'default' : 'pointer' }}
-              >Next</button>
+            {/* Infinite scroll: skeleton loader + status */}
+            {loadingMore && (
+              <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0' }} data-testid="parties-loading-more">
+                <div style={{ width: 24, height: 24, borderRadius: '50%', border: '3px solid rgba(37,99,235,0.2)', borderTopColor: '#2563eb', animation: 'spin 0.8s linear infinite' }} />
+              </div>
+            )}
+            {!hasMore && parties.length > 0 && (
+              <p style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8', padding: '12px 0' }} data-testid="parties-end">
+                {totalCount} {activeTab}(s) loaded
+              </p>
+            )}
             </div>
           )}
           </div>
