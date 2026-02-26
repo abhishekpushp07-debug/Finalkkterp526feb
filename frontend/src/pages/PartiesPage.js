@@ -125,7 +125,10 @@ const PartiesPage = () => {
       }
       setShowDialog(false);
       resetForm();
-      loadParties();
+      // Reset and reload after create/edit
+      setParties([]);
+      setNextCursor(null);
+      loadParties(null, true);
     } catch (error) {
       const message = error.response?.data?.detail || 'Failed to save party';
       toast.error(message);
