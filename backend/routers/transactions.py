@@ -664,53 +664,109 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not entry: raise HTTPException(status_code=404, detail="Entry not found")
 
-    # Issue 2 FIX: 30-second timer from first_opened_at (not created_at)
+    MIN_REVIEW = 30
+    now = datetime.now(timezone.utc)
+    request_id = request.request_id or str(uuid.uuid4())
+    time_spent = 0
+
+    # Calculate time_spent from first_opened_at
     first_opened_at = entry.get("first_opened_at")
     if first_opened_at:
         try:
             opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
             if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
-            elapsed = (datetime.now(timezone.utc) - opened_dt).total_seconds()
-            if elapsed < 45:
-                remaining = int(45 - elapsed)
-                raise HTTPException(status_code=429, detail=f"Minimum 45 seconds review required. {remaining} seconds remaining.")
+            time_spent = round((now - opened_dt).total_seconds(), 1)
+        except Exception:
+            pass
+
+    # Validate status
+    valid_statuses = {"checked", "rejected", "flagged"}
+    if request.checked_status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+
+    # For flagged: skip timer + checkbox enforcement (operator just wants to tag)
+    if request.checked_status == "flagged":
+        await collection.update_one({"id": entry_id}, {"$set": {
+            "checked_status": "flagged",
+            "flagged_by": user["id"], "flagged_at": now.isoformat(),
+            "flag_reason": request.comment or "Flagged for senior review",
+        }})
+        # Audit log for flag
+        await db.verification_audit.insert_one({
+            "id": str(uuid.uuid4()), "request_id": request_id,
+            "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
+            "module": module, "entity_id": entry_id, "action": "flag",
+            "result": "success", "time_spent_seconds": time_spent,
+            "comment": request.comment, "created_at": now.isoformat()
+        })
+        return {"message": "Entry flagged for review", "request_id": request_id}
+
+    # Timer enforcement for checked/rejected
+    if first_opened_at:
+        try:
+            opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))
+            if opened_dt.tzinfo is None: opened_dt = opened_dt.replace(tzinfo=timezone.utc)
+            elapsed = (now - opened_dt).total_seconds()
+            if elapsed < MIN_REVIEW:
+                remaining = int(MIN_REVIEW - elapsed)
+                # Audit: blocked attempt
+                await db.verification_audit.insert_one({
+                    "id": str(uuid.uuid4()), "request_id": request_id,
+                    "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
+                    "module": module, "entity_id": entry_id, "action": request.checked_status,
+                    "result": "blocked", "block_reason": "timer_not_done",
+                    "time_spent_seconds": time_spent, "created_at": now.isoformat()
+                })
+                raise HTTPException(status_code=429, detail=f"Minimum {MIN_REVIEW} seconds review required. {remaining} seconds remaining.")
         except HTTPException:
             raise
         except Exception:
             pass
     else:
-        # Never opened via /open endpoint — legacy entries: fall back to created_at check
+        # Never opened via /open — legacy fallback
         created_at = entry.get("created_at", "")
         if created_at:
             try:
                 if created_at.endswith("Z"): created_at = created_at[:-1] + "+00:00"
                 created_dt = datetime.fromisoformat(created_at)
                 if created_dt.tzinfo is None: created_dt = created_dt.replace(tzinfo=timezone.utc)
-                elapsed = (datetime.now(timezone.utc) - created_dt).total_seconds()
-                if elapsed < 45:
-                    remaining = int(45 - elapsed)
-                    raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds (45s required)")
+                elapsed = (now - created_dt).total_seconds()
+                if elapsed < MIN_REVIEW:
+                    remaining = int(MIN_REVIEW - elapsed)
+                    raise HTTPException(status_code=429, detail=f"Verification allowed after {remaining} seconds ({MIN_REVIEW}s required)")
             except HTTPException:
                 raise
             except Exception:
                 pass
 
-    # Validate status — flagged also allowed (Tag for Review)
-    valid_statuses = {"checked", "rejected", "flagged"}
-    if request.checked_status not in valid_statuses:
-        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+    # Checkbox enforcement for checked/rejected
+    if not request.checkbox_confirmed:
+        await db.verification_audit.insert_one({
+            "id": str(uuid.uuid4()), "request_id": request_id,
+            "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
+            "module": module, "entity_id": entry_id, "action": request.checked_status,
+            "result": "blocked", "block_reason": "checkbox_not_done",
+            "time_spent_seconds": time_spent, "created_at": now.isoformat()
+        })
+        raise HTTPException(status_code=400, detail="You must confirm the checkbox before verifying.")
 
-    # For flagged: skip 30-sec enforcement (operator just wants to tag, not verify)
-    if request.checked_status == "flagged":
-        await collection.update_one({"id": entry_id}, {"$set": {
-            "checked_status": "flagged",
-            "flagged_by": user["id"], "flagged_at": datetime.now(timezone.utc).isoformat(),
-            "flag_reason": request.comment or "Flagged for senior review",
-        }})
-        return {"message": "Entry flagged for review"}
+    # Execute verification
+    await collection.update_one({"id": entry_id}, {"$set": {
+        "checked_status": request.checked_status,
+        "checked_by": user["id"], "checked_at": now.isoformat(),
+        "checker_comment": request.comment
+    }})
 
-    await collection.update_one({"id": entry_id}, {"$set": {"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat(), "checker_comment": request.comment}})
-    return {"message": f"Entry marked as {request.checked_status}"}
+    # Audit log: successful verification
+    await db.verification_audit.insert_one({
+        "id": str(uuid.uuid4()), "request_id": request_id,
+        "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
+        "module": module, "entity_id": entry_id, "action": request.checked_status,
+        "result": "success", "time_spent_seconds": time_spent,
+        "comment": request.comment, "created_at": now.isoformat()
+    })
+
+    return {"message": f"Entry marked as {request.checked_status}", "request_id": request_id}
 
 # ═══ LEDGERS ═══
 
