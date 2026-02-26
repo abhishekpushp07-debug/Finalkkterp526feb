@@ -194,7 +194,7 @@ export const attachmentAPI = {
     formData.append('file', file);
     return api.post(`${API}/${module}/${entityId}/attachments`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
   },
-  removeAttachment: (module, entityId, filename) => axios.delete(`${API}/${module}/${entityId}/attachments/${filename}`),
+  removeAttachment: (module, entityId, filename) => api.delete(`${API}/${module}/${entityId}/attachments/${filename}`),
   getFileUrl: (path) => `${API}/files${path.replace('/uploads', '')}`,
 };
 
@@ -314,7 +314,7 @@ export const salaryAPI = {
 export const savedFiltersAPI = {
   list: (page) => api.get(`${API}/saved-filters`, { params: { page } }),
   create: (data) => api.post(`${API}/saved-filters`, data),
-  remove: (id) => axios.delete(`${API}/saved-filters/${id}`),
+  remove: (id) => api.delete(`${API}/saved-filters/${id}`),
 };
 
 // Token Refresh
