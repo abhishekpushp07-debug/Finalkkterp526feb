@@ -184,6 +184,16 @@ export default function SeedCenterPage() {
                     </div>
                   </div>
                 )}
+                {report.verification.other_expenses && (
+                  <div className="mt-2 pt-2 border-t border-slate-200">
+                    <div className="font-semibold mb-1">Other Expenses:</div>
+                    <div className="pl-3 space-y-0.5">
+                      <div>SITE_A1: {report.verification.other_expenses.count_site_a1} entries, Total: {report.verification.other_expenses.total_amount_site_a1?.toLocaleString()}</div>
+                      <div>SITE_A2: {report.verification.other_expenses.count_site_a2} entries, Total: {report.verification.other_expenses.total_amount_site_a2?.toLocaleString()}</div>
+                      <div className="font-bold">Grand Total: {report.verification.other_expenses.total_amount?.toLocaleString()} (expected: {report.verification.other_expenses.expected_total_updated?.toLocaleString()})</div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
