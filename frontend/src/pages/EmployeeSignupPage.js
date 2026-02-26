@@ -46,7 +46,7 @@ const EmployeeSignupPage = () => {
         alignItems: 'center', justifyContent: 'center', padding: '24px 20px',
         fontFamily: "'Manrope', 'Inter', sans-serif",
         background: 'linear-gradient(165deg, #faf5ff 0%, #f3e8ff 30%, #e9d5ff 60%, #f5f3ff 100%)',
-        position: 'relative', overflow: 'hidden',
+        position: 'relative', overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
       }}>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%',
