@@ -146,3 +146,34 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Enhanced audit trail UI
 - Session rotation security
 - "View as Company" impersonation for CEO
+
+### Performance Optimization — Instagram-Grade (Feb 2026)
+**MASTER PROMPT execution — systematic, evidence-based**
+
+**Stage 0 — Baseline & Bottleneck Map: COMPLETE**
+- Backend: All APIs <400ms p95, payloads <6KB — NOT the bottleneck
+- Frontend: Shell <400ms p95, Data <2000ms p95, CLS <0.01 — meets SLOs
+- Build: 114 code-split chunks, main.js=162KB gz
+- Instrumentation: PerfMiddleware (per-request logging), Server-Timing headers
+- Full baseline report: `/app/memory/PERF_STAGE0_BASELINE.md`
+
+**Stage 2 — Table Virtualization: COMPLETE (ENABLED)**
+- react-window v2 `List` component in ResponsiveTable
+- Threshold: 30+ rows triggers virtualization
+- Fixed row height (44px), 10-row overscan, sticky header
+- Feature flag: `perf_v2_virtualize_tables=ENABLED`
+
+**Stage 3 — API Pagination: COMPLETE (ENABLED)**
+- `/api/parties`: page+limit+search, default limit=50, max 200
+- `/api/items`: page+limit+search, default limit=50, max 200
+- Response: `{data, total, page, limit, has_more, pages}`
+- Dropdown callers updated to use limit=200
+- Server-side search with debounce (300ms)
+- Feature flag: `perf_v2_api_pagination=ENABLED`
+- R5 FAIL (Unbounded Lists) → FIXED
+
+**Remaining Stages:**
+- Stage 1 refinement: Reduce main.js size (tree-shake lucide-react)
+- Stage 4: DB Query Fixes (EXPLAIN-based)
+- Stage 5: Cache & Aggregation (Redis/SWR)
+- Stage 6: Regression & Parity Testing
