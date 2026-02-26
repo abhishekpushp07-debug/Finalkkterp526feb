@@ -1335,6 +1335,12 @@ async def company_detailed_analysis(
     party_type_filter = [p.strip() for p in party_types.split(",") if p.strip()] if party_types else None
     show_office = include_office.lower() != "false"
 
+    # ── CACHING: 3 minute TTL for repeated requests ────────────────────
+    ck = cache_key("company:detailed", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [])
+    cached = await report_cache.get(ck)
+    if cached:
+        return cached
+
     # ── All active sites ──────────────────────────────────────────────
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
     target_sites = all_sites
