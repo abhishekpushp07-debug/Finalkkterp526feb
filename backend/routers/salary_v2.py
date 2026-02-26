@@ -131,6 +131,7 @@ async def salary_home_kpis(site_id: Optional[str] = None, date_from: Optional[st
     }
 
 
+@router.get("/staff")
 async def list_staff(status: Optional[str] = "active", site_id: Optional[str] = None, search: Optional[str] = None, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
     q = {"company_id": cid, "record_type": "staff_master"}
