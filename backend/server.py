@@ -97,6 +97,14 @@ app.add_middleware(PerfMiddleware)
 # Settings router (Projects, Sites, Parties, Items, Banks)
 api_router = APIRouter(prefix="/api")
 
+# ── WEB6P: Burst-test endpoint (simulates slow API for waterfall proof) ──
+import asyncio as _aio
+@api_router.get("/web6p/burst")
+async def web6p_burst(slot: int = 0, delay_ms: int = 400):
+    """Returns after delay_ms. Used to prove concurrency limiter works."""
+    await _aio.sleep(delay_ms / 1000.0)
+    return {"slot": slot, "delay_ms": delay_ms, "ts": time.time()}
+
 # ── Request Models ──
 
 class ProjectRequest(BaseModel):
