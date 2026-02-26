@@ -164,11 +164,14 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Feature flag: `perf_v2_virtualize_tables=ENABLED`
 
 **Stage 3 — API Pagination: COMPLETE (ENABLED)**
-- `/api/parties`: page+limit+search, default limit=50, max 200
-- `/api/items`: page+limit+search, default limit=50, max 200
-- Response: `{data, total, page, limit, has_more, pages}`
-- Dropdown callers updated to use limit=200
-- Server-side search with debounce (300ms)
+- Cursor-based pagination per Pagination Contract v1
+- `/api/parties`: cursor+limit+search+sort_by+sort_dir, default limit=50, max 200
+- `/api/items`: cursor+limit+search+sort_by+sort_dir, default limit=50, max 200
+- Response: `{data: [...], page: {limit, next_cursor, has_more, total_count}, meta: {request_id, server_time_ms, db_time_ms, query_count, resp_bytes}}`
+- Opaque cursor: base64(json({sv, id, sb, sd, fh})) with filters_hash to prevent mixing
+- Limit clamp: >200 → 200 automatically
+- UI: Infinite scroll with debounced search (300ms), cancel in-flight on filter change
+- Dropdown callers (SimpleReports, InventoryReports, Mappings, WalletSetup) use limit=200
 - Feature flag: `perf_v2_api_pagination=ENABLED`
 - R5 FAIL (Unbounded Lists) → FIXED
 
