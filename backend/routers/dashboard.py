@@ -180,60 +180,68 @@ async def get_dashboard_analytics(
             q["checked_status"] = checked_status
         return q
 
-    # Site spending
+    import asyncio as _aio
     sites_list = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(200)
+    site_name_map = {s["id"]: s["name"][:20] for s in sites_list}
+    valid_site_ids = [s["id"] for s in sites_list if not sites_filter or s["id"] in sites_filter]
+
+    # STEP 8 FIX: Single aggregation per collection instead of N per-site queries
+    # Bills by site
+    bills_match = {"company_id": cid, "site_id": {"$in": valid_site_ids}, "bill_date": {"$gte": fd, "$lte": td}}
+    if bt_filter: bills_match["bill_type"] = {"$in": bt_filter}
+    exp_match = {"company_id": cid, "site_id": {"$in": valid_site_ids}, "expense_date": {"$gte": fd, "$lte": td}}
+    pay_match = {"company_id": cid, "site_id": {"$in": valid_site_ids}, "payment_date": {"$gte": fd, "$lte": td}}
+
+    bills_by_site_t, exp_by_site_t, pay_by_site_t = await _aio.gather(
+        db.bills.aggregate([{"$match": bills_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}}]).to_list(500),
+        db.expenses.aggregate([{"$match": exp_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
+        db.payments.aggregate([{"$match": pay_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
+    )
+    b_map = {r["_id"]: r["total"] for r in bills_by_site_t}
+    e_map = {r["_id"]: r["total"] for r in exp_by_site_t}
+    p_map = {r["_id"]: r["total"] for r in pay_by_site_t}
     site_spending = []
-    for site in sites_list:
-        if sites_filter and site["id"] not in sites_filter:
-            continue
-        bq = {"company_id": cid, "site_id": site["id"], "bill_date": {"$gte": fd, "$lte": td}}
-        if bt_filter:
-            bq["bill_type"] = {"$in": bt_filter}
-        bills_a = await db.bills.aggregate([{"$match": bq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
-        exp_a = await db.expenses.aggregate([{"$match": {"company_id": cid, "site_id": site["id"], "expense_date": {"$gte": fd, "$lte": td}}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-        pay_a = await db.payments.aggregate([{"$match": {"company_id": cid, "site_id": site["id"], "payment_date": {"$gte": fd, "$lte": td}}}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-        b = bills_a[0]["total"] if bills_a else 0
-        e = exp_a[0]["total"] if exp_a else 0
-        p = pay_a[0]["total"] if pay_a else 0
+    for sid in valid_site_ids:
+        b, e, p = b_map.get(sid, 0), e_map.get(sid, 0), p_map.get(sid, 0)
         if b > 0 or e > 0 or p > 0:
-            site_spending.append({"name": site["name"][:20], "bills": b, "expenses": e, "payments": p})
+            site_spending.append({"name": site_name_map.get(sid, "?"), "bills": b, "expenses": e, "payments": p})
     site_spending.sort(key=lambda x: x["bills"] + x["expenses"], reverse=True)
 
-    # Monthly trend (12 months)
+    # STEP 8 FIX: Monthly trend — single $group by month substring instead of 12×4 queries
+    # Use $substr on date string field (ISO format YYYY-MM-DD)
+    async def _monthly_agg(coll, date_field, sum_field):
+        pipeline = [
+            {"$match": {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}},
+            {"$addFields": {"_ym": {"$substr": [f"${date_field}", 0, 7]}}},
+            {"$group": {"_id": "$_ym", "total": {"$sum": f"${sum_field}"}}},
+        ]
+        if sites_filter:
+            pipeline[0]["$match"]["site_id"] = {"$in": sites_filter}
+        return {r["_id"]: r["total"] for r in await coll.aggregate(pipeline).to_list(24)}
+
+    b_monthly, p_monthly, r_monthly, e_monthly = await _aio.gather(
+        _monthly_agg(db.bills, "bill_date", "total_amount"),
+        _monthly_agg(db.payments, "payment_date", "amount"),
+        _monthly_agg(db.govt_receipts, "receipt_date", "net_amount"),
+        _monthly_agg(db.expenses, "expense_date", "amount"),
+    )
+
     monthly_data = []
     now = datetime.now(timezone.utc)
     for i in range(11, -1, -1):
         d = now - timedelta(days=30 * i)
         month_start = d.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        if month_start.month == 12:
-            month_end = month_start.replace(year=month_start.year + 1, month=1, day=1)
-        else:
-            month_end = month_start.replace(month=month_start.month + 1, day=1)
-        ms, me = month_start.strftime("%Y-%m-%d"), month_end.strftime("%Y-%m-%d")
+        ms = month_start.strftime("%Y-%m-%d")
+        ym = month_start.strftime("%Y-%m")
+        label = month_start.strftime("%b %y")
         if ms < fd or ms > td:
             continue
-        label = month_start.strftime("%b %y")
-
-        bl_match = {"company_id": cid, "bill_date": {"$gte": ms, "$lt": me}}
-        py_match = {"company_id": cid, "payment_date": {"$gte": ms, "$lt": me}}
-        rc_match = {"company_id": cid, "receipt_date": {"$gte": ms, "$lt": me}}
-        ex_match = {"company_id": cid, "expense_date": {"$gte": ms, "$lt": me}}
-        if sites_filter:
-            bl_match["site_id"] = {"$in": sites_filter}
-            py_match["site_id"] = {"$in": sites_filter}
-            rc_match["site_id"] = {"$in": sites_filter}
-            ex_match["site_id"] = {"$in": sites_filter}
-
-        bills_a = await db.bills.aggregate([{"$match": bl_match}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
-        pay_a = await db.payments.aggregate([{"$match": py_match}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-        rec_a = await db.govt_receipts.aggregate([{"$match": rc_match}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
-        exp_a = await db.expenses.aggregate([{"$match": ex_match}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
         monthly_data.append({
             "month": label,
-            "bills": bills_a[0]["total"] if bills_a else 0,
-            "payments": pay_a[0]["total"] if pay_a else 0,
-            "receipts": rec_a[0]["total"] if rec_a else 0,
-            "expenses": exp_a[0]["total"] if exp_a else 0,
+            "bills": b_monthly.get(ym, 0),
+            "payments": p_monthly.get(ym, 0),
+            "receipts": r_monthly.get(ym, 0),
+            "expenses": e_monthly.get(ym, 0),
         })
 
     # Expense categories
