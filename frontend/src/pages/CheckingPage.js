@@ -604,6 +604,7 @@ const CheckingPage = () => {
                         <div style={{ display:'flex',gap:12,marginTop:2,flexWrap:'wrap' }}>
                           {entry.party_name && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><User style={{ width:10,height:10 }} />{entry.party_name}</span>}
                           {entry.site_name  && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><MapPin style={{ width:10,height:10 }} />{entry.site_name}</span>}
+                          {entry.operator_name && <span style={{ fontSize:11,color:'#94a3b8',display:'flex',alignItems:'center',gap:3 }}><Building2 style={{ width:10,height:10 }} />By: {entry.operator_name}</span>}
                           <span style={{ fontSize:11,color:'#94a3b8' }}>{formatDate(entry.created_at)}</span>
                         </div>
                         {/* Flag reason — prominent in 2nd Opinion view */}
