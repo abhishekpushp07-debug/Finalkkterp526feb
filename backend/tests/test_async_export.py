@@ -34,23 +34,15 @@ AMBUJA_PARTY_ID = "a4060360-3fbe-5d31-87af-16def6a37f2d"
 
 @pytest.fixture(scope="module")
 def auth_token():
-    """Authenticate and get JWT token."""
-    # Step 1: Request OTP
-    otp_resp = requests.post(f"{BASE_URL}/api/auth/request-otp", json={
+    """Authenticate and get JWT token via direct login."""
+    # Direct login (no OTP required in this system)
+    login_resp = requests.post(f"{BASE_URL}/api/auth/login", json={
         "company_code": COMPANY_CODE,
         "phone": PHONE
     })
-    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+    assert login_resp.status_code == 200, f"Login failed: {login_resp.text}"
     
-    # Step 2: Verify OTP
-    verify_resp = requests.post(f"{BASE_URL}/api/auth/verify-otp", json={
-        "company_code": COMPANY_CODE,
-        "phone": PHONE,
-        "otp": OTP
-    })
-    assert verify_resp.status_code == 200, f"OTP verification failed: {verify_resp.text}"
-    
-    token = verify_resp.json().get("token")
+    token = login_resp.json().get("token")
     assert token, "No token in response"
     return token
 
