@@ -7,8 +7,10 @@ const VIRTUALIZE_THRESHOLD = 200;
 
 /**
  * ResponsiveTable — Mobile-first table component with virtualization
- * - Desktop (>=768px): Virtualized table for 30+ rows, standard for fewer
+ * - Desktop (>=768px): Standard table for <=200 rows, virtualized for more
  * - Mobile (<768px): Card-based layout with expandable details
+ * Virtualization uses simplified text-only rendering (no custom React nodes)
+ * since complex components (lucide icons) crash inside react-window v2 context.
  */
 export const ResponsiveTable = ({
   columns = [],
