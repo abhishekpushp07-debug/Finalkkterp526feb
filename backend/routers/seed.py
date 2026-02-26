@@ -491,7 +491,7 @@ async def seed_phase_j():
             "created_at": NOW_ISO(), "updated_at": NOW_ISO(),
             **_base_fields(),
         }
-        await _upsert("site_transfers", t["id"], transfer)
+        await _upsert("site_transfers_v2", t["id"], transfer)
 
         # Create the paired bills for site transfers
         # Source site: income bill (site_transfer_bill)
