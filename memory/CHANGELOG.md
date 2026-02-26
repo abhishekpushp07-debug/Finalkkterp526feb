@@ -29,4 +29,34 @@
 
 ### Testing
 - test_reports/iteration_50.json — 100% PASS (22/22 backend, all frontend pages)
-- Backend test: /app/backend/tests/test_pagination_virtualization.py
+- test_reports/iteration_51.json — 100% PASS (23/23 backend, all frontend pages)
+
+## 2026-02-26 — Stage 6 Regression & Parity Testing
+
+### Golden Dataset
+- Created seed script: /app/backend/tests/seed_golden_dataset.py
+- 521 parties (mixed types), 2101 items, 1502 bills, 601 payments
+- Fixed seeded bills with missing fields (bill_no, bill_type, checked_status, attachments)
+
+### Regression Tests (ALL PASS)
+- A1: Items pagination — 43 pages, 2101 items, 0 duplicates, stable sort
+- A1b: Parties pagination — 131 suppliers, 0 duplicates
+- A2: Search reset behavior — PASS
+- A3: Limit clamp (max 200) — PASS
+- A4: Filters_hash cursor safety — PASS (no cross-filter data leak)
+- B1: Party type filter parity — 521 total = sum of all types
+- B2: Site filter — PASS, 0 cross-site overlap
+- C1: Dashboard totals — cold vs warm match
+- C3: Bills total consistency — 1502 counted, sum verified
+- D1: Bills 100-row scroll — 60fps
+- E1: No unbounded lists — max limit=200
+- F1: Cold query spike — <200ms all 3 runs
+
+### Page Size Optimization
+- Bills, Payments, Challans, Expenses: limit increased from 20 to 100 per page
+- Provides better UX with fewer page loads
+
+### Virtualization Notes
+- Standard table for ≤200 rows (pagination max) — 60fps proven
+- react-window text-only mode for >200 rows (lucide-react icon crash in react-window v2)
+- Summary: /app/memory/S6_Z_summary_table.md
