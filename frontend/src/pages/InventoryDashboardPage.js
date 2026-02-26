@@ -10,12 +10,14 @@ import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
+import PageSkeleton from '../components/PageSkeleton';
 
 const InventoryDashboardPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true);
   const [siteFilter, setSiteFilter] = useState('');
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -27,7 +29,7 @@ const InventoryDashboardPage = () => {
       const res = await inventoryAPI.getDashboard(siteFilter || undefined);
       setData(res.data);
     } catch { toast.error('Failed to load inventory'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setInitialLoad(false); }
   };
 
   const QuickAction = ({ title, icon: Icon, color, onClick, testId }) => (
@@ -37,7 +39,8 @@ const InventoryDashboardPage = () => {
     </button>
   );
 
-  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
+  // ── INSTANT UI: Show skeleton immediately ──
+  if (initialLoad) return <PageSkeleton type="dashboard" />;
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#e0f2fe 50%,#f8fafc 100%)' }} data-testid="inventory-dashboard">
