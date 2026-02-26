@@ -178,7 +178,7 @@ const PartiesPage = () => {
             <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Users style={{ width: 18, height: 18, color: '#fff' }} /></div>
             <div>
               <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Parties</h1>
-              <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{filteredParties.length} {activeTab}s · suppliers, contractors, staff, lenders</p>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{totalCount} {activeTab}s · suppliers, contractors, staff, lenders</p>
             </div>
           </div>
           {hasPermission('master_party') && (
