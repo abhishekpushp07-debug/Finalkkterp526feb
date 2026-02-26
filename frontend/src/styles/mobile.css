@@ -21,16 +21,30 @@
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
   
-  /* Smooth scroll everywhere */
+  /* Butter-smooth scroll everywhere */
   * {
     -webkit-overflow-scrolling: touch;
+  }
+  
+  /* GPU-accelerated scrolling for all containers */
+  [style*="overflow"],
+  .overflow-auto,
+  .overflow-y-auto {
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
   
   /* Safe area insets for notched phones */
   .min-h-screen {
     min-height: 100dvh;
+  }
+  
+  /* Prevent scroll chaining/bounce */
+  [data-testid*="modal"] {
+    overscroll-behavior: contain;
   }
 }
 
