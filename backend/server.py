@@ -5,6 +5,7 @@ Fully modularized: Only Settings routes remain here. All other modules in /route
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
@@ -19,13 +20,54 @@ if not perf_logger.handlers:
 
 from deps import (
     db, client, get_current_user, require_permission, serialize_doc,
-    get_next_number, create_audit_log, UPLOAD_DIR
+    get_next_number, create_audit_log, UPLOAD_DIR, SERVICE_ROLE
 )
 
 # Create the main app
 app = FastAPI(title="Site Pe API")
 
-# ── Performance instrumentation middleware (Stage 0 - no logic change) ──
+# ── TASK 4: ERP-Only Endpoint Enforcement ────────────────────────────────
+# Paths that MUST NEVER be served by app-api
+ERP_ONLY_PREFIXES = [
+    "/api/seed/",            # Staging data seeder
+    "/api/admin/backups",    # Backup/restore/wipe
+    "/api/cache/flush",      # Cache management
+    "/api/admin/summary-rebuild",  # Materialization rebuild
+    "/api/checking/",        # Operator verification flow (30s timer)
+    "/api/ceo/",             # CEO control center
+]
+
+def _is_erp_only(path: str) -> bool:
+    for prefix in ERP_ONLY_PREFIXES:
+        if path.startswith(prefix):
+            return True
+    return False
+
+# ── TASK 3 + TASK 4: Client Identity + Service Header + ERP-Only Guard ──
+class ServiceIsolationMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        if not request.url.path.startswith("/api"):
+            return await call_next(request)
+
+        # TASK 4: Block ERP-only endpoints on app-api
+        if SERVICE_ROLE == "APP_API" and _is_erp_only(request.url.path):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "This endpoint is not available on app-api"},
+                headers={"X-Service": "app-api"}
+            )
+
+        response = await call_next(request)
+
+        # TASK 3: Add X-Service header
+        service_name = "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api"
+        response.headers["X-Service"] = service_name
+
+        return response
+
+app.add_middleware(ServiceIsolationMiddleware)
+
+# ── Performance instrumentation middleware (enhanced PERF logging) ────────
 class PerfMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         if not request.url.path.startswith("/api"):
@@ -35,8 +77,15 @@ class PerfMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         total_ms = (time.perf_counter() - start) * 1000
         resp_bytes = int(response.headers.get("content-length", 0))
+
+        # TASK 3: Client identity from X-Client header
+        x_client = request.headers.get("x-client", "")
+        if not x_client:
+            x_client = "erp" if SERVICE_ROLE == "ERP_API" else "mobile"
+        service_name = "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api"
+
         perf_logger.info(
-            f"PERF|{req_id}|{request.method}|{request.url.path}|"
+            f"PERF|{req_id}|{service_name}|{x_client}|{request.method}|{request.url.path}|"
             f"{total_ms:.0f}ms|{resp_bytes}B|status={response.status_code}"
         )
         response.headers["X-Request-Id"] = req_id
