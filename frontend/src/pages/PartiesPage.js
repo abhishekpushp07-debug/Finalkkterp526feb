@@ -55,8 +55,12 @@ const PartiesPage = () => {
       toast.error('Failed to load parties');
     } finally {
       setLoading(false);
+      setInitialLoad(false);
     }
   };
+
+  // ── INSTANT UI: Show skeleton immediately ──
+  if (initialLoad) return <PageSkeleton type="list" title="Parties" />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
