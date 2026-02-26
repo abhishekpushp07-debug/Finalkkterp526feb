@@ -32,31 +32,46 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - **Testing: 17/17 PASS**
 
 ### P1.2 Party Fetching Bug Fix COMPLETE (2026-02-26)
-- **Root Cause 1:** Frontend SmartSelectors.js called wrong URL prefix for ALL smart endpoints (items, parties, suppliers, vehicles, units, rate). API variable was already `/api/masters`, but code had redundant `/masters/smart/` path. Fixed to `/smart/` since API includes prefix.
-- **Root Cause 2:** Backend masters.py had `NameError: 're' not defined` in smart search functions. Fixed with `import re` at module level.
-- **Impact:** ALL dropdown selectors in Bill/Challan/GRN forms were broken (404/500). Party/Item/Supplier dropdowns, rate auto-fill, vehicle search — ALL fixed.
-- **Pagination verified:** 0 duplicates across 10 pages (500 IDs), stable sorting, party_type parity (519 = 510+5+3+1)
-- **Testing: 10/10 PASS (100%)**
-- Files fixed: SmartSelectors.js, BillFormPage.js, ChallanFormPage.js, GRNFormPage.js, masters.py
+- **Root Cause 1:** Frontend SmartSelectors.js called wrong URL prefix
+- **Root Cause 2:** Backend masters.py had `NameError: 're' not defined`
+- **Impact:** ALL dropdown selectors fixed (party/item/supplier/vehicle/unit/rate)
+- **Testing: 10/10 PASS**
+
+### P1.3 Async Export System COMPLETE (2026-02-26)
+- Job-based async exports: Items, Parties, Ledger, Bills, Payments
+- Authorization + audit logging
+- **Testing: 10/10 PASS**
+
+### P1.4 Operator Verification UX COMPLETE (2026-02-26)
+- **30-second minimum timer** before Verify/Reject enabled (was 45s)
+- **Page session tracking**: close/reopen popup = timer continues; page refresh = timer resets (via page_session_id)
+- **Confirmation checkbox**: "I confirm this entry matches the physical records" required before verify/reject
+- **Rich popup**: site, party, operator name, item breakdown table, subtotal/grand total, remarks, attachments
+- **Dedupe**: Converted challans filtered from queue + bills supersede source challans
+- **Comprehensive audit logging**: verification_audit collection with request_id, operator_id, time_spent_seconds, block_reason
+- **New endpoint**: GET /api/checking/audit for verification audit logs
+- **Testing: 12/12 PASS (100%)**
 
 ## Test Reports
 - iteration_52: Seed center (11/11 PASS)
 - iteration_53: P0 security+expenses+virtualization (15/15 PASS)
 - iteration_54: P1.1 Salary module (17/17 PASS)
 - iteration_55: P1.2 Party fetching (10/10 PASS)
+- iteration_56: P1.3 Async exports (10/10 PASS)
+- iteration_57: P1.4 Operator Verification UX (12/12 PASS)
 
 ## Prioritized Backlog
 
 ### P1 — Customer Stability
 - [x] P1.1 Salary Module Fix
 - [x] P1.2 Party Fetching Bug Fix
-- [ ] P1.3 Export Endpoints (items/parties/ledger async)
-- [ ] P1.4 Operator Verify Popup UX (30s timer)
+- [x] P1.3 Export Endpoints (async)
+- [x] P1.4 Operator Verify Popup UX (30s timer + checkbox + audit)
 
 ### P2 — Performance Polish
-- [ ] Stage 1 UI Shell (lucide tree-shake + code splitting)
-- [ ] Stage 4 DB EXPLAIN + Indexes
-- [ ] Stage 5 Caching & Aggregation
+- [ ] STEP 5: KPI Fast Path (all KPI pages <2s p95)
+- [ ] STEP 6: UI Shell Polish (lucide tree-shake + code splitting)
+- [ ] STEP 7: DB EXPLAIN + Indexes
 
 ### P3 — Security + Compliance
 - [ ] Session rotation + device login
@@ -64,11 +79,10 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - [ ] Role-based access refinement
 
 ### P4 — Operability
-- [ ] Error boundary + crash reporting
-- [ ] Health panel
-- [ ] Backup/restore drill
+- [ ] STEP 8: Reliability + Crash Proofing (error boundary + crash reporting)
+- [ ] STEP 9: Release SOP documentation
 
 ### P5 — Growth (Last)
 - [ ] Saved Filters/Views
 - [ ] Impersonation "View as company"
-- [ ] CEO Performance Dashboard
+- [ ] STEP 10: CEO Performance Dashboard
