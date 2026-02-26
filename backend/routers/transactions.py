@@ -573,29 +573,41 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
 async def get_pending_entries(module: Optional[str] = None, user: dict = Depends(require_permission("checking_view"))):
     company_id = user["company_id"]
     entries = []
-    # Issue 1 FIX: stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
+    # stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
     modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts"]
     if module: modules_to_check = [module] if module != "stock_transactions" else []
 
-    # PERF FIX: Run all module queries in PARALLEL instead of sequential loop
     import asyncio as _asyncio
 
     async def _fetch_module(mod):
         collection = db[mod]
-        docs = await collection.find({"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}, {"_id": 0, "line_items": 0}).to_list(100)
+        query = {"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}
+        # DEDUPE: Exclude converted challans — bill verification covers them
+        if mod == "challans":
+            query["status"] = {"$ne": "converted"}
+        docs = await collection.find(query, {"_id": 0, "line_items": 0}).to_list(100)
         sids = {d.get("site_id") for d in docs if d.get("site_id")}
         pids = {d.get("party_id") for d in docs if d.get("party_id")}
+        uids = {d.get("created_by") for d in docs if d.get("created_by")}
         sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if sids else {}
         pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if pids else {}
+        um = {u["id"]: u["name"] for u in await db.users.find({"id": {"$in": list(uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if uids else {}
         for doc in docs:
             doc["_module"] = mod
             if doc.get("site_id"): doc["site_name"] = sm.get(doc["site_id"])
             if doc.get("party_id"): doc["party_name"] = pm.get(doc["party_id"])
+            if doc.get("created_by"): doc["operator_name"] = um.get(doc["created_by"], "")
         return docs
 
     results = await _asyncio.gather(*[_fetch_module(mod) for mod in modules_to_check])
     for mod_docs in results:
         entries.extend(mod_docs)
+
+    # DEDUPE: If a bill has source_challan_id, remove that challan from queue (bill supersedes)
+    bill_source_challans = {e.get("source_challan_id") for e in entries if e.get("_module") == "bills" and e.get("source_challan_id")}
+    if bill_source_challans:
+        entries = [e for e in entries if not (e.get("_module") == "challans" and e.get("id") in bill_source_challans)]
+
     entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     return {"entries": entries, "total": len(entries)}
 
