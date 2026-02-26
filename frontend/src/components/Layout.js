@@ -262,10 +262,28 @@ const Layout = () => {
     return location.pathname.startsWith(path);
   };
 
+  // B5: Hover prefetch map — when hovering sidebar, prefetch that route chunk
+  const prefetchMap = {
+    '/ledgers': () => import(/* webpackChunkName: "ledger" */ '../pages/LedgersPage'),
+    '/payments': () => import(/* webpackChunkName: "payments" */ '../pages/PaymentsPage'),
+    '/bills': () => import(/* webpackChunkName: "bills" */ '../pages/BillsPage'),
+    '/challans': () => import('../pages/ChallansPage'),
+    '/checking': () => import('../pages/CheckingPage'),
+    '/expenses': () => import('../pages/ExpensesPage'),
+    '/inventory': () => import('../pages/InventoryDashboardPage'),
+  };
+  const prefetchedRef = React.useRef(new Set());
+  const handleHoverPrefetch = useCallback((path) => {
+    if (prefetchedRef.current.has(path)) return;
+    const fn = prefetchMap[path];
+    if (fn) { prefetchedRef.current.add(path); fn(); }
+  }, []); // eslint-disable-line
+
   const NavItem = ({ item, onClick }) => (
     <Link
       to={item.path}
       onClick={onClick}
+      onMouseEnter={() => handleHoverPrefetch(item.path)}
       className={`sidebar-item ${isActive(item.path) ? 'active' : ''}`}
       data-testid={`nav-${item.path.replace('/', '')}`}
     >
