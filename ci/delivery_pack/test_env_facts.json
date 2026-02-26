@@ -1,5 +1,5 @@
 {
-  "backend_base_url": "https://ceo-control-hub.preview.emergentagent.com",
+  "backend_base_url": "https://ceo-auth-refactor.preview.emergentagent.com",
   "test_company_code": "5524",
   "test_phone": "7004186276",
   "token_ok": true,

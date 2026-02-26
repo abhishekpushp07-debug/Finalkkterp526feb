@@ -11,7 +11,7 @@ import json
 import os
 from collections import defaultdict, Counter
 
-BASE_URL = os.environ.get("TEST_BASE_URL", "https://ceo-control-hub.preview.emergentagent.com")
+BASE_URL = os.environ.get("TEST_BASE_URL", "https://ceo-auth-refactor.preview.emergentagent.com")
 API = f"{BASE_URL}/api"
 
 # ═══════════════════════════════════════

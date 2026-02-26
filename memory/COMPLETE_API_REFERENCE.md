@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://ceo-control-hub.preview.emergentagent.com
-SWAGGER: https://ceo-control-hub.preview.emergentagent.com/docs
-OPENAPI: https://ceo-control-hub.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://ceo-auth-refactor.preview.emergentagent.com
+SWAGGER: https://ceo-auth-refactor.preview.emergentagent.com/docs
+OPENAPI: https://ceo-auth-refactor.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

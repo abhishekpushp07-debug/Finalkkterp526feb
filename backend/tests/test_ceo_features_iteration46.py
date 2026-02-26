@@ -7,7 +7,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://ceo-control-hub.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://ceo-auth-refactor.preview.emergentagent.com')
 
 # CEO credentials
 CEO_PHONE = "9971803250"
