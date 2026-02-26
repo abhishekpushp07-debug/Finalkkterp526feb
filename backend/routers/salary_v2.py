@@ -577,6 +577,62 @@ async def staff_salary_ledger(staff_id: str, date_from: Optional[str] = None, da
 
 
 # ═══════════════════════════════════════════
+# EXPORT: Salary Register CSV
+# ═══════════════════════════════════════════
+
+@router.get("/export/salary-register")
+async def export_salary_register(month: Optional[str] = None, site_id: Optional[str] = None,
+                                  designation: Optional[str] = None, payment_status: Optional[str] = None,
+                                  user: dict = Depends(get_current_user)):
+    """Export salary register as CSV download."""
+    from fastapi.responses import StreamingResponse
+    import io, csv
+
+    cid = user["company_id"]
+    q = {"company_id": cid}
+    if month:
+        q["month"] = month
+    if payment_status:
+        q["payment_status"] = payment_status
+    if designation:
+        q["designation"] = designation
+    if site_id:
+        q["site_costs.site_id"] = site_id
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(10000)
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["Month", "Staff Name", "Designation", "Base Salary", "Gross", "Deductions", "Net Salary", "Paid", "Balance", "Status"])
+    total_gross = 0
+    total_net = 0
+    total_paid = 0
+    for s in slips:
+        gross = s.get("gross", 0)
+        net = s.get("net_salary", 0)
+        paid = s.get("paid_amount", 0)
+        total_gross += gross
+        total_net += net
+        total_paid += paid
+        writer.writerow([
+            s["month"], s["staff_name"], s.get("designation", ""),
+            s.get("base_salary", 0), gross, s.get("total_deductions", 0),
+            net, paid, s.get("balance", 0), s["payment_status"],
+        ])
+    writer.writerow([])
+    writer.writerow(["TOTALS", "", "", "", round(total_gross, 2), "", round(total_net, 2), round(total_paid, 2), round(total_net - total_paid, 2), ""])
+
+    output.seek(0)
+    filename = f"salary_register_{month or 'all'}.csv"
+    await create_audit_log(cid, "salary_export", filename, "export", user["id"], user["name"],
+                           after_data={"month": month, "slips_count": len(slips)})
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+# ═══════════════════════════════════════════
 # 7) REPORTS (6 with advanced filters)
 # ═══════════════════════════════════════════
 
