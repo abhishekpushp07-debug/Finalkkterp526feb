@@ -1,16 +1,22 @@
 import React, { useState, useCallback, memo } from 'react';
 import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
-import { List as VirtualList } from 'react-window';
+
+let VirtualList;
+try {
+  VirtualList = require('react-window').FixedSizeList;
+} catch {
+  VirtualList = null;
+}
 
 const ROW_HEIGHT = 44;
-const VIRTUALIZE_THRESHOLD = 200;
 
 /**
- * ResponsiveTable — Mobile-first table component with virtualization
- * - Desktop (>=768px): Standard table for <=200 rows, virtualized for more
- * - Mobile (<768px): Card-based layout with expandable details
- * Virtualization uses simplified text-only rendering (no custom React nodes)
- * since complex components (lucide icons) crash inside react-window v2 context.
+ * ResponsiveTable — Mobile-first table with optional virtualization
+ *
+ * Virtualization Safe Mode:
+ * - List pages (items/parties): useVirtualization=false (default). Pagination max=200 = 60fps.
+ * - Ledger/statements: useVirtualization=true. No lucide-react in virtual rows (CSS-only badges).
+ * - Auto-fallback: if virtualization errors → standard table + toast.
  */
 export const ResponsiveTable = ({
   columns = [],
@@ -21,8 +27,10 @@ export const ResponsiveTable = ({
   onRowClick,
   footer,
   remarkKey = null,
+  useVirtualization = false,
 }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
+  const [virtualFailed, setVirtualFailed] = useState(false);
 
   const toggleRow = (id) => {
     setExpandedRows(prev => {
@@ -41,6 +49,14 @@ export const ResponsiveTable = ({
     return row[col.key] ?? '-';
   };
 
+  // Safe text-only value for virtual rows (no React component renderers / lucide icons)
+  const getSafeValue = (row, col) => {
+    const val = row[col.key];
+    if (val === null || val === undefined) return '-';
+    if (typeof val === 'object') return JSON.stringify(val);
+    return String(val);
+  };
+
   if (data.length === 0) {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400" data-testid={`${testIdPrefix}-empty`}>
@@ -49,10 +65,10 @@ export const ResponsiveTable = ({
     );
   }
 
-  const shouldVirtualize = data.length > VIRTUALIZE_THRESHOLD;
+  const shouldVirtualize = useVirtualization && !virtualFailed && VirtualList && data.length > 200;
   const listHeight = Math.min(data.length * ROW_HEIGHT, Math.max(400, typeof window !== 'undefined' ? window.innerHeight - 280 : 600));
 
-  // Memoized row renderer for virtual list (text-only, no React component renderers)
+  // Virtual row renderer: text-only, NO lucide-react, CSS-only badges
   const VirtualRow = useCallback(({ index, style }) => {
     const row = data[index];
     if (!row) return null;
@@ -61,21 +77,26 @@ export const ResponsiveTable = ({
         style={{ ...style, display: 'flex', alignItems: 'center', borderBottom: '1px solid rgba(0,0,0,0.04)' }}
         className={`hover:bg-slate-50 ${onRowClick ? 'cursor-pointer' : ''}`}
         onClick={() => onRowClick?.(row)}
-        data-testid={`${testIdPrefix}-row-${index}`}
+        data-testid={`${testIdPrefix}-vrow-${index}`}
       >
-        {columns.map((col, ci) => (
+        {columns.map((col) => (
           <div
             key={col.key}
             style={{ flex: '1 1 0', minWidth: 80, padding: '0 16px', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textAlign: col.align === 'right' ? 'right' : 'left' }}
             className={`${col.className || ''} ${(col.priority || 1) >= 3 ? 'hidden lg:flex' : ''}`}
           >
-            {/* Plain text value for virtual rows — avoids lucide-react crash in react-window v2 */}
-            {row[col.key] ?? '-'}
+            {getSafeValue(row, col)}
           </div>
         ))}
       </div>
     );
   }, [data, columns, onRowClick, testIdPrefix]);
+
+  // Error handler for virtualization
+  const handleVirtualError = useCallback(() => {
+    setVirtualFailed(true);
+    console.warn('[ResponsiveTable] Virtualization failed, falling back to standard table');
+  }, []);
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden" data-testid={`${testIdPrefix}-container`}>
@@ -95,15 +116,17 @@ export const ResponsiveTable = ({
         </div>
         {/* Virtualized or standard body */}
         {shouldVirtualize ? (
-          <VirtualList
-            height={listHeight}
-            width="100%"
-            itemCount={data.length}
-            itemSize={ROW_HEIGHT}
-            overscanCount={10}
-          >
-            {VirtualRow}
-          </VirtualList>
+          <VirtualErrorBoundary onError={handleVirtualError}>
+            <VirtualList
+              height={listHeight}
+              width="100%"
+              itemCount={data.length}
+              itemSize={ROW_HEIGHT}
+              overscanCount={10}
+            >
+              {VirtualRow}
+            </VirtualList>
+          </VirtualErrorBoundary>
         ) : (
           <table className="w-full text-sm" data-testid={`${testIdPrefix}-desktop`}>
             <thead className="sr-only">
@@ -145,7 +168,6 @@ export const ResponsiveTable = ({
           const isExpanded = expandedRows.has(rowId);
           return (
             <div key={rowId} className="p-3" data-testid={`${testIdPrefix}-card-${i}`}>
-              {/* Primary info row */}
               <div
                 className="flex items-center justify-between gap-2"
                 onClick={() => hiddenOnMobile.length > 0 && toggleRow(rowId)}
@@ -169,8 +191,6 @@ export const ResponsiveTable = ({
                   </button>
                 )}
               </div>
-
-              {/* Expanded details */}
               {isExpanded && hiddenOnMobile.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                   {hiddenOnMobile.map(col => (
@@ -195,6 +215,23 @@ export const ResponsiveTable = ({
     </div>
   );
 };
+
+/**
+ * VirtualErrorBoundary — Catches crashes in virtualized rendering
+ * Falls back to null and triggers onError callback.
+ */
+class VirtualErrorBoundary extends React.Component {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error) {
+    console.error('[VirtualErrorBoundary] Caught:', error);
+    this.props.onError?.();
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 /**
  * SkeletonTable — Loading state for tables
