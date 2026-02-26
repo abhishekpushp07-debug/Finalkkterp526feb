@@ -753,6 +753,8 @@ async def server_warm():
     """Pre-warm the DB connection pool and compile common query patterns.
     Read-only, no side effects. Runs once on process start."""
     import time as _t
+    # STEP 9E: Deploy marker
+    perf_logger.info(f"DEPLOY|{SERVICE_ROLE}|{_t.strftime('%Y-%m-%dT%H:%M:%S')}|startup")
     t0 = _t.perf_counter()
     try:
         # 1) Force open a connection (warms the pool's min connections)
@@ -764,9 +766,9 @@ async def server_warm():
         for coll in ["challans", "bills", "payments"]:
             await db[coll].find({"company_id": "__warm__"}, {"_id": 0}).limit(1).to_list(1)
         ms = (_t.perf_counter() - t0) * 1000
-        logging.getLogger("startup").info(f"WARM|server_warm|{ms:.0f}ms|pool+plans precompiled")
+        perf_logger.info(f"WARM|server_warm|{ms:.0f}ms|pool+plans precompiled")
     except Exception as e:
-        logging.getLogger("startup").warning(f"WARM|server_warm|FAIL|{e}")
+        perf_logger.warning(f"WARM|server_warm|FAIL|{e}")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
