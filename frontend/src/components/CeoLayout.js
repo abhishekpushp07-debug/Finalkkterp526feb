@@ -110,7 +110,7 @@ const CeoLayout = () => {
   );
 
   return (
-    <div style={{ display:'flex', height:'100vh', background:C.bg, overflow:'hidden' }}>
+    <div style={{ display:'flex', height:'100vh', background:C.bg }}>
       {/* Desktop sidebar — fixed left */}
       <div className="hidden lg:flex" style={{ width:220, flexShrink:0, height:'100vh', position:'sticky', top:0 }}>
         <Sidebar />
@@ -125,7 +125,7 @@ const CeoLayout = () => {
       )}
 
       {/* Main content — scrollable */}
-      <div style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, overflow:'hidden' }}>
+      <div style={{ flex:1, display:'flex', flexDirection:'column', minWidth:0, overflowX:'hidden', overflowY:'auto' }}>
         {/* Mobile top bar */}
         <div className="lg:hidden" style={{ display:'flex',alignItems:'center',justifyContent:'space-between',
           padding:'12px 16px',borderBottom:`1px solid ${C.border}`,flexShrink:0 }}>
