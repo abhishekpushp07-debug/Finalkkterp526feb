@@ -129,8 +129,9 @@ export const reportsAPI = {
 // Checking API
 export const checkingAPI = {
   getPendingEntries: (module) => axios.get(`${API}/checking/pending`, { params: { module } }),
-  openEntry: (module, entryId) => axios.post(`${API}/checking/${module}/${entryId}/open`, {}),
+  openEntry: (module, entryId, body) => axios.post(`${API}/checking/${module}/${entryId}/open`, body || {}),
   verifyEntry: (module, entryId, data) => axios.post(`${API}/checking/${module}/${entryId}/verify`, data),
+  getAuditLog: (params) => axios.get(`${API}/checking/audit`, { params }),
 };
 
 // Loan API
