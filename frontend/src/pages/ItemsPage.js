@@ -121,12 +121,10 @@ const ItemsPage = () => {
         toast.success('Item created');
       }
       setDialogOpen(false);
-      loadItems();
+      loadItems(null, true);
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
     finally { setSaving(false); }
   };
-
-  const filtered = items; // Server-side search and filtering
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="items-page">
