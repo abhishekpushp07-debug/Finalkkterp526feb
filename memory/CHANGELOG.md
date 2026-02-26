@@ -9,13 +9,16 @@
 - Created comprehensive report: `/app/memory/PERF_STAGE0_BASELINE.md`
 - Performance feature flags added: perf_v2_shell, perf_v2_virtualize_tables, perf_v2_api_pagination, perf_v2_cache_dashboard, perf_v2_cache_reports
 
-### Stage 3 — API Pagination (R5 FIX)
-- `/api/parties`: Added page, limit, search params (default limit=50, max 200)
-- `/api/items`: Added page, limit, search params (default limit=50, max 200)
-- Response format: {data, total, page, limit, has_more, pages}
-- Frontend: PartiesPage + ItemsPage updated for server-side pagination + debounced search
-- Dropdown callers (SimpleReportsPage, InventoryReportsNewPage, MappingsPage, WalletSetupPage) use limit=200
-- R5 FAIL (Unbounded Lists) → FIXED
+### Stage 3 — API Pagination (R5 FIX) — Cursor-Based
+- Switched from page-based to cursor-based pagination per Pagination Contract v1
+- `/api/parties` + `/api/items`: cursor+limit+search+sort_by+sort_dir params
+- Response: `{data, page{limit,next_cursor,has_more,total_count}, meta{request_id,server_time_ms,db_time_ms,query_count,resp_bytes}}`
+- Opaque cursor: base64(json({sv, id, sb, sd, fh})) with filters_hash
+- Limit clamp: max 200 (>200 auto-clamped)
+- UI: Infinite scroll with debounced search (300ms), cancel in-flight
+- Dropdown callers: r.data?.data || r.data?.parties fallback pattern
+- Feature flag: perf_v2_api_pagination=ENABLED
+- Created: /app/backend/pagination.py (cursor encode/decode utilities)
 
 ### Stage 2 — Table Virtualization
 - Installed react-window v2 (2.2.7)
