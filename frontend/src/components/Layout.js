@@ -216,6 +216,7 @@ const Layout = () => {
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null },
+    { path: '/settings/seed-center', label: 'Seed Center', icon: Database, permission: null },
   ];
 
   const wpNavItems = [
