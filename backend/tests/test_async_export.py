@@ -112,11 +112,11 @@ class TestAsyncExportItems:
     
     def test_ex2_items_export_with_filters(self, api_client):
         """EX2: POST /api/async-export/items with search+category filter → correct subset"""
-        # Start export with filters
+        # Start export with filters - use actual category from dataset
         resp = api_client.post(f"{BASE_URL}/api/async-export/items", json={
             "format": "csv",
             "filters": {
-                "category": "Construction Materials",
+                "category": "Cement",
                 "search": "Cement"
             }
         })
