@@ -25,6 +25,26 @@ from deps import (
 # Create the main app
 app = FastAPI(title="Site Pe API")
 
+# ── Performance instrumentation middleware (Stage 0 - no logic change) ──
+class PerfMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        if not request.url.path.startswith("/api"):
+            return await call_next(request)
+        req_id = str(uuid.uuid4())[:8]
+        start = time.perf_counter()
+        response = await call_next(request)
+        total_ms = (time.perf_counter() - start) * 1000
+        resp_bytes = int(response.headers.get("content-length", 0))
+        perf_logger.info(
+            f"PERF|{req_id}|{request.method}|{request.url.path}|"
+            f"{total_ms:.0f}ms|{resp_bytes}B|status={response.status_code}"
+        )
+        response.headers["X-Request-Id"] = req_id
+        response.headers["Server-Timing"] = f"total;dur={total_ms:.0f}"
+        return response
+
+app.add_middleware(PerfMiddleware)
+
 # Settings router (Projects, Sites, Parties, Items, Banks)
 api_router = APIRouter(prefix="/api")
 
