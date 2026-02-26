@@ -311,7 +311,7 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
           )}
         </div>
 
-        {/* ── FOOTER: Timer + Actions ── */}
+        {/* ── FOOTER: Timer + Checkbox + Actions ── */}
         <div style={{ padding:'12px 20px', background:'#f8fafc', borderTop:'1px solid #e2e8f0' }}>
           {/* Timer */}
           {secondsLeft === null ? (
@@ -336,6 +336,22 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             </div>
           )}
 
+          {/* Confirmation checkbox — must tick before verify/reject */}
+          {canVerify && (
+            <label data-testid="confirm-checkbox-label"
+              style={{ display:'flex',alignItems:'flex-start',gap:8,marginBottom:10,padding:'8px 10px',
+                background: confirmed ? 'rgba(5,150,105,0.06)' : 'rgba(100,116,139,0.04)',
+                borderRadius:8, border: confirmed ? '1.5px solid rgba(5,150,105,0.2)' : '1.5px solid #e2e8f0',
+                cursor:'pointer', transition:'all 0.15s' }}>
+              <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}
+                data-testid="confirm-checkbox"
+                style={{ marginTop:2, accentColor:'#059669', width:16, height:16, cursor:'pointer' }} />
+              <span style={{ fontSize:12, fontWeight:600, color: confirmed ? '#059669' : '#64748b', lineHeight:1.4 }}>
+                I confirm this entry matches the physical records and is accurate for verification
+              </span>
+            </label>
+          )}
+
           {(actionMode || canVerify) && (
             <Textarea value={comment} onChange={e => setComment(e.target.value)}
               placeholder={actionMode==='reject'?'Rejection reason (required)...':actionMode==='flag'?'Flag reason (required)...':'Verification note (optional)...'}
@@ -356,17 +372,17 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(245,158,11,0.4)',background:actionMode==='flag'?'rgba(245,158,11,0.12)':'rgba(245,158,11,0.06)',fontSize:12,fontWeight:700,color:'#d97706',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
               <Flag style={{width:12,height:12}}/>{actionMode==='flag'&&comment.trim()?'Confirm Flag':'Tag for Review'}
             </button>
-            <button disabled={!canVerify||verifying}
+            <button disabled={!canVerify||verifying||!confirmed}
               onClick={() => { if(actionMode!=='reject'){setActionMode('reject');setComment('');}else if(comment.trim())handleAction('rejected');else toast.error('Add reason'); }}
               data-testid="reject-btn"
-              style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(225,29,72,0.3)',background:actionMode==='reject'?'rgba(225,29,72,0.1)':'rgba(225,29,72,0.05)',fontSize:12,fontWeight:700,color:'#e11d48',cursor:canVerify?'pointer':'not-allowed',opacity:canVerify?1:0.4,display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
+              style={{ flex:'1 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'1.5px solid rgba(225,29,72,0.3)',background:actionMode==='reject'?'rgba(225,29,72,0.1)':'rgba(225,29,72,0.05)',fontSize:12,fontWeight:700,color:'#e11d48',cursor:canVerify&&confirmed?'pointer':'not-allowed',opacity:canVerify&&confirmed?1:0.4,display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
               <XCircle style={{width:12,height:12}}/>{actionMode==='reject'&&comment.trim()?'Confirm Reject':'Reject'}
             </button>
-            <button disabled={!canVerify||verifying||!!actionMode}
+            <button disabled={!canVerify||verifying||!!actionMode||!confirmed}
               onClick={() => handleAction('checked')} data-testid="approve-btn"
               style={{ flex:'2 1 auto',height:36,padding:'0 12px',borderRadius:8,border:'none',
-                background:canVerify&&!actionMode?'linear-gradient(135deg,#059669,#047857)':'#94a3b8',
-                fontSize:12,fontWeight:700,color:'#fff',cursor:canVerify&&!actionMode?'pointer':'not-allowed',opacity:canVerify&&!actionMode?1:0.4,
+                background:canVerify&&!actionMode&&confirmed?'linear-gradient(135deg,#059669,#047857)':'#94a3b8',
+                fontSize:12,fontWeight:700,color:'#fff',cursor:canVerify&&!actionMode&&confirmed?'pointer':'not-allowed',opacity:canVerify&&!actionMode&&confirmed?1:0.4,
                 display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
               {verifying?<Loader2 style={{width:12,height:12,animation:'spin 1s linear infinite'}}/>:<><CheckCircle style={{width:12,height:12}}/>Verify</>}
             </button>
