@@ -10,7 +10,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';

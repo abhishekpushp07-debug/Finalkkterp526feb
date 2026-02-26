@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });

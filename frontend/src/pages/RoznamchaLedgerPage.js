@@ -11,7 +11,7 @@ import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 

@@ -16,7 +16,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';

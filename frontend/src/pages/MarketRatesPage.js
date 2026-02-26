@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import {
   TrendingUp, TrendingDown, Minus, Search, Filter,
   ChevronDown, BarChart3, Package, MapPin, User,

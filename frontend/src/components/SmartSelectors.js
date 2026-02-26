@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, Loader2, Check, ChevronDown, X, Star } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { cn } from '../lib/utils';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;

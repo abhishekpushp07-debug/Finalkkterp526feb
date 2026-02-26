@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { ArrowLeft, Loader2, Building2, Users, Package, MapPin,
   Download, Ban, CheckCircle, Archive, Trash2, AlertTriangle, X, KeyRound } from 'lucide-react';
 import { formatCurrency, formatDate } from '../services/api';

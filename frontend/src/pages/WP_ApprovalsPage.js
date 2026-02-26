@@ -4,7 +4,7 @@ import { ArrowLeft, Loader2, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });

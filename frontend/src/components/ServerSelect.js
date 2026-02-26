@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { Search, X, ChevronDown, Check, Loader2 } from 'lucide-react';
 import { cn } from '../lib/utils';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });

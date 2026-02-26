@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { checkingAPI, formatCurrency, formatDate } from '../services/api';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import {
   CheckCircle, XCircle, AlertCircle, FileText, Receipt,
   CreditCard, Wallet, Clock, Filter, Timer, Search,

@@ -13,7 +13,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });

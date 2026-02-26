@@ -9,7 +9,7 @@ import { FloatCard, PageWrapperWide, PALETTE, SectionLabel } from '../components
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });

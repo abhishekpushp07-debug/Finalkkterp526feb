@@ -9,7 +9,7 @@ import {
   ChevronRight, RotateCcw, AlertCircle, Package
 } from 'lucide-react';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { ServerSelect } from '../components/ServerSelect';

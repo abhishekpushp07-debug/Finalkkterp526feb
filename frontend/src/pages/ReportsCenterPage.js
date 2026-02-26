@@ -15,7 +15,7 @@ import { AdvancedFilters } from '../components/AdvancedFilters';
 import { ServerSelect } from '../components/ServerSelect';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';

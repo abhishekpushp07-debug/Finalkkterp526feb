@@ -10,7 +10,7 @@ import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
          ChevronRight, Receipt, CreditCard, Wallet, IndianRupee, ArrowLeftRight,
          Search } from 'lucide-react';
 import { toast } from 'sonner';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 import { AlertTriangle, ArrowRight, Loader2, RefreshCw, Clock, Target, CheckCircle } from 'lucide-react';
 import { C } from '../components/CeoLayout';
 

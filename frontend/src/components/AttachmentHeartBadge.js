@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Heart, X, Download, Loader2, FileText } from 'lucide-react';
-import axios from 'axios';
+import axios from '../services/managedAxios';
 
 /**
  * AttachmentHeartBadge — Blue heart icon with optional count badge.
