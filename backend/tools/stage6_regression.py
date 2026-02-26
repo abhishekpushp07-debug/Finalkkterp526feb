@@ -40,8 +40,8 @@ ENDPOINTS = [
     ("GET", "/api/outstanding/receivables", 200, 200),
     # ERP-only (must be 403 on app-api)
     ("GET", "/api/checking/pending", 200, 403),
-    ("GET", "/api/seed/status", 200, 403),
-    ("GET", "/api/ceo/overview", 200, 403),
+    ("GET", "/api/seed/status", 404, 403),  # seed/status route doesn't exist; 403 on app-api via prefix guard
+    ("GET", "/api/ceo/overview", 403, 403),  # requires is_ceo=True JWT (not in test user)
     # Cache
     ("GET", "/api/cache/stats", 200, 200),
 ]
