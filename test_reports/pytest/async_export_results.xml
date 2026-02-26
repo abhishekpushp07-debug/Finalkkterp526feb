@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="12" failures="0" skipped="0" tests="13" time="0.515" timestamp="2026-02-26T17:21:11.783556+00:00" hostname="agent-env-0ff665a9-791b-4de9-864f-a40e51f5981a"><testcase classname="tests.test_async_export.TestAsyncExportItems" name="test_ex1_items_export_no_filter_2025_rows" time="0.256"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportItems" name="test_ex2_items_export_with_filters" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportParties" name="test_ex3_parties_export_supplier_510_rows" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportLedger" name="test_ex4_ledger_export_ambuja_balance_22800" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportAuth" name="test_ex5_items_export_without_auth_401" time="0.118" /><testcase classname="tests.test_async_export.TestAsyncExportStatus" name="test_ex6_status_returns_state_progress_rows" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportDownload" name="test_ex7_download_returns_csv" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportAudit" name="test_ex8_audit_log_created_for_export" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportBillsPayments" name="test_ex9_bills_export_9_rows" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportBillsPayments" name="test_ex10_payments_export_4_rows" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportErrorCases" name="test_invalid_export_type_returns_400" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportErrorCases" name="test_status_nonexistent_job_returns_404" time="0.000"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase><testcase classname="tests.test_async_export.TestAsyncExportErrorCases" name="test_download_before_completion_returns_400" time="0.001"><error message="failed on setup with &quot;AssertionError: OTP request failed: {&quot;detail&quot;:&quot;Not Found&quot;}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404]&gt;.status_code&quot;">tests/test_async_export.py:43: in auth_token
+    assert otp_resp.status_code == 200, f"OTP request failed: {otp_resp.text}"
+E   AssertionError: OTP request failed: {"detail":"Not Found"}
+E   assert 404 == 200
+E    +  where 404 = &lt;Response [404]&gt;.status_code</error></testcase></testsuite></testsuites>
