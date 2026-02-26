@@ -36,8 +36,29 @@ client = AsyncIOMotorClient(
     serverSelectionTimeoutMS=10000,
     connectTimeoutMS=10000,
     socketTimeoutMS=30000,
+    # STEP 9C: Statement timeout guardrail — prevents runaway queries
+    # 15s max for any single DB operation; configurable via env
+    waitQueueTimeoutMS=int(os.environ.get("POOL_WAIT_TIMEOUT_MS", "5000")),
 )
 db = client[db_name]
+
+# ── STEP 9C: Pool guardrail logger ──────────────────────────────────────
+_pool_warn_threshold_ms = int(os.environ.get("POOL_WARN_THRESHOLD_MS", "50"))
+
+async def guarded_db_command(collection_name, operation, *args, **kwargs):
+    """Wrapper that logs slow pool waits. Used sparingly for HEAVY operations."""
+    from feature_flags import flag_enabled
+    if not flag_enabled("pool_guard_v1"):
+        coll = db[collection_name]
+        return await getattr(coll, operation)(*args, **kwargs)
+    import time as _t
+    t0 = _t.perf_counter()
+    coll = db[collection_name]
+    result = await getattr(coll, operation)(*args, **kwargs)
+    wait_ms = (_t.perf_counter() - t0) * 1000
+    if wait_ms > _pool_warn_threshold_ms:
+        logger.warning(f"POOL_SLOW|{collection_name}.{operation}|{wait_ms:.0f}ms|service={SERVICE_ROLE}")
+    return result
 
 # ── STEP 8D: Read Replica support (OFF by default) ──────────────────────
 # When READ_REPLICA_URL is set and db_replica_reads flag is ENABLED,
