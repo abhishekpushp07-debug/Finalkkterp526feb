@@ -128,7 +128,7 @@ const GenericDetail = ({ detail }) => (
 );
 
 // ── Verify Popup — instant header, skeleton loading for detail ────────────
-const VerifyPopup = ({ entry, onClose, onVerified }) => {
+const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const navigate = useNavigate();
   const [detail, setDetail]           = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(true);
@@ -136,8 +136,10 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
   const [comment, setComment]         = useState('');
   const [verifying, setVerifying]     = useState(false);
   const [actionMode, setActionMode]   = useState(null);
+  const [confirmed, setConfirmed]     = useState(false); // checkbox: "I confirm..."
   const timerRef   = useRef(null);
   const startedRef = useRef(false);
+  const requestIdRef = useRef(crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
   const cfg    = getModuleCfg(entry._module);
   const Icon   = cfg.icon;
   const entryNo = entry.challan_no||entry.bill_no||entry.payment_no||entry.expense_no||entry.receipt_no||'-';
@@ -151,8 +153,8 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
   useEffect(() => {
     let mounted = true;
 
-    // (1) /open — get remaining seconds
-    checkingAPI.openEntry(entry._module, entry.id)
+    // (1) /open — get remaining seconds, pass page_session_id
+    checkingAPI.openEntry(entry._module, entry.id, { page_session_id: pageSessionId })
       .then(r => { if (mounted) setSecondsLeft(r.data?.remaining_seconds ?? 0); })
       .catch(() => { if (mounted) setSecondsLeft(0); });
 
@@ -189,13 +191,21 @@ const VerifyPopup = ({ entry, onClose, onVerified }) => {
     if ((status === 'checked' || status === 'rejected') && sl > 0) {
       toast.error(`${sl} seconds remaining`); return;
     }
+    if ((status === 'checked' || status === 'rejected') && !confirmed) {
+      toast.error('Please confirm the checkbox first'); return;
+    }
     if ((status === 'rejected' || status === 'flagged') && !comment.trim()) {
       toast.error('Please add a reason'); return;
     }
     setVerifying(true);
     try {
-      await checkingAPI.verifyEntry(entry._module, entry.id, { checked_status: status, comment: comment||null });
-      const msgs = { checked:'Entry verified ✓', rejected:'Entry rejected', flagged:'Tagged for senior review' };
+      await checkingAPI.verifyEntry(entry._module, entry.id, {
+        checked_status: status,
+        comment: comment || null,
+        checkbox_confirmed: confirmed,
+        request_id: requestIdRef.current
+      });
+      const msgs = { checked:'Entry verified', rejected:'Entry rejected', flagged:'Tagged for senior review' };
       toast.success(msgs[status]);
       onVerified();
     } catch (e) {
