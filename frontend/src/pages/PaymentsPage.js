@@ -54,6 +54,7 @@ const PaymentsPage = () => {
     to_date: '',
   });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
+  const [initialLoad, setInitialLoad] = useState(true);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadPayments(); }, [filters, pagination.page]);
@@ -73,8 +74,11 @@ const PaymentsPage = () => {
       setPayments(response.data.payments || []);
       setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
     } catch { toast.error('Failed to load payments'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setInitialLoad(false); }
   };
+
+  // ── INSTANT UI: Show skeleton immediately ──
+  if (initialLoad) return <PageSkeleton type="list" title="Payments" />;
 
   const resetFilters = () => {
     setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
