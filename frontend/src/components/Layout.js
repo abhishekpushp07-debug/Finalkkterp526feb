@@ -1,7 +1,8 @@
-import React, { useState, lazy, Suspense, useCallback } from 'react';
+import React, { useState, lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
+import { createCancelGroup, cancelGroup } from '../services/requestManager';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
