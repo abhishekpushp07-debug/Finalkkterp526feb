@@ -10,15 +10,20 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  touch-action: pan-y pan-x;
 }
 
 html, body {
-  overscroll-behavior: none;     /* prevents bounce/overscroll jank */
+  /* Removed overscroll-behavior: none as it breaks scroll on some Android devices */
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y pan-x;
 }
 
 /* Prevent horizontal scroll flash on page transitions */
-body { overflow-x: hidden; }
+body { 
+  overflow-x: hidden;
+  overflow-y: auto;
+}
 
 /* Page content fade-in — removes "pop-in" on lazy load */
 main > div > * {
