@@ -123,6 +123,7 @@ FLAG_REGISTRY: dict = {
     "perf_v2_virtualize_tables_ledger": ("ENABLED", "Virtualization for ledger/long statements — ON with safe icon rendering", "2026-02-28"),
     "kpi_fast_path":                  ("ENABLED", "KPI Fast Path: single /kpi/pack endpoint replaces 3 serial dashboard calls", "2026-02-26"),
     "kpi_cache":                      ("ENABLED", "KPI Cache: caching layer for KPI pack responses, TTL 60s", "2026-02-26"),
+    "ui_shell_v2":                    ("ENABLED", "UI Shell v2: lazy charts, route prefetch, sidebar hover prefetch, memoized KPI cards", "2026-02-26"),
 }
 
 
