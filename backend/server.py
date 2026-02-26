@@ -107,6 +107,23 @@ app.add_middleware(PerfMiddleware)
 # Settings router (Projects, Sites, Parties, Items, Banks)
 api_router = APIRouter(prefix="/api")
 
+# ── STEP 9: Readiness gate ──────────────────────────────────────────────
+READINESS_FILE = "/tmp/erp_api_ready"
+
+@api_router.get("/readyz")
+async def readiness_check():
+    """Readiness probe: returns 200 only after warmup completes."""
+    import os as _os
+    if _os.path.exists(READINESS_FILE):
+        return {"ready": True}
+    from fastapi.responses import JSONResponse
+    return JSONResponse(status_code=503, content={"ready": False, "reason": "warming_up"})
+
+@api_router.get("/livez")
+async def liveness_check():
+    """Liveness probe: always 200 if process is running."""
+    return {"alive": True}
+
 # ── WEB6P: Burst-test endpoint (simulates slow API for waterfall proof) ──
 import asyncio as _aio
 @api_router.get("/web6p/burst")
