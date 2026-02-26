@@ -7,9 +7,11 @@ from fastapi import APIRouter, Depends, Query
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
+import asyncio
 
 from deps import db, get_current_user
 from profit_engine import calculate_profit, calculate_profit_by_site
+from cache import report_cache, cache_key
 
 router = APIRouter(prefix="/api/simple-reports", tags=["Simple Reports"])
 
