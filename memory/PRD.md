@@ -1,101 +1,78 @@
 # Site Pe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Build an "Instagram-grade" performance ERP application with sub-1s UI shell loading, sub-2s data display, and buttery-smooth scrolling. Multi-stage "MASTER PROMPT v2" optimization plan.
+Build an "Instagram-grade" performance ERP application. Multi-stage optimization plan with customer-ready gates.
 
 ## Architecture
 - **Frontend:** React + Shadcn UI + Tailwind CSS (port 3000)
 - **Backend:** FastAPI + Motor (async MongoDB) (port 8001)
 - **Database:** MongoDB (test_database)
-- **Key Libraries:** react-window (virtualization), lucide-react (icons)
 
 ## What's Been Implemented
 
 ### Stage 0 — Baseline & Bottleneck Mapping DONE
-- Performance logging middleware (`perf_logging.py`)
-- Feature flag management (`feature_flags.py`)
+- Performance logging middleware, feature flags
 
 ### Stage 2 — Table Virtualization DONE (Safe Mode)
-- `react-window` integration in `ResponsiveTable.js`
-- **Virtualization Safe Mode** implemented (2026-02-26):
-  - List pages (items/parties): `useVirtualization=false` (pagination max=200 sufficient)
-  - Ledger/statements: `useVirtualization=true` with CSS-only badges (no lucide-react in virtual rows)
-  - `VirtualErrorBoundary` auto-fallback on crash
-  - Feature flags: `perf_v2_virtualize_tables_lists=DISABLED`, `perf_v2_virtualize_tables_ledger=ENABLED`
+- `perf_v2_virtualize_tables_lists=DISABLED`, `perf_v2_virtualize_tables_ledger=ENABLED`
+- VirtualErrorBoundary auto-fallback
 
 ### Stage 3 — API Pagination ACCEPTED
-- Cursor-based pagination for `/api/parties` and `/api/items`
-- Response contract: `{data, page, meta}`
-- Frontend infinite scroll
+- Cursor-based pagination for parties/items
 
-### Golden Dataset Wizard v1 COMPLETE (2026-02-26)
-- Backend: `POST /api/seed/golden-v1/run`, `POST /api/seed/golden-v1/rollback`, `GET /api/seed/golden-v1/report`
-- **Security Gate** (P0-1):
-  - Admin-only (is_admin/is_owner required)
-  - Feature flag: seed_center=ENABLED
-  - Audit logging for every run/rollback
-  - 401 for unauthenticated, 403 for non-admin
-- **Data created** (all phases A-L):
-  - Phase A: Company GOLDEN_A (code 0001) + OFFICE + SITE_A1 (Civil) + SITE_A2 (Finishing)
-  - Phase B: 25 deterministic items
-  - Phase C: 19 parties (10 suppliers + 5 staff + 3 subcontractors + 1 lender)
-  - Phase D: 24 supplier-item mappings
-  - Phase E: Opening stock per site
-  - Phase F: 5 challans
-  - Phase G: Convert Challan-1 + Challan-3 into bills
-  - Phase H: 3 direct bills
-  - Phase I: 4 payments (partial + full + overpay)
-  - Phase J: 2 site-to-site transfers with paired bills
-  - **Phase K: 12 Other Expenses** (P0-2, 2026-02-26):
-    - SITE_A1: 6 entries (Diesel 8500, Transport 3200, Labour 2500, Repair 4200, Office 1800, Water 3000) = 23,200
-    - SITE_A2: 6 entries (Electrical 1500, Plumbing 950, Tiles Transport 2800, Safety 6500, Tools 3800, Petty Cash 1500) = 17,050
-    - Same-day entries test: 2026-01-27 has multiple expenses
-    - Update test: GEXP/012 updated from 1200 to 1500
-    - Grand total (after update): 40,250
-  - Phase L: Bulk stress data (500 parties + 2000 items)
-- Idempotent (re-run = no duplicates), deterministic (uuid5-based IDs)
-- Rollback deletes all by seed_run_id
+### P0 Customer-Ready Gates ALL DONE (2026-02-26)
+- **Security Gate:** Seed endpoints admin-only + audit logged
+- **Other Expenses:** 12 deterministic entries (A1=23200, A2=17050, total=40250)
+- **Virtualization Safe Mode:** Zero-crash, split flags
+
+### Golden Dataset Wizard v1 COMPLETE
+- Phases A-M: Company, sites, items, parties, mappings, stock, challans, bills, payments, transfers, expenses, bulk stress, salary
 - Login: company_code=0001, phone=9000000001
 
-## Verification Checksums (Golden Dataset v1)
-- Total bills grand_total: 88,484
-- Total payments amount: 113,656
-- Supplier-1 (Ambuja): Due = 50K + 51,456 - 78,656 = 22,800
-- Other Expenses A1: 23,200 | A2: 17,050 | Total: 40,250
-- Total parties: 519 | Total items: 2,025
+### P1.1 Salary Module Fix COMPLETE (2026-02-26)
+- **Critical Bug Fixed:** Missing `@router.get("/staff")` decorator (405→200)
+- **Negative Net Guard:** Block if deductions > gross
+- **Duplicate Payment Prevention:** 409 if same slip+amount within 2min
+- **Over-Payment Prevention:** 400 if amount > balance
+- **CSV Export:** `/api/salary-v2/export/salary-register` with totals
+- **Golden Dataset Salary:** 5 staff, 5 slips (PF/ESI deductions), 2 payments (full+partial)
+- **Calculations verified:**
+  - Rajesh (PF+ESI): net=21,812.50
+  - Mohan (PF): net=15,840
+  - Suresh (daily, no deductions): net=15,600
+  - Priya (PF+ESI): net=19,195
+  - Amit (no deductions): net=20,000
+- **Testing: 17/17 PASS (100%)**
 
 ## Test Reports
-- `/app/test_reports/iteration_52.json` — Initial seed center (11/11 PASS)
-- `/app/test_reports/iteration_53.json` — P0 Security + Expenses + Virtualization (15/15 PASS)
-
-## Feature Flags
-- `seed_center=ENABLED`
-- `perf_v2_virtualize_tables_lists=DISABLED`
-- `perf_v2_virtualize_tables_ledger=ENABLED`
-- `perf_v2_api_pagination=ENABLED`
-- `perf_v2_shell=ENABLED`
+- iteration_52: Seed center initial (11/11 PASS)
+- iteration_53: P0 security+expenses+virtualization (15/15 PASS)
+- iteration_54: P1.1 Salary module fix (17/17 PASS)
 
 ## Prioritized Backlog
 
-### P0 — DONE
-- [x] Golden Dataset Wizard v1
-- [x] Security Gate (admin-only + audit)
-- [x] Other Expenses Seeding (12 entries)
-- [x] Virtualization Safe Mode (zero-crash)
-
-### P1 — Customer Stability (Next)
-- [ ] Salary Module fix
-- [ ] Party Fetching Bug investigation
-- [ ] Export endpoints (items/parties)
-- [ ] UX regression fixes
+### P1 — Customer Stability
+- [x] P1.1 Salary Module Fix
+- [ ] P1.2 Party Fetching Bug
+- [ ] P1.3 Export Endpoints (items/parties/ledger)
+- [ ] P1.4 Operator Verify Popup UX (30s timer)
 
 ### P2 — Performance Polish
-- [ ] Stage 1 UI Shell (tree-shake lucide + code splitting)
-- [ ] Stage 4 DB Query Fixes (EXPLAIN-based indexes)
+- [ ] Stage 1 UI Shell (lucide tree-shake + code splitting)
+- [ ] Stage 4 DB EXPLAIN + Indexes
 - [ ] Stage 5 Caching & Aggregation
 
-### P3 — Last
-- [ ] CEO Real-Time Performance Dashboard (perf_dashboard_ceo flag)
-- [ ] "View as company" (Impersonation) feature
-- [ ] "Saved Filters/Views" for reports
-- [ ] Session rotation security model
+### P3 — Security + Compliance
+- [ ] Session rotation + device login
+- [ ] Audit logs (money-impact actions)
+- [ ] Role-based access refinement
+
+### P4 — Operability
+- [ ] Error boundary + crash reporting
+- [ ] Health panel (endpoint p95 + error rate)
+- [ ] Backup/restore drill
+
+### P5 — Growth (Last)
+- [ ] Saved Filters/Views
+- [ ] Impersonation "View as company"
+- [ ] CEO Performance Dashboard (perf_dashboard_ceo flag)
