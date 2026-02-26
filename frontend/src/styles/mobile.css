@@ -325,14 +325,6 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @media (max-width: 768px) {
-  /* Company Report page - ensure scrolling works */
-  [data-testid="company-report-page"] {
-    min-height: auto !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  
   /* Company report KPI grid — 2 columns on mobile */
   [data-testid="company-report-grid"],
   [data-testid="kpi-grid"] {
