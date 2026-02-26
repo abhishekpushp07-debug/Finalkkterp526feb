@@ -3,9 +3,10 @@
  *
  * Routes all requests through the requestManager concurrency limiter + dedupe.
  * Keeps the same surface API as axios so page-level code needs only an import change.
+ * Auto-tags GET requests with the 'page' cancel group for route-change cancellation.
  */
 import axios from 'axios';
-import { managedRequest } from './requestManager';
+import { managedRequest, getQueueStats, getLogRing } from './requestManager';
 
 // Shared auth interceptor — mirrors AuthContext token injection
 const rawAxios = axios.create();
@@ -15,20 +16,25 @@ rawAxios.interceptors.request.use((config) => {
   return config;
 });
 
+// Auto-attach page cancel group for GET requests (route-change cancellation)
+function _autoTag(config) {
+  if (!config._cancelGroup) config._cancelGroup = 'page';
+  return config;
+}
+
 // Managed methods
 const managedAxios = {
-  get: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'get', url }),
+  get: (url, config = {}) => managedRequest(rawAxios, _autoTag({ ...config, method: 'get', url })),
   post: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'post', url, data }),
   put: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'put', url, data }),
   delete: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'delete', url }),
   patch: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'patch', url, data }),
 
-  // create() returns a managed sub-instance (ignores baseURL on the raw adapter,
-  // so we prepend baseURL ourselves in an interceptor-like fashion)
+  // create() returns a managed sub-instance with auto-tagged GETs
   create: (instanceConfig = {}) => {
     const base = instanceConfig.baseURL || '';
     return {
-      get: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'get', url: `${base}${url}` }),
+      get: (url, config = {}) => managedRequest(rawAxios, _autoTag({ ...config, method: 'get', url: `${base}${url}` })),
       post: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'post', url: `${base}${url}`, data }),
       put: (url, data, config = {}) => managedRequest(rawAxios, { ...config, method: 'put', url: `${base}${url}`, data }),
       delete: (url, config = {}) => managedRequest(rawAxios, { ...config, method: 'delete', url: `${base}${url}` }),
@@ -50,11 +56,8 @@ const managedAxios = {
 
 export default managedAxios;
 
-// ── WEB6P proof: expose on window for burst testing (dev only) ──
+// ── WEB6P proof: expose on window for burst testing ──
 if (typeof window !== 'undefined') {
   window.__managedAxios = managedAxios;
-  window.__rmStats = () => {
-    const { getQueueStats, getLogRing } = require('./requestManager');
-    return { stats: getQueueStats(), log: getLogRing() };
-  };
+  window.__rmStats = () => ({ stats: getQueueStats(), log: getLogRing() });
 }
