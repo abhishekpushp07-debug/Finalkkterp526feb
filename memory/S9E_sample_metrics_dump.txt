@@ -1,0 +1,67 @@
+# S9E — Observability: Sample Metrics Dump
+# Collected: 2026-02-26T21:50:00Z
+# Endpoint: GET /api/metrics (flag: observability_v1=ENABLED)
+
+== LIVE RESPONSE ==
+{
+    "service": "ERP_API",
+    "pool": {
+        "service_role": "ERP_API",
+        "pool_max": 20,
+        "pool_min": 5,
+        "pool_wait_timeout_ms": 5000,
+        "pool_warn_threshold_ms": 50
+    },
+    "cache": {
+        "entries": 0,
+        "live": 0,
+        "expired": 0,
+        "max": 200
+    },
+    "db": {
+        "connections_current": 17,
+        "connections_available": 802,
+        "opcounters": {
+            "insert": 17,
+            "query": 343,
+            "update": 28,
+            "delete": 27,
+            "getmore": 12,
+            "command": 997
+        }
+    },
+    "flags_9plus": {
+        "hot_cache_v1": "DISABLED",
+        "pool_guard_v1": "DISABLED",
+        "release_gates_v1": "DISABLED",
+        "observability_v1": "ENABLED",
+        "warmup_v1": "ENABLED",
+        "readiness_v1": "ENABLED"
+    },
+    "readiness": true,
+    "pid": 1916,
+    "uptime_s": 245
+}
+
+== DEPLOY MARKERS (from backend logs) ==
+DEPLOY|ERP_API|2026-02-26T21:39:39|startup
+WARM|server_warm|53ms|pool+plans precompiled
+DEPLOY|ERP_API|2026-02-26T21:42:25|startup
+WARM|server_warm|33ms|pool+plans precompiled
+DEPLOY|ERP_API|2026-02-26T21:43:26|startup
+WARM|server_warm|41ms|pool+plans precompiled
+DEPLOY|ERP_API|2026-02-26T21:46:29|startup
+WARM|server_warm|33ms|pool+plans precompiled
+DEPLOY|ERP_API|2026-02-26T21:46:52|startup
+WARM|server_warm|31ms|pool+plans precompiled
+
+== WHAT'S EXPOSED ==
+- pool: Motor pool config (max/min sizes, timeouts)
+- cache: hot_cache_v1 stats (entries, live/expired, capacity)
+- db: MongoDB serverStatus (active connections, opcounters)
+- flags_9plus: State of all STEP 9+ feature flags
+- readiness: Whether readiness file exists
+- pid: Process ID
+- uptime_s: Seconds since process start
+- Deploy markers: DEPLOY|SERVICE|TIMESTAMP|startup on every startup
+- Warm markers: WARM|server_warm|Nms|pool+plans precompiled
