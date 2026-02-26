@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import uuid
+import re
 
 from auth import decode_access_token, DEFAULT_PERMISSIONS
 
