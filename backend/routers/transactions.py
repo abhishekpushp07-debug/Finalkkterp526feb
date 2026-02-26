@@ -768,6 +768,17 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
 
     return {"message": f"Entry marked as {request.checked_status}", "request_id": request_id}
 
+
+@router.get("/checking/audit")
+async def get_verification_audit(module: Optional[str] = None, entity_id: Optional[str] = None, limit: int = 50, user: dict = Depends(require_permission("checking_view"))):
+    """Retrieve verification audit log entries."""
+    query = {"company_id": user["company_id"]}
+    if module: query["module"] = module
+    if entity_id: query["entity_id"] = entity_id
+    logs = await db.verification_audit.find(query, {"_id": 0}).sort("created_at", -1).to_list(limit)
+    return {"logs": logs, "total": len(logs)}
+
+
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
