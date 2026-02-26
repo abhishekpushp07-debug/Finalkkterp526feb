@@ -221,7 +221,7 @@ const CompanySignupPage = () => {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', fontFamily: "'Manrope','Inter',sans-serif", background: BG, position: 'relative', overflow: 'hidden' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', fontFamily: "'Manrope','Inter',sans-serif", background: BG, position: 'relative', overflowX: 'hidden', overflowY: 'auto' }}>
       {/* Jali */}
       <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style={{ position: 'absolute', inset: 0, opacity: 0.04 }}>
         <defs>
