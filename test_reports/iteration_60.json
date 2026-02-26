@@ -1,0 +1,116 @@
+{
+  "summary": "STEP 7A - Backend Service Isolation Testing Complete. All 19 backend tests PASSED. Two runtime services running: erp-api (port 8001, SERVICE_ROLE=ERP_API, pool=20) and app-api (port 8002, SERVICE_ROLE=APP_API, pool=8). ERP-only endpoints correctly blocked on app-api with 403. X-Service headers present on all /api/* responses. PERF logging enhanced with service+client format. Frontend dashboard renders correctly via external URL (routing to erp-api).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_step7a_backend_isolation.py",
+    "/app/test_reports/pytest/step7a_isolation_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "ServiceIsolationMiddleware in server.py correctly guards ERP-only prefixes (/api/seed/, /api/checking/, /api/ceo/, /api/admin/backups, /api/cache/flush)",
+    "X-Service header added to both successful responses and 403 blocked responses",
+    "Pool sizes correctly configured: ERP_API=20 (maxPoolSize), APP_API=8 (maxPoolSize) in deps.py",
+    "PerfMiddleware logs enhanced format: PERF|req_id|service|client|method|path|total_ms|resp_bytes|status",
+    "Supervisor config for app-api correctly sets SERVICE_ROLE=APP_API environment variable"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_step7a_backend_isolation.py"
+  ],
+  "success_rate": {
+    "backend": "100% (19/19 tests passed)",
+    "frontend": "100% (Dashboard renders with KPI cards and charts)"
+  },
+  "test_credentials": {
+    "company_code": "0001",
+    "phone": "9000000001",
+    "company_name": "GOLDEN_A"
+  },
+  "seed_data_creation": "None - used existing golden dataset",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "STEP 7A Backend Isolation fully tested. Two services: erp-api (port 8001, ERP_API, pool=20) and app-api (port 8002, APP_API, pool=8). ERP-only endpoints (/api/seed/, /api/checking/, /api/ceo/, /api/admin/backups, /api/cache/flush) return 403 on app-api. X-Service header on all responses. Feature flag client_protect_v1=DISABLED. Frontend uses external URL which routes to erp-api.",
+  "features_verified": {
+    "7A_1_erp_api_service_info": {
+      "test": "GET /api/service-info on port 8001 returns service_role=ERP_API, pool_max=20",
+      "result": "PASSED",
+      "details": "Returns service_role=ERP_API, service_name=erp-api, pool_max=20, pool_min=5"
+    },
+    "7A_2_app_api_service_info": {
+      "test": "GET /api/service-info on port 8002 returns service_role=APP_API, pool_max=8",
+      "result": "PASSED",
+      "details": "Returns service_role=APP_API, service_name=app-api, pool_max=8, pool_min=2"
+    },
+    "7A_3_erp_x_service_header": {
+      "test": "Any request to port 8001 returns X-Service: erp-api",
+      "result": "PASSED",
+      "details": "X-Service: erp-api header present on all /api/* responses"
+    },
+    "7A_4_app_x_service_header": {
+      "test": "Any request to port 8002 returns X-Service: app-api",
+      "result": "PASSED",
+      "details": "X-Service: app-api header present on all /api/* responses including 403s"
+    },
+    "7A_5_seed_blocked_on_app_api": {
+      "test": "/api/seed/golden-v1/report on app-api (port 8002) returns 403",
+      "result": "PASSED",
+      "details": "Returns 403 with detail: 'This endpoint is not available on app-api'"
+    },
+    "7A_6_checking_blocked_on_app_api": {
+      "test": "/api/checking/pending on app-api (port 8002) returns 403",
+      "result": "PASSED",
+      "details": "Returns 403 with detail: 'This endpoint is not available on app-api'"
+    },
+    "7A_7_ceo_blocked_on_app_api": {
+      "test": "/api/ceo/overview on app-api (port 8002) returns 403",
+      "result": "PASSED",
+      "details": "Returns 403 with detail: 'This endpoint is not available on app-api'"
+    },
+    "7A_8_erp_checking_works": {
+      "test": "/api/checking/pending on erp-api (port 8001) returns 200 with entries",
+      "result": "PASSED",
+      "details": "Returns 200 with entries data"
+    },
+    "7A_9_app_auth_login_works": {
+      "test": "POST /api/auth/login on app-api (port 8002) returns token",
+      "result": "PASSED",
+      "details": "Returns 200 with access_token"
+    },
+    "7A_10_app_kpi_works": {
+      "test": "GET /api/kpi/pack on app-api (port 8002) returns full KPI data",
+      "result": "PASSED",
+      "details": "Returns challans, bills, payments, expenses data"
+    },
+    "7A_11_app_bills_list_works": {
+      "test": "GET /api/bills on app-api (port 8002) returns bills (not ERP-only)",
+      "result": "PASSED",
+      "details": "Returns bills list"
+    },
+    "7A_12_erp_dashboard_frontend": {
+      "test": "Dashboard renders with KPI cards and charts",
+      "result": "PASSED",
+      "details": "Dashboard shows: Challans=5, Bills=₹98,200, Payments=₹1,13,656, Daily Kharch=₹45,350, Govt Receipts=₹0, Company Report=40. Four charts: Monthly Trend, Site-Wise Spending, Bills by Party Type, Expense Categories"
+    },
+    "7A_13_feature_flag_client_protect": {
+      "test": "/api/admin/feature-flags shows client_protect_v1=DISABLED",
+      "result": "PASSED",
+      "details": "client_protect_v1 flag state is DISABLED"
+    }
+  },
+  "perf_logging_format": "PERF|req_id|service|client|method|path|total_ms|resp_bytes|status",
+  "erp_only_prefixes": [
+    "/api/seed/",
+    "/api/admin/backups",
+    "/api/cache/flush",
+    "/api/admin/summary-rebuild",
+    "/api/checking/",
+    "/api/ceo/"
+  ]
+}
