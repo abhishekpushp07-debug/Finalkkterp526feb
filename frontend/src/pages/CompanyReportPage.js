@@ -1393,7 +1393,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
     'net_receivable','pending','received_total']);
 
   return (
-    <div style={{ position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
+    <div style={{ position:'fixed',inset:0,zIndex:10001,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
       onClick={onClose}>
       <div onClick={e=>e.stopPropagation()} style={{
         width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'90vh',
