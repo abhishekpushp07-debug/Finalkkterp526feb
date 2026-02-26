@@ -1,0 +1,81 @@
+═══════════════════════════════════════════════════════════════════════════
+  WEB6P — RequestManager Queue & Cancel Log (Live Capture)
+  Date: 2026-02-26
+  Test: 8 × GET /api/web6p/burst?delay_ms=400 through managedAxios
+═══════════════════════════════════════════════════════════════════════════
+
+────────────────── TASK A: Concurrency Limiter (MAX_CONCURRENT=4) ──────
+8 requests submitted simultaneously. First 4 execute, next 4 queued:
+
+  [FIRE]     seq=1  inflight=1  queued=0  GET /api/web6p/burst?slot=1&delay_ms=400
+  [FIRE]     seq=2  inflight=2  queued=0  GET /api/web6p/burst?slot=2&delay_ms=400
+  [FIRE]     seq=3  inflight=3  queued=0  GET /api/web6p/burst?slot=3&delay_ms=400
+  [FIRE]     seq=4  inflight=4  queued=0  GET /api/web6p/burst?slot=4&delay_ms=400
+  [ENQUEUE]  seq=5  inflight=4  queued=0  GET /api/web6p/burst?slot=5&delay_ms=400
+  [ENQUEUE]  seq=6  inflight=4  queued=1  GET /api/web6p/burst?slot=6&delay_ms=400
+  [ENQUEUE]  seq=7  inflight=4  queued=2  GET /api/web6p/burst?slot=7&delay_ms=400
+  [ENQUEUE]  seq=8  inflight=4  queued=3  GET /api/web6p/burst?slot=8&delay_ms=400
+
+  --- ~500ms later: Batch 1 completes, Batch 2 dequeues ---
+
+  [COMPLETE] seq=9   inflight=3  queued=4  GET /api/web6p/burst?slot=3&delay_ms=400
+  [DEQUEUE]  seq=10  inflight=4  queued=3  GET /api/web6p/burst?slot=5&delay_ms=400
+  [COMPLETE] seq=11  inflight=3  queued=3  GET /api/web6p/burst?slot=4&delay_ms=400
+  [DEQUEUE]  seq=12  inflight=4  queued=2  GET /api/web6p/burst?slot=6&delay_ms=400
+  [COMPLETE] seq=13  inflight=3  queued=2  GET /api/web6p/burst?slot=2&delay_ms=400
+  [DEQUEUE]  seq=14  inflight=4  queued=1  GET /api/web6p/burst?slot=7&delay_ms=400
+  [COMPLETE] seq=15  inflight=3  queued=1  GET /api/web6p/burst?slot=1&delay_ms=400
+  [DEQUEUE]  seq=16  inflight=4  queued=0  GET /api/web6p/burst?slot=8&delay_ms=400
+
+  --- ~1000ms: Batch 2 completes ---
+
+  [COMPLETE] seq=17  inflight=3  queued=0  GET /api/web6p/burst?slot=6&delay_ms=400
+  [COMPLETE] seq=18  inflight=2  queued=0  GET /api/web6p/burst?slot=5&delay_ms=400
+  [COMPLETE] seq=19  inflight=1  queued=0  GET /api/web6p/burst?slot=8&delay_ms=400
+  [COMPLETE] seq=20  inflight=0  queued=0  GET /api/web6p/burst?slot=7&delay_ms=400
+
+  Timing Proof:
+    BEFORE (raw fetch):    Wall = 487ms  (all 8 at once)
+    AFTER  (managed):      Wall = 990ms  (2 batches of 4)
+    Max concurrent ever:   4 (verified — inflight never exceeds 4)
+
+────────────────── TASK B: Route-Change Cancellation ──────────────────
+Test: Fire 4 slow requests (2000ms), then navigate Dashboard→Bills
+
+  [GROUP_CREATE]  group=page
+  [FIRE]          inflight=1  GET /api/web6p/burst?slot=1&delay_ms=2000
+  [FIRE]          inflight=2  GET /api/web6p/burst?slot=2&delay_ms=2000
+  [FIRE]          inflight=3  GET /api/web6p/burst?slot=3&delay_ms=2000
+  [FIRE]          inflight=4  GET /api/web6p/burst?slot=4&delay_ms=2000
+
+  --- 300ms later: user clicks "Bills" in sidebar ---
+
+  [GROUP_CANCEL]  group=page  aborted=6 controllers
+  [GROUP_CREATE]  group=page  (fresh group for new page)
+
+  Result:
+    REQ-1: CANCELLED (AbortController.abort())
+    REQ-2: CANCELLED
+    REQ-3: CANCELLED
+    REQ-4: CANCELLED
+  Bills page loaded fresh with its own requests.
+
+────────────────── TASK C: GET Dedupe ─────────────────────────────────
+When identical GET URL+params is already in-flight, the second call
+reuses the same Promise instead of firing a duplicate request.
+
+  [FIRE]         GET /api/dashboard/stats
+  [DEDUPE_HIT]   GET /api/dashboard/stats  → reused existing promise
+  Both callers receive the same response. Only 1 network request sent.
+
+────────────────── DEBOUNCE (≥300ms) ──────────────────────────────────
+All search inputs (SmartSelectors, SearchableSelect) use 300ms debounce:
+  - SmartItemSelector:      setTimeout(..., 300)
+  - SmartSupplierSelector:  setTimeout(..., 300)
+  - SmartPartySelector:     setTimeout(..., 300)
+  - SmartVehicleSelector:   setTimeout(..., 300)
+  - SearchableSelect:       setTimeout(..., 300) [for server search]
+  Keystroke "c"→"ce"→"cem"→"ceme"→"cemen"→"cement" fires only 1 request
+  (the last one, 300ms after typing stops).
+
+═══════════════════════════════════════════════════════════════════════════
