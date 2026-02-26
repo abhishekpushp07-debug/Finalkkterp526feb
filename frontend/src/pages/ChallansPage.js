@@ -48,6 +48,7 @@ const ChallansPage = () => {
     to_date: '',
   });
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 0 });
+  const [initialLoad, setInitialLoad] = useState(true);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadChallans(); }, [filters, pagination.page]);
@@ -67,8 +68,11 @@ const ChallansPage = () => {
       setChallans(response.data.challans || []);
       setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
     } catch { toast.error('Failed to load challans'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setInitialLoad(false); }
   };
+
+  // ── INSTANT UI: Show skeleton immediately ──
+  if (initialLoad) return <PageSkeleton type="list" title="Challans" />;
 
   const resetFilters = () => {
     setFilters({ site_ids: [], statuses: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
