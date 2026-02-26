@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { partyAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -18,17 +18,19 @@ const PartiesPage = () => {
   const { sites } = useSite();
   const [parties, setParties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
   const [activeTab, setActiveTab] = useState('supplier');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [nextCursor, setNextCursor] = useState(null);
   const [totalCount, setTotalCount] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
   const [editParty, setEditParty] = useState(null);
   const PAGE_SIZE = 50;
+  const scrollRef = useRef(null);
+  const abortRef = useRef(null);
   const [formData, setFormData] = useState({
     party_type: 'supplier',
     name: '',
@@ -46,38 +48,67 @@ const PartiesPage = () => {
     assigned_site_id: null,
   });
 
-  // Debounce search
+  // Debounce search — reset cursor on search/tab change
   useEffect(() => {
-    const timer = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 300);
+    const timer = setTimeout(() => { setDebouncedSearch(search); }, 300);
     return () => clearTimeout(timer);
   }, [search]);
 
+  // Reset + reload on tab or search change
   useEffect(() => {
-    setPage(1);
-  }, [activeTab]);
-
-  useEffect(() => {
-    loadParties();
+    setParties([]);
+    setNextCursor(null);
+    setHasMore(false);
+    loadParties(null, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, page, debouncedSearch]);
+  }, [activeTab, debouncedSearch]);
 
-  const loadParties = async () => {
-    setLoading(true);
+  const loadParties = useCallback(async (cursor = null, isReset = false) => {
+    // Cancel in-flight request on filter change
+    if (abortRef.current) abortRef.current.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    if (isReset) setLoading(true);
+    else setLoadingMore(true);
+
     try {
-      const response = await partyAPI.getParties(activeTab, debouncedSearch || undefined, page, PAGE_SIZE);
-      const data = response.data;
-      setParties(data.parties || []);
-      setTotalPages(data.pages || 1);
-      setTotalCount(data.total || 0);
-      setHasMore(data.has_more || false);
+      const response = await partyAPI.getParties(activeTab, debouncedSearch || undefined, {
+        limit: PAGE_SIZE,
+        cursor: cursor || undefined,
+      });
+      const d = response.data;
+      const rows = d.data || [];
+      const pageInfo = d.page || {};
+
+      if (isReset) {
+        setParties(rows);
+      } else {
+        setParties(prev => [...prev, ...rows]);
+      }
+      setNextCursor(pageInfo.next_cursor || null);
+      setTotalCount(pageInfo.total_count || 0);
+      setHasMore(pageInfo.has_more || false);
     } catch (error) {
-      console.error('Failed to load parties:', error);
-      toast.error('Failed to load parties');
+      if (error?.name !== 'CanceledError') {
+        console.error('Failed to load parties:', error);
+        toast.error('Failed to load parties');
+      }
     } finally {
       setLoading(false);
+      setLoadingMore(false);
       setInitialLoad(false);
     }
-  };
+  }, [activeTab, debouncedSearch]);
+
+  // Infinite scroll handler
+  const handleScroll = useCallback(() => {
+    if (!scrollRef.current || !hasMore || loadingMore) return;
+    const el = scrollRef.current;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+      loadParties(nextCursor, false);
+    }
+  }, [hasMore, loadingMore, nextCursor, loadParties]);
 
   // ── INSTANT UI: Show skeleton immediately ──
   if (initialLoad) return <PageSkeleton type="list" title="Parties" />;
