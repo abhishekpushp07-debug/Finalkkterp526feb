@@ -6,23 +6,45 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── GLOBAL PERFORMANCE + SCROLL IMPROVEMENTS ─────────────────────────── */
+/* ── GLOBAL PERFORMANCE + BUTTER-SMOOTH SCROLL ───────────────────────── */
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  touch-action: pan-y pan-x;
+  touch-action: manipulation;
 }
 
 html, body {
-  /* Removed overscroll-behavior: none as it breaks scroll on some Android devices */
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-y pan-x;
+  touch-action: manipulation;
+  overscroll-behavior-y: contain;
 }
 
 /* Prevent horizontal scroll flash on page transitions */
 body { 
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+/* ── GPU-ACCELERATED SCROLL for all scrollable containers ────────────── */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+[style*="overflow"],
+.overflow-auto,
+.overflow-y-auto,
+.overflow-scroll {
+  -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+  transform: translateZ(0);
+}
+
+/* ── Prevent janky repaints during scroll ──────────────────────────────── */
+.min-h-screen,
+[data-testid*="page"],
+[data-testid*="modal"] {
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Page content fade-in — removes "pop-in" on lazy load */
