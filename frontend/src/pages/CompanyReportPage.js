@@ -1551,6 +1551,15 @@ const CompanyReportPage = () => {
   const [filterPartyTypes, setFilterPartyTypes] = useState([]);  // [] = all party types
   const [dateExpanded, setDateExpanded] = useState(false);
 
+  // Toggle site filter for Part B modal
+  const toggleSiteFilter = (siteId) => {
+    setFilterSites(prev => 
+      prev.includes(siteId) 
+        ? prev.filter(id => id !== siteId) 
+        : [...prev, siteId]
+    );
+  };
+
   const PARTY_TYPE_OPTS = [
     { value: 'supplier', label: 'Suppliers' },
     { value: 'subcontractor', label: 'Subcontractors' },
