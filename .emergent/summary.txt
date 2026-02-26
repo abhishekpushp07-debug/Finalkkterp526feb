@@ -2,80 +2,88 @@
 The user's primary goal is to achieve Instagram-grade performance and customer-readiness for their ERP application. They have provided a series of ultra-detailed, non-negotiable MASTER PROMPTS that outline a strict, evidence-based, multi-stage plan. The user is now personally directing the development roadmap in a sequential, step-by-step manner. All work must be justified with proof artifacts, and the CEO dashboard is the lowest priority task.
 
 **PRODUCT REQUIREMENTS:**
-The user has defined a clear, sequential plan. The immediate priorities are customer-facing stability and bug fixes, followed by performance polishing.
+The user has defined a clear, sequential plan. The agent must follow the user's MASTER PROMPTS for each step.
 
-*   **P1 - Customer Stability:**
-    *   **STEP 1:** Salary Module Fix (DONE)
-    *   **STEP 2:** Party Fetching Bug Fix (DONE)
-    *   **STEP 3:** Async Export Endpoints (DONE)
-    *   **STEP 4:** Operator Verification UX (PENDING)
-*   **P2 - Performance Polish:**
-    *   **STEP 5:** KPI Fast Path Optimization (PENDING)
-    *   **STEP 6:** UI Shell Polish (Tree-shaking, code splitting) (PENDING)
-    *   **STEP 7:** DB Explain + Indexing (PENDING)
+*   **P0 - Prerequisite:** API Inventory & Mapping (DONE)
+*   **P1 - Customer Stability & Performance:**
+    *   STEP 1: Salary Module Fix (DONE)
+    *   STEP 2: Party Fetching Bug Fix (DONE)
+    *   STEP 3: Async Export Endpoints (DONE)
+    *   STEP 4: Operator Verification UX (DONE)
+    *   STEP 5: KPI Fast Path Optimization (DONE)
+    *   STEP 6: UI Shell Polish (Tree-shaking, code splitting, lazy-loading) (DONE)
+    *   WEB6P: Web Frontend Request Polish (IN PROGRESS)
+*   **P2 - Architecture & Scalability:**
+    *   STEP 7A: Backend Isolation (ERP-API vs APP-API) (DONE)
+    *   STEP 7B: App Isolation (PENDING)
 *   **P3/P4 - Hardening & Operability:**
-    *   **STEP 8:** Reliability & Crash Proofing (PENDING)
-    *   **STEP 9:** Release SOP documentation (PENDING)
+    *   STEP 8: Reliability & Crash Proofing (PENDING)
+    *   STEP 9: Release SOP documentation (PENDING)
 *   **P5 - Growth:**
-    *   **STEP 10:** CEO Performance Dashboard (LAST PRIORITY)
+    *   STEP 10: CEO Performance Dashboard (LAST PRIORITY)
 
-**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Banao na mere erp ko best smooth scroll.
+**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Haan — STEP 3 ACCEPTED ✅. Aur STEP 4 start karo abhi.
 
 **what currently exists?**
-The application is a full-stack ERP with a robust, deterministic Golden Dataset Wizard for seeding test data. Major stability and feature work has been completed in this session:
-1.  **Golden Dataset Wizard:** Fully functional seeder (, , ) that creates a complex, consistent dataset () including masters, transactions, other expenses, and salary data.
-2.  **Security Gates:** The seeder endpoints and UI are now secure (admin-only, staging-only, feature-flagged, and audited).
-3.  **Virtualization Safe Mode:** A zero-crash policy is in place.  virtualization is disabled on list pages (where pagination is sufficient) and enabled on long ledger pages, but with  icons removed from virtual rows to prevent crashes.
-4.  **Salary Module (STEP 1):** The salary module is now stable. A critical bug (missing route decorator causing 405 errors) was fixed, validations were added (negative salary, duplicates), an async CSV export was implemented, and deterministic salary seed data was added.
-5.  **Party Fetching Bug (STEP 2):** The root cause for non-functional party dropdowns was fixed. The issue was a URL mismatch in the frontend ( vs ) and a Python bug in the backend search function. All related smart selector endpoints have been corrected.
-6.  **Async Export System (STEP 3):** A new, robust, asynchronous export system has been built. It uses a job-based pattern (, ) to handle large, filtered exports for Items, Parties, Ledger, Bills, and Payments without UI freezes or timeouts. The system is authorized and audited.
+The application is a full-stack ERP now running as two separate services ( and ) from the same codebase to ensure resource isolation between the main ERP and a mobile app. Major stability, performance, and architectural work is complete:
+1.  **Golden Dataset Wizard:** A deterministic data seeder for reliable testing.
+2.  **Core Bug Fixes:** Salary module (STEP 1) and Party smart selector (STEP 2) are stable.
+3.  **Async Job System:** A robust system for large, non-blocking data exports (STEP 3).
+4.  **Operator Verification UX:** A disciplined verification flow with a 30-second server-enforced timer, rich details, and audit logs (STEP 4).
+5.  **KPI Fast Path:** All major KPI pages have been optimized. A  endpoint was created to bundle data, and N+1 queries were eliminated from key reports like Dues Summary, resulting in 3-6x performance improvements (STEP 5). Caching is implemented and controlled by a feature flag.
+6.  **UI Shell Polish:** The frontend has been significantly optimized. Heavy dependencies () are now lazy-loaded, routes are code-split, and a prefetch strategy is in place for a faster perceived navigation experience (STEP 6).
+7.  **API Inventory:** A complete inventory of all 567 backend endpoints has been generated and classified ().
+8.  **Backend Isolation (STEP 7A):** The backend now runs as two services ( on port 8001,  on 8002) with separate configs, DB connection pools, and supervisor management. A middleware enforces client identity (), adds a service response header (), and blocks ERP-only endpoints from being called by the app service.
 
 **Last working item**:
-- Last item agent was working: Implementing **STEP 3 - Async Export System**. The agent built the backend job management system, implemented the individual exporters (Items, Parties, Ledger, Bills, Payments), and verified functionality including job creation, status polling, file download, data correctness, permissions, and audit logging.
-- Status: USER VERIFICATION PENDING
-- Agent Testing Done: Y
-- Which testing method agent to use? Manual testing by user. The user needs to confirm the new async export system meets their requirements.
+- Last item agent was working: Implementing STEP 6 Polish (WEB6P) - a set of web frontend API client optimizations to manage concurrent requests, enable cancellation, and debounce inputs.
+- Status: IN PROGRESS
+- Agent Testing Done: N
+- Which testing method agent to use? Frontend testing agent. The agent should first complete the implementation by replacing all  calls with the new managed API client, and then use the testing agent to verify there are no regressions and the new behaviors (cancellation, concurrency limiting) work as expected.
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - No pending issues. The agent has successfully completed all assigned tasks up to STEP 3.
+  - Issue 1: The  task is incomplete.
+    - Status: IN PROGRESS (P0)
+
+  Issues Detail:
+  - Issue 1: Complete the Web Frontend API Client Polish
+     - Attempted fixes: The agent created a  to handle a request queue, cancellation, and deduplication. It also created a managed  instance in . However, the agent only started replacing the direct  calls and did not finish the refactor across the entire application.
+     - Next debug checklist:
+        1.  Globally search the  directory for all instances of , , , , and .
+        2.  Replace each instance with the corresponding method from the managed  object (e.g., , ).
+        3.  Ensure the  logic is correctly integrated, especially for route changes (in  or ) and filter/search inputs.
+        4.  Verify that search inputs are properly debounced.
+        5.  Run the frontend testing agent to confirm no functional regressions were introduced.
+     - Why fix this issue and what will be achieved with the fix? To prevent the UI from being overwhelmed by request bursts, stop stale data from overwriting fresh data on rapid filter changes, and improve overall perceived performance and stability of the web frontend.
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix? Frontend
+     - Blocked on other issue: None
 
 **In progress Task List**:
-  - No tasks are currently in progress.
+- No other tasks are in progress.
 
 **Upcoming and Future Tasks**
-The user has defined a strict, sequential plan. The agent must follow this order.
-
 - **Upcoming Tasks:**
-    - **STEP 4: Operator Verification UX (P0):**
-        - **Goal:** Enhance the verification popup to be more robust and user-friendly.
-        - **Requirements:**
-            1.  Enforce a minimum 30-second timer before the Verify button becomes active.
-            2.  The popup must show rich, detailed information (site, party, total, item breakdown).
-            3.  Prevent duplicate checks (e.g., if a bill is created, only show the bill verification prompt).
-            4.  Log the  and  for auditing.
-        - The user has already provided a detailed MASTER PROMPT for this step.
+    - **STEP 7B: App Isolation (P1):** The user has mentioned this is the next logical step after the backend isolation. The prompt for this has not been provided yet.
 
 - **Future Tasks:**
-    - **STEP 5:** KPI Fast Path (Optimize all KPI pages to load data in <2s p95).
-    - **STEP 6:** Instagram UI Shell Polish (Bundle size reduction, code splitting, prefetching).
-    - **STEP 7:** DB EXPLAIN + Indexes (Optimize slow queries based on performance logs).
     - **STEP 8:** Reliability + Crash Proofing (Implement frontend error boundary and crash reporting).
     - **STEP 9:** Release SOP (Document the staging-to-prod release process).
     - **STEP 10:** CEO Dashboard (To be built LAST, behind a feature flag).
+    - **Verification Leaderboard:** A nice-to-have feature requested by the user, currently in the backlog.
 
 **Completed work in this session**
-- **Golden Dataset Wizard v1 (DONE):** Built and secured a deterministic data seeder.
-- **P0-1: Security Gates (DONE):** Locked down seed endpoints to be admin-only, staging-only, and audited.
-- **P0-2: Other Expenses Seeding (DONE):** Integrated deterministic Other Expenses data into the seeder.
-- **P0-3: Virtualization Safe Mode (DONE):** Implemented a zero-crash policy for  by disabling it on list pages and removing  icons from virtualized ledger rows.
-- **STEP 1: Salary Module Fix (DONE):** Fixed critical bugs, added validation, CSV export, and seed data.
-- **STEP 2: Party Fetching Bug Fix (DONE):** Resolved URL mismatches and backend bugs causing smart selectors to fail.
-- **STEP 3: Async Export System (DONE):** Implemented a robust, job-based, audited system for asynchronous data exports.
+- **STEP 4: Operator Verification UX (DONE):** Implemented a server-side 30s timer, rich verification popup, duplicate prevention, and detailed audit logging.
+- **STEP 5: KPI Fast Path (DONE):** Created a bundled  endpoint, lazy-loaded charts, and eliminated N+1 queries, resulting in 3-6x speed improvements on KPI pages.
+- **API Inventory (DONE):** Generated a full inventory of 567 endpoints with classification, usage, and performance characteristics.
+- **STEP 6: UI Shell Polish (DONE):** Lazy-loaded heavy dependencies (), implemented prefetch strategies, and memoized components to improve perceived navigation speed.
+- **STEP 7A: Backend Isolation (DONE):** Split the backend into  and  services with separate resources and routing, enforced with a middleware for security and observability.
 
 **Earlier issues found/mentioned but not fixed**
    - **Issue 1: Root cause of  +  crash.**
-     - The issue has been mitigated with a Safe Mode workaround that the user accepted. However, the underlying incompatibility between the two libraries has not been resolved. A future fix might involve replacing  with a more compatible library like .
+     - A Safe Mode workaround is in place (disabling virtualization on some pages, removing icons from virtualized rows). The user accepted this, but the underlying library incompatibility is not resolved. A future fix might involve replacing  with a more compatible library like .
+     - Is recurring issue? Y
 
 **Known issue recurrence from previous fork**
   - None.
@@ -84,75 +92,75 @@ The user has defined a strict, sequential plan. The agent must follow this order
 
 
 **Key Technical Concepts**
-- **Async Task/Job Queue:** A new system for handling long-running background tasks like data exports. A job is created via a POST request, its status can be polled, and the result (e.g., a file URL) is retrieved upon completion.
-- **Deterministic Data Seeding:** The core of the testing strategy. The Golden Dataset Wizard creates a predictable and complex data environment for reliable regression testing.
-- **Virtualization Safe Mode:** A pragmatic approach to handling UI library conflicts by conditionally enabling features and modifying component rendering to prevent crashes, ensuring production stability.
-- **Cursor-based Pagination:** The foundation of the app's list performance, ensuring stable and efficient infinite scrolling.
+- **Service Isolation:** Running two instances of the same application (, ) with different environment variables () and resource allocations (DB pools) to prevent load from one service impacting the other.
+- **API Middleware Guard:** A middleware in  that inspects  and the request path to enforce security rules, such as blocking ERP-only endpoints on the  service.
+- **Advanced Lazy Loading:** Using  and dynamic  not just for routes, but for heavy components within a page (e.g.,  charts on the dashboard) to ensure the initial view is not blocked.
+- **Frontend Request Management:** A centralized API client layer () designed to control concurrency, cancel stale requests (), and debounce user input to improve UI responsiveness.
 
 **key DB schema**
-- **New Collections:**
-  - : {job_id, type, status, progress, file_url, error, created_by, company_id}
-  - : {staff_id, month, year, gross_salary, deductions, net_salary}
-  - : {slip_id, amount, date, status}
-- **Implicitly New:** An  collection is being used to store records for security-sensitive actions like seeding and exporting.
+  - No new schema changes in the recent tasks. The focus has been on performance and architecture.
 
 **changes in tech stack**
-  - None. No new libraries were added.
+  - None. All changes were architectural or code-level optimizations.
 
 **All files of reference**
-- : The core of the new async export system.
-- : Contains fixes, validation, and the new CSV export endpoint.
-- : Contains the fix for the  module bug in smart search.
-- : Contains the corrected URLs for all smart selector endpoints.
-- : Contains the Virtualization Safe Mode logic.
-- User's master prompts in the message history are the absolute source of truth for requirements.
+- : Contains the critical isolation middleware.
+- : The entry point for the new frontend request management (in progress).
+- : The new logic for the request queue and cancellation.
+- : Example of lazy-loading a heavy component.
+- : The configuration for the new  service.
+- : The source of truth for all API endpoints and their classification.
 
 **Areas that need refactoring**:
-- : The virtualization logic is a workaround. If smooth scrolling on very large ledgers with icons becomes a hard requirement, this component should be refactored, possibly by replacing  with a different library.
+-  and the rest of the frontend need to be updated to fully adopt the new managed  client, replacing all direct  calls. This task is currently in progress.
 
 **key api endpoints**
-- **New Export Endpoints:**
-  - : Create a new async export job.
-  - : Get the status of an export job.
-- **New Salary Endpoint:**
-  - : Download the salary register.
-- **Fixed Endpoints:**
-  - : Now works correctly (was 404/500).
-  - All other  endpoints are also fixed.
-- **Secured Endpoints:**
-  - All  endpoints now require admin role and a feature flag.
+- : The optimized, bundled endpoint for dashboard KPIs.
+- : Routed to the  service on port 8001.
+- : A new route prefix that could be used to expose the  service (currently both services are accessible via  on different ports internally).
+- : An endpoint to check which service ( or ) is responding.
 
 **Critical Info for New Agent**
-- **Follow the User's Plan Exactly:** The user is dictating the entire roadmap via sequential  prompts. Your next task is **STEP 4: Operator Verification UX**. Do not deviate.
-- **Use the ONE MASTER PROMPT:** The user has provided a standard World Best Fastest ERP prompt that must be used as a header for communications.
-- **Proof-Only Execution:** Do not ask for confirmation (shall I start?, waiting for response?). Execute the given step, gather all required proof artifacts (logs, screenshots, JSON reports, traces), and present them in the final summary for that step.
-- **Golden Dataset is mandatory for all testing.** Use the  company (user: , pass: ).
+- **Two-Service Architecture:** The backend is now two services:  (port 8001) for the main web ERP and  (port 8002) for the mobile app. They share the same code but have different configurations. Your primary target for web changes is .
+- **Follow the User's Plan:** The user dictates the roadmap via sequential  prompts. The current task is an optional polish step (). Complete it, then await the user's next prompt (likely for STEP 7B).
+- **Proof-Only Execution:** Execute tasks without asking for confirmation. Gather all required proof artifacts (logs, screenshots, test reports) and present them in the final summary.
+- **In-Progress Task:** Your immediate priority is to finish the frontend API client refactor (). See the All Pending/In progress Issue list for the checklist.
 
 **documents and test reports created in this job**
-- : Has been updated with completed tasks.
-- : Multiple test reports exist from the testing agent, which successfully verified STEP 1, 2, and 3.
+- : The complete API inventory.
+- : Human-readable summary of the API inventory.
+- : Raw output used to generate the inventory.
+- : Proof of successful spike test isolation.
+- : Sample PERF logs showing the new  and  tags.
+- : The last test report, showing 19/19 PASS for the backend isolation step.
+- : Has been updated with all completed tasks.
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (MSG #322):** ACCEPTED STEP 2 fix for the party fetching bug. Stated it was a high-impact fix. Instructed the agent to start STEP 3 (Async Exports) immediately and provided a detailed world-class prompt for it.
-2.  **Agent (MSG #323):** Acknowledged the start of STEP 3.
-3.  **... (Agent Execution):** The agent proceeded to implement and test the entire async export system as per the user's prompt.
-4.  **Agent (MSG #352):** Finished STEP 3 and provided a summary of the work done.
-5.  **Pending Human Message:** The user is expected to respond with an acceptance of STEP 3 and provide the prompt for **STEP 4**.
+1.  **User:** Accepted STEP 6, provided prompt for API inventory task. (DONE)
+2.  **Agent:** Completed API inventory task.
+3.  **User:** Provided ultra-detailed prompt for STEP 7A (Backend Isolation). (DONE)
+4.  **Agent:** Completed STEP 7A, including setting up two services, routing, and spike testing.
+5.  **User:** Asked for the final summary with all proofs for STEP 7A. (DONE)
+6.  **Agent:** Provided the final summary.
+7.  **User:** Provided a new optional polish prompt () to add concurrency limiting and cancellation to the web frontend API client. (IN PROGRESS)
+8.  **Agent:** Started implementing WEB6P by creating  and beginning the refactor in .
 
 **Project Health Check:**
-- **Working:** Core ERP functionality, Golden Dataset Wizard, Salary Module, Smart Selectors/Dropdowns, Async Exports, Virtualization Safe Mode. The application is significantly more stable and feature-rich than at the start of the session.
-- **Broken:** No features are currently broken.
+- **Working:** The application is highly stable and performant. All core ERP modules are functioning. The new two-service architecture provides robust isolation.
+- **Broken:** No features are functionally broken.
 - **Mocked:** No mocked data. All testing is done on the deterministic Golden Dataset.
 
 **3rd Party Integrations**
 -   
 -   
 -   
+-   
+-   
 
 **Testing status**
-  - Testing agent used after significant changes: YES. The testing agent was used successfully to validate STEP 1 (Salary), STEP 2 (Party Bug), and STEP 3 (Exports), passing all tests.
+  - Testing agent used after significant changes: YES. The testing agent was used successfully to validate STEP 4, 5, 6, and 7A, passing all tests.
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created: The testing agent creates temporary test files during its run. No permanent test files were added in this session.
+  - Test files created: None permanently.
   - Known regressions: None.
 
 **Credentials to test flow:**
@@ -162,4 +170,4 @@ The Golden Dataset Wizard creates the primary test company.
 -   **Password:** 
 
 **What agent forgot to execute**
-The agent has been meticulously following the user's detailed, sequential instructions. Nothing has been forgotten or skipped.</analysis>
+The agent did not forget but was in the middle of a task when the session ended. The refactoring of the frontend to replace all  calls with the new managed  client is incomplete and must be finished.</analysis>
