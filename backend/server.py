@@ -2,12 +2,20 @@
 Site Pe - Main FastAPI Application
 Fully modularized: Only Settings routes remain here. All other modules in /routers/.
 """
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
 from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
-import os, uuid
+import os, uuid, time, logging
+
+perf_logger = logging.getLogger("perf")
+perf_logger.setLevel(logging.INFO)
+if not perf_logger.handlers:
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(message)s"))
+    perf_logger.addHandler(_h)
 
 from deps import (
     db, client, get_current_user, require_permission, serialize_doc,
