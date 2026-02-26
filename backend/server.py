@@ -126,6 +126,41 @@ async def liveness_check():
     """Liveness probe: always 200 if process is running."""
     return {"alive": True}
 
+# ── STEP 9E: Observability metrics endpoint (dev-mode) ──────────────────
+@api_router.get("/metrics")
+async def metrics_dump():
+    """Dev-mode metrics: pool stats, cache stats, PERF summary.
+    Protected by observability_v1 flag."""
+    from feature_flags import flag_enabled
+    if not flag_enabled("observability_v1"):
+        return {"enabled": False, "note": "Enable observability_v1 flag"}
+    import os as _os
+    pool_info = {
+        "service_role": SERVICE_ROLE,
+        "pool_max": client.options.pool_options.max_pool_size,
+        "pool_min": client.options.pool_options.min_pool_size,
+    }
+    # Hot cache stats
+    try:
+        from hot_cache import cache_stats
+        cache_info = cache_stats()
+    except Exception:
+        cache_info = {"error": "not available"}
+    # Feature flags summary
+    try:
+        from feature_flags import MASTER_FLAGS
+        flags = {k: v[0] for k, v in MASTER_FLAGS.items()}
+    except Exception:
+        flags = {}
+    return {
+        "service": SERVICE_ROLE,
+        "pool": pool_info,
+        "cache": cache_info,
+        "flags": flags,
+        "readiness": _os.path.exists(READINESS_FILE),
+        "pid": _os.getpid(),
+    }
+
 # ── WEB6P: Burst-test endpoint (simulates slow API for waterfall proof) ──
 import asyncio as _aio
 @api_router.get("/web6p/burst")
