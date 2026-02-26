@@ -309,6 +309,10 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
         total_ded = round(sum(d["amount"] for d in deductions), 2)
         net = round(gross - total_ded, 2)
 
+        # Guard: block over-deduction (net salary cannot be negative)
+        if net < 0:
+            raise HTTPException(400, f"Net salary for {s['name']} is negative ({net}). Deductions ({total_ded}) exceed gross ({gross}). Reduce deductions or increase base salary.")
+
         # Site cost allocation
         allocs = s.get("site_allocations", [])
         site_costs = []
