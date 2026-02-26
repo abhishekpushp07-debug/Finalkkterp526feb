@@ -63,6 +63,16 @@ class ServiceIsolationMiddleware(BaseHTTPMiddleware):
         service_name = "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api"
         response.headers["X-Service"] = service_name
 
+        # STEP 9: Cache headers for stable master data (GET only)
+        if request.method == "GET":
+            path = request.url.path
+            # Master/reference data: cache 60s (browser) + stale-while-revalidate
+            if any(path.startswith(p) for p in ["/api/masters/", "/api/designations", "/api/feature-flags"]):
+                response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+            # KPI pack / dashboard stats: short cache 10s
+            elif path in ("/api/kpi/pack", "/api/dashboard/stats"):
+                response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
+
         return response
 
 app.add_middleware(ServiceIsolationMiddleware)
