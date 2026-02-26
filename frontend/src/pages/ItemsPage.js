@@ -191,7 +191,7 @@ const ItemsPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(item => (
+                  {items.map(item => (
                     <tr key={item.id} style={{ borderBottom: '1px solid rgba(5,150,105,0.06)' }} data-testid={`item-row-${item.id}`}>
                       <td style={{ padding: '8px 12px', color: '#64748b', fontFamily: 'monospace' }}>{item.code || '-'}</td>
                       <td style={{ padding: '8px 12px', fontWeight: 600, color: '#0f172a' }}>{item.name}</td>
@@ -209,19 +209,16 @@ const ItemsPage = () => {
               </table>
             </div>
           )}
-          {/* Pagination Controls */}
-          {totalPages > 1 && (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '16px 0' }} data-testid="items-pagination">
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} data-testid="items-prev-page"
-                style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, borderRadius: 8, border: '1px solid #e2e8f0', background: page <= 1 ? '#f1f5f9' : '#fff', color: page <= 1 ? '#94a3b8' : '#334155', cursor: page <= 1 ? 'default' : 'pointer' }}>
-                Prev
-              </button>
-              <span style={{ fontSize: 12, color: '#64748b' }} data-testid="items-page-info">Page {page} of {totalPages} ({totalCount} total)</span>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={!hasMore} data-testid="items-next-page"
-                style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, borderRadius: 8, border: '1px solid #e2e8f0', background: !hasMore ? '#f1f5f9' : '#fff', color: !hasMore ? '#94a3b8' : '#334155', cursor: !hasMore ? 'default' : 'pointer' }}>
-                Next
-              </button>
+          {/* Infinite scroll: loading + end status */}
+          {loadingMore && (
+            <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0' }} data-testid="items-loading-more">
+              <div style={{ width: 24, height: 24, borderRadius: '50%', border: '3px solid rgba(5,150,105,0.2)', borderTopColor: '#059669', animation: 'spin 0.8s linear infinite' }} />
             </div>
+          )}
+          {!hasMore && items.length > 0 && (
+            <p style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8', padding: '12px 0' }} data-testid="items-end">
+              {totalCount} item(s) loaded
+            </p>
           )}
         </FloatCard>
 
