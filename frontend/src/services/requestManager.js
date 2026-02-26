@@ -1,6 +1,6 @@
 /**
  * RequestManager — Concurrency limiter + abort + dedupe for API calls.
- * 
+ *
  * TASK A: Max 4 concurrent in-flight. FIFO queue. Writes get priority.
  * TASK B: AbortController — cancel groups on route/filter change.
  * TASK C: Dedupe identical in-flight GETs (same URL+params → reuse promise).
@@ -8,9 +8,22 @@
 
 const MAX_CONCURRENT = 4;
 let inflight = 0;
-const queue = [];               // { run, priority, resolve, reject }
+const queue = [];               // { run, priority, resolve, reject, label }
 const inflightGets = new Map(); // dedupeKey → Promise
 const cancelGroups = new Map(); // groupId → Set<AbortController>
+
+// ── Telemetry log ring (last 200 events) ────────────────────────────────
+const _log = [];
+const LOG_CAP = 200;
+let _seqId = 0;
+function _emit(type, detail) {
+  const entry = { seq: ++_seqId, ts: Date.now(), type, inflight, queued: queue.length, deduped: inflightGets.size, ...detail };
+  _log.push(entry);
+  if (_log.length > LOG_CAP) _log.shift();
+  if (typeof window !== 'undefined' && window.__WEB6P_VERBOSE) {
+    console.log(`[RM] ${type}`, entry);
+  }
+}
 
 // ── Queue drain ─────────────────────────────────────────────────────────
 function drain() {
@@ -19,10 +32,11 @@ function drain() {
   queue.sort((a, b) => b.priority - a.priority);
   const item = queue.shift();
   inflight++;
+  _emit('DEQUEUE', { label: item.label });
   item.run()
     .then(item.resolve)
     .catch(item.reject)
-    .finally(() => { inflight--; drain(); });
+    .finally(() => { inflight--; _emit('COMPLETE', { label: item.label }); drain(); });
 }
 
 // ── Dedupe key ──────────────────────────────────────────────────────────
@@ -34,15 +48,20 @@ function dedupeKey(method, url, params) {
 
 // ── Cancel groups ───────────────────────────────────────────────────────
 export function createCancelGroup(groupId) {
-  cancelGroup(groupId);
+  cancelGroup(groupId);           // abort any lingering controllers
   cancelGroups.set(groupId, new Set());
+  _emit('GROUP_CREATE', { groupId });
   return groupId;
 }
 
 export function cancelGroup(groupId) {
   const ctrls = cancelGroups.get(groupId);
-  if (ctrls) {
+  if (ctrls && ctrls.size > 0) {
+    const count = ctrls.size;
     ctrls.forEach(c => { try { c.abort(); } catch {} });
+    cancelGroups.delete(groupId);
+    _emit('GROUP_CANCEL', { groupId, aborted: count });
+  } else {
     cancelGroups.delete(groupId);
   }
 }
@@ -52,9 +71,11 @@ export function managedRequest(axiosInstance, config) {
   const method = (config.method || 'get').toLowerCase();
   const isWrite = ['post', 'put', 'delete', 'patch'].includes(method);
   const dk = dedupeKey(method, config.url, config.params);
+  const label = `${method.toUpperCase()} ${(config.url || '').replace(/^https?:\/\/[^/]+/, '')}`;
 
   // TASK C: Dedupe — reuse in-flight GET
   if (dk && inflightGets.has(dk)) {
+    _emit('DEDUPE_HIT', { label });
     return inflightGets.get(dk);
   }
 
@@ -72,11 +93,13 @@ export function managedRequest(axiosInstance, config) {
   if (inflight < MAX_CONCURRENT) {
     // Execute immediately
     inflight++;
-    promise = run().finally(() => { inflight--; if (dk) inflightGets.delete(dk); drain(); });
+    _emit('FIRE', { label });
+    promise = run().finally(() => { inflight--; if (dk) inflightGets.delete(dk); _emit('COMPLETE', { label }); drain(); });
   } else {
     // Enqueue
+    _emit('ENQUEUE', { label, queueLen: queue.length + 1 });
     promise = new Promise((resolve, reject) => {
-      queue.push({ run, priority: isWrite ? 1 : 0, resolve, reject });
+      queue.push({ run, priority: isWrite ? 1 : 0, resolve, reject, label });
     }).finally(() => { if (dk) inflightGets.delete(dk); });
   }
 
@@ -91,12 +114,20 @@ export function debounce(key, fn, ms = 300) {
   return new Promise((resolve, reject) => {
     timers.set(key, setTimeout(() => {
       timers.delete(key);
+      _emit('DEBOUNCE_FIRE', { key, delayMs: ms });
       fn().then(resolve).catch(reject);
     }, ms));
   });
 }
 
-// ── Stats ───────────────────────────────────────────────────────────────
+// ── Stats + log export ──────────────────────────────────────────────────
 export function getQueueStats() {
   return { inflight, queued: queue.length, deduped: inflightGets.size, groups: cancelGroups.size };
+}
+export function getLogRing() {
+  return _log.slice();
+}
+export function resetLogRing() {
+  _log.length = 0;
+  _seqId = 0;
 }
