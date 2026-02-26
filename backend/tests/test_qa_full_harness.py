@@ -9,7 +9,7 @@ import time
 import os
 from collections import defaultdict
 
-BASE_URL = os.environ.get("TEST_BASE_URL", "https://web-frontend-api.preview.emergentagent.com")
+BASE_URL = os.environ.get("TEST_BASE_URL", "https://db-production.preview.emergentagent.com")
 API = f"{BASE_URL}/api"
 
 # ─── Auth Helper ───

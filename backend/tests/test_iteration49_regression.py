@@ -12,7 +12,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://web-frontend-api.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://db-production.preview.emergentagent.com')
 
 # Test credentials
 NORMAL_USER = {"company_code": "5524", "phone": "7004186276"}
