@@ -11,6 +11,7 @@ BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 # Test credentials for golden dataset
 GOLDEN_COMPANY_CODE = "0001"
 GOLDEN_PHONE = "9000000001"
+GOLDEN_OTP = "123456"
 
 # Known golden dataset IDs
 ITEM_CEMENT_ID = "9a9464cf-2002-5656-9d9c-4911cd5213a4"
@@ -20,20 +21,13 @@ SUPPLIER_AMBUJA_ID = "a4060360-3fbe-5d31-87af-16def6a37f2d"
 @pytest.fixture(scope="module")
 def auth_token():
     """Authenticate and return token"""
-    response = requests.post(f"{BASE_URL}/api/auth/send-otp", json={
-        "company_code": GOLDEN_COMPANY_CODE,
-        "phone": GOLDEN_PHONE
-    })
-    if response.status_code != 200:
-        pytest.skip(f"Failed to send OTP: {response.status_code}")
-    
-    response = requests.post(f"{BASE_URL}/api/auth/verify-otp", json={
+    response = requests.post(f"{BASE_URL}/api/auth/login", json={
         "company_code": GOLDEN_COMPANY_CODE,
         "phone": GOLDEN_PHONE,
-        "otp": "123456"  # Golden dataset uses static OTP
+        "otp": GOLDEN_OTP
     })
     if response.status_code != 200:
-        pytest.skip(f"Failed to verify OTP: {response.status_code}")
+        pytest.skip(f"Failed to login: {response.status_code} - {response.text}")
     
     return response.json().get("token")
 
@@ -42,6 +36,16 @@ def auth_token():
 def auth_headers(auth_token):
     """Return headers with auth token"""
     return {"Authorization": f"Bearer {auth_token}"}
+
+
+class TestHealthCheck:
+    """Basic health checks before main tests"""
+    
+    def test_api_available(self):
+        """Verify API is reachable"""
+        response = requests.get(f"{BASE_URL}/api/health")
+        assert response.status_code == 200, f"Health check failed: {response.status_code}"
+        print(f"✓ API health check passed")
 
 
 class TestPartyPagination:
@@ -208,16 +212,6 @@ class TestSmartEndpoints:
         data = response.json()
         # Rate may be null if no mapping exists, but endpoint should work
         print(f"✓ Smart rate: Got response - rate={data.get('rate')}, source={data.get('source')}")
-
-
-class TestHealthCheck:
-    """Basic health checks before main tests"""
-    
-    def test_api_available(self):
-        """Verify API is reachable"""
-        response = requests.get(f"{BASE_URL}/api/health")
-        assert response.status_code == 200, f"Health check failed: {response.status_code}"
-        print(f"✓ API health check passed")
 
 
 if __name__ == "__main__":
