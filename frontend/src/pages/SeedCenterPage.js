@@ -1,20 +1,24 @@
 import React, { useState, useCallback } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
-import { Play, RotateCcw, FileText, CheckCircle2, AlertTriangle, Loader2, Database, Users, Package, FileCheck, CreditCard, ArrowLeftRight } from 'lucide-react';
+import { Play, RotateCcw, FileText, CheckCircle2, Loader2, Database, Users, Package, FileCheck, CreditCard, ArrowLeftRight, Receipt } from 'lucide-react';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
 export default function SeedCenterPage() {
+  const { token } = useAuth();
   const [running, setRunning] = useState(false);
   const [rollingBack, setRollingBack] = useState(false);
   const [report, setReport] = useState(null);
   const [seedResult, setSeedResult] = useState(null);
 
+  const authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+
   const runSeed = useCallback(async () => {
     setRunning(true);
     setSeedResult(null);
     try {
-      const res = await fetch(`${API}/api/seed/golden-v1/run`, { method: 'POST' });
+      const res = await fetch(`${API}/api/seed/golden-v1/run`, { method: 'POST', headers: authHeaders });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Seed failed');
       setSeedResult(data);
@@ -24,35 +28,35 @@ export default function SeedCenterPage() {
     } finally {
       setRunning(false);
     }
-  }, []);
+  }, [token]);
 
   const rollback = useCallback(async () => {
     if (!window.confirm('Delete ALL Golden Dataset v1 data? This cannot be undone.')) return;
     setRollingBack(true);
     try {
-      const res = await fetch(`${API}/api/seed/golden-v1/rollback`, { method: 'POST' });
+      const res = await fetch(`${API}/api/seed/golden-v1/rollback`, { method: 'POST', headers: authHeaders });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Rollback failed');
       setSeedResult(null);
       setReport(null);
-      toast.success(`Rolled back: ${JSON.stringify(data.deleted_counts)}`);
+      toast.success(`Rolled back: ${Object.entries(data.deleted_counts || {}).map(([k,v]) => `${k}:${v}`).join(', ')}`);
     } catch (e) {
       toast.error(e.message);
     } finally {
       setRollingBack(false);
     }
-  }, []);
+  }, [token]);
 
   const viewReport = useCallback(async () => {
     try {
-      const res = await fetch(`${API}/api/seed/golden-v1/report`);
+      const res = await fetch(`${API}/api/seed/golden-v1/report`, { headers: authHeaders });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Report fetch failed');
       setReport(data);
     } catch (e) {
       toast.error(e.message);
     }
-  }, []);
+  }, [token]);
 
   return (
     <div className="space-y-6" data-testid="seed-center-page">
