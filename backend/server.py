@@ -596,6 +596,9 @@ app.include_router(seed_router)
 from routers.async_export import router as async_export_router
 app.include_router(async_export_router)
 
+from routers.kpi import router as kpi_router
+app.include_router(kpi_router)
+
 
 # CORS
 app.add_middleware(
