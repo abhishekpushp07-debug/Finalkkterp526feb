@@ -135,8 +135,8 @@ FLAG_REGISTRY: dict = {
     "release_gates_v1":               ("DISABLED", "S9D: Release gates SOP enforcement (warmup→readiness→smoke→stage6→p95).", "2026-02-26"),
     "observability_v1":               ("ENABLED",  "S9E: Dev-mode /api/metrics endpoint + deploy marker logs.", "2026-02-26"),
     # ── STEP 9G-9N: DB Foundations for World-Best Reports ──
-    "snapshot_v1":                    ("DISABLED", "S9G: Materialized snapshot framework for heavy report pre-computation.", "2026-02-26"),
-    "report_job_v1":                  ("DISABLED", "S9K: Async report job foundation (DB-backed worker, dedup, rate-limited).", "2026-02-26"),
+    "snapshot_v1":                    ("ENABLED",  "S9G: Materialized snapshot framework for heavy report pre-computation.", "2026-02-26"),
+    "report_job_v1":                  ("ENABLED",  "S9K: Async report job foundation (DB-backed worker, dedup, rate-limited).", "2026-02-26"),
     "replica_drill_v1":              ("DISABLED", "S9J: Read replica drill for app-api heavy GETs.", "2026-02-26"),
     "retention_v1":                   ("DISABLED", "S9M: Data retention/archive for high-growth collections (DRY-RUN only).", "2026-02-26"),
     "hint_v1":                        ("DISABLED", "S9L: Pipeline hint system for predictable index usage.", "2026-02-26"),
