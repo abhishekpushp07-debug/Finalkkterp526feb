@@ -293,7 +293,7 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
         axios.get(`${MASTERS_API}/units`)
       ]);
       setMappings(mappingsRes.data.mappings || []);
-      setItems(itemsRes.data.items || []);
+      setItems(itemsRes.data.data || itemsRes.data.items || []);
       setUnits(unitsRes.data.units || []);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
