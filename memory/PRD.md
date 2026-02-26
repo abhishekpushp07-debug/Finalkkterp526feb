@@ -74,9 +74,11 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 ### P2 — Performance Polish (ALL DONE)
 - [x] STEP 5: KPI Fast Path
 - [x] STEP 6: UI Shell Polish
+- [x] STEP 7 Prep: API Inventory & Classification (567 endpoints mapped)
 - [ ] STEP 7: DB EXPLAIN + Indexes (partially done — compound indexes added in STEP 5)
 
 ### P3/P4 — Hardening & Operability
+- [ ] STEP 7A/7B: ERP+App Isolation (canonical endpoint map ready)
 - [ ] STEP 8: Reliability + Crash Proofing
 - [ ] STEP 9: Release SOP documentation
 
