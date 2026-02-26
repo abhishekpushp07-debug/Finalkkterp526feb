@@ -130,7 +130,7 @@ const ChallanFormPage = () => {
       // Auto-fill rate if supplier is already selected
       if (formData.party_id) {
         try {
-          const rateRes = await axios.get(`${API}/masters/smart/rate`, {
+          const rateRes = await axios.get(`${API}/smart/rate`, {
             params: { item_id: item.id, supplier_id: formData.party_id }
           });
           if (rateRes.data.rate) {
@@ -160,7 +160,7 @@ const ChallanFormPage = () => {
       for (let i = 0; i < newLines.length; i++) {
         if (newLines[i].item_id) {
           try {
-            const rateRes = await axios.get(`${API}/masters/smart/rate`, {
+            const rateRes = await axios.get(`${API}/smart/rate`, {
               params: { item_id: newLines[i].item_id, supplier_id: supplier.id }
             });
             if (rateRes.data.rate) {

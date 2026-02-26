@@ -137,7 +137,7 @@ const BillFormPage = () => {
       // Auto-fill rate if party is selected
       if (formData.party_id) {
         try {
-          const rateRes = await axios.get(`${API}/masters/smart/rate`, {
+          const rateRes = await axios.get(`${API}/smart/rate`, {
             params: { item_id: item.id, supplier_id: formData.party_id }
           });
           if (rateRes.data.rate) {
@@ -162,7 +162,7 @@ const BillFormPage = () => {
       for (let i = 0; i < lines.length; i++) {
         if (lines[i].item_id) {
           try {
-            const rateRes = await axios.get(`${API}/masters/smart/rate`, {
+            const rateRes = await axios.get(`${API}/smart/rate`, {
               params: { item_id: lines[i].item_id, supplier_id: party.id }
             });
             if (rateRes.data.rate) {
