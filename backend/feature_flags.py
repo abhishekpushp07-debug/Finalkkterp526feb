@@ -122,7 +122,7 @@ FLAG_REGISTRY: dict = {
     "perf_v2_virtualize_tables_lists":  ("DISABLED", "Virtualization for list pages (items/parties) — OFF: pagination max=200 sufficient", "2026-02-28"),
     "perf_v2_virtualize_tables_ledger": ("ENABLED", "Virtualization for ledger/long statements — ON with safe icon rendering", "2026-02-28"),
     "kpi_fast_path":                  ("ENABLED", "KPI Fast Path: single /kpi/pack endpoint replaces 3 serial dashboard calls", "2026-02-26"),
-    "kpi_cache":                      ("DISABLED", "KPI Cache: optional caching layer for KPI pack responses", "2026-02-26"),
+    "kpi_cache":                      ("ENABLED", "KPI Cache: caching layer for KPI pack responses, TTL 60s", "2026-02-26"),
 }
 
 
