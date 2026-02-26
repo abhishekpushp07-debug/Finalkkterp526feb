@@ -13,15 +13,12 @@ html {
 }
 
 html, body {
-  overscroll-behavior-x: none;     /* prevents horizontal bounce only */
+  overscroll-behavior: none;     /* prevents bounce/overscroll jank */
   -webkit-overflow-scrolling: touch;
 }
 
 /* Prevent horizontal scroll flash on page transitions */
-body { 
-  overflow-x: hidden;
-  overflow-y: scroll;  /* Explicit scroll for Android Chrome */
-}
+body { overflow-x: hidden; }
 
 /* Page content fade-in — removes "pop-in" on lazy load */
 main > div > * {
