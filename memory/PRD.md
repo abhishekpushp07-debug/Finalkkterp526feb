@@ -111,6 +111,7 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 ### P3/P4 — Hardening & Operability
 - [x] STEP 7A: Backend Isolation (erp-api + app-api, two services)
 - [x] STEP 8: DB Perf + Scalability (query optimization, index migration, replica prep, flood proof)
+- [x] STEP 9: Post-Deploy Speed + Stability (warmup, caching, readiness gate)
 - [ ] STEP 7B: App Isolation (mobile app frontend isolation)
 - [ ] STEP 9: Release SOP documentation
 
