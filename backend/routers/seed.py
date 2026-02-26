@@ -821,6 +821,7 @@ async def rollback_golden_dataset(user: dict = Depends(_require_admin_seed)):
         "challans", "bills", "payments", "site_transfers_v2",
         "item_supplier_mappings", "inventory_stock", "stock_transactions",
         "designations", "permissions", "audit_logs", "number_series", "expenses",
+        "salary_staff", "salary_slips", "salary_payments",
     ]
     for coll_name in collections:
         result = await db[coll_name].delete_many({"seed_run_id": SEED_RUN_ID})
