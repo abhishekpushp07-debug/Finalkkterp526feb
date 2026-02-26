@@ -117,9 +117,14 @@ class GovtReceiptRequest(BaseModel):
     bank_account_id: Optional[str] = None
     remarks: Optional[str] = None
 
+class OpenEntryRequest(BaseModel):
+    page_session_id: Optional[str] = None
+
 class CheckRequest(BaseModel):
     checked_status: str
     comment: Optional[str] = None
+    checkbox_confirmed: bool = False
+    request_id: Optional[str] = None
 
 # ═══ CHALLANS ═══
 
