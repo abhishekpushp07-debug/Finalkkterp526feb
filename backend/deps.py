@@ -16,18 +16,23 @@ from auth import decode_access_token, DEFAULT_PERMISSIONS
 
 ROOT_DIR = Path(__file__).parent
 
-# ── MongoDB — tuned connection pool (Fix 6: connection pool) ────────────
+# ── SERVICE_ROLE — determines if this is erp-api or app-api ─────────────
+SERVICE_ROLE = os.environ.get("SERVICE_ROLE", "ERP_API")  # ERP_API | APP_API
+
+# ── MongoDB — pool sized per service role (TASK 5: Resource Isolation) ───
 mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
 if not mongo_url:
     raise RuntimeError("MONGO_URL environment variable is required")
 db_name = os.environ.get('DB_NAME', 'site_pe_db')
 
+_pool_max = 20 if SERVICE_ROLE == "ERP_API" else 8
+_pool_min = 5 if SERVICE_ROLE == "ERP_API" else 2
+
 client = AsyncIOMotorClient(
     mongo_url,
-    # Pool tuning: support concurrent users without timeout
-    maxPoolSize=50,       # up from default 10 — handles concurrent requests
-    minPoolSize=5,        # keep 5 connections warm always
-    maxIdleTimeMS=30000,  # recycle idle connections after 30s
+    maxPoolSize=_pool_max,
+    minPoolSize=_pool_min,
+    maxIdleTimeMS=30000,
     serverSelectionTimeoutMS=10000,
     connectTimeoutMS=10000,
     socketTimeoutMS=30000,
