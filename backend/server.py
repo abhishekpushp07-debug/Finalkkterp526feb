@@ -590,6 +590,9 @@ app.include_router(wp_reports_router)
 from routers.support import router as support_router
 app.include_router(support_router)
 
+from routers.seed import router as seed_router
+app.include_router(seed_router)
+
 
 # CORS
 app.add_middleware(
