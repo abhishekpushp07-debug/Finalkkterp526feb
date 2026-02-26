@@ -1,0 +1,30 @@
+EXPLAIN BEFORE — Endpoint #5
+============================================================
+
+Label: outstanding_govt_receipts
+Collection: govt_receipts
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7"}
+nReturned: 1
+totalDocsExamined: 1
+totalKeysExamined: 1
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "FETCH",
+  "inputStage": {
+    "stage": "IXSCAN",
+    "keyPattern": {
+      "company_id": 1,
+      "site_id": 1,
+      "receipt_date": -1
+    },
+    "indexName": "receipts_co_site_date",
+    "isMultiKey": false,
+    "multiKeyPaths": {
+      "company_id": [],
+      "site_id": [],
+      "receipt_date": []
+    },
+    "isUnique": false,
+    "isSparse": false,
+    "isPartial": false,
+    "

@@ -1,0 +1,137 @@
+EXPLAIN BEFORE — Endpoint #1
+============================================================
+
+Label: checking_pending_challans
+Collection: challans
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "checked_status": {"$in": ["unchecked", "flagged"]}}
+nReturned: 1
+totalDocsExamined: 1
+totalKeysExamined: 2
+executionTimeMillis: 1
+winningPlan: {
+  "stage": "SORT",
+  "sortPattern": {
+    "created_at": -1
+  },
+  "memLimit": 104857600,
+  "type": "simple",
+  "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+        "company_id": 1,
+        "checked_status": 1
+      },
+      "indexName": "company_id_1_checked_status_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+        "company
+
+Label: checking_pending_bills
+Collection: bills
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "checked_status": {"$in": ["unchecked", "flagged"]}}
+nReturned: 2
+totalDocsExamined: 2
+totalKeysExamined: 3
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "SORT",
+  "sortPattern": {
+    "created_at": -1
+  },
+  "memLimit": 104857600,
+  "type": "simple",
+  "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+        "company_id": 1,
+        "checked_status": 1
+      },
+      "indexName": "company_id_1_checked_status_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+        "company
+
+Label: checking_pending_payments
+Collection: payments
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "checked_status": {"$in": ["unchecked", "flagged"]}}
+nReturned: 1
+totalDocsExamined: 1
+totalKeysExamined: 2
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "SORT",
+  "sortPattern": {
+    "created_at": -1
+  },
+  "memLimit": 104857600,
+  "type": "simple",
+  "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+        "company_id": 1,
+        "checked_status": 1
+      },
+      "indexName": "company_id_1_checked_status_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+        "company
+
+Label: checking_pending_expenses
+Collection: expenses
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "checked_status": {"$in": ["unchecked", "flagged"]}}
+nReturned: 0
+totalDocsExamined: 0
+totalKeysExamined: 1
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "SORT",
+  "sortPattern": {
+    "created_at": -1
+  },
+  "memLimit": 104857600,
+  "type": "simple",
+  "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+        "company_id": 1,
+        "checked_status": 1
+      },
+      "indexName": "company_id_1_checked_status_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+        "company
+
+Label: checking_pending_govt_receipts
+Collection: govt_receipts
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "checked_status": {"$in": ["unchecked", "flagged"]}}
+nReturned: 1
+totalDocsExamined: 1
+totalKeysExamined: 1
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "SORT",
+  "sortPattern": {
+    "created_at": -1
+  },
+  "memLimit": 104857600,
+  "type": "simple",
+  "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+        "company_id": 1,
+        "checked_status": 1,
+        "receipt_date": -1
+      },
+      "indexName": "receipts_co_checkstatus_date",
+      "isMultiKey": false,
+      "multiKe

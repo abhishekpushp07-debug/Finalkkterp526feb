@@ -1,0 +1,87 @@
+EXPLAIN BEFORE — Endpoint #4
+============================================================
+
+Label: parties_count
+Collection: parties
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "party_type": "supplier"}
+nReturned: 1
+totalDocsExamined: 1
+totalKeysExamined: 1
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "FETCH",
+  "inputStage": {
+    "stage": "IXSCAN",
+    "keyPattern": {
+      "company_id": 1,
+      "party_type": 1,
+      "name_lower": 1
+    },
+    "indexName": "parties_co_type_namelower",
+    "isMultiKey": false,
+    "multiKeyPaths": {
+      "company_id": [],
+      "party_type": [],
+      "name_lower": []
+    },
+    "isUnique": false,
+    "isSparse": false,
+    "isPartial": false,
+
+
+Label: parties_find_sort
+Collection: parties
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "party_type": "supplier"}
+nReturned: 1
+totalDocsExamined: 1
+totalKeysExamined: 1
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "FETCH",
+  "inputStage": {
+    "stage": "IXSCAN",
+    "keyPattern": {
+      "company_id": 1,
+      "party_type": 1,
+      "name_lower": 1
+    },
+    "indexName": "parties_co_type_namelower",
+    "isMultiKey": false,
+    "multiKeyPaths": {
+      "company_id": [],
+      "party_type": [],
+      "name_lower": []
+    },
+    "isUnique": false,
+    "isSparse": false,
+    "isPartial": false,
+
+
+Label: parties_regex
+Collection: parties
+Query/Pipeline: {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "name_lower": {"$regex": "gold", "$options": "i"}}
+nReturned: 0
+totalDocsExamined: 0
+totalKeysExamined: 2
+executionTimeMillis: 0
+winningPlan: {
+  "stage": "FETCH",
+  "inputStage": {
+    "stage": "IXSCAN",
+    "filter": {
+      "name_lower": {
+        "$regex": "gold",
+        "$options": "i"
+      }
+    },
+    "keyPattern": {
+      "company_id": 1,
+      "name_lower": 1
+    },
+    "indexName": "parties_co_namelower",
+    "isMultiKey": false,
+    "multiKeyPaths": {
+      "company_id": [],
+      "name_lower": []
+    },
+    "isUnique": fal

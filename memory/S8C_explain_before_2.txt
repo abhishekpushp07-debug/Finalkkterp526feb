@@ -1,0 +1,26 @@
+EXPLAIN BEFORE — Endpoint #2
+============================================================
+
+Label: analytics_site_43d5fc82
+Collection: bills
+Query/Pipeline: [{"$match": {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "site_id": "43d5fc82-fb94-4875-82f9-84c48405d02a", "bill_date": {"$gte": "2025-01-01", "$lte": "2026-12-31"}}}, {"$group": {"_id": null, "total": {"$sum": "$total_amount"}}}]
+nReturned: 2
+totalDocsExamined: 2
+totalKeysExamined: 2
+executionTimeMillis: 0
+
+Label: analytics_site_76b27932
+Collection: bills
+Query/Pipeline: [{"$match": {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "site_id": "76b27932-2d40-48c4-90bd-56813d566a79", "bill_date": {"$gte": "2025-01-01", "$lte": "2026-12-31"}}}, {"$group": {"_id": null, "total": {"$sum": "$total_amount"}}}]
+nReturned: 0
+totalDocsExamined: 0
+totalKeysExamined: 0
+executionTimeMillis: 0
+
+Label: analytics_monthly_bills_jan
+Collection: bills
+Query/Pipeline: [{"$match": {"company_id": "a1a09abb-d201-4014-923f-8fc901d209c7", "bill_date": {"$gte": "2026-01-01", "$lt": "2026-02-01"}}}, {"$group": {"_id": null, "total": {"$sum": "$total_amount"}}}]
+nReturned: 0
+totalDocsExamined: 0
+totalKeysExamined: 0
+executionTimeMillis: 0
