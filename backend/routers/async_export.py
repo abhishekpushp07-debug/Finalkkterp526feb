@@ -247,6 +247,7 @@ EXPORT_RUNNERS = {
     "parties": _run_parties_export,
     "bills": _run_bills_export,
     "payments": _run_payments_export,
+    "ledger": _run_ledger_export,
 }
 
 
