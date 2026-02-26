@@ -30,6 +30,17 @@ const Layout = () => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // ── WEB6P: Cancel all pending requests on route change ────────────────
+  const prevPathRef = useRef(location.pathname);
+  useEffect(() => {
+    if (prevPathRef.current !== location.pathname) {
+      cancelGroup('page');                       // abort any in-flight page requests
+      prevPathRef.current = location.pathname;
+    }
+    createCancelGroup('page');                   // fresh group for the new page
+    return () => cancelGroup('page');            // cleanup on unmount
+  }, [location.pathname]);
+
   const handleLogout = () => {
     logout();
     navigate('/login');
