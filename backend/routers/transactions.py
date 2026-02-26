@@ -600,9 +600,10 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     all_pids = {d.get("party_id") for d in entries if d.get("party_id")}
     all_uids = {d.get("created_by") for d in entries if d.get("created_by")}
 
-    sm_task = db.sites.find({"id": {"$in": list(all_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _asyncio.coroutine(lambda: [])()
-    pm_task = db.parties.find({"id": {"$in": list(all_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000) if all_pids else _asyncio.coroutine(lambda: [])()
-    um_task = db.users.find({"id": {"$in": list(all_uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_uids else _asyncio.coroutine(lambda: [])()
+    async def _empty(): return []
+    sm_task = db.sites.find({"id": {"$in": list(all_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _empty()
+    pm_task = db.parties.find({"id": {"$in": list(all_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000) if all_pids else _empty()
+    um_task = db.users.find({"id": {"$in": list(all_uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_uids else _empty()
 
     sites_l, parties_l, users_l = await _asyncio.gather(sm_task, pm_task, um_task)
     sm = {s["id"]: s["name"] for s in sites_l}
