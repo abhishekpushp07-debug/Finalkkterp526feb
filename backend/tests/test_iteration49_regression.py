@@ -219,7 +219,7 @@ class TestLedgerAPI:
     """Test Ledger API"""
     
     def test_party_ledger(self, normal_token):
-        """Test /api/parties/ledger/{party_id}"""
+        """Test /api/reports/parties/ledger/{party_id}"""
         # First get a party
         parties_resp = requests.get(
             f"{BASE_URL}/api/parties?limit=1",
@@ -234,9 +234,9 @@ class TestLedgerAPI:
             
         party_id = parties[0]["id"]
         
-        # Test the ledger endpoint
+        # Test the ledger endpoint (path: /api/reports/parties/ledger/{party_id})
         resp = requests.get(
-            f"{BASE_URL}/api/parties/ledger/{party_id}",
+            f"{BASE_URL}/api/reports/parties/ledger/{party_id}",
             headers=auth_headers(normal_token)
         )
         assert resp.status_code == 200, f"Ledger failed: {resp.status_code}"
