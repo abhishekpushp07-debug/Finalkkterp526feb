@@ -96,6 +96,14 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - Warm: ERP sub-60ms during 10-thread app flood (1114 requests in 12s)
 **Gates:** G1-G4 all PASS. erp-api 25/25, app-api 14/15 (1 expected 403)
 
+### STEP 9: Post-Deploy Speed + Stability COMPLETE (2026-02-26)
+**TASK A — Cold Baseline:** 7 key endpoints profiled pre-optimization
+**TASK B — Safe Warmup:** Auto-runs post-deploy, 20 endpoints, erp-api first, read-only, 845ms total
+**TASK C — Asset Caching:** Cache-Control headers (masters 60s, KPI 10s), nginx config ready, 49% transfer reduction on reload
+**TASK D — Readiness Gate:** /api/readyz (503→200 after warmup), /api/livez (always 200), file-based gate
+**TASK E — After Proof:** Server-side p95: analytics 192→14ms (-93%), checking 236→14ms (-94%), KPI 164→23ms (-86%)
+**Gates:** G1-G5 all PASS. erp-api 27/27, app-api 16/16
+
 ## Prioritized Backlog
 
 ### P1 — Customer Stability (ALL DONE)
