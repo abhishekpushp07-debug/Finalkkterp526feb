@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"6a6d7f0959de4527a6c21a4927ce5af1","collectionName":"loan_schedule_v2","type":"collection"}

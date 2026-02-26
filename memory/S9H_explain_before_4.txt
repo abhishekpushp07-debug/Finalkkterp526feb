@@ -1,0 +1,105 @@
+# Pipeline 4: monthly_party_dues: top billers
+# Collection: bills
+# EXPLAIN (before indexes):
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "test_database.bills",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "$and": [
+              {
+                "company_id": {
+                  "$eq": "d584ffa5-3c0f-5558-9f95-eda8944789ae"
+                }
+              },
+              {
+                "bill_date": {
+                  "$lt": "2026-02-01"
+                }
+              },
+              {
+                "bill_date": {
+                  "$gte": "2026-01-01"
+                }
+              }
+            ]
+          },
+          "queryHash": "DA22BE01",
+          "planCacheKey": "3C585F2F",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "grand_total": 1,
+              "party_id": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "company_id": 1,
+                  "bill_date": -1,
+                  "_id": -1
+                },
+                "indexName": "bills_co_date",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "company_id": [],
+                  "bill_date": [],
+                  "_id": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "company_id": [
+                    "[\"d584ffa5-3c0f-5558-9f95-eda8944789ae\", \"d584ffa5-3c0f-5558-9f95-eda8944789ae\"]"
+                  ],
+                  "bill_date": [
+                    "(\"2026-02-01\", \"2026-01-01\"]"
+                  ],
+                  "_id": [
+                    "[MaxKey, MinKey]"
+                  ]
+                }
+              }
+            }
+          },
+          "rejectedPlans": [
+            {
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "grand_total": 1,
+                "party_id": 1,
+                "_id": 0
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "$and": [
+                    {
+                      "bill_date": {
+                        "$lt": "2026-02-01"
+                      }
+                    },
+                    {
+                      "bill_date": {
+                        "$gte": "2026-01-01"
+                      }
+                    }
+                  ]
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                

@@ -1,0 +1,16 @@
+# S9I — Budget Log Samples
+
+[WITHIN BUDGET] /api/dashboard/stats (class=MED)
+  queries: 3/15
+  db_ms: 15.0/200
+  over_queries: False, over_db_ms: False
+
+[OVER BUDGET] /api/dashboard/analytics (class=HEAVY)
+  queries: 50/40
+  db_ms: 400.0/500
+  over_queries: True, over_db_ms: False
+
+[WITHIN BUDGET] /api/reports/financial/summary (class=ULTRA)
+  queries: 60/80
+  db_ms: 1200.0/2000
+  over_queries: False, over_db_ms: False

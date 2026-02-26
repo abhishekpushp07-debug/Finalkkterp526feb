@@ -1,0 +1,13 @@
+{
+  "id": "snap_daily_financials_co_d584ffa5_2026-01-15_all",
+  "checksum": "cd8e6cd75592f7c8",
+  "build_ms": 4.2,
+  "payload": {
+    "bills_total": 32000,
+    "bills_count": 1,
+    "payments_total": 0.0,
+    "payments_count": 0,
+    "expenses_total": 0.0,
+    "expenses_count": 0
+  }
+}

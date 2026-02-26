@@ -1,0 +1,103 @@
+# Pipeline 2: daily_financials: payments sum
+# Collection: payments
+# EXPLAIN (with existing STEP 8 indexes):
+{
+  "explainVersion": "1",
+  "stages": [
+    {
+      "$cursor": {
+        "queryPlanner": {
+          "namespace": "test_database.payments",
+          "indexFilterSet": false,
+          "parsedQuery": {
+            "$and": [
+              {
+                "company_id": {
+                  "$eq": "d584ffa5-3c0f-5558-9f95-eda8944789ae"
+                }
+              },
+              {
+                "payment_date": {
+                  "$eq": "2026-01-15"
+                }
+              }
+            ]
+          },
+          "queryHash": "F670E5BD",
+          "planCacheKey": "4A20513B",
+          "optimizationTimeMillis": 0,
+          "maxIndexedOrSolutionsReached": false,
+          "maxIndexedAndSolutionsReached": false,
+          "maxScansToExplodeReached": false,
+          "winningPlan": {
+            "stage": "PROJECTION_SIMPLE",
+            "transformBy": {
+              "amount": 1,
+              "_id": 0
+            },
+            "inputStage": {
+              "stage": "FETCH",
+              "inputStage": {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "company_id": 1,
+                  "payment_date": 1,
+                  "site_id": 1
+                },
+                "indexName": "company_id_1_payment_date_1_site_id_1",
+                "isMultiKey": false,
+                "multiKeyPaths": {
+                  "company_id": [],
+                  "payment_date": [],
+                  "site_id": []
+                },
+                "isUnique": false,
+                "isSparse": false,
+                "isPartial": false,
+                "indexVersion": 2,
+                "direction": "forward",
+                "indexBounds": {
+                  "company_id": [
+                    "[\"d584ffa5-3c0f-5558-9f95-eda8944789ae\", \"d584ffa5-3c0f-5558-9f95-eda8944789ae\"]"
+                  ],
+                  "payment_date": [
+                    "[\"2026-01-15\", \"2026-01-15\"]"
+                  ],
+                  "site_id": [
+                    "[MinKey, MaxKey]"
+                  ]
+                }
+              }
+            }
+          },
+          "rejectedPlans": [
+            {
+              "stage": "PROJECTION_SIMPLE",
+              "transformBy": {
+                "amount": 1,
+                "_id": 0
+              },
+              "inputStage": {
+                "stage": "FETCH",
+                "filter": {
+                  "payment_date": {
+                    "$eq": "2026-01-15"
+                  }
+                },
+                "inputStage": {
+                  "stage": "IXSCAN",
+                  "keyPattern": {
+                    "company_id": 1,
+                    "payment_no": 1
+                  },
+                  "indexName": "payments_co_payno",
+                  "isMultiKey": false,
+                  "multiKeyPaths": {
+                    "company_id": [],
+                    "payment_no": []
+                  },
+                  "isUnique": false,
+                  "is
+
+# Note: Indexes from STEP 8 already cover these pipelines.
+# company_id+date compound indexes serve all snapshot aggregations.
