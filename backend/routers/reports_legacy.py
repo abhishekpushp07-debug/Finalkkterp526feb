@@ -15,26 +15,50 @@ router = APIRouter(prefix="/api", tags=["Reports Legacy"])
 @router.get("/reports/dues-summary")
 async def report_dues_summary(site_id: Optional[str] = None, party_type: Optional[str] = None, user: dict = Depends(get_current_user)):
     """CANONICAL FIX: grand_total + opening_balance + excludes site_transfer_bill.
-    Flag: LEGACY_DUES_SUMMARY_CANONICAL_V2"""
+    Flag: LEGACY_DUES_SUMMARY_CANONICAL_V2
+    KPI FAST PATH: Uses $group aggregation instead of N+1 per-party queries."""
     company_id = user["company_id"]
     party_q = {"company_id": company_id, "status": "active"}
     if party_type: party_q["party_type"] = party_type
-    parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
+    parties = await db.parties.find(party_q, {"_id": 0, "id": 1, "name": 1, "party_type": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(1000)
+
+    if not parties:
+        return {"parties": [], "total_billed": 0, "total_paid": 0, "total_outstanding": 0}
+
+    party_ids = [p["id"] for p in parties]
+    pm = {p["id"]: p for p in parties}
+
+    # Single $group aggregation for bills (replaces N queries)
+    bq = {"company_id": company_id, "party_id": {"$in": party_ids}, "bill_type": {"$ne": "site_transfer_bill"}}
+    pq = {"company_id": company_id, "party_id": {"$in": party_ids}}
+    if site_id:
+        bq["site_id"] = site_id
+        pq["site_id"] = site_id
+
+    import asyncio as _asyncio
+    bill_agg, pay_agg = await _asyncio.gather(
+        db.bills.aggregate([
+            {"$match": bq},
+            {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}},
+        ]).to_list(1000),
+        db.payments.aggregate([
+            {"$match": pq},
+            {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}},
+        ]).to_list(1000),
+    )
+
+    bill_map = {r["_id"]: r["billed"] for r in bill_agg}
+    pay_map = {r["_id"]: r["paid"] for r in pay_agg}
+
     results = []
-    for p in parties:
-        bq = {"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}
-        pq = {"company_id": company_id, "party_id": p["id"]}
-        if site_id: bq["site_id"] = site_id; pq["site_id"] = site_id
-        bills    = await db.bills.find(bq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
-        payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(1000)
-        # CANONICAL: grand_total
-        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid   = sum(x.get("amount", 0) for x in payments)
+    for pid, p in pm.items():
+        billed = bill_map.get(pid, 0)
+        paid = pay_map.get(pid, 0)
         ob_type = p.get("opening_balance_type", "")
         opening = p.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
         outstanding = opening + billed - paid
         if billed > 0 or paid > 0 or abs(outstanding) > 0:
-            results.append({"party_id": p["id"], "party_name": p["name"], "party_type": p.get("party_type", ""), "billed": billed, "paid": paid, "outstanding": outstanding, "opening_balance": opening})
+            results.append({"party_id": pid, "party_name": p["name"], "party_type": p.get("party_type", ""), "billed": billed, "paid": paid, "outstanding": outstanding, "opening_balance": opening})
     results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
     return {"parties": results, "total_billed": sum(r["billed"] for r in results), "total_paid": sum(r["paid"] for r in results), "total_outstanding": sum(r["outstanding"] for r in results)}
 
