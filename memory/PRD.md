@@ -79,6 +79,23 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - iteration_61: WEB6P Web Frontend Request Polish (10/10 PASS)
 - iteration_62: WEB6P Full Proof (15/15 PASS — concurrency, cancellation, debounce, navigation)
 
+### STEP 8: DB Perf + Scalability COMPLETE (2026-02-26)
+**TASK A — Perf Baseline:**
+- 46 endpoints profiled, worst 10 identified, worst 5 targeted
+**TASK B — Startup Index Removal:**
+- Zero create_index on startup. All 65 indexes managed via idempotent migration script
+**TASK C — EXPLAIN-Driven Optimization (Worst 5):**
+- checking/pending: 20 queries → 8 (60% reduction), p50 44ms → 9ms (-80%)
+- dashboard/analytics: 54+ queries → 10 (80% reduction), p50 159ms → 14ms (-91%)
+- dashboard/recent-activity: 3 sequential → 3 parallel, p50 59ms → 3ms (-95%)
+- parties: 2 sequential → 2 parallel, p50 84ms → 5ms (-94%)
+- outstanding/receivables: 5 sequential → 5 parallel, p50 85ms → 6ms (-93%)
+**TASK D — Read Replica (OFF by default):**
+- Feature flag db_replica_reads=DISABLED, READ_REPLICA_URL env support
+**TASK E — Flood Isolation:**
+- Warm: ERP sub-60ms during 10-thread app flood (1114 requests in 12s)
+**Gates:** G1-G4 all PASS. erp-api 25/25, app-api 14/15 (1 expected 403)
+
 ## Prioritized Backlog
 
 ### P1 — Customer Stability (ALL DONE)
