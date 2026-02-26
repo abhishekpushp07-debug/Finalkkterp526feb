@@ -48,7 +48,12 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - requestManager.js: Max 4 concurrent, FIFO queue, write priority, GET dedupe, cancel groups
 - managedAxios.js: Drop-in axios replacement routing through requestManager
 - api.js: Centralized API layer fully migrated
-- **Testing: 10/10 PASS (iteration_61)**
+- Route-change cancellation: Layout.js auto-cancels all page GET requests on navigation
+- Auto-tagging: All GETs tagged with 'page' cancel group (zero per-component boilerplate)
+- Debounce: All search inputs upgraded to ≥300ms (SmartSelectors 200→300ms, SearchableSelect 250→300ms)
+- Telemetry: 200-event ring buffer for debugging (window.__rmStats())
+- Proof artifacts: WEB6P_before_waterfall.png, WEB6P_after_waterfall.png, WEB6P_queue_logs.txt, WEB6P_summary.md
+- **Testing: 15/15 PASS (iteration_62) — concurrency, cancellation, dedupe, navigation all verified**
 
 ### STEP 7A: Backend Isolation COMPLETE (2026-02-26)
 - **Two runtime services** from same codebase:
@@ -72,6 +77,7 @@ Build an "Instagram-grade" performance ERP application. Multi-stage optimization
 - iteration_59: STEP 6 UI Shell Polish (14/14 + 100% frontend PASS)
 - iteration_60: STEP 7A Backend Isolation (19/19 PASS)
 - iteration_61: WEB6P Web Frontend Request Polish (10/10 PASS)
+- iteration_62: WEB6P Full Proof (15/15 PASS — concurrency, cancellation, debounce, navigation)
 
 ## Prioritized Backlog
 
