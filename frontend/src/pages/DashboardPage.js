@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -13,12 +13,23 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
 import axios from 'axios';
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
-  PieChart, Pie, Cell, AreaChart, Area
-} from 'recharts';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
 import { FF_THEME_DASHBOARD_V1 } from '../utils/featureFlags';
+
+// Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
+const DashboardCharts = lazy(() => import(/* webpackChunkName: "dashboard-charts" */ '../components/DashboardCharts'));
+
+// Chart skeleton — shows while recharts loads
+const ChartsSkeleton = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 16 }}>
+    {[1, 2, 3, 4].map(i => (
+      <div key={i} style={{ background: '#fff', borderRadius: 16, padding: 16, height: 300, border: '1px solid #f1f5f9' }}>
+        <div style={{ width: 140, height: 12, background: '#f1f5f9', borderRadius: 6, marginBottom: 14 }} />
+        <div style={{ width: '100%', height: 240, background: 'linear-gradient(180deg,#f8fafc,#f1f5f9)', borderRadius: 12, animation: 'pulse 2s ease-in-out infinite' }} />
+      </div>
+    ))}
+  </div>
+);
 
 // When FF_THEME_DASHBOARD_V1 is ON, CSS token variables drive all theme values.
 // When OFF, existing hardcoded inline styles are used unchanged.
