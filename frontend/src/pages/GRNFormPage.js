@@ -44,7 +44,7 @@ const GRNFormPage = () => {
       // Auto-fill rate if supplier is selected
       if (form.party_id) {
         try {
-          const rateRes = await axios.get(`${API}/smart/rate`, {
+          const rateRes = await axios.get(`${API}/masters/smart/rate`, {
             params: { item_id: item.id, supplier_id: form.party_id }
           });
           if (rateRes.data.rate) {
@@ -69,7 +69,7 @@ const GRNFormPage = () => {
       for (let i = 0; i < lines.length; i++) {
         if (lines[i].item_id) {
           try {
-            const rateRes = await axios.get(`${API}/smart/rate`, {
+            const rateRes = await axios.get(`${API}/masters/smart/rate`, {
               params: { item_id: lines[i].item_id, supplier_id: supplier.id }
             });
             if (rateRes.data.rate) {
