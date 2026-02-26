@@ -39,6 +39,32 @@ client = AsyncIOMotorClient(
 )
 db = client[db_name]
 
+# ── STEP 8D: Read Replica support (OFF by default) ──────────────────────
+# When READ_REPLICA_URL is set and db_replica_reads flag is ENABLED,
+# HEAVY GET endpoints on app-api can route reads to the replica.
+# Writes ALWAYS go to primary. ERP remains primary by default.
+_read_replica_url = os.environ.get('READ_REPLICA_URL', '')
+if _read_replica_url:
+    _replica_client = AsyncIOMotorClient(
+        _read_replica_url,
+        maxPoolSize=6,
+        minPoolSize=1,
+        maxIdleTimeMS=30000,
+        serverSelectionTimeoutMS=5000,
+        readPreference='secondaryPreferred',
+    )
+    db_read = _replica_client[db_name]
+    logger.info(f"Read replica configured: {_read_replica_url[:30]}...")
+else:
+    db_read = db  # fallback to primary
+
+def get_read_db():
+    """Return the read DB — replica if flag enabled, else primary."""
+    from feature_flags import flag_enabled
+    if _read_replica_url and flag_enabled("db_replica_reads"):
+        return db_read
+    return db
+
 # Upload dir
 UPLOAD_DIR = ROOT_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
