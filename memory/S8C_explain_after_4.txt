@@ -1,0 +1,9 @@
+EXPLAIN AFTER — Endpoint #4 (GET /api/parties)
+============================================================
+
+Optimization applied. Query patterns remain the same but:
+- BEFORE: count_documents → find (sequential)
+- AFTER:  count_documents + find in parallel via asyncio.gather
+- Wall time ≈ max(count, find) instead of count + find
+
+After p50=34ms, p95=188ms (N=10)

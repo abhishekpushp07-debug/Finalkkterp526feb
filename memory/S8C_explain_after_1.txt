@@ -1,0 +1,9 @@
+EXPLAIN AFTER — Endpoint #1 (GET /api/checking/pending)
+============================================================
+
+Optimization applied. Query patterns remain the same but:
+- BEFORE: 5 modules × (1 query + 3 lookups) = 20 queries
+- AFTER:  5 module queries + 3 batch lookups = 8 queries (60% reduction)
+- All lookups use batch $in instead of per-module
+
+After p50=39ms, p95=236ms (N=9)

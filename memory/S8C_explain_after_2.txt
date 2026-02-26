@@ -1,0 +1,10 @@
+EXPLAIN AFTER — Endpoint #2 (GET /api/dashboard/analytics)
+============================================================
+
+Optimization applied. Query patterns remain the same but:
+- BEFORE: N_sites × 3 aggs + 12months × 4 aggs = 54+ queries
+- AFTER:  3 site aggs + 4 monthly aggs + 3 extras = 10 queries (80% reduction)
+- Monthly uses $group by month substring, not per-month iteration
+- Site spending uses single $group by site_id, not per-site loop
+
+After p50=158ms, p95=258ms (N=7)

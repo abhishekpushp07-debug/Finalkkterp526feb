@@ -1,0 +1,9 @@
+EXPLAIN AFTER — Endpoint #3 (GET /api/dashboard/recent-activity)
+============================================================
+
+Optimization applied. Query patterns remain the same but:
+- BEFORE: 3 sequential queries (challans → bills → payments)
+- AFTER:  3 parallel queries via asyncio.gather
+- Same total DB work, but wall time ≈ max(3 queries) instead of sum
+
+After p50=49ms, p95=189ms (N=7)

@@ -1,0 +1,9 @@
+EXPLAIN AFTER — Endpoint #5 (GET /api/outstanding/receivables)
+============================================================
+
+Optimization applied. Query patterns remain the same but:
+- BEFORE: Sequential: _site_map → _party_map → govt_receipts → recv → p2
+- AFTER:  All 5 fetched in parallel via asyncio.gather
+- Wall time ≈ max(5 queries) instead of sum(5 queries)
+
+After p50=81ms, p95=167ms (N=7)
