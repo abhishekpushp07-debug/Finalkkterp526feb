@@ -133,7 +133,7 @@ FLAG_REGISTRY: dict = {
     "hot_cache_v1":                   ("DISABLED", "S9B: In-process TTL cache for KPI/masters GET (30-60s, key=company+endpoint+params).", "2026-02-26"),
     "pool_guard_v1":                  ("DISABLED", "S9C: Log pool wait >50ms + DB statement timeout guardrail.", "2026-02-26"),
     "release_gates_v1":               ("DISABLED", "S9D: Release gates SOP enforcement (warmup→readiness→smoke→stage6→p95).", "2026-02-26"),
-    "observability_v1":               ("DISABLED", "S9E: Dev-mode /api/metrics endpoint + deploy marker logs.", "2026-02-26"),
+    "observability_v1":               ("ENABLED",  "S9E: Dev-mode /api/metrics endpoint + deploy marker logs.", "2026-02-26"),
 }
 
 
