@@ -162,6 +162,11 @@ const PageLoader = () => (
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
   
+  // B5: Prefetch top routes after login (idle callback)
+  useEffect(() => {
+    if (isAuthenticated) prefetchRoutes();
+  }, [isAuthenticated]);
+  
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-sky-50/30 to-pink-50/20">
