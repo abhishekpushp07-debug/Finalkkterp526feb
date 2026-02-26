@@ -253,33 +253,52 @@ async def get_staff_salary_site(party_id: str, user: dict = Depends(get_current_
 
 @api_router.get("/items")
 async def get_items(
+    request: Request,
     category: Optional[str] = None,
     search: Optional[str] = None,
-    page: int = 1,
     limit: int = 50,
+    cursor: Optional[str] = None,
+    sort_by: str = "name_lower",
+    sort_dir: str = "asc",
     user: dict = Depends(get_current_user),
 ):
-    MAX_LIMIT = 200
-    limit = min(limit, MAX_LIMIT)
-    if page < 1: page = 1
+    import time as _t
+    from pagination import clamp_limit, decode_cursor, build_cursor_query, build_sort_spec, build_page_response, build_meta, make_filters_hash
+    _start = _t.perf_counter()
+    _db_total = 0.0; _qcount = 0
 
-    query = {"company_id": user["company_id"]}
-    if category: query["category"] = category
-    if search:
-        query["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+    limit = clamp_limit(limit)
+    if sort_dir not in ("asc", "desc"): sort_dir = "asc"
+    if sort_by not in ("name_lower", "created_at", "category"): sort_by = "name_lower"
 
-    total = await db.items.count_documents(query)
-    skip = (page - 1) * limit
-    items = await db.items.find(query, {"_id": 0}).sort("name_lower", 1).skip(skip).limit(limit).to_list(limit)
-    has_more = (skip + len(items)) < total
-    return {
-        "items": items,
-        "total": total,
-        "page": page,
-        "limit": limit,
-        "has_more": has_more,
-        "pages": (total + limit - 1) // limit if limit else 1,
-    }
+    filters = {"company_id": user["company_id"]}
+    if category: filters["category"] = category
+    if search: filters["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+
+    fh = make_filters_hash(filters)
+    query = {**filters}
+
+    if cursor:
+        cd = decode_cursor(cursor)
+        if cd and cd["filters_hash"] == fh:
+            cursor_q = build_cursor_query(cd, sort_by, sort_dir)
+            if cursor_q:
+                query = {"$and": [filters, cursor_q]}
+
+    _db_s = _t.perf_counter()
+    total = await db.items.count_documents(filters)
+    _qcount += 1; _db_total += (_t.perf_counter() - _db_s)
+
+    _db_s = _t.perf_counter()
+    rows = await db.items.find(query, {"_id": 0}).sort(build_sort_spec(sort_by, sort_dir)).limit(limit).to_list(limit)
+    _qcount += 1; _db_total += (_t.perf_counter() - _db_s)
+
+    import json as _json
+    resp_bytes = len(_json.dumps(rows, default=str).encode())
+    page_obj = build_page_response(rows, total, limit, sort_by, sort_dir, fh)
+    meta = build_meta(request.headers.get("x-request-id", str(uuid.uuid4())[:8]), _start, _db_total * 1000, _qcount, resp_bytes)
+
+    return {"data": rows, "page": page_obj, "meta": meta}
 
 @api_router.post("/items")
 async def create_item(request: ItemRequest, user: dict = Depends(require_permission("master_item"))):
