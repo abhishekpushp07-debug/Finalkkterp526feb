@@ -98,7 +98,7 @@ export const ResponsiveTable = ({
         </div>
         {/* Virtualized or standard body */}
         {shouldVirtualize ? (
-          <FixedSizeList
+          <VirtualList
             height={listHeight}
             width="100%"
             itemCount={data.length}
@@ -106,7 +106,7 @@ export const ResponsiveTable = ({
             overscanCount={10}
           >
             {VirtualRow}
-          </FixedSizeList>
+          </VirtualList>
         ) : (
           <table className="w-full text-sm" data-testid={`${testIdPrefix}-desktop`}>
             <thead className="sr-only">
