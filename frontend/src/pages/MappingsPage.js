@@ -50,8 +50,8 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
         axios.get(`${API}/parties`, { params: { party_type: 'supplier', limit: 200 } })
       ]);
       setMappings(mappingsRes.data.mappings || []);
-      setItems(itemsRes.data.items || []);
-      setSuppliers(suppliersRes.data.parties || []);
+      setItems(itemsRes.data.data || itemsRes.data.items || []);
+      setSuppliers(suppliersRes.data.data || suppliersRes.data.parties || []);
     } catch { toast.error('Failed to load data'); }
     finally { setLoading(false); }
   }, [filterItem, filterSupplier]);
