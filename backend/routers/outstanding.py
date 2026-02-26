@@ -192,101 +192,108 @@ async def outstanding_receivables(
     cid = user["company_id"]
     sites = _parse(site_ids)
     type_filter = _parse(receivable_types)
-    sm = await _site_map(cid)
-    pm = await _party_map(cid)
+
+    import asyncio as _aio
+    # STEP 8 FIX: Parallel fetch of all data sources + lookups
+    sm_t = _site_map(cid)
+    pm_t = _party_map(cid)
+
+    # Build queries for all 3 sources
+    gq = {"company_id": cid}
+    if sites: gq["site_id"] = {"$in": sites}
+    if date_from: gq["receipt_date"] = {"$gte": date_from}
+    if date_to: gq.setdefault("receipt_date", {})["$lte"] = date_to
+
+    req = {"company_id": cid}
+    if sites: req["site_id"] = {"$in": sites}
+    if date_from: req["due_date"] = {"$gte": date_from}
+    if date_to: req.setdefault("due_date", {})["$lte"] = date_to
+
+    p2q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
+    if date_from: p2q["deal_date"] = {"$gte": date_from}
+    if date_to: p2q.setdefault("deal_date", {})["$lte"] = date_to
+
+    # Fetch all in parallel
+    govt_t = db.govt_receipts.find(gq, {"_id": 0}).to_list(10000) if (not type_filter or "government" in type_filter) else _aio.coroutine(lambda: [])()
+    recv_t = db.receivable_entries.find(req, {"_id": 0}).to_list(10000) if (not type_filter or any(t != "government" for t in type_filter)) else _aio.coroutine(lambda: [])()
+    p2_t = db.p2_deals.find(p2q, {"_id": 0}).to_list(10000) if (not type_filter or "p2" in type_filter or not type_filter) else _aio.coroutine(lambda: [])()
+
+    sm, pm, receipts, recv_entries, p2_deals = await _aio.gather(sm_t, pm_t, govt_t, recv_t, p2_t)
     results = []
 
     # A) Government Receivables
-    if not type_filter or "government" in type_filter:
-        gq = {"company_id": cid}
-        if sites: gq["site_id"] = {"$in": sites}
-        if date_from: gq["receipt_date"] = {"$gte": date_from}
-        if date_to: gq.setdefault("receipt_date", {})["$lte"] = date_to
-        receipts = await db.govt_receipts.find(gq, {"_id": 0}).to_list(10000)
-        # Group by site for a cleaner view
-        by_site = defaultdict(lambda: {"expected": 0, "received": 0, "pending": 0, "count": 0, "oldest": ""})
-        for r in receipts:
-            sid = r.get("site_id", "unknown")
-            expected = r.get("expected_amount", r.get("gross_amount", 0))
-            received = r.get("net_amount", 0)
-            by_site[sid]["expected"] += expected
-            by_site[sid]["received"] += received
-            by_site[sid]["pending"] += expected - received
-            by_site[sid]["count"] += 1
-            rd = r.get("receipt_date", "")
-            if rd and (not by_site[sid]["oldest"] or rd < by_site[sid]["oldest"]):
-                by_site[sid]["oldest"] = rd
-        for sid, data in by_site.items():
-            if data["pending"] > 0:
-                age = 0
-                if data["oldest"]:
-                    try: age = (datetime.now() - datetime.strptime(data["oldest"][:10], "%Y-%m-%d")).days
-                    except Exception: pass
-                results.append({
-                    "source": f"Govt - {sm.get(sid, 'Unknown')}",
-                    "type": "Government",
-                    "site": sm.get(sid, "Unknown"),
-                    "expected": data["expected"],
-                    "received": data["received"],
-                    "pending": data["pending"],
-                    "entries": data["count"],
-                    "age_days": age,
-                })
-
-    # B) Party Receivables (from receivable_entries collection)
-    if not type_filter or any(t != "government" for t in type_filter):
-        req = {"company_id": cid}
-        if sites: req["site_id"] = {"$in": sites}
-        if date_from: req["due_date"] = {"$gte": date_from}
-        if date_to: req.setdefault("due_date", {})["$lte"] = date_to
-        entries = await db.receivable_entries.find(req, {"_id": 0}).to_list(10000)
-        for e in entries:
-            ptype = (e.get("party_type") or "other").replace("_", " ").title()
-            if type_filter and ptype.lower().replace(" ", "_") not in type_filter and "other" not in type_filter:
-                continue
-            pending = e.get("expected_amount", 0) - e.get("received_amount", 0)
-            if pending <= 0: continue
-            party_info = pm.get(e.get("party_id", ""), {})
+    by_site = defaultdict(lambda: {"expected": 0, "received": 0, "pending": 0, "count": 0, "oldest": ""})
+    for r in receipts:
+        sid = r.get("site_id", "unknown")
+        expected = r.get("expected_amount", r.get("gross_amount", 0))
+        received = r.get("net_amount", 0)
+        by_site[sid]["expected"] += expected
+        by_site[sid]["received"] += received
+        by_site[sid]["pending"] += expected - received
+        by_site[sid]["count"] += 1
+        rd = r.get("receipt_date", "")
+        if rd and (not by_site[sid]["oldest"] or rd < by_site[sid]["oldest"]):
+            by_site[sid]["oldest"] = rd
+    for sid, data in by_site.items():
+        if data["pending"] > 0:
             age = 0
-            if e.get("due_date"):
-                try: age = (datetime.now() - datetime.strptime(e["due_date"][:10], "%Y-%m-%d")).days
+            if data["oldest"]:
+                try: age = (datetime.now() - datetime.strptime(data["oldest"][:10], "%Y-%m-%d")).days
                 except Exception: pass
             results.append({
-                "source": party_info.get("name", e.get("description", "Unknown")),
-                "type": ptype,
-                "site": sm.get(e.get("site_id"), ""),
-                "expected": e.get("expected_amount", 0),
-                "received": e.get("received_amount", 0),
-                "pending": pending,
-                "due_date": e.get("due_date", ""),
-                "category": e.get("category", ""),
+                "source": f"Govt - {sm.get(sid, 'Unknown')}",
+                "type": "Government",
+                "site": sm.get(sid, "Unknown"),
+                "expected": data["expected"],
+                "received": data["received"],
+                "pending": data["pending"],
+                "entries": data["count"],
                 "age_days": age,
             })
 
-    # C) P2 Receivables (commission deals net receivable)
-    if not type_filter or "p2" in type_filter or not type_filter:
-        p2q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
-        if date_from: p2q["deal_date"] = {"$gte": date_from}
-        if date_to: p2q.setdefault("deal_date", {})["$lte"] = date_to
-        p2_deals = await db.p2_deals.find(p2q, {"_id": 0}).to_list(10000)
-        for d in p2_deals:
-            pending = d.get("pending_amount", 0)
-            if pending <= 0:
-                continue
-            age = 0
-            if d.get("deal_date"):
-                try: age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
-                except Exception: pass
-            results.append({
-                "source": d.get("counterparty_name", "Unknown"),
-                "type": "P2",
-                "site": sm.get(d.get("office_site_id"), "Office"),
-                "expected": d.get("net_receivable_amount", 0),
-                "received": d.get("received_total", 0),
-                "pending": pending,
-                "deal_no": d.get("deal_no", ""),
-                "age_days": age,
-            })
+    # B) Party Receivables
+    for e in recv_entries:
+        ptype = (e.get("party_type") or "other").replace("_", " ").title()
+        if type_filter and ptype.lower().replace(" ", "_") not in type_filter and "other" not in type_filter:
+            continue
+        pending = e.get("expected_amount", 0) - e.get("received_amount", 0)
+        if pending <= 0: continue
+        party_info = pm.get(e.get("party_id", ""), {})
+        age = 0
+        if e.get("due_date"):
+            try: age = (datetime.now() - datetime.strptime(e["due_date"][:10], "%Y-%m-%d")).days
+            except Exception: pass
+        results.append({
+            "source": party_info.get("name", e.get("description", "Unknown")),
+            "type": ptype,
+            "site": sm.get(e.get("site_id"), ""),
+            "expected": e.get("expected_amount", 0),
+            "received": e.get("received_amount", 0),
+            "pending": pending,
+            "due_date": e.get("due_date", ""),
+            "category": e.get("category", ""),
+            "age_days": age,
+        })
+
+    # C) P2 Receivables
+    for d in p2_deals:
+        pending = d.get("pending_amount", 0)
+        if pending <= 0:
+            continue
+        age = 0
+        if d.get("deal_date"):
+            try: age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
+            except Exception: pass
+        results.append({
+            "source": d.get("counterparty_name", "Unknown"),
+            "type": "P2",
+            "site": sm.get(d.get("office_site_id"), "Office"),
+            "expected": d.get("net_receivable_amount", 0),
+            "received": d.get("received_total", 0),
+            "pending": pending,
+            "deal_no": d.get("deal_no", ""),
+            "age_days": age,
+        })
 
     results.sort(key=lambda x: x["pending"], reverse=True)
     total_pending = sum(r["pending"] for r in results)
