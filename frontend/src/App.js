@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
@@ -9,9 +9,20 @@ import LoginPage from './pages/LoginPage';
 import CompanySignupPage from './pages/CompanySignupPage';
 import EmployeeSignupPage from './pages/EmployeeSignupPage';
 
+// ── B5: Prefetch top routes on idle after login ─────────────────────────
+const prefetchRoutes = () => {
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(() => {
+      import(/* webpackChunkName: "ledger" */ './pages/LedgersPage');
+      import(/* webpackChunkName: "payments" */ './pages/PaymentsPage');
+      import(/* webpackChunkName: "bills" */ './pages/BillsPage');
+    });
+  }
+};
+
 // ── ALL other pages — lazy (loaded only when visited) ───────────────────
 // This splits the bundle into 80+ small chunks → 60-70% faster initial load
-const DashboardPage          = React.lazy(() => import('./pages/DashboardPage'));
+const DashboardPage          = React.lazy(() => import(/* webpackChunkName: "dashboard" */ './pages/DashboardPage'));
 const ChallansPage           = React.lazy(() => import('./pages/ChallansPage'));
 const ChallanFormPage        = React.lazy(() => import('./pages/ChallanFormPage'));
 const BillsPage              = React.lazy(() => import('./pages/BillsPage'));
