@@ -125,6 +125,8 @@ FLAG_REGISTRY: dict = {
     "kpi_cache":                      ("ENABLED", "KPI Cache: caching layer for KPI pack responses, TTL 60s", "2026-02-26"),
     "ui_shell_v2":                    ("ENABLED", "UI Shell v2: lazy charts, route prefetch, sidebar hover prefetch, memoized KPI cards", "2026-02-26"),
     "client_protect_v1":              ("DISABLED", "Safety-net: per-client throttling for HEAVY endpoints on app-api. OFF by default.", "2026-02-26"),
+    # ── STEP 8D: Read Replica Routing ──
+    "db_replica_reads":               ("DISABLED", "Route HEAVY GET reads (app-api) to read replica. Requires READ_REPLICA_URL env. OFF by default.", "2026-02-26"),
 }
 
 
