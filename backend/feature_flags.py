@@ -72,7 +72,7 @@ FLAG_REGISTRY: dict = {
     # ── Performance V2 flags (Feb 2026) — MASTER PROMPT Stage Gates ──
     "perf_v2_shell":               ("ENABLED",  "Stage 1: route-level lazy loading + skeleton shells", "2026-02-26"),
     "perf_v2_virtualize_tables":   ("ENABLED", "Stage 2: virtualized table/list rendering", "2026-02-26"),
-    "perf_v2_api_pagination":      ("DISABLED", "Stage 3: API pagination + field selection", "2026-02-26"),
+    "perf_v2_api_pagination":      ("ENABLED", "Stage 3: API pagination + field selection", "2026-02-26"),
     "perf_v2_cache_dashboard":     ("ENABLED",  "Stage 5: dashboard stats cache", "2026-02-26"),
     "perf_v2_cache_reports":       ("ENABLED",  "Stage 5: report endpoint cache", "2026-02-26"),
 
