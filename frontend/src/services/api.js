@@ -26,6 +26,7 @@ const api = {
 
 // Re-export cancel utilities for route/filter change cancellation
 export { createCancelGroup, cancelGroup, debounce, getQueueStats };
+export { getLogRing, resetLogRing } from './requestManager';
 
 // Auth API
 export const authAPI = {
