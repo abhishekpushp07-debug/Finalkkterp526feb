@@ -127,6 +127,13 @@ FLAG_REGISTRY: dict = {
     "client_protect_v1":              ("DISABLED", "Safety-net: per-client throttling for HEAVY endpoints on app-api. OFF by default.", "2026-02-26"),
     # ── STEP 8D: Read Replica Routing ──
     "db_replica_reads":               ("DISABLED", "Route HEAVY GET reads (app-api) to read replica. Requires READ_REPLICA_URL env. OFF by default.", "2026-02-26"),
+    # ── STEP 9+: Post-Deploy Stability Pack ──
+    "warmup_v1":                      ("ENABLED",  "S9: Auto-warmup on deploy (read-only GETs, erp-api first).", "2026-02-26"),
+    "readiness_v1":                   ("ENABLED",  "S9: Readiness gate /api/readyz returns 503 until warmup done.", "2026-02-26"),
+    "hot_cache_v1":                   ("DISABLED", "S9B: In-process TTL cache for KPI/masters GET (30-60s, key=company+endpoint+params).", "2026-02-26"),
+    "pool_guard_v1":                  ("DISABLED", "S9C: Log pool wait >50ms + DB statement timeout guardrail.", "2026-02-26"),
+    "release_gates_v1":               ("DISABLED", "S9D: Release gates SOP enforcement (warmup→readiness→smoke→stage6→p95).", "2026-02-26"),
+    "observability_v1":               ("DISABLED", "S9E: Dev-mode /api/metrics endpoint + deploy marker logs.", "2026-02-26"),
 }
 
 
