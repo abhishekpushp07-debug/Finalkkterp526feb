@@ -12,6 +12,7 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
+import PageSkeleton from '../components/PageSkeleton';
 
 const PAYMENT_TYPES = [
   { value: 'supplier_payment',      label: 'Supplier' },
