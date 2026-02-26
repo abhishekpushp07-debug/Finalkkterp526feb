@@ -21,8 +21,14 @@ const PartiesPage = () => {
   const [initialLoad, setInitialLoad] = useState(true);
   const [activeTab, setActiveTab] = useState('supplier');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
   const [editParty, setEditParty] = useState(null);
+  const PAGE_SIZE = 50;
   const [formData, setFormData] = useState({
     party_type: 'supplier',
     name: '',
@@ -40,16 +46,30 @@ const PartiesPage = () => {
     assigned_site_id: null,
   });
 
+  // Debounce search
+  useEffect(() => {
+    const timer = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab]);
+
   useEffect(() => {
     loadParties();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  }, [activeTab, page, debouncedSearch]);
 
   const loadParties = async () => {
     setLoading(true);
     try {
-      const response = await partyAPI.getParties(activeTab);
-      setParties(response.data.parties || []);
+      const response = await partyAPI.getParties(activeTab, debouncedSearch || undefined, page, PAGE_SIZE);
+      const data = response.data;
+      setParties(data.parties || []);
+      setTotalPages(data.pages || 1);
+      setTotalCount(data.total || 0);
+      setHasMore(data.has_more || false);
     } catch (error) {
       console.error('Failed to load parties:', error);
       toast.error('Failed to load parties');
