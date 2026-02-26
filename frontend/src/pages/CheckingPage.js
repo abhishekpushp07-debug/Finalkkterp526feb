@@ -253,6 +253,7 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
           <div style={{ display:'flex',gap:12,flexWrap:'wrap' }}>
             {entry.site_name  && <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><MapPin style={{width:10,height:10}}/>{entry.site_name}</div>}
             {entry.party_name && <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><User style={{width:10,height:10}}/>{entry.party_name}</div>}
+            {entry.operator_name && <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><Building2 style={{width:10,height:10}}/>By: {entry.operator_name}</div>}
             <div style={{ display:'flex',alignItems:'center',gap:3,fontSize:11,color:'#64748b' }}><Clock style={{width:10,height:10}}/>{formatDate(entry.created_at)}</div>
           </div>
           {entry.flag_reason && (
