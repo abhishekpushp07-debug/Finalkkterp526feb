@@ -60,7 +60,7 @@ export const SmartItemSelector = ({
       if (supplierId) params.supplier_id = supplierId;
       if (siteId) params.site_id = siteId;
       
-      const res = await axios.get(`${API}/smart/items`, { params });
+      const res = await axios.get(`${API}/masters/smart/items`, { params });
       setItems(res.data.items || []);
     } catch (err) {
       console.error('Failed to search items:', err);
