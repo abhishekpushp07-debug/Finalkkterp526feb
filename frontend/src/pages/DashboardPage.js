@@ -59,10 +59,8 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const CHART_COLORS = ['#0d9488','#7c3aed','#e11d48','#d97706','#0284c7','#059669','#9333ea','#ea580c'];
-
-// ── Premium KPI Card ──
-const KpiCard = ({ icon: Icon, value, label, sub, pal, onClick, testId }) => {
+// ── Premium KPI Card (memoized) ──
+const KpiCard = React.memo(({ icon: Icon, value, label, sub, pal, onClick, testId }) => {
   const [hovered, setHovered] = useState(false);
   return (
     <div onClick={onClick} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
