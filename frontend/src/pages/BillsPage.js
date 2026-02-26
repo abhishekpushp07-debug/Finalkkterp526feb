@@ -82,8 +82,11 @@ const BillsPage = () => {
       setPagination(prev => ({ ...prev, total: response.data.total, pages: response.data.pages }));
       setNextCursor(response.data.next_cursor || null);
     } catch { toast.error('Failed to load bills'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setInitialLoad(false); }
   };
+
+  // ── INSTANT UI: Show skeleton immediately (0.2s), data loads in background ──
+  if (initialLoad) return <PageSkeleton type="list" title="Bills" />;
 
   const resetFilters = () => {
     setFilters({ site_ids: [], bill_types: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
