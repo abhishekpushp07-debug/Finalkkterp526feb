@@ -201,6 +201,7 @@ export const dashboardAPI = {
   getStats: () => axios.get(`${API}/dashboard/stats`),
   getRecentActivity: (limit) => axios.get(`${API}/dashboard/recent-activity`, { params: { limit } }),
   getAnalytics: () => axios.get(`${API}/dashboard/analytics`),
+  getKpiPack: (params) => axios.get(`${API}/kpi/pack`, { params }),
 };
 
 // Upload API
