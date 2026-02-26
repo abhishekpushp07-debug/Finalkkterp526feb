@@ -63,15 +63,17 @@ class ServiceIsolationMiddleware(BaseHTTPMiddleware):
         service_name = "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api"
         response.headers["X-Service"] = service_name
 
-        # STEP 9: Cache headers for stable master data (GET only)
+        # STEP 9 + 9.1 patch: Cache headers (GET only, PRIVATE for multi-tenant security)
         if request.method == "GET":
             path = request.url.path
-            # Master/reference data: cache 60s (browser) + stale-while-revalidate
+            # Master/reference data: private cache 60s + Vary for multi-tenant safety
             if any(path.startswith(p) for p in ["/api/masters/", "/api/designations", "/api/feature-flags"]):
-                response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
-            # KPI pack / dashboard stats: short cache 10s
+                response.headers["Cache-Control"] = "private, max-age=60, stale-while-revalidate=300"
+                response.headers["Vary"] = "Authorization, Cookie, X-Client"
+            # KPI pack / dashboard stats: private short cache 10s
             elif path in ("/api/kpi/pack", "/api/dashboard/stats"):
                 response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
+                response.headers["Vary"] = "Authorization, Cookie, X-Client"
 
         return response
 
