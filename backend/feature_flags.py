@@ -80,6 +80,8 @@ FLAG_REGISTRY: dict = {
     "FF_FILES_AUTH_HARDEN":       ("ENABLED",  "GET /api/files: set proper Content-Type + Content-Disposition headers", "2026-02-25"),
     # Dashboard Materialization (Safety Lock A — starts DISABLED)
     "FF_DASHBOARD_MATERIALIZED":  ("ENABLED",  "Dashboard: read from daily_summary collection instead of live aggregations. Enable after Lock-B dual-run passes for 7 days.", "2026-02-25"),
+    # Dashboard Dual-Run Check (Safety Lock B — starts DISABLED)
+    "FF_DASHBOARD_DUAL_RUN_CHECK": ("DISABLED", "Dashboard: run both materialized and live queries, compare results, log discrepancies", "2026-02-26"),
     # Report Aggregation Mode — Phase R3 Shadow Mode
     # Global mode: max = shadow (never global ON)
     "REPORTS_AGG_MODE":           ("off",      "Global mode: off|shadow. Never set to 'on' globally. Use per-endpoint RPT_<slug>_MODE.", "2026-02-25"),
