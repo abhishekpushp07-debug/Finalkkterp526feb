@@ -210,6 +210,7 @@ export default function SeedCenterPage() {
             { phase: 'H', desc: '3 Direct Bills (TMT 16mm, Wire, Cement)' },
             { phase: 'I', desc: '4 Payments (partial 30K, 20K, 15K, full settlement 48.6K)' },
             { phase: 'J', desc: '2 Site-to-Site Transfers (A1->A2 Cement 20 bags, A2->A1 Bricks 200)' },
+            { phase: 'K', desc: '12 Other Expenses (6 per site) + same-day test + update test' },
             { phase: 'L', desc: 'Bulk stress data: 500 extra parties + 2000 extra items' },
           ].map(p => (
             <div key={p.phase} className="flex gap-2">
