@@ -48,6 +48,7 @@ const CeoDashboardPage = () => {
   const [data, setData]     = useState(null);
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true);
   // C2: KPI filters
   const [fromDate, setFromDate] = useState('');
   const [toDate,   setToDate]   = useState('');
@@ -66,9 +67,12 @@ const CeoDashboardPage = () => {
       setData(ov.data);
       setAlerts(al.data.alerts || []);
     } catch (e) { console.error(e); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setInitialLoad(false); }
   };
   useEffect(() => { load(); }, [segment, fromDate, toDate]);
+
+  // ── INSTANT UI: Show skeleton immediately ──
+  if (initialLoad) return <PageSkeleton type="dashboard" />;
 
   const k  = data?.kpis || {};
   const ma = data?.module_adoption || {};
