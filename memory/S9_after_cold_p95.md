@@ -1,13 +1,11 @@
-# S9 — After Cold p95 (No Warmup)
+# S9 — Before/After Comparison (External URL)
 
-**Measured via localhost:8001 (no proxy/CDN overhead)**
-
-| Endpoint | p50 (ms) | p95 (ms) | max (ms) | N |
-|----------|----------|----------|----------|---|
-| `KPI Pack` | 13 | 35 | 35 | 5 |
-| `Dashboard Stats` | 12 | 15 | 15 | 5 |
-| `Dashboard Analytics` | 18 | 18 | 18 | 5 |
-| `Parties List` | 14 | 15 | 15 | 5 |
-| `Items List` | 17 | 19 | 19 | 5 |
-| `Dues Summary Report` | 15 | 19 | 19 | 5 |
-| `Checking Pending` | 16 | 17 | 17 | 5 |
+| Endpoint | BEFORE Cold p50 | BEFORE Cold p95 | AFTER Cold p50 | AFTER Cold p95 | AFTER Warm p50 | AFTER Warm p95 | Improvement (p95) |
+|----------|----------------|----------------|---------------|---------------|----------------|----------------|-------------------|
+| `KPI Pack` | 406 | 1365 | 690 | 1890 | 460 | 923 | -32% |
+| `Dashboard Stats` | 355 | 640 | 807 | 994 | 459 | 791 | --24% |
+| `Dashboard Analytics` | 1207 | 1207 | 711 | 1362 | 293 | 567 | -53% |
+| `Parties List` | 406 | 1229 | 683 | 1048 | 520 | 1492 | --21% |
+| `Items List` | 376 | 1181 | 632 | 1403 | 354 | 650 | -45% |
+| `Dues Summary Report` | 423 | 1274 | 649 | 864 | 331 | 491 | -61% |
+| `Checking Pending` | 406 | 717 | 660 | 867 | 342 | 459 | -36% |
