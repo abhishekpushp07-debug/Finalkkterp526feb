@@ -593,6 +593,9 @@ app.include_router(support_router)
 from routers.seed import router as seed_router
 app.include_router(seed_router)
 
+from routers.async_export import router as async_export_router
+app.include_router(async_export_router)
+
 
 # CORS
 app.add_middleware(
