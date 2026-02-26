@@ -41,14 +41,14 @@ export const userAPI = {
   getUsers: (status) => api.get(`${API}/users`, { params: { status } }),
   approveUser: (data) => api.post(`${API}/users/approve`, data),
   rejectUser: (userId) => api.post(`${API}/users/${userId}/reject`),
-  updateUser: (userId, data) => axios.put(`${API}/users/${userId}`, data),
+  updateUser: (userId, data) => api.put(`${API}/users/${userId}`, data),
 };
 
 // Designation API
 export const designationAPI = {
   getDesignations: () => api.get(`${API}/designations`),
   createDesignation: (data) => api.post(`${API}/designations`, data),
-  updateDesignation: (id, data) => axios.put(`${API}/designations/${id}`, data),
+  updateDesignation: (id, data) => api.put(`${API}/designations/${id}`, data),
   getPermissions: () => api.get(`${API}/permissions`),
 };
 
@@ -56,14 +56,14 @@ export const designationAPI = {
 export const projectAPI = {
   getProjects: () => api.get(`${API}/projects`),
   createProject: (data) => api.post(`${API}/projects`, data),
-  updateProject: (id, data) => axios.put(`${API}/projects/${id}`, data),
+  updateProject: (id, data) => api.put(`${API}/projects/${id}`, data),
 };
 
 // Site API
 export const siteAPI = {
   getSites: (projectId) => api.get(`${API}/sites`, { params: { project_id: projectId } }),
   createSite: (data) => api.post(`${API}/sites`, data),
-  updateSite: (id, data) => axios.put(`${API}/sites/${id}`, data),
+  updateSite: (id, data) => api.put(`${API}/sites/${id}`, data),
 };
 
 // Party API
@@ -71,21 +71,21 @@ export const partyAPI = {
   getParties: (partyType, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/parties`, { params: { party_type: partyType, search, limit, cursor, sort_by, sort_dir } }),
   getParty: (id) => api.get(`${API}/parties/${id}`),
   createParty: (data) => api.post(`${API}/parties`, data),
-  updateParty: (id, data) => axios.put(`${API}/parties/${id}`, data),
+  updateParty: (id, data) => api.put(`${API}/parties/${id}`, data),
 };
 
 // Item API
 export const itemAPI = {
   getItems: (category, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/items`, { params: { category, search, limit, cursor, sort_by, sort_dir } }),
   createItem: (data) => api.post(`${API}/items`, data),
-  updateItem: (id, data) => axios.put(`${API}/items/${id}`, data),
+  updateItem: (id, data) => api.put(`${API}/items/${id}`, data),
 };
 
 // Bank Account API
 export const bankAPI = {
   getBankAccounts: () => api.get(`${API}/bank-accounts`),
   createBankAccount: (data) => api.post(`${API}/bank-accounts`, data),
-  updateBankAccount: (id, data) => axios.put(`${API}/bank-accounts/${id}`, data),
+  updateBankAccount: (id, data) => api.put(`${API}/bank-accounts/${id}`, data),
 };
 
 // Challan API
@@ -93,7 +93,7 @@ export const challanAPI = {
   getChallans: (params) => api.get(`${API}/challans`, { params }),
   getChallan: (id) => api.get(`${API}/challans/${id}`),
   createChallan: (data) => api.post(`${API}/challans`, data),
-  updateChallan: (id, data) => axios.put(`${API}/challans/${id}`, data),
+  updateChallan: (id, data) => api.put(`${API}/challans/${id}`, data),
   approveChallan: (id) => api.post(`${API}/challans/${id}/approve`),
   convertToBill: (id) => api.post(`${API}/challans/${id}/convert-to-bill`),
 };
@@ -103,7 +103,7 @@ export const billAPI = {
   getBills: (params) => api.get(`${API}/bills`, { params }),
   getBill: (id) => api.get(`${API}/bills/${id}`),
   createBill: (data) => api.post(`${API}/bills`, data),
-  updateBill: (id, data) => axios.put(`${API}/bills/${id}`, data),
+  updateBill: (id, data) => api.put(`${API}/bills/${id}`, data),
 };
 
 // Payment API
@@ -111,7 +111,7 @@ export const paymentAPI = {
   getPayments: (params) => api.get(`${API}/payments`, { params }),
   getPayment: (id) => api.get(`${API}/payments/${id}`),
   createPayment: (data) => api.post(`${API}/payments`, data),
-  updatePayment: (id, data) => axios.put(`${API}/payments/${id}`, data),
+  updatePayment: (id, data) => api.put(`${API}/payments/${id}`, data),
 };
 
 // Expense API
@@ -119,7 +119,7 @@ export const expenseAPI = {
   getExpenses: (params) => api.get(`${API}/expenses`, { params }),
   getExpense: (id) => api.get(`${API}/expenses/${id}`),
   createExpense: (data) => api.post(`${API}/expenses`, data),
-  updateExpense: (id, data) => axios.put(`${API}/expenses/${id}`, data),
+  updateExpense: (id, data) => api.put(`${API}/expenses/${id}`, data),
 };
 
 // Government Receipt API
@@ -170,7 +170,7 @@ export const loanAPI = {
   getLoansV2: (params) => api.get(`${API}/loans-v2`, { params }),
   createLoanV2: (data) => api.post(`${API}/loans-v2`, data),
   getLoanV2: (id) => api.get(`${API}/loans-v2/${id}`),
-  updateLoanV2: (id, data) => axios.put(`${API}/loans-v2/${id}`, data),
+  updateLoanV2: (id, data) => api.put(`${API}/loans-v2/${id}`, data),
   getSchedule: (id, params) => api.get(`${API}/loans-v2/${id}/schedule`, { params }),
   overrideInterest: (loanId, schedId, data) => axios.patch(`${API}/loans-v2/${loanId}/schedule/${schedId}`, data),
   addDisbursement: (id, data) => api.post(`${API}/loans-v2/${id}/disbursements`, data),
@@ -212,7 +212,7 @@ export const inventoryAPI = {
   getTransactions: (params) => api.get(`${API}/inventory/transactions`, { params }),
   getValuationReport: (siteId) => api.get(`${API}/inventory/reports/valuation`, { params: { site_id: siteId } }),
   getMovementReport: (params) => api.get(`${API}/inventory/reports/movement`, { params }),
-  setReorderLevel: (stockId, minStock, reorderLevel) => axios.put(`${API}/inventory/stock/${stockId}/reorder`, null, { params: { min_stock: minStock, reorder_level: reorderLevel } }),
+  setReorderLevel: (stockId, minStock, reorderLevel) => api.put(`${API}/inventory/stock/${stockId}/reorder`, null, { params: { min_stock: minStock, reorder_level: reorderLevel } }),
 };
 
 // Audit API
@@ -300,7 +300,7 @@ export const outstandingAPI = {
   receivables: (params) => api.get(`${API}/outstanding/receivables`, { params }),
   receivableEntries: (params) => api.get(`${API}/outstanding/receivable-entries`, { params }),
   createReceivableEntry: (data) => api.post(`${API}/outstanding/receivable-entries`, data),
-  updateReceivableEntry: (id, data) => axios.put(`${API}/outstanding/receivable-entries/${id}`, data),
+  updateReceivableEntry: (id, data) => api.put(`${API}/outstanding/receivable-entries/${id}`, data),
 };
 
 // Salary API
