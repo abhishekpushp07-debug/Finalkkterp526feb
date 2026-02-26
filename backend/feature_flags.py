@@ -69,6 +69,13 @@ FLAG_REGISTRY: dict = {
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 
+    # ── Performance V2 flags (Feb 2026) — MASTER PROMPT Stage Gates ──
+    "perf_v2_shell":               ("ENABLED",  "Stage 1: route-level lazy loading + skeleton shells", "2026-02-26"),
+    "perf_v2_virtualize_tables":   ("DISABLED", "Stage 2: virtualized table/list rendering", "2026-02-26"),
+    "perf_v2_api_pagination":      ("DISABLED", "Stage 3: API pagination + field selection", "2026-02-26"),
+    "perf_v2_cache_dashboard":     ("ENABLED",  "Stage 5: dashboard stats cache", "2026-02-26"),
+    "perf_v2_cache_reports":       ("ENABLED",  "Stage 5: report endpoint cache", "2026-02-26"),
+
     # ── Backend Safe Patch v1 (Feb 2026) — additive only, default DISABLED ──
     # Fix A: Ledger entries get entity_id/entity_type when include_links=true
     "FF_LEDGER_INCLUDE_LINKS":    ("ENABLED",  "Ledger GET: add entity_id+entity_type per entry when include_links=true", "2026-02-25"),
