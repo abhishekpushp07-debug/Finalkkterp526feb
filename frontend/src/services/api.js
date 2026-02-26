@@ -44,7 +44,7 @@ export const siteAPI = {
 
 // Party API
 export const partyAPI = {
-  getParties: (partyType, search) => axios.get(`${API}/parties`, { params: { party_type: partyType, search } }),
+  getParties: (partyType, search, page = 1, limit = 50) => axios.get(`${API}/parties`, { params: { party_type: partyType, search, page, limit } }),
   getParty: (id) => axios.get(`${API}/parties/${id}`),
   createParty: (data) => axios.post(`${API}/parties`, data),
   updateParty: (id, data) => axios.put(`${API}/parties/${id}`, data),
