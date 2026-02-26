@@ -5,6 +5,7 @@ import { Building2, Users, AlertTriangle, TrendingUp, TrendingDown, BarChart3,
   ArrowRight, Loader2, RefreshCw, DollarSign, CheckCircle, Zap } from 'lucide-react';
 import { formatCurrency } from '../services/api';
 import { C } from '../components/CeoLayout';
+import PageSkeleton from '../components/PageSkeleton';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
