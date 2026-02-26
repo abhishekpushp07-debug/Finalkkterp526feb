@@ -365,8 +365,7 @@ async def start_export(export_type: str, req: ExportJobRequest, background_tasks
         "created_at": datetime.now(timezone.utc).isoformat(),
         "completed_at": None,
     }
-    await db.export_jobs.insert_one({**job, "_id": None})
-    await db.export_jobs.update_one({"id": job_id}, {"$unset": {"_id": ""}})
+    await db.export_jobs.insert_one(dict(job))
 
     runner = EXPORT_RUNNERS[export_type]
     background_tasks.add_task(runner, job_id, user["company_id"], user["id"], user.get("name", ""), req.filters or {}, req.format)
