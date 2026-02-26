@@ -52,7 +52,7 @@ export const partyAPI = {
 
 // Item API
 export const itemAPI = {
-  getItems: (category, search) => axios.get(`${API}/items`, { params: { category, search } }),
+  getItems: (category, search, page = 1, limit = 50) => axios.get(`${API}/items`, { params: { category, search, page, limit } }),
   createItem: (data) => axios.post(`${API}/items`, data),
   updateItem: (id, data) => axios.put(`${API}/items/${id}`, data),
 };
