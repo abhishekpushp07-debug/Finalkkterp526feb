@@ -681,7 +681,7 @@ export const SmartUnitSelector = ({
       try {
         if (itemId) {
           // Try loading item-specific units first
-          const res = await axios.get(`${API}/smart/units-for-item/${itemId}`);
+          const res = await axios.get(`${API}/masters/smart/units-for-item/${itemId}`);
           const itemUnits = res.data.units || [];
           if (itemUnits.length > 0) {
             setUnits(itemUnits);
