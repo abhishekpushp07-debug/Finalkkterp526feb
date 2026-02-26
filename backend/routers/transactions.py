@@ -579,29 +579,40 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
 
     import asyncio as _asyncio
 
-    async def _fetch_module(mod):
+    # STEP 8 FIX: Pre-fetch ALL pending docs in parallel, then do ONE batch lookup
+    # instead of N lookup queries per module
+    async def _fetch_docs(mod):
         collection = db[mod]
         query = {"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}}
-        # DEDUPE: Exclude converted challans — bill verification covers them
         if mod == "challans":
             query["status"] = {"$ne": "converted"}
         docs = await collection.find(query, {"_id": 0, "line_items": 0}).to_list(100)
-        sids = {d.get("site_id") for d in docs if d.get("site_id")}
-        pids = {d.get("party_id") for d in docs if d.get("party_id")}
-        uids = {d.get("created_by") for d in docs if d.get("created_by")}
-        sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if sids else {}
-        pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if pids else {}
-        um = {u["id"]: u["name"] for u in await db.users.find({"id": {"$in": list(uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if uids else {}
-        for doc in docs:
-            doc["_module"] = mod
-            if doc.get("site_id"): doc["site_name"] = sm.get(doc["site_id"])
-            if doc.get("party_id"): doc["party_name"] = pm.get(doc["party_id"])
-            if doc.get("created_by"): doc["operator_name"] = um.get(doc["created_by"], "")
+        for d in docs:
+            d["_module"] = mod
         return docs
 
-    results = await _asyncio.gather(*[_fetch_module(mod) for mod in modules_to_check])
-    for mod_docs in results:
+    all_results = await _asyncio.gather(*[_fetch_docs(mod) for mod in modules_to_check])
+    for mod_docs in all_results:
         entries.extend(mod_docs)
+
+    # ONE batch lookup for all unique IDs across all modules
+    all_sids = {d.get("site_id") for d in entries if d.get("site_id")}
+    all_pids = {d.get("party_id") for d in entries if d.get("party_id")}
+    all_uids = {d.get("created_by") for d in entries if d.get("created_by")}
+
+    sm_task = db.sites.find({"id": {"$in": list(all_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _asyncio.coroutine(lambda: [])()
+    pm_task = db.parties.find({"id": {"$in": list(all_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000) if all_pids else _asyncio.coroutine(lambda: [])()
+    um_task = db.users.find({"id": {"$in": list(all_uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_uids else _asyncio.coroutine(lambda: [])()
+
+    sites_l, parties_l, users_l = await _asyncio.gather(sm_task, pm_task, um_task)
+    sm = {s["id"]: s["name"] for s in sites_l}
+    pm = {p["id"]: p["name"] for p in parties_l}
+    um = {u["id"]: u["name"] for u in users_l}
+
+    for doc in entries:
+        if doc.get("site_id"): doc["site_name"] = sm.get(doc["site_id"])
+        if doc.get("party_id"): doc["party_name"] = pm.get(doc["party_id"])
+        if doc.get("created_by"): doc["operator_name"] = um.get(doc["created_by"], "")
 
     # DEDUPE: If a bill has source_challan_id, remove that challan from queue (bill supersedes)
     bill_source_challans = {e.get("source_challan_id") for e in entries if e.get("_module") == "bills" and e.get("source_challan_id")}
