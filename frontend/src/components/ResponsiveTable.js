@@ -1,6 +1,6 @@
 import React, { useState, useCallback, memo } from 'react';
 import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
-import { FixedSizeList } from 'react-window';
+import { List as VirtualList } from 'react-window';
 
 const ROW_HEIGHT = 44;
 const VIRTUALIZE_THRESHOLD = 30;
