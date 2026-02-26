@@ -15,25 +15,12 @@
    Base resets, safe-area support, smooth scrolling, text rendering
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Prevent horizontal scroll on mobile - Android Chrome + iOS Safari */
+/* Prevent horizontal scroll on mobile */
 @media (max-width: 768px) {
-  html {
+  html, body {
     overflow-x: hidden;
-    overflow-y: scroll !important;
-    height: auto !important;
-    touch-action: pan-y !important;
-  }
-  
-  body {
-    overflow-x: hidden;
-    overflow-y: scroll !important;
-    height: auto !important;
-    min-height: 100vh;
-    min-height: 100dvh;
-    touch-action: pan-y !important;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    position: relative !important;
   }
   
   /* Smooth scroll everywhere */
@@ -44,22 +31,6 @@
   /* Safe area insets for notched phones */
   .min-h-screen {
     min-height: 100dvh;
-    overflow-y: visible !important;
-    height: auto !important;
-  }
-  
-  /* Ensure all page containers allow scroll - CRITICAL FOR ANDROID */
-  [data-testid*="-page"],
-  main,
-  .page-container,
-  #root,
-  #root > div {
-    overflow-y: visible !important;
-    overflow-x: hidden !important;
-    height: auto !important;
-    min-height: auto !important;
-    touch-action: pan-y !important;
-    -webkit-overflow-scrolling: touch !important;
   }
 }
 
