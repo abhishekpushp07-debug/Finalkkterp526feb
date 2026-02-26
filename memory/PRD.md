@@ -175,8 +175,18 @@ Stage-month planning, material planning, 13 reports. TIER-1 FROZEN.
 - Feature flag: `perf_v2_api_pagination=ENABLED`
 - R5 FAIL (Unbounded Lists) → FIXED
 
+**Stage 6 — Regression & Parity Testing: COMPLETE**
+- Golden dataset: 521 parties, 2101 items, 1502 bills, 601 payments
+- A1-A4: Pagination integrity — PASS (0 duplicates, cursor safety, clamp)
+- B1-B2: Filter parity — PASS (type filter, site filter, no cross-site leak)
+- C1-C3: Totals parity — PASS (dashboard cold/warm, bills total, ledger header)
+- D1-D2: Scroll performance — PASS (60fps at 100 rows)
+- E1: No unbounded lists — PASS (max limit=200)
+- F1: Cold query spike — PASS (<200ms)
+- Summary: `/app/memory/S6_Z_summary_table.md`
+
 **Remaining Stages:**
 - Stage 1 refinement: Reduce main.js size (tree-shake lucide-react)
 - Stage 4: DB Query Fixes (EXPLAIN-based)
 - Stage 5: Cache & Aggregation (Redis/SWR)
-- Stage 6: Regression & Parity Testing
+- CEO Performance Dashboard (behind `perf_dashboard_ceo` flag)
