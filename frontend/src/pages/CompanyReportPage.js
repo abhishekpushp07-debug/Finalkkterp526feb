@@ -2126,42 +2126,75 @@ const CompanyReportPage = () => {
                     </button>
                   </div>
                   
-                  {/* Filters inside modal header */}
+                  {/* Advanced Filters inside modal header - Same as main page */}
                   <div style={{ 
                     marginTop: 16, 
                     display: 'flex', 
                     flexWrap: 'wrap', 
-                    gap: 8,
-                    padding: '12px 14px',
-                    background: 'rgba(255,255,255,0.1)',
+                    gap: 10,
+                    padding: '14px 16px',
+                    background: 'rgba(255,255,255,0.12)',
                     borderRadius: 12,
+                    alignItems: 'flex-end',
                   }}>
-                    <button
-                      onClick={() => setFilterSites([])}
-                      style={{
-                        fontSize: 10, fontWeight: 800, padding: '6px 12px',
-                        borderRadius: 8, border: '1px solid rgba(255,255,255,0.4)',
-                        background: filterSites.length === 0 ? 'rgba(255,255,255,0.25)' : 'transparent',
-                        color: '#fff', cursor: 'pointer',
+                    {/* Site Filter Dropdown */}
+                    <div style={{ minWidth: 180 }}>
+                      <label style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site Filter</label>
+                      <MultiSelectDropdown 
+                        options={(sites || []).map(s => ({ value: s.id, label: s.name }))} 
+                        selected={filterSites} 
+                        onChange={setFilterSites} 
+                        placeholder="All Sites" 
+                        allLabel="All Sites"
+                      />
+                    </div>
+                    
+                    {/* Date Range Filter */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div>
+                        <label style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
+                        <input 
+                          type="date" 
+                          value={filterFrom} 
+                          onChange={e => setFilterFrom(e.target.value)} 
+                          style={{ height: 36, padding: '0 10px', fontSize: 11, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, outline: 'none', background: 'rgba(255,255,255,0.95)' }} 
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
+                        <input 
+                          type="date" 
+                          value={filterTo} 
+                          onChange={e => setFilterTo(e.target.value)} 
+                          style={{ height: 36, padding: '0 10px', fontSize: 11, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, outline: 'none', background: 'rgba(255,255,255,0.95)' }} 
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Apply Button */}
+                    <button 
+                      onClick={() => fetchData(filterSites, filterFrom, filterTo, filterPartyTypes)}
+                      style={{ 
+                        height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700,
+                        color: '#fff', borderRadius: 8, cursor: 'pointer',
+                        background: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.4)',
+                        display: 'flex', alignItems: 'center', gap: 6,
                       }}
                     >
-                      ALL SITES
+                      <Filter style={{ width: 12, height: 12 }} /> Apply
                     </button>
-                    {(sites || []).map(s => (
-                      <button
-                        key={s.id}
-                        onClick={() => toggleSiteFilter(s.id)}
-                        style={{
-                          fontSize: 10, fontWeight: 700, padding: '6px 12px',
-                          borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)',
-                          background: filterSites.includes(s.id) ? 'rgba(255,255,255,0.25)' : 'transparent',
-                          color: filterSites.includes(s.id) ? '#fff' : 'rgba(255,255,255,0.7)',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {s.name}
-                      </button>
-                    ))}
+                    
+                    {/* Reset Button */}
+                    <button 
+                      onClick={() => { setFilterSites([]); setFilterFrom(''); setFilterTo(''); }}
+                      style={{ 
+                        height: 36, padding: '0 12px', fontSize: 10, fontWeight: 700,
+                        color: 'rgba(255,255,255,0.8)', borderRadius: 8, cursor: 'pointer',
+                        background: 'transparent', border: '1px solid rgba(255,255,255,0.25)',
+                      }}
+                    >
+                      Reset
+                    </button>
                   </div>
                 </div>
 
