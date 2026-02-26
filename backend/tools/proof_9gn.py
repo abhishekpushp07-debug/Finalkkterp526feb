@@ -97,19 +97,20 @@ async def proof_9g():
     schema_lines.append("")
     schema_lines.append("## Document Schema")
     schema_lines.append("```json")
-    schema_lines.append(json.dumps({
+    schema_example = {
         "id": "snap_<type>_co_<cid8>_<period>_<site|all>",
         "snap_type": "daily_financials|daily_challans|daily_outstanding|monthly_summary|monthly_party_dues",
         "version": 1,
         "company_id": "uuid",
-        "site_id": "uuid|null",
+        "site_id": "uuid or null",
         "period_start": "YYYY-MM-DD or YYYY-MM",
         "period_end": "YYYY-MM-DD or YYYY-MM-DD",
         "computed_at": "ISO8601",
-        "checksum": "sha256[:16]",
+        "checksum": "sha256 first 16 chars",
         "build_ms": 12.3,
-        "payload": {"...aggregated metrics..."},
-    }, indent=2))
+        "payload": {"aggregated_metrics": "..."},
+    }
+    schema_lines.append(json.dumps(schema_example, indent=2))
     schema_lines.append("```")
     schema_lines.append("\n## Indexes Required")
     schema_lines.append("- `{company_id: 1, snap_type: 1, period_start: 1}` (unique lookup)")
