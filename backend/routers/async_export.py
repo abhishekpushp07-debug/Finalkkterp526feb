@@ -240,6 +240,102 @@ async def _audit_export(company_id, user_id, user_name, export_type, job_id, row
     })
 
 
+async def _run_ledger_export(job_id: str, company_id: str, user_id: str, user_name: str, filters: dict, fmt: str):
+    """Background: export party ledger to CSV. Requires party_id in filters."""
+    try:
+        await db.export_jobs.update_one({"id": job_id}, {"$set": {"state": "running", "progress": 10}})
+
+        party_id = filters.get("party_id")
+        if not party_id:
+            raise ValueError("party_id is required for ledger export")
+
+        party = await db.parties.find_one({"id": party_id, "company_id": company_id}, {"_id": 0, "name": 1, "opening_balance": 1, "opening_balance_type": 1})
+        party_name = party.get("name", "Unknown") if party else "Unknown"
+        opening = party.get("opening_balance", 0) if party else 0
+        opening_type = party.get("opening_balance_type", "cr") if party else "cr"
+
+        # Get all bills for this party (excluding site transfer bills)
+        bills = await db.bills.find(
+            {"company_id": company_id, "party_id": party_id, "bill_type": {"$ne": "site_transfer_bill"}},
+            {"_id": 0, "bill_no": 1, "bill_date": 1, "grand_total": 1, "site_id": 1}
+        ).sort([("bill_date", 1), ("id", 1)]).to_list(50000)
+
+        # Get all payments for this party
+        payments = await db.payments.find(
+            {"company_id": company_id, "party_id": party_id},
+            {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "site_id": 1}
+        ).sort([("payment_date", 1), ("id", 1)]).to_list(50000)
+
+        await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 40, "total_rows": len(bills) + len(payments) + 1}})
+
+        # Site lookup
+        site_ids = list(set(
+            [b.get("site_id") for b in bills if b.get("site_id")] +
+            [p.get("site_id") for p in payments if p.get("site_id")]
+        ))
+        site_map = {}
+        if site_ids:
+            sites = await db.sites.find({"id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(site_ids))
+            site_map = {s["id"]: s["name"] for s in sites}
+
+        # Build chronological ledger entries
+        entries = []
+        entries.append({
+            "date": "Opening", "type": "Opening Balance", "ref": "-",
+            "site": "-",
+            "debit": opening if opening_type == "dr" else 0,
+            "credit": opening if opening_type == "cr" else 0,
+        })
+        for b in bills:
+            entries.append({
+                "date": b.get("bill_date", ""), "type": "Bill",
+                "ref": b.get("bill_no", ""),
+                "site": site_map.get(b.get("site_id"), ""),
+                "debit": b.get("grand_total", 0), "credit": 0,
+            })
+        for p in payments:
+            entries.append({
+                "date": p.get("payment_date", ""), "type": "Payment",
+                "ref": p.get("payment_no", ""),
+                "site": site_map.get(p.get("site_id"), ""),
+                "debit": 0, "credit": p.get("amount", 0),
+            })
+
+        # Sort by date (opening first, then chronological)
+        entries_sorted = [entries[0]] + sorted(entries[1:], key=lambda e: e["date"])
+
+        # Running balance
+        balance = 0
+        for e in entries_sorted:
+            balance += e["debit"] - e["credit"]
+            e["balance"] = round(balance, 2)
+
+        await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 70}})
+
+        filepath = os.path.join(EXPORT_DIR, f"{job_id}.csv")
+        with open(filepath, "w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.writer(f)
+            writer.writerow([f"Party Ledger: {party_name}"])
+            writer.writerow(["Date", "Type", "Reference", "Site", "Debit", "Credit", "Running Balance"])
+            for e in entries_sorted:
+                writer.writerow([e["date"], e["type"], e["ref"], e["site"], e["debit"], e["credit"], e["balance"]])
+            writer.writerow([])
+            total_debit = sum(e["debit"] for e in entries_sorted)
+            total_credit = sum(e["credit"] for e in entries_sorted)
+            writer.writerow(["TOTALS", "", "", "", round(total_debit, 2), round(total_credit, 2), round(total_debit - total_credit, 2)])
+
+        file_size = os.path.getsize(filepath)
+        await db.export_jobs.update_one({"id": job_id}, {"$set": {
+            "state": "completed", "progress": 100, "file_path": filepath,
+            "file_size": file_size, "rows_exported": len(entries_sorted),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+        }})
+        await _audit_export(company_id, user_id, user_name, "ledger", job_id, len(entries_sorted))
+    except Exception as e:
+        logger.error(f"Ledger export {job_id} failed: {e}")
+        await db.export_jobs.update_one({"id": job_id}, {"$set": {"state": "failed", "error": str(e)}})
+
+
 # ── Endpoints ─────────────────────────────────────────────────────────
 
 EXPORT_RUNNERS = {
