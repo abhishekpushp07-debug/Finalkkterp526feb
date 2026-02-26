@@ -1,0 +1,17 @@
+/app/memory/S9_after_10min_p95.md
+/app/memory/S9_after_cold_p95.md
+/app/memory/S9_after_warm_p95.md
+/app/memory/S9_assets_after.png
+/app/memory/S9_assets_before.png
+/app/memory/S9_before_cold_p95.md
+/app/memory/S9_before_perf_logs_sample.txt
+/app/memory/S9_nginx_cache_headers.conf
+/app/memory/S9_perf_logs_sample.txt
+/app/memory/S9_readiness_design.md
+/app/memory/S9_readiness_proof.txt
+/app/memory/S9_stage6_app_pass.txt
+/app/memory/S9_stage6_erp_pass.txt
+/app/memory/S9_warmup_run_log.txt
+/app/memory/S9_warmup_script_path.txt
+--- Security Patch Applied ---
+Changed: public→private on masters Cache-Control + added Vary: Authorization,Cookie,X-Client
