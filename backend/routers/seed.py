@@ -721,7 +721,7 @@ async def get_golden_report():
     counts = {}
     collections = [
         "companies", "users", "projects", "sites", "parties", "items",
-        "challans", "bills", "payments", "site_transfers",
+        "challans", "bills", "payments", "site_transfers_v2",
         "item_supplier_mappings", "inventory_stock",
     ]
     for coll_name in collections:
