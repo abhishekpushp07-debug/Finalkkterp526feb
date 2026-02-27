@@ -1959,6 +1959,12 @@ const CompanyReportPage = () => {
         />
       )}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
+        {/* CS5-S2: Registry debug indicator (only with ?debugRegistry=1) */}
+        {registryDebug && (
+          <div data-testid="registry-debug" style={{ fontSize: 9, color: '#94a3b8', fontFamily: 'monospace', padding: '2px 8px' }}>
+            registry_used:{String(registryDebug.used)} hash:{registryDebug.hash || 'n/a'} fetch_ms:{registryDebug.fetch_ms} src:{registryDebug.source}
+          </div>
+        )}
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
         <FloatCard
