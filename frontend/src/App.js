@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
 import { Toaster } from './components/ui/sonner';
+import ScrollDebugBanner from './components/ScrollDebugBanner';
 
 // ── Auth pages — eager (always needed) ──────────────────────────────────
 import LoginPage from './pages/LoginPage';
