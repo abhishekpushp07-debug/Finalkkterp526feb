@@ -1,0 +1,572 @@
+"""
+STEP 10A — Company Report v1: Canonical Backend Contract
+/api/report/company/v1/*
+
+World-best: progressive sections, snapshot-first, async export, budget-tracked.
+Used by BOTH Web ERP + Mobile App. Backend is the only source of truth.
+"""
+import hashlib
+import json
+import time
+import uuid
+import asyncio
+import logging
+from datetime import datetime, timezone, timedelta
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Query, HTTPException
+
+from deps import db, get_current_user
+
+logger = logging.getLogger("company_report")
+
+router = APIRouter(prefix="/api/report/company/v1", tags=["CompanyReport"])
+
+# ── Section Registry ─────────────────────────────────────────────────────
+SECTIONS = [
+    {"id": "cost_breakup", "title": "Cost Breakup", "budget_class": "HEAVY"},
+    {"id": "party_summary", "title": "Party Summary", "budget_class": "HEAVY"},
+    {"id": "site_comparison", "title": "Site Comparison", "budget_class": "HEAVY"},
+    {"id": "monthly_trend", "title": "Monthly Trend", "budget_class": "MED"},
+    {"id": "outstanding", "title": "Outstanding", "budget_class": "HEAVY"},
+    {"id": "expense_analysis", "title": "Expense Analysis", "budget_class": "MED"},
+    {"id": "stock_overview", "title": "Stock Overview", "budget_class": "HEAVY"},
+]
+
+SECTION_IDS = {s["id"] for s in SECTIONS}
+
+
+# ── Filter Normalization ─────────────────────────────────────────────────
+def _normalize_filters(company_id: str, site_id: Optional[str],
+                       from_date: Optional[str], to_date: Optional[str],
+                       party_type: Optional[str], q: Optional[str]) -> dict:
+    """Normalize and hash filters. Same inputs => same hash."""
+    now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+
+    # Default date range: current FY
+    if not from_date or not to_date:
+        if now.month >= 4:
+            fy_start = f"{now.year}-04-01"
+        else:
+            fy_start = f"{now.year - 1}-04-01"
+        from_date = from_date or fy_start
+        to_date = to_date or now.strftime("%Y-%m-%d")
+
+    normalized = {
+        "company_id": company_id,
+        "site_id": site_id or None,
+        "from": from_date,
+        "to": to_date,
+        "party_type": party_type or None,
+        "q": (q or "").strip().lower() or None,
+    }
+    raw = json.dumps(normalized, sort_keys=True)
+    filters_hash = hashlib.sha256(raw.encode()).hexdigest()[:16]
+    return normalized, filters_hash
+
+
+# ── Snapshot-First Logic ─────────────────────────────────────────────────
+async def _try_snapshot_summary(company_id: str, from_date: str, to_date: str,
+                                site_id: Optional[str]) -> Optional[dict]:
+    """Try to compose summary from daily/monthly snapshots. Returns None if unavailable."""
+    from feature_flags import flag_enabled
+    if not flag_enabled("snapshot_v1"):
+        return None
+
+    try:
+        match = {"company_id": company_id, "snap_type": "daily_financials",
+                 "period_start": {"$gte": from_date, "$lte": to_date}}
+        if site_id:
+            match["site_id"] = site_id
+        snaps = await db.report_snapshots_daily_v1.find(
+            match, {"_id": 0, "payload": 1, "period_start": 1}
+        ).to_list(400)
+
+        if not snaps:
+            return None
+
+        totals = {"bills_total": 0, "bills_count": 0, "payments_total": 0,
+                  "payments_count": 0, "expenses_total": 0, "expenses_count": 0}
+        for s in snaps:
+            p = s.get("payload", {})
+            for k in totals:
+                totals[k] += p.get(k, 0)
+        return totals
+    except Exception:
+        return None
+
+
+# ── Live Query Aggregation ───────────────────────────────────────────────
+async def _live_summary_totals(company_id: str, from_date: str, to_date: str,
+                               site_id: Optional[str], party_type: Optional[str]) -> dict:
+    """Compute canonical totals via live DB queries."""
+    base = {"company_id": company_id}
+    if site_id:
+        base["site_id"] = site_id
+
+    bills_match = {**base, "bill_date": {"$gte": from_date, "$lte": to_date}}
+    pay_match = {**base, "payment_date": {"$gte": from_date, "$lte": to_date}}
+    exp_match = {**base, "expense_date": {"$gte": from_date, "$lte": to_date}}
+    ch_match = {**base, "challan_date": {"$gte": from_date, "$lte": to_date}}
+
+    if party_type:
+        bills_match["party_type"] = party_type
+        pay_match["party_type"] = party_type
+
+    async def _sum(coll, match, field):
+        pipe = [{"$match": match}, {"$group": {"_id": None, "t": {"$sum": f"${field}"}, "c": {"$sum": 1}}}]
+        r = await db[coll].aggregate(pipe).to_list(1)
+        return (r[0]["t"], r[0]["c"]) if r else (0.0, 0)
+
+    (bt, bc), (pt, pc), (et, ec), (ct, cc) = await asyncio.gather(
+        _sum("bills", bills_match, "grand_total"),
+        _sum("payments", pay_match, "amount"),
+        _sum("expenses", exp_match, "amount"),
+        _sum("challans", ch_match, "grand_total"),
+    )
+    return {
+        "bills_total": round(bt, 2), "bills_count": bc,
+        "payments_total": round(pt, 2), "payments_count": pc,
+        "expenses_total": round(et, 2), "expenses_count": ec,
+        "challans_total": round(ct, 2), "challans_count": cc,
+        "net_outstanding": round(bt - pt, 2),
+    }
+
+
+# ── Meta Builder ─────────────────────────────────────────────────────────
+def _meta(t0: float, query_count: int, db_ms: float, resp: dict) -> dict:
+    return {
+        "request_id": uuid.uuid4().hex[:12],
+        "server_time_ms": round((time.perf_counter() - t0) * 1000, 1),
+        "db_time_ms": round(db_ms, 1),
+        "query_count": query_count,
+        "resp_bytes": len(json.dumps(resp, default=str)),
+    }
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# A) SUMMARY (FAST)
+# ══════════════════════════════════════════════════════════════════════════
+@router.get("/summary")
+async def company_report_summary(
+    site_id: Optional[str] = None,
+    from_date: Optional[str] = Query(None, alias="from"),
+    to_date: Optional[str] = Query(None, alias="to"),
+    party_type: Optional[str] = None,
+    q: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    """Company Report Summary — canonical totals + section list."""
+    t0 = time.perf_counter()
+    company_id = user["company_id"]
+
+    filters, filters_hash = _normalize_filters(
+        company_id, site_id, from_date, to_date, party_type, q)
+
+    # Try snapshot-first
+    db_t0 = time.perf_counter()
+    snapshot_totals = await _try_snapshot_summary(
+        company_id, filters["from"], filters["to"], filters["site_id"])
+    snapshot_used = snapshot_totals is not None
+
+    if snapshot_used:
+        totals = snapshot_totals
+        totals["net_outstanding"] = round(
+            totals.get("bills_total", 0) - totals.get("payments_total", 0), 2)
+        query_count = 1
+    else:
+        totals = await _live_summary_totals(
+            company_id, filters["from"], filters["to"],
+            filters["site_id"], filters["party_type"])
+        query_count = 4
+
+    db_ms = (time.perf_counter() - db_t0) * 1000
+
+    sections = [
+        {**s, "status": "ready"} for s in SECTIONS
+    ]
+
+    resp = {
+        "filters": filters,
+        "filters_hash": filters_hash,
+        "range": {"from": filters["from"], "to": filters["to"]},
+        "snapshot_used": snapshot_used,
+        "totals": totals,
+        "sections": sections,
+        "export": {"supported": True, "recommended": "async"},
+    }
+    resp["meta"] = _meta(t0, query_count, db_ms, resp)
+    return resp
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# B) SECTION (PROGRESSIVE)
+# ══════════════════════════════════════════════════════════════════════════
+@router.get("/section/{section_id}")
+async def company_report_section(
+    section_id: str,
+    site_id: Optional[str] = None,
+    from_date: Optional[str] = Query(None, alias="from"),
+    to_date: Optional[str] = Query(None, alias="to"),
+    party_type: Optional[str] = None,
+    q: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    """Progressive section fetch — each section independent."""
+    if section_id not in SECTION_IDS:
+        raise HTTPException(404, f"Unknown section: {section_id}")
+
+    t0 = time.perf_counter()
+    company_id = user["company_id"]
+    filters, filters_hash = _normalize_filters(
+        company_id, site_id, from_date, to_date, party_type, q)
+
+    db_t0 = time.perf_counter()
+    data, query_count = await _build_section(
+        section_id, company_id, filters)
+    db_ms = (time.perf_counter() - db_t0) * 1000
+
+    resp = {
+        "filters_hash": filters_hash,
+        "section_id": section_id,
+        "snapshot_used": False,
+        "data": data,
+    }
+    resp["meta"] = _meta(t0, query_count, db_ms, resp)
+    return resp
+
+
+async def _build_section(section_id: str, company_id: str, f: dict) -> tuple:
+    """Dispatch to section builder. Returns (data, query_count)."""
+    builders = {
+        "cost_breakup": _section_cost_breakup,
+        "party_summary": _section_party_summary,
+        "site_comparison": _section_site_comparison,
+        "monthly_trend": _section_monthly_trend,
+        "outstanding": _section_outstanding,
+        "expense_analysis": _section_expense_analysis,
+        "stock_overview": _section_stock_overview,
+    }
+    builder = builders.get(section_id)
+    if not builder:
+        return {"error": "Not implemented"}, 0
+    return await builder(company_id, f)
+
+
+async def _section_cost_breakup(cid: str, f: dict) -> tuple:
+    """Bills broken down by cost components."""
+    match = {"company_id": cid, "bill_date": {"$gte": f["from"], "$lte": f["to"]}}
+    if f.get("site_id"):
+        match["site_id"] = f["site_id"]
+    if f.get("party_type"):
+        match["party_type"] = f["party_type"]
+
+    pipe = [
+        {"$match": match},
+        {"$group": {
+            "_id": None,
+            "material_total": {"$sum": "$total_amount"},
+            "labour_total": {"$sum": "$labour_charge"},
+            "transport_total": {"$sum": "$transport_charge"},
+            "other_total": {"$sum": "$other_charge"},
+            "gst_total": {"$sum": "$gst_amount"},
+            "discount_total": {"$sum": "$discount_amount"},
+            "grand_total": {"$sum": "$grand_total"},
+            "count": {"$sum": 1},
+        }},
+    ]
+    r = await db.bills.aggregate(pipe).to_list(1)
+    if r:
+        d = r[0]
+        d.pop("_id", None)
+    else:
+        d = {"material_total": 0, "labour_total": 0, "transport_total": 0,
+             "other_total": 0, "gst_total": 0, "discount_total": 0,
+             "grand_total": 0, "count": 0}
+    return d, 1
+
+
+async def _section_party_summary(cid: str, f: dict) -> tuple:
+    """Top parties by billed amount."""
+    match = {"company_id": cid, "bill_date": {"$gte": f["from"], "$lte": f["to"]}}
+    if f.get("site_id"):
+        match["site_id"] = f["site_id"]
+    if f.get("party_type"):
+        match["party_type"] = f["party_type"]
+
+    bill_pipe = [
+        {"$match": match},
+        {"$group": {"_id": "$party_id", "billed": {"$sum": "$grand_total"},
+                    "bill_count": {"$sum": 1}}},
+        {"$sort": {"billed": -1}}, {"$limit": 50},
+    ]
+    pay_match = {"company_id": cid, "payment_date": {"$gte": f["from"], "$lte": f["to"]}}
+    if f.get("site_id"):
+        pay_match["site_id"] = f["site_id"]
+    if f.get("party_type"):
+        pay_match["party_type"] = f["party_type"]
+
+    pay_pipe = [
+        {"$match": pay_match},
+        {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"},
+                    "pay_count": {"$sum": 1}}},
+    ]
+
+    top_bills, pay_agg, party_map = await asyncio.gather(
+        db.bills.aggregate(bill_pipe).to_list(50),
+        db.payments.aggregate(pay_pipe).to_list(1000),
+        db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000),
+    )
+    pmap = {p["id"]: p for p in party_map}
+    pay_map = {r["_id"]: r for r in pay_agg}
+
+    parties = []
+    for b in top_bills:
+        pid = b["_id"]
+        p = pmap.get(pid, {})
+        pm = pay_map.get(pid, {})
+        parties.append({
+            "party_id": pid,
+            "name": p.get("name", "Unknown"),
+            "party_type": p.get("party_type", ""),
+            "billed": round(b["billed"], 2),
+            "paid": round(pm.get("paid", 0), 2),
+            "outstanding": round(b["billed"] - pm.get("paid", 0), 2),
+            "bill_count": b["bill_count"],
+            "pay_count": pm.get("pay_count", 0),
+        })
+    return {"parties": parties, "total_parties": len(parties)}, 3
+
+
+async def _section_site_comparison(cid: str, f: dict) -> tuple:
+    """Site-wise bill/payment/expense breakdown."""
+    match_base = {"company_id": cid}
+    bill_match = {**match_base, "bill_date": {"$gte": f["from"], "$lte": f["to"]}}
+    pay_match = {**match_base, "payment_date": {"$gte": f["from"], "$lte": f["to"]}}
+    exp_match = {**match_base, "expense_date": {"$gte": f["from"], "$lte": f["to"]}}
+
+    grp = {"_id": "$site_id"}
+    bill_pipe = [{"$match": bill_match},
+                 {"$group": {**grp, "billed": {"$sum": "$grand_total"}, "cnt": {"$sum": 1}}}]
+    pay_pipe = [{"$match": pay_match},
+                {"$group": {**grp, "paid": {"$sum": "$amount"}, "cnt": {"$sum": 1}}}]
+    exp_pipe = [{"$match": exp_match},
+                {"$group": {**grp, "spent": {"$sum": "$amount"}, "cnt": {"$sum": 1}}}]
+
+    bills_by_site, pays_by_site, exps_by_site, sites = await asyncio.gather(
+        db.bills.aggregate(bill_pipe).to_list(200),
+        db.payments.aggregate(pay_pipe).to_list(200),
+        db.expenses.aggregate(exp_pipe).to_list(200),
+        db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(200),
+    )
+    smap = {s["id"]: s["name"] for s in sites}
+    bmap = {r["_id"]: r for r in bills_by_site}
+    pmap = {r["_id"]: r for r in pays_by_site}
+    emap = {r["_id"]: r for r in exps_by_site}
+
+    all_sids = set(list(bmap.keys()) + list(pmap.keys()) + list(emap.keys()))
+    rows = []
+    for sid in all_sids:
+        rows.append({
+            "site_id": sid,
+            "site_name": smap.get(sid, "Unknown"),
+            "billed": round(bmap.get(sid, {}).get("billed", 0), 2),
+            "paid": round(pmap.get(sid, {}).get("paid", 0), 2),
+            "expenses": round(emap.get(sid, {}).get("spent", 0), 2),
+            "bill_count": bmap.get(sid, {}).get("cnt", 0),
+        })
+    rows.sort(key=lambda x: x["billed"], reverse=True)
+    return {"sites": rows}, 4
+
+
+async def _section_monthly_trend(cid: str, f: dict) -> tuple:
+    """Monthly billing/payment/expense trends."""
+    match_base = {"company_id": cid}
+    if f.get("site_id"):
+        match_base["site_id"] = f["site_id"]
+
+    async def _monthly(coll, date_field, amount_field, date_from, date_to):
+        pipe = [
+            {"$match": {**match_base, date_field: {"$gte": date_from, "$lte": date_to}}},
+            {"$group": {"_id": {"$substr": [f"${date_field}", 0, 7]},
+                        "total": {"$sum": f"${amount_field}"}, "count": {"$sum": 1}}},
+            {"$sort": {"_id": 1}},
+        ]
+        return await db[coll].aggregate(pipe).to_list(24)
+
+    bills_m, pays_m, exps_m = await asyncio.gather(
+        _monthly("bills", "bill_date", "grand_total", f["from"], f["to"]),
+        _monthly("payments", "payment_date", "amount", f["from"], f["to"]),
+        _monthly("expenses", "expense_date", "amount", f["from"], f["to"]),
+    )
+
+    # Merge into unified months
+    months = {}
+    for r in bills_m:
+        months.setdefault(r["_id"], {})["billed"] = round(r["total"], 2)
+        months[r["_id"]]["bill_count"] = r["count"]
+    for r in pays_m:
+        months.setdefault(r["_id"], {})["paid"] = round(r["total"], 2)
+    for r in exps_m:
+        months.setdefault(r["_id"], {})["expenses"] = round(r["total"], 2)
+
+    trend = [{"month": m, **months[m]} for m in sorted(months.keys())]
+    return {"months": trend}, 3
+
+
+async def _section_outstanding(cid: str, f: dict) -> tuple:
+    """Receivables and payables snapshot."""
+    match_base = {"company_id": cid}
+    if f.get("site_id"):
+        match_base["site_id"] = f["site_id"]
+
+    # Cumulative up to to_date
+    bill_match = {**match_base, "bill_date": {"$lte": f["to"]}}
+    pay_match = {**match_base, "payment_date": {"$lte": f["to"]}}
+
+    # Split by party_type
+    async def _by_type(coll, match, sum_field):
+        pipe = [
+            {"$match": match},
+            {"$group": {"_id": "$party_type", "total": {"$sum": f"${sum_field}"}, "count": {"$sum": 1}}},
+        ]
+        return await db[coll].aggregate(pipe).to_list(10)
+
+    bills_by_type, pays_by_type = await asyncio.gather(
+        _by_type("bills", bill_match, "grand_total"),
+        _by_type("payments", pay_match, "amount"),
+    )
+
+    bmap = {r["_id"]: r for r in bills_by_type}
+    pmap = {r["_id"]: r for r in pays_by_type}
+
+    result = {}
+    for pt in ["supplier", "customer", "contractor", "sub_contractor"]:
+        billed = bmap.get(pt, {}).get("total", 0)
+        paid = pmap.get(pt, {}).get("total", 0)
+        result[pt] = {
+            "billed": round(billed, 2),
+            "paid": round(paid, 2),
+            "outstanding": round(billed - paid, 2),
+            "bill_count": bmap.get(pt, {}).get("count", 0),
+        }
+    return result, 2
+
+
+async def _section_expense_analysis(cid: str, f: dict) -> tuple:
+    """Expenses by category."""
+    match = {"company_id": cid, "expense_date": {"$gte": f["from"], "$lte": f["to"]}}
+    if f.get("site_id"):
+        match["site_id"] = f["site_id"]
+
+    pipe = [
+        {"$match": match},
+        {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+        {"$sort": {"total": -1}},
+    ]
+    cats = await db.expenses.aggregate(pipe).to_list(100)
+    categories = [{"category": r["_id"] or "Uncategorized",
+                   "total": round(r["total"], 2), "count": r["count"]} for r in cats]
+    grand = sum(c["total"] for c in categories)
+    return {"categories": categories, "grand_total": round(grand, 2)}, 1
+
+
+async def _section_stock_overview(cid: str, f: dict) -> tuple:
+    """Stock summary from inventory."""
+    match = {"company_id": cid}
+    if f.get("site_id"):
+        match["site_id"] = f["site_id"]
+
+    try:
+        stocks = await db.stock_status.find(
+            match, {"_id": 0, "item_id": 1, "item_name": 1, "site_id": 1,
+                    "current_qty": 1, "unit": 1}
+        ).sort("current_qty", -1).limit(50).to_list(50)
+    except Exception:
+        stocks = []
+
+    # Challan-derived stock if stock_status is empty
+    if not stocks:
+        ch_match = {**match, "challan_date": {"$gte": f["from"], "$lte": f["to"]}}
+        pipe = [
+            {"$match": ch_match},
+            {"$unwind": "$line_items"},
+            {"$group": {"_id": "$line_items.item_id",
+                        "item_name": {"$first": "$line_items.item_name"},
+                        "total_qty": {"$sum": "$line_items.qty"},
+                        "unit": {"$first": "$line_items.unit"}}},
+            {"$sort": {"total_qty": -1}},
+            {"$limit": 50},
+        ]
+        stocks = await db.challans.aggregate(pipe).to_list(50)
+        return {"source": "challans_derived", "items": stocks}, 1
+
+    return {"source": "stock_status", "items": stocks}, 1
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# C) EXPORT (ASYNC JOB)
+# ══════════════════════════════════════════════════════════════════════════
+from pydantic import BaseModel
+
+
+class ExportRequest(BaseModel):
+    site_id: Optional[str] = None
+    from_date: Optional[str] = None
+    to_date: Optional[str] = None
+    party_type: Optional[str] = None
+    q: Optional[str] = None
+
+
+@router.post("/export")
+async def create_export_job(
+    body: ExportRequest,
+    user: dict = Depends(get_current_user),
+):
+    """Create async export job for company report."""
+    t0 = time.perf_counter()
+    company_id = user["company_id"]
+
+    filters, filters_hash = _normalize_filters(
+        company_id, body.site_id, body.from_date, body.to_date,
+        body.party_type, body.q)
+
+    from report_jobs import create_job
+    result = await create_job(
+        company_id=company_id,
+        job_type="company_report_export",
+        params={"filters": filters, "filters_hash": filters_hash},
+        created_by=user["id"],
+    )
+
+    resp = {
+        "filters_hash": filters_hash,
+        **result,
+    }
+    resp["meta"] = _meta(t0, 1, 0, resp)
+    return resp
+
+
+@router.get("/export/{job_id}")
+async def get_export_status(
+    job_id: str,
+    user: dict = Depends(get_current_user),
+):
+    """Check export job status."""
+    t0 = time.perf_counter()
+    from report_jobs import get_job
+    job = await get_job(job_id)
+    if not job:
+        raise HTTPException(404, "Job not found")
+    if job["company_id"] != user["company_id"]:
+        raise HTTPException(403, "Access denied")
+
+    resp = {
+        "job_id": job["job_id"],
+        "status": job["status"],
+        "progress": job["progress"],
+        "result_path": job.get("result_path"),
+        "error": job.get("error"),
+    }
+    resp["meta"] = _meta(t0, 1, 0, resp)
+    return resp
