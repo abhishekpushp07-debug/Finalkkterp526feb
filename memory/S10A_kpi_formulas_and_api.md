@@ -526,7 +526,7 @@ Source A (stock_status):
   Formula: stock_status.current_qty (pre-computed current stock)
 
 Source B (challan-derived fallback):
-  Formula: SUM(challans.line_items[].qty) WHERE item_id = X
+  Formula: SUM(challans.line_items[].quantity) WHERE item_id = X
 
   MongoDB Pipeline:
   db.challans.aggregate([
@@ -535,7 +535,7 @@ Source B (challan-derived fallback):
     {"$group": {
       "_id": "$line_items.item_id",
       "item_name": {"$first": "$line_items.item_name"},
-      "total_qty": {"$sum": "$line_items.qty"},
+      "total_qty": {"$sum": "$line_items.quantity"},
       "unit": {"$first": "$line_items.unit"}
     }},
     {"$sort": {"total_qty": -1}},
