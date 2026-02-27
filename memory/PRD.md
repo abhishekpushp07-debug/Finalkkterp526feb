@@ -17,10 +17,12 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 │   └── src/
 │       ├── components/
 │       │   └── debug/
-│       │       └── DebugSpecPanel.js  # CS5-S4: Governance panel
+│       │       └── DebugSpecPanel.js  # Spec simulation panel (debugSpec=1)
+│       ├── utils/
+│       │   └── specCoverage.js        # CS5-S4: Coverage guard utility
 │       └── pages/
 │           ├── DashboardPage.js        # UI label "Current Status"
-│           └── CompanyReportPage.js    # Endpoint fallback + registry + drift guard + debug panel
+│           └── CompanyReportPage.js    # Endpoint fallback + registry + drift guard + coverage guard
 └── memory/
     └── current_status/             # All proof artifacts
 ```
@@ -41,7 +43,6 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 
 ### CS5-S1 — UI Registry Backend (2026-02-27)
 - Created zero-DB `current_status_registry_v1` endpoint
-- Returns _BASE_SPEC + spec_version + base_spec_hash + hash_method
 
 ### CS5-S2 — Frontend Registry Consumption (2026-02-27)
 - Non-blocking fetch with 800ms timeout, LOCAL_DEFAULT_SPEC fallback
@@ -49,15 +50,16 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 ### CS5-S3 — Spec Drift Guard + Tenant Caching (2026-02-27)
 - Tenant-safe `_registryCacheByTenant` keyed by company_id
 - Strict version + hash check (EXPECTED_SPEC_VERSION + EXPECTED_BASE_SPEC_HASH)
-- Enhanced `?debugSpec=1` debug indicator
 
-### CS5-S4 — Debug Spec Preview Panel (2026-02-27)
-- NEW: `DebugSpecPanel.js` — governance panel visible only with `?debugSpec=1`
-- Shows effective spec source (LOCAL/REGISTRY), tenant key, hashes
-- Simulation: paste proposed spec JSON → validate → diff vs effective → classify SAFE/BREAKING/INVALID
-- Core logic: stableStringify, sha256Hex (WebCrypto), validateSpecShape, diffSpec, classifyChange
-- No backend changes, no new dependencies, no production impact
-- All flags DISABLED
+### CS5-S4 — Spec Coverage Guard (2026-02-27)
+- **NEW:** `frontend/src/utils/specCoverage.js` — buildCoverageReport() + toMoney() coercer
+- **NEW:** CoverageGuardPanel inline component in CompanyReportPage.js
+- **NEW:** DebugSpecPanel.js — spec simulation panel (paste/diff/classify)
+- Debug-only: visible with `?debugCoverage=1` or `?debugSpec=1`
+- Compares spec fields vs actual API response (totals + per-row + meta)
+- Shows: missing/extra fields, type anomalies, per-row spot-checks
+- Non-crash guarantee: all wrapped in try/catch
+- Zero backend changes, zero new dependencies, all flags DISABLED
 
 ## Pending Issues
 - **P1**: Data inconsistency (`total_amount` vs `grand_total`) in kpi.py — deferred
@@ -69,12 +71,6 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 - **P2**: Data inconsistency fix
 - **P3**: Dead code removal
 - **LAST**: CEO Performance Dashboard
-
-## Key API Endpoints
-- `GET /api/dashboard/company-report/summary_v1` (Frozen, Legacy)
-- `GET /api/dashboard/company-report/current_status_v1` (Flag-gated alias)
-- `GET /api/dashboard/company-report/current_status_contract_v1` (Flag-gated, Zero-DB)
-- `GET /api/dashboard/company-report/current_status_registry_v1` (Flag-gated, Zero-DB)
 
 ## Test Credentials
 - Company: `0001`, Phone: `9000000001`
