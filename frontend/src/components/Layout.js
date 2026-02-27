@@ -305,7 +305,7 @@ const Layout = () => {
   );
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
+    <div className="h-[100dvh] flex flex-col overflow-hidden" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
       {/* Mobile Header */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/60 px-4 py-3">
         <div className="flex items-center justify-between">
