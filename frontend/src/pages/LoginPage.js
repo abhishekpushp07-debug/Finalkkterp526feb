@@ -48,12 +48,14 @@ const LoginPage = () => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px 20px',
+        paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
         fontFamily: "'Manrope', 'Inter', sans-serif",
         background: 'linear-gradient(165deg, #f0fdfa 0%, #ecfdf5 30%, #f0fdf4 60%, #faf5ff 100%)',
         position: 'relative',
         overflowX: 'hidden',
         overflowY: 'auto',
         WebkitOverflowScrolling: 'touch',
+        touchAction: 'pan-y',
       }}>
         
         {/* Animated gradient orbs */}
@@ -248,10 +250,11 @@ const LoginPage = () => {
   // ══════════════════════════════════════════════════════════════════════════
   return (
     <div data-testid="login-page" style={{
-      minHeight: '100vh', display: 'flex',
+      minHeight: '100vh', minHeight: '100dvh', display: 'flex',
       fontFamily: "'Manrope','Inter',sans-serif",
       background: 'linear-gradient(150deg,#f0fdfa 0%,#fdf4ff 35%,#fff7ed 65%,#f0fdf9 100%)',
       position: 'relative', overflowX: 'hidden', overflowY: 'auto',
+      paddingBottom: 'env(safe-area-inset-bottom, 0px)',
     }}>
 
       {/* Jali Pattern */}

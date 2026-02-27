@@ -66,6 +66,20 @@ main,
   perspective: 1000px;
 }
 
+/* S4: App shell — viewport unit fallback for older browsers */
+.app-shell {
+  height: 100vh;        /* fallback for browsers without dvh */
+  height: 100dvh;       /* dynamic viewport height (handles iOS address bar) */
+}
+
+/* S4: Single scroll owner — mobile hardened */
+.scroll-owner {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Instant page transitions - no pop-in */
 main > div > * {
   animation: pageFadeIn 0.12s ease-out;
