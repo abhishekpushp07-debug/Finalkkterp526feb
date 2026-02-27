@@ -1,0 +1,107 @@
+diff --git a/frontend/src/pages/CompanyReportPage.js b/frontend/src/pages/CompanyReportPage.js
+index 8a6c36ba..610937bb 100644
+--- a/frontend/src/pages/CompanyReportPage.js
++++ b/frontend/src/pages/CompanyReportPage.js
+@@ -39,13 +39,28 @@ const LOCAL_DEFAULT_SPEC = {
+   ],
+ };
+ 
+-// ── Module-level registry cache (1 fetch per session, never localStorage) ──
+-let _registryCache = null;
+-let _registryMeta = { used: false, hash: null, fetch_ms: null, source: 'local_default' };
++// ── CS5-S3: Spec drift guard — strict version + hash check ──
++const EXPECTED_SPEC_VERSION = '1.0.0';
++const EXPECTED_BASE_SPEC_HASH = 'sha256:2844a46ea80a38ff1c42e6d694f0e5459a649e8c98cf5e371b21db01a6309b92';
+ 
+-async function fetchRegistrySafe() {
+-  if (_registryCache) return; // already fetched this session
++// ── CS5-S3: Tenant-safe registry cache (keyed by company, never localStorage) ──
++const _registryCacheByTenant = {};
++const _registryMetaByTenant = {};
++
++function clearRegistryCache(tenantKey) {
++  if (tenantKey) { delete _registryCacheByTenant[tenantKey]; delete _registryMetaByTenant[tenantKey]; }
++  else { Object.keys(_registryCacheByTenant).forEach(k => delete _registryCacheByTenant[k]); Object.keys(_registryMetaByTenant).forEach(k => delete _registryMetaByTenant[k]); }
++}
++
++function getRegistryMeta(tenantKey) {
++  return _registryMetaByTenant[tenantKey] || { used: false, hash: null, fetch_ms: null, source: 'local_default', tenant_key: tenantKey, expected_version: EXPECTED_SPEC_VERSION, expected_hash: EXPECTED_BASE_SPEC_HASH, received_hash: null, received_version: null };
++}
++
++async function fetchRegistrySafe(tenantKey) {
++  if (!tenantKey) return;
++  if (_registryCacheByTenant[tenantKey]) return; // already fetched for this tenant
+   const t0 = performance.now();
++  const baseMeta = { tenant_key: tenantKey, expected_version: EXPECTED_SPEC_VERSION, expected_hash: EXPECTED_BASE_SPEC_HASH };
+   const ctrl = new AbortController();
+   const timer = setTimeout(() => ctrl.abort(), REGISTRY_TIMEOUT_MS);
+   try {
+@@ -57,19 +72,20 @@ async function fetchRegistrySafe() {
+     clearTimeout(timer);
+     const d = await res.json();
+     if (d.error || !d.effective_spec) {
+-      _registryMeta = { used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'disabled' };
++      _registryMetaByTenant[tenantKey] = { ...baseMeta, used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'disabled', received_hash: null, received_version: null };
++      return;
++    }
++    const receivedHash = d.base_spec_hash || '';
++    const receivedVersion = d.base_spec?.spec_version || d.effective_spec?.spec_version || '';
++    if (receivedVersion !== EXPECTED_SPEC_VERSION || receivedHash !== EXPECTED_BASE_SPEC_HASH) {
++      _registryMetaByTenant[tenantKey] = { ...baseMeta, used: false, hash: receivedHash.slice(0, 15), fetch_ms: Math.round(performance.now() - t0), source: 'mismatch', received_hash: receivedHash, received_version: receivedVersion };
+       return;
+     }
+-    _registryCache = d.effective_spec;
+-    _registryMeta = {
+-      used: true,
+-      hash: (d.effective_spec_hash || '').slice(0, 15),
+-      fetch_ms: Math.round(performance.now() - t0),
+-      source: 'registry',
+-    };
++    _registryCacheByTenant[tenantKey] = d.effective_spec;
++    _registryMetaByTenant[tenantKey] = { ...baseMeta, used: true, hash: receivedHash.slice(0, 15), fetch_ms: Math.round(performance.now() - t0), source: 'registry', received_hash: receivedHash, received_version: receivedVersion };
+   } catch {
+     clearTimeout(timer);
+-    _registryMeta = { used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'fetch_failed' };
++    _registryMetaByTenant[tenantKey] = { ...baseMeta, used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'timeout', received_hash: null, received_version: null };
+   }
+ }
+ 
+@@ -1669,14 +1685,18 @@ const CompanyReportPage = () => {
+ 
+   useEffect(() => { fetchData([], '', '', []); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+-  // CS5-S2: Non-blocking registry fetch (fire-and-forget, never blocks data)
++  // CS5-S3: Tenant-safe registry fetch + spec drift guard (non-blocking)
+   const [registryDebug, setRegistryDebug] = useState(null);
++  const tenantKey = company?.id || company?.code || null;
+   useEffect(() => {
+-    fetchRegistrySafe().then(() => {
++    if (!tenantKey) { clearRegistryCache(); return; }
++    fetchRegistrySafe(tenantKey).then(() => {
+       const params = new URLSearchParams(window.location.search);
+-      if (params.get('debugRegistry') === '1') setRegistryDebug({ ..._registryMeta });
++      if (params.get('debugSpec') === '1' || params.get('debugRegistry') === '1') {
++        setRegistryDebug(getRegistryMeta(tenantKey));
++      }
+     });
+-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
++  }, [tenantKey]); // re-run on tenant change
+ 
+   // Auto-show Part-B in Current Status mode (no Part-A kpis available)
+   useEffect(() => {
+@@ -1959,10 +1979,12 @@ const CompanyReportPage = () => {
+         />
+       )}
+       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
+-        {/* CS5-S2: Registry debug indicator (only with ?debugRegistry=1) */}
++        {/* CS5-S3: Spec drift guard debug (with ?debugSpec=1 or ?debugRegistry=1) */}
+         {registryDebug && (
+-          <div data-testid="registry-debug" style={{ fontSize: 9, color: '#94a3b8', fontFamily: 'monospace', padding: '2px 8px' }}>
+-            registry_used:{String(registryDebug.used)} hash:{registryDebug.hash || 'n/a'} fetch_ms:{registryDebug.fetch_ms} src:{registryDebug.source}
++          <div data-testid="registry-debug" style={{ fontSize: 9, color: '#94a3b8', fontFamily: 'monospace', padding: '4px 8px', background: 'rgba(148,163,184,0.08)', borderRadius: 6, lineHeight: 1.6 }}>
++            tenant:{registryDebug.tenant_key || 'n/a'} usedSpecSource:{registryDebug.source} fetch_ms:{registryDebug.fetch_ms}<br/>
++            expected_v:{registryDebug.expected_version} received_v:{registryDebug.received_version || 'n/a'}<br/>
++            expected_hash:{(registryDebug.expected_hash || '').slice(0,22)}... received_hash:{(registryDebug.received_hash || '').slice(0,22) || 'n/a'}...
+           </div>
+         )}
+ 
