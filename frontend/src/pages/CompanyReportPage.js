@@ -1669,6 +1669,15 @@ const CompanyReportPage = () => {
 
   useEffect(() => { fetchData([], '', '', []); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // CS5-S2: Non-blocking registry fetch (fire-and-forget, never blocks data)
+  const [registryDebug, setRegistryDebug] = useState(null);
+  useEffect(() => {
+    fetchRegistrySafe().then(() => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('debugRegistry') === '1') setRegistryDebug({ ..._registryMeta });
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Auto-show Part-B in Current Status mode (no Part-A kpis available)
   useEffect(() => {
     if (data && (!data.kpis || data.kpis.length === 0) && data.site_table?.length > 0) {
