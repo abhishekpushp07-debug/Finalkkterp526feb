@@ -19,6 +19,59 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 // ── Endpoints: Current Status (alias for summary_v1) ──
 const CURRENT_STATUS_ENDPOINT = '/api/dashboard/company-report/current_status_v1';
 const FALLBACK_ENDPOINT = '/api/dashboard/company-report/summary_v1';
+const REGISTRY_ENDPOINT = '/api/dashboard/company-report/current_status_registry_v1';
+const REGISTRY_TIMEOUT_MS = 800;
+
+// ── Local default spec: matches current UI exactly (fallback if registry unavailable) ──
+const LOCAL_DEFAULT_SPEC = {
+  card: { id: 'current_status', title: 'Current Status', subtitle: 'Site Summary · Drilldown', icon: 'ActivityPulse', theme_hint: 'status' },
+  fields: [
+    { key: 'total_bill_value', label_en: 'Bills', format: 'money', order: 10, clickable: true, drilldown_key: 'bill_value' },
+    { key: 'non_supplier_cost', label_en: 'Non-Supplier Cost', format: 'money', order: 20, clickable: true, drilldown_key: 'non_supplier_cost' },
+    { key: 'other_cost', label_en: 'Other Cost', format: 'money', order: 30, clickable: true, drilldown_key: 'other_cost' },
+    { key: 'transfer_net_effect', label_en: 'Transfer Net', format: 'money', order: 40, clickable: true, drilldown_key: 'transfer_net' },
+    { key: 'total_cost', label_en: 'Total Cost', format: 'money', order: 50, clickable: true, drilldown_key: 'total_cost' },
+    { key: 'total_expense', label_en: 'Total Expense', format: 'money', order: 60, clickable: true, drilldown_key: 'total_expense' },
+    { key: 'gross_received', label_en: 'Gross Received', format: 'money', order: 70, clickable: true, drilldown_key: 'gross_received' },
+    { key: 'cheque_received', label_en: 'Cheque Received', format: 'money', order: 80, clickable: true, drilldown_key: 'cheque_received' },
+    { key: 'income_from_source', label_en: 'Other Income', format: 'money', order: 90, clickable: true, drilldown_key: 'income_from_source' },
+    { key: 'status_value', label_en: 'Status', format: 'money', order: 100, clickable: false, drilldown_key: null },
+  ],
+};
+
+// ── Module-level registry cache (1 fetch per session, never localStorage) ──
+let _registryCache = null;
+let _registryMeta = { used: false, hash: null, fetch_ms: null, source: 'local_default' };
+
+async function fetchRegistrySafe() {
+  if (_registryCache) return; // already fetched this session
+  const t0 = performance.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REGISTRY_TIMEOUT_MS);
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API}${REGISTRY_ENDPOINT}`, {
+      headers: { Authorization: token ? `Bearer ${token}` : '' },
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+    const d = await res.json();
+    if (d.error || !d.effective_spec) {
+      _registryMeta = { used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'disabled' };
+      return;
+    }
+    _registryCache = d.effective_spec;
+    _registryMeta = {
+      used: true,
+      hash: (d.effective_spec_hash || '').slice(0, 15),
+      fetch_ms: Math.round(performance.now() - t0),
+      source: 'registry',
+    };
+  } catch {
+    clearTimeout(timer);
+    _registryMeta = { used: false, hash: null, fetch_ms: Math.round(performance.now() - t0), source: 'fetch_failed' };
+  }
+}
 
 // ── Card palette: light vibrant backgrounds + matching accent/shadow colours ──
 const KPI_PALETTE = [
