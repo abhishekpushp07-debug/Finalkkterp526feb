@@ -73,7 +73,9 @@ GET /api/dashboard/company-report/widget1_site_summary_v2
 | **#1** | `total_bill_value` | `SUM(bills.grand_total) WHERE bill_type != "site_transfer_bill" AND site=X AND bill_date IN [from,to]` | `bills` |
 | **#2** | `non_supplier_cost` | `SUM(payments.amount) WHERE party_type != "supplier" AND site=X AND payment_date IN [from,to]` | `payments` |
 | **#3** | `other_cost` | `DK + Salary(allocated) + Wallet + P2 + BG` (all site-tagged) | `expenses + salary_payments + salary_staff + roznamcha_expenses + p2_deals + bg_expenses` |
-| **#4** | `transfer_net_effect` | `SUM(sent) - SUM(received) FROM site_transfers_v2 WHERE (from=X OR to=X) AND date IN [from,to]` | `site_transfers_v2` |
+| **#4** | `transfer_net_effect` | `SUM(sent) - SUM(received) FROM site_transfers_v2 WHERE (from=X OR to=X) AND date IN [from,to] AND status = "completed"` | `site_transfers_v2` |
+
+> **Canonical Spec — #4 transfer_net_effect:** Counts only completed/effective transfers. Draft/cancelled transfers are NEVER counted. Query filter: `"status": "completed"`.
 | **#5** | `total_cost` | `non_supplier_cost + other_cost` | Derived |
 | **#6** | `gross_received` | `SUM(govt_receipts.gross_amount) WHERE site=X AND date IN [from,to]` | `govt_receipts` |
 | **#7** | `cheque_received` | `SUM(govt_receipts.net_amount) WHERE site=X AND date IN [from,to]` | `govt_receipts` |
