@@ -787,6 +787,9 @@ app.include_router(async_export_router)
 from routers.kpi import router as kpi_router
 app.include_router(kpi_router)
 
+from routers.company_report_v1 import router as company_report_v1_router
+app.include_router(company_report_v1_router)
+
 
 # CORS
 app.add_middleware(
