@@ -1,0 +1,353 @@
+"""
+Dashboard Widgets — Widget-1: Site Summary / Part-B
+Canonical formulas only. No N+1. Feature-flagged.
+"""
+from fastapi import APIRouter, Depends, Query
+from deps import db, get_current_user
+from feature_flags import flag_enabled
+from datetime import datetime, timezone
+from typing import Optional
+from collections import defaultdict
+import time, logging
+
+router = APIRouter(prefix="/api/dashboard/company-report", tags=["dashboard-widgets"])
+logger = logging.getLogger("dashboard_widgets")
+
+
+@router.get("/widget1_site_summary_v2")
+async def widget1_site_summary_v2(
+    site_id: str = Query("all"),
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    party_type: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    """Widget-1: Site Summary / Part-B — canonical formulas, no N+1."""
+    t0 = time.perf_counter()
+    db_queries = 0
+
+    if not flag_enabled("FF_DASH_WIDGET1_V2"):
+        return {"error": "FF_DASH_WIDGET1_V2 is DISABLED", "version": "widget1_site_summary_v2"}
+
+    cid = user["company_id"]
+    now = datetime.now(timezone.utc)
+    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
+    df = from_date or fy_start
+    dt = to_date or now.strftime("%Y-%m-%d")
+
+    # ── Resolve sites ────────────────────────────────────────────────────
+    all_sites = await db.sites.find(
+        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1, "is_office": 1}
+    ).to_list(500)
+    db_queries += 1
+
+    if site_id != "all":
+        target_sites = [s for s in all_sites if s["id"] == site_id]
+    else:
+        target_sites = all_sites
+
+    active_site_ids = [s["id"] for s in target_sites]
+    site_name_map = {s["id"]: s["name"] for s in target_sites}
+
+    # ── Data #1: Bills — bulk aggregation by site_id ─────────────────────
+    bill_match = {
+        "company_id": cid,
+        "bill_type": {"$ne": "site_transfer_bill"},
+        "bill_date": {"$gte": df, "$lte": dt},
+    }
+    if active_site_ids:
+        bill_match["site_id"] = {"$in": active_site_ids}
+
+    bills_agg = await db.bills.aggregate([
+        {"$match": bill_match},
+        {"$group": {
+            "_id": "$site_id",
+            "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
+            "count": {"$sum": 1},
+        }}
+    ]).to_list(500)
+    db_queries += 1
+
+    bills_by_site = {r["_id"]: r for r in bills_agg}
+
+    # ── Data #2: Non-supplier payments — bulk aggregation by site_id ─────
+    pay_match = {
+        "company_id": cid,
+        "party_type": {"$ne": "supplier"},
+        "payment_date": {"$gte": df, "$lte": dt},
+    }
+    if active_site_ids:
+        pay_match["site_id"] = {"$in": active_site_ids}
+
+    pays_agg = await db.payments.aggregate([
+        {"$match": pay_match},
+        {"$group": {
+            "_id": "$site_id",
+            "non_supplier_cost": {"$sum": "$amount"},
+            "count": {"$sum": 1},
+        }}
+    ]).to_list(500)
+    db_queries += 1
+
+    pays_by_site = {r["_id"]: r for r in pays_agg}
+
+    # ── Data #3: Other Cost (DK + Salary allocated + Wallet + P2 + BG) ───
+    # 3a. Daily Kharch (non-salary expenses)
+    dk_match = {
+        "company_id": cid,
+        "expense_type": {"$ne": "salary"},
+        "expense_date": {"$gte": df, "$lte": dt},
+    }
+    if active_site_ids:
+        dk_match["site_id"] = {"$in": active_site_ids}
+
+    dk_agg = await db.expenses.aggregate([
+        {"$match": dk_match},
+        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
+    ]).to_list(500)
+    db_queries += 1
+    dk_by_site = {r["_id"]: r for r in dk_agg}
+
+    # 3b. Salary allocated (salary_payments → salary_staff.site_allocations)
+    sal_pmt_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    sal_pmts = await db.salary_payments.find(
+        sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1}
+    ).to_list(10000)
+    db_queries += 1
+
+    staff_ids_in_pmts = {p["staff_id"] for p in sal_pmts if p.get("staff_id")}
+    staff_alloc_map = {}
+    if staff_ids_in_pmts:
+        staff_docs = await db.salary_staff.find(
+            {"id": {"$in": list(staff_ids_in_pmts)}, "company_id": cid},
+            {"_id": 0, "id": 1, "site_allocations": 1}
+        ).to_list(500)
+        db_queries += 1
+        for s in staff_docs:
+            staff_alloc_map[s["id"]] = s.get("site_allocations", [])
+
+    salary_by_site = defaultdict(float)
+    salary_count_by_site = defaultdict(int)
+    for pmt in sal_pmts:
+        amt = pmt.get("amount", 0) or 0
+        allocs = staff_alloc_map.get(pmt.get("staff_id", ""), [])
+        if not allocs:
+            continue  # company-level, not site-tagged
+        total_pct = sum(a.get("allocation_pct", 0) for a in allocs) or 100
+        for alloc in allocs:
+            sid_ = alloc.get("site_id", "")
+            if active_site_ids and sid_ not in active_site_ids:
+                continue
+            pct = alloc.get("allocation_pct", 0) / total_pct
+            salary_by_site[sid_] += amt * pct
+            salary_count_by_site[sid_] += 1
+
+    # 3c. Wallet / Roznamcha
+    roz_match = {"company_id": cid}
+    if active_site_ids:
+        roz_match["site_id"] = {"$in": active_site_ids}
+
+    roz_entries = await db.roznamcha_expenses.find(
+        roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}
+    ).to_list(50000)
+    db_queries += 1
+
+    roz_by_site = defaultdict(float)
+    roz_count_by_site = defaultdict(int)
+    for e in roz_entries:
+        edate = e.get("entry_date") or e.get("expense_date") or ""
+        if edate < df or edate > dt:
+            continue
+        sid_ = e.get("site_id", "")
+        roz_by_site[sid_] += e.get("amount", 0)
+        roz_count_by_site[sid_] += 1
+
+    # 3d. P2 Commission
+    p2_match = {"company_id": cid}
+    if active_site_ids:
+        p2_match["site_id"] = {"$in": active_site_ids}
+
+    p2_agg = await db.p2_deals.aggregate([
+        {"$match": p2_match},
+        {"$group": {"_id": "$site_id", "total": {"$sum": "$commission_amount"}, "count": {"$sum": 1}}}
+    ]).to_list(500)
+    db_queries += 1
+    p2_by_site = {r["_id"]: r for r in p2_agg}
+
+    # 3e. BG Charges (site-tagged)
+    bg_match = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        bg_match["site_id"] = {"$in": active_site_ids}
+
+    bg_agg = await db.bg_expenses.aggregate([
+        {"$match": bg_match},
+        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
+    ]).to_list(500)
+    db_queries += 1
+    bg_by_site = {r["_id"]: r for r in bg_agg}
+
+    # ── Data #4: Transfer net — bulk aggregation ─────────────────────────
+    tr_match = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        tr_match["$or"] = [
+            {"source_site_id": {"$in": active_site_ids}},
+            {"destination_site_id": {"$in": active_site_ids}},
+        ]
+
+    all_transfers = await db.site_transfers_v2.find(
+        tr_match, {"_id": 0, "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}
+    ).to_list(5000)
+    db_queries += 1
+
+    transfer_sent = defaultdict(float)
+    transfer_recv = defaultdict(float)
+    transfer_count = defaultdict(int)
+    for t in all_transfers:
+        val = t.get("total_amount", 0)
+        src = t.get("source_site_id", "")
+        dst = t.get("destination_site_id", "")
+        if not active_site_ids or src in active_site_ids:
+            transfer_sent[src] += val
+            transfer_count[src] += 1
+        if not active_site_ids or dst in active_site_ids:
+            transfer_recv[dst] += val
+            transfer_count[dst] += 1
+
+    # ── Data #6 & #7: Govt Receipts — bulk aggregation ───────────────────
+    rec_match = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        rec_match["site_id"] = {"$in": active_site_ids}
+
+    rec_agg = await db.govt_receipts.aggregate([
+        {"$match": rec_match},
+        {"$group": {
+            "_id": "$site_id",
+            "gross_received": {"$sum": "$gross_amount"},
+            "cheque_received": {"$sum": "$net_amount"},
+            "count": {"$sum": 1},
+        }}
+    ]).to_list(500)
+    db_queries += 1
+    rec_by_site = {r["_id"]: r for r in rec_agg}
+
+    # ── Data #8: Other Income — bulk aggregation ─────────────────────────
+    oi_match = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        oi_match["site_id"] = {"$in": active_site_ids}
+
+    oi_agg = await db.other_income.aggregate([
+        {"$match": oi_match},
+        {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}}
+    ]).to_list(500)
+    db_queries += 1
+    oi_by_site = {r["_id"]: r for r in oi_agg}
+
+    # ── Assemble per-site rows ───────────────────────────────────────────
+    sites_result = []
+    company_totals = defaultdict(float)
+    company_totals["active_sites"] = len(target_sites)
+
+    for site in sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x["name"])):
+        sid = site["id"]
+
+        # Data #1
+        s_bills = round(bills_by_site.get(sid, {}).get("total_bill_value", 0), 2)
+        s_bills_count = bills_by_site.get(sid, {}).get("count", 0)
+
+        # Data #2
+        s_nsc = round(pays_by_site.get(sid, {}).get("non_supplier_cost", 0), 2)
+        s_nsc_count = pays_by_site.get(sid, {}).get("count", 0)
+
+        # Data #3: Other Cost = DK + Salary + Wallet + P2 + BG (site-tagged)
+        s_dk = dk_by_site.get(sid, {}).get("total", 0)
+        s_sal = salary_by_site.get(sid, 0)
+        s_roz = roz_by_site.get(sid, 0)
+        s_p2 = p2_by_site.get(sid, {}).get("total", 0)
+        s_bg = bg_by_site.get(sid, {}).get("total", 0)
+        s_other_cost = round(s_dk + s_sal + s_roz + s_p2 + s_bg, 2)
+        s_other_count = (
+            dk_by_site.get(sid, {}).get("count", 0)
+            + salary_count_by_site.get(sid, 0)
+            + roz_count_by_site.get(sid, 0)
+            + p2_by_site.get(sid, {}).get("count", 0)
+            + bg_by_site.get(sid, {}).get("count", 0)
+        )
+
+        # Data #4
+        s_sent = round(transfer_sent.get(sid, 0), 2)
+        s_recv = round(transfer_recv.get(sid, 0), 2)
+        s_transfer_net = round(s_sent - s_recv, 2)
+        s_transfer_count = transfer_count.get(sid, 0)
+
+        # Data #5
+        s_total_cost = round(s_nsc + s_other_cost, 2)
+
+        # Data #6 & #7
+        s_gross = round(rec_by_site.get(sid, {}).get("gross_received", 0), 2)
+        s_cheque = round(rec_by_site.get(sid, {}).get("cheque_received", 0), 2)
+        s_rec_count = rec_by_site.get(sid, {}).get("count", 0)
+
+        # Data #8
+        s_income = round(oi_by_site.get(sid, {}).get("total", 0), 2)
+
+        # Data #10
+        s_total_expense = round(s_bills + s_total_cost, 2)
+
+        # Data #9: Status
+        if s_transfer_net >= 0:
+            s_status = round((s_cheque + s_income + s_transfer_net) - s_total_expense, 2)
+        else:
+            s_status = round((s_cheque + s_income) - (s_total_expense + abs(s_transfer_net)), 2)
+
+        row = {
+            "site_id": sid,
+            "site_name": site["name"],
+            "total_bill_value": s_bills,
+            "non_supplier_cost": s_nsc,
+            "other_cost": s_other_cost,
+            "transfer_net_effect": s_transfer_net,
+            "total_cost": s_total_cost,
+            "total_expense": s_total_expense,
+            "gross_received": s_gross,
+            "cheque_received": s_cheque,
+            "income_from_source": s_income,
+            "status_value": s_status,
+            "counts": {
+                "bills": s_bills_count,
+                "payments": s_nsc_count,
+                "other_cost_entries": s_other_count,
+                "govt_receipts": s_rec_count,
+                "transfers": s_transfer_count,
+            },
+        }
+        sites_result.append(row)
+
+        # Accumulate company totals
+        for k in ["total_bill_value", "non_supplier_cost", "other_cost",
+                   "transfer_net_effect", "total_cost", "total_expense",
+                   "gross_received", "cheque_received", "income_from_source",
+                   "status_value"]:
+            company_totals[k] += row[k]
+
+    # Round company totals
+    for k in company_totals:
+        if k != "active_sites":
+            company_totals[k] = round(company_totals[k], 2)
+
+    elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+    return {
+        "version": "widget1_site_summary_v2",
+        "filters": {
+            "site_id": site_id,
+            "from_date": df,
+            "to_date": dt,
+            "party_type": party_type,
+        },
+        "company_totals": dict(company_totals),
+        "sites": sites_result,
+        "meta": {
+            "computed_at": datetime.now(timezone.utc).isoformat(),
+            "perf": {"time_ms": elapsed_ms, "db_queries": db_queries},
+        },
+    }
