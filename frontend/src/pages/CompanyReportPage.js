@@ -2113,17 +2113,19 @@ const CompanyReportPage = () => {
         />
       )}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
-        {/* CS5-S4: Spec Governance Debug Panel (only with ?debugSpec=1) */}
+        {/* CS5-S4: Spec Governance Debug Panel (lazy, only with ?debugSpec=1) */}
         {debugSpec && (
-          <DebugSpecPanel
-            enabled={debugSpec}
-            tenantKey={tenantKey}
-            effectiveSpec={effectiveSpec}
-            effectiveSource={effectiveSource}
-            expected={{ specVersion: EXPECTED_SPEC_VERSION, baseSpecHash: EXPECTED_BASE_SPEC_HASH }}
-            received={receivedMeta}
-            nowIso={() => new Date().toISOString()}
-          />
+          <Suspense fallback={null}>
+            <LazyDebugSpecPanel
+              enabled={debugSpec}
+              tenantKey={tenantKey}
+              effectiveSpec={effectiveSpec}
+              effectiveSource={effectiveSource}
+              expected={{ specVersion: EXPECTED_SPEC_VERSION, baseSpecHash: EXPECTED_BASE_SPEC_HASH }}
+              received={receivedMeta}
+              nowIso={() => new Date().toISOString()}
+            />
+          </Suspense>
         )}
         {/* CS5-S4: Spec Coverage Guard Panel (with ?debugCoverage=1 or ?debugSpec=1) */}
         {debugCoverage && coverageReport && <CoverageGuardPanel report={coverageReport} tenantKey={tenantKey} effectiveSource={effectiveSource} registryDebug={registryDebug} />}
