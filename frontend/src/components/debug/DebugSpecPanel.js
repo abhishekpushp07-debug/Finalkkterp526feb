@@ -170,35 +170,45 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
   if (!enabled) return null;
 
   const handleValidate = async () => {
-    let parsed;
-    try { parsed = JSON.parse(simText); } catch (e) {
-      setSimResult({ phase: 'parse', ok: false, error: e.message });
-      return;
+    try {
+      let parsed;
+      try { parsed = JSON.parse(simText); } catch (e) {
+        setSimResult({ phase: 'parse', ok: false, error: e.message });
+        return;
+      }
+      const v = validateSpecShape(parsed);
+      if (!v.ok) {
+        setSimResult({ phase: 'validate', ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } });
+        return;
+      }
+      const simHash = await computeHash(parsed);
+      setSimResult({ phase: 'validated', ok: true, simVersion: parsed.spec_version, simHash, classification: null, diff: null });
+    } catch (err) {
+      console.error('[DebugSpecPanel] handleValidate error:', err);
+      setSimResult({ phase: 'parse', ok: false, error: String(err) });
     }
-    const v = validateSpecShape(parsed);
-    if (!v.ok) {
-      setSimResult({ phase: 'validate', ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } });
-      return;
-    }
-    const simHash = await computeHash(parsed);
-    setSimResult({ phase: 'validated', ok: true, simVersion: parsed.spec_version, simHash, classification: null, diff: null });
   };
 
   const handleDiff = async () => {
-    let parsed;
-    try { parsed = JSON.parse(simText); } catch (e) {
-      setSimResult({ phase: 'parse', ok: false, error: e.message });
-      return;
+    try {
+      let parsed;
+      try { parsed = JSON.parse(simText); } catch (e) {
+        setSimResult({ phase: 'parse', ok: false, error: e.message });
+        return;
+      }
+      const v = validateSpecShape(parsed);
+      if (!v.ok) {
+        setSimResult({ phase: 'validate', ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } });
+        return;
+      }
+      const simHash = await computeHash(parsed);
+      const d = diffSpec(effectiveSpec, parsed);
+      const cl = classifyChange(d, effectiveSpec, parsed);
+      setSimResult({ phase: 'diff', ok: true, simVersion: parsed.spec_version, simHash, diff: d, classification: cl });
+    } catch (err) {
+      console.error('[DebugSpecPanel] handleDiff error:', err);
+      setSimResult({ phase: 'parse', ok: false, error: String(err) });
     }
-    const v = validateSpecShape(parsed);
-    if (!v.ok) {
-      setSimResult({ phase: 'validate', ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } });
-      return;
-    }
-    const simHash = await computeHash(parsed);
-    const d = diffSpec(effectiveSpec, parsed);
-    const cl = classifyChange(d, effectiveSpec, parsed);
-    setSimResult({ phase: 'diff', ok: true, simVersion: parsed.spec_version, simHash, diff: d, classification: cl });
   };
 
   const handleClear = () => { setSimText(''); setSimResult(null); };
