@@ -1,0 +1,221 @@
+diff --git a/backend/feature_flags.py b/backend/feature_flags.py
+index 1d5bf18e..cd33b60c 100644
+--- a/backend/feature_flags.py
++++ b/backend/feature_flags.py
+@@ -69,6 +69,7 @@ FLAG_REGISTRY: dict = {
+     # ── Dashboard Widgets (Feb 2026) ─────────────────────────────────────────
+     "FF_DASH_WIDGET1_V2":                 ("DISABLED", "Widget-1 Site Summary v2: new /api/dashboard/company-report/widget1_site_summary_v2 endpoint. Rollback = disable flag.", "2026-02-28"),
+     "FF_DASH_SUMMARY_V1":                 ("ENABLED", "Summary Card v1: /api/dashboard/company-report/summary_v1 — canonical Part-B wrapper. Rollback = disable flag.", "2026-02-28"),
++    "FF_DASH_CURRENT_STATUS_V1":           ("ENABLED", "Alias for Part-B Summary: GET /api/dashboard/company-report/current_status_v1. Rollback=disable flag.", "2026-02-28"),
+ 
+     # ── Future flags (template) ──────────────────────────────────────────────
+     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
+diff --git a/frontend/src/pages/CompanyReportPage.js b/frontend/src/pages/CompanyReportPage.js
+index 1982a809..9469ca60 100644
+--- a/frontend/src/pages/CompanyReportPage.js
++++ b/frontend/src/pages/CompanyReportPage.js
+@@ -16,6 +16,10 @@ const API = process.env.REACT_APP_BACKEND_URL;
+ const api = axios.create({ baseURL: API });
+ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+ 
++// ── Endpoints: Current Status (alias for summary_v1) ──
++const CURRENT_STATUS_ENDPOINT = '/api/dashboard/company-report/current_status_v1';
++const FALLBACK_ENDPOINT = '/api/dashboard/company-report/summary_v1';
++
+ // ── Card palette: light vibrant backgrounds + matching accent/shadow colours ──
+ const KPI_PALETTE = [
+   { bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7)', accent: '#16a34a', shadow: '34,197,94'  },  // emerald
+@@ -1567,15 +1571,41 @@ const CompanyReportPage = () => {
+     { value: 'staff', label: 'Staff' },
+   ];
+ 
+-  const fetchData = useCallback((siteIds = filterSites, from = filterFrom, to = filterTo, partyTypes = filterPartyTypes) => {
++  const fetchData = useCallback(async (siteIds = filterSites, from = filterFrom, to = filterTo, partyTypes = filterPartyTypes) => {
+     setLoading(true);
+-    const params = {};
+-    if (siteIds.length) params.site_ids = siteIds.join(',');
+-    if (from) params.date_from = from;
+-    if (to)   params.date_to   = to;
+-    if (partyTypes.length) params.party_types = partyTypes.join(',');
+-    api.get('/api/simple-reports/company/detailed-analysis', { params })
+-      .then(r => setData(r.data)).catch(() => toast.error('Failed to load report')).finally(() => setLoading(false));
++    const csParams = { site_id: siteIds.length === 1 ? siteIds[0] : 'all' };
++    if (from) csParams.from_date = from;
++    if (to) csParams.to_date = to;
++    if (partyTypes.length === 1) csParams.party_type = partyTypes[0];
++
++    let d = null;
++    // Primary: current_status_v1
++    try {
++      const res = await api.get(CURRENT_STATUS_ENDPOINT, { params: csParams });
++      if (!res.data.error) d = res.data;
++    } catch { /* primary failed */ }
++    // Fallback: summary_v1
++    if (!d) {
++      try {
++        const res = await api.get(FALLBACK_ENDPOINT, { params: csParams });
++        if (!res.data.error) d = res.data;
++      } catch { /* fallback failed */ }
++    }
++
++    if (d) {
++      setData({
++        grand_totals: d.company_totals || {},
++        site_table: (d.site_table || []).map((s, i) => ({ ...s, sl_no: s.sl_no || i + 1 })),
++        period: { from: d.filters?.from_date || from, to: d.filters?.to_date || to },
++        kpis: [],
++        drilldown_fields: d.drilldown_fields || [],
++        drilldown_base: d.drilldown_base || '',
++      });
++    } else {
++      toast.error('Unable to load. Try again.');
++      setData(null);
++    }
++    setLoading(false);
+   }, [filterSites, filterFrom, filterTo, filterPartyTypes]);
+ 
+   const DATE_PRESETS = [
+@@ -1586,6 +1616,13 @@ const CompanyReportPage = () => {
+ 
+   useEffect(() => { fetchData([], '', '', []); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+ 
++  // Auto-show Part-B in Current Status mode (no Part-A kpis available)
++  useEffect(() => {
++    if (data && (!data.kpis || data.kpis.length === 0) && data.site_table?.length > 0) {
++      setShowSiteSummary(true);
++    }
++  }, [data]);
++
+   const exportCSV = () => {
+     if (!data) return;
+     const headers = ['#','Site','Bill Value','Payments','Other Cost','Transfer Net','Total Cost','Gross Recv','Income Src','Cheque','Retention','Status'];
+@@ -1594,14 +1631,17 @@ const CompanyReportPage = () => {
+       const inc=(s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0),exp=tc+(tn<0?Math.abs(tn):0);
+       return [s.sl_no,s.site_name,s.total_bill_value,s.non_supplier_cost,s.other_cost,tn,tc,s.gross_received,s.income_from_source,s.cheque_received,s.retention_money||0,inc-exp];
+     });
+-    let csv = 'Company Report\n\nPart A\nNo,Label,Value\n';
+-    csv += data.kpis.map(k=>[`#${k.no}`,k.label,k.value].join(',')).join('\n');
++    let csv = 'Current Status\n';
++    if ((data.kpis || []).length > 0) {
++      csv += '\nPart A\nNo,Label,Value\n';
++      csv += data.kpis.map(k=>[`#${k.no}`,k.label,k.value].join(',')).join('\n');
++    }
+     csv += '\n\nPart B\n'+headers.join(',')+'\n'+rows.map(r=>r.join(',')).join('\n');
+     const gt=data.grand_totals||{},gtn2=gt.transfer_net_effect||0,gtc2=(gt.non_supplier_cost||0)+(gt.other_cost||0);
+     const gI=(gt.cheque_received||0)+(gt.income_from_source||0)+(gtn2>0?gtn2:0),gE=gtc2+(gtn2<0?Math.abs(gtn2):0);
+     csv+=`\n,GRAND TOTAL,${gt.total_bill_value||0},${gt.non_supplier_cost||0},${gt.other_cost||0},${gtn2},${gtc2},${gt.gross_received||0},${gt.income_from_source||0},${gt.cheque_received||0},${gt.retention_money||0},${gI-gE}`;
+     const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+-    a.href=url;a.download=`Company_Report_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
++    a.href=url;a.download=`Current_Status_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
+     toast.success('Exported');
+   };
+ 
+@@ -1663,7 +1703,7 @@ const CompanyReportPage = () => {
+       </div>`;
+     }).join('');
+ 
+-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Company Report — ${companyName}</title>
++    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Current Status — ${companyName}</title>
+     <style>
+       *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+       body{font-family:-apple-system,BlinkMacSystemFont,'Inter',Arial,sans-serif;margin:0;padding:0;background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%);min-height:100vh}
+@@ -1691,8 +1731,8 @@ const CompanyReportPage = () => {
+           </div>
+           <div>
+             <p style="font-size:10px;color:#0d9488;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 2px">${companyName}</p>
+-            <h1>Company Report</h1>
+-            <p class="meta">40-Point Analysis · Site Summary · ${data.period?.from} → ${data.period?.to}</p>
++            <h1>Current Status</h1>
++            <p class="meta">Site Summary · ${data.period?.from} → ${data.period?.to}</p>
+           </div>
+         </div>
+         <div class="summary">
+@@ -1702,8 +1742,8 @@ const CompanyReportPage = () => {
+           <div class="sum-box" style="background:rgba(2,132,199,0.06);border:1px solid rgba(2,132,199,0.15)"><p class="sum-label">Active Sites</p><p class="sum-val" style="color:#0284c7">${data.site_table?.length||0}</p></div>
+         </div>
+       </div>
+-      <p class="section-title">Part A · 40-Point Analysis</p>
+-      <div class="kpi-grid">${kpiHtml}</div>
++      ${(data.kpis || []).length > 0 ? `<p class="section-title">Part A · 40-Point Analysis</p>
++      <div class="kpi-grid">${kpiHtml}</div>` : ''}
+       <p class="section-title">Part B · Site Summary</p>
+       <div class="site-list">${siteHtml}</div>
+       <p style="text-align:center;font-size:9px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.15em;margin-top:24px">${companyName} · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · Site Pe</p>
+@@ -1889,8 +1929,8 @@ const CompanyReportPage = () => {
+                     <Building2 style={{ width: 11, height: 11, color: '#0d9488' }} />
+                     <span style={{ fontSize: 10, fontWeight: 700, color: '#0d9488', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{companyName}</span>
+                   </div>
+-                  <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>Company Report</h1>
+-                  <p style={{ fontSize: 10, color: '#94a3b8', marginTop: 3 }}>40-Point Analysis · Site Summary</p>
++                  <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>Current Status</h1>
++                  <p style={{ fontSize: 10, color: '#94a3b8', marginTop: 3 }}>Site Summary · Drilldown</p>
+                 </div>
+               </div>
+ 
+@@ -1983,6 +2023,7 @@ const CompanyReportPage = () => {
+         </FloatCard>
+ 
+         {/* ═══ PART A — 40-Point KPI CARDS ════════════════════════════ */}
++        {kpis.length > 0 && (
+         <div>
+           <Label text="Part A · 40-Point Analysis" />
+ 
+@@ -2048,6 +2089,7 @@ const CompanyReportPage = () => {
+             </FloatCard>
+           )}
+         </div>
++        )}
+ 
+         {/* ═══ PART B — Site Summary Button ═══════════════════════════════════ */}
+         {data.site_table?.length > 0 && (
+@@ -2080,7 +2122,7 @@ const CompanyReportPage = () => {
+                 </div>
+                 <div style={{ textAlign: 'left' }}>
+                   <p style={{ fontSize: 16, fontWeight: 900, color: '#fff', margin: 0 }}>
+-                    Part B · Site Summary
++                    {kpis.length > 0 ? 'Part B · Site Summary' : 'Current Status · Detailed View'}
+                   </p>
+                   <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', margin: '4px 0 0' }}>
+                     {data.site_table.length} Sites · Grand Total · Drilldown
+@@ -2122,7 +2164,7 @@ const CompanyReportPage = () => {
+                 display: 'flex', alignItems: 'flex-end',
+                 animation: 'fadeIn 0.2s ease',
+               }}
+-              onClick={() => setShowSiteSummary(false)}
++              onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}
+             >
+               <style>{`
+                 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@@ -2161,7 +2203,7 @@ const CompanyReportPage = () => {
+                       </div>
+                       <div>
+                         <p style={{ fontSize: 18, fontWeight: 900, color: '#fff', margin: 0 }}>
+-                          Part B · Site Summary
++                          {kpis.length > 0 ? 'Part B · Site Summary' : 'Current Status · Site Summary'}
+                         </p>
+                         <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', margin: '4px 0 0' }}>
+                           {companyName} · {data.site_table.length} Sites · {data.period?.from} → {data.period?.to}
+@@ -2169,7 +2211,7 @@ const CompanyReportPage = () => {
+                       </div>
+                     </div>
+                     <button
+-                      onClick={() => setShowSiteSummary(false)}
++                      onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}
+                       style={{
+                         width: 40, height: 40, borderRadius: 10,
+                         background: 'rgba(255,255,255,0.15)',
+diff --git a/frontend/src/pages/DashboardPage.js b/frontend/src/pages/DashboardPage.js
+index ad45e21f..f92bcee5 100644
+--- a/frontend/src/pages/DashboardPage.js
++++ b/frontend/src/pages/DashboardPage.js
+@@ -319,8 +319,8 @@ const DashboardPage = () => {
+                 sub={null} pal={PALETTE[2]} onClick={() => navigate('/other-expenses')} testId="kpi-expenses" />
+               <KpiCard icon={Landmark} value={formatCurrency(stats?.receipts?.total_amount||0)} label="Govt Receipts"
+                 sub={null} pal={PALETTE[1]} onClick={() => navigate('/receipts')} testId="kpi-receipts" />
+-              <KpiCard icon={BarChart3} value="40" label="Company Report"
+-                sub="40-Point Analysis" pal={PALETTE[0]} onClick={() => navigate('/company-report')} testId="kpi-company-report" />
++              <KpiCard icon={BarChart3} value="40" label="Current Status"
++                sub="Site Summary · Drilldown" pal={PALETTE[0]} onClick={() => navigate('/company-report')} testId="kpi-company-report" />
+             </div>
+           </>
+         )}
