@@ -8,7 +8,8 @@ from feature_flags import flag_enabled
 from datetime import datetime, timezone
 from typing import Optional
 from collections import defaultdict
-import time, logging
+import time
+import logging
 
 router = APIRouter(prefix="/api/dashboard/company-report", tags=["dashboard-widgets"])
 logger = logging.getLogger("dashboard_widgets")
