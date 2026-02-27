@@ -612,6 +612,33 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
               </div>
             )}
           </div>
+
+          {/* F) CS5-S6: Shadow Compare Mode */}
+          <div style={S.section} data-testid="shadow-compare-section">
+            <p style={S.sectionTitle}>F. Shadow Compare — Render Diff (CS5-S6)</p>
+            {/* Identity: prove same data used */}
+            <div style={{ background: '#0f172a', borderRadius: 6, padding: '6px 8px', marginBottom: 8, border: '1px solid #334155' }}>
+              <Row label="Tenant" value={tenantKey || 'n/a'} />
+              <Row label="Spec A (effective)" value={`${effectiveSource} · ${effectiveSpec?.spec_version || effectiveSpec?.card?.title || 'local'}`} />
+              <Row label="Response Version" value={responseIdentity?.version || 'n/a'} />
+              <Row label="Response time_ms" value={responseIdentity?.meta?.perf?.time_ms ?? 'n/a'} />
+              <Row label="Response db_queries" value={responseIdentity?.meta?.perf?.db_queries ?? 'n/a'} />
+              {responseIdentity?.filters && <Row label="Filters Echo" value={JSON.stringify(responseIdentity.filters).slice(0, 60)} />}
+            </div>
+            <textarea
+              style={{ ...S.textarea, minHeight: 80 }}
+              value={shadowSpecB}
+              onChange={e => setShadowSpecB(e.target.value)}
+              placeholder={'Paste proposed Spec B JSON...\n(same schema as registry spec)'}
+              data-testid="shadow-spec-b-textarea"
+            />
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button style={S.btn('#0d9488')} onClick={handleShadowDiff} data-testid="shadow-diff-btn">Build Shadow Diff</button>
+              <button style={S.btn('#64748b')} onClick={() => { setShadowSpecB(''); setShadowResult(null); }}>Clear</button>
+            </div>
+            {shadowResult && !shadowResult.ok && <p style={{ color: '#f87171', fontSize: 10, marginTop: 6 }}>{shadowResult.error}</p>}
+            {shadowResult?.ok && <ShadowDiffReport result={shadowResult} />}
+          </div>
         </div>
       )}
     </div>
