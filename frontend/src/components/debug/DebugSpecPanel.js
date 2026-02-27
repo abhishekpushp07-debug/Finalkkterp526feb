@@ -325,7 +325,7 @@ const Row = ({ label, value, valueColor }) => (
   </div>
 );
 
-export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effectiveSource, expected, received, nowIso }) {
+export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effectiveSource, expected, received, nowIso, responseIdentity }) {
   const [open, setOpen] = useState(true);
   const [simText, setSimText] = useState('');
   const [simResult, setSimResult] = useState(null);
@@ -340,6 +340,10 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
   const [crGenerated, setCrGenerated] = useState(null);
   const [crPasteText, setCrPasteText] = useState('');
   const [crPasteResult, setCrPasteResult] = useState(null);
+
+  // CS5-S6: Shadow Compare state
+  const [shadowSpecB, setShadowSpecB] = useState('');
+  const [shadowResult, setShadowResult] = useState(null);
 
   // Compute effective hash on mount
   React.useEffect(() => {
