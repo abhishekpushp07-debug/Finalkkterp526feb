@@ -273,6 +273,16 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
   const [simResult, setSimResult] = useState(null);
   const [effHash, setEffHash] = useState(null);
 
+  // CS5-S5: ChangeRequest state
+  const [crAction, setCrAction] = useState('add');
+  const [crFieldKey, setCrFieldKey] = useState('');
+  const [crSection, setCrSection] = useState('company_totals');
+  const [crReason, setCrReason] = useState('');
+  const [crBump, setCrBump] = useState('none');
+  const [crGenerated, setCrGenerated] = useState(null);
+  const [crPasteText, setCrPasteText] = useState('');
+  const [crPasteResult, setCrPasteResult] = useState(null);
+
   // Compute effective hash on mount
   React.useEffect(() => {
     if (effectiveSpec) computeHash(effectiveSpec).then(setEffHash);
