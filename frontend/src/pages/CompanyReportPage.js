@@ -1616,6 +1616,13 @@ const CompanyReportPage = () => {
 
   useEffect(() => { fetchData([], '', '', []); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto-show Part-B in Current Status mode (no Part-A kpis available)
+  useEffect(() => {
+    if (data && (!data.kpis || data.kpis.length === 0) && data.site_table?.length > 0) {
+      setShowSiteSummary(true);
+    }
+  }, [data]);
+
   const exportCSV = () => {
     if (!data) return;
     const headers = ['#','Site','Bill Value','Payments','Other Cost','Transfer Net','Total Cost','Gross Recv','Income Src','Cheque','Retention','Status'];
@@ -1919,8 +1926,8 @@ const CompanyReportPage = () => {
                     <Building2 style={{ width: 11, height: 11, color: '#0d9488' }} />
                     <span style={{ fontSize: 10, fontWeight: 700, color: '#0d9488', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{companyName}</span>
                   </div>
-                  <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>Company Report</h1>
-                  <p style={{ fontSize: 10, color: '#94a3b8', marginTop: 3 }}>40-Point Analysis · Site Summary</p>
+                  <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>Current Status</h1>
+                  <p style={{ fontSize: 10, color: '#94a3b8', marginTop: 3 }}>Site Summary · Drilldown</p>
                 </div>
               </div>
 
