@@ -57,6 +57,8 @@ If ANY of these fields differ between the two endpoints for the same
 auth + same query params, this is a **data parity failure** and must
 be investigated immediately.
 
+**ENFORCEMENT RULE: If any non-meta field diverges → immediate FAIL + rollback (set FF_DASH_CURRENT_STATUS_V1=DISABLED).**
+
 ## Verification Method
 1. Fetch both endpoints with same token + same params
 2. Deep copy both responses

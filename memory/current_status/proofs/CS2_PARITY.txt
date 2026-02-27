@@ -54,6 +54,7 @@ NORMALIZATION SCRIPT
 import json, copy
 
 def normalize(raw):
+    """Remove version + meta, sort site_table by site_id, normalize numeric types."""
     d = copy.deepcopy(raw)
     d.pop("version", None)
     d.pop("meta", None)
@@ -70,6 +71,9 @@ def normalize(raw):
                     row[k] = float(v)
     return d
 ```
+
+Script SHA-256: `0a5d5f5384c466f40697da8470806a6060cee207541f827113230a6af11aafa5`
+Reproduced via: `sha256sum /tmp/cs2_norm_script.py`
 
 ========================================================================
 INPUT 1: site_id=all, from_date=2025-04-01, to_date=2026-02-27
