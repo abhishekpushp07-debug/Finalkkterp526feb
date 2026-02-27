@@ -1,6 +1,6 @@
 # S9F Stage-6 Regression — app-api
-Date: 2026-02-26T22:05:07
-Result: 26/26 PASS
+Date: 2026-02-27T03:46:45
+Result: 29/29 PASS
 
   [PASS] /api/health → 200 (expected 200)
   [PASS] /api/livez → 200 (expected 200)
@@ -28,3 +28,6 @@ Result: 26/26 PASS
   [PASS] /api/seed/status → 403 (expected 403)
   [PASS] /api/ceo/overview → 403 (expected 403)
   [PASS] /api/cache/stats → 200 (expected 200)
+  [PASS] /api/report/company/v1/summary?from=2026-01-01&to=2026-03-01 → 200 (expected 200)
+  [PASS] /api/report/company/v1/section/cost_breakup?from=2026-01-01&to=2026-03-01 → 200 (expected 200)
+  [PASS] /api/report/company/v1/section/expense_analysis?from=2026-01-01&to=2026-03-01 → 200 (expected 200)
