@@ -81,19 +81,21 @@ Analysis:
 RESULT: PASS (security headers compliant)
 
 ========================================================================
-TEST 6: PARITY CHECK — summary_v1 vs current_status_v1 (same data)
+TEST 6: PARITY CHECK — summary_v1 vs current_status_v1
 ========================================================================
 Automated comparison of both endpoints with same auth + same filters:
 
-  company_totals: MATCH
-  site_table: MATCH
-  drilldown_fields: MATCH
-  drilldown_base: MATCH
-  filters: MATCH
+  company_totals: MATCH (normalized, identical)
+  site_table: MATCH (normalized, identical)
+  drilldown_fields: MATCH (normalized, identical)
+  drilldown_base: MATCH (normalized, identical)
+  filters: MATCH (normalized, identical)
   version_differs: EXPECTED (summary_v1 vs current_status_v1)
-  meta.alias_of: PRESENT (only in current_status_v1)
+  meta.alias_of: PRESENT (only in current_status_v1, additive)
 
-VERDICT: PASS — byte-identical data, only version label differs
+VERDICT: PASS — Normalized parity (version/meta excluded) = empty diff.
+  Expected minimal diff: version string + meta.alias_of only.
+  See CS2_PARITY.txt for full normalized proof.
 
 ========================================================================
 SUMMARY — CS1 PASS GATE
@@ -104,7 +106,7 @@ SUMMARY — CS1 PASS GATE
 | Flag OFF returns error + version        | PASS   |
 | Flag ON returns full schema             | PASS   |
 | summary_v1 untouched + still works      | PASS   |
-| Parity: identical data between both     | PASS   |
+| Normalized parity (version/meta excluded) = empty diff | PASS |
 | Cache-Control: no-store (no public)     | PASS   |
 | Vary: Authorization + X-Client          | PASS   |
 | No formula change (compute_partb_site_table untouched) | PASS |
