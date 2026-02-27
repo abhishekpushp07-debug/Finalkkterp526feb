@@ -74,7 +74,6 @@ RESULT: PASS
 ========================================================================
 TEST 5: Regression — summary_v1 & current_status_v1 unchanged
 ========================================================================
-
 summary_v1 response:
   version: summary_v1
   company_totals.active_sites: 3
