@@ -1,0 +1,324 @@
+import React, { useState, useCallback } from 'react';
+
+// ═══════════════════════════════════════════════════════════════════
+// CS5-S4 — Debug Spec Preview Panel (Simulation + Breakage Guard)
+// Visible ONLY with ?debugSpec=1. No production impact. No deps.
+// ═══════════════════════════════════════════════════════════════════
+
+// ── A) Canonical JSON stringify (stable, recursive key sort) ──
+function stableStringify(obj) {
+  if (obj === null || obj === undefined) return JSON.stringify(obj);
+  if (typeof obj !== 'object') return JSON.stringify(obj);
+  if (Array.isArray(obj)) return '[' + obj.map(stableStringify).join(',') + ']';
+  const keys = Object.keys(obj).sort();
+  return '{' + keys.map(k => JSON.stringify(k) + ':' + stableStringify(obj[k])).join(',') + '}';
+}
+
+// ── B) SHA-256 hash (WebCrypto, no deps) ──
+async function sha256Hex(str) {
+  const enc = new TextEncoder().encode(str);
+  const buf = await crypto.subtle.digest('SHA-256', enc);
+  return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function computeHash(obj) {
+  const raw = stableStringify(obj);
+  return sha256Hex(raw);
+}
+
+// ── C) Spec validator ──
+function validateSpecShape(spec) {
+  const errors = [];
+  if (!spec || typeof spec !== 'object') return { ok: false, errors: ['Spec is not an object'] };
+  if (typeof spec.spec_version !== 'string') errors.push('Missing or non-string spec_version');
+  if (!spec.card || typeof spec.card !== 'object') errors.push('Missing card object');
+  else if (typeof spec.card.title !== 'string') errors.push('card.title must be a string');
+  if (!Array.isArray(spec.fields) && (typeof spec.fields !== 'object' || spec.fields === null))
+    errors.push('fields must be an array or object');
+  if (!Array.isArray(spec.sections) || spec.sections.length < 1) errors.push('sections must be a non-empty array');
+  return { ok: errors.length === 0, errors };
+}
+
+// ── D) Extract field keys from spec.fields ──
+function extractFieldKeys(fields) {
+  if (!fields) return [];
+  if (Array.isArray(fields)) return fields.map(f => f?.key).filter(Boolean);
+  if (typeof fields === 'object') return Object.keys(fields);
+  return [];
+}
+
+function extractDrilldownKeys(fields) {
+  if (!Array.isArray(fields)) return [];
+  return fields.map(f => f?.drilldown_key).filter(Boolean);
+}
+
+function extractSectionKeys(sections) {
+  if (!Array.isArray(sections)) return [];
+  return sections.map(s => s?.id).filter(Boolean);
+}
+
+// ── D) Diff engine (strict) ──
+function flattenPaths(obj, prefix = '') {
+  const result = {};
+  if (obj === null || obj === undefined || typeof obj !== 'object') {
+    result[prefix || '.'] = obj;
+    return result;
+  }
+  if (Array.isArray(obj)) {
+    obj.forEach((item, i) => Object.assign(result, flattenPaths(item, `${prefix}[${i}]`)));
+    if (obj.length === 0) result[prefix || '.'] = [];
+    return result;
+  }
+  const keys = Object.keys(obj).sort();
+  if (keys.length === 0) result[prefix || '.'] = {};
+  keys.forEach(k => Object.assign(result, flattenPaths(obj[k], prefix ? `${prefix}.${k}` : k)));
+  return result;
+}
+
+function diffSpec(oldSpec, newSpec) {
+  const oldFlat = flattenPaths(oldSpec);
+  const newFlat = flattenPaths(newSpec);
+  const allPaths = new Set([...Object.keys(oldFlat), ...Object.keys(newFlat)]);
+  const addedPaths = [], removedPaths = [], changedPaths = [];
+  for (const p of allPaths) {
+    const inOld = p in oldFlat, inNew = p in newFlat;
+    if (!inOld && inNew) addedPaths.push(p);
+    else if (inOld && !inNew) removedPaths.push(p);
+    else if (JSON.stringify(oldFlat[p]) !== JSON.stringify(newFlat[p]))
+      changedPaths.push({ path: p, oldValue: oldFlat[p], newValue: newFlat[p] });
+  }
+  const oldFieldKeys = new Set(extractFieldKeys(oldSpec?.fields));
+  const newFieldKeys = new Set(extractFieldKeys(newSpec?.fields));
+  const addedFields = [...newFieldKeys].filter(k => !oldFieldKeys.has(k));
+  const removedFields = [...oldFieldKeys].filter(k => !newFieldKeys.has(k));
+  const oldDrill = new Set(extractDrilldownKeys(oldSpec?.fields));
+  const newDrill = new Set(extractDrilldownKeys(newSpec?.fields));
+  const addedDrilldownKeys = [...newDrill].filter(k => !oldDrill.has(k));
+  const removedDrilldownKeys = [...oldDrill].filter(k => !newDrill.has(k));
+  const renamedFieldsHeuristic = [];
+  if (removedFields.length > 0 && addedFields.length > 0) {
+    for (const rm of removedFields) {
+      for (const ad of addedFields) {
+        if (rm.length > 3 && ad.length > 3 && (rm.includes(ad.slice(0, 4)) || ad.includes(rm.slice(0, 4))))
+          renamedFieldsHeuristic.push({ from: rm, to: ad });
+      }
+    }
+  }
+  return { addedPaths, removedPaths, changedPaths, addedFields, removedFields, addedDrilldownKeys, removedDrilldownKeys, renamedFieldsHeuristic };
+}
+
+// ── E) Breakage classifier ──
+function classifyChange(diff, oldSpec, newSpec) {
+  const reasons = [];
+  if (diff.removedFields.length > 0)
+    reasons.push(`removedFields: ${diff.removedFields.join(', ')}`);
+  if (diff.removedDrilldownKeys.length > 0)
+    reasons.push(`removedDrilldownKeys: ${diff.removedDrilldownKeys.join(', ')}`);
+  const identityChanges = diff.changedPaths.filter(c =>
+    c.path.includes('.key') || c.path.includes('.id') || c.path === 'spec_version'
+  );
+  if (identityChanges.length > 0)
+    reasons.push(`identityChanges: ${identityChanges.map(c => c.path).join(', ')}`);
+  if (newSpec?.spec_version && oldSpec?.spec_version &&
+      newSpec.spec_version !== oldSpec.spec_version &&
+      stableStringify(newSpec) === stableStringify(oldSpec))
+    reasons.push('spec_version changed but content identical (inconsistent)');
+  if (reasons.length > 0) return { level: 'BREAKING', reasons };
+  if (diff.addedFields.length > 0 || diff.addedPaths.length > 0 || diff.changedPaths.length > 0)
+    return { level: 'SAFE', reasons: ['Only additions or non-identity changes'] };
+  return { level: 'SAFE', reasons: ['No changes detected'] };
+}
+
+// ── Styles ──
+const S = {
+  panel: { background: '#0f172a', borderRadius: 12, border: '1px solid #1e293b', overflow: 'hidden', fontFamily: 'ui-monospace, monospace', fontSize: 11 },
+  header: { padding: '10px 14px', background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', userSelect: 'none' },
+  title: { fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase' },
+  body: { padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 12 },
+  section: { background: '#1e293b', borderRadius: 8, padding: '10px 12px' },
+  sectionTitle: { fontSize: 9, fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 },
+  row: { display: 'flex', justifyContent: 'space-between', padding: '3px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' },
+  label: { color: '#64748b', fontSize: 10 },
+  value: { color: '#e2e8f0', fontSize: 10, fontWeight: 600, textAlign: 'right', maxWidth: '60%', wordBreak: 'break-all' },
+  textarea: { width: '100%', minHeight: 120, background: '#0f172a', border: '1px solid #334155', borderRadius: 6, color: '#e2e8f0', fontSize: 10, fontFamily: 'ui-monospace, monospace', padding: 8, resize: 'vertical', outline: 'none' },
+  btn: (c) => ({ padding: '5px 12px', borderRadius: 6, fontSize: 10, fontWeight: 700, cursor: 'pointer', border: `1px solid ${c}33`, background: `${c}18`, color: c }),
+  badge: (level) => {
+    const m = { SAFE: ['#059669', '#f0fdf4', '#bbf7d0'], BREAKING: ['#dc2626', '#fff1f2', '#fecaca'], INVALID: ['#d97706', '#fffbeb', '#fde68a'] };
+    const [txt, bg, bdr] = m[level] || m.INVALID;
+    return { display: 'inline-block', padding: '2px 10px', borderRadius: 12, fontSize: 10, fontWeight: 900, color: txt, background: bg, border: `1px solid ${bdr}`, letterSpacing: '0.06em' };
+  },
+};
+
+const Row = ({ label, value, valueColor }) => (
+  <div style={S.row}>
+    <span style={S.label}>{label}</span>
+    <span style={{ ...S.value, ...(valueColor ? { color: valueColor } : {}) }}>{value}</span>
+  </div>
+);
+
+export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effectiveSource, expected, received, nowIso }) {
+  const [open, setOpen] = useState(true);
+  const [simText, setSimText] = useState('');
+  const [simResult, setSimResult] = useState(null);
+  const [effHash, setEffHash] = useState(null);
+
+  // Compute effective hash on mount
+  React.useEffect(() => {
+    if (effectiveSpec) computeHash(effectiveSpec).then(setEffHash);
+  }, [effectiveSpec]);
+
+  if (!enabled) return null;
+
+  const handleValidate = async () => {
+    let parsed;
+    try { parsed = JSON.parse(simText); } catch (e) {
+      setSimResult({ phase: 'parse', ok: false, error: e.message });
+      return;
+    }
+    const v = validateSpecShape(parsed);
+    if (!v.ok) {
+      setSimResult({ phase: 'validate', ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } });
+      return;
+    }
+    const simHash = await computeHash(parsed);
+    setSimResult({ phase: 'validated', ok: true, simVersion: parsed.spec_version, simHash, classification: null, diff: null });
+  };
+
+  const handleDiff = async () => {
+    let parsed;
+    try { parsed = JSON.parse(simText); } catch (e) {
+      setSimResult({ phase: 'parse', ok: false, error: e.message });
+      return;
+    }
+    const v = validateSpecShape(parsed);
+    if (!v.ok) {
+      setSimResult({ phase: 'validate', ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } });
+      return;
+    }
+    const simHash = await computeHash(parsed);
+    const d = diffSpec(effectiveSpec, parsed);
+    const cl = classifyChange(d, effectiveSpec, parsed);
+    setSimResult({ phase: 'diff', ok: true, simVersion: parsed.spec_version, simHash, diff: d, classification: cl });
+  };
+
+  const handleClear = () => { setSimText(''); setSimResult(null); };
+
+  return (
+    <div style={S.panel} data-testid="debug-spec-panel">
+      {/* Header */}
+      <div style={S.header} onClick={() => setOpen(o => !o)}>
+        <span style={S.title}>CS5-S4 Spec Governance Panel</span>
+        <span style={{ color: '#475569', fontSize: 12 }}>{open ? '\u25BC' : '\u25B6'}</span>
+      </div>
+
+      {open && (
+        <div style={S.body}>
+          {/* A) Identity / Source */}
+          <div style={S.section}>
+            <p style={S.sectionTitle}>A. Identity / Source</p>
+            <Row label="Tenant" value={tenantKey || 'n/a'} />
+            <Row label="Effective Source" value={effectiveSource} valueColor={effectiveSource === 'REGISTRY' ? '#059669' : '#d97706'} />
+            <Row label="Spec Version" value={effectiveSpec?.spec_version || 'missing'} />
+            <Row label="Effective Hash" value={effHash ? effHash.slice(0, 32) + '...' : 'computing...'} />
+            <Row label="Expected Version" value={expected?.specVersion || 'n/a'} />
+            <Row label="Expected Hash" value={(expected?.baseSpecHash || '').slice(0, 32) + '...'} />
+            {received && (
+              <>
+                <Row label="Received Version" value={received.specVersion || 'n/a'} valueColor={received.specVersion === expected?.specVersion ? '#059669' : '#dc2626'} />
+                <Row label="Received Hash" value={(received.baseSpecHash || '').slice(0, 32) + '...'} valueColor={received.baseSpecHash === expected?.baseSpecHash ? '#059669' : '#dc2626'} />
+              </>
+            )}
+            <Row label="Timestamp" value={nowIso()} />
+          </div>
+
+          {/* B) Simulation Input */}
+          <div style={S.section}>
+            <p style={S.sectionTitle}>B. Simulation Input</p>
+            <textarea
+              style={S.textarea}
+              value={simText}
+              onChange={e => setSimText(e.target.value)}
+              placeholder={'Paste a proposed spec JSON here...\n{\n  "spec_version": "1.1.0",\n  "card": { ... },\n  "fields": [ ... ],\n  "sections": [ ... ]\n}'}
+              data-testid="debug-spec-textarea"
+            />
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button style={S.btn('#0d9488')} onClick={handleValidate} data-testid="debug-spec-validate-btn">Validate</button>
+              <button style={S.btn('#7c3aed')} onClick={handleDiff} data-testid="debug-spec-diff-btn">Diff vs Effective</button>
+              <button style={S.btn('#64748b')} onClick={handleClear} data-testid="debug-spec-clear-btn">Clear</button>
+            </div>
+          </div>
+
+          {/* C) Simulation Output */}
+          {simResult && (
+            <div style={S.section} data-testid="debug-spec-output">
+              <p style={S.sectionTitle}>C. Simulation Output</p>
+              {!simResult.ok && simResult.phase === 'parse' && (
+                <div>
+                  <span style={S.badge('INVALID')}>INVALID</span>
+                  <p style={{ color: '#f87171', fontSize: 10, marginTop: 6 }}>JSON parse error: {simResult.error}</p>
+                </div>
+              )}
+              {!simResult.ok && simResult.phase === 'validate' && (
+                <div>
+                  <span style={S.badge('INVALID')}>INVALID</span>
+                  {simResult.errors.map((e, i) => <p key={i} style={{ color: '#f87171', fontSize: 10, marginTop: 4 }}>{e}</p>)}
+                </div>
+              )}
+              {simResult.ok && (
+                <div>
+                  <Row label="Parsed" value="OK" valueColor="#059669" />
+                  <Row label="Sim Version" value={simResult.simVersion || 'n/a'} />
+                  <Row label="Sim Hash" value={(simResult.simHash || '').slice(0, 32) + '...'} />
+                  {simResult.classification && (
+                    <div style={{ marginTop: 8 }}>
+                      <span style={S.badge(simResult.classification.level)} data-testid="debug-spec-classification">{simResult.classification.level}</span>
+                      {simResult.classification.reasons.map((r, i) => (
+                        <p key={i} style={{ color: simResult.classification.level === 'BREAKING' ? '#f87171' : '#86efac', fontSize: 10, marginTop: 4 }}>{r}</p>
+                      ))}
+                    </div>
+                  )}
+                  {simResult.diff && (
+                    <div style={{ marginTop: 10 }}>
+                      <p style={{ ...S.sectionTitle, marginBottom: 4 }}>Diff Report</p>
+                      <DiffSection title="Added Fields" items={simResult.diff.addedFields} color="#059669" />
+                      <DiffSection title="Removed Fields" items={simResult.diff.removedFields} color="#dc2626" />
+                      <DiffSection title="Added Drilldown Keys" items={simResult.diff.addedDrilldownKeys} color="#059669" />
+                      <DiffSection title="Removed Drilldown Keys" items={simResult.diff.removedDrilldownKeys} color="#dc2626" />
+                      {simResult.diff.renamedFieldsHeuristic.length > 0 && (
+                        <DiffSection title="Possible Renames" items={simResult.diff.renamedFieldsHeuristic.map(r => `${r.from} -> ${r.to}`)} color="#d97706" />
+                      )}
+                      <Row label="Total Added Paths" value={String(simResult.diff.addedPaths.length)} valueColor="#059669" />
+                      <Row label="Total Removed Paths" value={String(simResult.diff.removedPaths.length)} valueColor="#dc2626" />
+                      <Row label="Total Changed Paths" value={String(simResult.diff.changedPaths.length)} valueColor="#d97706" />
+                      {simResult.diff.changedPaths.length > 0 && simResult.diff.changedPaths.length <= 20 && (
+                        <div style={{ marginTop: 6 }}>
+                          {simResult.diff.changedPaths.map((c, i) => (
+                            <p key={i} style={{ fontSize: 9, color: '#94a3b8', padding: '2px 0' }}>
+                              <span style={{ color: '#d97706' }}>{c.path}</span>: {JSON.stringify(c.oldValue)} {'\u2192'} {JSON.stringify(c.newValue)}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DiffSection({ title, items, color }) {
+  if (!items || items.length === 0) return null;
+  return (
+    <div style={{ marginBottom: 6 }}>
+      <p style={{ fontSize: 9, color: '#475569', fontWeight: 700, marginBottom: 2 }}>{title}:</p>
+      {items.map((item, i) => (
+        <span key={i} style={{ display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 9, fontWeight: 700, color, background: `${color}15`, border: `1px solid ${color}30`, marginRight: 4, marginBottom: 2 }}>{item}</span>
+      ))}
+    </div>
+  );
+}
