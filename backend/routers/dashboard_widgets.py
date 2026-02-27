@@ -496,3 +496,103 @@ async def widget1_site_summary_v2(
             "perf": {"time_ms": elapsed_ms, "db_queries": db_queries},
         },
     }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENDPOINT: current_status_contract_v1 — Read-only contract registry (CS4)
+# ══════════════════════════════════════════════════════════════════════════════
+
+@router.get("/current_status_contract_v1")
+async def dashboard_current_status_contract_v1(
+    user: dict = Depends(get_current_user),
+):
+    """Contract Registry for current_status_v1. Read-only. No DB queries."""
+    if not flag_enabled("FF_DASH_CURRENT_STATUS_CONTRACT_V1"):
+        return {"error": "FF_DASH_CURRENT_STATUS_CONTRACT_V1 is DISABLED", "version": "current_status_contract_v1"}
+
+    return {
+        "version": "current_status_contract_v1",
+        "applies_to": "current_status_v1",
+        "alias_of": "summary_v1",
+        "canonical_compute": "compute_partb_site_table(company_id, from_date, to_date, site_ids)",
+        "endpoints": {
+            "current_status_v1": "/api/dashboard/company-report/current_status_v1",
+            "summary_v1": "/api/dashboard/company-report/summary_v1",
+            "drilldown": "/api/simple-reports/company/partb-drilldown",
+        },
+        "fields": {
+            "site_row_fields": [
+                "total_bill_value",
+                "non_supplier_cost",
+                "other_cost",
+                "transfer_sent",
+                "transfer_received",
+                "transfer_net_effect",
+                "total_cost",
+                "total_expense",
+                "gross_received",
+                "cheque_received",
+                "income_from_source",
+                "status_value",
+            ],
+            "company_totals_fields": [
+                "total_bill_value",
+                "non_supplier_cost",
+                "other_cost",
+                "transfer_net_effect",
+                "total_cost",
+                "total_expense",
+                "gross_received",
+                "cheque_received",
+                "income_from_source",
+                "status_value",
+                "active_sites",
+            ],
+            "derived_fields": [
+                {
+                    "field": "status_value",
+                    "rule": "income - expense (sign-aware transfer_net_effect). No direct drilldown.",
+                    "formula": "(cheque_received + income_from_source + max(transfer_net,0)) - (total_expense + abs(min(transfer_net,0)))",
+                },
+            ],
+            "context_fields": [
+                "site_id",
+                "site_name",
+                "is_office",
+            ],
+            "counts_fields": [
+                "counts.bills",
+                "counts.payments",
+                "counts.other_cost_entries",
+                "counts.govt_receipts",
+                "counts.transfers",
+            ],
+        },
+        "drilldown": {
+            "allowed_fields": sorted(DRILLDOWN_FIELD_ENUM),
+            "field_mapping_notes": {
+                "bill_value": "Maps to total_bill_value in site_row. Source: challans (grand_total).",
+                "non_supplier_cost": "Direct. Source: payments (non-supplier).",
+                "other_cost": "Sum of daily_kharch + salary + roznamcha + p2_deals + bg_master.",
+                "transfer_net": "Maps to transfer_net_effect. Source: site_transfers (sent - received).",
+                "total_cost": "non_supplier_cost + other_cost. Composite — drilldown shows both.",
+                "gross_received": "Direct. Source: govt_receipts (gross_amount).",
+                "cheque_received": "Direct. Source: govt_receipts (cheque_amount).",
+                "income_from_source": "Direct. Source: other_income (total_amount).",
+                "total_expense": "total_bill_value + total_cost. Composite.",
+                "retention_money": "Company KPI. Source: govt_receipts (retention_money).",
+                "p2_receivables": "Company KPI. Source: p2_deals (receivable).",
+                "bg_amount": "Company KPI. Source: bg_master (amount).",
+                "interest_accrued": "Company KPI. Source: loan_schedule_v2 (interest).",
+            },
+        },
+        "change_policy": {
+            "add_field_rule": "Registry-first additive-only in v1",
+            "deprecate_rule": "Deprecate in v1, remove only in v2/v3",
+            "formula_change_rule": "FORBIDDEN in v1; must be v2 compute + v2 endpoint",
+            "client_visibility_rule": "Future: tag fields for erp/app if needed",
+        },
+        "meta": {
+            "computed_at": datetime.now(timezone.utc).isoformat(),
+        },
+    }
