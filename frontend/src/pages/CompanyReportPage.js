@@ -1631,14 +1631,17 @@ const CompanyReportPage = () => {
       const inc=(s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0),exp=tc+(tn<0?Math.abs(tn):0);
       return [s.sl_no,s.site_name,s.total_bill_value,s.non_supplier_cost,s.other_cost,tn,tc,s.gross_received,s.income_from_source,s.cheque_received,s.retention_money||0,inc-exp];
     });
-    let csv = 'Company Report\n\nPart A\nNo,Label,Value\n';
-    csv += data.kpis.map(k=>[`#${k.no}`,k.label,k.value].join(',')).join('\n');
+    let csv = 'Current Status\n';
+    if ((data.kpis || []).length > 0) {
+      csv += '\nPart A\nNo,Label,Value\n';
+      csv += data.kpis.map(k=>[`#${k.no}`,k.label,k.value].join(',')).join('\n');
+    }
     csv += '\n\nPart B\n'+headers.join(',')+'\n'+rows.map(r=>r.join(',')).join('\n');
     const gt=data.grand_totals||{},gtn2=gt.transfer_net_effect||0,gtc2=(gt.non_supplier_cost||0)+(gt.other_cost||0);
     const gI=(gt.cheque_received||0)+(gt.income_from_source||0)+(gtn2>0?gtn2:0),gE=gtc2+(gtn2<0?Math.abs(gtn2):0);
     csv+=`\n,GRAND TOTAL,${gt.total_bill_value||0},${gt.non_supplier_cost||0},${gt.other_cost||0},${gtn2},${gtc2},${gt.gross_received||0},${gt.income_from_source||0},${gt.cheque_received||0},${gt.retention_money||0},${gI-gE}`;
     const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=`Company_Report_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
+    a.href=url;a.download=`Current_Status_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
     toast.success('Exported');
   };
 
@@ -1700,7 +1703,7 @@ const CompanyReportPage = () => {
       </div>`;
     }).join('');
 
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Company Report — ${companyName}</title>
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Current Status — ${companyName}</title>
     <style>
       *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       body{font-family:-apple-system,BlinkMacSystemFont,'Inter',Arial,sans-serif;margin:0;padding:0;background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%);min-height:100vh}
