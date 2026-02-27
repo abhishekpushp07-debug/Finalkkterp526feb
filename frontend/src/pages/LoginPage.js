@@ -234,6 +234,8 @@ const LoginPage = () => {
             <span key={i} style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{item}</span>
           ))}
         </div>
+        </div>{/* close centering wrapper */}
+        </div>{/* close scroll-owner */}
 
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
