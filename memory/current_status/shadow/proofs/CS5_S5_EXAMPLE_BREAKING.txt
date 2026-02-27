@@ -1,0 +1,55 @@
+CS5-S5 PROOF: BREAKING + NEEDS_NEW_VERSION Classification Examples
+====================================================================
+Date: 2026-02-27
+
+=== BREAKING EXAMPLE ===
+Input:
+{
+  "action": "remove",
+  "field_key": "total_expense",
+  "section": "company_totals",
+  "reason": "Remove total expense from company report dashboard",
+  "version_bump": "none"
+}
+
+Classification: BREAKING
+Reason: Removing canonical key "total_expense" breaks existing contract
+
+Required Steps:
+1. STOP: cannot apply to v1
+2. Create v2 plan document
+3. New endpoint + flag default OFF
+4. Rollback plan (1-step revert)
+5. Parity proofs (old vs new)
+6. Golden dataset diff (all totals match)
+7. Staged rollout (X-Client=erp first)
+
+Why BREAKING: "total_expense" is in CANONICAL_KEYS → removing it breaks screens.
+
+
+=== NEEDS_NEW_VERSION EXAMPLE ===
+Input:
+{
+  "action": "add",
+  "field_key": "profit_margin_pct",
+  "section": "company_totals",
+  "reason": "Add profit margin percentage KPI computed from totals",
+  "version_bump": "minor"
+}
+
+Classification: NEEDS_NEW_VERSION
+Reason: Reason indicates formula/compute change — needs backend contract update
+
+Required Steps:
+1. STOP: New version required (backend contract/formula must change)
+2. Create v2 plan document
+3. New endpoint + flag default OFF
+4. Backend schema/formula change required
+5. Rollback plan (1-step revert)
+6. Parity proofs (old vs new)
+7. Golden dataset diff (all totals match)
+8. Staged rollout (X-Client=erp first)
+
+Why NEEDS_NEW_VERSION: reason contains "computed" + version_bump=minor.
+
+RESULT: PASS (G4)

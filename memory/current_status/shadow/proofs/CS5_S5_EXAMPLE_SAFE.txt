@@ -1,0 +1,34 @@
+CS5-S5 PROOF: SAFE Classification Example
+=============================================
+Date: 2026-02-27
+
+Input ChangeRequest JSON:
+{
+  "action": "rename",
+  "field_key": "ui_theme_hint",
+  "section": "card",
+  "reason": "Change display theme hint for card styling only",
+  "version_bump": "none"
+}
+
+Validation: PASS (all fields valid)
+
+Classification: SAFE
+Reason: Renaming non-canonical key "ui_theme_hint" (display label/icon/order only) — safe
+
+Required Steps:
+1. Update registry spec only (bump spec_version patch)
+2. Run CS5-S6 Shadow Render Diff
+3. Run CS5-S7 Regression Pack
+4. Keep flags OFF until all PASS
+
+Why SAFE:
+- "ui_theme_hint" is NOT in CANONICAL_KEYS set
+- "ui_theme_hint" is NOT in effectiveSpec.fields
+- action=rename on non-canonical/non-spec key = display-only change
+- section=card is UI-only metadata
+- No contract breaking, no identity change
+
+Screenshot: /tmp/cs5_s5_g3_safe.png
+
+RESULT: PASS (G3)
