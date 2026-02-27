@@ -1,0 +1,7 @@
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ after .scroll-owner block @@
++/* S6: Defensive — scroll owner must NOT be affected by body scroll lock (Radix, vaul, etc) */
++[data-scroll-owner] {
++  overflow-y: auto !important;
++}

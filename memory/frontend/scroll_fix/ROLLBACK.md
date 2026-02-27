@@ -1,9 +1,11 @@
 # Scroll Fix — Rollback Instructions
 
+## Stage 6 rollback (Overlay guard)
+- `index.css`: Remove `[data-scroll-owner] { overflow-y: auto !important }` block
+
 ## Stage 4B rollback (Login scroll fix)
-Revert `frontend/src/pages/LoginPage.js`:
-- Mobile: outer div → `minHeight:'100dvh'`, `overflowY:'auto'`, `justifyContent:'center'`; remove scroll-owner + centering wrapper divs
-- Desktop: outer div → `minHeight:'100vh'`, `overflowY:'auto'`; remove `data-scroll-owner`, `overflowY`, `minHeight:0` from right column
+- `LoginPage.js`: Mobile outer → `minHeight:'100dvh'`, `overflowY:'auto'`, `justifyContent:'center'`; remove scroll-owner + centering wrapper
+- `LoginPage.js`: Desktop outer → `minHeight:'100vh'`, `overflowY:'auto'`; remove `data-scroll-owner` from right column
 
 ## Stage 4 rollback (Mobile hardening CSS)
 - `index.css`: Remove `.app-shell` and `.scroll-owner` blocks
@@ -13,5 +15,5 @@ Revert `frontend/src/pages/LoginPage.js`:
 - `Layout.js` line 308: `app-shell flex flex-col overflow-hidden` → `min-h-screen`
 - `Layout.js` line 519: `flex-1 overflow-y-auto scroll-owner` → `min-h-screen` + `style={{ overflowX:'hidden' }}`
 
-## Full revert (S1-S4B)
+## Full revert (S1-S6)
 Use Emergent platform "Rollback" to checkpoint before Stage 1.
