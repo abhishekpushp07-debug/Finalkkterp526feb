@@ -409,6 +409,7 @@ function App() {
             },
           }}
         />
+        <ScrollDebugBanner />
       </AuthProvider>
     </BrowserRouter>
   );
