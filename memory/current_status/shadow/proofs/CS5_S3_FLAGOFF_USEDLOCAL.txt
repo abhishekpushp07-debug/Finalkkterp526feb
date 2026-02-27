@@ -1,0 +1,26 @@
+CS5-S3 PROOF 1: Flag OFF Baseline
+===================================
+Date: 2026-02-27
+Test: FF_DASH_CURRENT_STATUS_REGISTRY_V1 = DISABLED (default)
+
+1. Backend registry endpoint response (flag OFF):
+   curl /api/dashboard/company-report/current_status_registry_v1
+   → {"error": "FF_DASH_CURRENT_STATUS_REGISTRY_V1 is DISABLED", "version": "current_status_registry_v1"}
+
+2. Frontend behavior (with ?debugSpec=1):
+   tenant:d584ffa5-3c0f-5558-9f95-eda8944789ae
+   usedSpecSource:disabled
+   fetch_ms:262
+   expected_v:1.0.0
+   received_v:n/a
+   expected_hash:sha256:2844a46ea80a38f...
+   received_hash:n/a
+
+3. Data endpoint still works (summary_v1 fallback):
+   version: summary_v1, sites: 3, totals present
+
+RESULT: PASS
+- Registry returns DISABLED → frontend uses LOCAL_DEFAULT_SPEC
+- Data fetch NOT blocked
+- Tenant key correctly derived from company.id (UUID)
+- UI renders identically to pre-CS5-S3 state
