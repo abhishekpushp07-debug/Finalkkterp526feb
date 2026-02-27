@@ -459,6 +459,83 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
               )}
             </div>
           )}
+
+          {/* D) CS5-S5: Generate ChangeRequest */}
+          <div style={S.section}>
+            <p style={S.sectionTitle}>D. Generate ChangeRequest (CS5-S5)</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              <div>
+                <label style={{ ...S.label, display: 'block', marginBottom: 2 }}>Action</label>
+                <select value={crAction} onChange={e => setCrAction(e.target.value)} style={{ ...S.textarea, minHeight: 'auto', padding: 4 }} data-testid="cr-action">{ACTIONS.map(a => <option key={a} value={a}>{a}</option>)}</select>
+              </div>
+              <div>
+                <label style={{ ...S.label, display: 'block', marginBottom: 2 }}>Section</label>
+                <select value={crSection} onChange={e => setCrSection(e.target.value)} style={{ ...S.textarea, minHeight: 'auto', padding: 4 }} data-testid="cr-section">{ALLOWED_SECTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
+              </div>
+              <div>
+                <label style={{ ...S.label, display: 'block', marginBottom: 2 }}>Field Key</label>
+                <input value={crFieldKey} onChange={e => setCrFieldKey(e.target.value)} placeholder="e.g. total_expense" style={{ ...S.textarea, minHeight: 'auto', padding: 4 }} data-testid="cr-field-key" />
+              </div>
+              <div>
+                <label style={{ ...S.label, display: 'block', marginBottom: 2 }}>Version Bump</label>
+                <select value={crBump} onChange={e => setCrBump(e.target.value)} style={{ ...S.textarea, minHeight: 'auto', padding: 4 }} data-testid="cr-bump">{VERSION_BUMPS.map(b => <option key={b} value={b}>{b}</option>)}</select>
+              </div>
+            </div>
+            <div style={{ marginTop: 6 }}>
+              <label style={{ ...S.label, display: 'block', marginBottom: 2 }}>Reason (min 8 chars)</label>
+              <input value={crReason} onChange={e => setCrReason(e.target.value)} placeholder="e.g. Remove unused KPI from dashboard" style={{ ...S.textarea, minHeight: 'auto', padding: 4, width: '100%' }} data-testid="cr-reason" />
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button style={S.btn('#0d9488')} onClick={handleGenerateCR} data-testid="cr-generate-btn">Generate JSON</button>
+            </div>
+            {crGenerated && (
+              <div style={{ marginTop: 8 }} data-testid="cr-generated-output">
+                {!crGenerated.ok && crGenerated.errors.map((e, i) => <p key={i} style={{ color: '#f87171', fontSize: 10 }}>{e}</p>)}
+                {crGenerated.ok && (
+                  <>
+                    <pre style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 6, padding: 8, color: '#e2e8f0', fontSize: 9, overflow: 'auto', maxHeight: 120 }}>{JSON.stringify(crGenerated.json, null, 2)}</pre>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
+                      <button style={S.btn('#0d9488')} onClick={() => handleCopyJSON(crGenerated.json)} data-testid="cr-copy-btn">Copy JSON</button>
+                      <span style={S.badge(crGenerated.classification.level)} data-testid="cr-classification">{crGenerated.classification.level}</span>
+                    </div>
+                    {crGenerated.classification.reasons.map((r, i) => <p key={i} style={{ color: '#94a3b8', fontSize: 9, marginTop: 3 }}>{r}</p>)}
+                    <CRSteps steps={crGenerated.steps} level={crGenerated.classification.level} />
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* E) CS5-S5: Paste & Classify ChangeRequest */}
+          <div style={S.section}>
+            <p style={S.sectionTitle}>E. Paste & Classify ChangeRequest (CS5-S5)</p>
+            <textarea
+              style={{ ...S.textarea, minHeight: 80 }}
+              value={crPasteText}
+              onChange={e => setCrPasteText(e.target.value)}
+              placeholder={'Paste a ChangeRequest JSON...\n{"action":"remove","field_key":"total_expense","section":"company_totals","reason":"Remove unused KPI","version_bump":"none"}'}
+              data-testid="cr-paste-textarea"
+            />
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button style={S.btn('#7c3aed')} onClick={handlePasteCR} data-testid="cr-paste-validate-btn">Validate & Classify</button>
+              <button style={S.btn('#64748b')} onClick={() => { setCrPasteText(''); setCrPasteResult(null); }}>Clear</button>
+            </div>
+            {crPasteResult && (
+              <div style={{ marginTop: 8 }} data-testid="cr-paste-output">
+                {!crPasteResult.ok && crPasteResult.errors.map((e, i) => <p key={i} style={{ color: '#f87171', fontSize: 10 }}>{e}</p>)}
+                {crPasteResult.classification && !crPasteResult.ok && <span style={S.badge(crPasteResult.classification.level)} data-testid="cr-paste-classification">{crPasteResult.classification.level}</span>}
+                {crPasteResult.ok && (
+                  <>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <span style={S.badge(crPasteResult.classification.level)} data-testid="cr-paste-classification">{crPasteResult.classification.level}</span>
+                    </div>
+                    {crPasteResult.classification.reasons.map((r, i) => <p key={i} style={{ color: '#94a3b8', fontSize: 9, marginTop: 3 }}>{r}</p>)}
+                    <CRSteps steps={crPasteResult.steps} level={crPasteResult.classification.level} />
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
