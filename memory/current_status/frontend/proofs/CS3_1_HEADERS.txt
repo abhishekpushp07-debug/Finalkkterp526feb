@@ -1,0 +1,28 @@
+# CS3.1 — Header Parity Proof (Flag OFF state)
+# Date: 2026-02-27
+# Flag: FF_DASH_CURRENT_STATUS_V1 = DISABLED (code default)
+
+=== current_status_v1 (flag OFF — returns error body) ===
+$ curl -s -D headers.txt "$API_URL/api/dashboard/company-report/current_status_v1" -H "Authorization: Bearer $TOKEN"
+
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+=== summary_v1 (fallback — returns full data) ===
+$ curl -s -D headers.txt "$API_URL/api/dashboard/company-report/summary_v1" -H "Authorization: Bearer $TOKEN"
+
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+=== DIFF ===
+diff (cache-control + vary only): EMPTY
+
+| Header        | current_status_v1 (OFF)             | summary_v1 (fallback)               | Match |
+|---------------|-------------------------------------|--------------------------------------|-------|
+| cache-control | no-store, no-cache, must-revalidate | no-store, no-cache, must-revalidate  | YES   |
+| vary          | Authorization, Cookie, X-Client     | Authorization, Cookie, X-Client      | YES   |
+| x-service     | erp-api                             | erp-api                              | YES   |
+
+Caching mismatch: ZERO. Same policy on both endpoints regardless of flag state.

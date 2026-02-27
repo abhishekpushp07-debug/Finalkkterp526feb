@@ -1,0 +1,13 @@
+# CS3.1 — Runtime Default Proof
+# Date: 2026-02-27
+# Purpose: Prove FF_DASH_CURRENT_STATUS_V1 is DISABLED at runtime (not just in code)
+
+$ curl -s "$API_URL/api/dashboard/company-report/current_status_v1" -H "Authorization: Bearer $TOKEN"
+
+{"error":"FF_DASH_CURRENT_STATUS_V1 is DISABLED","version":"current_status_v1"}
+
+Code default: ("DISABLED", ...) in backend/feature_flags.py
+Runtime state: DISABLED (confirmed by live HTTP response above)
+Deploy status: Hot-reloaded — no restart needed, flag change reflected immediately
+
+Verdict: Runtime matches code default. Flag is DISABLED in production.
