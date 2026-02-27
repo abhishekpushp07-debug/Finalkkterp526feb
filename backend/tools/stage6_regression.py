@@ -44,6 +44,10 @@ ENDPOINTS = [
     ("GET", "/api/ceo/overview", 403, 403),  # requires is_ceo=True JWT (not in test user)
     # Cache
     ("GET", "/api/cache/stats", 200, 200),
+    # Company Report v1
+    ("GET", "/api/report/company/v1/summary?from=2026-01-01&to=2026-03-01", 200, 200),
+    ("GET", "/api/report/company/v1/section/cost_breakup?from=2026-01-01&to=2026-03-01", 200, 200),
+    ("GET", "/api/report/company/v1/section/expense_analysis?from=2026-01-01&to=2026-03-01", 200, 200),
 ]
 
 def get_token(base_url):
