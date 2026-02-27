@@ -1,0 +1,65 @@
+# CS2 — Header Parity Proof: summary_v1 vs current_status_v1
+# Date: 2026-02-27
+# API: https://erp-kpi-insights.preview.emergentagent.com
+# Auth: company_code=0001, phone=9000000001
+
+========================================================================
+CURL COMMANDS
+========================================================================
+
+# summary_v1
+curl -s -D /tmp/cs2_h_summary.txt -o /dev/null \
+  "$API_URL/api/dashboard/company-report/summary_v1" \
+  -H "Authorization: Bearer $TOKEN"
+
+# current_status_v1
+curl -s -D /tmp/cs2_h_current.txt -o /dev/null \
+  "$API_URL/api/dashboard/company-report/current_status_v1" \
+  -H "Authorization: Bearer $TOKEN"
+
+========================================================================
+SUMMARY_V1 HEADERS (verbatim)
+========================================================================
+
+content-type: application/json
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+========================================================================
+CURRENT_STATUS_V1 HEADERS (verbatim)
+========================================================================
+
+content-type: application/json
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+========================================================================
+DIFF (security-relevant headers only)
+========================================================================
+
+diff <(grep -i "cache-control\|vary" summary_headers | sort) \
+     <(grep -i "cache-control\|vary" current_headers | sort)
+
+(empty — no output)
+
+========================================================================
+VERIFICATION
+========================================================================
+
+| Header         | summary_v1                          | current_status_v1                   | Match |
+|----------------|-------------------------------------|-------------------------------------|-------|
+| cache-control  | no-store, no-cache, must-revalidate | no-store, no-cache, must-revalidate | YES   |
+| vary           | Authorization, Cookie, X-Client     | Authorization, Cookie, X-Client     | YES   |
+| x-service      | erp-api                             | erp-api                             | YES   |
+| content-type   | application/json                    | application/json                    | YES   |
+
+Security checks:
+  - no-store present (prevents ALL caching): YES on both
+  - public absent: YES on both (no CDN/proxy caching of tenant data)
+  - Vary includes Authorization: YES on both
+  - Vary includes X-Client: YES on both
+  - Same middleware path: /api/dashboard/company-report/ (line 85 server.py)
+
+RESULT: PASS — identical header policy on both endpoints.

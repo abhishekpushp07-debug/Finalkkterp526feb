@@ -1,101 +1,164 @@
-# CS2 — Parity Diff Proof: summary_v1 vs current_status_v1
+# CS2 — Normalized Parity Proof: summary_v1 vs current_status_v1
 # Date: 2026-02-27
 # API: https://erp-kpi-insights.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
-# Both flags ENABLED for this test.
+# Precondition: FF_DASH_SUMMARY_V1=ENABLED, FF_DASH_CURRENT_STATUS_V1=ENABLED
 
 ========================================================================
-STAGE 1: RAW RESPONSES (verbatim)
+METHODOLOGY
+========================================================================
+1. Fetch both endpoints with identical auth token + identical query params
+2. Save raw JSON: /tmp/cs2_s{N}.json, /tmp/cs2_c{N}.json
+3. Normalize:
+   - Deep copy response
+   - Delete top-level keys: version, meta
+   - Keep: filters, company_totals, site_table, drilldown_fields, drilldown_base
+   - Sort site_table by site_id (deterministic order)
+   - Normalize int→float for monetary fields (company_totals non-active_sites)
+4. json.dumps(normalized, sort_keys=True, indent=2) → /tmp/cs2_s{N}_norm.json
+5. String comparison: if norm_summary == norm_current → DIFF EMPTY → PASS
+
+========================================================================
+CURL COMMANDS (reproducible)
 ========================================================================
 
-summary_v1 raw keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'meta', 'site_table', 'version']
-current_status_v1 raw keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'meta', 'site_table', 'version']
+# Login
+TOKEN=$(curl -s -X POST "$API_URL/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -d '{"company_code":"0001","phone":"9000000001"}' \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 
---- EXPECTED DIFFS (before normalization) ---
+# INPUT 1: site_id=all
+curl -s "$API_URL/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-27" \
+  -H "Authorization: Bearer $TOKEN" > /tmp/cs2_s1.json
+curl -s "$API_URL/api/dashboard/company-report/current_status_v1?from_date=2025-04-01&to_date=2026-02-27" \
+  -H "Authorization: Bearer $TOKEN" > /tmp/cs2_c1.json
+
+# INPUT 2: site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57 (SITE_A1 Civil)
+curl -s "$API_URL/api/dashboard/company-report/summary_v1?site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57&from_date=2025-04-01&to_date=2026-02-27" \
+  -H "Authorization: Bearer $TOKEN" > /tmp/cs2_s2.json
+curl -s "$API_URL/api/dashboard/company-report/current_status_v1?site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57&from_date=2025-04-01&to_date=2026-02-27" \
+  -H "Authorization: Bearer $TOKEN" > /tmp/cs2_c2.json
+
+# INPUT 3: site_id=00000000-0000-0000-0000-000000000000 (invalid UUID)
+curl -s "$API_URL/api/dashboard/company-report/summary_v1?site_id=00000000-0000-0000-0000-000000000000&from_date=2025-04-01&to_date=2026-02-27" \
+  -H "Authorization: Bearer $TOKEN" > /tmp/cs2_s3.json
+curl -s "$API_URL/api/dashboard/company-report/current_status_v1?site_id=00000000-0000-0000-0000-000000000000&from_date=2025-04-01&to_date=2026-02-27" \
+  -H "Authorization: Bearer $TOKEN" > /tmp/cs2_c3.json
+
+========================================================================
+NORMALIZATION SCRIPT
+========================================================================
+
+```python
+import json, copy
+
+def normalize(raw):
+    d = copy.deepcopy(raw)
+    d.pop("version", None)
+    d.pop("meta", None)
+    if "site_table" in d and isinstance(d["site_table"], list):
+        d["site_table"] = sorted(d["site_table"], key=lambda x: x.get("site_id", ""))
+    if "company_totals" in d:
+        for k, v in d["company_totals"].items():
+            if isinstance(v, int) and k != "active_sites":
+                d["company_totals"][k] = float(v)
+    if "site_table" in d:
+        for row in d["site_table"]:
+            for k, v in list(row.items()):
+                if isinstance(v, int) and k not in ("is_office",) and k != "counts":
+                    row[k] = float(v)
+    return d
+```
+
+========================================================================
+INPUT 1: site_id=all, from_date=2025-04-01, to_date=2026-02-27
+========================================================================
+
+RAW EXPECTED DIFFS:
   version: summary_v1='summary_v1'  current_status_v1='current_status_v1'
   meta.alias_of: summary_v1='ABSENT'  current_status_v1='summary_v1'
-  meta.computed_at: summary_v1='2026-02-27T17:09:01.156828+00:00'  current_status_v1='2026-02-27T17:09:01.333765+00:00'
-  meta.perf.time_ms: summary_v1=6.6  current_status_v1=6.7
+  meta.computed_at: summary_v1='2026-02-27T17:12:14.049966+00:00'  current_status_v1='2026-02-27T17:12:14.215023+00:00'
+  meta.perf: summary_v1={'time_ms': 6.9, 'db_queries': 12}  current_status_v1={'time_ms': 6.2, 'db_queries': 12}
 
-========================================================================
-STAGE 2: NORMALIZE (remove version + meta)
-========================================================================
+NORMALIZED:
+  Normalized JSON size: summary=2847 bytes, current=2847 bytes
+  company_totals.active_sites: 3
+  site_table length: 3
 
-Normalized summary_v1 keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'site_table']
-Normalized current_status_v1 keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'site_table']
-
-========================================================================
-STAGE 3: DIFF (normalized)
-========================================================================
-
-  DIFF = EMPTY (normalized JSON is identical)
-  Normalized JSON size: 2803 bytes each
-
-========================================================================
-STAGE 4: FIELD-BY-FIELD VERIFICATION
-========================================================================
+FIELD-BY-FIELD:
   company_totals: MATCH
   site_table: MATCH
   drilldown_fields: MATCH
   drilldown_base: MATCH
   filters: MATCH
 
-  site_table rows: summary=3 current=3
-  site_table[0] keys: ['cheque_received', 'counts', 'gross_received', 'income_from_source', 'is_office', 'non_supplier_cost', 'other_cost', 'site_id', 'site_name', 'status_value', 'total_bill_value', 'total_cost', 'total_expense', 'transfer_net_effect', 'transfer_received', 'transfer_sent']
-  All 3 site rows: IDENTICAL
+diff -u /tmp/cs2_s1_norm.json /tmp/cs2_c1_norm.json:
+  (empty — no output)
 
-  company_totals field-by-field:
-    active_sites: 3 vs 3 → MATCH
-    cheque_received: 0.0 vs 0.0 → MATCH
-    gross_received: 0.0 vs 0.0 → MATCH
-    income_from_source: 0.0 vs 0.0 → MATCH
-    non_supplier_cost: 0.0 vs 0.0 → MATCH
-    other_cost: 77162.5 vs 77162.5 → MATCH
-    status_value: -165646.5 vs -165646.5 → MATCH
-    total_bill_value: 88484.0 vs 88484.0 → MATCH
-    total_cost: 77162.5 vs 77162.5 → MATCH
-    total_expense: 165646.5 vs 165646.5 → MATCH
-    transfer_net_effect: 0.0 vs 0.0 → MATCH
+RESULT: PASS
 
 ========================================================================
-STAGE 5: EXPECTED MINIMAL DIFF SUMMARY
+INPUT 2: site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57 (SITE_A1 Civil)
 ========================================================================
 
-  Fields that MUST differ:
-    version: "summary_v1" vs "current_status_v1"
-  
-  Fields that MAY differ (additive only):
-    meta.alias_of: ABSENT in summary_v1, "summary_v1" in current_status_v1
-    meta.computed_at: different timestamps (sequential HTTP requests)
-    meta.perf.time_ms: different timing (sequential HTTP requests)
-  
-  Fields that MUST NOT differ (and don't):
-    company_totals: MATCH
-    site_table: MATCH (all 3 rows, 16 fields each)
-    drilldown_fields: MATCH (13 enum values, sorted)
-    drilldown_base: MATCH ("/api/simple-reports/company/partb-drilldown")
-    filters: MATCH
+RAW EXPECTED DIFFS:
+  version: summary_v1='summary_v1'  current_status_v1='current_status_v1'
+  meta.alias_of: summary_v1='ABSENT'  current_status_v1='summary_v1'
+  meta.computed_at: summary_v1='2026-02-27T17:12:14.411336+00:00'  current_status_v1='2026-02-27T17:12:14.567137+00:00'
+  meta.perf: summary_v1={'time_ms': 6.4, 'db_queries': 12}  current_status_v1={'time_ms': 5.9, 'db_queries': 12}
+
+NORMALIZED:
+  Normalized JSON size: summary=1576 bytes, current=1576 bytes
+  company_totals.active_sites: 1
+  site_table length: 1
+
+FIELD-BY-FIELD:
+  company_totals: MATCH
+  site_table: MATCH
+  drilldown_fields: MATCH
+  drilldown_base: MATCH
+  filters: MATCH
+
+diff -u /tmp/cs2_s2_norm.json /tmp/cs2_c2_norm.json:
+  (empty — no output)
+
+RESULT: PASS
 
 ========================================================================
-CS2 VERDICT
+INPUT 3: site_id=00000000-0000-0000-0000-000000000000 (invalid UUID)
 ========================================================================
-  Normalized diff empty: PASS
-  All data fields match: PASS
-  Version correctly differs: PASS
-  meta.alias_of additive only: PASS
 
-  CS2 OVERALL: PASS
+RAW EXPECTED DIFFS:
+  version: summary_v1='summary_v1'  current_status_v1='current_status_v1'
+  meta.alias_of: summary_v1='ABSENT'  current_status_v1='summary_v1'
+  meta.computed_at: summary_v1='2026-02-27T17:12:14.721458+00:00'  current_status_v1='2026-02-27T17:12:14.857894+00:00'
+  meta.perf: summary_v1={'time_ms': 6.6, 'db_queries': 12}  current_status_v1={'time_ms': 6.1, 'db_queries': 12}
+
+NORMALIZED:
+  Normalized JSON size: summary=875 bytes, current=875 bytes
+  company_totals.active_sites: 0
+  site_table length: 0
+
+FIELD-BY-FIELD:
+  company_totals: MATCH
+  site_table: MATCH (both empty [])
+  drilldown_fields: MATCH
+  drilldown_base: MATCH
+  filters: MATCH
+
+diff -u /tmp/cs2_s3_norm.json /tmp/cs2_c3_norm.json:
+  (empty — no output)
+
+RESULT: PASS
 
 ========================================================================
-METHODOLOGY NOTE
+CS2 PARITY SUMMARY
 ========================================================================
-  "Normalized parity" means:
-    1. Fetch both endpoints with same auth + same implicit filters
-    2. Deep-copy both responses
-    3. Delete `version` and `meta` from both copies
-    4. json.dumps(copy, sort_keys=True, indent=2)
-    5. String comparison of the two JSON blobs
-    6. DIFF = EMPTY confirms zero data divergence
-  
-  This is the correct parity claim. "Byte-identical raw JSON" was never
-  possible (version string differs by design). CS1_SMOKE.txt corrected.
+| Input                    | Norm Diff | Fields | Result |
+|--------------------------|-----------|--------|--------|
+| site_id=all (3 sites)    | EMPTY     | 5/5    | PASS   |
+| site_id=VALID (1 site)   | EMPTY     | 5/5    | PASS   |
+| site_id=INVALID (0 sites)| EMPTY     | 5/5    | PASS   |
+
+CS2 OVERALL: PASS
