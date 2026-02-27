@@ -116,6 +116,64 @@ const STEPS = {
   ],
 };
 
+// ── CS5-S6: Shadow Compare — Render Plan Builder ──
+function buildRenderPlan(spec) {
+  const nodes = [];
+  if (!spec) return nodes;
+  const fields = Array.isArray(spec.fields) ? spec.fields : [];
+  const sections = Array.isArray(spec.sections) ? spec.sections : [];
+  const sectionFieldMap = {};
+  for (const sec of sections) {
+    if (sec?.id && Array.isArray(sec.field_keys)) {
+      for (const fk of sec.field_keys) sectionFieldMap[fk] = sec.id;
+    }
+  }
+  for (const f of fields) {
+    if (!f?.key) continue;
+    const vis = f.visibility !== 'hidden';
+    const section = sectionFieldMap[f.key] || (f.visibility === 'context' ? 'ui_only' : 'company_totals');
+    nodes.push({
+      field_key: f.key, section, group: sectionFieldMap[f.key] || null,
+      label: f.label_en || null, icon: null, order: typeof f.order === 'number' ? f.order : 9999,
+      data_path: section === 'ui_only' ? null : `company_totals.${f.key}`,
+      drilldown_key: f.drilldown_key || null, click_rule: f.clickable ? 'drilldown' : null, visible: vis,
+    });
+    if (section !== 'ui_only') {
+      nodes.push({
+        field_key: f.key, section: 'site_table', group: 'site_cards',
+        label: f.label_en || null, icon: null, order: typeof f.order === 'number' ? f.order : 9999,
+        data_path: `site_table[].${f.key}`,
+        drilldown_key: f.drilldown_key || null, click_rule: f.clickable ? 'drilldown' : null, visible: vis,
+      });
+    }
+  }
+  return nodes;
+}
+
+function diffRenderPlans(planA, planB) {
+  const mapA = new Map(), mapB = new Map();
+  for (const n of planA) mapA.set(`${n.field_key}::${n.section}`, n);
+  for (const n of planB) mapB.set(`${n.field_key}::${n.section}`, n);
+  const added = [], removed = [], moved = [], reordered = [], labelChanged = [], drilldownChanged = [], pathChanged = [];
+  for (const [k, n] of mapB) { if (!mapA.has(k)) added.push(n); }
+  for (const [k, n] of mapA) { if (!mapB.has(k)) removed.push(n); }
+  for (const [k, nA] of mapA) {
+    const nB = mapB.get(k);
+    if (!nB) continue;
+    if (nA.section !== nB.section || nA.group !== nB.group) moved.push({ field_key: nA.field_key, section: nA.section, from: { section: nA.section, group: nA.group }, to: { section: nB.section, group: nB.group } });
+    if (nA.order !== nB.order) reordered.push({ field_key: nA.field_key, section: nA.section, from: nA.order, to: nB.order });
+    if (nA.label !== nB.label || nA.icon !== nB.icon) labelChanged.push({ field_key: nA.field_key, section: nA.section, labelFrom: nA.label, labelTo: nB.label });
+    if (nA.drilldown_key !== nB.drilldown_key || nA.click_rule !== nB.click_rule) drilldownChanged.push({ field_key: nA.field_key, section: nA.section, from: { dk: nA.drilldown_key, cr: nA.click_rule }, to: { dk: nB.drilldown_key, cr: nB.click_rule } });
+    if (nA.data_path !== nB.data_path) pathChanged.push({ field_key: nA.field_key, section: nA.section, from: nA.data_path, to: nB.data_path });
+  }
+  const removedCanonical = removed.filter(n => CANONICAL_KEYS.has(n.field_key));
+  const drilldownCanonical = drilldownChanged.filter(d => CANONICAL_KEYS.has(d.field_key));
+  return {
+    added, removed, moved, reordered, labelChanged, drilldownChanged, pathChanged,
+    impact: { removedCanonical: removedCanonical.length, drilldownChanges: drilldownCanonical.length, moves: moved.length, reorders: reordered.length, labelOnly: labelChanged.length, pathChanges: pathChanged.length, highRisk: removedCanonical.length + drilldownCanonical.length, medRisk: moved.length + reordered.length + pathChanged.length, lowRisk: labelChanged.length },
+  };
+}
+
 // ── A) Canonical JSON stringify (stable, recursive key sort) ──
 function stableStringify(obj) {
   if (obj === null || obj === undefined) return JSON.stringify(obj);
