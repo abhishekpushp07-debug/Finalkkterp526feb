@@ -71,7 +71,7 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_SUMMARY_V1":                 ("ENABLED", "Summary Card v1: /api/dashboard/company-report/summary_v1 — canonical Part-B wrapper. Rollback = disable flag.", "2026-02-28"),
     "FF_DASH_CURRENT_STATUS_V1":           ("DISABLED", "Alias for Part-B Summary: GET /api/dashboard/company-report/current_status_v1. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_CURRENT_STATUS_CONTRACT_V1": ("DISABLED", "Contract registry for current_status_v1: GET /api/dashboard/company-report/current_status_contract_v1. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_REGISTRY_V1": ("DISABLED", "Current Status UI Registry v1: /api/dashboard/company-report/current_status_registry_v1. Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_CURRENT_STATUS_REGISTRY_V1": ("ENABLED", "Current Status UI Registry v1: /api/dashboard/company-report/current_status_registry_v1. Rollback=disable flag.", "2026-02-28"),
 
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
