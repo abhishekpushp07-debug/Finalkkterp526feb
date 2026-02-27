@@ -67,7 +67,7 @@ FLAG_REGISTRY: dict = {
     # ── Batch 13-15 Fix ────────────────────────────────────────────────────────
     "PROFIT_SETTINGS_RECONCILIATION_SAFE_V2":("ENABLED",  "profit-settings/reconciliation: .get('diagnostic',{}) instead of KeyError→520", "2025-12-01"),
     # ── Dashboard Widgets (Feb 2026) ─────────────────────────────────────────
-    "FF_DASH_WIDGET1_V2":                 ("DISABLED", "Widget-1 Site Summary v2: new /api/dashboard/company-report/widget1_site_summary_v2 endpoint. Rollback = disable flag.", "2026-02-28"),
+    "FF_DASH_WIDGET1_V2":                 ("ENABLED", "Widget-1 Site Summary v2: new /api/dashboard/company-report/widget1_site_summary_v2 endpoint. Rollback = disable flag.", "2026-02-28"),
 
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
