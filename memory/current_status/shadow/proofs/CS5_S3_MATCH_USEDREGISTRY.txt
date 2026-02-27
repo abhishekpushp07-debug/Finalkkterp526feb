@@ -1,0 +1,34 @@
+CS5-S3 PROOF 4: Match — Registry Adopted
+==========================================
+Date: 2026-02-27
+Test: When both spec_version AND base_spec_hash match → ADOPT registry spec
+
+Setup:
+1. Backend flag FF_DASH_CURRENT_STATUS_REGISTRY_V1 temporarily ENABLED
+2. Frontend EXPECTED_SPEC_VERSION = '1.0.0' (matches backend)
+3. Frontend EXPECTED_BASE_SPEC_HASH = 'sha256:2844a46ea80a38ff...' (matches backend)
+4. Backend returns identical hash and version
+
+Frontend debug output (?debugSpec=1):
+  tenant:d584ffa5-3c0f-5558-9f95-eda8944789ae
+  usedSpecSource:registry
+  fetch_ms:154
+  expected_v:1.0.0
+  received_v:1.0.0
+  expected_hash:sha256:2844a46ea80a38f...
+  received_hash:sha256:2844a46ea80a38f...
+
+Behavior:
+- Registry returned valid spec (200 OK, effective_spec present)
+- spec_version === EXPECTED_SPEC_VERSION (1.0.0 === 1.0.0) ✓
+- base_spec_hash === EXPECTED_BASE_SPEC_HASH (sha256:2844... === sha256:2844...) ✓
+- BOTH match → frontend ADOPTED registry spec for UI rendering
+- Data loaded normally (summary_v1)
+- UI renders identically (S2 parity guarantee: registry spec === LOCAL_DEFAULT_SPEC)
+
+Screenshot: /tmp/cs5_s3_match.png
+
+RESULT: PASS
+- Strict match on BOTH version AND hash → registry adopted
+- Non-blocking: data fetch ran independently
+- Tenant key correctly used for per-company caching

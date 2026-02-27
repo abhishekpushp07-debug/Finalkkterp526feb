@@ -1,0 +1,34 @@
+CS5-S3 PROOF 3: Mismatch Guard
+=================================
+Date: 2026-02-27
+Test: When EXPECTED_BASE_SPEC_HASH differs from backend hash → REJECT registry, use LOCAL_DEFAULT_SPEC
+
+Setup:
+1. Backend flag FF_DASH_CURRENT_STATUS_REGISTRY_V1 temporarily ENABLED
+2. Frontend EXPECTED_BASE_SPEC_HASH changed to 'sha256:AAAA_SIMULATED_MISMATCH_FOR_PROOF_3_TEST_ONLY_AAAA'
+3. Backend returns real hash: sha256:2844a46ea80a38ff1c42e6d694f0e5459a649e8c98cf5e371b21db01a6309b92
+
+Frontend debug output (?debugSpec=1):
+  tenant:d584ffa5-3c0f-5558-9f95-eda8944789ae
+  usedSpecSource:mismatch
+  fetch_ms:169
+  expected_v:1.0.0
+  received_v:1.0.0
+  expected_hash:sha256:AAAA_SIMULATED_...
+  received_hash:sha256:2844a46ea80a38f...
+
+Behavior:
+- Registry returned valid spec (200 OK, flag ON, effective_spec present)
+- BUT base_spec_hash !== EXPECTED_BASE_SPEC_HASH → MISMATCH detected
+- Frontend IGNORED registry spec, fell back to LOCAL_DEFAULT_SPEC
+- Data still loaded normally (summary_v1)
+- UI rendered identically to pre-CS5-S3 state
+- No error, no crash, no spinner deadlock
+
+Screenshot: /tmp/cs5_s3_mismatch.png
+
+RESULT: PASS
+- Spec drift guard correctly detected hash mismatch
+- Registry spec REJECTED (not adopted for UI rendering)
+- LOCAL_DEFAULT_SPEC used as fallback
+- debugSpec=1 shows full expected vs received comparison
