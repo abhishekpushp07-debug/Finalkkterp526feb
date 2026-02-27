@@ -80,6 +80,11 @@ main,
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* S6: Defensive — scroll owner must NOT be affected by body scroll lock (Radix, vaul, etc) */
+[data-scroll-owner] {
+  overflow-y: auto !important;
+}
+
 /* Instant page transitions - no pop-in */
 main > div > * {
   animation: pageFadeIn 0.12s ease-out;
