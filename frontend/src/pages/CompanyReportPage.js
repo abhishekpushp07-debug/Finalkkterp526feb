@@ -2119,7 +2119,7 @@ const CompanyReportPage = () => {
                 </div>
                 <div style={{ textAlign: 'left' }}>
                   <p style={{ fontSize: 16, fontWeight: 900, color: '#fff', margin: 0 }}>
-                    Part B · Site Summary
+                    {kpis.length > 0 ? 'Part B · Site Summary' : 'Current Status · Detailed View'}
                   </p>
                   <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', margin: '4px 0 0' }}>
                     {data.site_table.length} Sites · Grand Total · Drilldown
@@ -2200,7 +2200,7 @@ const CompanyReportPage = () => {
                       </div>
                       <div>
                         <p style={{ fontSize: 18, fontWeight: 900, color: '#fff', margin: 0 }}>
-                          Part B · Site Summary
+                          {kpis.length > 0 ? 'Part B · Site Summary' : 'Current Status · Site Summary'}
                         </p>
                         <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', margin: '4px 0 0' }}>
                           {companyName} · {data.site_table.length} Sites · {data.period?.from} → {data.period?.to}
