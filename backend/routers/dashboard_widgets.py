@@ -607,6 +607,7 @@ import hashlib as _hashlib
 
 # Static UI spec — no formulas, no collection names, no tenant data
 _BASE_SPEC = {
+    "spec_version": "1.0.0",
     "card": {
         "id": "current_status",
         "title": "Current Status",
@@ -721,5 +722,6 @@ async def dashboard_current_status_registry_v1(
         "meta": {
             "computed_at": datetime.now(timezone.utc).isoformat(),
             "db_queries": 0,
+            "hash_method": "sha256(json.dumps(obj, sort_keys=True, separators=(',',':'), ensure_ascii=False).encode('utf-8'))",
         },
     }
