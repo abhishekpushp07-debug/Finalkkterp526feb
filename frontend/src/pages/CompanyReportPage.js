@@ -2161,7 +2161,7 @@ const CompanyReportPage = () => {
                 display: 'flex', alignItems: 'flex-end',
                 animation: 'fadeIn 0.2s ease',
               }}
-              onClick={() => setShowSiteSummary(false)}
+              onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}
             >
               <style>{`
                 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -2208,7 +2208,7 @@ const CompanyReportPage = () => {
                       </div>
                     </div>
                     <button
-                      onClick={() => setShowSiteSummary(false)}
+                      onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}
                       style={{
                         width: 40, height: 40, borderRadius: 10,
                         background: 'rgba(255,255,255,0.15)',
