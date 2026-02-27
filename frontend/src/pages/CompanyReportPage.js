@@ -2124,6 +2124,7 @@ const CompanyReportPage = () => {
               expected={{ specVersion: EXPECTED_SPEC_VERSION, baseSpecHash: EXPECTED_BASE_SPEC_HASH }}
               received={receivedMeta}
               nowIso={() => new Date().toISOString()}
+              responseIdentity={rawMetaRef.current}
             />
           </Suspense>
         )}
