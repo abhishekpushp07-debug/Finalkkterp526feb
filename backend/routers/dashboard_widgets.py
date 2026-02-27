@@ -596,3 +596,129 @@ async def dashboard_current_status_contract_v1(
             "computed_at": datetime.now(timezone.utc).isoformat(),
         },
     }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENDPOINT: current_status_registry_v1 — UI Registry (CS5-S1, read-only)
+# ══════════════════════════════════════════════════════════════════════════════
+
+import hashlib as _hashlib
+
+# Static UI spec — no formulas, no collection names, no tenant data
+_BASE_SPEC = {
+    "card": {
+        "id": "current_status",
+        "title": "Current Status",
+        "subtitle": "Site Summary · Drilldown",
+        "icon": "ActivityPulse",
+        "theme_hint": "status",
+    },
+    "filters_ui": {
+        "allowed_filters": ["site_id", "from_date", "to_date"],
+        "defaults": {
+            "site_id": "all",
+            "from_date": "FY_START",
+            "to_date": "TODAY",
+        },
+        "notes": [
+            "party_type accepted by APIs but intentionally not used in Part-B calculations",
+            "filters are UI-only guidance; canonical computations remain unchanged",
+        ],
+    },
+    "sections": [
+        {
+            "id": "company_card",
+            "title": "Company",
+            "icon": "Building2",
+            "field_keys": [
+                "total_bill_value", "non_supplier_cost", "other_cost",
+                "transfer_net_effect", "total_cost", "total_expense",
+                "gross_received", "cheque_received", "income_from_source",
+                "status_value",
+            ],
+        },
+        {
+            "id": "site_cards",
+            "title": "Sites",
+            "icon": "MapPin",
+            "field_keys": [
+                "total_bill_value", "non_supplier_cost", "other_cost",
+                "transfer_net_effect", "total_cost", "total_expense",
+                "gross_received", "cheque_received", "income_from_source",
+                "status_value",
+            ],
+        },
+    ],
+    "fields": [
+        {"key": "total_bill_value", "label_en": "Bills", "format": "money", "order": 10, "clickable": True, "drilldown_key": "bill_value"},
+        {"key": "non_supplier_cost", "label_en": "Non-Supplier Cost", "format": "money", "order": 20, "clickable": True, "drilldown_key": "non_supplier_cost"},
+        {"key": "other_cost", "label_en": "Other Cost", "format": "money", "order": 30, "clickable": True, "drilldown_key": "other_cost"},
+        {"key": "transfer_net_effect", "label_en": "Transfer Net", "format": "money", "order": 40, "clickable": True, "drilldown_key": "transfer_net"},
+        {"key": "total_cost", "label_en": "Total Cost", "format": "money", "order": 50, "clickable": True, "drilldown_key": "total_cost"},
+        {"key": "total_expense", "label_en": "Total Expense", "format": "money", "order": 60, "clickable": True, "drilldown_key": "total_expense"},
+        {"key": "gross_received", "label_en": "Gross Received", "format": "money", "order": 70, "clickable": True, "drilldown_key": "gross_received"},
+        {"key": "cheque_received", "label_en": "Cheque Received", "format": "money", "order": 80, "clickable": True, "drilldown_key": "cheque_received"},
+        {"key": "income_from_source", "label_en": "Other Income", "format": "money", "order": 90, "clickable": True, "drilldown_key": "income_from_source"},
+        {"key": "status_value", "label_en": "Status", "format": "money", "order": 100, "clickable": False, "drilldown_key": None},
+        {"key": "transfer_sent", "label_en": "Transfer Sent", "format": "money", "order": 110, "clickable": False, "visibility": "context"},
+        {"key": "transfer_received", "label_en": "Transfer Received", "format": "money", "order": 120, "clickable": False, "visibility": "context"},
+        {"key": "is_office", "label_en": "Office Site", "format": "text", "order": 130, "clickable": False, "visibility": "context"},
+        {"key": "counts", "label_en": "Counts", "format": "object", "order": 140, "clickable": False, "visibility": "context"},
+    ],
+}
+
+_CHANGE_POLICY = {
+    "allowed_without_version_bump": [
+        "rename labels",
+        "reorder fields",
+        "change icons/theme hints",
+        "hide/show fields (UI only)",
+        "regroup fields into sections",
+        "add UI-only fields (MUST map to an existing response key)",
+    ],
+    "requires_new_version": [
+        "any formula change",
+        "any new computed numeric field",
+        "any DB query change",
+        "any change to Part-B canonical meanings",
+        "any change to drilldown semantics",
+    ],
+    "hard_blocked": [
+        "expose tenant identifiers",
+        "include DB collection names",
+        "enable public caching",
+    ],
+    "enforcement_rule": "If any non-meta canonical field behavior diverges from compute_partb_site_table -> FAIL + rollback immediately.",
+}
+
+
+def _spec_hash(obj: dict) -> str:
+    """Deterministic SHA-256 of a dict: sorted keys, compact separators, utf-8."""
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return "sha256:" + _hashlib.sha256(raw).hexdigest()
+
+
+@router.get("/current_status_registry_v1")
+async def dashboard_current_status_registry_v1(
+    user: dict = Depends(get_current_user),
+):
+    """Current Status UI Registry — pure static JSON, zero DB queries."""
+    if not flag_enabled("FF_DASH_CURRENT_STATUS_REGISTRY_V1"):
+        return {"error": "FF_DASH_CURRENT_STATUS_REGISTRY_V1 is DISABLED", "version": "current_status_registry_v1"}
+
+    base_hash = _spec_hash(_BASE_SPEC)
+    effective_spec = _BASE_SPEC  # S1: no overrides yet
+
+    return {
+        "version": "current_status_registry_v1",
+        "base_spec_hash": base_hash,
+        "effective_spec_hash": _spec_hash(effective_spec),
+        "override_present": False,
+        "base_spec": _BASE_SPEC,
+        "effective_spec": effective_spec,
+        "change_policy": _CHANGE_POLICY,
+        "meta": {
+            "computed_at": datetime.now(timezone.utc).isoformat(),
+            "db_queries": 0,
+        },
+    }
