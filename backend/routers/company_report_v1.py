@@ -493,7 +493,7 @@ async def _section_stock_overview(cid: str, f: dict) -> tuple:
             {"$unwind": "$line_items"},
             {"$group": {"_id": "$line_items.item_id",
                         "item_name": {"$first": "$line_items.item_name"},
-                        "total_qty": {"$sum": "$line_items.qty"},
+                        "total_qty": {"$sum": "$line_items.quantity"},
                         "unit": {"$first": "$line_items.unit"}}},
             {"$sort": {"total_qty": -1}},
             {"$limit": 50},
