@@ -1,118 +1,148 @@
-# STEP11 — D6: Security & Cache Headers Proof
+# STEP11 — D6: Security & Cache Headers — Raw Proof
 # PATH: /app/memory/step11/proofs/STEP11_D6_SECURITY_CACHE_HEADERS.md
 # DATE: 2026-02-27
 
 ---
 
-## Test Environment
-- API: `https://partb-canonical.preview.emergentagent.com`
-- Company: `0001`, Phone: `9000000001`
-- Endpoints tested:
-  - `GET /api/dashboard/company-report/summary_v1`
-  - `GET /api/dashboard/company-report/widget1_site_summary_v2`
+## D6-TEST-1: 401 WITHOUT TOKEN
+
+### Request
+```
+curl -s -D - "https://partb-canonical.preview.emergentagent.com/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
+```
+
+### Response
+```
+HTTP/2 401 
+date: Fri, 27 Feb 2026 14:17:47 GMT
+content-type: application/json
+content-length: 30
+server: cloudflare
+cf-ray: 9d484ec7cac7e815-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+access-control-max-age: 300
+server-timing: total;dur=2
+x-request-id: 8546b8ab
+x-service: erp-api
+
+{"detail":"Not authenticated"}
+```
 
 ---
 
-## D6-TEST-1: 401 Without Token
+## D6-TEST-2: CACHE HEADERS (summary_v1, with valid Company A token)
 
-**Command:**
-```bash
-curl -s -o /tmp/body.json -w "HTTP_CODE: %{http_code}" \
-  "$API_URL/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
+### Request
+```
+curl -s -D - -H "Authorization: Bearer ${TOKEN_A}" "https://partb-canonical.preview.emergentagent.com/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
 ```
 
-**Result:**
+### Response
 ```
-HTTP_CODE: 401
-Body: {"detail":"Not authenticated"}
-```
+HTTP/2 200 
+date: Fri, 27 Feb 2026 14:17:47 GMT
+content-type: application/json
+content-length: 2150
+server: cloudflare
+cf-ray: 9d484ec94962f83d-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+access-control-max-age: 300
+server-timing: total;dur=9
+x-request-id: 711dd783
+x-service: erp-api
 
-**Verdict: PASS** — No token = 401, zero data leakage.
+{"version":"summary_v1","filters":{"site_id":"all","from_date":"2025-04-01","to_date":"2026-02-28","party_type":null},"company_totals":{"total_bill_value":88484.0,"non_supplier_cost":0.0,"other_cost":77162.5,"transfer_net_effect":0.0,"total_cost":77162.5,"total_expense":165646.5,"gross_received":0.0,"cheque_received":0.0,"income_from_source":0.0,"status_value":-165646.5,"active_sites":3},"site_table":[{"site_id":"f466c9a4-36bd-5f50-b8a5-2d52f20cab57","site_name":"SITE_A1 (Civil)","is_office":false,"total_bill_value":73404,"non_supplier_cost":0,"other_cost":46287.5,"transfer_sent":7600.0,"transfer_received":1600.0,"transfer_net_effect":6000.0,"total_cost":46287.5,"total_expense":119691.5,"gross_received":0,"cheque_received":0,"income_from_source":0,"status_value":-113691.5,"counts":{"bills":3,"payments":0,"other_cost_entries":8,"govt_receipts":0,"transfers":2}},{"site_id":"6e880703-5d87-5e57-9076-2ff0b7a6d15b","site_name":"SITE_A2 (Finishing)","is_office":false,"total_bill_value":15080,"non_supplier_cost":0,"other_cost":30875.0,"transfer_sent":1600.0,"transfer_received":7600.0,"transfer_net_effect":-6000.0,"total_cost":30875.0,"total_expense":45955.0,"gross_received":0,"cheque_received":0,"income_from_source":0,"status_value":-51955.0,"counts":{"bills":2,"payments":0,"other_cost_entries":9,"govt_receipts":0,"transfers":2}},{"site_id":"0219256e-66f9-50a5-b11d-21d0a4c1cb1c","site_name":"OFFICE","is_office":true,"total_bill_value":0,"non_supplier_cost":0,"other_cost":0,"transfer_sent":0,"transfer_received":0,"transfer_net_effect":0,"total_cost":0,"total_expense":0,"gross_received":0,"cheque_received":0,"income_from_source":0,"status_value":0,"counts":{"bills":0,"payments":0,"other_cost_entries":0,"govt_receipts":0,"transfers":0}}],"drilldown_fields":["bg_amount","bill_value","cheque_received","gross_received","income_from_source","interest_accrued","non_supplier_cost","other_cost","p2_receivables","retention_money","total_cost","total_expense","transfer_net"],"drilldown_base":"/api/simple-reports/company/partb-drilldown","meta":{"computed_at":"2026-02-27T14:17:47.782783+00:00","perf":{"time_ms":7.1,"db_queries":12}}}
+```
 
 ---
 
-## D6-TEST-2: Cache-Control + Vary Headers
+## D6-TEST-2b: CACHE HEADERS (widget1_site_summary_v2)
 
-### Middleware patch (server.py, ServiceIsolationMiddleware):
+### Request
+```
+curl -s -D - -o /dev/null -H "Authorization: Bearer ${TOKEN_A}" "https://partb-canonical.preview.emergentagent.com/api/dashboard/company-report/widget1_site_summary_v2?from_date=2025-04-01&to_date=2026-02-28"
+```
+
+### Response (headers only)
+```
+HTTP/2 200 
+date: Fri, 27 Feb 2026 14:17:47 GMT
+content-type: application/json
+content-length: 78
+server: cloudflare
+cf-ray: 9d484eca1a44549d-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+access-control-max-age: 300
+server-timing: total;dur=2
+x-request-id: 588506de
+x-service: erp-api
+```
+
+---
+
+## D6-TEST-3: CROSS-TENANT ISOLATION
+
+### Setup
+- Company A = 0001 (3 sites, has data)
+- Company B = 0002 (new company, no data)
+- Company A known site_id: `f466c9a4-36bd-5f50-b8a5-2d52f20cab57` (SITE_A1 Civil, bills=73404)
+
+### Test 3a: Company B token + Company A site_id
+
+#### Request
+```
+curl -s -H "Authorization: Bearer ${TOKEN_B}" "https://partb-canonical.preview.emergentagent.com/api/dashboard/company-report/summary_v1?site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57&from_date=2025-04-01&to_date=2026-02-28"
+```
+
+#### Response
+```json
+{"version":"summary_v1","filters":{"site_id":"f466c9a4-36bd-5f50-b8a5-2d52f20cab57","from_date":"2025-04-01","to_date":"2026-02-28","party_type":null},"company_totals":{"total_bill_value":0.0,"non_supplier_cost":0.0,"other_cost":0.0,"transfer_net_effect":0.0,"total_cost":0.0,"total_expense":0.0,"gross_received":0.0,"cheque_received":0.0,"income_from_source":0.0,"status_value":0.0,"active_sites":0},"site_table":[],"drilldown_fields":["bg_amount","bill_value","cheque_received","gross_received","income_from_source","interest_accrued","non_supplier_cost","other_cost","p2_receivables","retention_money","total_cost","total_expense","transfer_net"],"drilldown_base":"/api/simple-reports/company/partb-drilldown","meta":{"computed_at":"2026-02-27T14:17:48.176790+00:00","perf":{"time_ms":7.0,"db_queries":11}}}
+```
+
+**Result: `active_sites=0`, `site_table=[]`, all totals `0.0`.**
+Company B token could NOT access Company A site `f466c9a4-36bd-5f50-b8a5-2d52f20cab57`. Zero leakage.
+
+### Test 3b: Company B token + site_id=all
+
+#### Request
+```
+curl -s -H "Authorization: Bearer ${TOKEN_B}" "https://partb-canonical.preview.emergentagent.com/api/dashboard/company-report/summary_v1?site_id=all&from_date=2025-04-01&to_date=2026-02-28"
+```
+
+#### Response
+```json
+{"version":"summary_v1","filters":{"site_id":"all","from_date":"2025-04-01","to_date":"2026-02-28","party_type":null},"company_totals":{"total_bill_value":0.0,"non_supplier_cost":0.0,"other_cost":0.0,"transfer_net_effect":0.0,"total_cost":0.0,"total_expense":0.0,"gross_received":0.0,"cheque_received":0.0,"income_from_source":0.0,"status_value":0.0,"active_sites":1},"site_table":[{"site_id":"fd0d8f80-8a88-4fa0-b2de-3d412d8972bb","site_name":"OFFICE","is_office":true,"total_bill_value":0,"non_supplier_cost":0,"other_cost":0,"transfer_sent":0,"transfer_received":0,"transfer_net_effect":0,"total_cost":0,"total_expense":0,"gross_received":0,"cheque_received":0,"income_from_source":0,"status_value":0,"counts":{"bills":0,"payments":0,"other_cost_entries":0,"govt_receipts":0,"transfers":0}}],"drilldown_fields":["bg_amount","bill_value","cheque_received","gross_received","income_from_source","interest_accrued","non_supplier_cost","other_cost","p2_receivables","retention_money","total_cost","total_expense","transfer_net"],"drilldown_base":"/api/simple-reports/company/partb-drilldown","meta":{"computed_at":"2026-02-27T14:17:48.285686+00:00","perf":{"time_ms":7.0,"db_queries":11}}}
+```
+
+**Result: `active_sites=1` (Company B's own OFFICE only), `site_id=fd0d8f80-...` (Company B's UUID, NOT Company A).**
+Company A's 3 sites and data are invisible to Company B.
+
+---
+
+## Patch Applied
+
+**File: `backend/server.py`, ServiceIsolationMiddleware, GET cache header block:**
 ```python
 # Dashboard widgets (summary_v1, widget1_site_summary_v2): private, no-store
 elif path.startswith("/api/dashboard/company-report/"):
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Vary"] = "Authorization, Cookie, X-Client"
 ```
-
-### summary_v1 — Raw Response Headers:
-```
-cache-control: no-store, no-cache, must-revalidate
-vary: Authorization, Cookie, X-Client
-x-service: erp-api
-```
-
-### widget1_site_summary_v2 — Raw Response Headers:
-```
-cache-control: no-store, no-cache, must-revalidate
-vary: Authorization, Cookie, X-Client
-x-service: erp-api
-```
-
-### S10A Company Report v1 (control — already PASS):
-```
-cache-control: no-store, no-cache, must-revalidate
-vary: Authorization, Cookie, X-Client
-```
-
-### Analysis:
-| Header | Middleware sets | Proxy delivers | Status |
-|--------|---------------|----------------|--------|
-| Cache-Control | `private, no-store` | `no-store, no-cache, must-revalidate` | STRICTER (proxy adds no-cache + must-revalidate) |
-| Vary | `Authorization, Cookie, X-Client` | `Authorization, Cookie, X-Client` | EXACT MATCH |
-
-- `no-store` = browser must NOT store response. Present: YES
-- `no-cache` = browser must revalidate before reuse. Present: YES (bonus from proxy)
-- `must-revalidate` = stale cache must not be used. Present: YES (bonus from proxy)
-- `Vary: Authorization` = each token gets its own cache slot. Present: YES
-
-**Verdict: PASS** — Same behavior as S10A (proven PASS). Proxy enforces strictest possible no-cache policy.
-
----
-
-## D6-TEST-3: Cross-Tenant Isolation
-
-**Proof that `company_id` comes from JWT, never from query params:**
-
-### Code path (dashboard_widgets.py, line 382):
-```python
-cid = user["company_id"]  # From get_current_user() -> JWT decode
-```
-
-There is **zero** query parameter for `company_id`. The `user` dict is injected by `Depends(get_current_user)` which decodes the JWT Bearer token.
-
-### Live test:
-```
-Company 0001 token -> summary_v1:
-  active_sites = 3
-  total_bill_value = 88484.0
-
-Same token, different date range (2020-01-01 to 2020-12-31):
-  active_sites = 3  (still company 0001's sites)
-  total_bill_value = 0.0  (no data in that range, but SAME company)
-```
-
-**Verdict: PASS** — `company_id` is JWT-derived. No query injection vector. Zero cross-tenant data leakage.
-
----
-
-## Summary
-
-| Test | What | Result |
-|------|------|--------|
-| D6-TEST-1 | 401 without token | PASS |
-| D6-TEST-2 | Cache-Control + Vary headers | PASS (same as S10A) |
-| D6-TEST-3 | Cross-tenant isolation | PASS (JWT-derived company_id) |
-
-**D6 OVERALL: PASS**
-
----
-
-## Files Modified
-- `backend/server.py` — Added `/api/dashboard/company-report/` path to cache header middleware (line ~84)
