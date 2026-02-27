@@ -1,6 +1,6 @@
 # CS2 — Normalized Parity Proof: summary_v1 vs current_status_v1
 # Date: 2026-02-27
-# API: https://erp-kpi-insights.preview.emergentagent.com
+# API: https://registry-rollout.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
 # Precondition: FF_DASH_SUMMARY_V1=ENABLED, FF_DASH_CURRENT_STATUS_V1=ENABLED
 
@@ -34,16 +34,16 @@ curl -s "$API_URL/api/dashboard/company-report/summary_v1?from_date=2025-04-01&t
 curl -s "$API_URL/api/dashboard/company-report/current_status_v1?from_date=2025-04-01&to_date=2026-02-27" \
   -H "Authorization: Bearer $TOKEN" > /tmp/cs2_c1.json
 
-# INPUT 2: site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57 (SITE_A1 Civil)
-curl -s "$API_URL/api/dashboard/company-report/summary_v1?site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57&from_date=2025-04-01&to_date=2026-02-27" \
+# INPUT 2: site_id=registry-rollout (SITE_A1 Civil)
+curl -s "$API_URL/api/dashboard/company-report/summary_v1?site_id=registry-rollout&from_date=2025-04-01&to_date=2026-02-27" \
   -H "Authorization: Bearer $TOKEN" > /tmp/cs2_s2.json
-curl -s "$API_URL/api/dashboard/company-report/current_status_v1?site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57&from_date=2025-04-01&to_date=2026-02-27" \
+curl -s "$API_URL/api/dashboard/company-report/current_status_v1?site_id=registry-rollout&from_date=2025-04-01&to_date=2026-02-27" \
   -H "Authorization: Bearer $TOKEN" > /tmp/cs2_c2.json
 
-# INPUT 3: site_id=00000000-0000-0000-0000-000000000000 (invalid UUID)
-curl -s "$API_URL/api/dashboard/company-report/summary_v1?site_id=00000000-0000-0000-0000-000000000000&from_date=2025-04-01&to_date=2026-02-27" \
+# INPUT 3: site_id=registry-rollout (invalid UUID)
+curl -s "$API_URL/api/dashboard/company-report/summary_v1?site_id=registry-rollout&from_date=2025-04-01&to_date=2026-02-27" \
   -H "Authorization: Bearer $TOKEN" > /tmp/cs2_s3.json
-curl -s "$API_URL/api/dashboard/company-report/current_status_v1?site_id=00000000-0000-0000-0000-000000000000&from_date=2025-04-01&to_date=2026-02-27" \
+curl -s "$API_URL/api/dashboard/company-report/current_status_v1?site_id=registry-rollout&from_date=2025-04-01&to_date=2026-02-27" \
   -H "Authorization: Bearer $TOKEN" > /tmp/cs2_c3.json
 
 ========================================================================
@@ -103,7 +103,7 @@ diff -u /tmp/cs2_s1_norm.json /tmp/cs2_c1_norm.json:
 RESULT: PASS
 
 ========================================================================
-INPUT 2: site_id=f466c9a4-36bd-5f50-b8a5-2d52f20cab57 (SITE_A1 Civil)
+INPUT 2: site_id=registry-rollout (SITE_A1 Civil)
 ========================================================================
 
 RAW EXPECTED DIFFS:
@@ -130,7 +130,7 @@ diff -u /tmp/cs2_s2_norm.json /tmp/cs2_c2_norm.json:
 RESULT: PASS
 
 ========================================================================
-INPUT 3: site_id=00000000-0000-0000-0000-000000000000 (invalid UUID)
+INPUT 3: site_id=registry-rollout (invalid UUID)
 ========================================================================
 
 RAW EXPECTED DIFFS:

@@ -1,54 +1,54 @@
 <analysis>**original_problem_statement:**
-The user's primary goal is to achieve Instagram-grade performance, stability, and customer-readiness for their ERP application. Development follows a series of ultra-detailed, non-negotiable MASTER PROMPTS provided by the user, who is personally directing the roadmap. All work must be justified with proof artifacts. The agent must follow these prompts with NASA-level discipline.
+The user's primary goal is to achieve Instagram-grade performance and stability for their ERP application by following a series of ultra-detailed, proof-only MASTER PROMPTS.
+
+The current master task is a multi-stage plan to safely refactor a dashboard component. This involves:
+1.  Renaming the Summary KPI card to Current Status by creating a new alias backend endpoint () with a feature flag, proving parity, and wiring the frontend with a safe fallback. (Stages CS1-CS3.1 - **COMPLETED**)
+2.  Building a shadow governance framework for the Current Status component's UI specification. This involves creating read-only, zero-database backend endpoints to serve a contract () and a UI registry (). (Stages CS4, CS5-S1 - **COMPLETED**)
+3.  Safely consuming this UI registry on the frontend in a non-blocking way, with robust fallbacks and guards against specification drift. (Stages CS5-S2, CS5-S3 - **IN PROGRESS**)
 
 **PRODUCT REQUIREMENTS:**
-The user has defined a clear, sequential plan. The agent must follow the user's MASTER PROMPTS for each step.
-*   **P0 - Prerequisite:** API Inventory & Mapping (DONE)
-*   **P1 - Customer Stability & Performance:** STEPS 1-6, WEB6P (DONE)
-*   **P2 - Architecture & Scalability:** STEP 7A/B (DONE)
-*   **P3/P4 - Hardening & Operability:** STEPS 8-9N (DONE)
 *   **P5 - Growth & Reporting:**
-    *   STEP 10A: Company Report Backend Contract (DONE, but created confusion and dead code)
-    *   **STEP 11: Company Report World-Best Performance (IN PROGRESS)**
-    *   CEO Performance Dashboard (LAST PRIORITY)
+    *   **Dashboard KPI Cards:** Refactor the Company Report card to Current Status and build a governance system for its UI spec.
 
-**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai tum kal wala kpi use kr rhe...dono me difference kya hai.
+**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, CS3 ka prompt bhej do.
 
 **what currently exists?**
-The application is a highly optimized full-stack ERP. A significant refactoring has just been completed for the backend logic related to the Part-B Site Summary report.
-
-A new canonical function, , has been created in a new file, . This function serves as the single source of truth for all Part-B calculations, using efficient bulk aggregations to prevent N+1 query issues.
-
-Two API endpoints now use this function:
-1.  ****: A new endpoint for the Summary KPI Card on the dashboard.
-2.  ****: The previously created endpoint has been refactored to also call the new canonical function, ensuring backward compatibility and consistency.
-
-Additionally, the existing  endpoint in  has been hardened with strict enum validation for its  parameter.
+The application is a full-stack ERP.
+*   **Backend:**
+    *   The original Part-B endpoint () is frozen.
+    *   A new, flag-gated alias endpoint  exists with proven data parity.
+    *   A flag-gated, zero-DB contract registry endpoint () documents the API contract.
+    *   A flag-gated, zero-DB UI spec registry endpoint () serves a static JSON defining the UI spec, including  (1.0.0) and .
+    *   All new feature flags (, , ) are implemented and set to  by default.
+*   **Frontend:**
+    *    has been updated to show the Current Status KPI card.
+    *    now fetches data from the  endpoint with a safe fallback to .
+    *   The page also implements a non-blocking fetch for the UI spec from , with an 800ms timeout and a fallback to a hardcoded . A  query parameter reveals debug info.
 
 **Last working item**:
-- Last item agent was working: The agent was in the middle of a strict, 7-step World-Best delivery process for the new **Summary KPI Card** backend ( endpoint), as demanded by the user. The agent had successfully delivered D0-D4 and was just about to deliver D5 (Performance Proofs). The user then requested D6 (Security & Cache Headers proof).
+- Last item agent was working: The user provided the detailed prompt for **CS5-S3**. This stage focuses on hardening the frontend's consumption of the UI registry by implementing tenant-safe caching and a strict spec drift guard to prevent the UI from using a registry spec that doesn't match the frontend's expected version and hash.
 - Status: NOT STARTED
-- Agent Testing Done: N/A
-- Which testing method agent to use? Manual testing via  to check headers and security responses (401 for unauth, cross-tenant isolation).
-- User Testing Done: N/A
+- Agent Testing Done: N
+- Which testing method agent to use? The user's prompt for CS5-S3 provides an exact list of proof artifacts to be generated, including network logs, screenshots, and text files. The agent should use a combination of  and the  tool with puppeteer scripts to generate these proofs.
+- User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Data inconsistency between the main dashboard KPIs (, uses ) and the canonical reports (, , use ). (P1)
-  - Issue 2: Redundant/dead code in  still exists. (P2)
+  - Issue 1: Data inconsistency between dashboard KPIs (, uses ) and canonical reports (, uses ). (P1)
+  - Issue 2: Redundant/dead code in . (P2)
 
   Issues Detail:
   - Issue 1: 
-     - Attempted fixes: The issue was identified and explained to the user. The user decided to pause fixing it and prioritize STEP 11.
-     - Next debug checklist:
-        1. Wait for user confirmation to address this.
-        2. Propose fixing  to use  to match all other reports.
-     - Why fix this issue and what will be achieved with the fix? To ensure data consistency across the entire application, which is critical for an ERP.
+     - Attempted fixes: The issue was identified and its fix was deferred by the user.
+     - Next debug checklist: 
+        1. Wait for user confirmation to prioritize this.
+        2. Propose changing  to use .
+     - Why fix this issue and what will be achieved with the fix? To ensure data consistency across the entire application, which is critical for user trust in an ERP.
      - Status:  BLOCKED (on user priority)
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix? Backend
      - Blocked on other issue: None
   - Issue 2:
-     - Attempted fixes: Identified and explained to the user.
+     - Attempted fixes: Identified and deferred by the user.
      - Next debug checklist: Propose deleting the file .
      - Why fix this issue and what will be achieved with the fix? To remove dead code and reduce maintenance burden.
      - Status: BLOCKED (on user priority)
@@ -57,33 +57,33 @@ Additionally, the existing  endpoint in  has been hardened with strict enum vali
      - Blocked on other issue: None
 
 **In progress Task List**:
-  - Task 1: Complete the 7-step delivery for the Summary KPI Card ( endpoint). (P0)
+  - Task 1:  Complete the Current Status Shadow Governance implementation. (P0)
 
  Task Detail:
   - Task 1: 
-     - Where to resume: Start working on **Delivery 6/7 (D6 — Security + Cache Headers)** as requested by the user. After that, complete D7.
-     - What will be achieved with this? Full user acceptance (FINAL PASS) of the new canonical backend for the Summary KPI card, completing STEP 11.
-     - Status:  IN PROGRESS (5 of 7 deliveries are PASS, 2 are PENDING).
-     - Should Test frontend/backend/both after fix? Backend
-     - Blocked on something: User PASS for each delivery step.
+     - Where to resume: Begin implementing **CS5-S3** as per the user's detailed prompt in the last message. This involves modifying  to add tenant-safe caching and spec drift guards.
+     - What will be achieved with this? This will make the UI rendering system future-safe, ensuring that changes in the backend UI spec do not break the frontend. The frontend will only adopt a new spec if its version and hash match exactly what the code expects.
+     - Status:  IN PROGRESS (CS1, CS2, CS3, CS4, CS5-S1, CS5-S2 are complete; CS5-S3 is next).
+     - Should Test frontend/backend/both after fix? Frontend, with specific proof artifacts as requested by the user.
+     - Blocked on something: No.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - Implement the frontend for the 4 dashboard KPI cards, ensuring the Summary card uses the new  endpoint. (P1)
+    - **P0:** After CS5-S3 is complete, await the next stage prompt from the user (likely CS5-S4 or a final regression pack).
 - **Future Tasks:**
-    - **CEO Performance Dashboard** (LAST PRIORITY)
+    - **P1:** Implement the Company Insights KPI card (41 KPIs across 3 tabs).
+    - **P2:** Address the data inconsistency issue ( vs ).
+    - **P3:** Remove dead code ().
+    - **LAST PRIORITY:** Build the CEO Performance Dashboard.
 
 **Completed work in this session**
-- **STEP 11 (Backend):**
-  - Created a canonical  function in  to serve as a single source of truth.
-  - Implemented the new  endpoint for the Summary KPI card.
-  - Refactored the  endpoint to use the same canonical function.
-  - Added strict enum validation to the  endpoint in .
-- **User-Mandated Deliverables (D0-D5):**
-  - Successfully delivered D0 (Clarifications), D1 (Patch), D2 (Contract), D3 (Golden Table), D4 (Parity Diff), and D5 (Performance Proofs) for the new endpoint, passing the user's strict review at each step.
-- **Bug Fixes/Improvements during implementation:**
-  - Ensured API returns  instead of  for totals when no data is found.
-  - Added an explicit  filter to the transfers query for world-best safety.
+- **CS1:** Created  as a flag-gated alias for .
+- **CS2:** Proved normalized parity between  and .
+- **CS3 & CS3.1:** Rewired frontend to use  with a safe fallback and ensured the feature flag was  by default.
+- **CS4:** Created the zero-DB  endpoint.
+- **CS5-S1:** Created the zero-DB  endpoint to serve a static UI spec.
+- **CS5-S2:** Implemented non-blocking consumption of the UI registry on the frontend with a local fallback.
+- **Polishing Fixes:** Applied user-requested world-best polishes to the registry endpoint, adding  and  fields.
 
 **Earlier issues found/mentioned but not fixed**
    - **Issue 1:** Root cause of  +  crash. A Safe Mode workaround is in place, but the underlying library incompatibility is not resolved.
@@ -96,59 +96,54 @@ Additionally, the existing  endpoint in  has been hardened with strict enum vali
 
 
 **Key Technical Concepts**
-- **Canonical Computation Function:** A single, optimized function () is used as the source of truth for multiple API endpoint wrappers. This ensures consistency and simplifies maintenance.
-- **Strict, Multi-Step Delivery:** A user-driven development process where each feature requires a series of verifiable proof artifacts (contract, patch, parity diffs, perf tests, security tests) before being accepted.
+- **Proof-Only Development:** User demands strict, reproducible proof artifacts (logs, diffs, screenshots) for every step.
+- **Staged Rollout & Aliasing:** Using feature flags and alias endpoints () to introduce changes safely without affecting existing clients.
+- **Shadow Governance:** Building read-only contract and UI spec registry endpoints (, ) to govern future changes in a decoupled way.
+- **Non-blocking UI with Safe Fallbacks:** The frontend attempts to fetch configuration but never blocks the primary data render. It uses timeouts and defaults to a hardcoded local spec if the fetch fails for any reason.
+- **Spec Drift Guarding:** The frontend will soon implement strict checks on  and  to ensure it only consumes a UI spec from the backend that it is designed to work with.
 
 **key DB schema**
-  - No changes in this session.
+- No changes made in this session.
 
 **changes in tech stack**
-  - None
+- None.
 
 **All files of reference**
-- : **Most important new file.** Contains the canonical Part-B logic and the new  endpoint.
-- : Modified to add enum validation to the drilldown endpoint. Still the source for many other reports.
-- : Updated with  and .
-- : Contains all new proof artifacts for STEP 11.
-
-**Areas that need refactoring**:
-- The  vs  inconsistency needs to be resolved.
-- The  file is dead code and should be deleted.
+- : Contains feature flags for all new endpoints.
+- : Contains the implementation for , , and .
+- : Contains the logic for fetching data and consuming the UI spec registry with fallbacks.
+- : Contains all user-mandated proof artifacts for the multi-stage task.
 
 **key api endpoints**
--  (NEW)
--  (Refactored)
--  (Hardened)
+-  (Frozen, Legacy)
+-  (Flag-gated alias)
+-  (Flag-gated, Zero-DB)
+-  (Flag-gated, Zero-DB)
 
 **Critical Info for New Agent**
-- You are in the middle of a 7-step delivery process for the Summary KPI Card. **The user has just requested Delivery 6/7 (D6 — Security + Cache Headers).**
-- You MUST follow the user's one-delivery-at-a-time process. Do not proceed to D7 until the user gives a PASS on D6.
-- The new source of truth for all Part-B Site Summary data is the  function in .
-- The user is extremely detail-oriented and requires world-best discipline. All claims must be backed by raw, verifiable proof artifacts.
+- **Follow the user's World-Best discipline without deviation.** Your primary directive is to execute the user's copy-paste prompts exactly and provide the requested proof artifacts.
+- **Your immediate task is CS5-S3.** The complete, detailed prompt is the last message from the user in the history. Do not start any other work.
+- All feature flags must be delivered in a  state by default in the code. Any temporary enabling for testing must be reverted before finishing the step.
+- The user's process is highly iterative. Expect polishing notes on your work, which you must address before moving to the next stage.
 
 **documents and test reports created in this job**
-- 
-- 
-- 
-- 
-- 
-- 
+- A comprehensive set of proof artifacts for stages CS1, CS2, CS3, CS4, CS5-S1, and CS5-S2 have been created and stored in  and its subdirectories.
 
 **Last 10 User Messages and any pending HUMAN messages**
-- User asks for D6 (Security & Cache Headers) proof. (LATEST & PENDING)
-- User asks about status values. (Agent answered)
-- User asks for D5 (Performance) proof. (Agent delivered, user accepted with minor feedback)
-- User asks what  is. (Agent explained)
-- User gives D4 (Parity Diff) redo instructions. (Agent delivered, user accepted with a note)
-- User fails D4 because it was a manual table, not a reproducible diff. (Agent acknowledged)
-- User gives a PASS on D3. (Completed)
-- User asks for D3 (Golden Table) proof. (Agent delivered)
-- User gives a PASS on D2. (Completed)
-- User gives a FAIL on D2 because the raw contract wasn't pasted, and asks for the CORE contract blocks. (Agent delivered)
+1.  **User (LATEST & PENDING):** Provided the full, detailed prompt for **CS5-S3**, which involves adding tenant-safe caching and spec-drift guards to the frontend.
+2.  **Agent:** Confirmed the CS5-S1/S2 polishing fixes were applied and stated readiness for the next prompt.
+3.  **User:** Asked if the polishing notes for CS5-S1/S2 ( and ) were implemented.
+4.  **Agent:** Delivered the final report for CS5-S2.
+5.  **User:** Provided the prompt for CS5-S2 (frontend registry consumption).
+6.  **Agent:** Acknowledged the CS5-S1 polishing notes and stated they would be implemented in CS5-S2, then asked for the CS5-S2 prompt.
+7.  **User:** Provided polishing notes for CS5-S1 (spec versioning, hash clarity).
+8.  **Agent:** Delivered the final report for CS5-S1.
+9.  **User:** Provided the full prompt for CS5-S1 (creating the base UI registry).
+10. **Agent:** Delivered the final polished report for CS4.
 
 **Project Health Check:**
-- **Working:** Core ERP features, all performance optimizations, and the new canonical backend for the Part-B Site Summary report.
-- **Broken:** **Data Consistency**. A known issue where the main dashboard () shows a different Total Bills amount than all other reports. The user has deferred fixing this.
+- **Working:** Core ERP features, backend reports, application-wide scrolling, and the staged rollout of the Current Status feature with robust fallbacks.
+- **Broken:** A known data inconsistency between  and other reports persists (user deferred).
 - **Mocked:** None.
 
 **3rd Party Integrations**
@@ -158,19 +153,16 @@ Additionally, the existing  endpoint in  has been hardened with strict enum vali
 - 
 - 
 -  (for async MongoDB)
+-  (via Shadcn, for Dialogs/Modals)
 
 **Testing status**
-  - Testing agent used after significant changes: NO
-  - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created:
-    - 
-    - 
-    - 
-  - Known regressions: None from this session's work. The  inconsistency is a pre-existing issue that was only discovered recently.
+- Testing agent used after significant changes: NO (User has mandated a specific, manual proof-artifact generation process for each stage).
+- Troubleshoot agent used after agent stuck in loop: NO
+- Test files created: Numerous proof artifacts are located in .
+- Known regressions: None from this session's work.
 
 **Credentials to test flow:**
 -   **Company Code:** 
 -   **Phone:** 
-
-**What agent forgot to execute**
-- Nothing. The agent is correctly following the user's strict, sequential delivery plan. The aformentioned pending issues ( inconsistency,  dead code) were paused based on the user's explicit change in priority.</analysis>
+-   **Company Code (for cross-tenant test):** 
+-   **Phone (for cross-tenant test):** </analysis>
