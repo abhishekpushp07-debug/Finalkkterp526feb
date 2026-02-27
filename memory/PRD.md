@@ -15,9 +15,12 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 │       └── dashboard_widgets.py  # current_status_v1, contract_v1, registry_v1
 ├── frontend/
 │   └── src/
+│       ├── components/
+│       │   └── debug/
+│       │       └── DebugSpecPanel.js  # CS5-S4: Governance panel
 │       └── pages/
 │           ├── DashboardPage.js        # UI label "Current Status"
-│           └── CompanyReportPage.js    # Endpoint fallback + registry + drift guard
+│           └── CompanyReportPage.js    # Endpoint fallback + registry + drift guard + debug panel
 └── memory/
     └── current_status/             # All proof artifacts
 ```
@@ -32,7 +35,6 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 
 ### CS3/CS3.1 — Frontend Wiring (2026-02-27)
 - Rewired frontend to use `current_status_v1` with safe fallback to `summary_v1`
-- Feature flag DISABLED by default
 
 ### CS4 — Contract Registry (2026-02-27)
 - Created zero-DB `current_status_contract_v1` endpoint
@@ -42,24 +44,27 @@ Refactor the "Company Report" card to "Current Status" and build a governance sy
 - Returns _BASE_SPEC + spec_version + base_spec_hash + hash_method
 
 ### CS5-S2 — Frontend Registry Consumption (2026-02-27)
-- Non-blocking fetch with 800ms timeout
-- LOCAL_DEFAULT_SPEC fallback
-- ?debugRegistry=1 debug indicator
+- Non-blocking fetch with 800ms timeout, LOCAL_DEFAULT_SPEC fallback
 
 ### CS5-S3 — Spec Drift Guard + Tenant Caching (2026-02-27)
-- **Tenant-safe caching**: `_registryCacheByTenant` keyed by company_id (no cross-tenant reuse)
-- **Spec drift guard**: Strict version + hash check (EXPECTED_SPEC_VERSION + EXPECTED_BASE_SPEC_HASH)
-- **Enhanced debug**: `?debugSpec=1` shows tenant, source, expected vs received version/hash
-- **Logout safety**: Cache cleared on company change/logout
-- All proofs: FLAG_OFF, TIMEOUT, MISMATCH, MATCH — all PASS
-- All flags DISABLED (final state)
+- Tenant-safe `_registryCacheByTenant` keyed by company_id
+- Strict version + hash check (EXPECTED_SPEC_VERSION + EXPECTED_BASE_SPEC_HASH)
+- Enhanced `?debugSpec=1` debug indicator
+
+### CS5-S4 — Debug Spec Preview Panel (2026-02-27)
+- NEW: `DebugSpecPanel.js` — governance panel visible only with `?debugSpec=1`
+- Shows effective spec source (LOCAL/REGISTRY), tenant key, hashes
+- Simulation: paste proposed spec JSON → validate → diff vs effective → classify SAFE/BREAKING/INVALID
+- Core logic: stableStringify, sha256Hex (WebCrypto), validateSpecShape, diffSpec, classifyChange
+- No backend changes, no new dependencies, no production impact
+- All flags DISABLED
 
 ## Pending Issues
-- **P1**: Data inconsistency (`total_amount` vs `grand_total`) in kpi.py — deferred by user
-- **P2**: Dead code cleanup (`backend/routers/company_report_v1.py`) — deferred by user
+- **P1**: Data inconsistency (`total_amount` vs `grand_total`) in kpi.py — deferred
+- **P2**: Dead code cleanup (`backend/routers/company_report_v1.py`) — deferred
 
 ## Upcoming Tasks
-- **P0**: Await next stage prompt from user (CS5-S4 or final regression pack)
+- **P0**: Await user PASS for CS5-S4, then next stage prompt
 - **P1**: "Company Insights" KPI card (41 KPIs, 3 tabs)
 - **P2**: Data inconsistency fix
 - **P3**: Dead code removal
