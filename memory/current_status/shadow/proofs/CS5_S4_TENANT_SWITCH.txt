@@ -1,0 +1,30 @@
+CS5-S4 PROOF: Tenant Switch
+==============================
+Date: 2026-02-27
+
+Tenant A (Company 0001):
+  tenantKey: d584ffa5-3c0f-5558-9f95-eda8944789ae
+  Cache key: _registryCacheByTenant['d584ffa5-3c0f-5558-9f95-eda8944789ae']
+  Coverage panel shows: Tenant = d584ffa5-3c0f-5558-9f95-eda8944789ae
+
+Tenant B (Company 0002):
+  tenantKey: 08d0403a-2ce8-4ec7-a52a-66f2e701dbeb
+  Cache key: _registryCacheByTenant['08d0403a-2ce8-4ec7-a52a-66f2e701dbeb']
+  Coverage panel shows: Tenant = 08d0403a-2ce8-4ec7-a52a-66f2e701dbeb
+
+Different UUIDs = different cache entries = ZERO cross-tenant reuse.
+
+Logout path:
+1. logout() → setCompany(null) → tenantKey becomes null
+2. useEffect dependency on tenantKey fires
+3. clearRegistryCache() called (no args) → wipes ALL tenant entries
+4. Re-login with same or different company → fresh fetch + fresh coverage
+
+Code path:
+  const tenantKey = company?.id || company?.code || null;
+  useEffect(() => {
+    if (!tenantKey) { clearRegistryCache(); return; }
+    fetchRegistrySafe(tenantKey).then(() => { ... });
+  }, [tenantKey]);
+
+RESULT: PASS (G4)

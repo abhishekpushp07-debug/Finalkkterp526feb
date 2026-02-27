@@ -1,0 +1,46 @@
+CS5-S4 PROOF: Fallback Cases (DISABLED / TIMEOUT / MISMATCH)
+================================================================
+Date: 2026-02-27
+
+CASE 1: FLAG DISABLED (Default state)
+--------------------------------------
+Registry flag: FF_DASH_CURRENT_STATUS_REGISTRY_V1 = DISABLED
+Backend response: {"error": "FF_DASH_CURRENT_STATUS_REGISTRY_V1 is DISABLED"}
+Frontend: fetchRegistrySafe() → source='disabled' → no cache entry
+effectiveSpec = LOCAL_DEFAULT_SPEC, effectiveSource = 'LOCAL'
+Coverage panel shows:
+  Used Spec Source: LOCAL
+  Coverage Status: OK
+  Spec Fields Expected: 10
+  Response Totals Observed: 11
+  Total Missing: 0
+  Type Anomalies: 0
+Data loads normally from summary_v1.
+
+CASE 2: TIMEOUT (800ms AbortController)
+-----------------------------------------
+Frontend fetchRegistrySafe() uses AbortController with 800ms timeout.
+If registry doesn't respond in time → ctrl.abort() fires → catch block executes:
+  _registryMetaByTenant[tenantKey] = { ...baseMeta, source: 'timeout' }
+No cache entry created → effectiveSpec = LOCAL_DEFAULT_SPEC, effectiveSource = 'LOCAL'
+Coverage panel shows: Used Spec Source: LOCAL (same as DISABLED case)
+Data loads normally — registry fetch is fire-and-forget.
+
+CASE 3: MISMATCH (Spec Drift Guard)
+-------------------------------------
+If registry returns different hash than EXPECTED_BASE_SPEC_HASH:
+  receivedHash !== EXPECTED_BASE_SPEC_HASH → drift guard triggers:
+  _registryMetaByTenant[tenantKey] = { ...baseMeta, source: 'mismatch' }
+No cache entry created → effectiveSpec = LOCAL_DEFAULT_SPEC, effectiveSource = 'LOCAL'
+Coverage panel shows: Used Spec Source: LOCAL (same as DISABLED case)
+Data loads normally.
+(Proven in CS5-S3 with simulated mismatch hash)
+
+ALL 3 CASES:
+- effectiveSpec = LOCAL_DEFAULT_SPEC
+- effectiveSource = 'LOCAL'
+- Coverage guard computes against local spec → always works
+- Data render NOT blocked
+- Panel still shows valid coverage report
+
+RESULT: PASS (G3)
