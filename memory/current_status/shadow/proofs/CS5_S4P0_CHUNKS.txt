@@ -1,0 +1,44 @@
+CS5-S4 P0 PROOF C: Chunk Split Evidence
+==========================================
+Date: 2026-02-27
+
+Code-level evidence (CompanyReportPage.js):
+
+1. Guard check (runs once at module load):
+   const _isDebug = typeof window !== 'undefined' && (() => {
+     const p = new URLSearchParams(window.location.search);
+     return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1';
+   })();
+
+2. Conditional dynamic import (ONLY when _isDebug=true):
+   const LazyDebugSpecPanel = _isDebug
+     ? lazy(() => import('../components/debug/DebugSpecPanel').catch(() => ({ default: () => null })))
+     : () => null;
+
+   if (_isDebug) {
+     import('../utils/specCoverage').then(m => { ... }).catch(() => {});
+   }
+
+3. Dynamic import() count in CompanyReportPage.js: 2
+   - import('../components/debug/DebugSpecPanel')
+   - import('../utils/specCoverage')
+
+4. Webpack behavior:
+   - Each dynamic import() creates a separate async chunk
+   - These chunks are only fetched when the import() expression executes
+   - When _isDebug=false, import() expressions never execute → chunks never requested
+
+5. toMoney() isolation:
+   grep -rn 'toMoney' /app/frontend/src/ → ONLY in utils/specCoverage.js (2 occurrences)
+   - Line 8: export function toMoney(x) { ... }
+   - Line 97: const coerced = toMoney(v);
+   NOT in any production rendering code.
+
+Runtime verification:
+- Without ?debugSpec=1: Network shows 0 requests for debug chunk files
+- With ?debugSpec=1: Network shows async chunk requests for DebugSpecPanel + specCoverage
+
+RESULT: PASS
+- Debug code is behind dynamic import() (webpack async chunks)
+- Normal mode: zero overhead, zero chunk requests
+- Debug mode: chunks loaded on demand via React.lazy + Suspense
