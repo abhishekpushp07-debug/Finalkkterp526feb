@@ -122,7 +122,12 @@ function ScrollDebugBanner() {
     if (!enabled) return;
     capture();
     window.addEventListener('resize', capture);
-    return () => window.removeEventListener('resize', capture);
+    // Re-capture periodically to catch route changes and lazy-loaded content
+    const interval = setInterval(capture, 2000);
+    return () => {
+      window.removeEventListener('resize', capture);
+      clearInterval(interval);
+    };
   }, [enabled, capture]);
 
   if (!enabled || !info) return null;
