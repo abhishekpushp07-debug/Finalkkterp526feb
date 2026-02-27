@@ -1,77 +1,40 @@
 # SitePe ERP — Product Requirements & Progress
 
 ## Original Problem Statement
-Build a "World-Best" ERP application with Instagram-grade performance and stability. Multi-stage refactoring of dashboard components using proof-only, flag-gated, rollback-ready development methodology.
-
-## Current Focus: "Current Status" Shadow Governance (P5 - Growth & Reporting)
-Refactor the "Company Report" card to "Current Status" and build a governance system for its UI spec.
+Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactoring using proof-only, flag-gated, rollback-ready methodology.
 
 ## Architecture
 ```
 /app
 ├── backend/
-│   ├── feature_flags.py          # All FF_DASH_* flags (DISABLED by default)
-│   └── routers/
-│       └── dashboard_widgets.py  # current_status_v1, contract_v1, registry_v1
-├── frontend/
-│   └── src/
-│       ├── components/
-│       │   └── debug/
-│       │       └── DebugSpecPanel.js  # Spec simulation panel (debugSpec=1)
-│       ├── utils/
-│       │   └── specCoverage.js        # CS5-S4: Coverage guard utility
-│       └── pages/
-│           ├── DashboardPage.js        # UI label "Current Status"
-│           └── CompanyReportPage.js    # Endpoint fallback + registry + drift guard + coverage guard
-└── memory/
-    └── current_status/             # All proof artifacts
+│   ├── feature_flags.py          # All FF_DASH_* flags (DISABLED)
+│   └── routers/dashboard_widgets.py
+├── frontend/src/
+│   ├── components/debug/
+│   │   └── DebugSpecPanel.js     # CS5-S4/S5: Spec panel + Coverage + ChangeRequest
+│   ├── utils/specCoverage.js     # CS5-S4: Coverage guard utility
+│   └── pages/CompanyReportPage.js
+└── memory/current_status/        # All proof artifacts
 ```
 
 ## Completed Stages
-
-### CS1 — Alias Endpoint (2026-02-27)
-- Created `current_status_v1` as flag-gated alias for `summary_v1`
-
-### CS2 — Parity Proof (2026-02-27)
-- Proved "normalized parity" between `summary_v1` and `current_status_v1`
-
-### CS3/CS3.1 — Frontend Wiring (2026-02-27)
-- Rewired frontend to use `current_status_v1` with safe fallback to `summary_v1`
-
-### CS4 — Contract Registry (2026-02-27)
-- Created zero-DB `current_status_contract_v1` endpoint
-
-### CS5-S1 — UI Registry Backend (2026-02-27)
-- Created zero-DB `current_status_registry_v1` endpoint
-
-### CS5-S2 — Frontend Registry Consumption (2026-02-27)
-- Non-blocking fetch with 800ms timeout, LOCAL_DEFAULT_SPEC fallback
-
-### CS5-S3 — Spec Drift Guard + Tenant Caching (2026-02-27)
-- Tenant-safe `_registryCacheByTenant` keyed by company_id
-- Strict version + hash check (EXPECTED_SPEC_VERSION + EXPECTED_BASE_SPEC_HASH)
-
-### CS5-S4 — Spec Coverage Guard (2026-02-27)
-- **NEW:** `frontend/src/utils/specCoverage.js` — buildCoverageReport() + toMoney() coercer
-- **NEW:** CoverageGuardPanel inline component in CompanyReportPage.js
-- **NEW:** DebugSpecPanel.js — spec simulation panel (paste/diff/classify)
-- Debug-only: visible with `?debugCoverage=1` or `?debugSpec=1`
-- Compares spec fields vs actual API response (totals + per-row + meta)
-- Shows: missing/extra fields, type anomalies, per-row spot-checks
-- Non-crash guarantee: all wrapped in try/catch
-- Zero backend changes, zero new dependencies, all flags DISABLED
+| Stage | Description | Date |
+|-------|-------------|------|
+| CS1 | Alias endpoint current_status_v1 | 2026-02-27 |
+| CS2 | Parity proof | 2026-02-27 |
+| CS3/3.1 | Frontend wiring + fallback | 2026-02-27 |
+| CS4 | Contract registry | 2026-02-27 |
+| CS5-S1 | UI Registry backend | 2026-02-27 |
+| CS5-S2 | Frontend registry consumption | 2026-02-27 |
+| CS5-S3 | Spec drift guard + tenant caching | 2026-02-27 |
+| CS5-S4 | Coverage guard + lazy-load (P0) | 2026-02-27 |
+| CS5-S5 | ChangeRequest JSON + Auto Classifier | 2026-02-27 |
 
 ## Pending Issues
-- **P1**: Data inconsistency (`total_amount` vs `grand_total`) in kpi.py — deferred
-- **P2**: Dead code cleanup (`backend/routers/company_report_v1.py`) — deferred
+- P1: Data inconsistency (total_amount vs grand_total) — deferred
+- P2: Dead code (company_report_v1.py) — deferred
 
-## Upcoming Tasks
-- **P0**: Await user PASS for CS5-S4, then next stage prompt
-- **P1**: "Company Insights" KPI card (41 KPIs, 3 tabs)
-- **P2**: Data inconsistency fix
-- **P3**: Dead code removal
-- **LAST**: CEO Performance Dashboard
-
-## Test Credentials
-- Company: `0001`, Phone: `9000000001`
-- Cross-tenant: `0002`, Phone: `9000000002`
+## Upcoming
+- P0: Await PASS for CS5-S5, then next stage
+- P1: Company Insights KPI card (41 KPIs, 3 tabs)
+- LAST: CEO Performance Dashboard
