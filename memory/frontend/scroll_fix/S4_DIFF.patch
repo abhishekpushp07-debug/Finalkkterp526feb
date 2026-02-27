@@ -1,0 +1,50 @@
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ after scroll jank prevention block @@
++/* S4: App shell — viewport unit fallback for older browsers */
++.app-shell {
++  height: 100vh;        /* fallback for browsers without dvh */
++  height: 100dvh;       /* dynamic viewport height (handles iOS address bar) */
++}
++
++/* S4: Single scroll owner — mobile hardened */
++.scroll-owner {
++  -webkit-overflow-scrolling: touch;
++  overscroll-behavior: contain;
++  touch-action: pan-y;
++  padding-bottom: env(safe-area-inset-bottom, 0px);
++}
+
+--- a/frontend/src/components/Layout.js
++++ b/frontend/src/components/Layout.js
+@@ -308,1 +308,1 @@
+-    <div className="h-[100dvh] flex flex-col overflow-hidden" style={{ background: '...' }}>
++    <div className="app-shell flex flex-col overflow-hidden" style={{ background: '...' }}>
+
+@@ -519,3 +519,2 @@
+-      <main className="lg:ml-72 flex-1 pt-16 lg:pt-0 overflow-y-auto overscroll-contain"
+-        data-scroll-owner="true"
+-        style={{ WebkitOverflowScrolling:'touch' }}>
++      <main className="lg:ml-72 flex-1 pt-16 lg:pt-0 overflow-y-auto scroll-owner"
++        data-scroll-owner="true">
+
+--- a/frontend/src/pages/LoginPage.js
++++ b/frontend/src/pages/LoginPage.js
+@@ mobile layout @@
+       <div data-testid="login-page" style={{
+         minHeight: '100dvh',
+         ...
+-        padding: '24px 20px',
++        padding: '24px 20px',
++        paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
+         ...
++        touchAction: 'pan-y',
+       }}>
+
+@@ desktop layout @@
+     <div data-testid="login-page" style={{
+-      minHeight: '100vh', display: 'flex',
++      minHeight: '100vh', minHeight: '100dvh', display: 'flex',
+       ...
++      paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+     }}>

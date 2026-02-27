@@ -1,18 +1,18 @@
-# Stage 3 — Rollback Instructions
+# Scroll Fix — Rollback Instructions
 # PATH: /app/memory/frontend/scroll_fix/ROLLBACK.md
 
-## 1-line rollback
+## Stage 3 rollback
+Revert Layout.js:
+- Line 308: `app-shell flex flex-col overflow-hidden` → `min-h-screen`
+- Line 519: `flex-1 overflow-y-auto scroll-owner` → `min-h-screen` + `style={{ overflowX:'hidden', WebkitOverflowScrolling:'touch' }}`
 
-Revert Layout.js to previous state:
+## Stage 4 rollback
+Revert:
+- `index.css`: Remove `.app-shell` and `.scroll-owner` blocks
+- `Layout.js`: `app-shell` class → `h-[100dvh]` (or back to `min-h-screen` for full S3 revert)
+- `Layout.js`: `scroll-owner` class → `overscroll-contain` + inline `WebkitOverflowScrolling`
+- `LoginPage.js`: Remove `paddingBottom`, `touchAction`, second `minHeight` entries
 
-```bash
-# In Layout.js line 308:
-# RESTORE: <div className="min-h-screen" style={{ background: '...' }}>
-# In Layout.js line 519-520:
-# RESTORE: <main className="lg:ml-72 min-h-screen pt-16 lg:pt-0" style={{ overflowX:'hidden', WebkitOverflowScrolling:'touch' }}>
-```
-
-Or use Emergent platform "Rollback" to any checkpoint before Stage 3.
-
-## ScrollDebugBanner
-Reverting the banner's interval is optional — it only affects debug mode (`?debugScroll=1`).
+## Full revert (S1-S4)
+Use Emergent platform "Rollback" to checkpoint before Stage 1.
+ScrollDebugBanner.js can be deleted (debug-only, gated behind `?debugScroll=1`).
