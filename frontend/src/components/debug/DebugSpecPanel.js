@@ -334,6 +334,29 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
 
   const handleClear = () => { setSimText(''); setSimResult(null); };
 
+  // CS5-S5: Generate ChangeRequest JSON
+  const handleGenerateCR = () => {
+    const cr = { action: crAction, field_key: crFieldKey.trim(), section: crSection, reason: crReason.trim(), version_bump: crBump };
+    const v = validateChangeRequest(cr);
+    if (!v.ok) { setCrGenerated({ ok: false, errors: v.errors }); return; }
+    const cl = classifyChangeRequest(cr, effectiveSpec);
+    setCrGenerated({ ok: true, json: cr, classification: cl, steps: STEPS[cl.level] || [] });
+  };
+
+  // CS5-S5: Paste + Classify ChangeRequest
+  const handlePasteCR = () => {
+    try {
+      let parsed;
+      try { parsed = JSON.parse(crPasteText); } catch (e) { setCrPasteResult({ ok: false, errors: [`JSON parse error: ${e.message}`] }); return; }
+      const v = validateChangeRequest(parsed);
+      if (!v.ok) { setCrPasteResult({ ok: false, errors: v.errors, classification: { level: 'INVALID', reasons: v.errors } }); return; }
+      const cl = classifyChangeRequest(parsed, effectiveSpec);
+      setCrPasteResult({ ok: true, json: parsed, classification: cl, steps: STEPS[cl.level] || [] });
+    } catch (err) { setCrPasteResult({ ok: false, errors: [String(err)] }); }
+  };
+
+  const handleCopyJSON = (obj) => { try { navigator.clipboard.writeText(JSON.stringify(obj, null, 2)); } catch {} };
+
   return (
     <div style={S.panel} data-testid="debug-spec-panel">
       {/* Header */}
