@@ -1826,7 +1826,8 @@ const CompanyReportPage = () => {
   useEffect(() => {
     if (!debugCoverage || !data) { setCoverageReport(null); return; }
     try {
-      const report = buildCoverageReport({ spec: effectiveSpec, data, rawMeta: rawMetaRef.current });
+      if (!LazyBuildCoverageReport.fn) { setCoverageReport(null); return; }
+      const report = LazyBuildCoverageReport.fn({ spec: effectiveSpec, data, rawMeta: rawMetaRef.current });
       setCoverageReport(report);
     } catch { setCoverageReport(null); }
   }, [debugCoverage, data, effectiveSpec]);
