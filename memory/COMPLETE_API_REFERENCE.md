@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://partb-canonical.preview.emergentagent.com
-SWAGGER: https://partb-canonical.preview.emergentagent.com/docs
-OPENAPI: https://partb-canonical.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://erp-kpi-insights.preview.emergentagent.com
+SWAGGER: https://erp-kpi-insights.preview.emergentagent.com/docs
+OPENAPI: https://erp-kpi-insights.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
