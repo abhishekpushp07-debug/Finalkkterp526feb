@@ -72,6 +72,36 @@ Security checks:
 RESULT: PASS
 
 ========================================================================
+TEST 4.1: ZERO-DB Proof (P1 polish)
+========================================================================
+
+Contract endpoint meta keys: ['computed_at']
+meta.perf present: NO (no db_queries field — endpoint makes zero DB calls)
+Endpoint is pure static JSON. No compute_partb_site_table call.
+No MongoDB queries. No tenant-scoped data retrieval.
+
+RESULT: PASS (ZERO-DB confirmed)
+
+========================================================================
+TEST 4.2: No Tenant Data / No Internal Collection Names (P2 polish)
+========================================================================
+
+Leak scan (precise):
+  Tenant data (UUIDs, company codes, amounts): NONE
+  Internal MongoDB collection names: NONE
+    (challans_v2, payments_v3, govt_receipts_v2, daily_kharch, roznamcha,
+     bg_master, loan_schedule_v2, p2_deals, salary_entries, site_transfers,
+     other_income — ALL ABSENT)
+  Secrets/keys/connection strings: NONE
+
+API field names present (expected, not leaks):
+  site_id, site_name, counts.payments, counts.govt_receipts
+  → These are PUBLIC field names in the current_status_v1 API response.
+    Documenting them in the contract registry is correct and necessary.
+
+RESULT: PASS (zero tenant data, zero internal collection names, zero secrets)
+
+========================================================================
 TEST 5: Regression — summary_v1 & current_status_v1 unchanged
 ========================================================================
 summary_v1 response:
@@ -96,6 +126,8 @@ SUMMARY — CS4 PASS GATE
 | Flag OFF → DISABLED error + version               | PASS   |
 | Flag ON → full contract JSON with all sections    | PASS   |
 | Headers: no-store + Vary Authorization/X-Client   | PASS   |
+| ZERO-DB: no meta.perf, no db_queries, pure static | PASS   |
+| No tenant data / no internal collection names      | PASS   |
 | Regression: summary_v1/current_status_v1 unchanged| PASS   |
 | Rollback: 1-line flag OFF                         | PASS   |
 
