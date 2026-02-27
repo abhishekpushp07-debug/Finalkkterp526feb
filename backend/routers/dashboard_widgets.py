@@ -343,7 +343,7 @@ async def widget1_site_summary_v2(
     # Round company totals
     for k in company_totals:
         if k != "active_sites":
-            company_totals[k] = round(company_totals[k], 2)
+            company_totals[k] = round(float(company_totals[k]), 2)
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
 
