@@ -77,6 +77,10 @@ class ServiceIsolationMiddleware(BaseHTTPMiddleware):
             elif path in ("/api/kpi/pack", "/api/dashboard/stats"):
                 response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
                 response.headers["Vary"] = "Authorization, Cookie, X-Client"
+            # Company report v1: private short cache 10s (R6 compliance)
+            elif path.startswith("/api/report/company/v1/"):
+                response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
+                response.headers["Vary"] = "Authorization, Cookie, X-Client"
 
         return response
 
