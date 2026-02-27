@@ -1604,6 +1604,7 @@ const CompanyReportPage = () => {
   const { company } = useAuth();
   const { sites } = useSite();
   const [data, setData]           = useState(null);
+  const rawMetaRef = useRef(null); // CS5-S4: capture raw response meta for coverage guard
   const [loading, setLoading]     = useState(true);
   const [selectedKpi, setSelectedKpi] = useState(null);
   const [showAllKpis, setShowAll] = useState(false);
