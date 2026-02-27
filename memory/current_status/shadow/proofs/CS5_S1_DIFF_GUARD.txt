@@ -1,0 +1,31 @@
+# CS5-S1 Diff Guard — compute_partb_site_table unchanged
+# Date: 2026-02-27
+
+=== Method ===
+git diff from frozen baseline (63532c67) to HEAD for dashboard_widgets.py
+Filter: lines removed (prefixed with -)
+
+=== Removed Lines ===
+(none)
+
+All changes are ADDITIONS only:
+  - Line 2: `import json` (new import)
+  - Lines 601-726: new _BASE_SPEC, _CHANGE_POLICY, _spec_hash(), registry endpoint
+
+=== compute_partb_site_table Function ===
+Location: dashboard_widgets.py lines 49-362
+Status: ZERO modifications. Not a single line added, removed, or changed.
+
+=== Verification Command ===
+$ cd /app && git diff 63532c67..HEAD -- backend/routers/dashboard_widgets.py | grep "^-" | grep -v "^---"
+(empty output — no lines removed)
+
+=== Other Frozen Endpoints ===
+| Endpoint                | Modified? |
+|-------------------------|-----------|
+| summary_v1              | NO        |
+| current_status_v1       | NO (added in CS1, untouched since) |
+| current_status_contract | NO (added in CS4, untouched since) |
+| widget1_site_summary_v2 | NO        |
+
+RESULT: PASS (compute_partb_site_table byte-for-byte unchanged)

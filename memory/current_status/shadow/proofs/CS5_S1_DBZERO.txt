@@ -1,0 +1,38 @@
+# CS5-S1 Zero-DB Proof
+# Date: 2026-02-27
+
+=== Endpoint Code Path Analysis ===
+
+Function: dashboard_current_status_registry_v1()
+File: backend/routers/dashboard_widgets.py
+
+Code path (flag ON):
+1. flag_enabled("FF_DASH_CURRENT_STATUS_REGISTRY_V1") → reads in-memory dict (no DB)
+2. _spec_hash(_BASE_SPEC) → SHA-256 of static Python dict (no DB)
+3. Return static JSON: _BASE_SPEC + _CHANGE_POLICY + meta (no DB)
+
+DB calls: 0
+MongoDB queries: 0
+compute_partb_site_table calls: 0
+Any async DB operation: NONE
+
+=== Runtime Proof ===
+
+Response meta:
+  "meta": {
+    "computed_at": "2026-02-27T18:52:20.808971+00:00",
+    "db_queries": 0
+  }
+
+meta.db_queries = 0 (explicitly set, matching actual behavior)
+
+=== Comparison ===
+
+| Endpoint                | DB Queries | Notes           |
+|-------------------------|------------|-----------------|
+| summary_v1              | 12         | Full Part-B     |
+| current_status_v1       | 12         | Alias of above  |
+| current_status_contract | 0          | Static JSON     |
+| current_status_registry | 0          | Static JSON     |
+
+RESULT: PASS (ZERO-DB confirmed — pure static endpoint)

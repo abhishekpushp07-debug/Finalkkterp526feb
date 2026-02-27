@@ -1,0 +1,142 @@
+# CS5-S1 Smoke Test — Verbatim Proofs
+# Date: 2026-02-27
+# API: https://erp-kpi-insights.preview.emergentagent.com
+# Auth: company_code=0001, phone=9000000001
+
+========================================================================
+G1: 401 without token
+========================================================================
+$ curl -s -w "\nHTTP %{http_code}" "$API_URL/api/dashboard/company-report/current_status_registry_v1"
+
+{"detail":"Not authenticated"}
+HTTP 401
+
+RESULT: PASS
+
+========================================================================
+G2: Flag OFF response
+========================================================================
+$ curl -s "$API_URL/api/dashboard/company-report/current_status_registry_v1" -H "Authorization: Bearer $TOKEN"
+
+{
+  "error": "FF_DASH_CURRENT_STATUS_REGISTRY_V1 is DISABLED",
+  "version": "current_status_registry_v1"
+}
+
+RESULT: PASS
+
+========================================================================
+G3: Flag ON — full response schema check
+========================================================================
+
+version: current_status_registry_v1
+base_spec_hash: sha256:e0a9628e699e8... (deterministic)
+effective_spec_hash: sha256:e0a9628e699e8... (same as base in S1)
+override_present: False
+hashes match (S1): True
+
+card.id: current_status
+card.title: Current Status
+card.subtitle: Site Summary · Drilldown
+card.icon: ActivityPulse
+card.theme_hint: status
+
+filters_ui.allowed_filters: ['site_id', 'from_date', 'to_date']
+filters_ui.defaults: {site_id=all, from_date=FY_START, to_date=TODAY}
+
+sections: 2
+  [0] id=company_card, title=Company, icon=Building2, 10 field_keys
+  [1] id=site_cards, title=Sites, icon=MapPin, 10 field_keys
+
+fields: 14 total
+  9 clickable (with drilldown_key):
+    total_bill_value→bill_value, non_supplier_cost→non_supplier_cost,
+    other_cost→other_cost, transfer_net_effect→transfer_net,
+    total_cost→total_cost, total_expense→total_expense,
+    gross_received→gross_received, cheque_received→cheque_received,
+    income_from_source→income_from_source
+  1 non-clickable money: status_value (drilldown_key=null)
+  4 context: transfer_sent, transfer_received, is_office, counts
+
+change_policy keys: allowed_without_version_bump, enforcement_rule, hard_blocked, requires_new_version
+enforcement_rule: present
+
+meta.db_queries: 0
+meta.computed_at: 2026-02-27T18:52:20.808971+00:00
+
+RESULT: PASS
+
+========================================================================
+G4: db_queries=0 proof
+========================================================================
+
+meta.db_queries: 0
+No compute_partb_site_table call in registry endpoint.
+No MongoDB query in code path. Pure static JSON return.
+
+RESULT: PASS (see also CS5_S1_DBZERO.txt)
+
+========================================================================
+G5: Headers
+========================================================================
+
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+no-store present: YES
+public absent: YES
+Vary includes Authorization: YES
+Vary includes X-Client: YES
+
+RESULT: PASS (see also CS5_S1_HEADERS.txt)
+
+========================================================================
+G6: No tenant data
+========================================================================
+
+UUID pattern scan: NONE
+Company codes (0001/0002/GOLDEN/SILVER): NONE
+Monetary amounts: NONE
+Internal collection names: NONE
+  (challans, govt_receipts_v2, daily_kharch, roznamcha, bg_master,
+   loan_schedule, salary_entries — ALL ABSENT)
+
+RESULT: PASS
+
+========================================================================
+G7: compute_partb_site_table unchanged
+========================================================================
+
+git diff (removed lines in dashboard_widgets.py): 0
+Function body (lines 49-362): ZERO modifications
+Only ADDITIONS: new endpoint + static data at end of file + 1 import
+
+RESULT: PASS (see also CS5_S1_DIFF_GUARD.txt)
+
+========================================================================
+G8: Rollback works
+========================================================================
+
+Flag set to DISABLED (default).
+Runtime verification: endpoint returns disabled JSON.
+1-line rollback confirmed.
+
+RESULT: PASS
+
+========================================================================
+SUMMARY — CS5-S1 PASS GATE
+========================================================================
+| Gate | Description                              | Result |
+|------|------------------------------------------|--------|
+| G1   | 401 without token                        | PASS   |
+| G2   | Flag OFF → disabled JSON                 | PASS   |
+| G3   | Flag ON → full schema                    | PASS   |
+| G4   | db_queries=0                             | PASS   |
+| G5   | Headers: no-store + Vary                 | PASS   |
+| G6   | Zero tenant data                         | PASS   |
+| G7   | compute_partb_site_table unchanged       | PASS   |
+| G8   | Rollback = 1-line flag OFF               | PASS   |
+
+CS5-S1 VERDICT: PASS
+Flag delivered as DISABLED (default OFF).
