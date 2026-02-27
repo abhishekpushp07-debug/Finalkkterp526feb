@@ -17,9 +17,10 @@ Harden the frontend's consumption of the UI registry with:
 
 ### A) Tenant-safe caching
 - **Before**: Single module-level `_registryCache` variable (shared across tenants)
-- **After**: `_registryCacheByTenant = {}` map keyed by `company.id || company.code`
+- **After**: `_registryCacheByTenant = {}` map keyed by `company.id` (UUID from auth), fallback `company.code` only for edge cases (CEO path)
 - `clearRegistryCache(tenantKey)` clears per-tenant or all
 - On logout/company change: cache cleared via `useEffect` dependency on `tenantKey`
+- **Token change path**: `logout()` → `setCompany(null)` → `tenantKey` becomes `null` → `useEffect` fires → `clearRegistryCache()` wipes all tenant entries. Re-login with same or different company triggers a fresh registry fetch.
 
 ### B) Spec drift enforcement
 - Constants:
