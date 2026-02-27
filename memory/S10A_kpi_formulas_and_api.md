@@ -1,0 +1,636 @@
+# S10A — KPI Formula Book + API Reference
+## Company Report v1 — Every KPI's Exact Formula, Source Fields, Pipeline & API
+
+---
+
+## GLOBAL FILTER (Applied to every query)
+
+```python
+# Base match (ALWAYS applied)
+base = {"company_id": user.company_id}  # from JWT, never from query
+
+# Optional filters
+if site_id:    base["site_id"] = site_id
+if party_type: base["party_type"] = party_type
+
+# Date filter per collection:
+bills:    {"bill_date":    {"$gte": from, "$lte": to}}
+payments: {"payment_date": {"$gte": from, "$lte": to}}
+expenses: {"expense_date": {"$gte": from, "$lte": to}}
+challans: {"challan_date": {"$gte": from, "$lte": to}}
+```
+
+---
+
+## API: `GET /api/report/company/v1/summary`
+
+### Query Params
+| Param | Type | Required | Default |
+|-------|------|----------|---------|
+| `from` | YYYY-MM-DD | No | FY start (Apr 1) |
+| `to` | YYYY-MM-DD | No | Today IST |
+| `site_id` | UUID | No | null (all sites) |
+| `party_type` | enum | No | null (all) |
+| `q` | string | No | null |
+
+### KPIs Returned (9)
+
+---
+
+#### KPI 1: `bills_total` — Total Billed Amount
+```
+Formula: SUM(bills.grand_total) WHERE company_id AND bill_date IN [from, to]
+
+MongoDB Pipeline:
+db.bills.aggregate([
+  {"$match": {"company_id": CID, "bill_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": null, "t": {"$sum": "$grand_total"}, "c": {"$sum": 1}}}
+])
+
+Source Field: bills.grand_total (float)
+  grand_total = total_amount + labour_charge + transport_charge + other_charge
+                + gst_amount - discount_amount
+
+Rounding: round(result, 2)
+Unit: ₹ (INR)
+```
+
+#### KPI 2: `bills_count` — Number of Bills
+```
+Formula: COUNT(bills) WHERE company_id AND bill_date IN [from, to]
+
+Extracted from: same pipeline as bills_total → "c" field
+Rounding: int (no decimals)
+Unit: #
+```
+
+#### KPI 3: `payments_total` — Total Payments Made
+```
+Formula: SUM(payments.amount) WHERE company_id AND payment_date IN [from, to]
+
+MongoDB Pipeline:
+db.payments.aggregate([
+  {"$match": {"company_id": CID, "payment_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": null, "t": {"$sum": "$amount"}, "c": {"$sum": 1}}}
+])
+
+Source Field: payments.amount (float)
+Rounding: round(result, 2)
+Unit: ₹
+```
+
+#### KPI 4: `payments_count` — Number of Payments
+```
+Formula: COUNT(payments) WHERE company_id AND payment_date IN [from, to]
+Rounding: int
+Unit: #
+```
+
+#### KPI 5: `expenses_total` — Total Expenses
+```
+Formula: SUM(expenses.amount) WHERE company_id AND expense_date IN [from, to]
+
+MongoDB Pipeline:
+db.expenses.aggregate([
+  {"$match": {"company_id": CID, "expense_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": null, "t": {"$sum": "$amount"}, "c": {"$sum": 1}}}
+])
+
+Source Field: expenses.amount (int/float)
+Rounding: round(result, 2)
+Unit: ₹
+```
+
+#### KPI 6: `expenses_count` — Number of Expenses
+```
+Formula: COUNT(expenses) WHERE company_id AND expense_date IN [from, to]
+Rounding: int
+Unit: #
+```
+
+#### KPI 7: `challans_total` — Total Challan Value
+```
+Formula: SUM(challans.grand_total) WHERE company_id AND challan_date IN [from, to]
+
+MongoDB Pipeline:
+db.challans.aggregate([
+  {"$match": {"company_id": CID, "challan_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": null, "t": {"$sum": "$grand_total"}, "c": {"$sum": 1}}}
+])
+
+Source Field: challans.grand_total (float)
+  grand_total = total_amount + labour_charge + transport_charge + other_charge
+                + gst_amount - discount_amount
+
+Rounding: round(result, 2)
+Unit: ₹
+```
+
+#### KPI 8: `challans_count` — Number of Challans
+```
+Formula: COUNT(challans) WHERE company_id AND challan_date IN [from, to]
+Rounding: int
+Unit: #
+```
+
+#### KPI 9: `net_outstanding` — Net Outstanding (Derived)
+```
+Formula: bills_total − payments_total
+
+Python:
+  net_outstanding = round(bills_total - payments_total, 2)
+
+Note: Positive = receivable (billed > paid), Negative = overpaid
+Rounding: round(result, 2)
+Unit: ₹
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/cost_breakup`
+
+### KPIs Returned (8)
+
+#### KPI 10: `material_total` — Material/Base Cost
+```
+Formula: SUM(bills.total_amount) WHERE company_id AND bill_date IN [from, to]
+
+MongoDB Pipeline:
+db.bills.aggregate([
+  {"$match": {"company_id": CID, "bill_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {
+    "_id": null,
+    "material_total":  {"$sum": "$total_amount"},
+    "labour_total":    {"$sum": "$labour_charge"},
+    "transport_total": {"$sum": "$transport_charge"},
+    "other_total":     {"$sum": "$other_charge"},
+    "gst_total":       {"$sum": "$gst_amount"},
+    "discount_total":  {"$sum": "$discount_amount"},
+    "grand_total":     {"$sum": "$grand_total"},
+    "count":           {"$sum": 1}
+  }}
+])
+
+Source Field: bills.total_amount (float)
+  total_amount = SUM(line_items[i].quantity × line_items[i].rate) for all line items
+  This is the base material/item cost BEFORE charges
+
+Rounding: round(result, 2)
+Unit: ₹
+```
+
+#### KPI 11: `labour_total` — Labour Charges
+```
+Formula: SUM(bills.labour_charge)
+Source Field: bills.labour_charge (float)
+  Manually entered per bill — labour cost for the job
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 12: `transport_total` — Transport Charges
+```
+Formula: SUM(bills.transport_charge)
+Source Field: bills.transport_charge (float)
+  Manually entered per bill — freight/transport cost
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 13: `other_total` — Other Charges
+```
+Formula: SUM(bills.other_charge)
+Source Field: bills.other_charge (float)
+  Manually entered — any miscellaneous charges
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 14: `gst_total` — GST Amount
+```
+Formula: SUM(bills.gst_amount)
+Source Field: bills.gst_amount (float)
+  Calculated: (total_amount + labour + transport + other) × (gst_percent / 100)
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 15: `discount_total` — Total Discount Given
+```
+Formula: SUM(bills.discount_amount)
+Source Field: bills.discount_amount (float)
+  If discount_type = "percentage": subtotal × discount_value / 100
+  If discount_type = "flat": discount_value directly
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 16: `grand_total` — Grand Total (final bill value)
+```
+Formula: SUM(bills.grand_total)
+Source Field: bills.grand_total (float)
+  grand_total = total_amount + labour_charge + transport_charge + other_charge
+                + gst_amount - discount_amount
+  This is what the party actually owes/is owed
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 17: `count` — Bill Count in Cost Breakup
+```
+Formula: COUNT(bills) WHERE filters
+Rounding: int, Unit: #
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/party_summary`
+
+### Returns: Array of up to 50 party rows, sorted by `billed` DESC
+
+### KPIs Per Party Row (7)
+
+#### KPI 18: `name` — Party Name
+```
+Source: parties.name (string)
+Lookup: JOIN bills.party_id → parties.id
+```
+
+#### KPI 19: `party_type` — Party Type
+```
+Source: parties.party_type (enum: supplier|customer|contractor|sub_contractor)
+```
+
+#### KPI 20: `billed` — Total Billed to/by Party
+```
+Formula: SUM(bills.grand_total) WHERE party_id = X AND bill_date IN [from, to]
+
+MongoDB Pipeline:
+db.bills.aggregate([
+  {"$match": {"company_id": CID, "bill_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": "$party_id", "billed": {"$sum": "$grand_total"}, "bill_count": {"$sum": 1}}},
+  {"$sort": {"billed": -1}},
+  {"$limit": 50}
+])
+
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 21: `paid` — Total Paid to/by Party
+```
+Formula: SUM(payments.amount) WHERE party_id = X AND payment_date IN [from, to]
+
+MongoDB Pipeline:
+db.payments.aggregate([
+  {"$match": {"company_id": CID, "payment_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "pay_count": {"$sum": 1}}}
+])
+
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 22: `outstanding` — Party Outstanding (Derived)
+```
+Formula: billed − paid (per party)
+Python: round(billed - paid, 2)
+Positive = owed to us or we owe, Negative = overpaid
+Unit: ₹
+```
+
+#### KPI 23: `bill_count` — Bills Count for Party
+```
+Formula: COUNT(bills) WHERE party_id = X
+From: Same pipeline as billed, "bill_count" field
+Unit: #
+```
+
+#### KPI 24: `pay_count` — Payments Count for Party
+```
+Formula: COUNT(payments) WHERE party_id = X
+From: Same pipeline as paid, "pay_count" field
+Unit: #
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/site_comparison`
+
+### Returns: Array of site rows, sorted by `billed` DESC
+
+### KPIs Per Site Row (5)
+
+#### KPI 25: `billed` — Site Total Billed
+```
+Formula: SUM(bills.grand_total) GROUP BY site_id
+
+MongoDB Pipeline:
+db.bills.aggregate([
+  {"$match": {"company_id": CID, "bill_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": "$site_id", "billed": {"$sum": "$grand_total"}, "cnt": {"$sum": 1}}}
+])
+
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 26: `paid` — Site Total Paid
+```
+Formula: SUM(payments.amount) GROUP BY site_id
+
+db.payments.aggregate([
+  {"$match": {"company_id": CID, "payment_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": "$site_id", "paid": {"$sum": "$amount"}, "cnt": {"$sum": 1}}}
+])
+
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 27: `expenses` — Site Total Expenses
+```
+Formula: SUM(expenses.amount) GROUP BY site_id
+
+db.expenses.aggregate([
+  {"$match": {"company_id": CID, "expense_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": "$site_id", "spent": {"$sum": "$amount"}, "cnt": {"$sum": 1}}}
+])
+
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 28: `bill_count` — Site Bill Count
+```
+From: bills pipeline "cnt" field
+Unit: #
+```
+
+#### KPI 29: `site_name` — Site Display Name
+```
+Source: sites.name
+Lookup: sites.id → site_id
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/monthly_trend`
+
+### Returns: Array of month rows, sorted by `month` ASC
+
+### KPIs Per Month Row (4)
+
+#### KPI 30: `billed` — Monthly Billed Total
+```
+Formula: SUM(bills.grand_total) GROUP BY SUBSTR(bill_date, 0, 7)
+
+MongoDB Pipeline:
+db.bills.aggregate([
+  {"$match": {"company_id": CID, "bill_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {
+    "_id": {"$substr": ["$bill_date", 0, 7]},
+    "total": {"$sum": "$grand_total"},
+    "count": {"$sum": 1}
+  }},
+  {"$sort": {"_id": 1}}
+])
+
+Group Key: First 7 chars of bill_date → "2026-01", "2026-02", etc.
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 31: `paid` — Monthly Paid Total
+```
+Formula: SUM(payments.amount) GROUP BY SUBSTR(payment_date, 0, 7)
+Same structure as billed, different collection + date field
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 32: `expenses` — Monthly Expense Total
+```
+Formula: SUM(expenses.amount) GROUP BY SUBSTR(expense_date, 0, 7)
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 33: `bill_count` — Monthly Bill Count
+```
+From: bills pipeline "count" field
+Unit: #
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/outstanding`
+
+### Returns: Object with keys = party_type (supplier, customer, contractor, sub_contractor)
+### Cumulative amounts (UP TO to_date, not just within range)
+
+### KPIs Per Party Type (4)
+
+#### KPI 34: `billed` — Cumulative Billed by Party Type
+```
+Formula: SUM(bills.grand_total) WHERE party_type = X AND bill_date <= to_date
+
+MongoDB Pipeline:
+db.bills.aggregate([
+  {"$match": {"company_id": CID, "bill_date": {"$lte": TO}}},
+  {"$group": {
+    "_id": "$party_type",
+    "total": {"$sum": "$grand_total"},
+    "count": {"$sum": 1}
+  }}
+])
+
+IMPORTANT: This is CUMULATIVE (all time up to to_date), NOT just within [from, to]
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 35: `paid` — Cumulative Paid by Party Type
+```
+Formula: SUM(payments.amount) WHERE party_type = X AND payment_date <= to_date
+
+db.payments.aggregate([
+  {"$match": {"company_id": CID, "payment_date": {"$lte": TO}}},
+  {"$group": {"_id": "$party_type", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}
+])
+
+CUMULATIVE: All time up to to_date
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 36: `outstanding` — Outstanding per Party Type (Derived)
+```
+Formula: billed − paid (per party_type)
+Python: round(billed - paid, 2)
+Positive for supplier = we owe them
+Positive for customer = they owe us
+Unit: ₹
+```
+
+#### KPI 37: `bill_count` — Bill Count per Party Type
+```
+From: bills pipeline "count" field
+Unit: #
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/expense_analysis`
+
+### Returns: Array of category rows, sorted by `total` DESC
+
+### KPIs Per Category Row (3) + Grand Total
+
+#### KPI 38: `category` — Expense Category Name
+```
+Source: expenses.category (string)
+Values: "Diesel/Fuel", "Safety Equipment", "Office Supplies", "Miscellaneous", etc.
+NULL/empty → "Uncategorized"
+```
+
+#### KPI 39: `total` — Category Total Amount
+```
+Formula: SUM(expenses.amount) GROUP BY category
+
+MongoDB Pipeline:
+db.expenses.aggregate([
+  {"$match": {"company_id": CID, "expense_date": {"$gte": FROM, "$lte": TO}}},
+  {"$group": {"_id": "$category", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+  {"$sort": {"total": -1}}
+])
+
+Rounding: round(result, 2), Unit: ₹
+```
+
+#### KPI 40: `count` — Number of Expenses in Category
+```
+From: pipeline "count" field
+Unit: #
+```
+
+#### KPI 41: `grand_total` — Sum of All Categories (Derived)
+```
+Formula: SUM(categories[i].total) for all i
+Python: round(sum(c["total"] for c in categories), 2)
+Unit: ₹
+```
+
+---
+
+## API: `GET /api/report/company/v1/section/stock_overview`
+
+### Returns: Array of item rows, sorted by qty DESC (max 50)
+### Source priority: stock_status collection → challan-derived fallback
+
+### KPIs Per Item Row (4)
+
+#### KPI 42: `item_name` — Item Name
+```
+Source A (stock_status): stock_status.item_name
+Source B (challan-derived): challans.line_items[].item_name
+```
+
+#### KPI 43: `total_qty` / `current_qty` — Item Quantity
+```
+Source A (stock_status):
+  Formula: stock_status.current_qty (pre-computed current stock)
+
+Source B (challan-derived fallback):
+  Formula: SUM(challans.line_items[].qty) WHERE item_id = X
+
+  MongoDB Pipeline:
+  db.challans.aggregate([
+    {"$match": {"company_id": CID, "challan_date": {"$gte": FROM, "$lte": TO}}},
+    {"$unwind": "$line_items"},
+    {"$group": {
+      "_id": "$line_items.item_id",
+      "item_name": {"$first": "$line_items.item_name"},
+      "total_qty": {"$sum": "$line_items.qty"},
+      "unit": {"$first": "$line_items.unit"}
+    }},
+    {"$sort": {"total_qty": -1}},
+    {"$limit": 50}
+  ])
+
+Rounding: round(result, 2), Unit: (per item — MT, nos, bags, etc.)
+```
+
+#### KPI 44: `unit` — Measurement Unit
+```
+Source: items.unit or line_items.unit
+Values: "MT", "nos", "bags", "trips", "sqft", "rft", etc.
+```
+
+#### KPI 45: `source` — Data Source Indicator
+```
+Values:
+  "stock_status" — if stock_status collection has data
+  "challans_derived" — if computed from challan line items
+```
+
+---
+
+## API: `POST /api/report/company/v1/export`
+
+### Request Body
+```json
+{
+  "from_date": "2026-01-01",
+  "to_date": "2026-03-01",
+  "site_id": null,
+  "party_type": null,
+  "q": null
+}
+```
+
+### Returns: Job creation result
+```json
+{
+  "filters_hash": "e20b779c9f259400",
+  "dedup": false,
+  "job": {
+    "job_id": "8fe2f3f0-91c",
+    "type": "company_report_export",
+    "params_hash": "2fd742621ea16530",
+    "status": "pending",
+    "progress": 0
+  }
+}
+```
+
+### Dedup Logic
+```python
+params_hash = sha256(json.dumps({"type": job_type, **params}, sort_keys=True)).hexdigest()[:16]
+# If same params_hash exists within 5 min TTL and status in [pending, running, done]:
+#   → Return existing job (dedup=true)
+# Else:
+#   → Create new job (dedup=false)
+```
+
+---
+
+## API: `GET /api/report/company/v1/export/{job_id}`
+
+### Returns: Job status
+```json
+{
+  "job_id": "8fe2f3f0-91c",
+  "status": "done",         // pending|running|done|failed
+  "progress": 100,          // 0-100
+  "result_path": "/app/backend/exports/job_xxx.json",
+  "error": null,
+  "meta": {...}
+}
+```
+
+---
+
+## BILL grand_total FORMULA (Reference)
+```
+per line item:
+  line_total = quantity × rate
+
+total_amount = SUM(line_totals)
+subtotal = total_amount + labour_charge + transport_charge + other_charge
+gst_amount = subtotal × (gst_percent / 100)
+discount_amount = (subtotal + gst_amount) × (discount_value / 100)   [if percentage]
+                  OR discount_value                                   [if flat]
+grand_total = subtotal + gst_amount − discount_amount
+```
+
+## CHALLAN grand_total FORMULA (Reference)
+```
+Same structure as bill:
+grand_total = total_amount + labour_charge + transport_charge + other_charge
+              + gst_amount − discount_amount
+```
