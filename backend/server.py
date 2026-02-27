@@ -794,6 +794,9 @@ app.include_router(kpi_router)
 from routers.company_report_v1 import router as company_report_v1_router
 app.include_router(company_report_v1_router)
 
+from routers.dashboard_widgets import router as dashboard_widgets_router
+app.include_router(dashboard_widgets_router)
+
 
 # CORS
 app.add_middleware(
