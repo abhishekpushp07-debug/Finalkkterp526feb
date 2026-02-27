@@ -21,7 +21,7 @@ import time
 import csv
 import io
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://db-production.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://kpi-consolidation.preview.emergentagent.com').rstrip('/')
 
 # Test credentials from golden dataset
 COMPANY_CODE = "0001"

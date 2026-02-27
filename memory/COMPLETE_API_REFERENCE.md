@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://db-production.preview.emergentagent.com
-SWAGGER: https://db-production.preview.emergentagent.com/docs
-OPENAPI: https://db-production.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://kpi-consolidation.preview.emergentagent.com
+SWAGGER: https://kpi-consolidation.preview.emergentagent.com/docs
+OPENAPI: https://kpi-consolidation.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
