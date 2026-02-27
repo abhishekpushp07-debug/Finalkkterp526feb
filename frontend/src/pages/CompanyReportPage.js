@@ -1708,6 +1708,17 @@ const CompanyReportPage = () => {
   const effectiveSource = (tenantKey && _registryCacheByTenant[tenantKey]) ? 'REGISTRY' : 'LOCAL';
   const receivedMeta = registryDebug && registryDebug.received_hash ? { specVersion: registryDebug.received_version, baseSpecHash: registryDebug.received_hash } : null;
 
+  // CS5-S4: Spec Coverage Guard (debug-only, non-blocking)
+  const debugCoverage = typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('debugCoverage') === '1' || new URLSearchParams(window.location.search).get('debugSpec') === '1');
+  const [coverageReport, setCoverageReport] = useState(null);
+  useEffect(() => {
+    if (!debugCoverage || !data) { setCoverageReport(null); return; }
+    try {
+      const report = buildCoverageReport({ spec: effectiveSpec, data, rawMeta: rawMetaRef.current });
+      setCoverageReport(report);
+    } catch { setCoverageReport(null); }
+  }, [debugCoverage, data, effectiveSpec]);
+
   // Auto-show Part-B in Current Status mode (no Part-A kpis available)
   useEffect(() => {
     if (data && (!data.kpis || data.kpis.length === 0) && data.site_table?.length > 0) {
