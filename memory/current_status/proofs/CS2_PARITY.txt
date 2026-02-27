@@ -1,0 +1,101 @@
+# CS2 — Parity Diff Proof: summary_v1 vs current_status_v1
+# Date: 2026-02-27
+# API: https://erp-kpi-insights.preview.emergentagent.com
+# Auth: company_code=0001, phone=9000000001
+# Both flags ENABLED for this test.
+
+========================================================================
+STAGE 1: RAW RESPONSES (verbatim)
+========================================================================
+
+summary_v1 raw keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'meta', 'site_table', 'version']
+current_status_v1 raw keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'meta', 'site_table', 'version']
+
+--- EXPECTED DIFFS (before normalization) ---
+  version: summary_v1='summary_v1'  current_status_v1='current_status_v1'
+  meta.alias_of: summary_v1='ABSENT'  current_status_v1='summary_v1'
+  meta.computed_at: summary_v1='2026-02-27T17:09:01.156828+00:00'  current_status_v1='2026-02-27T17:09:01.333765+00:00'
+  meta.perf.time_ms: summary_v1=6.6  current_status_v1=6.7
+
+========================================================================
+STAGE 2: NORMALIZE (remove version + meta)
+========================================================================
+
+Normalized summary_v1 keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'site_table']
+Normalized current_status_v1 keys: ['company_totals', 'drilldown_base', 'drilldown_fields', 'filters', 'site_table']
+
+========================================================================
+STAGE 3: DIFF (normalized)
+========================================================================
+
+  DIFF = EMPTY (normalized JSON is identical)
+  Normalized JSON size: 2803 bytes each
+
+========================================================================
+STAGE 4: FIELD-BY-FIELD VERIFICATION
+========================================================================
+  company_totals: MATCH
+  site_table: MATCH
+  drilldown_fields: MATCH
+  drilldown_base: MATCH
+  filters: MATCH
+
+  site_table rows: summary=3 current=3
+  site_table[0] keys: ['cheque_received', 'counts', 'gross_received', 'income_from_source', 'is_office', 'non_supplier_cost', 'other_cost', 'site_id', 'site_name', 'status_value', 'total_bill_value', 'total_cost', 'total_expense', 'transfer_net_effect', 'transfer_received', 'transfer_sent']
+  All 3 site rows: IDENTICAL
+
+  company_totals field-by-field:
+    active_sites: 3 vs 3 → MATCH
+    cheque_received: 0.0 vs 0.0 → MATCH
+    gross_received: 0.0 vs 0.0 → MATCH
+    income_from_source: 0.0 vs 0.0 → MATCH
+    non_supplier_cost: 0.0 vs 0.0 → MATCH
+    other_cost: 77162.5 vs 77162.5 → MATCH
+    status_value: -165646.5 vs -165646.5 → MATCH
+    total_bill_value: 88484.0 vs 88484.0 → MATCH
+    total_cost: 77162.5 vs 77162.5 → MATCH
+    total_expense: 165646.5 vs 165646.5 → MATCH
+    transfer_net_effect: 0.0 vs 0.0 → MATCH
+
+========================================================================
+STAGE 5: EXPECTED MINIMAL DIFF SUMMARY
+========================================================================
+
+  Fields that MUST differ:
+    version: "summary_v1" vs "current_status_v1"
+  
+  Fields that MAY differ (additive only):
+    meta.alias_of: ABSENT in summary_v1, "summary_v1" in current_status_v1
+    meta.computed_at: different timestamps (sequential HTTP requests)
+    meta.perf.time_ms: different timing (sequential HTTP requests)
+  
+  Fields that MUST NOT differ (and don't):
+    company_totals: MATCH
+    site_table: MATCH (all 3 rows, 16 fields each)
+    drilldown_fields: MATCH (13 enum values, sorted)
+    drilldown_base: MATCH ("/api/simple-reports/company/partb-drilldown")
+    filters: MATCH
+
+========================================================================
+CS2 VERDICT
+========================================================================
+  Normalized diff empty: PASS
+  All data fields match: PASS
+  Version correctly differs: PASS
+  meta.alias_of additive only: PASS
+
+  CS2 OVERALL: PASS
+
+========================================================================
+METHODOLOGY NOTE
+========================================================================
+  "Normalized parity" means:
+    1. Fetch both endpoints with same auth + same implicit filters
+    2. Deep-copy both responses
+    3. Delete `version` and `meta` from both copies
+    4. json.dumps(copy, sort_keys=True, indent=2)
+    5. String comparison of the two JSON blobs
+    6. DIFF = EMPTY confirms zero data divergence
+  
+  This is the correct parity claim. "Byte-identical raw JSON" was never
+  possible (version string differs by design). CS1_SMOKE.txt corrected.
