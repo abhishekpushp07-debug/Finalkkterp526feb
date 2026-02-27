@@ -1,0 +1,23 @@
+# S10A — Cache Headers: private + Vary Proof
+
+## Test (localhost:8001, no proxy interference)
+
+### /api/report/company/v1/summary
+```
+< HTTP/1.1 200 OK
+< cache-control: private, max-age=10, stale-while-revalidate=30
+< vary: Authorization, Cookie, X-Client
+```
+
+### /api/report/company/v1/section/cost_breakup
+```
+< HTTP/1.1 200 OK
+< cache-control: private, max-age=10, stale-while-revalidate=30
+< vary: Authorization, Cookie, X-Client
+```
+
+## R6 Compliance
+- Cache-Control: `private` (never `public`) ✅
+- Vary: `Authorization, Cookie, X-Client` ✅
+- Short TTL: 10s max-age + 30s stale-while-revalidate ✅
+- All report v1 endpoints covered by middleware rule in ServiceIsolationMiddleware ✅

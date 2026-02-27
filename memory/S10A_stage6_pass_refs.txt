@@ -1,0 +1,23 @@
+# S10A — Stage-6 Regression Pass References
+
+## Latest Run: 2026-02-27
+
+### erp-api: 29/29 PASS
+- All existing endpoints (health, auth, masters, dashboard, KPI, transactions, reports) ✅
+- Company Report v1 endpoints (summary, section/cost_breakup, section/expense_analysis) ✅
+- ERP-only guards (checking, seed, ceo) ✅
+
+### app-api: 29/29 PASS
+- All shared endpoints ✅
+- Company Report v1 endpoints available on app-api ✅
+- ERP-only endpoints correctly return 403 ✅
+
+## Proof Files
+- /app/memory/S9F_stage6_erp_pass.txt (latest)
+- /app/memory/S9F_stage6_app_pass.txt (latest)
+- /app/memory/S9F_regression_summary.json (latest)
+
+## No Regression
+- Zero breaking changes to existing endpoints
+- All existing test expectations unchanged
+- 3 new endpoint tests added (company report v1)
