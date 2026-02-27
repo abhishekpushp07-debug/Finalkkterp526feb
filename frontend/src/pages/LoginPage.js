@@ -252,11 +252,11 @@ const LoginPage = () => {
   // ══════════════════════════════════════════════════════════════════════════
   return (
     <div data-testid="login-page" style={{
-      minHeight: '100vh', minHeight: '100dvh', display: 'flex',
+      height: '100vh',
+      display: 'flex', flexDirection: 'row',
       fontFamily: "'Manrope','Inter',sans-serif",
       background: 'linear-gradient(150deg,#f0fdfa 0%,#fdf4ff 35%,#fff7ed 65%,#f0fdf9 100%)',
-      position: 'relative', overflowX: 'hidden', overflowY: 'auto',
-      paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+      position: 'relative', overflow: 'hidden',
     }}>
 
       {/* Jali Pattern */}
