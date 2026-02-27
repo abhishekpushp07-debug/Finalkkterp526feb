@@ -1689,6 +1689,7 @@ const CompanyReportPage = () => {
   // CS5-S3: Tenant-safe registry fetch + spec drift guard (non-blocking)
   const [registryDebug, setRegistryDebug] = useState(null);
   const tenantKey = company?.id || company?.code || null;
+  const debugSpec = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debugSpec') === '1';
   useEffect(() => {
     if (!tenantKey) { clearRegistryCache(); return; }
     fetchRegistrySafe(tenantKey).then(() => {
@@ -1698,6 +1699,11 @@ const CompanyReportPage = () => {
       }
     });
   }, [tenantKey]); // re-run on tenant change
+
+  // CS5-S4: Compute effective spec/source for debug panel
+  const effectiveSpec = (tenantKey && _registryCacheByTenant[tenantKey]) || LOCAL_DEFAULT_SPEC;
+  const effectiveSource = (tenantKey && _registryCacheByTenant[tenantKey]) ? 'REGISTRY' : 'LOCAL';
+  const receivedMeta = registryDebug && registryDebug.received_hash ? { specVersion: registryDebug.received_version, baseSpecHash: registryDebug.received_hash } : null;
 
   // Auto-show Part-B in Current Status mode (no Part-A kpis available)
   useEffect(() => {
