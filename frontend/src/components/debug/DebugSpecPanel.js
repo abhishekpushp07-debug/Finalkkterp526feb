@@ -671,3 +671,77 @@ function CRSteps({ steps, level }) {
     </div>
   );
 }
+
+
+// ── CS5-S6: Shadow Diff Report Component ──
+const SDR = {
+  cnt: (n, c) => ({ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 6, fontSize: 10, fontWeight: 800, color: c, background: `${c}12`, border: `1px solid ${c}25`, marginRight: 6, marginBottom: 4 }),
+  row: { display: 'flex', justifyContent: 'space-between', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.03)' },
+  lbl: { color: '#64748b', fontSize: 9 },
+  val: { color: '#e2e8f0', fontSize: 9, fontWeight: 600, textAlign: 'right', maxWidth: '65%', wordBreak: 'break-all' },
+  sub: { background: '#0f172a', borderRadius: 6, padding: '6px 8px', marginTop: 6, border: '1px solid #1e293b' },
+  subT: { fontSize: 8, fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 },
+  tag: (c) => ({ display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 8, fontWeight: 700, color: c, background: `${c}15`, border: `1px solid ${c}30`, marginRight: 3, marginBottom: 2 }),
+};
+
+function ShadowDiffReport({ result }) {
+  const d = result.diff;
+  const imp = d.impact;
+  return (
+    <div style={{ marginTop: 8 }} data-testid="shadow-diff-output">
+      {/* Summary counters */}
+      <div style={{ marginBottom: 8 }}>
+        <span style={SDR.cnt(imp.highRisk, '#dc2626')}>HIGH {imp.highRisk}</span>
+        <span style={SDR.cnt(imp.medRisk, '#d97706')}>MED {imp.medRisk}</span>
+        <span style={SDR.cnt(imp.lowRisk, '#059669')}>LOW {imp.lowRisk}</span>
+        <span style={{ fontSize: 9, color: '#64748b' }}>Plan A: {result.planA} nodes | Plan B: {result.planB} nodes | Spec B: v{result.specBVersion}</span>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
+        <span style={SDR.cnt(d.added.length, '#059669')}>+Added {d.added.length}</span>
+        <span style={SDR.cnt(d.removed.length, '#dc2626')}>-Removed {d.removed.length}</span>
+        <span style={SDR.cnt(d.moved.length, '#7c3aed')}>Moved {d.moved.length}</span>
+        <span style={SDR.cnt(d.reordered.length, '#d97706')}>Reordered {d.reordered.length}</span>
+        <span style={SDR.cnt(d.labelChanged.length, '#059669')}>Label/Icon {d.labelChanged.length}</span>
+        <span style={SDR.cnt(d.drilldownChanged.length, '#dc2626')}>Drilldown {d.drilldownChanged.length}</span>
+        <span style={SDR.cnt(d.pathChanged.length, '#d97706')}>Path {d.pathChanged.length}</span>
+      </div>
+      {/* Removed Fields */}
+      {d.removed.length > 0 && (
+        <div style={SDR.sub}>
+          <p style={SDR.subT}>Removed Fields {imp.removedCanonical > 0 ? `(${imp.removedCanonical} CANONICAL — BREAKING)` : ''}</p>
+          {d.removed.map((n, i) => <span key={i} style={SDR.tag(CANONICAL_KEYS.has(n.field_key) ? '#dc2626' : '#d97706')}>{n.field_key} ({n.section})</span>)}
+        </div>
+      )}
+      {/* Added Fields */}
+      {d.added.length > 0 && (
+        <div style={SDR.sub}>
+          <p style={SDR.subT}>Added Fields</p>
+          {d.added.map((n, i) => <span key={i} style={SDR.tag('#059669')}>{n.field_key} ({n.section})</span>)}
+        </div>
+      )}
+      {/* Moves/Reorders */}
+      {(d.moved.length > 0 || d.reordered.length > 0) && (
+        <div style={SDR.sub}>
+          <p style={SDR.subT}>Moves / Reorders</p>
+          {d.moved.map((m, i) => <div key={'m' + i} style={SDR.row}><span style={SDR.lbl}>{m.field_key}</span><span style={SDR.val}>{m.from.section}/{m.from.group} → {m.to.section}/{m.to.group}</span></div>)}
+          {d.reordered.map((r, i) => <div key={'r' + i} style={SDR.row}><span style={SDR.lbl}>{r.field_key} ({r.section})</span><span style={SDR.val}>order {r.from} → {r.to}</span></div>)}
+        </div>
+      )}
+      {/* Drilldown/Path changes */}
+      {(d.drilldownChanged.length > 0 || d.pathChanged.length > 0) && (
+        <div style={SDR.sub}>
+          <p style={SDR.subT}>Drilldown / Path Changes</p>
+          {d.drilldownChanged.map((c, i) => <div key={'d' + i} style={SDR.row}><span style={SDR.lbl}>{c.field_key}</span><span style={{ ...SDR.val, color: CANONICAL_KEYS.has(c.field_key) ? '#dc2626' : '#d97706' }}>dk:{c.from.dk} → {c.to.dk} | cr:{c.from.cr} → {c.to.cr}</span></div>)}
+          {d.pathChanged.map((p, i) => <div key={'p' + i} style={SDR.row}><span style={SDR.lbl}>{p.field_key}</span><span style={SDR.val}>{p.from} → {p.to}</span></div>)}
+        </div>
+      )}
+      {/* Label/Icon safe changes */}
+      {d.labelChanged.length > 0 && (
+        <div style={SDR.sub}>
+          <p style={SDR.subT}>Safe Changes (Label/Icon only)</p>
+          {d.labelChanged.map((l, i) => <div key={i} style={SDR.row}><span style={SDR.lbl}>{l.field_key} ({l.section})</span><span style={{ ...SDR.val, color: '#059669' }}>"{l.labelFrom}" → "{l.labelTo}"</span></div>)}
+        </div>
+      )}
+    </div>
+  );
+}
