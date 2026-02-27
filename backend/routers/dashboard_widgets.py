@@ -186,8 +186,12 @@ async def widget1_site_summary_v2(
     db_queries += 1
     bg_by_site = {r["_id"]: r for r in bg_agg}
 
-    # ── Data #4: Transfer net — bulk aggregation ─────────────────────────
-    tr_match = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
+    # ── Data #4: Transfer net — bulk, only completed (no draft/cancelled leak) ──
+    tr_match = {
+        "company_id": cid,
+        "transfer_date": {"$gte": df, "$lte": dt},
+        "status": "completed",
+    }
     if active_site_ids:
         tr_match["$or"] = [
             {"source_site_id": {"$in": active_site_ids}},
