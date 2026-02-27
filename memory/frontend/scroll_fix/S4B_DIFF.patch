@@ -1,0 +1,61 @@
+--- a/frontend/src/pages/LoginPage.js (MOBILE LAYOUT ~line 43)
++++ b/frontend/src/pages/LoginPage.js (MOBILE LAYOUT ~line 43)
+@@ outer div @@
+-      <div data-testid="login-page" style={{
+-        minHeight: '100dvh',
+-        display: 'flex', flexDirection: 'column',
+-        alignItems: 'center', justifyContent: 'center',
+-        padding: '24px 20px',
+-        paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
+-        fontFamily: "'Manrope', 'Inter', sans-serif",
+-        background: '...',
+-        position: 'relative',
+-        overflowX: 'hidden', overflowY: 'auto',
+-        WebkitOverflowScrolling: 'touch', touchAction: 'pan-y',
+-      }}>
+-        {/* gradient orbs */}
+-        {/* Logo + all content */}
++      <div data-testid="login-page" style={{
++        height: '100vh',
++        display: 'flex', flexDirection: 'column',
++        fontFamily: "'Manrope', 'Inter', sans-serif",
++        background: '...',
++        position: 'relative', overflow: 'hidden',
++      }}>
++        {/* gradient orbs (absolute, in shell) */}
++        <div data-scroll-owner="true" className="scroll-owner" style={{
++          flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden',
++          display: 'flex', flexDirection: 'column', alignItems: 'center',
++          padding: '24px 20px',
++          paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
++          position: 'relative', zIndex: 1,
++        }}>
++        <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
++          {/* Logo + all content */}
+
+@@ before <style> tag @@
++        </div>{/* close centering wrapper */}
++        </div>{/* close scroll-owner */}
+         <style>{...}</style>
+
+--- a/frontend/src/pages/LoginPage.js (DESKTOP LAYOUT ~line 252)
++++ b/frontend/src/pages/LoginPage.js (DESKTOP LAYOUT ~line 252)
+@@ outer div @@
+-    <div data-testid="login-page" style={{
+-      minHeight: '100vh', minHeight: '100dvh', display: 'flex',
+-      ... overflowX: 'hidden', overflowY: 'auto',
+-      paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+-    }}>
++    <div data-testid="login-page" style={{
++      height: '100vh',
++      display: 'flex', flexDirection: 'row',
++      ... overflow: 'hidden',
++    }}>
+
+@@ right column @@
+-      <div style={{ flex: '0 0 45%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+-        padding: '40px 52px', position: 'relative', zIndex: 1 }}>
++      <div data-scroll-owner="true" className="scroll-owner" style={{ flex: '0 0 45%',
++        display: 'flex', alignItems: 'center', justifyContent: 'center',
++        padding: '40px 52px', position: 'relative', zIndex: 1,
++        overflowY: 'auto', minHeight: 0 }}>
