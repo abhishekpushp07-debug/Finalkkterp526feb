@@ -81,6 +81,10 @@ class ServiceIsolationMiddleware(BaseHTTPMiddleware):
             elif path.startswith("/api/report/company/v1/"):
                 response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
                 response.headers["Vary"] = "Authorization, Cookie, X-Client"
+            # Dashboard widgets (summary_v1, widget1_site_summary_v2): private, no-store
+            elif path.startswith("/api/dashboard/company-report/"):
+                response.headers["Cache-Control"] = "private, no-store"
+                response.headers["Vary"] = "Authorization, Cookie, X-Client"
 
         return response
 
