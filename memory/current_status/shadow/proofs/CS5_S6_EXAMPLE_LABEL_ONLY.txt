@@ -1,0 +1,45 @@
+CS5-S6 PROOF: LABEL-ONLY CHANGE — Spec B changes label/icon/order/group ONLY
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-27T21:53:49.402Z
+Spec A Version: 1.0.0
+Spec B Version: 1.0.1
+
+Changes Applied in Spec B:
+  - fields[0].label_en: "Bills" → "Total Bills"
+  - fields[5].label_en: "Total Expense" → "Expense (Total)"
+  - fields[8].label_en: "Other Income" → "Income (Other)"
+  - fields[3].order: 40 → 45
+
+RENDER PLAN DIFF RESULT:
+  Plan A nodes: 20
+  Plan B nodes: 20
+
+  Added fields:     0
+  Removed fields:   0
+  Moved fields:     0
+  Reordered fields: 2
+  Label changed:    6
+  Drilldown changed:0
+  Path changed:     0
+
+IMPACT SUMMARY:
+  HIGH RISK: 0  (removedCanonical=0, drilldownChanges=0)
+  MED RISK:  2   (moves=0, reorders=2, pathChanges=0)
+  LOW RISK:  6   (labelOnly=6)
+
+REMOVED CANONICAL COUNT: 0  ← ZERO ✓
+
+LABEL CHANGES (detail):
+  total_bill_value (company_totals): "Bills" → "Total Bills"
+  total_bill_value (site_table): "Bills" → "Total Bills"
+  total_expense (company_totals): "Total Expense" → "Expense (Total)"
+  total_expense (site_table): "Total Expense" → "Expense (Total)"
+  income_from_source (company_totals): "Other Income" → "Income (Other)"
+  income_from_source (site_table): "Other Income" → "Income (Other)"
+
+REORDER CHANGES (detail):
+  transfer_net_effect (company_totals): order 40 → 45
+  transfer_net_effect (site_table): order 40 → 45
+
+VERDICT: This is a SAFE change — 0 removed canonical fields, 0 drilldown changes.
+         Only labels and order were modified. No breaking impact on contract.

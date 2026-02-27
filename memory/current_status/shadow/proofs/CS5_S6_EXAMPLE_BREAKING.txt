@@ -1,0 +1,41 @@
+CS5-S6 PROOF: BREAKING CHANGE — Spec B removes canonical field + changes drilldown
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-27T21:53:49.436Z
+Spec A Version: 1.0.0
+Spec B Version: 2.0.0
+
+Changes Applied in Spec B:
+  - REMOVED field: total_expense (CANONICAL KEY)
+  - CHANGED drilldown_key for gross_received: "gross_received" → "receipts_total"
+
+RENDER PLAN DIFF RESULT:
+  Plan A nodes: 20
+  Plan B nodes: 18
+
+  Added fields:     0
+  Removed fields:   2
+  Moved fields:     0
+  Reordered fields: 0
+  Label changed:    0
+  Drilldown changed:2
+  Path changed:     0
+
+IMPACT SUMMARY:
+  HIGH RISK: 4  (removedCanonical=2, drilldownChanges=2)
+  MED RISK:  0   (moves=0, reorders=0, pathChanges=0)
+  LOW RISK:  0   (labelOnly=0)
+
+REMOVED CANONICAL COUNT: 2  ← NON-ZERO (BREAKING) ✗
+
+REMOVED FIELDS (detail):
+  total_expense (company_totals) — IS_CANONICAL: true
+  total_expense (site_table) — IS_CANONICAL: true
+
+DRILLDOWN CHANGES (detail):
+  gross_received (company_totals): dk="gross_received" → dk="receipts_total" | IS_CANONICAL: true
+  gross_received (site_table): dk="gross_received" → dk="receipts_total" | IS_CANONICAL: true
+
+VERDICT: This is a BREAKING IMPACT change.
+  - total_expense is a canonical key and was REMOVED → breaks existing contract
+  - gross_received drilldown mapping changed → breaks existing click behavior
+  - CANNOT apply to v1. Must create v2 plan document.
