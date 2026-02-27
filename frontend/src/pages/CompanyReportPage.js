@@ -41,7 +41,7 @@ const LOCAL_DEFAULT_SPEC = {
 
 // ── CS5-S3: Spec drift guard — strict version + hash check ──
 const EXPECTED_SPEC_VERSION = '1.0.0';
-const EXPECTED_BASE_SPEC_HASH = 'sha256:2844a46ea80a38ff1c42e6d694f0e5459a649e8c98cf5e371b21db01a6309b92';
+const EXPECTED_BASE_SPEC_HASH = 'sha256:AAAA_SIMULATED_MISMATCH_FOR_PROOF_3_TEST_ONLY_AAAA';
 
 // ── CS5-S3: Tenant-safe registry cache (keyed by company, never localStorage) ──
 const _registryCacheByTenant = {};
