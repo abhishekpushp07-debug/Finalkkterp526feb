@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from collections import defaultdict
 import time
+import json
 import logging
 
 router = APIRouter(prefix="/api/dashboard/company-report", tags=["dashboard-widgets"])
