@@ -553,3 +553,18 @@ function DiffSection({ title, items, color }) {
     </div>
   );
 }
+
+function CRSteps({ steps, level }) {
+  if (!steps || steps.length === 0) return null;
+  const col = level === 'SAFE' ? '#059669' : level === 'BREAKING' ? '#dc2626' : '#7c3aed';
+  return (
+    <div style={{ marginTop: 8, padding: '6px 8px', background: `${col}08`, borderRadius: 6, border: `1px solid ${col}20` }} data-testid="cr-steps">
+      <p style={{ fontSize: 8, fontWeight: 800, color: col, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>Required Steps</p>
+      {steps.map((s, i) => (
+        <p key={i} style={{ fontSize: 9, color: '#94a3b8', padding: '1px 0', display: 'flex', gap: 4 }}>
+          <span style={{ color: col, fontWeight: 700, minWidth: 14 }}>{i + 1}.</span>{s}
+        </p>
+      ))}
+    </div>
+  );
+}
