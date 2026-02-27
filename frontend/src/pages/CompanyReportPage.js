@@ -2020,6 +2020,7 @@ const CompanyReportPage = () => {
         </FloatCard>
 
         {/* ═══ PART A — 40-Point KPI CARDS ════════════════════════════ */}
+        {kpis.length > 0 && (
         <div>
           <Label text="Part A · 40-Point Analysis" />
 
@@ -2085,6 +2086,7 @@ const CompanyReportPage = () => {
             </FloatCard>
           )}
         </div>
+        )}
 
         {/* ═══ PART B — Site Summary Button ═══════════════════════════════════ */}
         {data.site_table?.length > 0 && (
