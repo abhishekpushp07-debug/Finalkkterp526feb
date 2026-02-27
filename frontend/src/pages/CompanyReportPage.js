@@ -16,6 +16,10 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
+// ── Endpoints: Current Status (alias for summary_v1) ──
+const CURRENT_STATUS_ENDPOINT = '/api/dashboard/company-report/current_status_v1';
+const FALLBACK_ENDPOINT = '/api/dashboard/company-report/summary_v1';
+
 // ── Card palette: light vibrant backgrounds + matching accent/shadow colours ──
 const KPI_PALETTE = [
   { bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7)', accent: '#16a34a', shadow: '34,197,94'  },  // emerald
