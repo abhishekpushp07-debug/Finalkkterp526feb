@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-API_URL="https://registry-rollout.preview.emergentagent.com"
+API_URL="https://governance-debug-1.preview.emergentagent.com"
 TOKEN=$(curl -s -X POST "${API_URL}/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"company_code":"0001","phone":"9000000001"}' \
