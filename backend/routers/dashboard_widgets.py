@@ -408,6 +408,53 @@ async def dashboard_summary_v1(
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# ENDPOINT: current_status_v1 — Alias for summary_v1 (NO formula change)
+# ══════════════════════════════════════════════════════════════════════════════
+
+@router.get("/current_status_v1")
+async def dashboard_current_status_v1(
+    site_id: str = Query("all"),
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
+    party_type: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    """Current Status Card — alias for summary_v1. Same canonical Part-B site table."""
+    t0 = time.perf_counter()
+
+    if not flag_enabled("FF_DASH_CURRENT_STATUS_V1"):
+        return {"error": "FF_DASH_CURRENT_STATUS_V1 is DISABLED", "version": "current_status_v1"}
+
+    cid = user["company_id"]
+    now = datetime.now(timezone.utc)
+    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
+    df = from_date or fy_start
+    dt = to_date or now.strftime("%Y-%m-%d")
+
+    site_filter = None if site_id == "all" else [site_id]
+
+    sites_result, company_totals, db_queries = await compute_partb_site_table(
+        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter
+    )
+
+    elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+    return {
+        "version": "current_status_v1",
+        "filters": {"site_id": site_id, "from_date": df, "to_date": dt, "party_type": party_type},
+        "company_totals": company_totals,
+        "site_table": sites_result,
+        "drilldown_fields": sorted(DRILLDOWN_FIELD_ENUM),
+        "drilldown_base": "/api/simple-reports/company/partb-drilldown",
+        "meta": {
+            "alias_of": "summary_v1",
+            "computed_at": datetime.now(timezone.utc).isoformat(),
+            "perf": {"time_ms": elapsed_ms, "db_queries": db_queries},
+        },
+    }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # ENDPOINT: widget1_site_summary_v2 — kept for backward compat, calls canonical
 # ══════════════════════════════════════════════════════════════════════════════
 
