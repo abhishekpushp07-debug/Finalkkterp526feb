@@ -1,0 +1,58 @@
+STEP11 REGRESSION SUITE
+Timestamp: 2026-02-27T14:24:47Z
+API: https://partb-canonical.preview.emergentagent.com
+Company: 0001
+Runner: bash curl + grep (inline assertions)
+
+Command:
+  bash /tmp/step11_regression.sh  (inline script, see below)
+
+═══════════════════════════════════════════════════════════
+
+── GROUP A: NEW summary_v1 endpoint (4 tests) ──
+PASS  [1] A1 summary_v1 (all sites, FY range)  (HTTP 200)
+PASS  [2] A2 summary_v1 (single site)  (HTTP 200)
+PASS  [3] A3 summary_v1 (invalid site → empty)  (HTTP 200)
+PASS  [4] A4 summary_v1 (no dates → FY default)  (HTTP 200)
+
+── GROUP B: widget1_v2 flag DISABLED (1 test) ──
+PASS  [5] B1 widget1_v2 (flag off → error)  (HTTP 200)
+
+── GROUP C: Auth guard (1 test) ──
+PASS  [6] C1 summary_v1 no token → 401  (HTTP 401)
+
+── GROUP D: Drilldown enum validation (2 tests) ──
+PASS  [7] D1 drilldown valid field=bill_value  (HTTP 200)
+PASS  [8] D2 drilldown invalid field=HACKED → reject  (HTTP 200)
+
+── GROUP E: OLD endpoints zero regression (5 tests) ──
+PASS  [9] E1 detailed-analysis  (HTTP 200)
+PASS  [10] E2 net-profit  (HTTP 200)
+PASS  [11] E3 money-summary  (HTTP 200)
+PASS  [12] E4 KPI pack  (HTTP 200)
+PASS  [13] E5 dashboard stats  (HTTP 200)
+
+── GROUP F: Cache headers on old paths (2 tests) ──
+PASS  [14] F1 report/company/v1/summary Vary header
+PASS  [15] F2 masters/sites Vary header
+
+═══════════════════════════════════════════════════════════
+RESULT: 15/15 PASS, 0 FAIL
+═══════════════════════════════════════════════════════════
+
+Test Details:
+  A1: GET /api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28 → 200, body contains "summary_v1"
+  A2: GET /api/dashboard/company-report/summary_v1?site_id=f466c9a4-...&from_date=2025-04-01&to_date=2026-02-28 → 200, body contains "SITE_A1"
+  A3: GET /api/dashboard/company-report/summary_v1?site_id=nonexistent-uuid&from_date=2025-04-01&to_date=2026-02-28 → 200, body contains "active_sites":0
+  A4: GET /api/dashboard/company-report/summary_v1 (no dates) → 200, body contains "summary_v1" (FY default applied)
+  B1: GET /api/dashboard/company-report/widget1_site_summary_v2 → 200, body contains "DISABLED"
+  C1: GET /api/dashboard/company-report/summary_v1 (NO Authorization header) → 401
+  D1: GET /api/simple-reports/company/partb-drilldown?field=bill_value&site_id=...&from_date=...&to_date=... → 200, body contains "rows"
+  D2: GET /api/simple-reports/company/partb-drilldown?field=HACKED&site_id=...&from_date=...&to_date=... → 200, body contains "Invalid drilldown field"
+  E1: GET /api/simple-reports/company/detailed-analysis?from_date=...&to_date=... → 200, body contains "sites"
+  E2: GET /api/simple-reports/company/net-profit?from_date=...&to_date=... → 200, body contains "tiles"
+  E3: GET /api/simple-reports/company/money-summary?from_date=...&to_date=... → 200, body contains "tiles"
+  E4: GET /api/kpi/pack?from_date=...&to_date=... → 200, body contains "bills"
+  E5: GET /api/dashboard/stats → 200, body contains "challans"
+  F1: GET /api/report/company/v1/summary → headers contain "Vary: Authorization"
+  F2: GET /api/masters/sites → headers contain "Vary: Authorization"
