@@ -1,0 +1,31 @@
+STAGE 7 — FINAL SCROLL REGRESSION PACK
+Timestamp: 2026-02-27T15:48:00Z
+Domain: https://partb-canonical.preview.emergentagent.com
+Debug: ?debugScroll=1
+
+═══ A) MOBILE 375x667 ═══
+[PASS] A1 login-375x667: div.scroll-owner ovY:auto sH:778 cH:635 scrollTo(200)=>top:143
+[PASS] A1b login-keyboard-375x400: input_visible:True sH:778 cH:368 scrollTop:250
+[PASS] A2 dashboard-375x667: main.lg:ml-72 ovY:auto sH:3172 cH:667 scrollTo(200)=>top:200
+[PASS] A2b dashboard-375x667-mid: scrollTo(600)=>top:600
+
+═══ B) ANDROID 360x800 ═══
+[PASS] B1 login-360x800: div.scroll-owner ovY:auto sH:798 cH:768 scrollTo(200)=>top:30
+[PASS] B2 dashboard-360x800: main.lg:ml-72 ovY:auto sH:3172 cH:800 scrollTo(200)=>top:200
+
+═══ C) DESKTOP 1920x800 ═══
+[PASS] C1 dashboard-desktop-initial: main.lg:ml-72 ovY:auto sH:1812 cH:800 scrollTo(200)=>top:200
+[PASS] C2 Challans: main.lg:ml-72 ovY:auto sH:837 cH:800 scrollTo(200)=>top:37
+[PASS] C3 Bills: main.lg:ml-72 ovY:auto sH:1118 cH:800 scrollTo(200)=>top:200
+[PASS] C4 Dashboard (return): main.lg:ml-72 ovY:auto sH:1812 cH:800 scrollTo(200)=>top:200
+
+═══ D) HEAVY PAGES ═══
+[PASS] D1 Challans: main.lg:ml-72 ovY:auto sH:837 cH:800 scrollTo(300)=>top:37
+[PASS] D2 Bills: main.lg:ml-72 ovY:auto sH:1118 cH:800 scrollTo(300)=>top:300
+[PASS] D3 Daily Kharch: main.lg:ml-72 ovY:auto sH:1409 cH:800 scrollTo(300)=>top:300
+
+═══════════════════════════════════════════
+TOTAL: 13 PASS, 0 FAIL (out of 13)
+═══════════════════════════════════════════
+
+exit_code=0
