@@ -1,0 +1,32 @@
+CS5-S4 PROOF: Non-Blocking Behavior
+======================================
+Date: 2026-02-27
+Test: Debug panel does NOT block Current Status data fetch/render
+
+Evidence:
+1. Registry flag FF_DASH_CURRENT_STATUS_REGISTRY_V1 = DISABLED (default)
+2. Backend registry endpoint returns: {"error": "DISABLED"}
+3. Frontend fetchRegistrySafe() handles this gracefully: source='disabled'
+4. Data endpoint (summary_v1) returns normally:
+   - version: summary_v1
+   - sites: 3
+   - company_totals present with all KPI values
+5. DebugSpecPanel component:
+   - Renders only when ?debugSpec=1 is in URL
+   - Uses only local state (simText, simResult, effHash)
+   - All operations (validate, diff, hash) are local computations
+   - No API calls from the panel
+   - No blocking of data fetch or render
+6. Screenshots prove data cards render below the debug panel
+
+Code path:
+  // fetchRegistrySafe() in CompanyReportPage.js — fire-and-forget
+  fetchRegistrySafe(tenantKey).then(() => { ... });
+  // Independent from fetchData() which calls summary_v1/current_status_v1
+  // Panel is purely informational — never touches fetchData or render pipeline
+
+RESULT: PASS
+- Current Status loads even when registry DISABLED
+- Panel does not block fetch
+- No additional network calls from panel
+- All simulation logic is purely client-side

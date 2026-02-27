@@ -1,0 +1,37 @@
+CS5-S4 PROOF: BREAKING Simulation
+====================================
+Date: 2026-02-27
+Test: Paste spec that REMOVES total_expense field
+
+Input spec (summary):
+- spec_version: "1.0.1"
+- fields: 9 of 10 original fields (total_expense removed)
+- sections, card, change_policy present
+
+Panel output:
+  Parsed: OK
+  Sim Version: 1.0.1
+  Sim Hash: sha256:6960e8e371effc5bf6b5c8792...
+  Classification: BREAKING
+  Reasons:
+    - removedFields: total_expense
+    - removedDrilldownKeys: total_expense
+    - identityChanges: fields[5].key, fields[6].key, fields[7].key, fields[8].key
+
+Diff Report:
+  Removed Fields: total_expense
+  Removed Drilldown Keys: total_expense
+  Total Added Paths: 6
+  Total Removed Paths: 6
+  Total Changed Paths: 17
+  Changed paths include:
+    fields[5].key: "total_expense" → "gross_received"
+    fields[5].drilldown_key: "total_expense" → "gross_received"
+    fields[6].key: "gross_received" → "cheque_received"
+    ... (cascade shift from removed field)
+
+RESULT: PASS
+- BREAKING classification correct (removedFields not empty)
+- reason includes removedFields: total_expense
+- Cascading index shifts correctly detected
+- Current Status data renders normally below panel

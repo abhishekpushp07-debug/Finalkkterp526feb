@@ -1,0 +1,31 @@
+CS5-S4 PROOF: SAFE Simulation
+================================
+Date: 2026-02-27
+Test: Paste spec that ADDS dummy_kpi_x field (no removals)
+
+Input spec (summary):
+- spec_version: "1.1.0"
+- fields: all 10 original fields + 1 new field { key: "dummy_kpi_x", label_en: "Dummy KPI X", format: "money", order: 200, clickable: false, drilldown_key: "dummy_kpi_x" }
+- sections, card, change_policy present
+
+Panel output:
+  Parsed: OK
+  Sim Version: 1.1.0
+  Sim Hash: sha256:026b24e2e5500cebe3064587f...
+  Classification: SAFE
+  Reason: Only additions or non-identity changes
+
+Diff Report:
+  Added Fields: dummy_kpi_x
+  Added Drilldown Keys: dummy_kpi_x
+  Removed Fields: (none)
+  Removed Drilldown Keys: (none)
+  Total Added Paths: 12
+  Total Removed Paths: 0
+  Total Changed Paths: 0
+
+RESULT: PASS
+- SAFE classification correct (only additions, no removals)
+- addedFields includes dummy_kpi_x
+- No breaking changes detected
+- Current Status data renders normally below panel
