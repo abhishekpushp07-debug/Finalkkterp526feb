@@ -2012,6 +2012,8 @@ const CompanyReportPage = () => {
             nowIso={() => new Date().toISOString()}
           />
         )}
+        {/* CS5-S4: Spec Coverage Guard Panel (with ?debugCoverage=1 or ?debugSpec=1) */}
+        {debugCoverage && coverageReport && <CoverageGuardPanel report={coverageReport} tenantKey={tenantKey} effectiveSource={effectiveSource} registryDebug={registryDebug} />}
         {/* CS5-S3: Compact debug indicator (with ?debugSpec=1 or ?debugRegistry=1, kept for quick glance) */}
         {registryDebug && !debugSpec && (
           <div data-testid="registry-debug" style={{ fontSize: 9, color: '#94a3b8', fontFamily: 'monospace', padding: '4px 8px', background: 'rgba(148,163,184,0.08)', borderRadius: 6, lineHeight: 1.6 }}>
