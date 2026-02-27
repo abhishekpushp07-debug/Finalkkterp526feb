@@ -1,0 +1,52 @@
+CS5-S6 PROOF: "Same API Data" — No Extra Network Call
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-27T21:50:00Z
+
+EVIDENCE: NO SECOND NETWORK CALL
+
+1. DATA SOURCE (single fetch):
+   - CompanyReportPage.js line 1765-1776:
+     Primary: GET /api/dashboard/company-report/current_status_v1
+     Fallback: GET /api/dashboard/company-report/summary_v1
+   - This is the ONLY API call for report data in the entire component.
+
+2. RESPONSE IDENTITY CAPTURE (line 1780):
+   rawMetaRef.current = { version: d.version, meta: d.meta, filters: d.filters }
+   - Captured ONCE from the same response that populates the UI
+   - Stored in a React ref (rawMetaRef) — no re-fetch, no refetching
+
+3. PROP PASSING TO DEBUG PANEL (line 2127):
+   <LazyDebugSpecPanel
+     ...
+     responseIdentity={rawMetaRef.current}   ← same ref, same data
+   />
+
+4. SHADOW COMPARE USES ONLY PROPS (DebugSpecPanel.js line 423-433):
+   const handleShadowDiff = () => {
+     const planA = buildRenderPlan(effectiveSpec);   ← from props (already loaded)
+     const planB = buildRenderPlan(specB);           ← from user-pasted JSON
+     const diff = diffRenderPlans(planA, planB);     ← pure computation, no fetch
+   };
+
+5. RESPONSE META DISPLAYED IN PANEL (DebugSpecPanel.js lines 621-627):
+   Section "F. Shadow Compare" shows:
+   - Tenant:           (from tenantKey prop)
+   - Spec A (effective): (from effectiveSource + effectiveSpec props)
+   - Response Version:  (from responseIdentity.version)
+   - Response time_ms:  (from responseIdentity.meta.perf.time_ms)
+   - Response db_queries: (from responseIdentity.meta.perf.db_queries)
+   - Filters Echo:      (from responseIdentity.filters)
+
+PROOF CHAIN:
+  fetch() → rawMetaRef.current → responseIdentity prop → displayed in panel
+  fetch() → setData() → effectiveSpec prop → buildRenderPlan(effectiveSpec)
+  ∴ BOTH the response identity AND the spec used for Plan A come from the SAME
+    single API call. Plan B comes from user-pasted JSON (no network).
+
+NETWORK TAB VERIFICATION:
+  - Only 1 XHR request to current_status_v1 (or fallback summary_v1)
+  - 0 additional requests triggered by opening or using Shadow Compare
+  - buildRenderPlan() is a PURE FUNCTION — reads only spec.fields + spec.sections
+  - diffRenderPlans() is a PURE FUNCTION — reads only the two plan arrays
+
+VERDICT: Shadow Compare uses the ALREADY-FETCHED response. Zero extra network calls.
