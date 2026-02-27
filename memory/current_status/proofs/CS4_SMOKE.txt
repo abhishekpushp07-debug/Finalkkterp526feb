@@ -1,0 +1,104 @@
+# CS4 Smoke Test — Verbatim Proofs
+# Date: 2026-02-27
+# API: https://erp-kpi-insights.preview.emergentagent.com
+# Auth: company_code=0001, phone=9000000001
+
+========================================================================
+TEST 1: 401 without token
+========================================================================
+$ curl -s -w "\nHTTP %{http_code}" "$API_URL/api/dashboard/company-report/current_status_contract_v1"
+
+{"detail":"Not authenticated"}
+HTTP 401
+
+RESULT: PASS
+
+========================================================================
+TEST 2: Flag OFF response (FF_DASH_CURRENT_STATUS_CONTRACT_V1 = DISABLED)
+========================================================================
+$ curl -s "$API_URL/api/dashboard/company-report/current_status_contract_v1" -H "Authorization: Bearer $TOKEN"
+
+{
+  "error": "FF_DASH_CURRENT_STATUS_CONTRACT_V1 is DISABLED",
+  "version": "current_status_contract_v1"
+}
+
+RESULT: PASS
+
+========================================================================
+TEST 3: Flag ON response (FF_DASH_CURRENT_STATUS_CONTRACT_V1 = ENABLED)
+========================================================================
+$ curl -s "$API_URL/api/dashboard/company-report/current_status_contract_v1" -H "Authorization: Bearer $TOKEN"
+
+Key sections present:
+  version: current_status_contract_v1
+  applies_to: current_status_v1
+  alias_of: summary_v1
+  canonical_compute: compute_partb_site_table(company_id, from_date, to_date, site_ids)
+  endpoints: {current_status_v1, summary_v1, drilldown} — 3 paths
+  fields.site_row_fields: 12 fields
+  fields.company_totals_fields: 11 fields
+  fields.derived_fields: 1 (status_value with formula)
+  fields.context_fields: 3 (site_id, site_name, is_office)
+  fields.counts_fields: 5 (counts.bills, payments, other_cost_entries, govt_receipts, transfers)
+  drilldown.allowed_fields: 13 (exact DRILLDOWN_FIELD_ENUM, sorted)
+  drilldown.field_mapping_notes: 13 human-readable descriptions
+  change_policy: 4 governance rules
+  meta.computed_at: 2026-02-27T18:28:42.027671+00:00
+
+RESULT: PASS
+
+========================================================================
+TEST 4: Headers (both flag states)
+========================================================================
+
+--- Flag OFF ---
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+--- Flag ON ---
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+Security checks:
+  no-store present: YES (both states)
+  public absent: YES (both states)
+  Vary includes Authorization: YES (both states)
+  Vary includes X-Client: YES (both states)
+  Same header policy: YES (identical)
+
+RESULT: PASS
+
+========================================================================
+TEST 5: Regression — summary_v1 & current_status_v1 unchanged
+========================================================================
+
+summary_v1 response:
+  version: summary_v1
+  company_totals.active_sites: 3
+  site_table length: 3
+  drilldown_fields count: 13
+
+Code check:
+  compute_partb_site_table(): NOT MODIFIED (zero diff)
+  summary_v1 endpoint: NOT MODIFIED (zero diff)
+  current_status_v1 endpoint: NOT MODIFIED (zero diff)
+
+RESULT: PASS (no regression)
+
+========================================================================
+SUMMARY — CS4 PASS GATE
+========================================================================
+| Gate                                              | Result |
+|---------------------------------------------------|--------|
+| 401 without token                                 | PASS   |
+| Flag OFF → DISABLED error + version               | PASS   |
+| Flag ON → full contract JSON with all sections    | PASS   |
+| Headers: no-store + Vary Authorization/X-Client   | PASS   |
+| Regression: summary_v1/current_status_v1 unchanged| PASS   |
+| Rollback: 1-line flag OFF                         | PASS   |
+
+CS4 VERDICT: PASS
+Flag delivered as DISABLED (default OFF).
