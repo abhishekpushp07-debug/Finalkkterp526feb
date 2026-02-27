@@ -2,8 +2,119 @@ import React, { useState, useCallback } from 'react';
 
 // ═══════════════════════════════════════════════════════════════════
 // CS5-S4 — Debug Spec Preview Panel (Simulation + Breakage Guard)
+// CS5-S5 — ChangeRequest JSON + Auto Classifier
 // Visible ONLY with ?debugSpec=1. No production impact. No deps.
 // ═══════════════════════════════════════════════════════════════════
+
+// ── CS5-S5: Canonical keys + enums ──
+const CANONICAL_KEYS = new Set([
+  'total_bill_value', 'non_supplier_cost', 'other_cost', 'transfer_net_effect',
+  'total_cost', 'total_expense', 'gross_received', 'cheque_received',
+  'income_from_source', 'status_value', 'transfer_sent', 'transfer_received',
+]);
+const ALLOWED_SECTIONS = ['company_totals', 'site_table', 'drilldown', 'card', 'filters_ui', 'meta'];
+const ACTIONS = ['add', 'remove', 'rename'];
+const VERSION_BUMPS = ['none', 'patch', 'minor', 'major'];
+
+function validateChangeRequest(cr) {
+  const errors = [];
+  if (!cr || typeof cr !== 'object') return { ok: false, errors: ['Not a valid object'] };
+  if (!ACTIONS.includes(cr.action)) errors.push(`action must be one of: ${ACTIONS.join(', ')}`);
+  if (!cr.field_key || typeof cr.field_key !== 'string' || cr.field_key.trim() === '') errors.push('field_key is required and non-empty');
+  else if (!/^[a-z0-9_]+$/.test(cr.field_key)) errors.push('field_key must match [a-z0-9_]+ (no spaces/uppercase)');
+  if (!ALLOWED_SECTIONS.includes(cr.section)) errors.push(`section must be one of: ${ALLOWED_SECTIONS.join(', ')}`);
+  if (!cr.reason || typeof cr.reason !== 'string' || cr.reason.length < 8) errors.push('reason must be >= 8 characters');
+  if (!VERSION_BUMPS.includes(cr.version_bump)) errors.push(`version_bump must be one of: ${VERSION_BUMPS.join(', ')}`);
+  return { ok: errors.length === 0, errors };
+}
+
+function classifyChangeRequest(cr, effectiveSpec) {
+  const specFieldKeys = new Set(
+    Array.isArray(effectiveSpec?.fields) ? effectiveSpec.fields.map(f => f?.key).filter(Boolean) : []
+  );
+  const isCanonical = CANONICAL_KEYS.has(cr.field_key);
+  const isInSpec = specFieldKeys.has(cr.field_key);
+  const reasons = [];
+
+  if (cr.action === 'remove') {
+    if (isCanonical) {
+      reasons.push(`Removing canonical key "${cr.field_key}" breaks existing contract`);
+      return { level: 'BREAKING', reasons };
+    }
+    if (isInSpec) {
+      reasons.push(`Removing spec key "${cr.field_key}" — verify no UI depends on it`);
+      return { level: 'BREAKING', reasons };
+    }
+    reasons.push(`Removing non-canonical, non-spec key "${cr.field_key}" — safe`);
+    return { level: 'SAFE', reasons };
+  }
+
+  if (cr.action === 'rename') {
+    if (isCanonical || isInSpec) {
+      reasons.push(`Renaming field_key "${cr.field_key}" changes identity — breaks existing screens`);
+      return { level: 'BREAKING', reasons };
+    }
+    reasons.push(`Renaming non-canonical key "${cr.field_key}" (display label/icon/order only) — safe`);
+    return { level: 'SAFE', reasons };
+  }
+
+  if (cr.action === 'add') {
+    const reasonLower = (cr.reason || '').toLowerCase();
+    const needsBackend = reasonLower.includes('formula') || reasonLower.includes('compute') || reasonLower.includes('redefine') || reasonLower.includes('change how');
+    if (needsBackend) {
+      reasons.push(`Reason indicates formula/compute change — needs backend contract update`);
+      return { level: 'NEEDS_NEW_VERSION', reasons };
+    }
+    if (cr.version_bump === 'minor' || cr.version_bump === 'major') {
+      reasons.push(`version_bump=${cr.version_bump} indicates semantic change — needs new version`);
+      return { level: 'NEEDS_NEW_VERSION', reasons };
+    }
+    if (!isCanonical && !isInSpec && (cr.section === 'company_totals' || cr.section === 'site_table')) {
+      reasons.push(`Adding new KPI "${cr.field_key}" to ${cr.section} — not in current API contract, needs backend`);
+      return { level: 'NEEDS_NEW_VERSION', reasons };
+    }
+    if (isCanonical || isInSpec) {
+      reasons.push(`Key "${cr.field_key}" already exists in contract — safe to adjust UI metadata`);
+      return { level: 'SAFE', reasons };
+    }
+    if (cr.section === 'card' || cr.section === 'filters_ui' || cr.section === 'meta') {
+      reasons.push(`Adding UI-only metadata to ${cr.section} — safe`);
+      return { level: 'SAFE', reasons };
+    }
+    reasons.push(`Adding "${cr.field_key}" to ${cr.section} — not in current contract`);
+    return { level: 'NEEDS_NEW_VERSION', reasons };
+  }
+
+  return { level: 'INVALID', reasons: ['Unknown action'] };
+}
+
+const STEPS = {
+  SAFE: [
+    'Update registry spec only (bump spec_version patch)',
+    'Run CS5-S6 Shadow Render Diff',
+    'Run CS5-S7 Regression Pack',
+    'Keep flags OFF until all PASS',
+  ],
+  BREAKING: [
+    'STOP: cannot apply to v1',
+    'Create v2 plan document',
+    'New endpoint + flag default OFF',
+    'Rollback plan (1-step revert)',
+    'Parity proofs (old vs new)',
+    'Golden dataset diff (all totals match)',
+    'Staged rollout (X-Client=erp first)',
+  ],
+  NEEDS_NEW_VERSION: [
+    'STOP: New version required (backend contract/formula must change)',
+    'Create v2 plan document',
+    'New endpoint + flag default OFF',
+    'Backend schema/formula change required',
+    'Rollback plan (1-step revert)',
+    'Parity proofs (old vs new)',
+    'Golden dataset diff (all totals match)',
+    'Staged rollout (X-Client=erp first)',
+  ],
+};
 
 // ── A) Canonical JSON stringify (stable, recursive key sort) ──
 function stableStringify(obj) {
