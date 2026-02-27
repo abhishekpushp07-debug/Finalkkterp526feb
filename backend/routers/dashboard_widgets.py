@@ -244,8 +244,19 @@ async def widget1_site_summary_v2(
 
     # ── Assemble per-site rows ───────────────────────────────────────────
     sites_result = []
-    company_totals = defaultdict(float)
-    company_totals["active_sites"] = len(target_sites)
+    company_totals = {
+        "total_bill_value": 0.0,
+        "non_supplier_cost": 0.0,
+        "other_cost": 0.0,
+        "transfer_net_effect": 0.0,
+        "total_cost": 0.0,
+        "total_expense": 0.0,
+        "gross_received": 0.0,
+        "cheque_received": 0.0,
+        "income_from_source": 0.0,
+        "status_value": 0.0,
+        "active_sites": len(target_sites),
+    }
 
     for site in sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x["name"])):
         sid = site["id"]
