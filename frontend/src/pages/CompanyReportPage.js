@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,7 @@ import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import DebugSpecPanel from '../components/debug/DebugSpecPanel';
+import { buildCoverageReport } from '../utils/specCoverage';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
