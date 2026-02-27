@@ -11,6 +11,7 @@ import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
          Search } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import DebugSpecPanel from '../components/debug/DebugSpecPanel';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
