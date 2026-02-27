@@ -254,7 +254,7 @@ const S = {
   textarea: { width: '100%', minHeight: 120, background: '#0f172a', border: '1px solid #334155', borderRadius: 6, color: '#e2e8f0', fontSize: 10, fontFamily: 'ui-monospace, monospace', padding: 8, resize: 'vertical', outline: 'none' },
   btn: (c) => ({ padding: '5px 12px', borderRadius: 6, fontSize: 10, fontWeight: 700, cursor: 'pointer', border: `1px solid ${c}33`, background: `${c}18`, color: c }),
   badge: (level) => {
-    const m = { SAFE: ['#059669', '#f0fdf4', '#bbf7d0'], BREAKING: ['#dc2626', '#fff1f2', '#fecaca'], INVALID: ['#d97706', '#fffbeb', '#fde68a'] };
+    const m = { SAFE: ['#059669', '#f0fdf4', '#bbf7d0'], BREAKING: ['#dc2626', '#fff1f2', '#fecaca'], INVALID: ['#d97706', '#fffbeb', '#fde68a'], NEEDS_NEW_VERSION: ['#7c3aed', '#f5f3ff', '#ddd6fe'] };
     const [txt, bg, bdr] = m[level] || m.INVALID;
     return { display: 'inline-block', padding: '2px 10px', borderRadius: 12, fontSize: 10, fontWeight: 900, color: txt, background: bg, border: `1px solid ${bdr}`, letterSpacing: '0.06em' };
   },
