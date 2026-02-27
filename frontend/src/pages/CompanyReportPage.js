@@ -1571,15 +1571,41 @@ const CompanyReportPage = () => {
     { value: 'staff', label: 'Staff' },
   ];
 
-  const fetchData = useCallback((siteIds = filterSites, from = filterFrom, to = filterTo, partyTypes = filterPartyTypes) => {
+  const fetchData = useCallback(async (siteIds = filterSites, from = filterFrom, to = filterTo, partyTypes = filterPartyTypes) => {
     setLoading(true);
-    const params = {};
-    if (siteIds.length) params.site_ids = siteIds.join(',');
-    if (from) params.date_from = from;
-    if (to)   params.date_to   = to;
-    if (partyTypes.length) params.party_types = partyTypes.join(',');
-    api.get('/api/simple-reports/company/detailed-analysis', { params })
-      .then(r => setData(r.data)).catch(() => toast.error('Failed to load report')).finally(() => setLoading(false));
+    const csParams = { site_id: siteIds.length === 1 ? siteIds[0] : 'all' };
+    if (from) csParams.from_date = from;
+    if (to) csParams.to_date = to;
+    if (partyTypes.length === 1) csParams.party_type = partyTypes[0];
+
+    let d = null;
+    // Primary: current_status_v1
+    try {
+      const res = await api.get(CURRENT_STATUS_ENDPOINT, { params: csParams });
+      if (!res.data.error) d = res.data;
+    } catch { /* primary failed */ }
+    // Fallback: summary_v1
+    if (!d) {
+      try {
+        const res = await api.get(FALLBACK_ENDPOINT, { params: csParams });
+        if (!res.data.error) d = res.data;
+      } catch { /* fallback failed */ }
+    }
+
+    if (d) {
+      setData({
+        grand_totals: d.company_totals || {},
+        site_table: (d.site_table || []).map((s, i) => ({ ...s, sl_no: s.sl_no || i + 1 })),
+        period: { from: d.filters?.from_date || from, to: d.filters?.to_date || to },
+        kpis: [],
+        drilldown_fields: d.drilldown_fields || [],
+        drilldown_base: d.drilldown_base || '',
+      });
+    } else {
+      toast.error('Unable to load. Try again.');
+      setData(null);
+    }
+    setLoading(false);
   }, [filterSites, filterFrom, filterTo, filterPartyTypes]);
 
   const DATE_PRESETS = [
