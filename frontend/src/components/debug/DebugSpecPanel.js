@@ -419,6 +419,20 @@ export default function DebugSpecPanel({ enabled, tenantKey, effectiveSpec, effe
 
   const handleCopyJSON = (obj) => { try { navigator.clipboard.writeText(JSON.stringify(obj, null, 2)); } catch {} };
 
+  // CS5-S6: Shadow Compare handler
+  const handleShadowDiff = () => {
+    try {
+      let specB;
+      try { specB = JSON.parse(shadowSpecB); } catch (e) { setShadowResult({ ok: false, error: `JSON parse error: ${e.message}` }); return; }
+      const v = validateSpecShape(specB);
+      if (!v.ok) { setShadowResult({ ok: false, error: `Invalid spec: ${v.errors.join(', ')}` }); return; }
+      const planA = buildRenderPlan(effectiveSpec);
+      const planB = buildRenderPlan(specB);
+      const diff = diffRenderPlans(planA, planB);
+      setShadowResult({ ok: true, planA: planA.length, planB: planB.length, diff, specBVersion: specB.spec_version || 'n/a' });
+    } catch (err) { setShadowResult({ ok: false, error: String(err) }); }
+  };
+
   return (
     <div style={S.panel} data-testid="debug-spec-panel">
       {/* Header */}
