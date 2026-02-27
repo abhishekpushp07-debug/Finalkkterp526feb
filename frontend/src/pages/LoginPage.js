@@ -362,8 +362,8 @@ const LoginPage = () => {
       </div>
 
       {/* ═══ RIGHT — Login + CTA cards ═══ */}
-      <div style={{ flex: '0 0 45%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '40px 52px', position: 'relative', zIndex: 1 }}>
+      <div data-scroll-owner="true" className="scroll-owner" style={{ flex: '0 0 45%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: '40px 52px', position: 'relative', zIndex: 1, overflowY: 'auto', minHeight: 0 }}>
 
         {/* Divider */}
         <div style={{ position: 'absolute', left: 0, top: '10%', height: '80%', width: 1,
