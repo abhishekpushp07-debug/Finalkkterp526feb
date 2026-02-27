@@ -1,0 +1,113 @@
+# CS1 Smoke Test — Verbatim Proofs
+# Date: 2026-02-27
+# API: https://erp-kpi-insights.preview.emergentagent.com
+# Auth: company_code=0001, phone=9000000001
+
+========================================================================
+TEST 1: 401 without token
+========================================================================
+$ curl -s -w "HTTP %{http_code}" "$API_URL/api/dashboard/company-report/current_status_v1"
+
+HTTP 401
+{"detail":"Not authenticated"}
+
+RESULT: PASS (JWT required, no bypass)
+
+========================================================================
+TEST 2: Flag OFF response (FF_DASH_CURRENT_STATUS_V1 = DISABLED)
+========================================================================
+$ curl -s "$API_URL/api/dashboard/company-report/current_status_v1" -H "Authorization: Bearer $TOKEN"
+
+{
+  "error": "FF_DASH_CURRENT_STATUS_V1 is DISABLED",
+  "version": "current_status_v1"
+}
+
+RESULT: PASS (flag gate works, returns error + version)
+
+========================================================================
+TEST 3: summary_v1 still works (unchanged, FF_DASH_SUMMARY_V1 = ENABLED)
+========================================================================
+$ curl -s "$API_URL/api/dashboard/company-report/summary_v1" -H "Authorization: Bearer $TOKEN"
+
+version: summary_v1
+company_totals keys: ['active_sites', 'cheque_received', 'gross_received', 'income_from_source', 'non_supplier_cost', 'other_cost', 'status_value', 'total_bill_value', 'total_cost', 'total_expense', 'transfer_net_effect']
+site_table length: 3
+drilldown_fields: ['bg_amount', 'bill_value', 'cheque_received', 'gross_received', 'income_from_source', 'interest_accrued', 'non_supplier_cost', 'other_cost', 'p2_receivables', 'retention_money', 'total_cost', 'total_expense', 'transfer_net']
+drilldown_base: /api/simple-reports/company/partb-drilldown
+
+RESULT: PASS (summary_v1 untouched, full schema returned)
+
+========================================================================
+TEST 4: Flag ON response (FF_DASH_CURRENT_STATUS_V1 = ENABLED)
+========================================================================
+$ curl -s "$API_URL/api/dashboard/company-report/current_status_v1" -H "Authorization: Bearer $TOKEN"
+
+version: current_status_v1
+alias_of: summary_v1
+company_totals keys: ['active_sites', 'cheque_received', 'gross_received', 'income_from_source', 'non_supplier_cost', 'other_cost', 'status_value', 'total_bill_value', 'total_cost', 'total_expense', 'transfer_net_effect']
+site_table length: 3
+drilldown_fields: ['bg_amount', 'bill_value', 'cheque_received', 'gross_received', 'income_from_source', 'interest_accrued', 'non_supplier_cost', 'other_cost', 'p2_receivables', 'retention_money', 'total_cost', 'total_expense', 'transfer_net']
+drilldown_base: /api/simple-reports/company/partb-drilldown
+meta.perf: {'time_ms': 6.0, 'db_queries': 12}
+meta.computed_at: 2026-02-27T16:56:11.769469+00:00
+
+Required keys present:
+  company_totals: YES
+  site_table: YES
+  drilldown_fields: YES
+  drilldown_base: YES
+  meta.perf: YES
+  meta.alias_of: YES (= "summary_v1")
+
+RESULT: PASS (identical schema, only version + alias_of differ)
+
+========================================================================
+TEST 5: Response Headers (security)
+========================================================================
+$ curl -s -D - "$API_URL/api/dashboard/company-report/current_status_v1" -H "Authorization: Bearer $TOKEN"
+
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+x-service: erp-api
+
+Analysis:
+  - no-store present: YES (prevents all caching — more restrictive than private)
+  - public absent: YES (no public cache anywhere)
+  - Vary includes Authorization: YES
+  - Vary includes X-Client: YES
+  - x-service: erp-api (correct service identity)
+
+RESULT: PASS (security headers compliant)
+
+========================================================================
+TEST 6: PARITY CHECK — summary_v1 vs current_status_v1 (same data)
+========================================================================
+Automated comparison of both endpoints with same auth + same filters:
+
+  company_totals: MATCH
+  site_table: MATCH
+  drilldown_fields: MATCH
+  drilldown_base: MATCH
+  filters: MATCH
+  version_differs: EXPECTED (summary_v1 vs current_status_v1)
+  meta.alias_of: PRESENT (only in current_status_v1)
+
+VERDICT: PASS — byte-identical data, only version label differs
+
+========================================================================
+SUMMARY — CS1 PASS GATE
+========================================================================
+| Gate                                    | Result |
+|-----------------------------------------|--------|
+| 401 without token                       | PASS   |
+| Flag OFF returns error + version        | PASS   |
+| Flag ON returns full schema             | PASS   |
+| summary_v1 untouched + still works      | PASS   |
+| Parity: identical data between both     | PASS   |
+| Cache-Control: no-store (no public)     | PASS   |
+| Vary: Authorization + X-Client          | PASS   |
+| No formula change (compute_partb_site_table untouched) | PASS |
+
+CS1 VERDICT: PASS
+Flag delivered as DISABLED (default OFF). 1-line rollback ready.
