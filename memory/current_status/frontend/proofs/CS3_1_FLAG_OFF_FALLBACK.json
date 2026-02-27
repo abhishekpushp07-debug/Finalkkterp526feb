@@ -1,0 +1,16 @@
+{
+  "test": "CS3.1 \u2014 Flag OFF Fallback Proof",
+  "date": "2026-02-27",
+  "flag_state": "DISABLED",
+  "step_1_primary_response": {
+    "error": "FF_DASH_CURRENT_STATUS_V1 is DISABLED",
+    "version": "current_status_v1"
+  },
+  "step_1_has_error": true,
+  "step_2_fallback_version": "summary_v1",
+  "step_2_active_sites": 3,
+  "step_2_site_table_length": 3,
+  "frontend_behavior": "fetchData tries current_status_v1 \u2192 sees error key \u2192 calls summary_v1 \u2192 renders data",
+  "crash": false,
+  "verdict": "PASS"
+}
