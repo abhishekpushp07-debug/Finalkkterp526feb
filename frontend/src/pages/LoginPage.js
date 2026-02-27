@@ -42,20 +42,13 @@ const LoginPage = () => {
   if (isMobile) {
     return (
       <div data-testid="login-page" style={{
-        minHeight: '100dvh',
+        height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px 20px',
-        paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
         fontFamily: "'Manrope', 'Inter', sans-serif",
         background: 'linear-gradient(165deg, #f0fdfa 0%, #ecfdf5 30%, #f0fdf4 60%, #faf5ff 100%)',
         position: 'relative',
-        overflowX: 'hidden',
-        overflowY: 'auto',
-        WebkitOverflowScrolling: 'touch',
-        touchAction: 'pan-y',
+        overflow: 'hidden',
       }}>
         
         {/* Animated gradient orbs */}
@@ -72,7 +65,14 @@ const LoginPage = () => {
           }} />
         </div>
 
-        {/* Logo + Brand */}
+        <div data-scroll-owner="true" className="scroll-owner" style={{
+          flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden',
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          padding: '24px 20px',
+          paddingBottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
+          position: 'relative', zIndex: 1,
+        }}>
+        <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: 32, position: 'relative', zIndex: 1 }}>
           <div style={{
             width: 72, height: 72, borderRadius: 20, margin: '0 auto 16px',
