@@ -1599,6 +1599,114 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
   );
 };
 
+// ── CS5-S4: Spec Coverage Guard Panel (debug-only, inline) ──
+const CG = {
+  panel: { background: '#0f172a', borderRadius: 12, border: '1px solid #1e293b', fontFamily: 'ui-monospace, monospace', fontSize: 10, position: 'relative', zIndex: 9999, overflow: 'hidden' },
+  head: { padding: '8px 14px', background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', userSelect: 'none' },
+  title: { fontSize: 10, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase' },
+  body: { padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 10 },
+  sec: { background: '#1e293b', borderRadius: 8, padding: '8px 10px' },
+  secT: { fontSize: 8, fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 },
+  row: { display: 'flex', justifyContent: 'space-between', padding: '2px 0', borderBottom: '1px solid rgba(255,255,255,0.03)' },
+  lbl: { color: '#64748b', fontSize: 9 },
+  val: { color: '#e2e8f0', fontSize: 9, fontWeight: 600, textAlign: 'right', maxWidth: '65%', wordBreak: 'break-all' },
+  tag: (c) => ({ display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 8, fontWeight: 700, color: c, background: `${c}15`, border: `1px solid ${c}30`, marginRight: 3, marginBottom: 2 }),
+  badge: (ok) => ({ display: 'inline-block', padding: '2px 10px', borderRadius: 12, fontSize: 10, fontWeight: 900, color: ok ? '#059669' : '#dc2626', background: ok ? '#f0fdf4' : '#fff1f2', border: `1px solid ${ok ? '#bbf7d0' : '#fecaca'}`, letterSpacing: '0.06em' }),
+};
+
+const CGRow = ({ l, v, vc }) => <div style={CG.row}><span style={CG.lbl}>{l}</span><span style={{ ...CG.val, ...(vc ? { color: vc } : {}) }}>{v}</span></div>;
+
+const CoverageGuardPanel = ({ report, tenantKey, effectiveSource, registryDebug }) => {
+  const [open, setOpen] = useState(true);
+  const r = report;
+  const c = r.counts || {};
+  return (
+    <div style={CG.panel} data-testid="coverage-guard-panel">
+      <div style={CG.head} onClick={() => setOpen(o => !o)} data-testid="coverage-guard-header">
+        <span style={CG.title}>CS5-S4 Spec Coverage Guard</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={CG.badge(r.status === 'OK')} data-testid="coverage-guard-status">{r.status}</span>
+          <span style={{ color: '#475569', fontSize: 12 }}>{open ? '\u25BC' : '\u25B6'}</span>
+        </span>
+      </div>
+      {open && (
+        <div style={CG.body}>
+          {/* Section 1: Spec Source */}
+          <div style={CG.sec}>
+            <p style={CG.secT}>1. Spec Source</p>
+            <CGRow l="Tenant" v={tenantKey || 'n/a'} />
+            <CGRow l="Used Spec Source" v={effectiveSource} vc={effectiveSource === 'REGISTRY' ? '#059669' : '#d97706'} />
+            <CGRow l="Expected Version" v={EXPECTED_SPEC_VERSION} />
+            <CGRow l="Expected Hash" v={EXPECTED_BASE_SPEC_HASH.slice(0, 28) + '...'} />
+            {registryDebug && <CGRow l="Received Version" v={registryDebug.received_version || 'n/a'} vc={registryDebug.received_version === EXPECTED_SPEC_VERSION ? '#059669' : '#dc2626'} />}
+            {registryDebug && <CGRow l="Received Hash" v={(registryDebug.received_hash || 'n/a').slice(0, 28) + '...'} vc={registryDebug.received_hash === EXPECTED_BASE_SPEC_HASH ? '#059669' : '#dc2626'} />}
+          </div>
+          {/* Section 2: Response Identifiers */}
+          <div style={CG.sec}>
+            <p style={CG.secT}>2. Response Identifiers</p>
+            <CGRow l="Response Version" v={r.observed?.version || 'n/a'} />
+            <CGRow l="Active Sites" v={r.observed?.activeSites ?? 'n/a'} />
+            <CGRow l="Drilldown Fields" v={r.observed?.hasDrilldownFields ? 'present' : 'missing'} vc={r.observed?.hasDrilldownFields ? '#059669' : '#dc2626'} />
+            <CGRow l="Drilldown Base" v={r.observed?.hasDrilldownBase ? 'present' : 'missing'} vc={r.observed?.hasDrilldownBase ? '#059669' : '#dc2626'} />
+          </div>
+          {/* Section 3: Coverage Summary */}
+          <div style={CG.sec}>
+            <p style={CG.secT}>3. Coverage Summary</p>
+            <CGRow l="Spec Fields Expected" v={String(c.expectedTotals || 0)} />
+            <CGRow l="Response Totals Observed" v={String(c.observedTotals || 0)} />
+            <CGRow l="Response Row Fields" v={String(c.observedRow || 0)} />
+            <CGRow l="Total Missing" v={String(c.missingTotal || 0)} vc={(c.missingTotal || 0) > 0 ? '#dc2626' : '#059669'} />
+            <CGRow l="Type Anomalies" v={String(c.anomalyTotal || 0)} vc={(c.anomalyTotal || 0) > 0 ? '#d97706' : '#059669'} />
+          </div>
+          {/* Section 4: Missing / Extra Fields */}
+          {(r.missing?.totals?.length > 0 || r.missing?.row?.length > 0 || r.missing?.meta?.length > 0) && (
+            <div style={CG.sec}>
+              <p style={CG.secT}>4. Missing Fields</p>
+              {r.missing.totals?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginBottom: 2 }}>Totals:</p>{r.missing.totals.slice(0, 10).map(f => <span key={f} style={CG.tag('#dc2626')}>{f}</span>)}{r.missing.totals.length > 10 && <span style={CG.tag('#64748b')}>+{r.missing.totals.length - 10}</span>}</>}
+              {r.missing.row?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginTop: 4, marginBottom: 2 }}>Row:</p>{r.missing.row.slice(0, 10).map(f => <span key={f} style={CG.tag('#dc2626')}>{f}</span>)}{r.missing.row.length > 10 && <span style={CG.tag('#64748b')}>+{r.missing.row.length - 10}</span>}</>}
+              {r.missing.meta?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginTop: 4, marginBottom: 2 }}>Meta:</p>{r.missing.meta.map(f => <span key={f} style={CG.tag('#dc2626')}>{f}</span>)}</>}
+            </div>
+          )}
+          {(r.extra?.totals?.length > 0 || r.extra?.row?.length > 0) && (
+            <div style={CG.sec}>
+              <p style={CG.secT}>5. Extra Fields (not in spec)</p>
+              {r.extra.totals?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginBottom: 2 }}>Totals:</p>{r.extra.totals.slice(0, 10).map(f => <span key={f} style={CG.tag('#d97706')}>{f}</span>)}</>}
+              {r.extra.row?.length > 0 && <><p style={{ fontSize: 8, color: '#64748b', marginTop: 4, marginBottom: 2 }}>Row:</p>{r.extra.row.slice(0, 10).map(f => <span key={f} style={CG.tag('#d97706')}>{f}</span>)}</>}
+            </div>
+          )}
+          {/* Section 6: Type Anomalies */}
+          {r.typeAnomalies?.length > 0 && (
+            <div style={CG.sec}>
+              <p style={CG.secT}>6. Type Anomalies</p>
+              {r.typeAnomalies.slice(0, 10).map((a, i) => <CGRow key={i} l={a.path} v={`${a.anomaly} (${a.type}: ${a.value})`} vc="#d97706" />)}
+              {r.typeAnomalies.length > 10 && <CGRow l="" v={`+${r.typeAnomalies.length - 10} more`} vc="#64748b" />}
+            </div>
+          )}
+          {/* Section 7: Per-Row Spot Check */}
+          <div style={CG.sec}>
+            <p style={CG.secT}>7. Row Spot-Check</p>
+            {['row0', 'row1', 'officeRow'].map(label => {
+              const s = r.samples?.[label];
+              if (!s) return <CGRow key={label} l={label} v="n/a" vc="#64748b" />;
+              const checks = Object.entries(s.checks || {});
+              const allPresent = checks.every(([, c2]) => c2.present);
+              const allNumeric = checks.every(([, c2]) => c2.numeric);
+              return (
+                <div key={label} style={{ marginBottom: 6 }}>
+                  <CGRow l={`${label} (${s.site_name}${s.is_office ? ' [office]' : ''})`} v={allPresent && allNumeric ? 'ALL OK' : 'WARN'} vc={allPresent && allNumeric ? '#059669' : '#d97706'} />
+                  {(!allPresent || !allNumeric) && checks.filter(([, c2]) => !c2.present || !c2.numeric || c2.hasAnomaly).slice(0, 5).map(([k, c2]) => (
+                    <CGRow key={k} l={`  ${k}`} v={`present:${c2.present} num:${c2.numeric} val:${c2.coerced}`} vc="#d97706" />
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 const CompanyReportPage = () => {
   const navigate = useNavigate();
   const { company } = useAuth();
