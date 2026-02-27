@@ -1731,8 +1731,8 @@ const CompanyReportPage = () => {
           </div>
           <div>
             <p style="font-size:10px;color:#0d9488;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 2px">${companyName}</p>
-            <h1>Company Report</h1>
-            <p class="meta">40-Point Analysis · Site Summary · ${data.period?.from} → ${data.period?.to}</p>
+            <h1>Current Status</h1>
+            <p class="meta">Site Summary · ${data.period?.from} → ${data.period?.to}</p>
           </div>
         </div>
         <div class="summary">
@@ -1742,8 +1742,8 @@ const CompanyReportPage = () => {
           <div class="sum-box" style="background:rgba(2,132,199,0.06);border:1px solid rgba(2,132,199,0.15)"><p class="sum-label">Active Sites</p><p class="sum-val" style="color:#0284c7">${data.site_table?.length||0}</p></div>
         </div>
       </div>
-      <p class="section-title">Part A · 40-Point Analysis</p>
-      <div class="kpi-grid">${kpiHtml}</div>
+      ${(data.kpis || []).length > 0 ? `<p class="section-title">Part A · 40-Point Analysis</p>
+      <div class="kpi-grid">${kpiHtml}</div>` : ''}
       <p class="section-title">Part B · Site Summary</p>
       <div class="site-list">${siteHtml}</div>
       <p style="text-align:center;font-size:9px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.15em;margin-top:24px">${companyName} · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · Site Pe</p>
