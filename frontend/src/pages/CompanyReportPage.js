@@ -1986,8 +1986,20 @@ const CompanyReportPage = () => {
         />
       )}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-8">
-        {/* CS5-S3: Spec drift guard debug (with ?debugSpec=1 or ?debugRegistry=1) */}
-        {registryDebug && (
+        {/* CS5-S4: Spec Governance Debug Panel (only with ?debugSpec=1) */}
+        {debugSpec && (
+          <DebugSpecPanel
+            enabled={debugSpec}
+            tenantKey={tenantKey}
+            effectiveSpec={effectiveSpec}
+            effectiveSource={effectiveSource}
+            expected={{ specVersion: EXPECTED_SPEC_VERSION, baseSpecHash: EXPECTED_BASE_SPEC_HASH }}
+            received={receivedMeta}
+            nowIso={() => new Date().toISOString()}
+          />
+        )}
+        {/* CS5-S3: Compact debug indicator (with ?debugSpec=1 or ?debugRegistry=1, kept for quick glance) */}
+        {registryDebug && !debugSpec && (
           <div data-testid="registry-debug" style={{ fontSize: 9, color: '#94a3b8', fontFamily: 'monospace', padding: '4px 8px', background: 'rgba(148,163,184,0.08)', borderRadius: 6, lineHeight: 1.6 }}>
             tenant:{registryDebug.tenant_key || 'n/a'} usedSpecSource:{registryDebug.source} fetch_ms:{registryDebug.fetch_ms}<br/>
             expected_v:{registryDebug.expected_version} received_v:{registryDebug.received_version || 'n/a'}<br/>
