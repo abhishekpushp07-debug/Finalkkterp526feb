@@ -516,8 +516,9 @@ const Layout = () => {
       )}
 
       {/* Main Content */}
-      <main className="lg:ml-72 min-h-screen pt-16 lg:pt-0"
-        style={{ overflowX:'hidden', WebkitOverflowScrolling:'touch' }}>
+      <main className="lg:ml-72 flex-1 pt-16 lg:pt-0 overflow-y-auto overscroll-contain"
+        data-scroll-owner="true"
+        style={{ WebkitOverflowScrolling:'touch' }}>
         <div className="p-4 lg:p-6">
           <Outlet />
         </div>
