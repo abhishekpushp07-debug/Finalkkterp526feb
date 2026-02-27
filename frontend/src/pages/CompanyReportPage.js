@@ -1665,6 +1665,7 @@ const CompanyReportPage = () => {
     }
 
     if (d) {
+      rawMetaRef.current = { version: d.version, meta: d.meta, filters: d.filters }; // CS5-S4: capture for coverage
       setData({
         grand_totals: d.company_totals || {},
         site_table: (d.site_table || []).map((s, i) => ({ ...s, sl_no: s.sl_no || i + 1 })),
