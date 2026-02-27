@@ -131,7 +131,7 @@ function classifyChange(diff, oldSpec, newSpec) {
 
 // ── Styles ──
 const S = {
-  panel: { background: '#0f172a', borderRadius: 12, border: '1px solid #1e293b', overflow: 'hidden', fontFamily: 'ui-monospace, monospace', fontSize: 11 },
+  panel: { background: '#0f172a', borderRadius: 12, border: '1px solid #1e293b', overflow: 'hidden', fontFamily: 'ui-monospace, monospace', fontSize: 11, position: 'relative', zIndex: 9999 },
   header: { padding: '10px 14px', background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', userSelect: 'none' },
   title: { fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase' },
   body: { padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 12 },
