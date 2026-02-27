@@ -2280,6 +2280,16 @@ async def partb_drilldown(
     user: dict = Depends(get_current_user)
 ):
     """Deep drilldown for any data point in Part B (site cards & company card)."""
+    # Strict field enum validation
+    ALLOWED_FIELDS = {
+        "bill_value", "non_supplier_cost", "other_cost", "transfer_net",
+        "total_cost", "gross_received", "cheque_received", "income_from_source",
+        "total_expense", "retention_money", "p2_receivables", "bg_amount",
+        "interest_accrued",
+    }
+    if field not in ALLOWED_FIELDS:
+        return {"error": f"Invalid drilldown field: '{field}'. Allowed: {sorted(ALLOWED_FIELDS)}", "rows": [], "count": 0}
+
     cid = user["company_id"]
 
     # Date range — default to current FY
