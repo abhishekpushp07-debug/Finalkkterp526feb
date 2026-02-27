@@ -48,7 +48,6 @@ async def widget1_site_summary_v2(
         target_sites = all_sites
 
     active_site_ids = [s["id"] for s in target_sites]
-    site_name_map = {s["id"]: s["name"] for s in target_sites}
 
     # ── Data #1: Bills — bulk aggregation by site_id ─────────────────────
     bill_match = {
