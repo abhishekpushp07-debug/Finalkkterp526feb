@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -11,8 +11,12 @@ import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
          Search } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import DebugSpecPanel from '../components/debug/DebugSpecPanel';
-import { buildCoverageReport } from '../utils/specCoverage';
+
+// CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
+const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
+const LazyDebugSpecPanel = _isDebug ? lazy(() => import('../components/debug/DebugSpecPanel').catch(() => ({ default: () => null }))) : () => null;
+const LazyBuildCoverageReport = { fn: null };
+if (_isDebug) { import('../utils/specCoverage').then(m => { LazyBuildCoverageReport.fn = m.buildCoverageReport; }).catch(() => {}); }
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
