@@ -1,59 +1,76 @@
-# Site Pe ERP — Product Requirements Document
+# SitePe ERP — Product Requirements & Progress
 
 ## Original Problem Statement
-Build an "Instagram-grade" performance ERP application. Multi-stage optimization plan with customer-ready gates.
+Build a "World-Best" ERP application with Instagram-grade performance and stability. Multi-stage refactoring of dashboard components using proof-only, flag-gated, rollback-ready development methodology.
+
+## Current Focus: "Current Status" Shadow Governance (P5 - Growth & Reporting)
+Refactor the "Company Report" card to "Current Status" and build a governance system for its UI spec.
 
 ## Architecture
-- **Frontend:** React + Shadcn UI + Tailwind CSS (port 3000)
-- **Backend:** FastAPI + Motor (async MongoDB) (port 8001)
-- **Database:** MongoDB (test_database)
-- **Services:** erp-api (port 8001) + app-api (port 8002), isolated pools
+```
+/app
+├── backend/
+│   ├── feature_flags.py          # All FF_DASH_* flags (DISABLED by default)
+│   └── routers/
+│       └── dashboard_widgets.py  # current_status_v1, contract_v1, registry_v1
+├── frontend/
+│   └── src/
+│       └── pages/
+│           ├── DashboardPage.js        # UI label "Current Status"
+│           └── CompanyReportPage.js    # Endpoint fallback + registry + drift guard
+└── memory/
+    └── current_status/             # All proof artifacts
+```
 
-## What's Been Implemented
+## Completed Stages
 
-### Stage 0–7: Performance, Isolation, Polish ALL DONE
-### STEP 8: DB Perf + Scalability COMPLETE (G1-G4 PASS)
-### STEP 9: Post-Deploy Speed + Stability COMPLETE (G1-G5 PASS)
-### STEP 9+ (9A-9F): World-Best Stability COMPLETE (G1-G10 PASS)
-### STEP 9G-9N: DB Foundations for Reports COMPLETE (G1-G8 PASS)
+### CS1 — Alias Endpoint (2026-02-27)
+- Created `current_status_v1` as flag-gated alias for `summary_v1`
 
-### STEP 10A: Company Report v1 Backend COMPLETE (2026-02-27)
-- **Contract:** `/api/report/company/v1/{summary|section/{id}|export}`
-- **Summary:** Canonical totals + 7 section list, snapshot-first logic
-- **Sections:** Progressive (cost_breakup, party_summary, site_comparison, monthly_trend, outstanding, expense_analysis, stock_overview)
-- **Export:** Async job via 9K foundation, dedup within 5min TTL
-- **Snapshot-first:** 80% latency reduction when snapshot_v1=ENABLED (3.5ms → 0.7ms)
-- **Parity:** Identical filters_hash + totals on erp-api and app-api
-- **Security:** private + Vary headers on all report endpoints
-- **Stage-6:** erp-api 29/29 PASS, app-api 29/29 PASS
+### CS2 — Parity Proof (2026-02-27)
+- Proved "normalized parity" between `summary_v1` and `current_status_v1`
 
-### Test Gates
-| Gate | Status |
-|------|--------|
-| T1 Correctness parity (Golden dataset) | PASS |
-| T2 Cross-service parity (erp-api vs app-api) | PASS |
-| T3 Snapshot proof (snapshot_used=true, speedup) | PASS |
-| T4 Job proof (export + dedup) | PASS |
-| T5 Security (private + Vary headers) | PASS |
-| T6 Stage-6 regression (29/29 both services) | PASS |
+### CS3/CS3.1 — Frontend Wiring (2026-02-27)
+- Rewired frontend to use `current_status_v1` with safe fallback to `summary_v1`
+- Feature flag DISABLED by default
 
-### Dashboard Widgets — Widget-1 Site Summary v2 COMPLETE (2026-02-27)
-- **Endpoint:** `GET /api/dashboard/company-report/widget1_site_summary_v2`
-- **Feature Flag:** `FF_DASH_WIDGET1_V2` (default DISABLED)
-- **Parity:** Exact match with old Part-B (all fields, all sites, all filters)
-- **Performance:** ~5-9ms (vs old 90-150ms), 12 fixed DB queries (no N+1)
-- **Filters:** site_id, from_date, to_date, party_type
-- **Proofs:** `/app/memory/WIDGET1_SITE_SUMMARY_V2_CONTRACT.md`, `/app/memory/WIDGET1_SITE_SUMMARY_V2_PROOFS.md`
+### CS4 — Contract Registry (2026-02-27)
+- Created zero-DB `current_status_contract_v1` endpoint
 
-## Prioritized Backlog
-### P5 — Growth
-- [ ] Dashboard Widget-2/3/4 (waiting for user instructions)
-- [ ] STEP 11: Company Report world-best performance
-- [ ] CEO Performance Dashboard
-- [ ] Verification Leaderboard (backlog)
-- [ ] Fix Dashboard KPI `total_amount` → `grand_total` inconsistency (pending user decision)
-- [ ] Delete unused `company_report_v1.py` (pending user decision)
+### CS5-S1 — UI Registry Backend (2026-02-27)
+- Created zero-DB `current_status_registry_v1` endpoint
+- Returns _BASE_SPEC + spec_version + base_spec_hash + hash_method
 
-### Known Issues
-- lucide-react + react-window crash: "Safe Mode" workaround in place
-- Dashboard KPI (`kpi.py`) uses `total_amount` instead of `grand_total` for bills — inconsistent with reports
+### CS5-S2 — Frontend Registry Consumption (2026-02-27)
+- Non-blocking fetch with 800ms timeout
+- LOCAL_DEFAULT_SPEC fallback
+- ?debugRegistry=1 debug indicator
+
+### CS5-S3 — Spec Drift Guard + Tenant Caching (2026-02-27)
+- **Tenant-safe caching**: `_registryCacheByTenant` keyed by company_id (no cross-tenant reuse)
+- **Spec drift guard**: Strict version + hash check (EXPECTED_SPEC_VERSION + EXPECTED_BASE_SPEC_HASH)
+- **Enhanced debug**: `?debugSpec=1` shows tenant, source, expected vs received version/hash
+- **Logout safety**: Cache cleared on company change/logout
+- All proofs: FLAG_OFF, TIMEOUT, MISMATCH, MATCH — all PASS
+- All flags DISABLED (final state)
+
+## Pending Issues
+- **P1**: Data inconsistency (`total_amount` vs `grand_total`) in kpi.py — deferred by user
+- **P2**: Dead code cleanup (`backend/routers/company_report_v1.py`) — deferred by user
+
+## Upcoming Tasks
+- **P0**: Await next stage prompt from user (CS5-S4 or final regression pack)
+- **P1**: "Company Insights" KPI card (41 KPIs, 3 tabs)
+- **P2**: Data inconsistency fix
+- **P3**: Dead code removal
+- **LAST**: CEO Performance Dashboard
+
+## Key API Endpoints
+- `GET /api/dashboard/company-report/summary_v1` (Frozen, Legacy)
+- `GET /api/dashboard/company-report/current_status_v1` (Flag-gated alias)
+- `GET /api/dashboard/company-report/current_status_contract_v1` (Flag-gated, Zero-DB)
+- `GET /api/dashboard/company-report/current_status_registry_v1` (Flag-gated, Zero-DB)
+
+## Test Credentials
+- Company: `0001`, Phone: `9000000001`
+- Cross-tenant: `0002`, Phone: `9000000002`
