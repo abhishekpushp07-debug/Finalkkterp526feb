@@ -815,6 +815,8 @@ app.include_router(company_insights_router)
 
 from routers.kpi_schema_backfill import router as kpi_schema_backfill_router
 app.include_router(kpi_schema_backfill_router)
+from routers.site_lifecycle import router as site_lifecycle_router
+app.include_router(site_lifecycle_router)
 
 
 # CORS
