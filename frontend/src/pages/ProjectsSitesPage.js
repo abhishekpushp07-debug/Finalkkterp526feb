@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { projectAPI, siteAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
-import { Plus, Building2, MapPin, Edit, FolderOpen } from 'lucide-react';
+import { Plus, Building2, MapPin, Edit, FolderOpen, ShieldCheck, ShieldOff, Archive } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
