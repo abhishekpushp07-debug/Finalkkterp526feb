@@ -1,0 +1,36 @@
+S10A_DBQ_COUNTS — DB Query Budget Verification
+Date: 2026-02-28T08:40:38Z
+Flag: FF_REPORT_SECTIONS_V1 = ENABLED
+Tenant: 0001
+
+=== monthly_trend ===
+query_count=3 (budget ≤4) PASS
+server_time_ms=1.7
+rows=2
+
+=== outstanding ===
+query_count=2 (budget ≤2) PASS
+server_time_ms=1.4
+rows=1
+
+=== expense_analysis ===
+query_count=1 (budget ≤1) PASS
+server_time_ms=1.1
+rows=12
+exp_grand_total=45350.0
+
+=== stock_overview ===
+query_count=1 (budget ≤1) PASS
+server_time_ms=0.9
+rows=4
+
+=== expense_analysis with party_type (should be +1 query for allowed_party_ids) ===
+query_count=2 (budget ≤2 w/ party_type) PASS
+rows=0 (0 expected: expenses.party_id=null)
+
+=== 401 NO AUTH ===
+status=401 PASS (expected 401)
+
+=== SECURITY HEADERS ===
+cache-control: no-store, no-cache, must-revalidate
+PASS
