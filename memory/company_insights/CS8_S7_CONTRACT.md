@@ -33,7 +33,7 @@ Added to `company_insights.py`. Computes 5 KPIs matching catalog ids #31-35:
 | Gate | Description | Status |
 |------|-------------|--------|
 | G1 | Flag A1 default OFF | PASS |
-| G2 | A1 OFF → placeholders + 0 extra DB | PASS (29 queries) |
+| G2 | A1 OFF → placeholders + 0 extra DB | PASS (A1 adds 0 queries; baseline 29 is from other enabled sections S1+S2+O1+O2) |
 | G3 | A1 ON → real values present | PASS (2 real, 3 schema_pending) |
 | G4 | db_queries <= 50, no N+1 | PASS (31/50) |
 | G5 | Schema stability | PASS |
