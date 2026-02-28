@@ -1,0 +1,36 @@
+CS8-S2 PROOF: G4 — Performance & No N+1
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:55:00Z
+
+PERFORMANCE RESULTS (REALDATA_S1=ON):
+  meta.db_queries: 12
+  meta.perf_ms: 6.7
+  Gate: db_queries <= 50 → 12 <= 50 = PASS ✓
+
+NO N+1 PROOF:
+  _compute_financial_summary() calls compute_partb_site_table() ONCE.
+  compute_partb_site_table() uses bulk aggregations:
+    Query 1:  db.sites.find()              — 1 query for all sites
+    Query 2:  db.bills.aggregate()         — 1 bulk $group by site_id
+    Query 3:  db.payments.aggregate()      — 1 bulk $group by site_id
+    Query 4:  db.expenses.aggregate()      — 1 bulk $group by site_id
+    Query 5:  db.salary_payments.find()    — 1 query for all salary payments
+    Query 6:  db.salary_staff.find()       — 1 query for staff allocations
+    Query 7:  db.roznamcha_expenses.find() — 1 query for all roznamcha
+    Query 8:  db.p2_deals.aggregate()      — 1 bulk $group by site_id
+    Query 9:  db.bg_expenses.aggregate()   — 1 bulk $group by site_id
+    Query 10: db.site_transfers_v2.find()  — 1 query for all transfers
+    Query 11: db.govt_receipts.aggregate() — 1 bulk $group by site_id
+    Query 12: db.other_income.aggregate()  — 1 bulk $group by site_id
+
+  Total: 12 queries (FIXED, not proportional to site count).
+  Pattern: bulk $group → dict-by-site → O(1) lookup per site.
+  NO per-site queries. NO unbounded loops.
+
+INSIGHTS WRAPPER OVERHEAD:
+  - Zero additional DB queries (wrapper only reads company_totals dict)
+  - Maps 3 fields: gross_received+income_from_source, total_expense, status_value
+  - Pure dict reads, no computation
+
+RESULT: PASS ✓
+  db_queries=12 <= 50, no N+1 pattern.

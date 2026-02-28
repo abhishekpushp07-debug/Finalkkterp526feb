@@ -1,0 +1,30 @@
+CS8-S2 PROOF: G2 — REALDATA OFF = Zero DB Work / Placeholders Only
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:55:00Z
+
+TEST: FF_DASH_INSIGHTS_V1=ON, FF_DASH_INSIGHTS_V1_REALDATA_S1=OFF
+
+Response:
+  version: v1
+  meta.db_queries: 0
+  meta.perf_ms: 0.0
+  meta.flags: {"FF_DASH_INSIGHTS_V1": true, "FF_DASH_INSIGHTS_V1_REALDATA_S1": false}
+
+  financial_summary (financial): status=placeholder, kpis=3
+    total_revenue: value=None, source=placeholder, db_queries=0
+    total_expenditure: value=None, source=placeholder, db_queries=0
+    net_position: value=None, source=placeholder, db_queries=0
+  financial_kpis (financial): status=placeholder, kpis=3
+  operational_summary (operational): status=placeholder, kpis=2
+  operational_kpis (operational): status=placeholder, kpis=2
+  adhoc_summary (adhoc): status=placeholder, kpis=2
+  adhoc_kpis (adhoc): status=placeholder, kpis=1
+
+VERIFICATION:
+  - meta.db_queries = 0 ← no DB calls when REALDATA_S1 OFF
+  - All sections status = "placeholder"
+  - All KPI values = null, source = "placeholder"
+  - No import of compute_partb_site_table executed (conditional import in function body)
+
+RESULT: PASS ✓
+  REALDATA_S1 OFF = zero DB work, all placeholders.

@@ -1,0 +1,42 @@
+{
+  "proof": "CS8_S2_REALDATA_RESPONSE",
+  "generated": "2026-02-28T05:55:00Z",
+  "test": "Both flags ENABLED: FF_DASH_INSIGHTS_V1=ON + FF_DASH_INSIGHTS_V1_REALDATA_S1=ON",
+  "tenant": "0001 (company_id=d584ffa5-3c0f-5558-9f95-eda8944789ae)",
+  "response": {
+    "version": "v1",
+    "tabs": ["financial", "operational", "adhoc"],
+    "sections": [
+      {
+        "key": "financial_summary",
+        "tab": "financial",
+        "title": "Financial Summary",
+        "status": "ready",
+        "kpis": [
+          {"kpi_key": "total_revenue", "value": 0.0, "unit": "INR", "meta": {"source": "compute_partb_site_table", "db_queries": 12}},
+          {"kpi_key": "total_expenditure", "value": 165646.5, "unit": "INR", "meta": {"source": "compute_partb_site_table", "db_queries": 0}},
+          {"kpi_key": "net_position", "value": -165646.5, "unit": "INR", "meta": {"source": "compute_partb_site_table", "db_queries": 0}}
+        ]
+      },
+      {"key": "financial_kpis", "tab": "financial", "status": "placeholder", "kpi_count": 3},
+      {"key": "operational_summary", "tab": "operational", "status": "placeholder", "kpi_count": 2},
+      {"key": "operational_kpis", "tab": "operational", "status": "placeholder", "kpi_count": 2},
+      {"key": "adhoc_summary", "tab": "adhoc", "status": "placeholder", "kpi_count": 2},
+      {"key": "adhoc_kpis", "tab": "adhoc", "status": "placeholder", "kpi_count": 1}
+    ],
+    "meta": {
+      "perf_ms": 6.7,
+      "db_queries": 12,
+      "source": "insights_v1",
+      "flags": {"FF_DASH_INSIGHTS_V1": true, "FF_DASH_INSIGHTS_V1_REALDATA_S1": true}
+    }
+  },
+  "parity_check_vs_summary_v1": {
+    "total_revenue": {"insights": 0.0, "v1_computed": 0.0, "match": true},
+    "total_expenditure": {"insights": 165646.5, "v1": 165646.5, "match": true},
+    "net_position": {"insights": -165646.5, "v1": -165646.5, "match": true}
+  },
+  "all_parity_match": true,
+  "flags_restored_to_disabled": true,
+  "result": "PASS"
+}
