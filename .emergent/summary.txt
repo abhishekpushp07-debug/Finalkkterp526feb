@@ -1,128 +1,142 @@
 <analysis>**original_problem_statement:**
-The user's primary goal is to achieve Instagram-grade performance and stability for their ERP application by following a series of ultra-detailed, proof-only MASTER PROMPTS.
-
-The project involves building a Company Insights dashboard. Development follows a strict, stage-based process for both backend (CS*) and frontend (FE*) milestones. After completing backend data implementation and UI wiring, the project is now focused on adding functionality for 4 previously schema-pending KPIs.
+The user's primary goal is to build an ERP application by following a series of ultra-detailed, proof-only MASTER PROMPTS under a quality framework called PLAN X. The project has completed the Company Insights dashboard feature and is now implementing a new Sites Lifecycle feature in stages.
 
 **PRODUCT REQUIREMENTS:**
-*   **P5 - Growth & Reporting:**
-    *   **CS8: Company Insights KPI Card:** Build a versioned dashboard module with 41 KPIs. The UI and backend data endpoints are complete and regression-tested. The feature is currently  with all flags .
-    *   **FE-I3: KPI Detail Modal:** Implement a modal that opens on KPI card click to show detailed information. This is now fully implemented across three sub-stages (Shell, Content, Breakdown).
-    *   **S-KPI*: Schema & Logic for Pending KPIs:** A multi-stage task to add schema, backfill data, and implement the computation logic for the 4 remaining KPIs. Stages S-KPI1 (Spec), S-KPI2 (Write-path), and S-KPI3 (Backfill) are now complete.
+*   **S-KPI Series (Completed):** Implement logic for 4 previously schema-pending KPIs (, , , ). This involved schema updates, data backfilling (S-KPI3), logic implementation (S-KPI4), and a full regression test (S-KPI5). The entire feature is now complete and frozen with flags .
+*   **Site Lifecycle V1 (In Progress):** Implement a lifecycle policy for sites (, , ).
+    *   **Stage 1 (Foundation):** Implement the / states. This includes adding a  field to the  collection, creating a feature flag (), guarding all write endpoints (bills, payments, expenses, etc.) to block transactions on inactive sites, and updating the UI to display status badges and allow status changes. This stage is implemented and awaiting user verification.
+    *   **Stage 2 (Upcoming):** Will likely cover the  state and a pre-closure checklist.
 
 **User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, agla task start kar raha hoon.
 
 **what currently exists?**
 The application is a full-stack ERP with a React frontend and FastAPI backend.
--   **Backend:** All preparatory work for the 4 pending KPIs is complete.
-    -   **Schema Spec (S-KPI1):** A specification for adding ,  (to parties), and populating  (on bills) has been created.
-    -   **Write-Path (S-KPI2):** The / endpoints for bills and parties have been updated to handle these new fields under feature flags (, , ). These flags are currently .
-    -   **Data Backfill (S-KPI3):** A flag-gated admin endpoint () was created and used to populate the new fields for all existing documents. The data is now consistent. The backfill flag () is .
--   **Frontend:** The Company Insights page now features a fully functional KPI detail modal.
-    -   The modal opens on card click, closes correctly (X, backdrop, ESC), and is styled to match the app theme.
-    -   It correctly populates all content (value, definition, formula, data source, filters) from existing API responses without making extra network calls.
-    -   It includes a Breakdown panel (showing coming soon for most KPIs) and has an enhanced UX for null/schema-pending values.
+-   **Company Insights:** A fully functional and regression-tested dashboard with 41 KPIs. All related feature flags are .
+-   **Site Lifecycle (Stage 1):** The foundation for managing site statuses (/) is complete but disabled by the  flag.
+    -   **Backend:** A new  router exists to manage status changes. Write endpoints in  and  are now guarded to prevent new entries for inactive sites. The  endpoint supports  filtering.
+    -   **Frontend:** The  displays status badges for sites. An edit modal allows users to change a site's status between  and .
 
 **Last working item**:
-- Last item agent was working: **S-KPI3 — Backfill existing docs for new KPI schema fields**. The agent created a new admin endpoint, tested it in  mode, then executed the  mode to populate , , and  for all existing bill and party documents.
+- Last item agent was working: The user requested a formal Acceptance Pack for the completed Site Lifecycle V1 - Stage 1 work. The agent generated 7 detailed documentation and proof artifacts and was in the process of presenting their contents to the user for verification.
 - Status: USER VERIFICATION PENDING
 - Agent Testing Done: Y
-- Which testing method agent to use? N/A (Task is complete)
+- Which testing method agent to use? N/A (The agent needs to provide the content of the generated files as requested by the user, then await the user's PASS/FAIL verdict.)
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
 - None.
 
 **In progress Task List**:
-- None.
+- **Task 1: Site Lifecycle V1 — Stage 1 Acceptance and Freeze (P0)**
+    - **Where to resume:** The user has asked for the content of the 7 generated proof files (Pack dega tb na study krunga). The agent has started printing the file contents. The next agent must continue providing the content of the remaining files.
+    - **What will be achieved with this?** The user will review the proofs and formally PASS Stage 1, allowing development to move to Stage 2.
+    - **Status:** USER VERIFICATION PENDING
+    - **Blocked on something:** User review and approval of the generated artifacts.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P0: S-KPI4 — KPI Compute Logic Update:** The user has not provided the prompt for this yet, but it is the immediate next step. This task will involve modifying  to implement the calculation logic for the 4 pending KPIs (, , , ) using the newly populated database fields.
+    - **P0: Site Lifecycle V1 - Stage 2:** The user will provide the MASTER PROMPT for this stage after giving a PASS on Stage 1. This will likely involve implementing the  status, related UI filters (), and the pre-closure validation checklist.
 - **Future Tasks:**
     - **P1:** CEO Performance Dashboard.
 
 **Completed work in this session**
-- **CS8-S9 Regression Pack + Freeze:** Completed a full regression test (T1-T8) of the Company Insights feature, generated all proof artifacts, and set all related feature flags to  as per governance rules.
-- **FE-I3.1: KPI Detail Modal Shell:** Implemented the modal UI, open/close interactions, and structure.
-- **FE-I3.2: KPI Detail Modal Real Content:** Populated the modal with live data from the  and  endpoints.
-- **FE-I3.3: KPI Detail Modal Breakdown Panel:** Added a breakdown section and improved UX for null/schema-pending KPIs.
-- **S-KPI1: Schema Additions Spec:** Created markdown documents defining the schema and migration plan for the 4 pending KPIs.
-- **S-KPI2: Write-path Support:** Updated backend create/update endpoints for bills and parties to persist the new fields, gated by feature flags.
-- **S-KPI3: Backfill Existing Docs:** Created an idempotent admin endpoint and successfully backfilled the new schema fields for all existing documents.
+- **S-KPI3 — Data Backfill:** Re-executed and verified the backfill script for new KPI schema fields (, , ) on a fresh database.
+- **S-KPI4 — KPI Compute Logic:** Implemented the backend logic for 4 new KPIs in , gated by .
+- **S-KPI5 — Regression & Freeze:** Ran a full regression test on the Company Insights feature with the new KPIs enabled and then reset all related flags to .
+- **Site Lifecycle V1 - Stage 1:**
+    - Implemented the / status logic on the backend, including write guards on transaction endpoints.
+    - Added UI elements on the frontend for status visibility and management.
+    - Passed all 6 acceptance gates (G1-G6) defined by the user.
+    - Generated 7 detailed proof and documentation artifacts for user review.
 
 **Earlier issues found/mentioned but not fixed**
-   - None.
+- None.
 
 **Known issue recurrence from previous fork**
-  - None.
+- None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
-- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of proof artifacts for every stage.
-- **Stage-based Delivery:** Work is broken into discrete, frozen stages (CS*, FE*, S-KPI*).
-- **Feature Flag Discipline:** All new functionality is gated by flags, which are  by default. The agent now correctly resets flags to  after testing.
-- **Idempotent Admin Scripts:** Maintenance tasks like data backfills are implemented as safe, resumable, and tenant-aware admin endpoints.
+- **Proof-Only Development (PLAN X):** Strict adherence to user-provided prompts (MASTER PROMPTS) and generation of proof artifacts for every stage.
+- **Stage-based Delivery:** Work is broken into discrete, frozen stages (e.g., S-KPI*, Site Lifecycle Stage *).
+- **Feature Flag Discipline:** All new functionality is gated by flags ( by default). Flags are reset to  after testing is complete.
+- **Write Guards:** A pattern used to block write operations (e.g., creating a bill) based on an entity's status (e.g., an inactive site).
 
 **key DB schema**
-- **bills collection:**
-    - :  (YYYY-MM-DD) - Now populated for all documents.
-    - :  - Now exists on all documents, defaulted to 0.0.
-- **parties collection:**
-    - :  - Now exists on all documents, defaulted to 0.0.
+- **sites collection:**
+    - :  (enum: 'active', 'inactive', 'archived'), default 'active'.
+    - :  (ISO datetime) or .
+    - :  (ISO datetime) or .
+    - :  or .
 
 **changes in tech stack**
-  - None.
+- None.
 
 **All files of reference**
 - **New Files:**
-    - : Created for the S-KPI3 backfill script.
+    - : Handles site status transitions.
+    - , , , , , , : Acceptance pack for user verification.
 - **Updated Files:**
-    - : Updated with flags for S-KPI2 and S-KPI3.
-    - : Updated in S-KPI2 to handle new bill fields.
-    - : Updated in S-KPI2 to handle new party fields and to register the admin router.
-    - : Updated across FE-I3.1, FE-I3.2, and FE-I3.3 to add the KPI detail modal.
-- **Documentation/Proofs:**
-    - All contract, diff, rollback, and proof files for stages CS8-S9, FE-I3.*, and S-KPI* are located in .
+    - : Added .
+    - : Registered new router and updated  logic.
+    - , : Added site status write guards.
+    - : Added status badges, filters, and edit modal controls.
+    - : Updated to pass status query parameters.
 
 **key api endpoints**
-- 
-- 
--  (New admin endpoint for S-KPI3)
-- ,  (Updated in S-KPI2)
-- ,  (Updated in S-KPI2)
+- : **New** endpoint to change a site's status.
+- : **Updated** to support  and .
+- Write endpoints (, , etc.): No signature change, but they now return  with code  if the target site is inactive and the feature flag is on.
 
 **Critical Info for New Agent**
-- **Wait for the user's prompt for **. This is the next task.
-- The database is now fully prepared. Your task will be to modify  to use the newly populated fields (, , ) and finally bring the 4 pending KPIs to life.
-- **Strict Governance is CRITICAL:** Always reset your feature flags to  after testing is complete. The user failed a previous step for not following this rule. **Regression PASS ≠ Production Enable**.
-- **Continue Proof-Only Workflow:** Adhere strictly to the user's master prompts and generate all required proof artifacts for each stage in the  directory.
+- **Do not proceed without user approval.** Your immediate task is to continue providing the contents of the 7 proof artifacts under  as the user requested.
+- After providing the files, you must wait for the user to give a PASS verdict for Site Lifecycle V1 — Stage 1.
+- Do not start Stage 2 or any other task until the user provides the next MASTER PROMPT.
+- Maintain strict adherence to the PLAN X rules: feature flags must end up , all changes must be proven with artifacts, and no assumptions should be made.
 
 **documents and test reports created in this job**
-- Proof artifacts for stages CS8-S9, FE-I3.1, FE-I3.2, FE-I3.3, S-KPI1, S-KPI2, and S-KPI3 are stored under .
--  has been updated to reflect the completion of these stages.
+- **/app/memory/company_insights/**: Contains all proof artifacts for S-KPI3, S-KPI4, and S-KPI5.
+- **/app/memory/site_lifecycle/**: Contains the 7-file Acceptance Pack for Stage 1:
+    - 
+    - 
+    - 
+    - 
+    - 
+    - 
+    - 
+- : Has been updated to reflect the completion of the S-KPI series and the start of the Site Lifecycle feature.
 
 **Last 10 User Messages and any pending HUMAN messages**
-- The user has been providing sequential s for each stage of development (FE-I3.3, S-KPI1, S-KPI2, S-KPI3). The agent executes one stage, provides proof, and waits for the user's acceptance and the next prompt. The last user message was the prompt for S-KPI3, which the agent has just completed. There are no pending user messages.
+10. : Pack dega tb na study krunga (I'll study the pack when you give it to me). **[PENDING]**
+9. : User provides the MASTER PROMPT for the Stage 1 Acceptance Pack, requesting 7 specific artifacts.
+8. : Agent confirms all proofs for Stage 1 have been delivered and awaits the PASS/FAIL verdict.
+7. : Agent confirms all 5 proof items for Stage 1 have been provided and awaits verdict.
+6. : User provides the PLAN BEST master prompt and requests 5 specific proofs for Stage 1 before giving a PASS.
+5. : User provides the MASTER PROMPT for SITES LIFECYCLE V1 - Stage 1.
+4. : Agent confirms the S-KPI5 report has been updated with the requested clarity.
+3. : User asks for more clarity in the S-KPI5 report about the one remaining  KPI.
+2. : Agent begins the S-KPI5 regression test.
+1. : User provides the MASTER PROMPT for S-KPI5 — Regression Pack.
 
 **Project Health Check:**
-- **Working:** The application is stable. The Company Insights feature, including the new KPI detail modal, is functionally complete but  via feature flags. The backend schema and data are now prepared for the final KPI logic implementation.
+- **Working:** The application is stable. The Company Insights feature is feature-complete and frozen. The Site Lifecycle (Stage 1) feature is implemented and disabled via its feature flag.
 - **Broken:** Nothing is broken.
-- **Mocked:** The 4 pending KPIs in the  API response still return . This is the correct and expected state until the next task (S-KPI4) is completed.
+- **Mocked:** The  status for sites and the associated pre-closure validation logic are not yet implemented.
 
 **3rd Party Integrations**
-- No new integrations were added. Existing integrations include , , , , and .
+- No new integrations. Existing stack includes , ,  (via ), , , .
 
 **Testing status**
   - Testing agent used after significant changes: NO
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created: All proof artifacts are stored under . No formal test files (e.g., pytest) were created.
+  - Test files created: No formal test files (e.g., pytest). All testing is done via  and documented in proof artifacts under .
   - Known regressions: None.
 
 **Credentials to test flow:**
 -   **Company Code:**  / **Phone:** 
--   **Company Code (cross-tenant test):**  / **Phone:** 
+-   **Company Code (for tenant isolation test):**  / **Phone:** 
 
 **What agent forgot to execute**
-- Initially, the agent forgot to reset feature flags to  after the CS8-S9 regression. The user caught this, and the agent corrected it. The agent has followed this critical governance rule correctly in all subsequent stages. Nothing else has been missed.</analysis>
+- Nothing. The agent is operating under a highly prescriptive, proof-only workflow and has been correctly following the user's explicit instructions and MASTER PROMPTS.</analysis>
