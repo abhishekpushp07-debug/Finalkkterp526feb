@@ -17,26 +17,26 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 | FE-R0 | Rollback: flags OFF, route/nav removed | 2026-02-28 | FROZEN |
 | FE-I1 | UI Shell: tabs + grid + metallic icons | 2026-02-28 | FROZEN |
 | FE-I1.1 | Icon Policy: summary=metallic SVG, KPI=abstract | 2026-02-28 | FROZEN |
-| FE-I1.2 | Metallic Credit Card surface for summary cards | 2026-02-28 | PENDING REVIEW |
+| FE-I2 | Hook UI to insights_v1 API + metallic color fix | 2026-02-28 | DELIVERED |
 
-## CS8-S6 Details
-- 9 operational KPIs (#22-30) now compute real data from MongoDB
-- New flag: `FF_DASH_INSIGHTS_V1_REALDATA_O2` (default: DISABLED)
-- Query budget: 29/50 (all flags ON), 7 new queries from O2
-- Optimizations: $facet for bills (party+site grouping) + inventory (distinct+low_stock)
-- Shared data from prior sections for derived KPIs (#23, #24, #25, #30)
-- Adhoc placeholders fixed to include complete key sets
-- All 7 acceptance gates: PASS
+## FE-I2 Details
+- CompanyInsightsPage.js wired to insights_v1 + insights_registry_v1 APIs
+- Loading skeletons + graceful error fallback
+- Real data for 30/41 KPIs, placeholders for 11 adhoc KPIs
+- Metallic colors: matte_black REMOVED, champagne/lavender/peach ADDED
+- Unique color per section enforced
+- DashboardPage.js: insights check moved before loading skeleton
+- 3 PNG proof screenshots saved
 
-## KPI Implementation Status (30/41 done)
-| Section | KPIs | Stage | Flag |
-|---------|------|-------|------|
-| financial_summary | #1-3 (3) | CS8-S2 | FF_DASH_INSIGHTS_V1_REALDATA_S1 |
-| financial_kpis | #4-13 (10) | CS8-S3 | FF_DASH_INSIGHTS_V1_REALDATA_S2 |
-| operational_summary | #14-21 (8) | CS8-S4 | FF_DASH_INSIGHTS_V1_REALDATA_O1 |
-| operational_kpis | #22-30 (9) | CS8-S6 | FF_DASH_INSIGHTS_V1_REALDATA_O2 |
-| adhoc_summary | #31-35 (5) | CS8-S7 | TODO |
-| adhoc_kpis | #36-41 (6) | CS8-S8 | TODO |
+## KPI Implementation Status (30/41 backend done)
+| Section | KPIs | Backend Stage | Frontend |
+|---------|------|---------------|----------|
+| financial_summary | #1-3 (3) | CS8-S2 FROZEN | FE-I2 LIVE |
+| financial_kpis | #4-13 (10) | CS8-S3 FROZEN | FE-I2 LIVE |
+| operational_summary | #14-21 (8) | CS8-S4 FROZEN | FE-I2 LIVE |
+| operational_kpis | #22-30 (9) | CS8-S6 DELIVERED | FE-I2 LIVE |
+| adhoc_summary | #31-35 (5) | CS8-S7 TODO | FE-I2 COMING SOON |
+| adhoc_kpis | #36-41 (6) | CS8-S8 TODO | FE-I2 COMING SOON |
 
 ## Architecture
 ```
@@ -47,18 +47,17 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 │       └── company_insights.py   (insights_v1 + registry_v1 + 4 builder functions)
 ├── frontend/
 │   └── src/pages/
-│       ├── DashboardPage.js      (?insights=1 gating)
-│       └── CompanyInsightsPage.js (metallic cards + abstract icons)
+│       ├── DashboardPage.js      (?insights=1 gating, early check)
+│       └── CompanyInsightsPage.js (API-wired, metallic cards, live data)
 └── memory/
     ├── company_insights/          (CS8-S2..S6 artifacts)
-    └── company_insights_frontend/ (FE artifacts)
+    └── company_insights_frontend/ (FE artifacts + proofs)
 ```
 
 ## Next Stages
 - CS8-S7: Backend adhoc_summary (#31-35) — 5 KPIs
 - CS8-S8: Backend adhoc_kpis (#36-41) — 6 KPIs
 - Insights regression freeze
-- FE-I2: Hook UI to insights_v1 API (data wiring)
 - FE-I3: KPI Detail Modal
 
 ## Known Issues
