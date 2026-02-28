@@ -1005,7 +1005,7 @@ const CompanyInsightsShell = ({ onClose }) => {
         </div>
 
         {/* ── SECTIONS ── */}
-        {sections.map(s => <SectionBlock key={s.key} section={s} loading={loading} />)}
+        {sections.map(s => <SectionBlock key={s.key} section={s} loading={loading} onCardClick={kpi => setSelectedKpi(kpi)} />)}
 
         {/* ── FOOTER ── */}
         <div style={{ textAlign: 'center', padding: '8px 0' }}>
