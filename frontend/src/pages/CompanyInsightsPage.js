@@ -798,7 +798,7 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
             </DialogPrimitive.Title>
             {/* Current Value display */}
             <div data-testid="kpi-modal-value" style={{
-              display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8,
+              display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8, flexWrap: 'wrap',
             }}>
               <span style={{
                 fontSize: 22, fontWeight: 900, color: isNull ? '#94a3b8' : t.accent,
@@ -808,15 +808,29 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
               </span>
               {isNull && nullReason && (
                 <span data-testid="kpi-modal-null-reason" style={{
-                  fontSize: 10, fontWeight: 600, color: '#f59e0b',
-                  background: '#fffbeb', padding: '2px 8px', borderRadius: 6,
-                  border: '1px solid #fef3c7',
+                  fontSize: 10, fontWeight: 700, color: isSchemaPending ? '#d97706' : '#64748b',
+                  background: isSchemaPending ? '#fffbeb' : '#f1f5f9',
+                  padding: '2px 8px', borderRadius: 6,
+                  border: `1px solid ${isSchemaPending ? '#fef3c7' : '#e2e8f0'}`,
                 }}>{nullReason}</span>
               )}
               {!isNull && kpi.unit && (
                 <span style={{ fontSize: 10, fontWeight: 600, color: '#94a3b8' }}>{kpi.unit}</span>
               )}
             </div>
+            {/* Schema-pending field note + action hint */}
+            {isNull && isSchemaPending && (
+              <div data-testid="kpi-modal-schema-hint" style={{ marginTop: 6 }}>
+                {schemaPendingNote && (
+                  <p style={{ fontSize: 11, color: '#92400e', margin: '0 0 2px', lineHeight: 1.4 }}>
+                    {schemaPendingNote}
+                  </p>
+                )}
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontStyle: 'italic' }}>
+                  Will be enabled after schema update (vNext)
+                </p>
+              </div>
+            )}
           </div>
 
           {/* ── SCROLLABLE BODY ── */}
