@@ -1,0 +1,20 @@
+G1: Flag OFF -> ZERO behavior change
+======================================
+Date: 2026-02-28
+Flag: FF_SITE_LIFECYCLE_V1 = DISABLED
+
+1. GET /api/sites — Returns ALL 3 sites (no status filtering):
+   - SITE_A1 (Civil): status=active
+   - SITE_A2 (Finishing): status=active
+   - OFFICE: status=active
+
+2. PUT /api/sites/{id}/lifecycle — Blocked:
+   {"detail": "FF_SITE_LIFECYCLE_V1 is DISABLED"}
+
+3. POST /api/bills — Bill created successfully (guard is no-op):
+   Response: "Bill created"
+
+4. Frontend: Projects & Sites page loads normally with all sites visible.
+   Screenshot saved as G1 proof.
+
+VERDICT: PASS — Zero behavior change when flag OFF

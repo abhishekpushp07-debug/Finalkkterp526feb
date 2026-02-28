@@ -1,0 +1,18 @@
+G3: Historical Reports/Ledgers Still Show Data for Inactive Sites
+===================================================================
+Date: 2026-02-28
+Flag: FF_SITE_LIFECYCLE_V1 = ENABLED
+Site: SITE_A1 (Civil) — status=inactive
+
+1. GET /api/bills?site_id={inactive_site}
+   Result: 9 bills returned (historical data visible)
+   Sample: #1 — 100.0 INR, #2 — 2000.0 INR, #3 — 5000.0 INR
+
+2. GET /api/reports/site-ledger?site_id={inactive_site}
+   Result: Endpoint works, no error (0 entries = no ledger data seeded)
+
+3. No default filtering of inactive sites in report/listing endpoints.
+   Bills, payments, expenses are NOT filtered by site status.
+   Only the creation is blocked, not reading.
+
+VERDICT: PASS — Historical data fully accessible for inactive sites

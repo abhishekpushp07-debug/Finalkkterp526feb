@@ -1,0 +1,25 @@
+G2: Block Write 409 on Inactive Site
+======================================
+Date: 2026-02-28
+Flag: FF_SITE_LIFECYCLE_V1 = ENABLED
+Test site: SITE_A1 (Civil) — f466c9a4-36bd-5f50-b8a5-2d52f20cab57
+
+Step 1: Deactivated site via PUT /api/sites/{id}/lifecycle
+  Response: {"message": "Site status changed to 'inactive'"}
+
+Step 2: POST /api/bills (inactive site)
+  HTTP 409: {"code": "SITE_INACTIVE", "message": "Site 'SITE_A1 (Civil)' is inactive. New transactions are blocked."}
+
+Step 3: POST /api/payments (inactive site)
+  HTTP 409: {"code": "SITE_INACTIVE", "message": "Site 'SITE_A1 (Civil)' is inactive. New transactions are blocked."}
+
+Step 4: POST /api/expenses (inactive site)
+  HTTP 409: {"code": "SITE_INACTIVE", "message": "Site 'SITE_A1 (Civil)' is inactive. New transactions are blocked."}
+
+Step 5: POST /api/challans (inactive site)
+  HTTP 409: {"code": "SITE_INACTIVE", "message": "Site 'SITE_A1 (Civil)' is inactive. New transactions are blocked."}
+
+All 4 write types blocked with correct 409 + machine code (SITE_INACTIVE).
+Guard adds ZERO extra DB queries (reuses already-fetched site doc).
+
+VERDICT: PASS

@@ -1,0 +1,21 @@
+G4: include_inactive Param Works + Tenant Safety
+==================================================
+Date: 2026-02-28
+Flag: FF_SITE_LIFECYCLE_V1 = ENABLED
+
+A) Default (no params): 2 sites (active only)
+   - SITE_A2 (Finishing): active
+   - OFFICE: active
+   (SITE_A1 filtered out — correct)
+
+B) include_inactive=true: 3 sites
+   - SITE_A1 (Civil): inactive
+   - SITE_A2 (Finishing): active
+   - OFFICE: active
+
+C) Tenant isolation (Company 0002):
+   - include_inactive=true&include_archived=true
+   - Result: 1 site (OFFICE only — Company 0002's data only)
+   - ZERO leakage from Company 0001
+
+VERDICT: PASS — Filtering works correctly and is tenant-safe
