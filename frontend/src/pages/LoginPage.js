@@ -466,25 +466,31 @@ const LoginPage = () => {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            {/* Create Company — Gold */}
+            {/* Create Company — Rose Gold Metallic */}
             <Link to="/signup/company" style={{ textDecoration: 'none' }}>
               <div style={{
                 borderRadius: 16, padding: '16px 14px',
-                background: 'linear-gradient(145deg,#7C5800 0%,#C8940A 12%,#FFD700 28%,#FFC200 42%,#FFD700 55%,#E8A800 68%,#C8940A 80%,#A07000 90%,#C8940A 100%)',
-                boxShadow: '0 10px 28px rgba(200,148,10,0.45),0 4px 12px rgba(255,215,0,0.3),inset 0 1px 0 rgba(255,245,150,0.6)',
+                background: `
+                  linear-gradient(175deg, rgba(255,255,255,0.18) 0%, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%, rgba(255,255,255,0.12) 100%),
+                  repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0) 4px),
+                  linear-gradient(160deg, #dda8a0 0%, #c88a82 25%, #b06860 50%, #c88a82 75%, #e8c0b8 100%)
+                `,
+                boxShadow: '0 10px 28px rgba(180,110,100,0.40), 0 4px 12px rgba(200,138,130,0.30), inset 0 1px 0 rgba(255,220,210,0.5)',
+                border: '1px solid rgba(255,255,255,0.25)',
                 cursor: 'pointer', transition: 'all 0.2s', position: 'relative', overflow: 'hidden', minHeight: 140,
               }}>
                 <div style={{ position: 'absolute', top: 0, left: '8%', width: '18%', height: '100%',
-                  background: 'linear-gradient(180deg,rgba(255,255,200,0.35),rgba(255,245,100,0.15),transparent)', pointerEvents: 'none' }}/>
+                  background: 'linear-gradient(180deg,rgba(255,220,210,0.30),rgba(240,180,170,0.12),transparent)', pointerEvents: 'none' }}/>
                 <div style={{ position: 'relative' }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 10,
-                    background: 'linear-gradient(135deg,rgba(255,255,150,0.25),rgba(255,215,0,0.15))',
-                    border: '1px solid rgba(255,245,100,0.35)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 8, fontSize: 18 }}>🪖</div>
-                  <p style={{ fontSize: 13, fontWeight: 900, color: '#3D2800', margin: '0 0 3px', textShadow: '0 1px 0 rgba(255,245,100,0.4)' }}>Create Company</p>
-                  <p style={{ fontSize: 9, color: 'rgba(61,40,0,0.6)', margin: '0 0 12px', lineHeight: 1.4, fontWeight: 600 }}>Launch your empire free</p>
+                  <div style={{
+                    width: 38, height: 28, borderRadius: 6, marginBottom: 10,
+                    background: 'linear-gradient(135deg, #c88a82, #dda8a0 40%, #c88a82 70%, #b06860)',
+                    border: '1px solid rgba(80,30,20,0.25)',
+                  }} />
+                  <p style={{ fontSize: 13, fontWeight: 900, color: '#2a0e0a', margin: '0 0 3px', textShadow: '0 1px 0 rgba(240,180,170,0.4)' }}>Create Company</p>
+                  <p style={{ fontSize: 9, color: 'rgba(42,14,10,0.6)', margin: '0 0 12px', lineHeight: 1.4, fontWeight: 600 }}>Launch your empire free</p>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20,
-                    background: 'rgba(61,40,0,0.15)', border: '1px solid rgba(61,40,0,0.2)', fontSize: 10, fontWeight: 800, color: '#3D2800' }}>
+                    background: 'rgba(42,14,10,0.15)', border: '1px solid rgba(42,14,10,0.2)', fontSize: 10, fontWeight: 800, color: '#2a0e0a' }}>
                     Get Started <ArrowRight style={{ width: 10, height: 10 }} />
                   </div>
                 </div>
