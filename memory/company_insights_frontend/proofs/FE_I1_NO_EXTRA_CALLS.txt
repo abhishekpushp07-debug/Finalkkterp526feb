@@ -1,0 +1,17 @@
+=== FE-I1 Network Proof: Zero Backend Calls ===
+Date: 2026-02-28T10:02Z
+
+Test: Navigate to /dashboard?insights=1 after login.
+Captured all /api/* requests during Insights shell render.
+
+Insights-specific API calls (/api/dashboard/company-insights/*): ZERO
+Other API calls: Only login + auth/me (from initial page load, not from Insights shell).
+
+CompanyInsightsPage.js contains:
+- No axios import
+- No fetch() calls
+- No useEffect with API calls
+- Only React.useState for tab state
+- Pure static hardcoded placeholder data
+
+PASS: Insights shell makes zero backend calls.
