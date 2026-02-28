@@ -1,0 +1,17 @@
+CS8_S8_SCHEMA_STABILITY.txt — Schema Stability Proof
+
+A2 ON — all 6 sections present, all correct:
+  financial_summary:   status=ready,       kpis=3   (unchanged from CS8-S2)
+  financial_kpis:      status=ready,       kpis=10  (unchanged from CS8-S3)
+  operational_summary: status=ready,       kpis=8   (unchanged from CS8-S4)
+  operational_kpis:    status=ready,       kpis=9   (unchanged from CS8-S6)
+  adhoc_summary:       status=ready,       kpis=5   (unchanged from CS8-S7)
+  adhoc_kpis:          status=ready,       kpis=6   (NEW — CS8-S8)
+
+A2 OFF — adhoc_kpis reverts to placeholder:
+  adhoc_kpis:          status=placeholder, kpis=6   (all 6 keys, all None, 0 DB)
+  Other sections:      UNCHANGED
+
+MILESTONE: All 41 KPIs now have backend logic across 6 sections.
+  - 37/41 return real computed values
+  - 4/41 return null (schema_pending: retention_money, security_deposit, overdue_bills_count, overdue_amount)

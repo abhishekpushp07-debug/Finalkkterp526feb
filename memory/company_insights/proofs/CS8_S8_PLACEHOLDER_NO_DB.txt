@@ -1,0 +1,18 @@
+CS8_S8_PLACEHOLDER_NO_DB.txt
+
+A2 flag: False
+adhoc_kpis status: placeholder
+KPI count: 6
+All values None: True
+All source=placeholder: True
+Extra DB queries from A2: 0
+Note: Total endpoint db_queries=31 reflects OTHER enabled sections (S1+S2+O1+O2+A1).
+      A2 OFF contributes exactly 0 additional queries to that total.
+adhoc_summary unchanged: status=ready (CS8-S7 frozen)
+Prior sections unchanged:
+  financial_summary: status=ready, kpis=3
+  financial_kpis: status=ready, kpis=10
+  operational_summary: status=ready, kpis=8
+  operational_kpis: status=ready, kpis=9
+  adhoc_summary: status=ready, kpis=5
+  adhoc_kpis: status=placeholder, kpis=6

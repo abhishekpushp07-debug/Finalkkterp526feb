@@ -1,0 +1,8 @@
+CS8_S8_FLAGS_OFF.txt
+
+Flag state from feature_flags.py:
+FF_DASH_INSIGHTS_V1_REALDATA_A2: DISABLED
+Description: Insights v1 real data compute: adhoc_kpis section. 6 KPIs (#36-41). Rollback=disable flag.
+
+Default OFF confirmed: flag state = DISABLED
+Behavior: insights_v1 ON + A2 OFF → adhoc_kpis placeholders (0 extra DB from A2)

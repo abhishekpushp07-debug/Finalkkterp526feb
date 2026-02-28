@@ -1,0 +1,18 @@
+# CS8-S8 Changes (manual diff summary)
+
+## backend/feature_flags.py
++ Added: FF_DASH_INSIGHTS_V1_REALDATA_A2 (DISABLED)
+
+## backend/routers/company_insights.py
++ Added: _build_adhoc_kpis() function (~95 lines)
+  - KPI #36: interest_accrued (loan_schedule_v2 aggregate, 1 query)
+  - KPI #37: overdue_amount (schema_pending — bills lack paid_amount + due_date, 0 queries)
+  - KPI #38: cash_burn_rate (derived from Part-B total_expense / months, 0 queries)
+  - KPI #39: highest_expense_category (expenses $facet, 1 query, shared with #40)
+  - KPI #40: expense_category_count (expenses $facet, 0 extra queries)
+  - KPI #41: month_on_month_change (bills $facet current/prev month, 1 query)
++ Modified: insights_v1 endpoint
+  - Added a2_on flag check
+  - Added A2 to Part-B condition
+  - Conditional real/placeholder for adhoc_kpis
+  - Added A2 to meta.flags
