@@ -1232,6 +1232,7 @@ async def insights_v1(user: dict = Depends(get_current_user)):
     CS8-S3: financial_kpis real data (REALDATA_S2).
     CS8-S4: operational_summary real data (REALDATA_O1).
     CS8-S6: operational_kpis real data (REALDATA_O2).
+    CS8-S7: adhoc_summary real data (REALDATA_A1).
     Shared Part-B call avoids duplicate queries.
     """
     if not flag_enabled("FF_DASH_INSIGHTS_V1"):
