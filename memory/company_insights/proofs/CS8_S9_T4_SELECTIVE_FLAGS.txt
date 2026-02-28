@@ -1,0 +1,40 @@
+CS8_S9_T4_SELECTIVE_FLAGS.txt — Selective Flag Combinations Proof
+
+Test: Verify each section independently falls back to placeholder when its flag is OFF.
+
+Case 1: S1=DISABLED (financial_summary only)
+  financial_summary:   status=placeholder, all_null=True [PASS]
+  financial_kpis:      status=ready, data present [PASS]
+  operational_summary: status=ready, data present [PASS]
+  operational_kpis:    status=ready, data present [PASS]
+  adhoc_summary:       status=ready, data present [PASS]
+  adhoc_kpis:          status=ready, data present [PASS]
+  DB Queries: 34 (Part-B still runs for S2 reuse)
+
+Case 2: O1+O2=DISABLED (both operational sections)
+  financial_summary:   status=ready, data present [PASS]
+  financial_kpis:      status=ready, data present [PASS]
+  operational_summary: status=placeholder, all_null=True [PASS]
+  operational_kpis:    status=placeholder, all_null=True [PASS]
+  adhoc_summary:       status=ready, data present [PASS]
+  adhoc_kpis:          status=ready, data present [PASS]
+  DB Queries: 20 (operational queries skipped)
+
+Case 3: A1+A2=DISABLED (both adhoc sections)
+  financial_summary:   status=ready, data present [PASS]
+  financial_kpis:      status=ready, data present [PASS]
+  operational_summary: status=ready, data present [PASS]
+  operational_kpis:    status=ready, data present [PASS]
+  adhoc_summary:       status=placeholder, all_null=True [PASS]
+  adhoc_kpis:          status=placeholder, all_null=True [PASS]
+  DB Queries: 29 (adhoc queries skipped)
+
+Assertions:
+  [PASS] Each flag pair independently gates its section(s)
+  [PASS] Disabled sections return placeholder + all null values
+  [PASS] Enabled sections remain unaffected with correct data
+  [PASS] DB query count drops proportionally when sections disabled
+  [PASS] No cross-contamination between sections
+  [PASS] No crashes or 500 errors in any combination
+
+T4 RESULT: PASS
