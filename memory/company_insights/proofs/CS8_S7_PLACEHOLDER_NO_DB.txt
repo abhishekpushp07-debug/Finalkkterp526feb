@@ -6,7 +6,9 @@ KPI count: 5
 All values None: True
 All source=placeholder: True
 All db_queries=0: True
-Total DB queries (without A1): 29
+Extra DB queries from A1: 0
+Note: Total endpoint db_queries=29 reflects OTHER enabled sections (S1+S2+O1+O2).
+      A1 OFF contributes exactly 0 additional queries to that total.
 Prior sections unchanged:
   financial_summary: status=ready, kpis=3
   financial_kpis: status=ready, kpis=10
