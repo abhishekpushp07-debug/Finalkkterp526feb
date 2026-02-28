@@ -1,0 +1,13 @@
+=== CS8-S5 Security Headers Proof ===
+Date: 2026-02-28T09:51:38Z
+
+--- WITH token (expect 200) ---
+HTTP/2 200 
+cf-cache-status: DYNAMIC
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+set-cookie: __cf_bm=yJQd_38UuChGIZsWDNbVDhTrnza9Itnn9FZ7erkxL.4-1772272298-1.0.1.1-.OTgY06JUD9QF9uO_MFvd7zfwhKAnYrtwUxXlz0JndQfHqswPdtDtRa6N1uQ7HKMUCV0xnXjCXTEnuSBVbHWHSstoMJUlT22ODCCYlPA.xM; path=/; expires=Sat, 28-Feb-26 10:21:38 GMT; domain=.preview.emergentagent.com; HttpOnly; Secure; SameSite=None
+
+--- WITHOUT token (expect 401) ---
+HTTP/2 401 
+set-cookie: __cf_bm=SOlrl0Xj7BVSnM9_sIJuWMLq0n92SJ_1ojpbHEhkQRc-1772272298-1.0.1.1-pJFZZ9KBZEopBLPpeREiY6bJu_gafQFz41hMUrvDMz.YDl17SWNjWvwKAJhbEcQON_zMx5cPKkKBBjn7JhviFtSRqxlX5wyjqcxmimQg8qE; path=/; expires=Sat, 28-Feb-26 10:21:38 GMT; domain=.preview.emergentagent.com; HttpOnly; Secure; SameSite=None

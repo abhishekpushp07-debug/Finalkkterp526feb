@@ -1,0 +1,19 @@
+=== CS8-S5 Uniqueness Proof ===
+Date: 2026-02-28T09:51:39Z
+
+Total KPIs: 41
+IDs unique: True (41 unique of 41)
+IDs range: 1..41 (expected 1..41)
+Keys unique: True (41 unique of 41)
+Tabs count: 3 (expected 3)
+Tabs: ['adhoc', 'financial', 'operational']
+Sections count: 6 (expected 6)
+By tab: {'financial': 13, 'operational': 17, 'adhoc': 11}
+By section: {'financial_summary': 3, 'financial_kpis': 10, 'operational_summary': 8, 'operational_kpis': 9, 'adhoc_summary': 5, 'adhoc_kpis': 6}
+Compute sources: ['derived_only', 'insights_own_query', 'partb_wrapper']
+
+Parity rules: {'SHOULD': 9, 'INSIGHTS_ONLY': 30, 'MUST': 2}
+MUST_MATCH: ['total_bills_count', 'total_payments_count']
+SHOULD_MATCH: ['total_revenue', 'total_expenditure', 'net_position', 'outstanding_receivables', 'other_cost_total', 'total_challans', 'top_party_outstanding', 'top_site_expenditure', 'highest_expense_category']
+
+ALL CHECKS PASS: True
