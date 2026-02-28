@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import axios from 'axios';
 import { PAGE_BG } from '../components/Theme.jsx';
 
+const API = process.env.REACT_APP_BACKEND_URL;
+
 // ══════════════════════════════════════════════════════════════════════════════
-// FE-I1.1: Company Insights UI Shell — Icon Policy Update
+// FE-I2: Company Insights — Live Data Wired
 // Metallic = summary sections ONLY. Abstract = KPI sections.
-// Helmet BANNED. Zero API calls. Zero deps.
+// Helmet BANNED. API data with graceful fallback.
 // ══════════════════════════════════════════════════════════════════════════════
 
 // ── METALLIC PALETTES (locked, used ONLY for summary section cards) ──
