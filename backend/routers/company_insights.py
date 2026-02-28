@@ -1588,9 +1588,10 @@ async def insights_v1(user: dict = Depends(get_current_user)):
         ("advance_balance", "INR"), ("security_deposit", "INR"),
         ("overdue_bills_count", "count"),
     ]
+    schema_kpi_shared = {}
     if a1_on and company_id:
         try:
-            adhoc_summary, as_extra_dbq = await _build_adhoc_summary(
+            adhoc_summary, as_extra_dbq, schema_kpi_shared = await _build_adhoc_summary(
                 company_id, fy_start, to_date,
             )
             total_db_queries += as_extra_dbq
