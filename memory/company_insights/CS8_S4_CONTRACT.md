@@ -54,12 +54,22 @@
 
 ---
 
-## P0 Filter Parity Note (party_type)
+## P0 Filter Parity Note (party_type + site_id)
+
+### party_type
 - Operational Summary KPIs currently do NOT accept party_type filter (no filter params on insights_v1 endpoint).
 - When filters are added to Insights in the future:
   - KPIs sourced from Part-B (active_sites) will **ignore** party_type (Part-B behavior, by design).
   - KPIs with own queries (inactive_sites, total_parties, challans, unchecked_bills, unchecked_expenses, last_activity_days) MUST use **allowed_party_ids** method per S10A canonical rule.
-- See `CS8_S1_CONTRACT.md > Global Filter Governance` for full rule.
+- See `CS8_S1_CONTRACT.md > Global Filter Governance (party_type)` for full rule.
+
+### site_id
+- Operational Summary KPIs currently do NOT accept site_id filter.
+- When filters are added:
+  - KPIs sourced from Part-B (active_sites) → site_id **APPLIES** (Part-B accepts site_ids param).
+  - KPIs with own queries (sites aggregate, parties count, challans, unchecked bills/expenses, last_activity) → site_id **MUST be applied uniformly** per S10A canonical rule.
+  - `is_office` is site classification only; filtering is purely by `site_id`, never by `is_office` boolean.
+- See `CS8_S1_CONTRACT.md > Global Filter Governance (site_id)` for full rule.
 
 ---
 

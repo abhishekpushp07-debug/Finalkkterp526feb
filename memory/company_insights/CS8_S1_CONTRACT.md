@@ -93,3 +93,22 @@ Each Insights KPI must declare its data source. Filter behavior follows the sour
 
 ### Implication
 If Insights wants party_type to apply on a Part-B-derived KPI, it must implement party_type filtering independently (new version + flag), NOT modify Part-B.
+
+---
+
+## Global Filter Governance (site_id)
+
+### Rule: Insights must follow the same site_id filter semantics as S10A for any overlapping KPIs.
+`is_office` is a site classification only; filtering is purely by `site_id`.
+
+### Site Data Model
+- Each company has exactly 1 site with `is_office=true` (HQ/Office).
+- All transactions have a non-null `site_id` (UUID string). Office transactions use `site_id = OFFICE_SITE_UUID`.
+- `site_id` must always be non-null; any legacy nulls (if ever found) must be migrated to OFFICE site.
+
+### Source Declaration (site_id)
+| KPI Source | site_id filter behavior |
+|---|---|
+| **Part-B wrapper** (compute_partb_site_table) | site_id **APPLIES** — Part-B accepts site_ids param |
+| **Own query** (direct DB aggregate/count) | site_id **MUST be applied uniformly** to bills, payments, challans, expenses |
+| **Derived** (from other KPIs) | Inherits parent KPI's filter behavior |

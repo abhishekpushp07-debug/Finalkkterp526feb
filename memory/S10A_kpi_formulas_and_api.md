@@ -67,6 +67,52 @@ if party_type:
 
 ---
 
+## CANONICAL RULE: site_id Filter Semantics (P0 LOCK — FROZEN)
+
+### SITE_ID FILTER SEMANTICS (P0 LOCK)
+All transactional collections are site-scoped. If `site_id` is provided, it MUST be applied uniformly:
+`bills.site_id`, `payments.site_id`, `challans.site_id`, `expenses.site_id`.
+No special allocation/ignore rules required.
+
+```python
+# CANONICAL site_id filter implementation
+if site_id:
+    bills_match["site_id"]    = site_id
+    payments_match["site_id"] = site_id
+    expenses_match["site_id"] = site_id
+    challans_match["site_id"] = site_id
+```
+
+### OFFICE AS A SITE (P0 LOCK)
+Each company has exactly one site with `is_office=true` (HQ/Office).
+Office-level transactions use `site_id = OFFICE_SITE_UUID` (never null).
+Therefore, selecting a construction site automatically excludes office transactions unless OFFICE is selected.
+
+### Data Reality (verified Feb 2026)
+| Collection | `site_id` field? | Coverage | Null records |
+|---|---|---|---|
+| bills | YES | 100% | 0 |
+| payments | YES | 100% | 0 |
+| challans | YES | 100% | 0 |
+| expenses | YES | 100% (field in schema) | 0 |
+
+### Site Schema
+| Field | Value |
+|---|---|
+| `is_office` | boolean — exactly 1 per company is `true` |
+| `site_id` type | UUID string — MUST always be non-null |
+| Null migration | Any legacy null `site_id` records (if ever found) must be migrated to OFFICE site |
+
+### Scope Boundaries (site_id)
+| Module | site_id filter behavior |
+|---|---|
+| **S10A v1 (Company Report)** | site_id filter **APPLIES** — uniform across all 4 collections |
+| **Part-B / Current Status** | site_id filter **APPLIES** (Part-B accepts site_ids param) |
+| **CS8 Insights** | Currently no site_id filter. When added, must follow this canonical rule. |
+| **is_office** | Site classification only. Filtering is purely by `site_id`, never by `is_office` boolean. |
+
+---
+
 ## API: `GET /api/report/company/v1/summary`
 
 ### Query Params
