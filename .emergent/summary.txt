@@ -1,36 +1,40 @@
 <analysis>**original_problem_statement:**
 The user's primary goal is to achieve Instagram-grade performance and stability for their ERP application by following a series of ultra-detailed, proof-only MASTER PROMPTS.
 
-The current master task is the backend-first, incremental implementation of a Company Insights dashboard. This process involves creating born-versioned APIs, gating all new computations behind feature flags, and ensuring data consistency by wrapping canonical business logic where possible. Each stage of development requires the generation of specific proof artifacts for user verification.
+The core project is building a Company Insights dashboard. Initially, the work was backend-first, creating versioned APIs and implementing KPIs section by section. The focus then shifted to documenting and freezing the exact formulas, status rules, and filter semantics for all 45 existing KPIs (from a Company Report feature) and the 41 new KPIs for the Company Insights dashboard.
+
+With the backend specifications now frozen in documentation, the user has initiated the frontend development for the Company Insights module, providing a locked UI theme and a two-stage implementation plan (FE-I1 and FE-I2).
 
 **PRODUCT REQUIREMENTS:**
 *   **P5 - Growth & Reporting:**
-    *   **CS8: Company Insights KPI Card:** Build a new, versioned, and safely-evolving dashboard module with 41 KPIs across 3 tabs. The implementation is happening in stages, section by section, backend-first.
+    *   **CS8: Company Insights KPI Card:** Build a new, versioned, and safely-evolving dashboard module with 41 KPIs across 3 tabs.
+        *   Backend: 21/41 KPIs are implemented.
+        *   Frontend: Implementation is just starting.
+    *   **S10A: Company Report v1:** Ensure the existing 45 KPIs have rock-solid, documented, and consistent calculation logic. (This has been achieved through documentation and a feature-flagged backend upgrade).
 
-**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, CS8 ka agla prompt bhej do.
+**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, agla task start kar raha hoon.
 
 **what currently exists?**
 The application is a full-stack ERP with a React frontend and FastAPI backend.
 *   **Backend:**
     *   A Current Status dashboard module (, ) with a complete and frozen governance framework.
-    *   A new Company Insights module (, ) is being built. The API is designed to be progressively populated.
-    *   The  endpoint's real data computation is gated by section-specific sub-flags ().
-    *   Real data has been implemented for three sections:  (CS8-S2),  (CS8-S3), and  (CS8-S4).
-    *   All feature flags are  by default in the code.
+    *   A new Company Insights module () has its backend API partially built. Real data is implemented for  (CS8-S2),  (CS8-S3), and  (CS8-S4), totaling 21/41 KPIs. All are gated by feature flags.
+    *   The legacy  router has been upgraded to implement P0-locked canonical logic for 4 sections (, , , ), gated by a new  flag.
 *   **Frontend:**
-    *   The frontend for the Company Insights module has not been built yet. All work is currently backend-first.
+    *   The main dashboard () contains buttons for existing features. The UI for the Company Insights module has **not** been built yet.
+*   **Documentation:**
+    *   Canonical Formula Books exist for both the S10A 45 KPIs and the Insights 41 KPIs, freezing all calculation logic, filter semantics, and status/exclusion rules. These are the source of truth.
 
 **Last working item**:
-- Last item agent was working: The agent just completed **CS8-S4 — Insights v1 Real Data (Operational Summary)**. This involved populating the  section of the  API with real data from 8 KPIs. The work was gated by a new feature flag (), and the agent proved that database queries remained low () and did not impact other sections.
-- Status: USER VERIFICATION PENDING
-- Agent Testing Done: Y
-- Which testing method agent to use? The user will provide the next prompt, which will contain its own specific proof requirements. The agent should use  with  to generate the mandated proof artifacts.
+- Last item agent was working: The agent received two frontend master prompts, **FE-I1 (UI Shell)** and **FE-I2 (Hook to API)**, to build the Company Insights user interface. The agent decided to implement both stages together and was in the process of exploring the existing frontend codebase (, ) to determine the best approach for implementation.
+- Status: IN PROGRESS
+- Agent Testing Done: N
+- Which testing method agent to use? The user's prompt for FE-I1 mandates  for proofs. The agent should create the UI shell, take screenshots to prove it matches the spec and doesn't break existing views, and then proceed with FE-I2.
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
   - Issue 1: Data inconsistency between  (uses ) and  (uses ). (P1)
-  - Issue 2: Redundant/dead code in . (P2)
-  - Issue 3: Root cause of  +  crash. (P3)
+  - Issue 2: Root cause of  +  crash. (P3)
 
   Issues Detail:
   - Issue 1: 
@@ -40,16 +44,9 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
         2. Propose changing  to use .
      - Why fix this issue and what will be achieved with the fix? To ensure data consistency across the entire application.
      - Status:  BLOCKED (on user priority)
-     - Is recurring issue? Y
+     - Is recurring issue? N
      - Should Test frontend/backend/both after fix? Backend
   - Issue 2:
-     - Attempted fixes: Identified and deferred by the user.
-     - Next debug checklist: Propose deleting the file .
-     - Why fix this issue and what will be achieved with the fix? To remove dead code and reduce maintenance burden.
-     - Status: BLOCKED (on user priority)
-     - Is recurring issue? Y
-     - Should Test frontend/backend/both after fix? Backend
-  - Issue 3:
      - Attempted fixes: A Safe Mode workaround is in place in the frontend.
      - Next debug checklist: Investigate library versions and potential conflicts when the user prioritizes it.
      - Why fix this issue and what will be achieved with the fix? To improve application stability.
@@ -58,33 +55,30 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
      - Should Test frontend/backend/both after fix? Frontend
 
 **In progress Task List**:
-  - Task 1:  Complete the Company Insights backend module. (P0)
+  - Task 1: **FE-I1 & FE-I2: Build Company Insights Frontend** (P0)
 
  Task Detail:
   - Task 1: 
-     - Where to resume: Present the summary of the completed CS8-S4 stage to the user. Await their PASS/FAIL verdict and the next MASTER PROMPT (likely for CS8-S5, the next section of the Insights dashboard).
-     - What will be achieved with this? This will continue the incremental, safe, and performant build-out of the Company Insights API.
-     - Status:  IN PROGRESS (CS8-S1 through S4 are implemented; CS8-S4 is pending user review).
-     - Should Test frontend/backend/both after fix? The user's prompts will define the specific backend proofs required.
-     - Blocked on something: User PASS on CS8-S4.
+     - Where to resume: The agent has analyzed the existing frontend file structure. The next logical step is to create the new components (, , ) and integrate them into the  navigation flow.
+     - What will be achieved with this? A new view for Company Insights will be created, matching the user's locked UI theme spec (tabs, gradient cards, icons). It will fetch data from  and progressively render the 21 completed KPIs, with loading skeletons and a Coming soon state for graceful failure.
+     - Status:  IN PROGRESS
+     - Should Test frontend/backend/both after fix? Frontend, using screenshot proofs as mandated by the user.
+     - Blocked on something: Nothing.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P0:** Execute **CS8-S5** (likely the next  section, e.g., operational_kpis) upon user's request after CS8-S4 is approved.
+    - **P0: CS8-S5 — Insights v1 Real Data (Operational KPIs):** Implement the backend logic for the next 9 KPIs in the  section of the  API, following the frozen spec in .
 - **Future Tasks:**
-    - **P1:** Complete all remaining backend sections for the Company Insights module.
-    - **P2:** Implement the Frontend UI for the Company Insights dashboard.
-    - **P3:** Address the deferred issues (data inconsistency, dead code, UI crash).
+    - **P1:** Complete all remaining backend sections for the Company Insights module (, ).
+    - **P2:** Implement the KPI Detail Modal on the frontend, showing formula breakdowns.
+    - **P3:** Address the deferred issues (data inconsistency, UI crash).
     - **LAST PRIORITY:** Build the CEO Performance Dashboard.
 
 **Completed work in this session**
-- **CS8-S4:** Implemented real data compute for the **Operational Summary** section of Insights v1. (PENDING USER VERIFICATION)
-- **CS8-S3:** Implemented real data compute for the **Financial KPIs** section of Insights v1. (DONE)
-- **CS8-S2:** Implemented real data compute for the **Financial Summary** section of Insights v1. (DONE)
-- **CS8-S1:** Created the **Company Insights v1** born-versioned governance skeleton (backend-first). (DONE)
-- **CS6-S1:** Created the **Born-Versioned 'Current Status v2' Skeleton**. (DONE)
-- **CS5-S7:** Executed the **Final Shadow Regression Pack** for the Current Status governance framework. (DONE)
-- **CS5-S6:** Generated all deliverables for the **Shadow Compare** mode. (DONE)
+- **S10A KPI Spec Freeze:** Created and refined  and related docs, locking down the formulas, filter semantics (, ), and status/exclusion rules for all 45 KPIs of the Company Report v1 feature.
+- **Insights KPI Spec Freeze:** Generated , a comprehensive document detailing all 41 KPIs for the new Company Insights dashboard, including formulas, data sources, parity maps, and a locked UI theme spec.
+- **Backend Upgrade ():** Upgraded the 4 section-based endpoints (, , , ) with new, P0-locked logic, gated by the  feature flag. The legacy behavior is preserved when the flag is off.
+- **Sanity Checks:** Generated multiple proof artifacts confirming that the backend changes were safe, introduced no regressions, and respected all feature flag states.
 
 **Earlier issues found/mentioned but not fixed**
    - See **All Pending/In progress Issue list** above. All known issues are captured there.
@@ -96,51 +90,52 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 
 
 **Key Technical Concepts**
-- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of specific proof artifacts (logs, test files, patch files) for every step.
-- **Born-Versioned APIs:** Building new modules (, ) with versioning and governance contracts from day one to ensure future changes are safe.
-- **Progressive Population:** Building out a complex API response section by section, with each section's real data computation gated by its own feature flag for safe, incremental rollouts.
-- **Canonical Wrappers:** Reusing existing, trusted business logic functions (like ) instead of duplicating them for new APIs to ensure data consistency and low maintenance.
+- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of specific proof artifacts.
+- **Born-Versioned APIs & Progressive Population:** Building out complex APIs section-by-section behind feature flags.
+- **Canonical Wrappers & Logic:** Reusing trusted business logic and freezing calculation rules in documentation to ensure data consistency.
+- **Spec-Driven UI:** The frontend UI must adhere to a locked theme and component structure provided by the user, driven by a theme map in the backend registry.
 
 **key DB schema**
-  - No changes have been made to the database schema. The agent is interacting with existing collections like , , , , etc.
+  - No changes have been made to the database schema. All work involves querying existing collections.
 
 **changes in tech stack**
   - None.
 
 **All files of reference**
-- : Contains all feature flags, including the new .
-- : The primary file for the Company Insights module. It was updated to add the  section to the registry and implement its real data computation.
-- : Used as a reference for canonical data computations.
-- : The directory where all proof artifacts for the CS8 stages are stored.
+- : The entry point for the new UI.
+- : Reference for existing dashboard UI patterns.
+- : Source of data for the new UI ().
+- : The bible for the new UI, containing the 41 KPI definitions and UI theme spec.
+- The user's prompts  and  contain the direct requirements for the frontend implementation.
 
 **key api endpoints**
-- 
-- 
-- 
-- 
-- 
+- : The primary endpoint for the new frontend UI.
+- : Contains the metadata and UI theme spec for the KPIs.
+- : These endpoints (, etc.) have been upgraded with new logic behind a flag.
 
 **Critical Info for New Agent**
-- **Your immediate task is to wait.** You must first present the summary for the completed CS8-S4 stage to the user and get a PASS.
-- After they PASS CS8-S4, they will provide a new MASTER PROMPT for the next stage (likely CS8-S5).
-- **Execute the user's next prompt *exactly* as given.** The user's process is your primary directive. Do not deviate, assume, or take shortcuts.
-- All feature flags must be left  by default in the code at the end of each stage.
+- **Your immediate task is purely frontend.** You are to implement stages  and  as a single unit.
+- **Follow the UI Spec Strictly.** The user has provided a locked UI theme spec (gradient cards, tabs, icons, layout). This is not a suggestion; it is a requirement. Refer to the user prompts and  for the theme details.
+- **Plan for Progressive Rendering.** The  API only returns data for 21 out of 41 KPIs. Your UI must handle missing sections gracefully and show placeholders or coming soon messages without crashing.
+- **Do not change the backend.** The backend logic and specs are now frozen. Your work is display-only.
 
 **documents and test reports created in this job**
-- A comprehensive set of proof artifacts, contracts, and diffs for stages CS5-S6, CS5-S7, CS6-S1, CS8-S1, CS8-S2, CS8-S3, and CS8-S4 have been created and stored in  and .
+- : Canonical spec for the 45 S10A KPIs.
+- : Canonical spec and UI theme map for the 41 Insights KPIs.
+- : Detailed contract for the backend upgrade of the 4 report sections.
+- Numerous proof artifacts (, , ) located in .
 
 **Last 10 User Messages and any pending HUMAN messages**
-- The user communication follows a strict pattern:
-    1.  User provides a MASTER PROMPT for a specific stage (e.g., ).
-    2.  Agent executes the prompt, generating all required proof artifacts.
-    3.  Agent presents a summary of deliverables and acceptance gates.
-    4.  User provides a PASS verdict and the next MASTER PROMPT.
-- The last user message was the prompt for CS8-S4. The next expected message is the user's PASS/FAIL verdict on the agent's CS8-S4 work.
+- The user requested detailed documentation for all 45 existing KPIs.
+- The agent provided the documentation in batches (KPIs 1-10, 11-20, etc.).
+- The user provided critical P0-lock feedback on filter semantics (, ), status/exclusion rules, and edge cases, which the agent incorporated into the documentation.
+- The user provided a locked UI Theme Spec for the new Company Insights frontend.
+- The user provided two MASTER PROMPTS for the frontend implementation:  (UI Shell) and  (Hook to API). The agent is to execute these now.
 
 **Project Health Check:**
-- **Working:** Core ERP features, the Current Status governance framework, and the progressively-built Company Insights backend API.
-- **Broken:** A known data inconsistency between  and other reports persists (deferred by user).
-- **Mocked:** The  API returns placeholder data for sections where the corresponding  feature flag is .
+- **Working:** All core ERP features. Backend APIs for Current Status, Company Insights (partial), and upgraded Company Report v1 (behind flag) are stable.
+- **Broken:** The data inconsistency issue between  and  persists but is deferred by the user.
+- **Mocked:** The  API returns placeholder data for 20 KPIs that are not yet implemented on the backend.
 
 **3rd Party Integrations**
 - 
@@ -151,7 +146,7 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 -  (for async MongoDB)
 
 **Testing status**
-  - Testing agent used after significant changes: NO (The user has mandated a specific, manual proof-artifact generation process for each stage).
+  - Testing agent used after significant changes: NO (The user has mandated a specific, manual proof-artifact generation process).
   - Troubleshoot agent used after agent stuck in loop: NO
   - Test files created: Numerous proof artifacts and markdown reports are located in .
   - Known regressions: None.
@@ -161,4 +156,4 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 -   **Company Code (cross-tenant test):**  / **Phone:** 
 
 **What agent forgot to execute**
-The agent has meticulously followed the user's hyper-specific prompts and has not overlooked any requested tasks.</analysis>
+The agent has meticulously followed the user's hyper-specific prompts and has not overlooked any requested tasks. The current in-progress task (FE-I1/FE-I2) is the next logical step in the user's plan.</analysis>

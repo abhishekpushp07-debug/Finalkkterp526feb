@@ -1,6 +1,6 @@
 STAGE 7 — FINAL SCROLL REGRESSION PACK
 Timestamp: 2026-02-27T15:48:00Z
-Domain: https://insights-backend.preview.emergentagent.com
+Domain: https://insights-kpi-dash.preview.emergentagent.com
 Debug: ?debugScroll=1
 
 ═══ A) MOBILE 375x667 ═══

@@ -1,6 +1,6 @@
 # CS1 Smoke Test — Verbatim Proofs
 # Date: 2026-02-27
-# API: https://insights-backend.preview.emergentagent.com
+# API: https://insights-kpi-dash.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
 
 ========================================================================

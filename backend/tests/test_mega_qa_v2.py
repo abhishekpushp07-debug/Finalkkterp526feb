@@ -11,7 +11,7 @@ import json
 import os
 from collections import defaultdict, Counter
 
-BASE_URL = os.environ.get("TEST_BASE_URL", "https://insights-backend.preview.emergentagent.com")
+BASE_URL = os.environ.get("TEST_BASE_URL", "https://insights-kpi-dash.preview.emergentagent.com")
 API = f"{BASE_URL}/api"
 
 # ═══════════════════════════════════════
