@@ -246,6 +246,15 @@ const DashboardPage = () => {
     { value: 'labour_contractor', label: 'Labour', color: 'bg-amber-500' },
   ];
 
+  // ── Insights shell: gated by ?insights=1 URL param (FE-I1, no new route) ──
+  if (showInsights) {
+    return (
+      <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>Loading...</div>}>
+        <CompanyInsightsShell onClose={() => setSearchParams({})} />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
