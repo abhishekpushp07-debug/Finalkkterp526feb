@@ -1,0 +1,35 @@
+S_KPI1_NO_BEHAVIOR_CHANGE.txt — Proof: Zero Behavior Change
+
+Verification: S-KPI1 is a documentation-only stage.
+
+Files modified: 0
+  - No changes to backend/*.py
+  - No changes to frontend/src/**
+  - No changes to feature_flags.py
+  - No changes to .env files
+
+Database modifications: 0
+  - No collections created/dropped
+  - No indexes added/removed
+  - No documents inserted/updated/deleted
+
+API contract changes: 0
+  - insights_v1 response shape: UNCHANGED
+  - insights_registry_v1 response shape: UNCHANGED
+  - All other endpoints: UNCHANGED
+
+Feature flag changes: 0
+  - All 8 insight flags remain DISABLED (governance enforced from CS8-S9)
+
+KPI behavior: UNCHANGED
+  - #31 retention_money: still returns null (schema_pending)
+  - #34 security_deposit: still returns null (schema_pending)
+  - #35 overdue_bills_count: still returns null (schema_pending)
+  - #37 overdue_amount: still returns null (schema_pending)
+
+Artifacts produced: Documentation only
+  - S_KPI1_SCHEMA_SPEC.md (field definitions)
+  - S_KPI1_MIGRATION_PLAN.md (phased rollout plan)
+  - S_KPI1_ROLLBACK.md (rollback = delete docs)
+
+RESULT: PASS — Zero behavior change. Pure documentation stage.

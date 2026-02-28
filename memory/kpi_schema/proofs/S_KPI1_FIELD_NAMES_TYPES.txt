@@ -1,0 +1,43 @@
+S_KPI1_FIELD_NAMES_TYPES.txt — Proof: Canonical Field Definitions
+
+== NEW FIELDS ==
+
+1. bills.retention_amount
+   Type: Number (float)
+   Default: 0
+   Nullable: No
+   Validation: >= 0, <= grand_total
+   Population: User-entered at bill create/edit
+   KPI: #31 retention_money
+
+2. parties.security_deposit_amount
+   Type: Number (float)
+   Default: 0
+   Nullable: No
+   Validation: >= 0
+   Population: Manual entry on party profile
+   KPI: #34 security_deposit
+
+== EXISTING FIELDS (no change needed) ==
+
+3. bills.due_date
+   Type: String (YYYY-MM-DD) | null
+   Default: null
+   Current state: ALREADY EXISTS in BillCreate model (transactions.py:77)
+   Current DB state: 11 bills, all have due_date=null
+   Population: Already supported — user enters date on bill form
+   KPIs: #35 overdue_bills_count, #37 overdue_amount
+
+4. payments.bill_references (for outstanding calculation)
+   Type: Array
+   Current state: ALREADY EXISTS in payment documents
+   Used for: Computing bill outstanding = grand_total - SUM(linked payments)
+   KPIs: #35 overdue_bills_count, #37 overdue_amount
+
+== DISCOVERY NOTE ==
+The backend comment "bills lack due_date field" in company_insights.py is INCORRECT.
+The field exists since the BillCreate model inception. The correct status is:
+"bills.due_date field exists but is not populated in existing documents."
+This should be corrected in S-KPI3 when KPI logic is updated.
+
+RESULT: PASS — All field names, types, and defaults defined unambiguously.
