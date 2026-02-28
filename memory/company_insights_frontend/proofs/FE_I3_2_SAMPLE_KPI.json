@@ -1,0 +1,74 @@
+{
+  "kpi_key": "outstanding_payables",
+  "registry_catalog_entry": {
+    "id": 4,
+    "kpi_key": "outstanding_payables",
+    "label": "Outstanding Payables",
+    "tab": "financial",
+    "section": "financial_kpis",
+    "format": "money",
+    "unit": "INR",
+    "card_order": 1,
+    "definition": "Total amount owed to suppliers/parties that hasn't been paid yet. Bills total minus paid amount.",
+    "formula_text": "round(SUM(bills.grand_total) - SUM(bills.paid_amount), 2)",
+    "compute_source": "insights_own_query",
+    "filter_matrix": {
+      "from_to": "apply",
+      "site_id": "tbd",
+      "party_type": "tbd"
+    },
+    "status_semantics": "bills: no exclusion currently. TODO: exclude site_transfer_bill.",
+    "parity_map": {
+      "target": null,
+      "rule": "INSIGHTS_ONLY",
+      "note": "No direct S10A equivalent"
+    },
+    "theme": {
+      "theme_key": "amber",
+      "category_label": "PAYABLES",
+      "category_icon": "alert-circle",
+      "badge_color": "#D97706",
+      "accent_color": "#F59E0B"
+    },
+    "drilldown": {
+      "type": "drilldown",
+      "source": "bills_aggregate"
+    },
+    "tap_label": "Tap for details"
+  },
+  "insights_v1_kpi": {
+    "kpi_key": "outstanding_payables",
+    "value": 106884,
+    "unit": "INR",
+    "meta": {
+      "source": "bills_aggregate",
+      "db_queries": 1
+    }
+  },
+  "modal_display": {
+    "value": 106884,
+    "unit": "INR",
+    "definition": "Total amount owed to suppliers/parties that hasn't been paid yet. Bills total minus paid amount.",
+    "formula_text": "round(SUM(bills.grand_total) - SUM(bills.paid_amount), 2)",
+    "compute_source_raw": "insights_own_query",
+    "compute_source_friendly": "Insights v1 compute",
+    "filter_chips": [
+      {
+        "key": "from_to",
+        "value": "apply",
+        "display": "Active"
+      },
+      {
+        "key": "site_id",
+        "value": "tbd",
+        "display": "TBD"
+      },
+      {
+        "key": "party_type",
+        "value": "tbd",
+        "display": "TBD"
+      }
+    ],
+    "null_reason": null
+  }
+}
