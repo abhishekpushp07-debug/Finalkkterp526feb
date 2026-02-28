@@ -857,6 +857,13 @@ const CompanyInsightsShell = ({ onClose }) => {
   const [liveData, setLiveData] = useState(null);
   const [registry, setRegistry] = useState(null);
   const [meta, setMeta] = useState(null);
+  const [selectedKpi, setSelectedKpi] = useState(null);
+
+  // Build catalog lookup from registry (for modal)
+  const catalogMap = {};
+  if (registry?.catalog_v1) {
+    registry.catalog_v1.forEach(r => { catalogMap[r.kpi_key] = r; });
+  }
 
   // Build label map from registry
   const registryLabelMap = {};
