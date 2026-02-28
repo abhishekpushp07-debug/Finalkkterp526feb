@@ -1361,16 +1361,35 @@ async def insights_v1(user: dict = Depends(get_current_user)):
             "operational_kpis", "operational", "Operational KPIs", _ok_placeholder_defs,
         )
 
+    # ── adhoc_summary ───────────────────────────────────────────────────
+    _as_placeholder_defs = [
+        ("retention_money", "INR"), ("bg_amount", "INR"),
+        ("advance_balance", "INR"), ("security_deposit", "INR"),
+        ("overdue_bills_count", "count"),
+    ]
+    if a1_on and company_id:
+        try:
+            adhoc_summary, as_extra_dbq = await _build_adhoc_summary(
+                company_id, fy_start, to_date,
+            )
+            total_db_queries += as_extra_dbq
+        except Exception:
+            adhoc_summary = _placeholder_section(
+                "adhoc_summary", "adhoc", "Ad-Hoc Insights", _as_placeholder_defs,
+            )
+            adhoc_summary["status"] = "degraded"
+    else:
+        adhoc_summary = _placeholder_section(
+            "adhoc_summary", "adhoc", "Ad-Hoc Insights", _as_placeholder_defs,
+        )
+
     # ── Other sections: always placeholders ───────────────────────────────
     sections = [
         financial_summary,
         financial_kpis,
         operational_summary,
         operational_kpis,
-        _placeholder_section("adhoc_summary", "adhoc", "Ad-Hoc Insights",
-                             [("retention_money", "INR"), ("bg_amount", "INR"),
-                              ("advance_balance", "INR"), ("security_deposit", "INR"),
-                              ("overdue_bills_count", "count")]),
+        adhoc_summary,
         _placeholder_section("adhoc_kpis", "adhoc", "Ad-Hoc KPIs",
                              [("interest_accrued", "INR"), ("overdue_amount", "INR"),
                               ("cash_burn_rate", "INR"), ("highest_expense_category", "text"),
