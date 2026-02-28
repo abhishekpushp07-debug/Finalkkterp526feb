@@ -663,6 +663,192 @@ const TABS = [
   { key: 'adhoc', label: 'Ad-Hoc', Icon: TabIconAdhoc, color: '#F59E0B', count: 11 },
 ];
 
+// ══════════════════════════════════════════════════════════════════════════════
+// FE-I3.1: KPI Detail Modal Shell — Open/Close + Structure Placeholder
+// Uses Radix Dialog for ESC/backdrop/scroll-lock. No extra API calls.
+// ══════════════════════════════════════════════════════════════════════════════
+
+const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
+  if (!kpi) return null;
+  const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
+  const kpiId = catalogEntry?.id ?? '?';
+  const kpiLabel = catalogEntry?.label || kpi.label || kpi.kpi_key;
+
+  return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={v => { if (!v) onClose(); }}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          data-testid="kpi-modal-overlay"
+          style={{
+            position: 'fixed', inset: 0, zIndex: 100,
+            background: 'rgba(15,23,42,0.45)',
+            backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+            animation: 'kpiModalFadeIn 0.18s ease-out',
+          }}
+        />
+        <DialogPrimitive.Content
+          data-testid="kpi-detail-modal"
+          aria-describedby={undefined}
+          style={{
+            position: 'fixed', left: '50%', top: '50%', zIndex: 101,
+            transform: 'translate(-50%, -50%)',
+            width: 'min(440px, calc(100vw - 32px))',
+            maxHeight: 'calc(100vh - 48px)',
+            display: 'flex', flexDirection: 'column',
+            background: '#ffffff',
+            borderRadius: 20,
+            boxShadow: `0 24px 80px rgba(${t.shadow},0.18), 0 8px 24px rgba(0,0,0,0.12)`,
+            border: `1px solid rgba(${t.shadow},0.12)`,
+            animation: 'kpiModalSlideIn 0.22s cubic-bezier(.4,0,.2,1)',
+            outline: 'none',
+          }}
+        >
+          {/* ── HEADER ── */}
+          <div data-testid="kpi-modal-header" style={{
+            padding: '18px 20px 14px',
+            borderBottom: '1px solid #f1f5f9',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            flexShrink: 0,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {/* Category chip */}
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: 4,
+                fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 10,
+                background: `rgba(${t.shadow},0.10)`, color: t.badge,
+                letterSpacing: '0.06em', textTransform: 'uppercase',
+              }}>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <circle cx="5" cy="5" r="3.5" fill={t.accent} opacity="0.8" />
+                </svg>
+                {t.cat}
+              </span>
+              {/* KPI ID */}
+              <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8' }}>#{kpiId}</span>
+            </div>
+            {/* Close X */}
+            <DialogPrimitive.Close asChild>
+              <button
+                data-testid="kpi-modal-close-x"
+                style={{
+                  width: 30, height: 30, borderRadius: 8, border: '1px solid #e2e8f0',
+                  background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', transition: 'background 0.15s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#f1f5f9'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#f8fafc'; }}
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
+            </DialogPrimitive.Close>
+          </div>
+
+          {/* ── TITLE BAR ── */}
+          <DialogPrimitive.Title style={{
+            padding: '14px 20px 0', margin: 0,
+            fontSize: 16, fontWeight: 800, color: '#0f172a',
+            letterSpacing: '-0.01em', lineHeight: 1.3,
+          }}>
+            {kpiLabel}
+          </DialogPrimitive.Title>
+
+          {/* ── SCROLLABLE BODY ── */}
+          <div data-testid="kpi-modal-body" style={{
+            flex: 1, overflowY: 'auto', padding: '12px 20px 0',
+            minHeight: 0,
+          }}>
+            {/* Section: WHAT IS THIS? */}
+            <div style={{ marginBottom: 20 }}>
+              <p data-testid="kpi-modal-section-what" style={{
+                fontSize: 9, fontWeight: 800, color: '#94a3b8',
+                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
+              }}>WHAT IS THIS?</p>
+              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 }}>
+                {catalogEntry?.definition || 'Details will be available in the next update.'}
+              </p>
+            </div>
+
+            {/* Section: FORMULA */}
+            <div style={{ marginBottom: 20 }}>
+              <p data-testid="kpi-modal-section-formula" style={{
+                fontSize: 9, fontWeight: 800, color: '#94a3b8',
+                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
+              }}>FORMULA</p>
+              <div style={{
+                background: '#f8fafc', borderRadius: 10, padding: '10px 14px',
+                border: '1px solid #e2e8f0',
+              }}>
+                <code style={{ fontSize: 11, color: '#334155', fontFamily: 'monospace', lineHeight: 1.5, wordBreak: 'break-all' }}>
+                  {catalogEntry?.formula_text || '—'}
+                </code>
+              </div>
+            </div>
+
+            {/* Section: DATA SOURCE */}
+            <div style={{ marginBottom: 20 }}>
+              <p data-testid="kpi-modal-section-source" style={{
+                fontSize: 9, fontWeight: 800, color: '#94a3b8',
+                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
+              }}>DATA SOURCE</p>
+              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 }}>
+                {catalogEntry?.compute_source || '—'}
+              </p>
+            </div>
+
+            {/* Section: FILTERS APPLIED */}
+            <div style={{ marginBottom: 8 }}>
+              <p data-testid="kpi-modal-section-filters" style={{
+                fontSize: 9, fontWeight: 800, color: '#94a3b8',
+                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
+              }}>FILTERS APPLIED</p>
+              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 }}>
+                {catalogEntry?.filter_matrix
+                  ? Object.entries(catalogEntry.filter_matrix).map(([k, v]) => `${k}: ${v}`).join(' · ')
+                  : '—'}
+              </p>
+            </div>
+          </div>
+
+          {/* ── FOOTER ── */}
+          <div data-testid="kpi-modal-footer" style={{
+            padding: '14px 20px 16px',
+            borderTop: '1px solid #f1f5f9',
+            flexShrink: 0,
+          }}>
+            <DialogPrimitive.Close asChild>
+              <button
+                data-testid="kpi-modal-close-btn"
+                style={{
+                  width: '100%', padding: '10px 0', borderRadius: 12,
+                  background: `linear-gradient(135deg, ${t.accent}, ${t.accent}dd)`,
+                  color: '#fff', fontSize: 12, fontWeight: 700,
+                  border: 'none', cursor: 'pointer',
+                  boxShadow: `0 4px 12px rgba(${t.shadow},0.25)`,
+                  transition: 'opacity 0.15s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.opacity = '0.9'; }}
+                onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+              >
+                Close
+              </button>
+            </DialogPrimitive.Close>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+});
+
+/* Modal animation keyframes (injected once) */
+const ModalStyles = () => (
+  <style>{`
+    @keyframes kpiModalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes kpiModalSlideIn { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  `}</style>
+);
+
 // ── MAIN COMPONENT (with API wiring) ──
 const CompanyInsightsShell = ({ onClose }) => {
   const [activeTab, setActiveTab] = useState('financial');
