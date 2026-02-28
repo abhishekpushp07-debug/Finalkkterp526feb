@@ -210,7 +210,7 @@ async def get_kpi_pack(
         bl_q = _q("bill_date")
         dist = await db.bills.aggregate([
             {"$match": bl_q},
-            {"$group": {"_id": "$party_type", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}},
+            {"$group": {"_id": "$party_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
         ]).to_list(10)
         return [{"name": (p["_id"] or "other").replace("_", " ").title(), "value": p["total"], "count": p["count"]} for p in dist]
 
@@ -219,7 +219,7 @@ async def get_kpi_pack(
         bl_q = _q("bill_date")
         agg = await db.bills.aggregate([
             {"$match": bl_q},
-            {"$group": {"_id": "$party_id", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}},
+            {"$group": {"_id": "$party_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
             {"$sort": {"total": -1}},
             {"$limit": 8},
         ]).to_list(8)
