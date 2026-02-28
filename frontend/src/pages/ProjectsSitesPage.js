@@ -238,26 +238,39 @@ const ProjectsSitesPage = () => {
               <div className="mt-4 pt-4 border-t border-slate-100">
                 <h3 className="text-sm font-semibold text-slate-600 mb-3">Sites ({getSitesByProject(project.id).length})</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {getSitesByProject(project.id).map(site => (
+                  {getSitesByProject(project.id).map(site => {
+                    const status = site.status || 'active';
+                    const badgeStyles = {
+                      active: 'bg-emerald-100 text-emerald-700',
+                      inactive: 'bg-amber-100 text-amber-700',
+                      archived: 'bg-slate-200 text-slate-500',
+                    };
+                    return (
                     <div 
                       key={site.id}
-                      className={`p-3 rounded-xl flex items-center justify-between ${site.is_office ? 'bg-pink-50 border border-pink-200' : 'bg-slate-50'}`}
+                      className={`p-3 rounded-xl flex items-center justify-between ${site.is_office ? 'bg-pink-50 border border-pink-200' : status === 'archived' ? 'bg-slate-50 opacity-60' : status === 'inactive' ? 'bg-amber-50/50 border border-amber-200' : 'bg-slate-50'}`}
                       data-testid={`site-${site.id}`}
                     >
-                      <div className="flex items-center gap-2">
-                        <MapPin className={`w-4 h-4 ${site.is_office ? 'text-pink-500' : 'text-sky-500'}`} />
-                        <span className="font-medium text-slate-800">{site.name}</span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <MapPin className={`w-4 h-4 flex-shrink-0 ${site.is_office ? 'text-pink-500' : status === 'inactive' ? 'text-amber-500' : status === 'archived' ? 'text-slate-400' : 'text-sky-500'}`} />
+                        <span className={`font-medium truncate ${status === 'archived' ? 'text-slate-400' : 'text-slate-800'}`}>{site.name}</span>
                         {site.is_office && (
-                          <span className="text-xs bg-pink-200 text-pink-700 px-2 py-0.5 rounded">Office</span>
+                          <span className="text-xs bg-pink-200 text-pink-700 px-2 py-0.5 rounded flex-shrink-0">Office</span>
+                        )}
+                        {status !== 'active' && (
+                          <span className={`text-xs px-2 py-0.5 rounded flex-shrink-0 ${badgeStyles[status]}`} data-testid={`site-status-${site.id}`}>
+                            {status === 'inactive' ? 'Inactive' : 'Archived'}
+                          </span>
                         )}
                       </div>
                       {hasPermission('master_site') && (
-                        <Button size="sm" variant="ghost" onClick={() => openEditSite(site)}>
+                        <Button size="sm" variant="ghost" onClick={() => openEditSite(site)} data-testid={`edit-site-${site.id}`}>
                           <Edit className="w-3 h-3" />
                         </Button>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
