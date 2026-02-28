@@ -1536,17 +1536,36 @@ async def insights_v1(user: dict = Depends(get_current_user)):
             "adhoc_summary", "adhoc", "Ad-Hoc Insights", _as_placeholder_defs,
         )
 
-    # ── Other sections: always placeholders ───────────────────────────────
+    # ── adhoc_kpis ─────────────────────────────────────────────────────
+    _ak_placeholder_defs = [
+        ("interest_accrued", "INR"), ("overdue_amount", "INR"),
+        ("cash_burn_rate", "INR"), ("highest_expense_category", "text"),
+        ("expense_category_count", "count"), ("month_on_month_change", "%"),
+    ]
+    if a2_on and company_id:
+        try:
+            adhoc_kpis, ak_extra_dbq = await _build_adhoc_kpis(
+                company_id, company_totals, fy_start, to_date,
+            )
+            total_db_queries += ak_extra_dbq
+        except Exception:
+            adhoc_kpis = _placeholder_section(
+                "adhoc_kpis", "adhoc", "Ad-Hoc KPIs", _ak_placeholder_defs,
+            )
+            adhoc_kpis["status"] = "degraded"
+    else:
+        adhoc_kpis = _placeholder_section(
+            "adhoc_kpis", "adhoc", "Ad-Hoc KPIs", _ak_placeholder_defs,
+        )
+
+    # ── Build final sections list ─────────────────────────────────────────
     sections = [
         financial_summary,
         financial_kpis,
         operational_summary,
         operational_kpis,
         adhoc_summary,
-        _placeholder_section("adhoc_kpis", "adhoc", "Ad-Hoc KPIs",
-                             [("interest_accrued", "INR"), ("overdue_amount", "INR"),
-                              ("cash_burn_rate", "INR"), ("highest_expense_category", "text"),
-                              ("expense_category_count", "count"), ("month_on_month_change", "%")]),
+        adhoc_kpis,
     ]
 
     perf_ms = round((time.time() - t0) * 1000, 1)
