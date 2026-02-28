@@ -710,13 +710,15 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
   const kpiId = catalogEntry?.id ?? '?';
   const kpiLabel = catalogEntry?.label || kpi.label || kpi.kpi_key;
   const displayValue = formatValue(kpi.value, kpi.unit);
-  const isSchemaPending = catalogEntry?.formula_text?.startsWith('TBD');
+  const isSchemaPending = kpi.meta?.source === 'schema_pending' || catalogEntry?.formula_text?.startsWith('TBD');
   const isNull = kpi.value === null || kpi.value === undefined;
+  const schemaPendingNote = kpi.meta?.note || (catalogEntry?.formula_text?.startsWith('TBD') ? catalogEntry.formula_text.replace('TBD — ', '') : null);
   const nullReason = isNull
-    ? (isSchemaPending ? 'Not available (pending schema)' : 'Insufficient data')
+    ? (isSchemaPending ? 'Pending schema' : 'Insufficient data')
     : null;
   const sourceLabel = SOURCE_LABELS[catalogEntry?.compute_source] || catalogEntry?.compute_source || '—';
   const sourceRaw = catalogEntry?.compute_source || null;
+  const hasDrilldown = !!catalogEntry?.drilldown;
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={v => { if (!v) onClose(); }}>
