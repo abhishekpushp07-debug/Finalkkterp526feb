@@ -1,0 +1,87 @@
+CS5-S7 FINAL SHADOW REGRESSION PACK — PASS REPORT
+════════════════════════════════════════════════════════════════════════════════
+Stage: CS5-S7 — Final Shadow Regression Pack (Governance Freeze)
+Generated: 2026-02-28T04:30:00Z
+Executor: SitePe ERP Agent
+
+═══════════════════════════════════════
+  TEST MATRIX RESULTS (T1–T7)
+═══════════════════════════════════════
+
+T1) Registry DISABLED Path                                    PASS ✓
+    → Flag FF_DASH_CURRENT_STATUS_REGISTRY_V1 = DISABLED
+    → Registry returns {error: "DISABLED"}
+    → Frontend falls back to LOCAL_DEFAULT_SPEC
+    → UI renders via summary_v1 fallback
+    Proof: proofs/CS5_S7_T1_DISABLED.txt
+
+T2) TIMEOUT Path                                              PASS ✓
+    → AbortController with 800ms timeout (REGISTRY_TIMEOUT_MS)
+    → catch block: source='timeout', used=false
+    → Falls back to LOCAL_DEFAULT_SPEC
+    → Non-blocking: main data fetch is independent
+    Proof: proofs/CS5_S7_T2_TIMEOUT.txt
+
+T3) MISMATCH Path                                             PASS ✓
+    → Strict version + hash check (CS5-S3 drift guard)
+    → Mismatched spec rejected (used=false, source='mismatch')
+    → Falls back to LOCAL_DEFAULT_SPEC
+    → Unknown/tampered specs NEVER applied
+    Proof: proofs/CS5_S7_T3_MISMATCH.txt
+
+T4) TENANT SWITCH                                             PASS ✓
+    → Tenant 0001: bill=88484, 3 sites
+    → Tenant 0002: bill=0, 1 site
+    → DATA IS DIFFERENT: True
+    → Cache keyed by tenantKey (company.id) — no cross-reuse
+    Proof: proofs/CS5_S7_T4_TENANT_SWITCH.txt
+
+T5) LOGOUT/LOGIN                                              PASS ✓
+    → Logout: localStorage.removeItem('token') + clearRegistryCache()
+    → Re-login: fresh tenantKey → fresh fetchRegistrySafe
+    → No stale spec or data leakage
+    → In-memory cache (not localStorage) → page refresh = clean slate
+    Proof: proofs/CS5_S7_T5_LOGOUT_LOGIN.txt
+
+T6) HEADER/CACHE SAFETY                                       PASS ✓
+    → All endpoints: Cache-Control: no-store, no-cache, must-revalidate
+    → Unique x-request-id per request
+    → JWT-based tenant isolation at backend
+    → no-store supersedes Vary (strongest cache protection)
+    Proof: proofs/CS5_S7_T6_HEADERS.txt
+
+T7) Debug Panels Non-Blocking                                 PASS ✓
+    → Without ?debugSpec=1: debug panel count=0, zero code loaded
+    → With ?debugSpec=1: debug panel visible, normal data intact
+    → Lazy loading: DebugSpecPanel only imported when debug param present
+    → No extra network calls, error isolation via try/catch
+    Proof: proofs/CS5_S7_T7_NONBLOCK.txt
+
+═══════════════════════════════════════
+  ACCEPTANCE GATES (G1–G4)
+═══════════════════════════════════════
+
+G1) All T1–T7 executed with proofs, all show non-blocking    PASS ✓
+G2) No backend changes + no deps + no routes                  PASS ✓
+G3) Normal mode identical; zero UI regressions                PASS ✓
+G4) Rollback note exists                                      PASS ✓
+
+═══════════════════════════════════════
+  ARTIFACTS LIST (10/10)
+═══════════════════════════════════════
+
+ 1. /app/memory/current_status/shadow/CS5_S7_REGRESSION_PASS.txt  (this file)
+ 2. /app/memory/current_status/shadow/proofs/CS5_S7_T1_DISABLED.txt
+ 3. /app/memory/current_status/shadow/proofs/CS5_S7_T2_TIMEOUT.txt
+ 4. /app/memory/current_status/shadow/proofs/CS5_S7_T3_MISMATCH.txt
+ 5. /app/memory/current_status/shadow/proofs/CS5_S7_T4_TENANT_SWITCH.txt
+ 6. /app/memory/current_status/shadow/proofs/CS5_S7_T5_LOGOUT_LOGIN.txt
+ 7. /app/memory/current_status/shadow/proofs/CS5_S7_T6_HEADERS.txt
+ 8. /app/memory/current_status/shadow/proofs/CS5_S7_T7_NONBLOCK.txt
+ 9. /app/memory/current_status/shadow/CS5_S7_DIFF.patch
+10. /app/memory/current_status/shadow/CS5_S7_ROLLBACK.md
+
+═══════════════════════════════════════
+  OPEN ISSUES
+═══════════════════════════════════════
+None.
