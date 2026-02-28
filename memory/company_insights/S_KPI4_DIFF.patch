@@ -1,0 +1,31 @@
+--- S-KPI4 DIFF ---
+Files changed:
+  backend/feature_flags.py
+  backend/routers/company_insights.py
+
+=== backend/feature_flags.py ===
++ "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": ("DISABLED", "Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.", "2026-02-28"),
+
+=== backend/routers/company_insights.py ===
+1. _CATALOG_V1 entries updated for KPIs #31, #34, #35, #37:
+   - definition: TBD -> actual
+   - formula_text: TBD -> actual
+   - compute_source: unchanged (insights_own_query / derived_only)
+   - filter_matrix: tbd -> actual values
+   - status_semantics: TBD -> actual
+
+2. _build_adhoc_summary():
+   - Returns 3 values: (section, dbq, schema_kpi_shared) instead of 2
+   + KPI #31: SUM(bills.retention_amount) aggregate (1 query, flag-gated)
+   + KPI #34: SUM(parties.security_deposit_amount) aggregate (1 query, flag-gated)
+   + KPI #35+#37: overdue $facet — count + sum outstanding (1 query, flag-gated)
+   - Dynamic meta: schema_pending when OFF, real source when ON
+
+3. _build_adhoc_kpis():
+   + New param: schema_kpi_shared (default None)
+   + KPI #37: reads overdue_amount from shared data (0 extra queries)
+
+4. insights_v1 endpoint:
+   + schema_kpis_on flag check added
+   + schema_kpi_shared passed from adhoc_summary to adhoc_kpis
+   + FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1 added to meta.flags

@@ -1,0 +1,45 @@
+G6: Schema Stability — All Other KPIs Unchanged
+==================================================
+With FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1=ENABLED, all 37 non-target KPIs verified unchanged:
+
+Financial Summary (3 KPIs):
+  total_revenue=0.0, total_expenditure=173646.5, net_position=-173646.5
+  -> All from Part-B, no changes.
+
+Financial KPIs (10 KPIs):
+  outstanding_payables=114884.0, outstanding_receivables=96484.0, cash_in_hand=0
+  total_bills_count=12, total_payments_count=4, avg_bill_value=8040.33
+  collection_efficiency_pct=0.0, cost_ratio_pct=0.0
+  transfer_net_effect=0.0, other_cost_total=77162.5
+  -> All unchanged.
+
+Operational Summary (8 KPIs):
+  active_sites=3, inactive_sites=0, total_parties=520
+  total_challans=5, pending_challans=3
+  unchecked_bills=12, unchecked_expenses=14, last_activity_days=0
+  -> All unchanged.
+
+Operational KPIs (9 KPIs):
+  avg_payment_days=None, bills_per_month_avg=1.1, payments_per_month_avg=0.4
+  expenses_per_month_avg=15643.83, top_party_outstanding=8000
+  top_site_expenditure=104604.0, stock_items_count=4
+  low_stock_alerts=0, challan_conversion_rate=40.0
+  -> All unchanged.
+
+Adhoc Summary — non-target (2 KPIs):
+  bg_amount=0.0, advance_balance=60000
+  -> Both unchanged.
+
+Adhoc KPIs — non-target (4 KPIs):
+  interest_accrued=0.0, cash_burn_rate=15643.83
+  highest_expense_category=Diesel/Fuel, expense_category_count=12
+  month_on_month_change=-44.25
+  -> All unchanged.
+
+ONLY 4 target KPIs changed (as expected):
+  retention_money: null -> 250.0
+  security_deposit: null -> 15000.0
+  overdue_bills_count: null -> 5
+  overdue_amount: null -> 88484
+
+VERDICT: PASS

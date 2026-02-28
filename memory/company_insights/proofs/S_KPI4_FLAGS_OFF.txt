@@ -1,0 +1,8 @@
+G1: Flag Exists Default OFF
+==============================
+Flag: FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1
+File: backend/feature_flags.py
+State: DISABLED (default)
+Description: Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.
+Date added: 2026-02-28
+VERDICT: PASS

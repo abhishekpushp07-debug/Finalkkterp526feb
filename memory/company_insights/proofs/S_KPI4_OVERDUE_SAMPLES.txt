@@ -1,0 +1,27 @@
+G4: Overdue Logic Proof — Sample Bills
+========================================
+Company: GOLDEN_A/0001 (d584ffa5-3c0f-5558-9f95-eda8944789ae)
+as_of_date: 2026-02-28 (to_date used as cutoff)
+Total non-transfer bills: 8
+
+ID           due_date      grand_total  paid_amount  outstanding  overdue?
+---------------------------------------------------------------------------
+73bb5666-3   2026-02-28       1000.00         0.00      1000.00  NO  (due_date == as_of, not strictly <)
+d4046add-3   2026-02-28       5000.00         0.00      5000.00  NO  (due_date == as_of)
+61e6ec4a-f   2026-03-30       2000.00         0.00      2000.00  NO  (due_date > as_of)
+be961099-b   2026-01-15      32000.00         0.00     32000.00  YES (due < as_of, outstanding > 0)
+840b5443-2   2026-01-20       8000.00         0.00      8000.00  YES
+927922e5-2   2026-01-30      21948.00         0.00     21948.00  YES
+81b36389-8   2026-02-02       7080.00         0.00      7080.00  YES
+5829bb69-6   2026-02-04      19456.00         0.00     19456.00  YES
+
+Summary:
+  overdue_bills_count = 5   (matches API response)
+  overdue_amount      = 88484.0 (matches API response)
+
+Overdue definition:
+  overdue = (due_date exists AND due_date != null AND due_date != "" AND due_date < as_of_date)
+            AND (grand_total - paid_amount > 0)
+  Excludes: site_transfer_bill, fully paid bills
+
+VERDICT: PASS

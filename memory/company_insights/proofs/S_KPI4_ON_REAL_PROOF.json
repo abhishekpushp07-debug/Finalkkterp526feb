@@ -1,0 +1,14 @@
+{
+  "test": "G3 — Flag ON: 4 KPIs become real values",
+  "flag_state": "ENABLED",
+  "company": "GOLDEN_A/0001",
+  "results": {
+    "retention_money": {"value": 250.0, "unit": "INR", "source": "bills_aggregate", "db_queries": 1},
+    "security_deposit": {"value": 15000.0, "unit": "INR", "source": "parties_aggregate", "db_queries": 1},
+    "overdue_bills_count": {"value": 5, "unit": "count", "source": "bills_overdue_facet", "db_queries": 1},
+    "overdue_amount": {"value": 88484, "unit": "INR", "source": "bills_overdue_facet", "db_queries": 0, "note": "shared with #35"}
+  },
+  "db_queries": 37,
+  "perf_ms": 27.4,
+  "verdict": "PASS"
+}

@@ -1,0 +1,22 @@
+G5: DB Query Performance Budget
+=================================
+All insight section flags ENABLED + schema KPI flag ENABLED:
+
+db_queries breakdown:
+  Part-B shared call:        ~15
+  financial_kpis (S2):         3  (bills agg + bank + payments count)
+  operational_summary (O1):    7  (sites + parties + challans + unchecked x2 + latest x2)
+  operational_kpis (O2):      ~7  (payments lookup + bills dates + party outstanding x2 + site exp x2 + inventory facet)
+  adhoc_summary (A1):          5  (bg_expenses + advance + retention + security + overdue facet)
+  adhoc_kpis (A2):             3  (loan_schedule + expenses facet + MoM bills)
+  ---
+  TOTAL:                      37  (measured from API response)
+
+Budget: <= 50
+Result: 37 / 50 = 74% utilization
+
+New queries from S-KPI4: +3 (retention=1, security=1, overdue_facet=1)
+Previous total (flag OFF): 34
+With S-KPI4 flag ON: 37
+
+VERDICT: PASS (37 <= 50)

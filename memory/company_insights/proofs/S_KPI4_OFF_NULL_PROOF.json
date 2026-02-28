@@ -1,0 +1,12 @@
+{
+  "test": "G2 — Flag OFF: 4 KPIs remain null",
+  "flag_state": "DISABLED",
+  "results": {
+    "retention_money": {"value": null, "source": "schema_pending", "note": "bills lack retention_amount field"},
+    "security_deposit": {"value": null, "source": "schema_pending", "note": "no security_deposit field on sites"},
+    "overdue_bills_count": {"value": null, "source": "schema_pending", "note": "bills lack due_date field"},
+    "overdue_amount": {"value": null, "source": "schema_pending", "note": "bills lack paid_amount and due_date fields"}
+  },
+  "db_queries": 34,
+  "verdict": "PASS"
+}
