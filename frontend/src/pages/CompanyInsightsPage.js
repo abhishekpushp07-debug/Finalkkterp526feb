@@ -873,7 +873,7 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
             </div>
 
             {/* FILTERS APPLIED */}
-            <div style={{ marginBottom: 8 }}>
+            <div style={{ marginBottom: 16 }}>
               <p data-testid="kpi-modal-section-filters" style={sectionHeadingStyle}>FILTERS APPLIED</p>
               {catalogEntry?.filter_matrix ? (
                 <div data-testid="kpi-modal-filter-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -883,6 +883,39 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
                 </div>
               ) : (
                 <p style={sectionBodyStyle}>—</p>
+              )}
+            </div>
+
+            {/* BREAKDOWN (FE-I3.3) */}
+            <div data-testid="kpi-modal-section-breakdown" style={{ marginBottom: 8 }}>
+              <p style={sectionHeadingStyle}>BREAKDOWN</p>
+              {hasDrilldown ? (
+                <div style={{
+                  background: '#f8fafc', borderRadius: 10, padding: '10px 14px',
+                  border: '1px solid #e2e8f0',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                      <rect x="1" y="1" width="10" height="10" rx="2" stroke="#94a3b8" strokeWidth="1.2" fill="none" />
+                      <line x1="4" y1="4" x2="8" y2="4" stroke="#94a3b8" strokeWidth="1" />
+                      <line x1="4" y1="6" x2="7" y2="6" stroke="#94a3b8" strokeWidth="1" />
+                      <line x1="4" y1="8" x2="6" y2="8" stroke="#94a3b8" strokeWidth="1" />
+                    </svg>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>
+                      Drilldown available
+                    </span>
+                  </div>
+                  <p style={{ fontSize: 10, color: '#94a3b8', margin: '0 0 2px', fontFamily: 'monospace' }}>
+                    source: {catalogEntry.drilldown.source}
+                  </p>
+                  <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontStyle: 'italic' }}>
+                    Breakdown coming soon
+                  </p>
+                </div>
+              ) : (
+                <p data-testid="kpi-modal-breakdown-coming-soon" style={{ ...sectionBodyStyle, color: '#94a3b8', fontStyle: 'italic' }}>
+                  Breakdown coming soon
+                </p>
               )}
             </div>
           </div>
