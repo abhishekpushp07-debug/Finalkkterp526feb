@@ -1,0 +1,17 @@
+# CS8-S7 Changes (manual diff summary)
+
+## backend/feature_flags.py
++ Added: FF_DASH_INSIGHTS_V1_REALDATA_A1 (DISABLED)
+
+## backend/routers/company_insights.py
++ Added: _build_adhoc_summary() function (~55 lines)
+  - KPI #31: retention_money (schema_pending — bills lack retention field, 0 queries)
+  - KPI #32: bg_amount (bg_expenses aggregate, 1 query)
+  - KPI #33: advance_balance (parties aggregate WHERE opening_balance > 0, 1 query)
+  - KPI #34: security_deposit (schema_pending — no field on sites, 0 queries)
+  - KPI #35: overdue_bills_count (schema_pending — bills lack due_date, 0 queries)
++ Modified: insights_v1 endpoint
+  - Added a1_on flag check
+  - Added A1 to Part-B condition
+  - Conditional real/placeholder for adhoc_summary
+  - Added A1 to meta.flags

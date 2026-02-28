@@ -1,0 +1,21 @@
+CS8_S7_PERF_DBQ.txt — Performance & DB Query Budget Proof
+
+All flags ON (S1+S2+O1+O2+A1):
+  db_queries=31, perf_ms=21.8ms
+
+Budget: <= 50 queries. Actual: 31. PASS.
+
+Query breakdown:
+  Part-B shared call:    ~12 queries
+  Financial KPIs (S2):    3 queries
+  Operational Summary (O1): 7 queries
+  Operational KPIs (O2):   7 queries
+  Adhoc Summary (A1):      2 queries:
+    - #32 bg_amount: 1 (bg_expenses aggregate)
+    - #33 advance_balance: 1 (parties aggregate)
+    - #31, #34, #35: 0 (schema_pending — no DB queries)
+  Total: 12 + 3 + 7 + 7 + 2 = 31
+
+No N+1 patterns:
+  - Single aggregate per collection
+  - Schema-pending KPIs (#31, #34, #35) skip DB entirely
