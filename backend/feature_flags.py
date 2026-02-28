@@ -85,6 +85,11 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_INSIGHTS_V1_REALDATA_A1":   ("DISABLED", "Insights v1 real data compute: adhoc_summary section. 5 KPIs (#31-35). Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_INSIGHTS_V1_REALDATA_A2":   ("DISABLED", "Insights v1 real data compute: adhoc_kpis section. 6 KPIs (#36-41). Rollback=disable flag.", "2026-02-28"),
 
+    # ── S-KPI2: Schema write-path flags (Feb 2026) ───────────────────────────
+    "FF_BILL_DUE_DATE_V1":                ("DISABLED", "Auto-populate due_date on bill create/update if missing (defaults to bill_date). Rollback=disable flag.", "2026-02-28"),
+    "FF_BILL_RETENTION_AMOUNT_V1":        ("DISABLED", "Accept and persist retention_amount (float, default 0) on bill create/update. Rollback=disable flag.", "2026-02-28"),
+    "FF_PARTY_SECURITY_DEPOSIT_V1":       ("DISABLED", "Accept and persist security_deposit_amount (float, default 0) on party create/update. Rollback=disable flag.", "2026-02-28"),
+
     # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
     "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
 
