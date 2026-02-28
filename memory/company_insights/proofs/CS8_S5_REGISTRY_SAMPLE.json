@@ -1,0 +1,1866 @@
+{
+    "version": "v1",
+    "base_spec": {
+        "spec_version": "1.0.0",
+        "tabs": [
+            "financial",
+            "operational",
+            "adhoc"
+        ],
+        "sections": [
+            {
+                "key": "financial_summary",
+                "tab": "financial",
+                "title": "Financial Summary",
+                "order": 1
+            },
+            {
+                "key": "financial_kpis",
+                "tab": "financial",
+                "title": "Financial KPIs",
+                "order": 2
+            },
+            {
+                "key": "operational_summary",
+                "tab": "operational",
+                "title": "Operational Summary",
+                "order": 1
+            },
+            {
+                "key": "operational_kpis",
+                "tab": "operational",
+                "title": "Operational KPIs",
+                "order": 2
+            },
+            {
+                "key": "adhoc_summary",
+                "tab": "adhoc",
+                "title": "Ad-Hoc Insights",
+                "order": 1
+            },
+            {
+                "key": "adhoc_kpis",
+                "tab": "adhoc",
+                "title": "Ad-Hoc KPIs",
+                "order": 2
+            }
+        ],
+        "kpi_catalog": [
+            {
+                "kpi_key": "total_revenue",
+                "label": "Total Revenue",
+                "format": "money",
+                "section": "financial_summary",
+                "order": 1,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "total_expenditure",
+                "label": "Total Expenditure",
+                "format": "money",
+                "section": "financial_summary",
+                "order": 2,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "net_position",
+                "label": "Net Position",
+                "format": "money",
+                "section": "financial_summary",
+                "order": 3,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "outstanding_payables",
+                "label": "Outstanding Payables",
+                "format": "money",
+                "section": "financial_kpis",
+                "order": 1,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "outstanding_receivables",
+                "label": "Outstanding Receivables",
+                "format": "money",
+                "section": "financial_kpis",
+                "order": 2,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "cash_in_hand",
+                "label": "Cash in Hand",
+                "format": "money",
+                "section": "financial_kpis",
+                "order": 3,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "total_bills_count",
+                "label": "Total Bills",
+                "format": "count",
+                "section": "financial_kpis",
+                "order": 4,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "total_payments_count",
+                "label": "Total Payments",
+                "format": "count",
+                "section": "financial_kpis",
+                "order": 5,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "avg_bill_value",
+                "label": "Avg Bill Value",
+                "format": "money",
+                "section": "financial_kpis",
+                "order": 6,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "collection_efficiency_pct",
+                "label": "Collection Efficiency",
+                "format": "percent",
+                "section": "financial_kpis",
+                "order": 7,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "cost_ratio_pct",
+                "label": "Cost to Revenue Ratio",
+                "format": "percent",
+                "section": "financial_kpis",
+                "order": 8,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "transfer_net_effect",
+                "label": "Transfer Net Effect",
+                "format": "money",
+                "section": "financial_kpis",
+                "order": 9,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "other_cost_total",
+                "label": "Other Costs",
+                "format": "money",
+                "section": "financial_kpis",
+                "order": 10,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "active_sites",
+                "label": "Active Sites",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 1,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "inactive_sites",
+                "label": "Inactive Sites",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 2,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "total_parties",
+                "label": "Total Parties",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 3,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "total_challans",
+                "label": "Total Challans",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 4,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "pending_challans",
+                "label": "Pending Challans",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 5,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "unchecked_bills",
+                "label": "Unchecked Bills",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 6,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "unchecked_expenses",
+                "label": "Unchecked Expenses",
+                "format": "count",
+                "section": "operational_summary",
+                "order": 7,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "last_activity_days",
+                "label": "Days Since Last Activity",
+                "format": "days",
+                "section": "operational_summary",
+                "order": 8,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "avg_payment_days",
+                "label": "Avg Payment Days",
+                "format": "days",
+                "section": "operational_kpis",
+                "order": 1,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "bills_per_month_avg",
+                "label": "Bills per Month (avg)",
+                "format": "count",
+                "section": "operational_kpis",
+                "order": 2,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "payments_per_month_avg",
+                "label": "Payments per Month (avg)",
+                "format": "count",
+                "section": "operational_kpis",
+                "order": 3,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "expenses_per_month_avg",
+                "label": "Expenses per Month (avg)",
+                "format": "money",
+                "section": "operational_kpis",
+                "order": 4,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "top_party_outstanding",
+                "label": "Top Party Outstanding",
+                "format": "money",
+                "section": "operational_kpis",
+                "order": 5,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "top_site_expenditure",
+                "label": "Top Site Expenditure",
+                "format": "money",
+                "section": "operational_kpis",
+                "order": 6,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "stock_items_count",
+                "label": "Stock Items Tracked",
+                "format": "count",
+                "section": "operational_kpis",
+                "order": 7,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "low_stock_alerts",
+                "label": "Low Stock Alerts",
+                "format": "count",
+                "section": "operational_kpis",
+                "order": 8,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "challan_conversion_rate",
+                "label": "Challan Conversion Rate",
+                "format": "percent",
+                "section": "operational_kpis",
+                "order": 9,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "retention_money",
+                "label": "Retention Money",
+                "format": "money",
+                "section": "adhoc_summary",
+                "order": 1,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "bg_amount",
+                "label": "Bank Guarantee Amount",
+                "format": "money",
+                "section": "adhoc_summary",
+                "order": 2,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "advance_balance",
+                "label": "Advance Balance",
+                "format": "money",
+                "section": "adhoc_summary",
+                "order": 3,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "security_deposit",
+                "label": "Security Deposit",
+                "format": "money",
+                "section": "adhoc_summary",
+                "order": 4,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "overdue_bills_count",
+                "label": "Overdue Bills",
+                "format": "count",
+                "section": "adhoc_summary",
+                "order": 5,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "interest_accrued",
+                "label": "Interest Accrued",
+                "format": "money",
+                "section": "adhoc_kpis",
+                "order": 1,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "overdue_amount",
+                "label": "Overdue Amount",
+                "format": "money",
+                "section": "adhoc_kpis",
+                "order": 2,
+                "click_rule": "drilldown"
+            },
+            {
+                "kpi_key": "cash_burn_rate",
+                "label": "Cash Burn Rate",
+                "format": "money",
+                "section": "adhoc_kpis",
+                "order": 3,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "highest_expense_category",
+                "label": "Highest Expense Category",
+                "format": "text",
+                "section": "adhoc_kpis",
+                "order": 4,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "expense_category_count",
+                "label": "Expense Categories Used",
+                "format": "count",
+                "section": "adhoc_kpis",
+                "order": 5,
+                "click_rule": null
+            },
+            {
+                "kpi_key": "month_on_month_change",
+                "label": "MoM Revenue Change",
+                "format": "percent",
+                "section": "adhoc_kpis",
+                "order": 6,
+                "click_rule": null
+            }
+        ]
+    },
+    "catalog_v1": [
+        {
+            "id": 1,
+            "kpi_key": "total_revenue",
+            "label": "Total Revenue",
+            "tab": "financial",
+            "section": "financial_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 1,
+            "definition": "Total amount received by the company including gross payments received and other income sources.",
+            "formula_text": "round(company_totals.gross_received + company_totals.income_from_source, 2)",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "bills: excl site_transfer_bill (Part-B canonical). payments/expenses: include all.",
+            "parity_map": {
+                "target": "~S10A KPI#1 + income",
+                "rule": "SHOULD",
+                "note": "Insights includes income_from_source; S10A #1 is bills-only"
+            },
+            "theme": {
+                "theme_key": "green",
+                "category_label": "REVENUE",
+                "category_icon": "trending-up",
+                "badge_color": "#059669",
+                "accent_color": "#10B981"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 2,
+            "kpi_key": "total_expenditure",
+            "label": "Total Expenditure",
+            "tab": "financial",
+            "section": "financial_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 2,
+            "definition": "Total cost incurred by the company, including bills, daily expenses, salary, and other costs.",
+            "formula_text": "round(company_totals.total_expense, 2) where total_expense = total_cost + total_daily_kharch",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "Same as #1 (Part-B canonical).",
+            "parity_map": {
+                "target": "~S10A KPI#1+#5 combined",
+                "rule": "SHOULD",
+                "note": "Insights = Part-B total_expense; S10A = separate sums"
+            },
+            "theme": {
+                "theme_key": "red",
+                "category_label": "EXPENSE",
+                "category_icon": "trending-down",
+                "badge_color": "#DC2626",
+                "accent_color": "#EF4444"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 3,
+            "kpi_key": "net_position",
+            "label": "Net Position",
+            "tab": "financial",
+            "section": "financial_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 3,
+            "definition": "Net financial position of the company: revenue minus expenditure. Positive = surplus, negative = deficit.",
+            "formula_text": "round(company_totals.status_value, 2) where status_value = -(total_expense - gross_received - income_from_source)",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "Same as #1.",
+            "parity_map": {
+                "target": "~S10A KPI#9 variant",
+                "rule": "SHOULD",
+                "note": "Different formula basis"
+            },
+            "theme": {
+                "theme_key": "blue",
+                "category_label": "NET",
+                "category_icon": "scale",
+                "badge_color": "#2563EB",
+                "accent_color": "#3B82F6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 4,
+            "kpi_key": "outstanding_payables",
+            "label": "Outstanding Payables",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 1,
+            "definition": "Total amount owed to suppliers/parties that hasn't been paid yet. Bills total minus paid amount.",
+            "formula_text": "round(SUM(bills.grand_total) - SUM(bills.paid_amount), 2)",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "bills: no exclusion currently. TODO: exclude site_transfer_bill.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No direct S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "amber",
+                "category_label": "PAYABLES",
+                "category_icon": "alert-circle",
+                "badge_color": "#D97706",
+                "accent_color": "#F59E0B"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "bills_aggregate"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 5,
+            "kpi_key": "outstanding_receivables",
+            "label": "Outstanding Receivables",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 2,
+            "definition": "Amount billed but not yet received. Reflects pending collections from clients.",
+            "formula_text": "round(total_bill_value - gross_received, 2)",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "Part-B canonical.",
+            "parity_map": {
+                "target": "S10A KPI#9 net_outstanding",
+                "rule": "SHOULD",
+                "note": "Insights = billed-received; S10A = billed-paid"
+            },
+            "theme": {
+                "theme_key": "purple",
+                "category_label": "RECEIVABLES",
+                "category_icon": "inbox",
+                "badge_color": "#7C3AED",
+                "accent_color": "#8B5CF6"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "partb_drilldown"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 6,
+            "kpi_key": "cash_in_hand",
+            "label": "Cash in Hand",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 3,
+            "definition": "Total current balance across all bank accounts. Point-in-time snapshot.",
+            "formula_text": "round(SUM(bank_accounts.balance), 2)",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "na",
+                "party_type": "na"
+            },
+            "status_semantics": "bank_accounts: include all. No date/site/party filter (company-level, point-in-time).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "teal",
+                "category_label": "CASH",
+                "category_icon": "wallet",
+                "badge_color": "#0D9488",
+                "accent_color": "#14B8A6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 7,
+            "kpi_key": "total_bills_count",
+            "label": "Total Bills",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 4,
+            "definition": "Total number of bills created in the selected date range.",
+            "formula_text": "int(count) from bills aggregate shared with #4",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "Shared with #4 pipeline.",
+            "parity_map": {
+                "target": "S10A KPI#2 bills_count",
+                "rule": "MUST",
+                "note": "Must match for same date range"
+            },
+            "theme": {
+                "theme_key": "sky",
+                "category_label": "BILLS",
+                "category_icon": "file-text",
+                "badge_color": "#0284C7",
+                "accent_color": "#0EA5E9"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 8,
+            "kpi_key": "total_payments_count",
+            "label": "Total Payments",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 5,
+            "definition": "Total number of payments made in the selected date range.",
+            "formula_text": "db.payments.count_documents({company_id, payment_date in [from, to]})",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "payments: include all.",
+            "parity_map": {
+                "target": "S10A KPI#4 payments_count",
+                "rule": "MUST",
+                "note": "Must match"
+            },
+            "theme": {
+                "theme_key": "indigo",
+                "category_label": "PAYMENTS",
+                "category_icon": "credit-card",
+                "badge_color": "#4F46E5",
+                "accent_color": "#6366F1"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 9,
+            "kpi_key": "avg_bill_value",
+            "label": "Avg Bill Value",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 6,
+            "definition": "Average value per bill. Total billed value divided by number of bills.",
+            "formula_text": "round(total_bill_value / bills_count, 2) if bills_count > 0 else 0.0",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived from Part-B + #4. Divide-by-zero guard: 0.0.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "mint",
+                "category_label": "AVG BILL",
+                "category_icon": "calculator",
+                "badge_color": "#059669",
+                "accent_color": "#34D399"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 10,
+            "kpi_key": "collection_efficiency_pct",
+            "label": "Collection Efficiency",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "percent",
+            "unit": "%",
+            "card_order": 7,
+            "definition": "Percentage of billed amount actually collected. Higher = better cash recovery.",
+            "formula_text": "round((gross_received / total_bill_value) * 100, 2) if total_bill_value > 0 else 0.0",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived. Divide-by-zero: 0.0.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "emerald",
+                "category_label": "EFFICIENCY",
+                "category_icon": "percent",
+                "badge_color": "#047857",
+                "accent_color": "#10B981"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 11,
+            "kpi_key": "cost_ratio_pct",
+            "label": "Cost to Revenue Ratio",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "percent",
+            "unit": "%",
+            "card_order": 8,
+            "definition": "Total expenditure as a percentage of total revenue. Lower = more efficient.",
+            "formula_text": "round((total_expense / total_revenue) * 100, 2) if total_revenue > 0 else 0.0",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived. Divide-by-zero: 0.0.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "rose",
+                "category_label": "COST RATIO",
+                "category_icon": "pie-chart",
+                "badge_color": "#BE123C",
+                "accent_color": "#F43F5E"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 12,
+            "kpi_key": "transfer_net_effect",
+            "label": "Transfer Net Effect",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 9,
+            "definition": "Net financial effect of inter-site transfers. Positive = net inflow, negative = net outflow.",
+            "formula_text": "round(company_totals.transfer_net_effect, 2)",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "Part-B canonical.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "slate",
+                "category_label": "TRANSFERS",
+                "category_icon": "repeat",
+                "badge_color": "#475569",
+                "accent_color": "#64748B"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 13,
+            "kpi_key": "other_cost_total",
+            "label": "Other Costs",
+            "tab": "financial",
+            "section": "financial_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 10,
+            "definition": "Sum of miscellaneous costs (labour charge, transport charge, other charges on bills).",
+            "formula_text": "round(company_totals.other_cost, 2)",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "Part-B canonical. Parity note: Part-B 'other_cost' may differ from S10A #13 SUM(bills.other_charge).",
+            "parity_map": {
+                "target": "S10A KPI#13 other_total",
+                "rule": "SHOULD",
+                "note": "Verify: Part-B other_cost vs S10A SUM(bills.other_charge)"
+            },
+            "theme": {
+                "theme_key": "orange",
+                "category_label": "OTHER COST",
+                "category_icon": "plus-circle",
+                "badge_color": "#C2410C",
+                "accent_color": "#F97316"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 14,
+            "kpi_key": "active_sites",
+            "label": "Active Sites",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 1,
+            "definition": "Number of sites with status 'active'. Excludes inactive, archived, or office sites.",
+            "formula_text": "company_totals.active_sites (from Part-B)",
+            "compute_source": "partb_wrapper",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "apply",
+                "party_type": "ignore"
+            },
+            "status_semantics": "Part-B canonical. Counts sites with status=active.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "green",
+                "category_label": "SITES",
+                "category_icon": "map-pin",
+                "badge_color": "#059669",
+                "accent_color": "#10B981"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 15,
+            "kpi_key": "inactive_sites",
+            "label": "Inactive Sites",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 2,
+            "definition": "Number of sites with status 'inactive'. MN-2 Lock: only counts 'inactive' status.",
+            "formula_text": "status_map.get('inactive', 0) from db.sites GROUP BY status",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "na",
+                "party_type": "na"
+            },
+            "status_semantics": "Sites: include all statuses in count. No date filter (current state).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "gray",
+                "category_label": "SITES",
+                "category_icon": "map-pin-off",
+                "badge_color": "#6B7280",
+                "accent_color": "#9CA3AF"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 16,
+            "kpi_key": "total_parties",
+            "label": "Total Parties",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 3,
+            "definition": "Total number of parties (suppliers, subcontractors, lenders, staff) in the company.",
+            "formula_text": "db.parties.count_documents({company_id})",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "na",
+                "party_type": "na"
+            },
+            "status_semantics": "parties: include all. No filters (company-level, current state).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "blue",
+                "category_label": "PARTIES",
+                "category_icon": "users",
+                "badge_color": "#2563EB",
+                "accent_color": "#3B82F6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 17,
+            "kpi_key": "total_challans",
+            "label": "Total Challans",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 4,
+            "definition": "Total number of challans (submitted + office_edited + converted) in the date range.",
+            "formula_text": "SUM(all status counts) from db.challans GROUP BY status, challan_date in [from, to]",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "na"
+            },
+            "status_semantics": "challans: include submitted, office_edited, converted in total count.",
+            "parity_map": {
+                "target": "S10A KPI#8 challans_count",
+                "rule": "SHOULD",
+                "note": "Insights = by status; S10A = by date range. Both exclude converted per P0 lock for pending."
+            },
+            "theme": {
+                "theme_key": "amber",
+                "category_label": "CHALLANS",
+                "category_icon": "clipboard",
+                "badge_color": "#D97706",
+                "accent_color": "#F59E0B"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 18,
+            "kpi_key": "pending_challans",
+            "label": "Pending Challans",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 5,
+            "definition": "Challans not yet converted to bills. Includes submitted and office_edited status only.",
+            "formula_text": "total_challans - ch_map.get('converted', 0)",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "na"
+            },
+            "status_semantics": "Derived from #17. Pending = submitted + office_edited (all except converted).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "orange",
+                "category_label": "CHALLANS",
+                "category_icon": "clock",
+                "badge_color": "#C2410C",
+                "accent_color": "#F97316"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "challans_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 19,
+            "kpi_key": "unchecked_bills",
+            "label": "Unchecked Bills",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 6,
+            "definition": "Bills with checked_status not equal to 'checked'. Requires verification action.",
+            "formula_text": "db.bills.count_documents({company_id, checked_status: {$ne: 'checked'}})",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "tbd",
+                "party_type": "na"
+            },
+            "status_semantics": "bills: all-time count of unchecked. No date filter.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "red",
+                "category_label": "UNCHECKED",
+                "category_icon": "alert-triangle",
+                "badge_color": "#DC2626",
+                "accent_color": "#EF4444"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "checking_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 20,
+            "kpi_key": "unchecked_expenses",
+            "label": "Unchecked Expenses",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 7,
+            "definition": "Expenses with checked_status not equal to 'checked'. Requires verification action.",
+            "formula_text": "db.expenses.count_documents({company_id, checked_status: {$ne: 'checked'}})",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "tbd",
+                "party_type": "na"
+            },
+            "status_semantics": "expenses: all-time count of unchecked. party_id is NULL for 100% of records currently.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "rose",
+                "category_label": "UNCHECKED",
+                "category_icon": "alert-triangle",
+                "badge_color": "#BE123C",
+                "accent_color": "#F43F5E"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "checking_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 21,
+            "kpi_key": "last_activity_days",
+            "label": "Days Since Last Activity",
+            "tab": "operational",
+            "section": "operational_summary",
+            "format": "days",
+            "unit": "days",
+            "card_order": 8,
+            "definition": "Days since the most recent bill or payment was recorded. MN-1: Uses server date.",
+            "formula_text": "(today - max(latest_bill_date, latest_payment_date)).days",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "na",
+                "party_type": "na"
+            },
+            "status_semantics": "Queries latest bill + latest payment. 2 DB queries.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "purple",
+                "category_label": "ACTIVITY",
+                "category_icon": "activity",
+                "badge_color": "#7C3AED",
+                "accent_color": "#8B5CF6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 22,
+            "kpi_key": "avg_payment_days",
+            "label": "Avg Payment Days",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "days",
+            "unit": "days",
+            "card_order": 1,
+            "definition": "Average number of days between bill creation and payment for linked bill-payment pairs.",
+            "formula_text": "AVG(payment_date - bill.bill_date) for payments with bill_references",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "payments with $lookup to bills via bill_references.bill_id. Divide-by-zero: null if no matched pairs.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "teal",
+                "category_label": "PAYMENTS",
+                "category_icon": "hourglass",
+                "badge_color": "#0D9488",
+                "accent_color": "#14B8A6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 23,
+            "kpi_key": "bills_per_month_avg",
+            "label": "Bills per Month (avg)",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 2,
+            "definition": "Average number of bills created per month over the selected date range.",
+            "formula_text": "round(total_bills_count / months_in_range, 1) where months_in_range = max(1, (to - from).days / 30)",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived from #7. Divide-by-zero: uses max(1, months).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "sky",
+                "category_label": "VOLUME",
+                "category_icon": "bar-chart-2",
+                "badge_color": "#0284C7",
+                "accent_color": "#0EA5E9"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 24,
+            "kpi_key": "payments_per_month_avg",
+            "label": "Payments per Month (avg)",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 3,
+            "definition": "Average number of payments made per month over the selected date range.",
+            "formula_text": "round(total_payments_count / months_in_range, 1)",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived from #8.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "indigo",
+                "category_label": "VOLUME",
+                "category_icon": "bar-chart-2",
+                "badge_color": "#4F46E5",
+                "accent_color": "#6366F1"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 25,
+            "kpi_key": "expenses_per_month_avg",
+            "label": "Expenses per Month (avg)",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 4,
+            "definition": "Average monthly expenditure over the selected date range.",
+            "formula_text": "round(total_expenditure / months_in_range, 2)",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived from #2 total_expenditure. Uses total_expenditure which includes all expenses.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "mint",
+                "category_label": "VOLUME",
+                "category_icon": "bar-chart-2",
+                "badge_color": "#059669",
+                "accent_color": "#34D399"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 26,
+            "kpi_key": "top_party_outstanding",
+            "label": "Top Party Outstanding",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 5,
+            "definition": "The party with the highest outstanding balance (billed minus paid). Shows party name and amount.",
+            "formula_text": "bills GROUP BY party_id SUM(grand_total) - payments GROUP BY party_id SUM(amount), TOP 1",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "apply"
+            },
+            "status_semantics": "bills: excl site_transfer_bill. 2 DB queries.",
+            "parity_map": {
+                "target": "~S10A KPI#22 party_outstanding",
+                "rule": "SHOULD",
+                "note": "Same logic, Insights takes TOP 1"
+            },
+            "theme": {
+                "theme_key": "red",
+                "category_label": "OUTSTANDING",
+                "category_icon": "alert-circle",
+                "badge_color": "#DC2626",
+                "accent_color": "#EF4444"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "party_outstanding"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 27,
+            "kpi_key": "top_site_expenditure",
+            "label": "Top Site Expenditure",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 6,
+            "definition": "The site with the highest total spend (bills + expenses combined). Shows site name and amount.",
+            "formula_text": "bills GROUP BY site_id SUM(grand_total) + expenses GROUP BY site_id SUM(amount), TOP 1",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "na"
+            },
+            "status_semantics": "bills: excl site_transfer_bill. 2 DB queries.",
+            "parity_map": {
+                "target": "~S10A KPI#25+#27",
+                "rule": "SHOULD",
+                "note": "Similar but merged across bills+expenses"
+            },
+            "theme": {
+                "theme_key": "amber",
+                "category_label": "SITES",
+                "category_icon": "building",
+                "badge_color": "#D97706",
+                "accent_color": "#F59E0B"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "site_expenditure"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 28,
+            "kpi_key": "stock_items_count",
+            "label": "Stock Items Tracked",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 7,
+            "definition": "Number of unique items being tracked in inventory across all sites.",
+            "formula_text": "len(db.inventory_stock.distinct('item_id', {company_id}))",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "apply",
+                "party_type": "na"
+            },
+            "status_semantics": "inventory_stock: include all rows. Point-in-time, no date filter.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "blue",
+                "category_label": "STOCK",
+                "category_icon": "package",
+                "badge_color": "#2563EB",
+                "accent_color": "#3B82F6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 29,
+            "kpi_key": "low_stock_alerts",
+            "label": "Low Stock Alerts",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 8,
+            "definition": "Number of items where current quantity is below the minimum stock threshold.",
+            "formula_text": "db.inventory_stock.count_documents({company_id, $expr: {$lt: ['$quantity', '$min_stock']}})",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "apply",
+                "party_type": "na"
+            },
+            "status_semantics": "inventory_stock: min_stock=0 or missing excluded from alert count.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "red",
+                "category_label": "STOCK ALERT",
+                "category_icon": "alert-octagon",
+                "badge_color": "#DC2626",
+                "accent_color": "#EF4444"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "low_stock_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 30,
+            "kpi_key": "challan_conversion_rate",
+            "label": "Challan Conversion Rate",
+            "tab": "operational",
+            "section": "operational_kpis",
+            "format": "percent",
+            "unit": "%",
+            "card_order": 9,
+            "definition": "Percentage of challans that have been converted to bills. Higher = better procurement flow.",
+            "formula_text": "round((converted_count / total_challans) * 100, 2) if total > 0 else 0.0",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "na"
+            },
+            "status_semantics": "Derived from #17 pipeline. Divide-by-zero: 0.0.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "emerald",
+                "category_label": "CONVERSION",
+                "category_icon": "check-circle",
+                "badge_color": "#047857",
+                "accent_color": "#10B981"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 31,
+            "kpi_key": "retention_money",
+            "label": "Retention Money",
+            "tab": "adhoc",
+            "section": "adhoc_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 1,
+            "definition": "Sum of retention amounts held back from bills/payments. TBD: depends on retention_amount field or separate collection.",
+            "formula_text": "TBD \u2014 requires retention_amount field on bills or separate retention collection",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "tbd",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "TBD. May require schema investigation.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "purple",
+                "category_label": "RETENTION",
+                "category_icon": "lock",
+                "badge_color": "#7C3AED",
+                "accent_color": "#8B5CF6"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "retention_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 32,
+            "kpi_key": "bg_amount",
+            "label": "Bank Guarantee Amount",
+            "tab": "adhoc",
+            "section": "adhoc_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 2,
+            "definition": "Sum of bank guarantee amounts across active sites. TBD: depends on bg_documents collection or site-level field.",
+            "formula_text": "TBD \u2014 requires bg_documents collection or site-level bg_amount field",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "tbd",
+                "site_id": "tbd",
+                "party_type": "na"
+            },
+            "status_semantics": "TBD. May require schema investigation.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "teal",
+                "category_label": "GUARANTEE",
+                "category_icon": "shield",
+                "badge_color": "#0D9488",
+                "accent_color": "#14B8A6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 33,
+            "kpi_key": "advance_balance",
+            "label": "Advance Balance",
+            "tab": "adhoc",
+            "section": "adhoc_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 3,
+            "definition": "Total advance/opening balance across parties with positive opening_balance.",
+            "formula_text": "SUM(parties.opening_balance) WHERE opening_balance > 0",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "na",
+                "party_type": "apply"
+            },
+            "status_semantics": "parties: include all with opening_balance > 0.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "blue",
+                "category_label": "ADVANCE",
+                "category_icon": "arrow-up-circle",
+                "badge_color": "#2563EB",
+                "accent_color": "#3B82F6"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 34,
+            "kpi_key": "security_deposit",
+            "label": "Security Deposit",
+            "tab": "adhoc",
+            "section": "adhoc_summary",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 4,
+            "definition": "Sum of security deposits across sites/contracts. TBD: depends on deposits collection or site_config.",
+            "formula_text": "TBD \u2014 requires deposits collection or site_config",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "tbd",
+                "site_id": "tbd",
+                "party_type": "na"
+            },
+            "status_semantics": "TBD. May require schema investigation.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "indigo",
+                "category_label": "DEPOSIT",
+                "category_icon": "key",
+                "badge_color": "#4F46E5",
+                "accent_color": "#6366F1"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 35,
+            "kpi_key": "overdue_bills_count",
+            "label": "Overdue Bills",
+            "tab": "adhoc",
+            "section": "adhoc_summary",
+            "format": "count",
+            "unit": "#",
+            "card_order": 5,
+            "definition": "Bills past their due date that are not fully paid. TBD: depends on due_date field on bills.",
+            "formula_text": "count(bills WHERE due_date < today AND paid_amount < grand_total)",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "tbd",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "TBD. If due_date field missing, placeholder until feature.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "orange",
+                "category_label": "OVERDUE",
+                "category_icon": "clock",
+                "badge_color": "#C2410C",
+                "accent_color": "#F97316"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "overdue_bills_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 36,
+            "kpi_key": "interest_accrued",
+            "label": "Interest Accrued",
+            "tab": "adhoc",
+            "section": "adhoc_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 1,
+            "definition": "Total interest accrued on loans, from loan_schedule collection. Gated by PARTY_LENDER flag.",
+            "formula_text": "SUM(loan_schedule.interest) via PARTY_LENDER_INTEREST_CANONICAL_V2",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "tbd",
+                "site_id": "na",
+                "party_type": "na"
+            },
+            "status_semantics": "Uses loan_schedule collection. Gated by PARTY_LENDER_INTEREST_CANONICAL_V2 (ENABLED).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "amber",
+                "category_label": "INTEREST",
+                "category_icon": "percent",
+                "badge_color": "#D97706",
+                "accent_color": "#F59E0B"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 37,
+            "kpi_key": "overdue_amount",
+            "label": "Overdue Amount",
+            "tab": "adhoc",
+            "section": "adhoc_kpis",
+            "format": "money",
+            "unit": "INR",
+            "card_order": 2,
+            "definition": "Total outstanding amount on overdue bills. Derived from #35 query.",
+            "formula_text": "SUM(grand_total - paid_amount) for overdue bills (shared with #35)",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived from #35 query. Shared pipeline.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "red",
+                "category_label": "OVERDUE",
+                "category_icon": "alert-circle",
+                "badge_color": "#DC2626",
+                "accent_color": "#EF4444"
+            },
+            "drilldown": {
+                "type": "drilldown",
+                "source": "overdue_bills_list"
+            },
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 38,
+            "kpi_key": "cash_burn_rate",
+            "label": "Cash Burn Rate",
+            "tab": "adhoc",
+            "section": "adhoc_kpis",
+            "format": "money",
+            "unit": "INR/mo",
+            "card_order": 3,
+            "definition": "Average monthly cash outflow. Total expenditure divided by months of company activity.",
+            "formula_text": "round(total_expenditure / months_active, 2) where months_active = company age in months",
+            "compute_source": "derived_only",
+            "filter_matrix": {
+                "from_to": "derived",
+                "site_id": "derived",
+                "party_type": "derived"
+            },
+            "status_semantics": "Derived from #2. Divide-by-zero: if months=0, use total_expenditure (assume 1 month).",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "rose",
+                "category_label": "BURN RATE",
+                "category_icon": "flame",
+                "badge_color": "#BE123C",
+                "accent_color": "#F43F5E"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 39,
+            "kpi_key": "highest_expense_category",
+            "label": "Highest Expense Category",
+            "tab": "adhoc",
+            "section": "adhoc_kpis",
+            "format": "text",
+            "unit": "text",
+            "card_order": 4,
+            "definition": "The expense category with the highest total spend in the date range.",
+            "formula_text": "db.expenses GROUP BY category, SUM(amount), SORT desc, LIMIT 1 -> category name",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "apply",
+                "party_type": "na"
+            },
+            "status_semantics": "expenses: include all. party_id is NULL (allowed_party_ids -> 0).",
+            "parity_map": {
+                "target": "S10A KPI#38 exp_category",
+                "rule": "SHOULD",
+                "note": "Same pipeline, Insights takes TOP 1"
+            },
+            "theme": {
+                "theme_key": "green",
+                "category_label": "EXPENSE CAT",
+                "category_icon": "folder",
+                "badge_color": "#059669",
+                "accent_color": "#10B981"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 40,
+            "kpi_key": "expense_category_count",
+            "label": "Expense Categories Used",
+            "tab": "adhoc",
+            "section": "adhoc_kpis",
+            "format": "count",
+            "unit": "#",
+            "card_order": 5,
+            "definition": "Number of distinct expense categories in use by the company.",
+            "formula_text": "len(db.expenses.distinct('category', {company_id}))",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "na",
+                "site_id": "na",
+                "party_type": "na"
+            },
+            "status_semantics": "expenses: include all. Company-level, no filters.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "sky",
+                "category_label": "CATEGORIES",
+                "category_icon": "grid",
+                "badge_color": "#0284C7",
+                "accent_color": "#0EA5E9"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        },
+        {
+            "id": 41,
+            "kpi_key": "month_on_month_change",
+            "label": "MoM Revenue Change",
+            "tab": "adhoc",
+            "section": "adhoc_kpis",
+            "format": "percent",
+            "unit": "%",
+            "card_order": 6,
+            "definition": "Month-over-month change in billed revenue. Compares current month to previous month.",
+            "formula_text": "round(((this_month_billed - last_month_billed) / last_month_billed) * 100, 2) if last_month > 0 else 0.0",
+            "compute_source": "insights_own_query",
+            "filter_matrix": {
+                "from_to": "apply",
+                "site_id": "tbd",
+                "party_type": "tbd"
+            },
+            "status_semantics": "bills: excl site_transfer_bill. 1 DB query (GROUP BY month, last 2). Divide-by-zero: 0.0.",
+            "parity_map": {
+                "target": null,
+                "rule": "INSIGHTS_ONLY",
+                "note": "No S10A equivalent"
+            },
+            "theme": {
+                "theme_key": "emerald",
+                "category_label": "MOM CHANGE",
+                "category_icon": "trending-up",
+                "badge_color": "#047857",
+                "accent_color": "#10B981"
+            },
+            "drilldown": null,
+            "tap_label": "Tap for details"
+        }
+    ],
+    "catalog_stats": {
+        "total_kpis": 41,
+        "ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+        ],
+        "tabs": [
+            "adhoc",
+            "financial",
+            "operational"
+        ],
+        "sections": [
+            "adhoc_kpis",
+            "adhoc_summary",
+            "financial_kpis",
+            "financial_summary",
+            "operational_kpis",
+            "operational_summary"
+        ],
+        "compute_sources": [
+            "derived_only",
+            "insights_own_query",
+            "partb_wrapper"
+        ],
+        "by_tab": {
+            "financial": 13,
+            "operational": 17,
+            "adhoc": 11
+        },
+        "by_section": {
+            "financial_summary": 3,
+            "financial_kpis": 10,
+            "operational_summary": 8,
+            "operational_kpis": 9,
+            "adhoc_summary": 5,
+            "adhoc_kpis": 6
+        }
+    },
+    "hashes": {
+        "base_spec_sha256": "sha256:e6e8e6099d2c28d8da105fb014f420f28ccc30b25b219e71cc70f426cd92c7b6",
+        "catalog_v1_sha256": "sha256:404a92d71ad9ee5d62c2bab8aec0b6cc064ff8d6f9be483eb74a030dd7de10b1",
+        "change_policy_sha256": "sha256:dd6779c320926ba7cbd8cd73566f860c1fc264a5bc9c72636748a21808528e1d"
+    },
+    "change_policy": {
+        "ui_only_changes_allowed": true,
+        "kpi_add_delete_rename_regroup_allowed_via_registry": true,
+        "formula_change_requires_new_version": true,
+        "proof_gates": [
+            "flag_off_by_default",
+            "rollback",
+            "parity",
+            "golden_diff",
+            "staged_rollout"
+        ],
+        "v1_contract_stable": true
+    },
+    "meta": {
+        "db_queries": 0,
+        "computed_at": "2026-02-28T09:50:43.757874+00:00"
+    }
+}
