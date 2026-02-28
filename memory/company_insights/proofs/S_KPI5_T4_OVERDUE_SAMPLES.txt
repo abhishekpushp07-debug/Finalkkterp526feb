@@ -1,0 +1,21 @@
+T4: Overdue Correctness — 5 Sample Bills
+==========================================
+Company: GOLDEN_A/0001 (d584ffa5-3c0f-5558-9f95-eda8944789ae)
+as_of_date: 2026-02-28
+
+#   ID           party           due_date      grand_total       paid  outstanding overdue  reason
+--------------------------------------------------------------------------------------------------------------
+1   be961099-b                   2026-01-15       32000.00       0.00     32000.00 YES      due=2026-01-15 < 2026-02-28 AND outstanding=32000>0
+2   840b5443-2                   2026-01-20        8000.00       0.00      8000.00 YES      due=2026-01-20 < 2026-02-28 AND outstanding=8000>0
+3   927922e5-2                   2026-01-30       21948.00       0.00     21948.00 YES      due=2026-01-30 < 2026-02-28 AND outstanding=21948>0
+4   81b36389-8                   2026-02-02        7080.00       0.00      7080.00 YES      due=2026-02-02 < 2026-02-28 AND outstanding=7080>0
+5   5829bb69-6                   2026-02-04       19456.00       0.00     19456.00 YES      due=2026-02-04 < 2026-02-28 AND outstanding=19456>0
+6   73bb5666-3                   2026-02-28        1000.00       0.00      1000.00 NO       due=2026-02-28 >= 2026-02-28 (not past due)
+7   d4046add-3                   2026-02-28        5000.00       0.00      5000.00 NO       due=2026-02-28 >= 2026-02-28 (not past due)
+8   61e6ec4a-f                   2026-03-30        2000.00       0.00      2000.00 NO       due=2026-03-30 >= 2026-02-28 (not past due)
+
+Summary: 5 overdue bills, total outstanding = 88484
+API returned: overdue_bills_count=5, overdue_amount=88484
+Match: YES
+
+VERDICT: PASS
