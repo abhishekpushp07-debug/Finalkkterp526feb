@@ -344,6 +344,7 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
 async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
