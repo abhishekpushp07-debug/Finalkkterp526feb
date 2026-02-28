@@ -5,16 +5,6 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 
 ## MILESTONE: Company Insights Feature FROZEN (CS8 Complete)
 
-## KPI Implementation Status (41/41 backend done)
-| Section | KPIs | Stage | Flag | Real/Pending |
-|---------|------|-------|------|--------------|
-| financial_summary | #1-3 (3) | CS8-S2 | S1 | 3 real |
-| financial_kpis | #4-13 (10) | CS8-S3 | S2 | 10 real |
-| operational_summary | #14-21 (8) | CS8-S4 | O1 | 8 real |
-| operational_kpis | #22-30 (9) | CS8-S6 | O2 | 8 real, 1 null (no bill_refs) |
-| adhoc_summary | #31-35 (5) | CS8-S7 | A1 | 2 real, 3 schema-pending |
-| adhoc_kpis | #36-41 (6) | CS8-S8 | A2 | 5 real, 1 schema-pending |
-
 ## Completed Stages
 | Stage | Description | Status |
 |-------|-------------|--------|
@@ -28,24 +18,24 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 | FE-I1.1 | UI Shell + Metallic Cards | FROZEN |
 | FE-I2 | Hook UI to Backend API | FROZEN |
 | CS8-S9 | Regression Pack + Freeze (8/8 PASS) | FROZEN |
-| **FE-I3.1** | **KPI Detail Modal Shell (Open/Close)** | **DELIVERED** |
+| FE-I3.1 | KPI Detail Modal Shell (Open/Close) | DELIVERED |
+| **FE-I3.2** | **KPI Detail Modal Real Content** | **DELIVERED** |
 
-## FE-I3.1 Summary (2026-02-28)
-- Modal opens on any KPI card click across all 3 tabs
-- Close via X button, backdrop click, ESC key, footer button
-- Shows category chip + #KPI_ID, 4 section headings with registry data
-- Zero extra API calls — uses already-fetched data
-- Radix Dialog for accessibility (ESC/focus trap/scroll lock)
-- All 5 acceptance gates PASS
+## FE-I3.2 Summary (2026-02-28)
+- Value display row: formatted value + unit, or "—" with contextual null badge
+- WHAT IS THIS: registry definition (read-only)
+- FORMULA: registry formula_text (monospace, copy-friendly, exact as stored)
+- DATA SOURCE: friendly label (4 mappings) + raw compute_source
+- FILTERS APPLIED: chips per filter_matrix key with Active/Ignored/N-A/TBD/Derived styling
+- Null KPIs: "Not available (pending schema)" for TBD formulas, "Insufficient data" otherwise
+- All 6 gates PASS
 
 ## Flag Governance
-- All 8 insight flags: DISABLED (post-regression default)
-- Flags stay DISABLED until explicit rollout approval
+All 8 insight flags: DISABLED (post-regression default)
 
 ## Next Stages
-- P0: FE-I3.2 — Real Content: WHAT/FORMULA/SOURCE/FILTERS (pending user PASS on FE-I3.1)
-- P1: FE-I3.3 — Breakdown Panel + Null/Schema-Pending UX
-- P2: Schema additions for 4 pending KPIs
+- P0: FE-I3.3 — Breakdown Panel + Null/Schema-Pending UX
+- P1: Schema additions for 4 pending KPIs
 - LAST: CEO Performance Dashboard
 
 ## Known Issues
