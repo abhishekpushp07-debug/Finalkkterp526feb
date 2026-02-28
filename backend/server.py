@@ -430,6 +430,10 @@ async def update_party(party_id: str, request: PartyRequest, user: dict = Depend
     before = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Party not found")
     update_data = {"party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    # S-KPI2: security_deposit_amount when flag ON
+    from feature_flags import flag_enabled
+    if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
+        update_data["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     return {"message": "Party updated"}
 
