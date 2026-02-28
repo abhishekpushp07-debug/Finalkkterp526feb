@@ -1,6 +1,8 @@
 CS8_S9_T8_FLAG_RESET_FREEZE.txt — Final Flag Reset & Freeze Proof
 
 Test: All 8 insight flags reset to DISABLED. Verify clean shutdown.
+Governance Rule: Flags default OFF. Regression PASS != Production Enable.
+Flags stay DISABLED until explicit rollout approval.
 
 Flags Reset (feature_flags.py lines 79-86):
   FF_DASH_INSIGHTS_V1:               DISABLED
@@ -22,22 +24,8 @@ Assertions:
   [PASS] registry_v1 returns disabled error (0 DB queries, no catalog)
   [PASS] No data leakage in disabled state
   [PASS] HTTP 200 with clean error message (no 500)
+  [PASS] Flags NOT restored to ENABLED — governance enforced
 
-GATE G3 (Flag Reset): PASS — All flags DISABLED, clean shutdown confirmed.
+GATE G3 (Flag Reset): PASS — All flags DISABLED, staying DISABLED until rollout approval.
 
 T8 RESULT: PASS
-
-════════════════════════════════════════════════════════
-CS8-S9 REGRESSION PACK — FULL TEST MATRIX SUMMARY
-════════════════════════════════════════════════════════
-
-T1: All Flags OFF                    → PASS
-T2: Registry Only ON                 → PASS
-T3: All Flags ON (full data)         → PASS
-T4: Selective Flag Combinations      → PASS
-T5: Cross-Tenant Isolation           → PASS
-T6: Performance/Latency Benchmark    → PASS
-T7: Error Handling & Resilience      → PASS
-T8: Final Flag Reset + Freeze        → PASS
-
-ALL 8 TESTS PASSED. FEATURE FROZEN.

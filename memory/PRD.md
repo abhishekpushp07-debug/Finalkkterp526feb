@@ -33,17 +33,12 @@ All 8 flags ON: 34/50 DB queries, ~16.6ms avg internal perf
 | CS8-S8 | Adhoc KPIs (6 KPIs) | FROZEN |
 | FE-I1.1 | UI Shell + Metallic Cards | FROZEN |
 | FE-I2 | Hook UI to Backend API | FROZEN |
-| **CS8-S9** | **Regression Pack + Freeze (8/8 tests PASS)** | **FROZEN** |
+| **CS8-S9** | **Regression Pack + Freeze (8/8 PASS)** | **FROZEN** |
 
 ## CS8-S9 Regression Results (2026-02-28)
-- T1: All Flags OFF → PASS
-- T2: Registry Only ON → PASS
-- T3: All Flags ON → PASS (41 KPIs, 36 non-null, 34 DBQ, 37.8ms)
-- T4: Selective Flags → PASS (3 cases, all correct fallback)
-- T5: Cross-Tenant → PASS (27 different values, 0 leakage)
-- T6: Performance → PASS (avg 16.6ms internal, P95 23ms)
-- T7: Error Handling → PASS (401/405, no 500s)
-- T8: Flag Reset → PASS (G3 gate cleared)
+- T1-T8: ALL PASS
+- Flags: All 8 DISABLED post-regression (governance enforced)
+- Release: Awaiting explicit rollout approval to ENABLE
 
 ## Next Stages
 - P1: FE-I3: KPI Detail Modal

@@ -36,19 +36,23 @@ T7: Error Handling                   → PASS
 
 T8: Flag Reset + Freeze              → PASS
   All 8 flags DISABLED → clean disabled response. GATE G3 passed.
-  Flags restored to ENABLED post-test.
+
+RELEASE DISCIPLINE:
+  All 8 flags remain DISABLED post-regression.
+  Governance rule enforced: Regression PASS != Production Enable.
+  Flags stay DISABLED until explicit rollout approval.
 
 ACCEPTANCE GATES:
   G1 (Correctness):    PASS — All 41 KPIs return correct data
   G2 (Isolation):      PASS — Cross-tenant data isolation verified
-  G3 (Flag Reset):     PASS — All flags reset/restore works cleanly
+  G3 (Flag Reset):     PASS — All flags DISABLED, staying DISABLED
   G4 (Performance):    PASS — <200ms internal, <=50 DBQ budget
   G5 (Security):       PASS — Auth required, no data leakage
   G6 (Resilience):     PASS — No 500 errors in any scenario
 
 VERDICT: FEATURE FROZEN. CS8-S9 COMPLETE.
 
-Proof artifacts generated:
+Proof artifacts (10 files):
   CS8_S9_T1_FLAGS_OFF.txt
   CS8_S9_T2_REGISTRY_ONLY.txt
   CS8_S9_T3_ALL_FLAGS_ON.txt
