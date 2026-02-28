@@ -570,8 +570,12 @@ const SectionBlock = React.memo(({ section }) => {
         <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(245,158,11,0.1)', color: '#D97706' }}>COMING SOON</span>
       )}
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
-      {section.kpis.map(kpi => <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={isSummary} />)}
+    <div style={{ display: 'grid', gridTemplateColumns: isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
+      {section.kpis.map(kpi =>
+        isSummary
+          ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} />
+          : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} />
+      )}
     </div>
   </div>
   );
