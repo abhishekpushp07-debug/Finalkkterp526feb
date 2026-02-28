@@ -417,6 +417,10 @@ async def get_party(party_id: str, user: dict = Depends(get_current_user)):
 @api_router.post("/parties")
 async def create_party(request: PartyRequest, user: dict = Depends(require_permission("master_party"))):
     party = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    # S-KPI2: security_deposit_amount when flag ON
+    from feature_flags import flag_enabled
+    if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
+        party["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
     await db.parties.insert_one(party)
     await create_audit_log(user["company_id"], "party", party["id"], "create", user["id"], user["name"], after_data=party)
     return {"message": "Party created", "party": serialize_doc(party)}
