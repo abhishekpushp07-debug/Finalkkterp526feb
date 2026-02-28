@@ -131,7 +131,7 @@ async def get_kpi_pack(
         py_match = {"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
 
         bl_grp, ex_grp, py_grp = await asyncio.gather(
-            db.bills.aggregate([{"$match": bl_match}, {"$group": {"_id": "$site_id", "t": {"$sum": "$total_amount"}}}]).to_list(200),
+            db.bills.aggregate([{"$match": bl_match}, {"$group": {"_id": "$site_id", "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(200),
             db.expenses.aggregate([{"$match": ex_match}, {"$group": {"_id": "$site_id", "t": {"$sum": "$amount"}}}]).to_list(200),
             db.payments.aggregate([{"$match": py_match}, {"$group": {"_id": "$site_id", "t": {"$sum": "$amount"}}}]).to_list(200),
         )
