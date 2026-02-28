@@ -1,0 +1,9 @@
+CS8_S6_FLAGS_OFF.txt
+
+Flag state from feature_flags.py:
+FF_DASH_INSIGHTS_V1_REALDATA_O2: DISABLED
+Description: Insights v1 real data compute: operational_kpis section. 9 KPIs (#22-30). Rollback=disable flag.
+Date: 2026-02-28
+
+Default OFF confirmed: flag state = DISABLED
+Behavior: insights_v1 ON + O2 OFF → operational_kpis placeholders (0 extra DB)
