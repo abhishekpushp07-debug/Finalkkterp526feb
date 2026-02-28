@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 from deps import db
 from feature_flags import flag_enabled
-from auth import get_current_user, require_permission, create_audit_log
+from deps import get_current_user, require_permission, create_audit_log
 
 router = APIRouter(prefix="/api/sites", tags=["site_lifecycle"])
 
