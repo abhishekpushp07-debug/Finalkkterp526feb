@@ -969,7 +969,6 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
                     {"$group": {
                         "_id": "$party_id",
                         "billed": {"$sum": "$grand_total"},
-                        "party_name": {"$first": "$party_name"},
                     }},
                     {"$sort": {"billed": -1}},
                 ],
