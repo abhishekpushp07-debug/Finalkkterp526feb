@@ -1,0 +1,39 @@
+diff --git a/backend/routers/company_insights.py b/backend/routers/company_insights.py
+index 4c93578f..60e5774f 100644
+--- a/backend/routers/company_insights.py
++++ b/backend/routers/company_insights.py
+@@ -853,17 +853,32 @@ async def _build_operational_summary(company_id, company_totals, from_date, to_d
+ 
+ @router.get("/insights_registry_v1")
+ async def insights_registry_v1(user: dict = Depends(get_current_user)):
+-    """Company Insights Registry — pure static JSON, zero DB queries."""
++    """Company Insights Registry v1 — Frozen 41-KPI catalog. Pure static JSON, zero DB queries."""
+     if not flag_enabled("FF_DASH_INSIGHTS_REGISTRY_V1"):
+         return JSONResponse(
+             content={"error": "FF_DASH_INSIGHTS_REGISTRY_V1 is DISABLED", "version": "insights_registry_v1"},
+             headers=_SECURITY_HEADERS,
+         )
++    catalog_hash = _spec_hash(_CATALOG_V1)
+     return JSONResponse(
+         content={
+             "version": "v1",
+             "base_spec": _BASE_SPEC,
+-            "hashes": {"base_spec_sha256": _spec_hash(_BASE_SPEC), "change_policy_sha256": _spec_hash(_CHANGE_POLICY)},
++            "catalog_v1": _CATALOG_V1,
++            "catalog_stats": {
++                "total_kpis": len(_CATALOG_V1),
++                "ids": [k["id"] for k in _CATALOG_V1],
++                "tabs": sorted(set(k["tab"] for k in _CATALOG_V1)),
++                "sections": sorted(set(k["section"] for k in _CATALOG_V1)),
++                "compute_sources": sorted(set(k["compute_source"] for k in _CATALOG_V1)),
++                "by_tab": {t: sum(1 for k in _CATALOG_V1 if k["tab"] == t) for t in ["financial", "operational", "adhoc"]},
++                "by_section": {s["key"]: sum(1 for k in _CATALOG_V1 if k["section"] == s["key"]) for s in _BASE_SPEC["sections"]},
++            },
++            "hashes": {
++                "base_spec_sha256": _spec_hash(_BASE_SPEC),
++                "catalog_v1_sha256": catalog_hash,
++                "change_policy_sha256": _spec_hash(_CHANGE_POLICY),
++            },
+             "change_policy": _CHANGE_POLICY,
+             "meta": {"db_queries": 0, "computed_at": datetime.now(timezone.utc).isoformat()},
+         },
