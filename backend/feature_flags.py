@@ -78,6 +78,7 @@ FLAG_REGISTRY: dict = {
     # ── Company Insights (Feb 2026) ──────────────────────────────────────────
     "FF_DASH_INSIGHTS_V1":               ("DISABLED", "Company Insights v1: GET /api/dashboard/company-insights/insights_v1. Born-versioned KPI module. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_INSIGHTS_REGISTRY_V1":      ("DISABLED", "Company Insights Registry v1: GET /api/dashboard/company-insights/insights_registry_v1. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_INSIGHTS_V1_REALDATA_S1":   ("DISABLED", "Insights v1 real data compute: financial_summary section only. Wraps compute_partb_site_table(). Rollback=disable flag.", "2026-02-28"),
 
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
