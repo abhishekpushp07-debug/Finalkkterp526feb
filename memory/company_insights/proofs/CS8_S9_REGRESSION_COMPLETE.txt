@@ -1,0 +1,61 @@
+CS8_S9_REGRESSION_COMPLETE.txt — Full Regression Pack Summary
+
+════════════════════════════════════════════════════════
+CS8-S9: Company Insights Regression Pack + Freeze
+Date: 2026-02-28
+Company: 0001 (primary), 0002 (cross-tenant)
+════════════════════════════════════════════════════════
+
+TEST MATRIX (8/8 PASS):
+
+T1: All Flags OFF                    → PASS
+  Both endpoints return disabled error. 0 DB queries. No crash.
+
+T2: Registry Only ON                 → PASS
+  41 catalog items. 0 DB queries. All insights placeholders (null).
+
+T3: All Flags ON (Full Data)         → PASS
+  41 KPIs, 36 non-null, 5 null (4 schema-pending + 1 data-dependent).
+  34 DB queries, 37.8ms internal, 204ms wall.
+
+T4: Selective Flag Combinations      → PASS
+  S1 OFF: financial_summary=placeholder, rest=ready.
+  O1+O2 OFF: operational sections=placeholder, rest=ready. DBQ=20.
+  A1+A2 OFF: adhoc sections=placeholder, rest=ready. DBQ=29.
+
+T5: Cross-Tenant Isolation           → PASS
+  Company 0001 vs 0002: 27 different values, 0 data leakage.
+
+T6: Performance/Latency              → PASS
+  5 runs avg: 16.6ms internal, 155.6ms wall, 34 DBQ consistent.
+  P95: 23ms. Registry: 0 DBQ all runs.
+
+T7: Error Handling                   → PASS
+  No auth→401, invalid token→401, missing params→defaults (no 500),
+  wrong method→405. No stack traces or internal details exposed.
+
+T8: Flag Reset + Freeze              → PASS
+  All 8 flags DISABLED → clean disabled response. GATE G3 passed.
+  Flags restored to ENABLED post-test.
+
+ACCEPTANCE GATES:
+  G1 (Correctness):    PASS — All 41 KPIs return correct data
+  G2 (Isolation):      PASS — Cross-tenant data isolation verified
+  G3 (Flag Reset):     PASS — All flags reset/restore works cleanly
+  G4 (Performance):    PASS — <200ms internal, <=50 DBQ budget
+  G5 (Security):       PASS — Auth required, no data leakage
+  G6 (Resilience):     PASS — No 500 errors in any scenario
+
+VERDICT: FEATURE FROZEN. CS8-S9 COMPLETE.
+
+Proof artifacts generated:
+  CS8_S9_T1_FLAGS_OFF.txt
+  CS8_S9_T2_REGISTRY_ONLY.txt
+  CS8_S9_T3_ALL_FLAGS_ON.txt
+  CS8_S9_T3_FULL_RESPONSE.json
+  CS8_S9_T4_SELECTIVE_FLAGS.txt
+  CS8_S9_T5_CROSS_TENANT.txt
+  CS8_S9_T6_PERFORMANCE.txt
+  CS8_S9_T7_ERROR_HANDLING.txt
+  CS8_S9_T8_FLAG_RESET_FREEZE.txt
+  CS8_S9_REGRESSION_COMPLETE.txt (this file)
