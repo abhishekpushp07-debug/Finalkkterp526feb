@@ -11,10 +11,11 @@ Build an ERP application following ultra-detailed, proof-only "MASTER PROMPTS" u
 
 ## Completed Features
 
-### Company Insights Dashboard (Feb 2026) — FROZEN
+### Company Insights Dashboard (Feb 2026) — LIVE (Full Rollout)
 - 41 KPIs across 3 tabs (Financial, Operational, Ad-Hoc)
-- All flags DISABLED (frozen state)
+- All 9 flags ENABLED — real data live
 - S-KPI3 backfill, S-KPI4 compute logic, S-KPI5 regression — all PASS
+- Dashboard button added for easy access
 
 ### Site Lifecycle V1 — Stage 1 (Feb 2026) — AWAITING USER PASS
 - `active`/`inactive`/`archived` status with flag-gated write-blocking
