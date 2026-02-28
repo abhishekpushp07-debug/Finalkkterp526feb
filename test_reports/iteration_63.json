@@ -1,0 +1,102 @@
+{
+  "summary": "Company Insights Dashboard Feature (FE-I1 + FE-I2) Testing Complete. All backend API tests (11/11) and frontend UI tests PASSED. The page displays 21 live KPIs across 3 tabs (Financial 13/13, Operational 8/9, Ad-Hoc 0/3). Backend API /api/dashboard/company-insights/insights_v1 returns correct structure with version, tabs, sections, and meta. UI shows gradient KPI cards with proper icons, LIVE badges for ready sections, and Coming Soon placeholders for future sections.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_company_insights.py",
+    "/app/test_reports/pytest/company_insights_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Backend API correctly returns 6 sections: 3 ready (financial_summary 3 KPIs, financial_kpis 10 KPIs, operational_summary 8 KPIs) and 3 placeholder sections",
+    "Frontend CompanyInsightsPage.js correctly implements all data-testid attributes for tabs, sections, and KPI cards",
+    "Feature flags (FF_DASH_INSIGHTS_V1, REALDATA_S1, S2, O1) all enabled and working",
+    "Dashboard KPI card (data-testid='kpi-company-insights') correctly navigates to /company-insights",
+    "Back button (data-testid='insights-back-btn') correctly navigates to /dashboard",
+    "Tab switching (Financial, Operational, Ad-Hoc) works correctly with proper section visibility"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_company_insights.py"
+  ],
+  "success_rate": {
+    "backend": "100% (11/11 tests passed)",
+    "frontend": "100% (all UI flows verified)"
+  },
+  "test_credentials": {
+    "company_code": "0001",
+    "phone": "9000000001",
+    "company_name": "GOLDEN_A"
+  },
+  "seed_data_creation": "None - used existing golden dataset",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Company Insights feature fully functional. 21 of 41 KPIs are live (shown in header). Financial tab shows 13 KPIs (3 summary + 10 details), Operational tab shows 8 live KPIs + 1 placeholder section, Ad-Hoc tab shows 2 placeholder sections. All feature flags enabled.",
+  "features_verified": {
+    "FE_I1_login_and_dashboard": {
+      "test": "Login with company_code=0001, phone=9000000001 and verify dashboard loads",
+      "result": "PASSED",
+      "details": "Successfully logged in, redirected to /dashboard with KPI cards visible"
+    },
+    "FE_I2_company_insights_kpi_card": {
+      "test": "Dashboard has Company Insights KPI card (data-testid='kpi-company-insights') that navigates to /company-insights",
+      "result": "PASSED",
+      "details": "Card shows '41' with '3-Tab · 41 KPIs' badge, clicks navigate to /company-insights"
+    },
+    "FE_I3_company_insights_page_loads": {
+      "test": "Company Insights page (data-testid='company-insights-page') loads with header showing 'Company Insights' title",
+      "result": "PASSED",
+      "details": "Page loads with header '21 of 41 KPIs live - 25.8ms'"
+    },
+    "FE_I4_financial_tab_default": {
+      "test": "Financial tab (data-testid='tab-financial') is active by default and shows 13/13 KPIs",
+      "result": "PASSED",
+      "details": "Financial tab active, shows 13 KPIs: 3 in Financial Summary + 10 in Financial KPIs"
+    },
+    "FE_I5_financial_summary_section": {
+      "test": "Financial Summary section (data-testid='insight-section-financial_summary') shows 3 live KPI cards with LIVE badge",
+      "result": "PASSED",
+      "details": "Shows: Total Revenue ₹0, Total Expenditure ₹1,65,647, Net Position -₹1,65,647"
+    },
+    "FE_I6_financial_kpis_section": {
+      "test": "Financial KPIs section (data-testid='insight-section-financial_kpis') shows 10 live KPI cards with LIVE badge",
+      "result": "PASSED",
+      "details": "Shows: Outstanding Payables ₹1,06,884, Outstanding Receivables ₹88,484, Cash In Hand ₹0, Total Bills 9, Total Payments 4, Avg Bill Value ₹9,832, Collection Efficiency 0%, Cost Ratio 0%, Transfer Net Effect ₹0, Other Cost Total ₹77,163"
+    },
+    "FE_I7_operational_tab": {
+      "test": "Clicking Operational tab (data-testid='tab-operational') switches view to show Operational Summary (8 live KPIs) and Operational KPIs (Coming Soon placeholder)",
+      "result": "PASSED",
+      "details": "Operational Summary shows: Active Sites 3, Inactive Sites 0, Total Parties 519, Total Challans 5, Pending Challans 3, Unchecked Bills 9, Unchecked Expenses 14, Last Activity Days 6. Operational KPIs shows 'This section is under development' placeholder."
+    },
+    "FE_I8_adhoc_tab": {
+      "test": "Clicking Ad-Hoc tab (data-testid='tab-adhoc') shows both sections with 'Coming Soon' placeholders",
+      "result": "PASSED",
+      "details": "Ad-Hoc Insights and Ad-Hoc KPIs both show 'COMING SOON' badge and 'This section is under development' message"
+    },
+    "FE_I9_back_button": {
+      "test": "Back button (data-testid='insights-back-btn') navigates back to dashboard",
+      "result": "PASSED",
+      "details": "Click on back button navigates to /dashboard with all KPI cards visible"
+    },
+    "BE_I10_api_endpoint": {
+      "test": "Backend API GET /api/dashboard/company-insights/insights_v1 returns version, tabs, sections with 21 live KPIs",
+      "result": "PASSED",
+      "details": "API returns 200 with version='v1', 3 tabs, 6 sections (3 ready + 3 placeholder), 21 live KPIs, meta with perf_ms, db_queries, computed_at"
+    }
+  },
+  "api_response_structure": {
+    "version": "v1",
+    "tabs": ["financial", "operational", "adhoc"],
+    "sections_ready": ["financial_summary (3 KPIs)", "financial_kpis (10 KPIs)", "operational_summary (8 KPIs)"],
+    "sections_placeholder": ["operational_kpis (1 KPI)", "adhoc_summary (2 KPIs)", "adhoc_kpis (1 KPI)"],
+    "total_live_kpis": 21,
+    "total_kpis": 41,
+    "feature_flags_enabled": ["FF_DASH_INSIGHTS_V1", "FF_DASH_INSIGHTS_V1_REALDATA_S1", "FF_DASH_INSIGHTS_V1_REALDATA_S2", "FF_DASH_INSIGHTS_V1_REALDATA_O1"]
+  }
+}
