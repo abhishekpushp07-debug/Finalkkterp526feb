@@ -1,0 +1,102 @@
+{
+  "test": "T3",
+  "description": "All insight flags + schema flag ON",
+  "company": "0001 (GOLDEN_A)",
+  "total_kpis": 41,
+  "real_kpis": 40,
+  "null_kpis": [
+    "avg_payment_days"
+  ],
+  "null_reason": "avg_payment_days: no payment-to-bill date pairs to compute average",
+  "schema_kpis": {
+    "retention_money": {
+      "value": 250.0,
+      "unit": "INR",
+      "meta": {
+        "source": "bills_aggregate",
+        "db_queries": 1
+      }
+    },
+    "security_deposit": {
+      "value": 15000.0,
+      "unit": "INR",
+      "meta": {
+        "source": "parties_aggregate",
+        "db_queries": 1
+      }
+    },
+    "overdue_bills_count": {
+      "value": 5,
+      "unit": "count",
+      "meta": {
+        "source": "bills_overdue_facet",
+        "db_queries": 1
+      }
+    },
+    "overdue_amount": {
+      "value": 88484,
+      "unit": "INR",
+      "meta": {
+        "source": "bills_overdue_facet",
+        "db_queries": 0,
+        "note": "shared with #35"
+      }
+    }
+  },
+  "db_queries": 37,
+  "perf_ms": 16.2,
+  "flags": {
+    "FF_DASH_INSIGHTS_V1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_S1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_S2": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_O1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_O2": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_A1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_A2": true,
+    "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": true
+  },
+  "all_kpis": {
+    "total_revenue": 0.0,
+    "total_expenditure": 173646.5,
+    "net_position": -173646.5,
+    "outstanding_payables": 114884.0,
+    "outstanding_receivables": 96484.0,
+    "cash_in_hand": 0,
+    "total_bills_count": 12,
+    "total_payments_count": 4,
+    "avg_bill_value": 8040.33,
+    "collection_efficiency_pct": 0.0,
+    "cost_ratio_pct": 0.0,
+    "transfer_net_effect": 0.0,
+    "other_cost_total": 77162.5,
+    "active_sites": 3,
+    "inactive_sites": 0,
+    "total_parties": 520,
+    "total_challans": 5,
+    "pending_challans": 3,
+    "unchecked_bills": 12,
+    "unchecked_expenses": 14,
+    "last_activity_days": 0,
+    "avg_payment_days": null,
+    "bills_per_month_avg": 1.1,
+    "payments_per_month_avg": 0.4,
+    "expenses_per_month_avg": 15643.83,
+    "top_party_outstanding": 8000.0,
+    "top_site_expenditure": 104604.0,
+    "stock_items_count": 4,
+    "low_stock_alerts": 0,
+    "challan_conversion_rate": 40.0,
+    "retention_money": 250.0,
+    "bg_amount": 0.0,
+    "advance_balance": 60000,
+    "security_deposit": 15000.0,
+    "overdue_bills_count": 5,
+    "interest_accrued": 0.0,
+    "overdue_amount": 88484,
+    "cash_burn_rate": 15643.83,
+    "highest_expense_category": "Diesel/Fuel",
+    "expense_category_count": 12,
+    "month_on_month_change": -44.25
+  },
+  "verdict": "PASS"
+}
