@@ -15,46 +15,37 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 | CS8-S5 | Catalog Freeze — 41-KPI Registry v1 | 2026-02-28 | FROZEN |
 | FE-R0 | Rollback: flags OFF, route/nav removed | 2026-02-28 | FROZEN |
 | FE-I1 | UI Shell: tabs + grid + metallic icons | 2026-02-28 | FROZEN |
-| FE-I1.1 | Icon Policy: summary=metallic, KPI=abstract | 2026-02-28 | FROZEN |
+| FE-I1.1 | Icon Policy: summary=metallic SVG, KPI=abstract | 2026-02-28 | FROZEN |
+| FE-I1.2 | Metallic Credit Card surface for summary cards | 2026-02-28 | PENDING REVIEW |
+
+## FE-I1.2 Details
+- Summary section cards (16 total) now render as metallic credit card surfaces
+- 6 metal palettes: gold, rose_gold, matte_black, silver, chrome_blue, emerald
+- Features: brushed gradient, chip element, embossed text, hover sweep animation
+- KPI section cards (25 total) unchanged: pastel gradient + abstract icons
+- Zero API calls, zero new deps, zero backend changes
+- Entry: ?insights=1 on /dashboard (unchanged)
 
 ## Architecture
 ```
 /app
-├── backend/
-│   ├── feature_flags.py          # ALL flags DISABLED by default
-│   └── routers/
-│       ├── dashboard_widgets.py  # Current Status (v1, v2)
-│       ├── company_report_v1.py  # S10A KPIs (dual-logic via flag)
-│       └── company_insights.py   # Company Insights v1 + Registry v1
+├── backend/ (unchanged)
+│   └── routers/company_insights.py (CS8-S5 catalog frozen)
 ├── frontend/
-│   └── src/
-│       ├── pages/
-│       │   ├── DashboardPage.js       # ?insights=1 → shell (no new route)
-│       │   ├── CompanyInsightsPage.js  # UI Shell: 41 cards, 3 tabs, 0 API calls
-│       │   └── CompanyReportPage.js    # Current Status UI
+│   └── src/pages/
+│       ├── DashboardPage.js      (?insights=1 gating)
+│       └── CompanyInsightsPage.js (metallic cards + abstract icons)
 └── memory/
-    ├── company_insights/              # Backend artifacts (CS8-S5)
-    └── company_insights_frontend/     # Frontend artifacts (FE-R0, FE-I1, FE-I1.1)
+    ├── company_insights/          (backend artifacts)
+    └── company_insights_frontend/ (FE artifacts + proofs)
 ```
 
-## Stage Discipline
-- One stage per delivery
-- Flags default OFF (enable only after proof + approval)
-- No scope expansion without prior PASS gate
-- Proofs in /app/memory only
-
-## Next Stage: FE-I2
-- Hook UI shell to insights_v1 API (progressive data wiring)
-- Still flags OFF by default
-- Separate delivery
-
-## Future Tasks
-- FE-I3: KPI Detail Modal (formula breakdowns on click)
-- CS8-S6: Backend — Implement operational_kpis (9 KPIs: #22-30)
-- CS8-S7: Backend — Implement adhoc KPIs (#31-41)
-- Data inconsistency fix (kpi.py vs dashboard_widgets.py)
-- CEO Performance Dashboard
+## Next Stages
+- FE-I2: Hook UI to insights_v1 API (data wiring)
+- CS8-S6: Backend operational_kpis (#22-30)
+- CS8-S7: Backend adhoc KPIs (#31-41)
+- FE-I3: KPI Detail Modal
 
 ## Known Issues
-- Data inconsistency: kpi.py (total_amount) vs dashboard_widgets.py (grand_total) — DEFERRED
-- lucide-react + react-window crash — workaround in place (Safe Mode)
+- Data inconsistency: kpi.py vs dashboard_widgets.py — DEFERRED
+- lucide-react + react-window crash — DEFERRED
