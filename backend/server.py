@@ -323,6 +323,7 @@ async def update_project(project_id: str, request: ProjectRequest, user: dict = 
 
 @api_router.get("/sites")
 async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, include_inactive: bool = False, include_archived: bool = False, user: dict = Depends(get_current_user)):
+    from feature_flags import flag_enabled
     query = {"company_id": user["company_id"]}
     if project_id: query["project_id"] = project_id
     if status:
