@@ -1,5 +1,5 @@
 {
-  "backend_base_url": "https://erp-stability-check.preview.emergentagent.com",
+  "backend_base_url": "https://erp-company-metrics.preview.emergentagent.com",
   "test_company_code": "5524",
   "test_phone": "7004186276",
   "site_id_used": "43d5fc82-fb94-4875-82f9-84c48405d02a",

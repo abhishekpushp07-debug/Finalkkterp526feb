@@ -15,7 +15,7 @@ Using data from exhaustive test:
 """
 import requests, json, sys
 
-API = "https://erp-stability-check.preview.emergentagent.com"
+API = "https://erp-company-metrics.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

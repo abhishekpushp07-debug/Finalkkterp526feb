@@ -1,58 +1,54 @@
 <analysis>**original_problem_statement:**
 The user's primary goal is to achieve Instagram-grade performance and stability for their ERP application by following a series of ultra-detailed, proof-only MASTER PROMPTS.
 
-The core project is building a Company Insights dashboard. The development follows a strict, stage-based process for both backend (CS8-S*) and frontend (FE-I*) milestones. After completing the backend data implementation for all 41 KPIs and wiring the frontend, the current goal is to perform a full regression test and freeze the feature.
+The project involves building a Company Insights dashboard. Development follows a strict, stage-based process for both backend (CS*) and frontend (FE*) milestones. After completing backend data implementation and UI wiring, the project is now focused on adding functionality for 4 previously schema-pending KPIs.
 
 **PRODUCT REQUIREMENTS:**
 *   **P5 - Growth & Reporting:**
-    *   **CS8: Company Insights KPI Card:** Build a new, versioned, and safely-evolving dashboard module with 41 KPIs.
-        *   Backend: All 41 KPIs are now implemented in  (37 with real data, 4 as schema-pending placeholders), gated by granular feature flags. The API contract is frozen in .
-        *   Frontend: The UI is fully wired to the backend, rendering live data and respecting all feature flags.
-    *   **S10A: Company Report v1:** Ensure the existing 45 KPIs have rock-solid, documented logic. (This is complete and feature-flagged).
+    *   **CS8: Company Insights KPI Card:** Build a versioned dashboard module with 41 KPIs. The UI and backend data endpoints are complete and regression-tested. The feature is currently  with all flags .
+    *   **FE-I3: KPI Detail Modal:** Implement a modal that opens on KPI card click to show detailed information. This is now fully implemented across three sub-stages (Shell, Content, Breakdown).
+    *   **S-KPI*: Schema & Logic for Pending KPIs:** A multi-stage task to add schema, backfill data, and implement the computation logic for the 4 remaining KPIs. Stages S-KPI1 (Spec), S-KPI2 (Write-path), and S-KPI3 (Backfill) are now complete.
 
 **User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, agla task start kar raha hoon.
 
 **what currently exists?**
 The application is a full-stack ERP with a React frontend and FastAPI backend.
--   **Backend:** The  endpoint is now functionally complete, serving data for all 41 KPIs across four sections, each gated by its own feature flag (, , , , , ). The data logic for 37 KPIs is implemented, while 4 are correctly returning  as their database schema is pending. The  endpoint serves as a frozen, read-only catalog. Two long-standing bugs related to data consistency and UI crashes have been resolved.
--   **Frontend:** The  is fully integrated with the backend. It fetches and displays live data from the  and  endpoints, shows loading skeletons, handles API errors gracefully, and respects all feature flags. The metallic card styling has been refined, and a minor UI tweak was made to apply a similar metallic style to the Create Company card on the  page.
+-   **Backend:** All preparatory work for the 4 pending KPIs is complete.
+    -   **Schema Spec (S-KPI1):** A specification for adding ,  (to parties), and populating  (on bills) has been created.
+    -   **Write-Path (S-KPI2):** The / endpoints for bills and parties have been updated to handle these new fields under feature flags (, , ). These flags are currently .
+    -   **Data Backfill (S-KPI3):** A flag-gated admin endpoint () was created and used to populate the new fields for all existing documents. The data is now consistent. The backfill flag () is .
+-   **Frontend:** The Company Insights page now features a fully functional KPI detail modal.
+    -   The modal opens on card click, closes correctly (X, backdrop, ESC), and is styled to match the app theme.
+    -   It correctly populates all content (value, definition, formula, data source, filters) from existing API responses without making extra network calls.
+    -   It includes a Breakdown panel (showing coming soon for most KPIs) and has an enhanced UX for null/schema-pending values.
 
 **Last working item**:
-- Last item agent was working: The agent was executing the  master prompt. This is a verification-only stage to prove the stability, correctness, and performance of the entire Company Insights feature before it is frozen. The agent was systematically running through a matrix of 8 tests (T1-T8).
-- Status: IN PROGRESS
+- Last item agent was working: **S-KPI3 — Backfill existing docs for new KPI schema fields**. The agent created a new admin endpoint, tested it in  mode, then executed the  mode to populate , , and  for all existing bill and party documents.
+- Status: USER VERIFICATION PENDING
 - Agent Testing Done: Y
-- Which testing method agent to use? manual testing by curl and screenshot tool. The user's prompt requires generating specific proof artifacts for each of the 8 test cases.
+- Which testing method agent to use? N/A (Task is complete)
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - All previously known issues have been resolved.
+- None.
 
 **In progress Task List**:
-  - Task 1:  Complete CS8-S9 Regression Testing (P0)
-
- Task Detail:
-  - Task 1: 
-     - Where to resume: The agent has successfully completed tests **T1** (All Flags OFF) and **T2** (Registry Only ON). The next step is to continue from test **T3** (All Flags ON), and then proceed with T4, T5, T6, T7, and T8 as defined in the master prompt.
-     - What will be achieved with this? This will provide comprehensive proof that the Company Insights feature is stable, performant, secure, and correct under various conditions (flag states, tenant switching, API failures). Successful completion will lead to the feature being FROZEN.
-     - Status:  IN PROGRESS
-     - Should Test frontend/backend/both after fix? Both
-     - Blocked on something: No
+- None.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P1: FE-I3 — KPI Detail Modal:** After the CS8-S9 regression freeze, the next logical frontend task is to build a modal that appears when a user clicks on a KPI card, showing more detailed information or charts.
+    - **P0: S-KPI4 — KPI Compute Logic Update:** The user has not provided the prompt for this yet, but it is the immediate next step. This task will involve modifying  to implement the calculation logic for the 4 pending KPIs (, , , ) using the newly populated database fields.
 - **Future Tasks:**
-    - **P2:** Implement the backend schema for the 4 schema-pending KPIs (, , , ).
-    - **LAST PRIORITY:** Build the CEO Performance Dashboard.
+    - **P1:** CEO Performance Dashboard.
 
 **Completed work in this session**
-- **CS8-S6: Operational KPIs (Real Data):** Implemented backend logic for 9 KPIs (#22–30) under a new flag (). Passed all 7 acceptance gates.
-- **CS8-S7: Adhoc Summary (Real Data):** Implemented backend logic for 5 KPIs (#31–35) under a new flag (). Passed all 7 acceptance gates.
-- **CS8-S8: Adhoc KPIs (Real Data):** Implemented backend logic for the final 6 KPIs (#36–41) under a new flag (), completing the data implementation for . Passed all 7 gates.
-- **FE-I2: Hook UI to Backend:** Fully connected the  UI to the backend, implemented loading/error states, and refined the metallic card color policy as requested.
-- **Bug Fix 1 (Data Inconsistency):** Resolved data mismatch between  and  by standardizing on the  field in .
-- **Bug Fix 2 (UI Crash):** Fixed a crash in a table component by changing the  import from  to the correct export  in .
-- **UI Tweak:** Updated the Create Company card on the login/signup page () to use a metallic rose gold theme.
+- **CS8-S9 Regression Pack + Freeze:** Completed a full regression test (T1-T8) of the Company Insights feature, generated all proof artifacts, and set all related feature flags to  as per governance rules.
+- **FE-I3.1: KPI Detail Modal Shell:** Implemented the modal UI, open/close interactions, and structure.
+- **FE-I3.2: KPI Detail Modal Real Content:** Populated the modal with live data from the  and  endpoints.
+- **FE-I3.3: KPI Detail Modal Breakdown Panel:** Added a breakdown section and improved UX for null/schema-pending KPIs.
+- **S-KPI1: Schema Additions Spec:** Created markdown documents defining the schema and migration plan for the 4 pending KPIs.
+- **S-KPI2: Write-path Support:** Updated backend create/update endpoints for bills and parties to persist the new fields, gated by feature flags.
+- **S-KPI3: Backfill Existing Docs:** Created an idempotent admin endpoint and successfully backfilled the new schema fields for all existing documents.
 
 **Earlier issues found/mentioned but not fixed**
    - None.
@@ -64,69 +60,64 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 
 
 **Key Technical Concepts**
-- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of specific proof artifacts.
-- **Stage-based Delivery:** Work is broken into discrete, frozen stages (CS8-S*, FE-I*).
-- **Feature Flag Discipline:** All new functionality is gated by flags, which are OFF by default.
-- **Spec-Driven Development:** Backend logic and frontend UI adhere to a locked Formula Book and design constraints.
+- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of proof artifacts for every stage.
+- **Stage-based Delivery:** Work is broken into discrete, frozen stages (CS*, FE*, S-KPI*).
+- **Feature Flag Discipline:** All new functionality is gated by flags, which are  by default. The agent now correctly resets flags to  after testing.
+- **Idempotent Admin Scripts:** Maintenance tasks like data backfills are implemented as safe, resumable, and tenant-aware admin endpoints.
 
 **key DB schema**
-  - No changes have been made to the database schema.
+- **bills collection:**
+    - :  (YYYY-MM-DD) - Now populated for all documents.
+    - :  - Now exists on all documents, defaulted to 0.0.
+- **parties collection:**
+    - :  - Now exists on all documents, defaulted to 0.0.
 
 **changes in tech stack**
   - None.
 
 **All files of reference**
-- : The main file for the Company Insights backend logic. All sections are now implemented.
-- : Updated with new flags for each section of the insights page.
-- : The primary frontend file, now fully dynamic.
-- : The parent component that renders the insights page. Logic was updated to fix rendering order.
-- : Modified to fix the data inconsistency bug.
-- : Modified to fix the  crash.
-- : Modified for the Create Company card UI tweak.
-- : The master prompt for the immediate next task.
+- **New Files:**
+    - : Created for the S-KPI3 backfill script.
+- **Updated Files:**
+    - : Updated with flags for S-KPI2 and S-KPI3.
+    - : Updated in S-KPI2 to handle new bill fields.
+    - : Updated in S-KPI2 to handle new party fields and to register the admin router.
+    - : Updated across FE-I3.1, FE-I3.2, and FE-I3.3 to add the KPI detail modal.
+- **Documentation/Proofs:**
+    - All contract, diff, rollback, and proof files for stages CS8-S9, FE-I3.*, and S-KPI* are located in .
 
 **key api endpoints**
 - 
 - 
+-  (New admin endpoint for S-KPI3)
+- ,  (Updated in S-KPI2)
+- ,  (Updated in S-KPI2)
 
 **Critical Info for New Agent**
-- **Your immediate task is CS8-S9.** You must resume and complete the regression testing from test  onwards. This is a **verification-only** stage. Do not change any formulas or application logic outside of a temporary test harness (if needed).
-- **Strictly follow the  master prompt.** It defines the remaining tests (T3-T8) and the required proof artifacts for each.
-- **Generate all proof artifacts.** Create all the  and  files under  as specified.
-- **Reset flags at the end.** A critical acceptance gate (G3) is to prove that all feature flags have been reset to  after the regression tests are complete.
+- **Wait for the user's prompt for **. This is the next task.
+- The database is now fully prepared. Your task will be to modify  to use the newly populated fields (, , ) and finally bring the 4 pending KPIs to life.
+- **Strict Governance is CRITICAL:** Always reset your feature flags to  after testing is complete. The user failed a previous step for not following this rule. **Regression PASS ≠ Production Enable**.
+- **Continue Proof-Only Workflow:** Adhere strictly to the user's master prompts and generate all required proof artifacts for each stage in the  directory.
 
 **documents and test reports created in this job**
--  and 
--  and 
--  and 
-- 
-- 
-- 
-- 
--  (updated with all completed backend stages and bug fixes)
+- Proof artifacts for stages CS8-S9, FE-I3.1, FE-I3.2, FE-I3.3, S-KPI1, S-KPI2, and S-KPI3 are stored under .
+-  has been updated to reflect the completion of these stages.
 
 **Last 10 User Messages and any pending HUMAN messages**
-- The user has been providing  verdicts and the next  for each stage (CS8-S7, CS8-S8).
-- The user requested a fix for two long-standing issues (data inconsistency and UI crash), which the agent successfully investigated and resolved.
-- The user provided the  master prompt.
-- The agent started executing the CS8-S9 tests, completing T1 and T2.
+- The user has been providing sequential s for each stage of development (FE-I3.3, S-KPI1, S-KPI2, S-KPI3). The agent executes one stage, provides proof, and waits for the user's acceptance and the next prompt. The last user message was the prompt for S-KPI3, which the agent has just completed. There are no pending user messages.
 
 **Project Health Check:**
-- **Working:** The entire Company Insights feature is functionally complete and stable. All backend data is being served correctly under feature flags, and the frontend renders it as expected. The core ERP application is healthy.
-- **Broken:** Nothing is currently broken.
-- **Mocked:** The  API correctly returns  for 4 KPIs (, , , ) as their underlying DB schema is pending. This is the expected and correct behavior per the spec.
+- **Working:** The application is stable. The Company Insights feature, including the new KPI detail modal, is functionally complete but  via feature flags. The backend schema and data are now prepared for the final KPI logic implementation.
+- **Broken:** Nothing is broken.
+- **Mocked:** The 4 pending KPIs in the  API response still return . This is the correct and expected state until the next task (S-KPI4) is completed.
 
 **3rd Party Integrations**
-- 
-- 
-- 
-- 
--  (for async MongoDB)
+- No new integrations were added. Existing integrations include , , , , and .
 
 **Testing status**
   - Testing agent used after significant changes: NO
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created: All proof artifacts for stages CS8-S6, CS8-S7, and CS8-S8 have been created in . The agent is currently creating artifacts for CS8-S9.
+  - Test files created: All proof artifacts are stored under . No formal test files (e.g., pytest) were created.
   - Known regressions: None.
 
 **Credentials to test flow:**
@@ -134,4 +125,4 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 -   **Company Code (cross-tenant test):**  / **Phone:** 
 
 **What agent forgot to execute**
-The agent has followed all instructions precisely, including catching and correcting a minor wording issue in a proof artifact as pointed out by the user. Nothing was missed.</analysis>
+- Initially, the agent forgot to reset feature flags to  after the CS8-S9 regression. The user caught this, and the agent corrected it. The agent has followed this critical governance rule correctly in all subsequent stages. Nothing else has been missed.</analysis>
