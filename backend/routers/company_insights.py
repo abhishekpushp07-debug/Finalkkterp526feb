@@ -1126,13 +1126,32 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
     """
     Build 5 adhoc summary KPIs (#31-35).
     CS8-S7: Real data for adhoc_summary section.
-    Schema-gated: KPIs without required fields return null.
+    S-KPI4: #31 retention_money, #34 security_deposit, #35 overdue_bills_count
+            become real when FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1 is ON.
+    Returns (section_dict, extra_dbq, schema_kpi_shared).
     """
     extra_dbq = 0
+    schema_kpi_shared = {}
+    schema_on = flag_enabled("FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1")
 
     # ── KPI #31: retention_money ──────────────────────────────────────────
-    # Schema pending: bills have no retention_amount/retention_percent field.
     retention_money = None
+    ret_meta = {"source": "schema_pending", "db_queries": 0, "note": "bills lack retention_amount field"}
+    if schema_on:
+        try:
+            ret_result = await db.bills.aggregate([
+                {"$match": {
+                    "company_id": company_id,
+                    "bill_date": {"$gte": from_date, "$lte": to_date},
+                    "bill_type": {"$ne": "site_transfer_bill"},
+                }},
+                {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$retention_amount", 0]}}}},
+            ]).to_list(1)
+            extra_dbq += 1
+            retention_money = round(ret_result[0]["total"], 2) if ret_result and ret_result[0].get("total") else 0.0
+            ret_meta = {"source": "bills_aggregate", "db_queries": 1}
+        except Exception:
+            retention_money = None
 
     # ── KPI #32: bg_amount (1 query) ──────────────────────────────────────
     bg_amount = None
@@ -1159,31 +1178,74 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
         advance_balance = None
 
     # ── KPI #34: security_deposit ─────────────────────────────────────────
-    # Schema pending: no security_deposit field on sites/contracts.
     security_deposit = None
+    dep_meta = {"source": "schema_pending", "db_queries": 0, "note": "no security_deposit field on sites"}
+    if schema_on:
+        try:
+            dep_result = await db.parties.aggregate([
+                {"$match": {"company_id": company_id}},
+                {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$security_deposit_amount", 0]}}}},
+            ]).to_list(1)
+            extra_dbq += 1
+            security_deposit = round(dep_result[0]["total"], 2) if dep_result and dep_result[0].get("total") else 0.0
+            dep_meta = {"source": "parties_aggregate", "db_queries": 1}
+        except Exception:
+            security_deposit = None
 
-    # ── KPI #35: overdue_bills_count ──────────────────────────────────────
-    # Schema pending: bills have no due_date field. Per spec: placeholder until feature.
+    # ── KPI #35 + #37 shared: overdue $facet ──────────────────────────────
     overdue_bills_count = None
+    overdue_meta = {"source": "schema_pending", "db_queries": 0, "note": "bills lack due_date field"}
+    if schema_on:
+        try:
+            as_of = to_date
+            overdue_result = await db.bills.aggregate([
+                {"$match": {
+                    "company_id": company_id,
+                    "bill_type": {"$ne": "site_transfer_bill"},
+                    "due_date": {"$exists": True, "$nin": [None, ""], "$lt": as_of},
+                }},
+                {"$addFields": {
+                    "_outstanding": {"$subtract": [
+                        {"$ifNull": ["$grand_total", 0]},
+                        {"$ifNull": ["$paid_amount", 0]},
+                    ]},
+                }},
+                {"$match": {"_outstanding": {"$gt": 0}}},
+                {"$facet": {
+                    "count_result": [{"$count": "n"}],
+                    "sum_result": [{"$group": {"_id": None, "amount": {"$sum": "$_outstanding"}}}],
+                }},
+            ]).to_list(1)
+            extra_dbq += 1
+
+            if overdue_result:
+                cnt = overdue_result[0].get("count_result", [])
+                sums = overdue_result[0].get("sum_result", [])
+                overdue_bills_count = cnt[0]["n"] if cnt else 0
+                overdue_amount_val = round(sums[0]["amount"], 2) if sums else 0.0
+            else:
+                overdue_bills_count = 0
+                overdue_amount_val = 0.0
+            schema_kpi_shared["overdue_amount"] = overdue_amount_val
+            overdue_meta = {"source": "bills_overdue_facet", "db_queries": 1}
+        except Exception:
+            overdue_bills_count = None
 
     # ── Build section ─────────────────────────────────────────────────────
     kpis = [
-        {"kpi_key": "retention_money", "value": retention_money, "unit": "INR",
-         "meta": {"source": "schema_pending", "db_queries": 0, "note": "bills lack retention_amount field"}},
+        {"kpi_key": "retention_money", "value": retention_money, "unit": "INR", "meta": ret_meta},
         {"kpi_key": "bg_amount", "value": bg_amount, "unit": "INR",
          "meta": {"source": "bg_expenses_aggregate", "db_queries": 1}},
         {"kpi_key": "advance_balance", "value": advance_balance, "unit": "INR",
          "meta": {"source": "parties_aggregate", "db_queries": 1}},
-        {"kpi_key": "security_deposit", "value": security_deposit, "unit": "INR",
-         "meta": {"source": "schema_pending", "db_queries": 0, "note": "no security_deposit field on sites"}},
-        {"kpi_key": "overdue_bills_count", "value": overdue_bills_count, "unit": "count",
-         "meta": {"source": "schema_pending", "db_queries": 0, "note": "bills lack due_date field"}},
+        {"kpi_key": "security_deposit", "value": security_deposit, "unit": "INR", "meta": dep_meta},
+        {"kpi_key": "overdue_bills_count", "value": overdue_bills_count, "unit": "count", "meta": overdue_meta},
     ]
 
     return {
         "key": "adhoc_summary", "tab": "adhoc", "title": "Ad-Hoc Insights",
         "status": "ready", "kpis": kpis,
-    }, extra_dbq
+    }, extra_dbq, schema_kpi_shared
 
 
 # ══════════════════════════════════════════════════════════════════════════════
