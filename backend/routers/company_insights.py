@@ -999,13 +999,20 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
         for bp in bills_by_party:
             pid = bp["_id"]
             outstanding = bp["billed"] - paid_map.get(pid, 0)
-            party_outstanding.append((pid, outstanding, bp.get("party_name", "Unknown")))
+            party_outstanding.append((pid, outstanding))
         party_outstanding.sort(key=lambda x: x[1], reverse=True)
 
         if party_outstanding:
             top_party_id = party_outstanding[0][0]
             top_party_outstanding = round(party_outstanding[0][1], 2)
-            top_party_name = party_outstanding[0][2]
+            # Lookup party name
+            if top_party_id:
+                party_doc = await db.parties.find_one(
+                    {"id": top_party_id, "company_id": company_id},
+                    {"_id": 0, "name": 1},
+                )
+                extra_dbq += 1
+                top_party_name = party_doc.get("name", "Unknown") if party_doc else "Unknown"
         else:
             top_party_outstanding = 0.0
 
