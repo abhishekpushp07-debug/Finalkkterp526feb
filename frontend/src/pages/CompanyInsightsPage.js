@@ -547,7 +547,7 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
         letterSpacing: '-0.02em', lineHeight: 1,
         textShadow: m.textShadow,
         fontVariantNumeric: 'tabular-nums',
-      }}>--</p>
+      }}>{displayValue}</p>
 
       {/* Label */}
       <p style={{ fontSize: 10, color: m.text, fontWeight: 600, margin: '0 0 6px', opacity: 0.75, textShadow: m.textShadow }}>{kpi.label}</p>
