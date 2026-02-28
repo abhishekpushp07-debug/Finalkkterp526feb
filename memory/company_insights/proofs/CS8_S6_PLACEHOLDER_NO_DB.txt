@@ -1,0 +1,16 @@
+CS8_S6_PLACEHOLDER_NO_DB.txt
+O2 flag: False
+operational_kpis status: placeholder
+KPI count: 9
+All values None: True
+All source=placeholder: True
+All db_queries=0: True
+Total DB queries (without O2): 22
+Prior sections unchanged:
+  financial_summary: status=ready, kpis=3
+  financial_kpis: status=ready, kpis=10
+  operational_summary: status=ready, kpis=8
+  operational_kpis: status=placeholder, kpis=9
+  adhoc_summary: status=placeholder, kpis=5
+  adhoc_kpis: status=placeholder, kpis=6
+Computed at: 2026-02-28T11:01:20.455379+00:00
