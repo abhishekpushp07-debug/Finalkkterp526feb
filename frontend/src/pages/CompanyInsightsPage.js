@@ -343,12 +343,27 @@ const SECTIONS = {
   ],
 };
 
-// ── KPI CARD (memoized) ──
-const InsightCard = React.memo(({ kpi }) => {
+// ── KPI CARD (memoized) — uses metallic OR abstract icon based on section ──
+const InsightCard = React.memo(({ kpi, isSummarySection }) => {
   const [hov, setHov] = useState(false);
   const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
-  const icon = ICON_REG[kpi.kpi_key] || { Comp: IconATM, metal: 'silver' };
-  const { Comp, metal } = icon;
+
+  // Metallic icon for summary sections, abstract for KPI sections
+  const metallicEntry = ICON_REG_METALLIC[kpi.kpi_key];
+  const abstractEntry = ICON_REG_ABSTRACT[kpi.kpi_key];
+
+  const renderIcon = () => {
+    if (isSummarySection && metallicEntry) {
+      const { Comp, metal } = metallicEntry;
+      return <Comp metal={metal} size={36} />;
+    }
+    if (abstractEntry) {
+      const { AbsComp } = abstractEntry;
+      return <AbsComp color={t.accent} size={32} />;
+    }
+    return <AbsSolidRing color={t.accent} size={32} />;
+  };
+
   return (
     <div
       data-testid={`insight-card-${kpi.kpi_key}`}
