@@ -1,0 +1,25 @@
+CS8-S1 PROOF: G1 — Flags Default OFF
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:32:00Z
+
+CONFIG SOURCE: /app/backend/feature_flags.py
+
+FLAG REGISTRY ENTRIES:
+  "FF_DASH_INSIGHTS_V1":          ("DISABLED", "Company Insights v1...", "2026-02-28")
+  "FF_DASH_INSIGHTS_REGISTRY_V1": ("DISABLED", "Company Insights Registry v1...", "2026-02-28")
+
+RUNTIME EVIDENCE (after restart with default config):
+
+  curl /api/dashboard/company-insights/insights_v1
+  → {"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"}
+
+  curl /api/dashboard/company-insights/insights_registry_v1
+  → {"error": "FF_DASH_INSIGHTS_REGISTRY_V1 is DISABLED", "version": "insights_registry_v1"}
+
+EXISTING DASHBOARD IMPACT:
+  curl /api/dashboard/company-report/summary_v1
+  → version: summary_v1, bill_value: 88484.0, sites: 3
+  → UNCHANGED ✓
+
+RESULT: PASS ✓
+  Both flags default to DISABLED. Existing dashboards unaffected.

@@ -1,0 +1,51 @@
+CS8-S1 PROOF: G3 — Headers & Auth
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:32:00Z
+
+HEADER CAPTURES (from GET requests):
+
+═══ insights_v1 (flag OFF) ═══
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+═══ insights_registry_v1 (flag OFF) ═══
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+═══ insights_v1 (flag ON, temporary test) ═══
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+═══ insights_registry_v1 (flag ON, temporary test) ═══
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+AUTH CHECK (no token):
+  curl /api/dashboard/company-insights/insights_v1
+  → {"detail": "Not authenticated"}
+  → 401 Unauthorized ✓
+
+  curl /api/dashboard/company-insights/insights_registry_v1
+  → {"detail": "Not authenticated"}
+  → 401 Unauthorized ✓
+
+IMPLEMENTATION:
+  Both endpoints use JSONResponse with _SECURITY_HEADERS:
+  _SECURITY_HEADERS = {
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+      "Vary": "Authorization, Cookie, X-Client",
+  }
+  Applied to BOTH enabled and disabled responses.
+
+CROSS-TENANT:
+  - no-store prevents any proxy/CDN caching
+  - JWT-based auth ensures backend returns tenant-specific data only
+  - Skeleton returns no tenant data (all values are null)
+
+RESULT: PASS ✓
+  Headers correct on all responses (enabled + disabled)
+  Auth required on both endpoints (401 without token)

@@ -1,0 +1,41 @@
+CS8-S1 PROOF: G2 — Registry insights_registry_v1 is Zero DB Queries
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:32:00Z
+
+ENDPOINT: GET /api/dashboard/company-insights/insights_registry_v1
+
+CODE ANALYSIS (company_insights.py):
+  The function insights_registry_v1():
+  1. Checks flag → if DISABLED, returns error (no DB call)
+  2. Calls _spec_hash(_BASE_SPEC) → pure in-memory SHA-256
+  3. Calls _spec_hash(_CHANGE_POLICY) → pure in-memory SHA-256
+  4. Returns static dict with meta.db_queries = 0
+
+  ZERO references to:
+  - db (MongoDB client)
+  - any collection
+  - any find/aggregate/insert/update
+  - any async DB operation
+
+  The import list shows: NO 'from deps import db'
+  Only imports: get_current_user, flag_enabled, datetime, time, json, hashlib
+
+RUNTIME EVIDENCE (flag ON, temporary):
+  Response:
+  {
+    "meta": {
+      "db_queries": 0,
+      "computed_at": "2026-02-28T05:31:59.401292+00:00"
+    }
+  }
+
+  meta.db_queries = 0 ← self-reported AND verified by code inspection
+
+ALSO VERIFIED:
+  - No tenant/company/site numbers in response
+  - No DB collection names in response
+  - No formulas text in response
+  - Only UI governance + policy
+
+RESULT: PASS ✓
+  insights_registry_v1: 0 DB queries (code + runtime proof)

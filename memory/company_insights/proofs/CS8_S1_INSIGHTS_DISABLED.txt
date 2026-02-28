@@ -1,0 +1,34 @@
+CS8-S1 PROOF: insights_v1 Disabled Behavior
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:32:00Z
+
+TEST: Call insights_v1 with flag OFF (default)
+
+REQUEST:
+  GET /api/dashboard/company-insights/insights_v1
+  Authorization: Bearer <valid_token>
+
+RESPONSE:
+  HTTP 200
+  Headers: Cache-Control: no-store, no-cache, must-revalidate | Vary: Authorization, Cookie, X-Client
+  Body: {"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"}
+
+TEST: Call insights_registry_v1 with flag OFF
+
+REQUEST:
+  GET /api/dashboard/company-insights/insights_registry_v1
+  Authorization: Bearer <valid_token>
+
+RESPONSE:
+  HTTP 200
+  Headers: Cache-Control: no-store, no-cache, must-revalidate | Vary: Authorization, Cookie, X-Client
+  Body: {"error": "FF_DASH_INSIGHTS_REGISTRY_V1 is DISABLED", "version": "insights_registry_v1"}
+
+BEHAVIOR:
+  - No DB queries executed
+  - No computation performed
+  - Consistent "disabled" response style
+  - Security headers present even when disabled
+  - Existing endpoints completely unaffected
+
+RESULT: PASS ✓
