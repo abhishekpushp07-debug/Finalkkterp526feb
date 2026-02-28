@@ -616,27 +616,30 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
 // ── SECTION BLOCK ──
 const SUMMARY_SECTIONS = new Set(['financial_summary', 'operational_summary', 'adhoc_summary']);
 
-const SectionBlock = React.memo(({ section }) => {
+const SectionBlock = React.memo(({ section, loading }) => {
   const isSummary = SUMMARY_SECTIONS.has(section.key);
+  const cols = isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))';
+  const statusLabel = section.status === 'ready' ? 'LIVE' : section.status === 'placeholder' ? 'COMING SOON' : section.status === 'degraded' ? 'PARTIAL' : section.status === 'shell' ? 'SHELL' : 'COMING SOON';
+  const statusColor = section.status === 'ready' ? '#059669' : section.status === 'degraded' ? '#D97706' : '#64748b';
+  const statusBg = section.status === 'ready' ? 'rgba(5,150,105,0.1)' : section.status === 'degraded' ? 'rgba(245,158,11,0.1)' : 'rgba(100,116,139,0.1)';
+
   return (
   <div style={{ marginBottom: 24 }} data-testid={`insight-section-${section.key}`}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
       <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
         {section.title}
       </p>
-      {section.status === 'shell' && (
-        <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(100,116,139,0.1)', color: '#64748b' }}>SHELL</span>
-      )}
-      {section.status === 'coming_soon' && (
-        <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(245,158,11,0.1)', color: '#D97706' }}>COMING SOON</span>
-      )}
+      <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: statusBg, color: statusColor }}>{statusLabel}</span>
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
-      {section.kpis.map(kpi =>
-        isSummary
-          ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} />
-          : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} />
-      )}
+    <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 14 }}>
+      {loading
+        ? Array.from({ length: section.kpis?.length || 3 }).map((_, i) => <SkeletonCard key={i} isMetal={isSummary} />)
+        : section.kpis.map(kpi =>
+            isSummary
+              ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} />
+              : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} />
+          )
+      }
     </div>
   </div>
   );
