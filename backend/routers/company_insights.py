@@ -848,6 +848,267 @@ async def _build_operational_summary(company_id, company_totals, from_date, to_d
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# CS8-S6: Operational KPIs (9 KPIs #22-30) — 7-8 own queries
+# ══════════════════════════════════════════════════════════════════════════════
+
+async def _build_operational_kpis(company_id, company_totals, from_date, to_date, shared_data=None):
+    """
+    Build 9 operational KPIs (#22-30).
+    CS8-S6: Real data for operational_kpis section.
+    Uses $facet to minimize query count.
+
+    shared_data keys (optional, from prior sections):
+    - bills_count: int (from financial_kpis #7)
+    - payments_count: int (from financial_kpis #8)
+    - total_challans: int (from operational_summary #17)
+    - pending_challans: int (from operational_summary #18)
+    """
+    from datetime import date
+
+    extra_dbq = 0
+    sd = shared_data or {}
+
+    # ── Common: months_in_range for derived KPIs ──────────────────────────
+    try:
+        d_from = date.fromisoformat(from_date)
+        d_to = date.fromisoformat(to_date)
+        months_in_range = max(1, (d_to - d_from).days / 30)
+    except (ValueError, TypeError):
+        months_in_range = 1
+
+    # ── KPI #22: avg_payment_days (1-2 queries) ──────────────────────────
+    avg_payment_days = None
+    try:
+        payments_with_refs = await db.payments.find(
+            {
+                "company_id": company_id,
+                "payment_date": {"$gte": from_date, "$lte": to_date},
+                "bill_references": {"$exists": True, "$ne": []},
+            },
+            {"_id": 0, "payment_date": 1, "bill_references": 1}
+        ).to_list(5000)
+        extra_dbq += 1
+
+        bill_ids = set()
+        for p in payments_with_refs:
+            for ref in p.get("bill_references", []):
+                if isinstance(ref, str) and ref:
+                    bill_ids.add(ref)
+                elif isinstance(ref, dict) and ref.get("bill_id"):
+                    bill_ids.add(ref["bill_id"])
+
+        bills_date_map = {}
+        if bill_ids:
+            bills_docs = await db.bills.find(
+                {"id": {"$in": list(bill_ids)}, "company_id": company_id},
+                {"_id": 0, "id": 1, "bill_date": 1}
+            ).to_list(len(bill_ids))
+            extra_dbq += 1
+            bills_date_map = {b["id"]: b.get("bill_date") for b in bills_docs}
+
+        days_diffs = []
+        for p in payments_with_refs:
+            try:
+                pay_date = date.fromisoformat(p["payment_date"])
+                for ref in p.get("bill_references", []):
+                    bid = ref if isinstance(ref, str) else ref.get("bill_id", "")
+                    bill_date_str = bills_date_map.get(bid)
+                    if bill_date_str:
+                        bill_dt = date.fromisoformat(bill_date_str)
+                        diff = (pay_date - bill_dt).days
+                        if diff >= 0:
+                            days_diffs.append(diff)
+            except (ValueError, TypeError):
+                continue
+
+        avg_payment_days = round(sum(days_diffs) / len(days_diffs), 1) if days_diffs else None
+    except Exception:
+        avg_payment_days = None
+
+    # ── KPI #23: bills_per_month_avg (derived from #7) ────────────────────
+    bills_count = sd.get("bills_count")
+    if bills_count is not None:
+        bills_per_month = round(bills_count / months_in_range, 1)
+    else:
+        bills_per_month = None
+
+    # ── KPI #24: payments_per_month_avg (derived from #8) ─────────────────
+    payments_count = sd.get("payments_count")
+    if payments_count is not None:
+        payments_per_month = round(payments_count / months_in_range, 1)
+    else:
+        payments_per_month = None
+
+    # ── KPI #25: expenses_per_month_avg (derived from Part-B #2) ──────────
+    total_expenditure = round(company_totals.get("total_expense", 0), 2) if company_totals else None
+    if total_expenditure is not None:
+        expenses_per_month = round(total_expenditure / months_in_range, 2)
+    else:
+        expenses_per_month = None
+
+    # ── KPI #26 + #27: shared bills $facet (1 query) ─────────────────────
+    top_party_name = None
+    top_party_id = None
+    top_party_outstanding = None
+    top_site_name = None
+    top_site_id = None
+    top_site_expenditure = None
+
+    try:
+        # Single $facet query for bills grouped by party AND by site
+        bills_facet = await db.bills.aggregate([
+            {"$match": {
+                "company_id": company_id,
+                "bill_type": {"$ne": "site_transfer_bill"},
+                "bill_date": {"$gte": from_date, "$lte": to_date},
+            }},
+            {"$facet": {
+                "by_party": [
+                    {"$group": {
+                        "_id": "$party_id",
+                        "billed": {"$sum": "$grand_total"},
+                        "party_name": {"$first": "$party_name"},
+                    }},
+                    {"$sort": {"billed": -1}},
+                ],
+                "by_site": [
+                    {"$group": {
+                        "_id": "$site_id",
+                        "billed": {"$sum": "$grand_total"},
+                    }},
+                    {"$sort": {"billed": -1}},
+                ],
+            }},
+        ]).to_list(1)
+        extra_dbq += 1
+
+        bills_by_party = bills_facet[0]["by_party"] if bills_facet else []
+        bills_by_site = bills_facet[0]["by_site"] if bills_facet else []
+
+        # ── KPI #26: top_party_outstanding ────────────────────────────────
+        payments_by_party = await db.payments.aggregate([
+            {"$match": {"company_id": company_id, "payment_date": {"$gte": from_date, "$lte": to_date}}},
+            {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}},
+        ]).to_list(1000)
+        extra_dbq += 1
+
+        paid_map = {r["_id"]: r["paid"] for r in payments_by_party}
+        party_outstanding = []
+        for bp in bills_by_party:
+            pid = bp["_id"]
+            outstanding = bp["billed"] - paid_map.get(pid, 0)
+            party_outstanding.append((pid, outstanding, bp.get("party_name", "Unknown")))
+        party_outstanding.sort(key=lambda x: x[1], reverse=True)
+
+        if party_outstanding:
+            top_party_id = party_outstanding[0][0]
+            top_party_outstanding = round(party_outstanding[0][1], 2)
+            top_party_name = party_outstanding[0][2]
+        else:
+            top_party_outstanding = 0.0
+
+        # ── KPI #27: top_site_expenditure ─────────────────────────────────
+        expenses_by_site = await db.expenses.aggregate([
+            {"$match": {"company_id": company_id, "expense_date": {"$gte": from_date, "$lte": to_date}}},
+            {"$group": {"_id": "$site_id", "expenses": {"$sum": "$amount"}}},
+        ]).to_list(1000)
+        extra_dbq += 1
+
+        expense_map = {r["_id"]: r["expenses"] for r in expenses_by_site}
+        site_spend = {}
+        for bs in bills_by_site:
+            sid = bs["_id"]
+            site_spend[sid] = bs["billed"] + expense_map.pop(sid, 0)
+        for sid, exp in expense_map.items():
+            site_spend[sid] = site_spend.get(sid, 0) + exp
+
+        if site_spend:
+            sites_docs = await db.sites.find(
+                {"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}
+            ).to_list(200)
+            extra_dbq += 1
+            sites_name_map = {s["id"]: s.get("name", "Unknown") for s in sites_docs}
+
+            top_site_id = max(site_spend, key=site_spend.get)
+            top_site_expenditure = round(site_spend[top_site_id], 2)
+            top_site_name = sites_name_map.get(top_site_id, "Unknown")
+        else:
+            top_site_expenditure = 0.0
+    except Exception:
+        top_party_outstanding = None
+        top_site_expenditure = None
+
+    # ── KPI #28 + #29: inventory $facet (1 query) ─────────────────────────
+    stock_items_count = None
+    low_stock_alerts = None
+    try:
+        inv_result = await db.inventory_stock.aggregate([
+            {"$match": {"company_id": company_id}},
+            {"$facet": {
+                "distinct_items": [
+                    {"$group": {"_id": "$item_id"}},
+                    {"$count": "total"},
+                ],
+                "low_stock": [
+                    {"$match": {"min_stock": {"$gt": 0}, "$expr": {"$lt": ["$quantity", "$min_stock"]}}},
+                    {"$count": "total"},
+                ],
+            }},
+        ]).to_list(1)
+        extra_dbq += 1
+
+        if inv_result:
+            distinct_data = inv_result[0].get("distinct_items", [])
+            stock_items_count = distinct_data[0]["total"] if distinct_data else 0
+            low_data = inv_result[0].get("low_stock", [])
+            low_stock_alerts = low_data[0]["total"] if low_data else 0
+        else:
+            stock_items_count = 0
+            low_stock_alerts = 0
+    except Exception:
+        stock_items_count = None
+        low_stock_alerts = None
+
+    # ── KPI #30: challan_conversion_rate (derived from #17) ───────────────
+    total_challans = sd.get("total_challans")
+    pending_challans = sd.get("pending_challans")
+    if total_challans is not None and pending_challans is not None:
+        converted = total_challans - pending_challans
+        challan_conversion = round((converted / total_challans) * 100, 2) if total_challans > 0 else 0.0
+    else:
+        challan_conversion = None
+
+    # ── Build section ─────────────────────────────────────────────────────
+    kpis = [
+        {"kpi_key": "avg_payment_days", "value": avg_payment_days, "unit": "days",
+         "meta": {"source": "payments+bills_lookup", "db_queries": 2}},
+        {"kpi_key": "bills_per_month_avg", "value": bills_per_month, "unit": "count",
+         "meta": {"source": "derived_from_#7", "db_queries": 0}},
+        {"kpi_key": "payments_per_month_avg", "value": payments_per_month, "unit": "count",
+         "meta": {"source": "derived_from_#8", "db_queries": 0}},
+        {"kpi_key": "expenses_per_month_avg", "value": expenses_per_month, "unit": "INR",
+         "meta": {"source": "derived_from_partb", "db_queries": 0}},
+        {"kpi_key": "top_party_outstanding", "value": top_party_outstanding, "unit": "INR",
+         "meta": {"source": "bills+payments_aggregate", "db_queries": 2,
+                  "party_name": top_party_name, "party_id": top_party_id}},
+        {"kpi_key": "top_site_expenditure", "value": top_site_expenditure, "unit": "INR",
+         "meta": {"source": "bills+expenses_aggregate", "db_queries": 3,
+                  "site_name": top_site_name, "site_id": top_site_id}},
+        {"kpi_key": "stock_items_count", "value": stock_items_count, "unit": "count",
+         "meta": {"source": "inventory_stock_facet", "db_queries": 1}},
+        {"kpi_key": "low_stock_alerts", "value": low_stock_alerts, "unit": "count",
+         "meta": {"source": "inventory_stock_facet", "db_queries": 0}},
+        {"kpi_key": "challan_conversion_rate", "value": challan_conversion, "unit": "%",
+         "meta": {"source": "derived_from_#17", "db_queries": 0}},
+    ]
+
+    return {
+        "key": "operational_kpis", "tab": "operational", "title": "Operational KPIs",
+        "status": "ready", "kpis": kpis,
+    }, extra_dbq
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # ENDPOINTS
 # ══════════════════════════════════════════════════════════════════════════════
 
