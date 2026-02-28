@@ -51,3 +51,19 @@
 - All operational queries are single aggregates or count_documents
 - No per-site or per-party loops
 - Part-B call shared across all financial + operational sections (called ONCE)
+
+---
+
+## P0 Micro-Notes (User Review — 2026-02-28)
+
+### MN-1: last_activity_days — Timezone Consistency
+- Current impl uses `date.today()` which resolves to **server timezone** (UTC in K8s).
+- Production IST offset = UTC+5:30. Edge case: bill_date "2026-02-28" vs server date "2026-02-27" (UTC) near midnight IST could show +1 day off.
+- **Action when IST-strict mode is needed:** Replace `date.today()` with `datetime.now(ZoneInfo("Asia/Kolkata")).date()`. Gated behind a future flag if timezone policy changes.
+- **Current status:** Acceptable for v1 (server UTC). Contract notes the risk.
+
+### MN-2: inactive_sites — Site Lifecycle Enum Stability
+- Current impl matches `status == "inactive"` from `sites` collection `$group by status`.
+- When Site Lifecycle policy is implemented (active/inactive/archived/closed), the enum values used here **must remain stable** in the registry.
+- **Action:** Any future Site Lifecycle feature must update `_BASE_SPEC.kpi_catalog` entry for `inactive_sites` to document the exact enum set it counts. New statuses (e.g., "archived") require a registry amendment + new proof artifact before inclusion.
+- **Current status:** v1 counts only `"inactive"`. Future enums are out-of-scope until lifecycle feature lands.
