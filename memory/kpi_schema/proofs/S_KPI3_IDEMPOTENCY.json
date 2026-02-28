@@ -1,0 +1,9 @@
+{
+  "stage": "S-KPI3",
+  "test": "IDEMPOTENCY",
+  "runs": [
+    {"company": "Mkt/5524", "2nd_run_total_updates": 0, "verdict": "PASS"},
+    {"company": "GOLDEN_A/0001", "2nd_run_total_updates": 0, "verdict": "PASS"}
+  ],
+  "overall_verdict": "PASS — Second run on both companies = 0 updates"
+}

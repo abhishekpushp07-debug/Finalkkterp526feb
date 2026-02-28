@@ -1,0 +1,15 @@
+{
+  "stage": "S-KPI3",
+  "test": "DRY_RUN",
+  "company": "GOLDEN_A/0001",
+  "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+  "result": {
+    "mode": "dry_run",
+    "bills_due_date_missing": 0,
+    "bills_retention_amount_missing": 0,
+    "parties_security_deposit_missing": 0,
+    "total_updates": 0,
+    "errors": []
+  },
+  "verdict": "PASS — All fields already populated by golden seed"
+}

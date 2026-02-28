@@ -1,0 +1,11 @@
+{
+  "stage": "S-KPI3",
+  "test": "TENANT_ISOLATION",
+  "company_0002": {
+    "id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "bills": 0,
+    "parties": 0,
+    "touched_by_backfill": false
+  },
+  "verdict": "PASS — Company 0002 untouched; backfill is tenant-scoped via company_id param"
+}

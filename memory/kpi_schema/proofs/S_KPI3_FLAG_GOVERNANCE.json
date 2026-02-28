@@ -1,0 +1,10 @@
+{
+  "stage": "S-KPI3",
+  "test": "FLAG_GOVERNANCE",
+  "flag_name": "FF_KPI_SCHEMA_BACKFILL_V1",
+  "pre_test_state": "DISABLED",
+  "enabled_for_test": true,
+  "post_test_state": "DISABLED",
+  "blocked_when_disabled": true,
+  "verdict": "PASS — Flag reset to DISABLED after backfill. Endpoint returns blocked when flag is OFF."
+}

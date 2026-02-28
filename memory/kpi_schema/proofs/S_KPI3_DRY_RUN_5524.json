@@ -1,0 +1,15 @@
+{
+  "stage": "S-KPI3",
+  "test": "DRY_RUN",
+  "company": "Mkt/5524",
+  "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+  "result": {
+    "mode": "dry_run",
+    "bills_due_date_missing": 1,
+    "bills_retention_amount_missing": 2,
+    "parties_security_deposit_missing": 1,
+    "total_updates": 0,
+    "errors": []
+  },
+  "verdict": "PASS — Correctly identified 4 missing fields, ZERO writes in dry_run"
+}

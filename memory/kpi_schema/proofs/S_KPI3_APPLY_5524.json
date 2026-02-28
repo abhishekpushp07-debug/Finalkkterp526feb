@@ -1,0 +1,20 @@
+{
+  "stage": "S-KPI3",
+  "test": "APPLY",
+  "company": "Mkt/5524",
+  "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+  "result": {
+    "mode": "apply",
+    "bills_due_date_updated": 1,
+    "bills_retention_amount_updated": 2,
+    "parties_security_deposit_updated": 1,
+    "total_updates": 4,
+    "errors": []
+  },
+  "post_apply_verification": {
+    "bill_0afc2ad1": {"due_date": "2026-02-20 (from bill_date)", "retention_amount": 0.0},
+    "bill_7403b087": {"retention_amount": 0.0},
+    "party_2529ca91_Sunny": {"security_deposit_amount": 0.0}
+  },
+  "verdict": "PASS — All 4 missing fields populated correctly"
+}
