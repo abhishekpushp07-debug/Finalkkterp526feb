@@ -451,14 +451,17 @@ const CARD_METAL = {
   },
 };
 
-// Deterministic metal assignment for summary KPIs
+// Deterministic metal assignment for summary KPIs (unique per section, NO black)
 const SUMMARY_METAL_MAP = {
+  // financial_summary (3 unique)
   total_revenue: 'gold', total_expenditure: 'rose_gold', net_position: 'chrome_blue',
-  active_sites: 'emerald', inactive_sites: 'matte_black', total_parties: 'chrome_blue',
-  total_challans: 'gold', pending_challans: 'rose_gold', unchecked_bills: 'matte_black',
-  unchecked_expenses: 'silver', last_activity_days: 'emerald',
+  // operational_summary (8 unique)
+  active_sites: 'emerald', inactive_sites: 'silver', total_parties: 'chrome_blue',
+  total_challans: 'gold', pending_challans: 'rose_gold', unchecked_bills: 'champagne',
+  unchecked_expenses: 'lavender', last_activity_days: 'peach',
+  // adhoc_summary (5 unique)
   retention_money: 'chrome_blue', bg_amount: 'silver', advance_balance: 'gold',
-  security_deposit: 'matte_black', overdue_bills_count: 'rose_gold',
+  security_deposit: 'lavender', overdue_bills_count: 'rose_gold',
 };
 
 // ── METALLIC KPI CARD (credit card style) ──
