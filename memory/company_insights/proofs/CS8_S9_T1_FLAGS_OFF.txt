@@ -1,0 +1,16 @@
+CS8_S9_T1_FLAGS_OFF.txt — All Flags OFF Proof
+
+Test: All 8 insight flags DISABLED. Verify: no crash, minimal calls, disabled response.
+
+Results:
+  insights_v1: HTTP 200, body = {"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"}
+  registry_v1: HTTP 200, body = {"error": "...", "version": "insights_registry_v1"}
+  No-auth:     HTTP 401
+
+Assertions:
+  [PASS] Both endpoints return disabled error (0 DB queries)
+  [PASS] No crash, no 500
+  [PASS] No auth → 401
+  [PASS] No data leakage (only error key in response)
+
+T1 RESULT: PASS
