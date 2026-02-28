@@ -98,7 +98,6 @@ const BackupPage             = React.lazy(() => import('./pages/BackupPage'));
 const OtherIncomePage        = React.lazy(() => import('./pages/OtherIncomePage'));
 const OtherExpensesPage      = React.lazy(() => import('./pages/OtherExpensesPage'));
 const CompanyReportPage      = React.lazy(() => import('./pages/CompanyReportPage'));
-const CompanyInsightsPage    = React.lazy(() => import('./pages/CompanyInsightsPage'));
 const BudgetPage             = React.lazy(() => import('./pages/BudgetPage'));
 const MarketRatesPage        = React.lazy(() => import('./pages/MarketRatesPage'));
 const WP_OverviewPage        = React.lazy(() => import('./pages/WP_OverviewPage'));
@@ -343,7 +342,6 @@ function AppRoutes() {
         <Route path="other-income" element={<OtherIncomePage />} />
         <Route path="other-expenses" element={<OtherExpensesPage />} />
         <Route path="company-report" element={<CompanyReportPage />} />
-        <Route path="company-insights" element={<CompanyInsightsPage />} />
         <Route path="budget" element={<BudgetPage />} />
         <Route path="market-rates" element={<MarketRatesPage />} />
         
