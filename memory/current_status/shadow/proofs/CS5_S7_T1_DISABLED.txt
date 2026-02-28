@@ -1,0 +1,47 @@
+CS5-S7 PROOF: T1 — Registry DISABLED Path
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:30:00Z
+Tenant: 0001 (GOLDEN_A)
+
+TEST SETUP:
+  Feature flag FF_DASH_CURRENT_STATUS_REGISTRY_V1 = DISABLED (default)
+  Feature flag FF_DASH_CURRENT_STATUS_V1 = DISABLED (default)
+  Feature flag FF_DASH_SUMMARY_V1 = ENABLED (fallback)
+
+STEP 1: Call registry endpoint
+  curl GET /api/dashboard/company-report/current_status_registry_v1
+  Response:
+    {"error": "FF_DASH_CURRENT_STATUS_REGISTRY_V1 is DISABLED", "version": "current_status_registry_v1"}
+  Status: Returns error, registry unavailable ✓
+
+STEP 2: Call current_status_v1 endpoint
+  curl GET /api/dashboard/company-report/current_status_v1
+  Response:
+    {"error": "FF_DASH_CURRENT_STATUS_V1 is DISABLED", "version": "current_status_v1"}
+  Status: Returns error, alias unavailable ✓
+
+STEP 3: Call summary_v1 (fallback)
+  curl GET /api/dashboard/company-report/summary_v1
+  Response:
+    version: summary_v1
+    has company_totals: True (total_bill_value=88484.0)
+    has site_table: True (3 sites)
+  Status: Fallback works, data returned ✓
+
+FRONTEND BEHAVIOR (code path analysis):
+  CompanyReportPage.js lines 1762-1788:
+  1. Frontend tries current_status_v1 FIRST (line 1765)
+  2. If it fails or returns error, tries summary_v1 FALLBACK (line 1774)
+  3. summary_v1 is ENABLED → returns data → UI renders normally
+  4. Registry fetch (fetchRegistrySafe) returns "source: disabled" → frontend uses LOCAL_DEFAULT_SPEC
+
+  For registry (fetchRegistrySafe, lines 65-96):
+  1. Fetches registry endpoint → gets {error: "DISABLED"}
+  2. d.error is truthy → _registryMetaByTenant[tenantKey] = {used: false, source: 'disabled'}
+  3. No spec cached → effectiveSpec falls back to LOCAL_DEFAULT_SPEC (line 1819)
+
+RESULT: PASS ✓
+  - Registry DISABLED: returns error, non-blocking
+  - Current Status UI loads via summary_v1 fallback
+  - Local default spec used for UI rendering
+  - Zero crash, zero infinite spinner

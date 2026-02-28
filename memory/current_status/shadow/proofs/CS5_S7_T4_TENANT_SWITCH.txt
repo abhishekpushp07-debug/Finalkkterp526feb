@@ -1,0 +1,64 @@
+CS5-S7 PROOF: T4 — TENANT SWITCH (No Cross-Tenant Cache/Reuse)
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:30:00Z
+
+TEST SETUP:
+  Tenant 0001: company_code=0001, phone=9000000001 (GOLDEN_A)
+  Tenant 0002: company_code=0002, phone=9000000002
+
+STEP 1: Login as Tenant 0001, fetch summary_v1
+  Response:
+    version: summary_v1
+    total_bill_value: 88484.0
+    total_cost: 77162.5
+    sites: 3
+    meta.perf.time_ms: 5.5
+    meta.perf.db_queries: 12
+    computed_at: 2026-02-28T04:29:50.617059+00:00
+
+STEP 2: Login as Tenant 0002, fetch summary_v1
+  Response:
+    version: summary_v1
+    total_bill_value: 0.0
+    total_cost: 0.0
+    sites: 1
+    meta.perf.time_ms: 5.4
+    meta.perf.db_queries: 11
+    computed_at: 2026-02-28T04:29:50.748364+00:00
+
+CROSS-TENANT ISOLATION PROOF:
+  - DATA IS DIFFERENT: True ✓ (88484 vs 0, 3 sites vs 1 site)
+  - Timestamps different: 617ms vs 748ms ✓ (separate queries)
+  - DB queries different: 12 vs 11 ✓ (different data sizes)
+
+FRONTEND CACHE ISOLATION:
+  Code: CompanyReportPage.js lines 52-58
+
+  // In-memory cache is KEYED BY TENANT (never shared):
+  const _registryCacheByTenant = {};     // { tenantKey: spec }
+  const _registryMetaByTenant = {};      // { tenantKey: meta }
+
+  // tenantKey derivation (line 1806):
+  const tenantKey = company?.id || company?.code || null;
+
+  // On tenant change, useEffect (line 1808-1816) re-runs:
+  useEffect(() => {
+    if (!tenantKey) { clearRegistryCache(); return; }
+    fetchRegistrySafe(tenantKey).then(() => { ... });
+  }, [tenantKey]); // ← re-runs when tenantKey changes
+
+  // Cache check (line 67):
+  if (_registryCacheByTenant[tenantKey]) return; // only returns if SAME tenant
+
+PROOF: NO CROSS-TENANT REUSE
+  a) Cache key = tenantKey (company.id) → each tenant has its own cache slot
+  b) When tenant switches, tenantKey changes → useEffect re-runs
+  c) Different tenantKey → _registryCacheByTenant[newTenant] is empty → fresh fetch
+  d) API uses JWT token → backend returns data for authenticated company only
+  e) Never uses localStorage for spec cache → no persistence across sessions
+
+RESULT: PASS ✓
+  - Data is completely different between tenants (88484 vs 0)
+  - Frontend cache is keyed by tenant (no cross-tenant reuse)
+  - Each tenant switch triggers fresh registry fetch
+  - JWT token ensures backend returns correct tenant's data

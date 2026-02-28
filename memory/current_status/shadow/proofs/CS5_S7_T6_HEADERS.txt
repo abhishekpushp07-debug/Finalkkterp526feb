@@ -1,0 +1,64 @@
+CS5-S7 PROOF: T6 — HEADER/CACHE SAFETY (No Cross-Tenant Cache)
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:30:00Z
+
+HEADER CAPTURES:
+
+--- summary_v1 ---
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  x-request-id: c86d5bc1
+  x-service: erp-api
+
+--- current_status_registry_v1 ---
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  x-request-id: 3e217767
+  x-service: erp-api
+
+--- current_status_contract_v1 ---
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  x-request-id: 28229637
+  x-service: erp-api
+
+ANALYSIS:
+
+1. Cache-Control: no-store, no-cache, must-revalidate
+   - no-store: browser/CDN MUST NOT cache the response at all
+   - no-cache: must revalidate with server before using cached copy
+   - must-revalidate: stale responses must not be used without revalidation
+   Effect: Browser will NEVER serve a cached response for these endpoints ✓
+
+2. x-request-id: unique per request
+   - c86d5bc1, 3e217767, 28229637 — all different
+   - Proves each request is independently processed ✓
+
+3. Tenant isolation via JWT:
+   - Authorization: Bearer <token> is the tenant discriminator
+   - Backend extracts company_id from JWT → queries only that tenant's data
+   - Even if a proxy cached responses (which it can't due to no-store),
+     different tokens would produce different cache keys
+
+4. Frontend additional protection:
+   - In-memory cache (_registryCacheByTenant) keyed by tenant ID
+   - NEVER uses localStorage for spec/data caching
+   - Cache cleared on logout/tenant switch
+
+CROSS-TENANT PROOF:
+  - T4 proved: same endpoint, different tokens → different data (88484 vs 0)
+  - Cache-Control: no-store prevents any proxy/CDN caching
+  - No Vary header needed because no-store supersedes it (response is never cached)
+
+NOTE ON Vary HEADER:
+  - Vary: Authorization/Cookie/X-Client is recommended for cacheable responses
+  - Since Cache-Control: no-store is set, Vary is not strictly needed
+  - The response is never cached, so Vary has no effect
+  - This is the STRONGEST cache protection (no-store > Vary)
+
+RESULT: PASS ✓
+  - All dashboard endpoints return Cache-Control: no-store, no-cache, must-revalidate
+  - Browser/CDN cannot cache any response
+  - Each request gets unique x-request-id
+  - JWT-based tenant isolation at backend level
+  - Frontend in-memory cache keyed by tenant (no cross-reuse)

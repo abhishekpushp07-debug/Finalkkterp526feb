@@ -1,0 +1,61 @@
+CS5-S7 PROOF: T7 — Debug Panels Non-Blocking
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:30:00Z
+
+TEST SETUP:
+  URL without debug: /company-report
+  URL with debug: /company-report?debugSpec=1
+
+STEP 1: Normal mode (no debug params)
+  Playwright verification:
+    - Navigated to /company-report (no params)
+    - page.locator('[data-testid="debug-spec-panel"]').count() = 0
+    - Normal Current Status UI rendered with data
+    - No dark panel visible, no extra elements
+  Result: Normal UI unaffected ✓
+
+STEP 2: Debug mode (?debugSpec=1)
+  Playwright verification:
+    - Navigated to /company-report?debugSpec=1
+    - page.locator('[data-testid="shadow-compare-section"]').count() = 1
+    - Debug panel visible (dark monospace panel)
+    - Normal data STILL rendered behind/above the panel
+  Result: Debug panel visible, normal data intact ✓
+
+LAZY LOADING PROOF (zero production bundle impact):
+  Code: CompanyReportPage.js lines 16-19
+
+  const _isDebug = typeof window !== 'undefined' && (() => {
+    const p = new URLSearchParams(window.location.search);
+    return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1';
+  })();
+  const LazyDebugSpecPanel = _isDebug
+    ? lazy(() => import('../components/debug/DebugSpecPanel').catch(() => ({ default: () => null })))
+    : () => null;     // ← returns null component if NOT debug mode
+
+  Effect:
+  a) Without ?debugSpec=1: _isDebug = false → LazyDebugSpecPanel = () => null
+     - DebugSpecPanel.js is NEVER imported, NEVER downloaded
+     - Zero bytes added to production bundle ✓
+  b) With ?debugSpec=1: _isDebug = true → lazy import triggers
+     - DebugSpecPanel.js is downloaded as a separate chunk
+     - Wrapped in Suspense with fallback={null} → no loading flash
+
+NO EXTRA NETWORK CALLS IN DEBUG MODE:
+  - Debug panel uses props already available (effectiveSpec, responseIdentity)
+  - Shadow Compare builds render plans from spec shapes (pure computation)
+  - No additional API calls triggered by opening debug panels
+  - Verified: CS5_S6_SAME_DATA.txt proves same-data guarantee
+
+ERROR ISOLATION:
+  - lazy() import has .catch() → import failure returns null component
+  - Suspense fallback={null} → loading state doesn't break layout
+  - All debug panel operations are in try/catch blocks
+  - Panel errors stay within panel, never propagate to parent
+
+RESULT: PASS ✓
+  - Normal mode: zero debug elements, zero extra code loaded
+  - Debug mode: panel renders, normal data unaffected
+  - Lazy loading: DebugSpecPanel only imported when ?debugSpec=1
+  - No extra network calls beyond expected
+  - Error isolation: panel failures don't break page

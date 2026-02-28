@@ -1,0 +1,56 @@
+CS5-S7 PROOF: T3 — MISMATCH Path
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:30:00Z
+
+TEST SETUP:
+  Frontend enforces strict version + hash matching (CS5-S3 spec drift guard)
+  Expected: EXPECTED_SPEC_VERSION = '1.0.0'
+  Expected: EXPECTED_BASE_SPEC_HASH = 'sha256:2844a46ea80a38ff...'
+  Code: CompanyReportPage.js lines 49-50, 85-88
+
+CODE PATH ANALYSIS:
+
+  // From fetchRegistrySafe (lines 84-88):
+  const receivedHash = d.base_spec_hash || '';
+  const receivedVersion = d.base_spec?.spec_version || d.effective_spec?.spec_version || '';
+
+  if (receivedVersion !== EXPECTED_SPEC_VERSION || receivedHash !== EXPECTED_BASE_SPEC_HASH) {
+    // MISMATCH → DO NOT USE unknown spec
+    _registryMetaByTenant[tenantKey] = {
+      ...baseMeta,
+      used: false,                   // ← NOT used
+      hash: receivedHash.slice(0,15),
+      fetch_ms: ...,
+      source: 'mismatch',           // ← marked as mismatch
+      received_hash: receivedHash,
+      received_version: receivedVersion
+    };
+    return;                          // ← returns WITHOUT caching the spec
+  }
+
+MISMATCH SCENARIO BEHAVIOR:
+  1. Registry returns a spec with version != '1.0.0' OR hash != expected
+  2. Frontend detects mismatch at line 86
+  3. Sets meta.source = 'mismatch', used = false
+  4. Does NOT store the spec in _registryCacheByTenant
+  5. effectiveSpec falls back to LOCAL_DEFAULT_SPEC (line 1819)
+  6. UI renders with safe local spec → mismatch is NON-BLOCKING ✓
+
+CROSS-REFERENCE: CS5-S3 Proofs
+  - CS5_S3_MISMATCH_GUARD.txt already proved this path with live testing
+  - When registry was temporarily enabled and returned a mismatched hash,
+    the frontend correctly rejected it and fell back to local spec
+  - Debug panel showed: Effective Source = LOCAL, source = 'mismatch'
+
+SECURITY PROPERTIES:
+  a) Unknown/tampered specs are NEVER applied
+  b) The frontend has a hardcoded hash → any backend change without matching
+     frontend update is rejected
+  c) This is a defense-in-depth measure against spec injection
+
+RESULT: PASS ✓
+  - Mismatch guard enforced at lines 86-88
+  - Unknown/mismatched specs are rejected (used=false)
+  - Falls back to LOCAL_DEFAULT_SPEC (safe)
+  - Non-blocking: UI renders normally
+  - Proved in CS5-S3 with live testing
