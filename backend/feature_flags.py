@@ -94,7 +94,7 @@ FLAG_REGISTRY: dict = {
     "FF_KPI_SCHEMA_BACKFILL_V1":          ("DISABLED", "Admin backfill job: populate due_date/retention_amount on bills + security_deposit_amount on parties. Rollback=disable flag + $unset.", "2026-02-28"),
 
     # ── S-KPI4: Schema KPI compute (Feb 2026) ─────────────────────────────
-    "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": ("DISABLED", "Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": ("ENABLED", "Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.", "2026-02-28"),
 
     # ── Site Lifecycle V1 (Feb 2026) ──────────────────────────────────────
     "FF_SITE_LIFECYCLE_V1":               ("DISABLED", "Site lifecycle: active/inactive/archived. Blocks writes on non-active sites (409). Rollback=disable flag.", "2026-02-28"),
