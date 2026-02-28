@@ -517,6 +517,7 @@ async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = 
 async def create_expense(request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     expense_no = await get_next_number(user["company_id"], "expense", "EXP")
     expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.expenses.insert_one(expense)
