@@ -1187,6 +1187,155 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# CS8-S8: Adhoc KPIs (6 KPIs #36-41) — 3 own queries
+# ══════════════════════════════════════════════════════════════════════════════
+
+async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date):
+    """
+    Build 6 adhoc KPIs (#36-41).
+    CS8-S8: Real data for adhoc_kpis section.
+    Schema-gated: KPIs without required fields return null.
+    """
+    from datetime import date
+    extra_dbq = 0
+
+    # ── Common: months_in_range for #38 ───────────────────────────────────
+    try:
+        d_from = date.fromisoformat(from_date)
+        d_to = date.fromisoformat(to_date)
+        months_in_range = max(1, (d_to - d_from).days / 30)
+    except (ValueError, TypeError):
+        months_in_range = 1
+
+    # ── KPI #36: interest_accrued (1 query) ───────────────────────────────
+    interest_accrued = None
+    try:
+        int_result = await db.loan_schedule_v2.aggregate([
+            {"$match": {"company_id": company_id}},
+            {"$group": {"_id": None, "total_interest": {"$sum": "$interest"}}},
+        ]).to_list(1)
+        extra_dbq += 1
+        interest_accrued = round(int_result[0]["total_interest"], 2) if int_result and int_result[0].get("total_interest") else 0.0
+    except Exception:
+        interest_accrued = None
+
+    # ── KPI #37: overdue_amount ───────────────────────────────────────────
+    # Schema pending: bills lack paid_amount and due_date fields.
+    overdue_amount = None
+
+    # ── KPI #38: cash_burn_rate (derived from Part-B) ─────────────────────
+    total_expenditure = round(company_totals.get("total_expense", 0), 2) if company_totals else None
+    if total_expenditure is not None:
+        cash_burn_rate = round(total_expenditure / months_in_range, 2)
+    else:
+        cash_burn_rate = None
+
+    # ── KPI #39 + #40: expense category $facet (1 query) ─────────────────
+    highest_expense_category = None
+    highest_expense_amount = None
+    expense_category_count = None
+    try:
+        exp_facet = await db.expenses.aggregate([
+            {"$match": {
+                "company_id": company_id,
+                "expense_date": {"$gte": from_date, "$lte": to_date},
+                "category": {"$exists": True, "$ne": None},
+            }},
+            {"$facet": {
+                "top_category": [
+                    {"$group": {"_id": "$category", "total": {"$sum": "$amount"}}},
+                    {"$sort": {"total": -1}},
+                    {"$limit": 1},
+                ],
+                "distinct_count": [
+                    {"$group": {"_id": "$category"}},
+                    {"$count": "total"},
+                ],
+            }},
+        ]).to_list(1)
+        extra_dbq += 1
+
+        if exp_facet:
+            top = exp_facet[0].get("top_category", [])
+            if top:
+                highest_expense_category = top[0]["_id"]
+                highest_expense_amount = round(top[0]["total"], 2)
+            else:
+                highest_expense_category = "None"
+                highest_expense_amount = 0.0
+
+            dc = exp_facet[0].get("distinct_count", [])
+            expense_category_count = dc[0]["total"] if dc else 0
+    except Exception:
+        highest_expense_category = None
+        expense_category_count = None
+
+    # ── KPI #41: month_on_month_change (1 query) ─────────────────────────
+    mom_change = None
+    try:
+        d_to_date = date.fromisoformat(to_date)
+        this_month_start = d_to_date.replace(day=1).isoformat()
+        prev_month_end = (d_to_date.replace(day=1) - __import__('datetime').timedelta(days=1)).isoformat()
+        prev_month_start = date.fromisoformat(prev_month_end).replace(day=1).isoformat()
+
+        mom_result = await db.bills.aggregate([
+            {"$match": {
+                "company_id": company_id,
+                "bill_type": {"$ne": "site_transfer_bill"},
+                "bill_date": {"$gte": prev_month_start, "$lte": to_date},
+            }},
+            {"$facet": {
+                "this_month": [
+                    {"$match": {"bill_date": {"$gte": this_month_start}}},
+                    {"$group": {"_id": None, "total": {"$sum": "$grand_total"}}},
+                ],
+                "last_month": [
+                    {"$match": {"bill_date": {"$gte": prev_month_start, "$lte": prev_month_end}}},
+                    {"$group": {"_id": None, "total": {"$sum": "$grand_total"}}},
+                ],
+            }},
+        ]).to_list(1)
+        extra_dbq += 1
+
+        if mom_result:
+            this_m = mom_result[0].get("this_month", [])
+            last_m = mom_result[0].get("last_month", [])
+            this_total = this_m[0]["total"] if this_m else 0
+            last_total = last_m[0]["total"] if last_m else 0
+
+            if last_total > 0:
+                mom_change = round(((this_total - last_total) / last_total) * 100, 2)
+            elif this_total > 0:
+                mom_change = 100.0  # From 0 to positive = 100% increase
+            else:
+                mom_change = 0.0
+    except Exception:
+        mom_change = None
+
+    # ── Build section ─────────────────────────────────────────────────────
+    kpis = [
+        {"kpi_key": "interest_accrued", "value": interest_accrued, "unit": "INR",
+         "meta": {"source": "loan_schedule_v2_aggregate", "db_queries": 1}},
+        {"kpi_key": "overdue_amount", "value": overdue_amount, "unit": "INR",
+         "meta": {"source": "schema_pending", "db_queries": 0, "note": "bills lack paid_amount and due_date fields"}},
+        {"kpi_key": "cash_burn_rate", "value": cash_burn_rate, "unit": "INR",
+         "meta": {"source": "derived_from_partb", "db_queries": 0}},
+        {"kpi_key": "highest_expense_category", "value": highest_expense_category, "unit": "text",
+         "meta": {"source": "expenses_facet", "db_queries": 1,
+                  "top_amount": highest_expense_amount}},
+        {"kpi_key": "expense_category_count", "value": expense_category_count, "unit": "count",
+         "meta": {"source": "expenses_facet", "db_queries": 0}},
+        {"kpi_key": "month_on_month_change", "value": mom_change, "unit": "%",
+         "meta": {"source": "bills_facet_mom", "db_queries": 1}},
+    ]
+
+    return {
+        "key": "adhoc_kpis", "tab": "adhoc", "title": "Ad-Hoc KPIs",
+        "status": "ready", "kpis": kpis,
+    }, extra_dbq
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # ENDPOINTS
 # ══════════════════════════════════════════════════════════════════════════════
 
