@@ -7,7 +7,7 @@
   "null_kpis": [
     "avg_payment_days"
   ],
-  "null_reason": "avg_payment_days: no payment-to-bill date pairs to compute average",
+  "null_reason": "avg_payment_days (#22, operational_kpis): no payment-to-bill date pairs in seed data. Expected — not a schema-pending KPI.",
   "schema_kpis": {
     "retention_money": {
       "value": 250.0,
