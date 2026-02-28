@@ -12,28 +12,21 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 | S-KPI1 | Schema Spec for 4 Pending KPIs (docs only) | DELIVERED |
 | S-KPI2 | Write-path: retention_amount + security_deposit_amount + due_date auto-fill | DELIVERED |
 | S-KPI3 | Backfill existing docs for new KPI schema fields | DELIVERED |
-| **S-KPI4** | **KPI Compute Logic: 4 schema KPIs enabled (retention, deposit, overdue)** | **DELIVERED** |
+| S-KPI4 | KPI Compute Logic: 4 schema KPIs enabled | DELIVERED |
+| **S-KPI5** | **Regression Pack + Final Freeze (T1-T6 all PASS)** | **FROZEN** |
 
-## S-KPI4 Summary (2026-02-28)
-- New flag: `FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1` (default OFF)
-- 4 KPIs now compute real values when flag ON:
-  - #31 retention_money = SUM(bills.retention_amount), excl site_transfer_bill
-  - #34 security_deposit = SUM(parties.security_deposit_amount)
-  - #35 overdue_bills_count = COUNT overdue bills (due_date < as_of, outstanding > 0)
-  - #37 overdue_amount = SUM outstanding on overdue bills (shared $facet with #35)
-- 3 new DB queries added (total 37 with all sections, under 50 budget)
-- All 7 acceptance gates PASS
-- Proofs: `/app/memory/company_insights/proofs/S_KPI4_*.{txt,json}`
+## S-KPI5 Summary (2026-02-28)
+- Verification-only stage: no code/formula changes
+- 6 tests: T1 all-off, T2 schema-only, T3 all-on (40/41 real), T4 overdue samples, T5 perf, T6 tenant isolation
+- All 3 acceptance gates PASS
+- All 10 flags reset to DISABLED
 
 ## Flag Governance
-- All 8 insight section flags: DISABLED
-- All 3 S-KPI2 write-path flags: DISABLED
-- S-KPI3 backfill flag: DISABLED
-- S-KPI4 schema KPIs flag: DISABLED
+All insight flags: DISABLED (10/10)
 
 ## Next Tasks
 - Awaiting user's next MASTER PROMPT
-- LAST: CEO Performance Dashboard (P1)
+- CEO Performance Dashboard (P1)
 
 ## Known Issues
 - None.
