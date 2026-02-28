@@ -1,0 +1,36 @@
+{
+  "proof": "CS8_S3_REALDATA_RESPONSE",
+  "generated": "2026-02-28T06:20:00Z",
+  "tenant": "0001",
+  "flags": {"FF_DASH_INSIGHTS_V1": true, "REALDATA_S1": true, "REALDATA_S2": true},
+  "response_summary": {
+    "version": "v1",
+    "total_db_queries": 15,
+    "perf_ms": 8.0,
+    "sections": [
+      {"key": "financial_summary", "status": "ready", "kpis": [
+        {"kpi_key": "total_revenue", "value": 0.0},
+        {"kpi_key": "total_expenditure", "value": 165646.5},
+        {"kpi_key": "net_position", "value": -165646.5}
+      ]},
+      {"key": "financial_kpis", "status": "ready", "kpis": [
+        {"kpi_key": "outstanding_payables", "value": 106884, "unit": "INR", "source": "bills_aggregate"},
+        {"kpi_key": "outstanding_receivables", "value": 88484.0, "unit": "INR", "source": "compute_partb_site_table"},
+        {"kpi_key": "cash_in_hand", "value": 0, "unit": "INR", "source": "bank_accounts"},
+        {"kpi_key": "total_bills_count", "value": 9, "unit": "count", "source": "bills_aggregate"},
+        {"kpi_key": "total_payments_count", "value": 4, "unit": "count", "source": "payments_count"},
+        {"kpi_key": "avg_bill_value", "value": 9831.56, "unit": "INR", "source": "derived"},
+        {"kpi_key": "collection_efficiency_pct", "value": 0.0, "unit": "%", "source": "derived"},
+        {"kpi_key": "cost_ratio_pct", "value": 0.0, "unit": "%", "source": "derived"},
+        {"kpi_key": "transfer_net_effect", "value": 0.0, "unit": "INR", "source": "compute_partb_site_table"},
+        {"kpi_key": "other_cost_total", "value": 77162.5, "unit": "INR", "source": "compute_partb_site_table"}
+      ]},
+      {"key": "operational_summary", "status": "placeholder"},
+      {"key": "operational_kpis", "status": "placeholder"},
+      {"key": "adhoc_summary", "status": "placeholder"},
+      {"key": "adhoc_kpis", "status": "placeholder"}
+    ]
+  },
+  "flags_restored_to_disabled": true,
+  "result": "PASS"
+}

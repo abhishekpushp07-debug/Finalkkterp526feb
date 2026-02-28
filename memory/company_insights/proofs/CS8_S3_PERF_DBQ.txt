@@ -1,0 +1,29 @@
+CS8-S3 PROOF: G4 — Performance & No N+1
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:20:00Z
+
+PERFORMANCE (all flags ON):
+  meta.db_queries: 15
+  meta.perf_ms: 8.0
+  Gate: db_queries <= 50 → 15 <= 50 = PASS ✓
+
+QUERY BREAKDOWN:
+  compute_partb_site_table (shared): 12 queries (bulk $group aggregations)
+  bills.aggregate (outstanding_payables + count): 1 query
+  bank_accounts.find (cash_in_hand): 1 query
+  payments.count_documents (total_payments_count): 1 query
+  Total: 15
+
+NO N+1 PROOF:
+  Part-B: 12 queries = FIXED count (not per-site)
+  bills.aggregate: 1 query with $match + $group (not per-bill)
+  bank_accounts.find: 1 query with limit 100 (not per-account)
+  payments.count_documents: 1 query (not per-payment)
+
+SHARED PART-B OPTIMIZATION:
+  When both S1 and S2 are ON, compute_partb_site_table is called ONCE.
+  S1 reads company_totals for financial_summary (3 fields).
+  S2 reads same company_totals for 5 KPIs + 3 new queries for 3 more.
+  Total: 12 (Part-B) + 3 (new) = 15. Not 12+12+3=27.
+
+RESULT: PASS ✓

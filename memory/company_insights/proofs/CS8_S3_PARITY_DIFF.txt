@@ -1,0 +1,45 @@
+CS8-S3 PROOF: G5 — Parity Diff (Overlapping KPIs vs summary_v1)
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:20:00Z
+
+TEST: Compare insights_v1 overlapping KPIs against summary_v1 canonical data.
+Tenant: 0001, same date range (FY 2025-26).
+
+FINANCIAL SUMMARY PARITY (CS8-S2, must still match):
+  total_revenue:     insights=0.0           v1=0.0           MATCH=True ✓
+  total_expenditure: insights=165646.5      v1=165646.5      MATCH=True ✓
+  net_position:      insights=-165646.5     v1=-165646.5     MATCH=True ✓
+
+FINANCIAL KPIS PARITY (overlapping fields):
+  outstanding_receivables:
+    insights = 88484.0
+    v1_derived = total_bill_value(88484.0) - gross_received(0.0) = 88484.0
+    MATCH=True ✓
+
+  transfer_net_effect:
+    insights = 0.0
+    v1 = company_totals.transfer_net_effect = 0.0
+    MATCH=True ✓
+
+  other_cost_total:
+    insights = 77162.5
+    v1 = company_totals.other_cost = 77162.5
+    MATCH=True ✓
+
+INSIGHTS-ONLY KPIs (no parity needed — new data sources):
+  outstanding_payables: 106884 INR (bills_aggregate: grand_total - paid_amount)
+  cash_in_hand: 0 INR (bank_accounts.balance)
+  total_bills_count: 9 (bills count in period)
+  total_payments_count: 4 (payments count in period)
+  avg_bill_value: 9831.56 INR (total_bill_value / bills_count)
+  collection_efficiency_pct: 0.0% (gross_received / total_bill_value * 100)
+  cost_ratio_pct: 0.0% (total_expense / total_revenue * 100)
+
+NOTE ON grand_total vs total_amount:
+  This endpoint uses grand_total from bills collection (via bills.aggregate)
+  for outstanding_payables. This is CONSISTENT with the canonical grand_total
+  usage in dashboard_widgets.py. No "total_amount" mismatch.
+
+RESULT: PASS ✓
+  All 6 overlapping KPIs match summary_v1 exactly.
+  4 Insights-only KPIs documented with sources.

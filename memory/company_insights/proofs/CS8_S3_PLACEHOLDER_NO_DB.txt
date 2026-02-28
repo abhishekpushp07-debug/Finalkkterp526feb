@@ -1,0 +1,21 @@
+CS8-S3 PROOF: G2 — REALDATA_S2 OFF = Zero DB for financial_kpis
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:20:00Z
+
+TEST: FF_DASH_INSIGHTS_V1=ON, REALDATA_S1=OFF, REALDATA_S2=OFF
+
+Response:
+  meta.db_queries: 0
+  meta.perf_ms: 0.0
+  meta.flags: {"FF_DASH_INSIGHTS_V1": true, "REALDATA_S1": false, "REALDATA_S2": false}
+
+  financial_summary: status=placeholder, kpis=3 (all null)
+  financial_kpis: status=placeholder, kpis=10 (all null)
+  operational_summary: status=placeholder, kpis=2
+  operational_kpis: status=placeholder, kpis=2
+  adhoc_summary: status=placeholder, kpis=2
+  adhoc_kpis: status=placeholder, kpis=1
+
+All values null, all sources "placeholder", 0 DB queries.
+
+RESULT: PASS ✓

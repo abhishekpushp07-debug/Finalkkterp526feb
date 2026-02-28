@@ -1,0 +1,18 @@
+CS8-S3 PROOF: G1 — Flags Default OFF
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:20:00Z
+
+CONFIG:
+  "FF_DASH_INSIGHTS_V1":               ("DISABLED")
+  "FF_DASH_INSIGHTS_V1_REALDATA_S1":   ("DISABLED")
+  "FF_DASH_INSIGHTS_V1_REALDATA_S2":   ("DISABLED")
+
+RUNTIME:
+  curl /api/dashboard/company-insights/insights_v1
+  → {"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"}
+  No DB calls, no computation.
+
+EXISTING DASHBOARDS:
+  summary_v1 → version: summary_v1, bill: 88484.0 → UNCHANGED ✓
+
+RESULT: PASS ✓

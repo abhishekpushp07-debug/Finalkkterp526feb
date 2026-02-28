@@ -1,0 +1,19 @@
+CS8-S3 PROOF: G6 — Headers & Auth
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:20:00Z
+
+HEADER CAPTURES (all states):
+
+═══ insights_v1 (all flags OFF) ═══
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+═══ insights_v1 (all flags ON — real data) ═══
+  content-type: application/json
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+AUTH CHECK:
+  No token → {"detail": "Not authenticated"} → 401 ✓
+
+RESULT: PASS ✓
