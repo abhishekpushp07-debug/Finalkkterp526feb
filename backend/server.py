@@ -322,10 +322,19 @@ async def update_project(project_id: str, request: ProjectRequest, user: dict = 
 # ═══ SITE ROUTES ═══
 
 @api_router.get("/sites")
-async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, include_inactive: bool = False, include_archived: bool = False, user: dict = Depends(get_current_user)):
     query = {"company_id": user["company_id"]}
     if project_id: query["project_id"] = project_id
-    if status: query["status"] = status
+    if status:
+        query["status"] = status
+    elif flag_enabled("FF_SITE_LIFECYCLE_V1"):
+        # Default: show active. Optionally include inactive/archived.
+        allowed_statuses = ["active"]
+        if include_inactive:
+            allowed_statuses.append("inactive")
+        if include_archived:
+            allowed_statuses.append("archived")
+        query["status"] = {"$in": allowed_statuses}
     sites = await db.sites.find(query, {"_id": 0}).to_list(500)
     # Bulk prefetch projects (eliminates N+1)
     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
