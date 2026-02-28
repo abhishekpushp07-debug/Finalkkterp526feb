@@ -1,0 +1,12 @@
+=== FE-I1.1 Network Proof: Zero Backend Calls ===
+Date: 2026-02-28T10:30Z
+
+Test: Navigate to /dashboard?insights=1, switch all 3 tabs.
+Captured API calls: 0 insights-related calls.
+
+CompanyInsightsPage.js has:
+- No axios, fetch, or API imports
+- Only static SECTIONS data
+- No useEffect with network calls
+
+PASS: Zero backend calls for Insights shell.

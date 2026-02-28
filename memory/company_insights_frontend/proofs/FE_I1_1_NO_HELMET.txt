@@ -1,0 +1,11 @@
+=== FE-I1.1 No Helmet Proof ===
+Date: 2026-02-28T10:31:44Z
+
+--- grep -in 'helmet\|IconHelmet' CompanyInsightsPage.js ---
+7:// Helmet BANNED. Zero API calls. Zero deps.
+
+Note: Line 7 is a comment '// Helmet BANNED' — no component definition or usage.
+
+--- grep -rn 'IconHelmet' /app/frontend/src/ ---
+  (no results = no component defined or referenced)
+PASS: Helmet icon fully removed.
