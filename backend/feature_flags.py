@@ -97,7 +97,7 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": ("DISABLED", "Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.", "2026-02-28"),
 
     # ── Site Lifecycle V1 (Feb 2026) ──────────────────────────────────────
-    "FF_SITE_LIFECYCLE_V1":               ("DISABLED", "Site lifecycle: active/inactive/archived. Blocks writes on non-active sites (409). Rollback=disable flag.", "2026-02-28"),
+    "FF_SITE_LIFECYCLE_V1":               ("ENABLED", "Site lifecycle: active/inactive/archived. Blocks writes on non-active sites (409). Rollback=disable flag.", "2026-02-28"),
 
     # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
     "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
