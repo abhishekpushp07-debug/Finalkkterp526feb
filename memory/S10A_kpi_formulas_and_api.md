@@ -113,7 +113,98 @@ Therefore, selecting a construction site automatically excludes office transacti
 
 ---
 
-## API: `GET /api/report/company/v1/summary`
+## CANONICAL RULE: Document Status / Exclusion Rules (P0 LOCK — FROZEN)
+
+### Per-Collection Inclusion/Exclusion (verified Feb 2026)
+
+#### Bills
+| Rule | Value | Notes |
+|---|---|---|
+| **Include** | ALL bills regardless of `checked_status` | checked_status = flagged, unchecked, checked — all count in totals |
+| **Exclude** | `bill_type = "site_transfer_bill"` | Internal transfers are NOT real expenditure. Excluded in Part-B canonical (dashboard_widgets.py line 79). S10A reports MUST also exclude. |
+| **No draft/cancelled/void** | `status` field not in use on bills collection | If future statuses (draft/cancelled/void) are introduced, they must be excluded by default + new flag + proof. |
+
+#### Payments
+| Rule | Value | Notes |
+|---|---|---|
+| **Include** | ALL payments regardless of `checked_status` | unchecked payments still represent real cash flow |
+| **Reverse/Refund** | Not currently in data model | If reverse/refund `payment_type` is introduced in future, it must be SUBTRACTED (negative amount) not excluded. New flag + proof required. |
+
+#### Expenses
+| Rule | Value | Notes |
+|---|---|---|
+| **Include** | ALL expenses regardless of `checked_status` | Daily kharch entries — all count |
+| **No party_type field** | Cannot filter by party_type directly | See party_type canonical rule above |
+
+#### Challans
+| Rule | Value | Notes |
+|---|---|---|
+| **Include (KPI #7 challans_total)** | `status != "converted"` — **only unbilled challans** | Converted challans already appear as bills. Including both = double-count. |
+| **Statuses** | `submitted` = active unbilled, `office_edited` = modified unbilled, `converted` = now a bill | |
+| **KPI #8 challans_count** | Same filter: exclude `converted` | Count of unbilled delivery notes only |
+
+### Challan ↔ Bill Conversion Semantics (P0 LOCK)
+**Rule chosen: Option A (Recommended)**
+- `challans_total` and `challans_count` = **only unbilled challans** (status != "converted")
+- Rationale: Converted challans become bills. Their grand_total is already counted in `bills_total`. Including both would double-count.
+- UI implication: No overlap disclaimer needed since data is clean.
+- Pipeline filter: `{"status": {"$ne": "converted"}}`
+
+### site_transfer_bill Exclusion Scope
+| Module | Excludes site_transfer_bill? |
+|---|---|
+| **Part-B / Current Status** | YES — `{"bill_type": {"$ne": "site_transfer_bill"}}` (line 79) |
+| **S10A v1 reports** | YES — MUST exclude in all bill pipelines |
+| **CS8 Insights** | YES for Part-B-wrapped KPIs (automatic). Own-query KPIs MUST also exclude. |
+
+---
+
+## CANONICAL RULE: Party Summary Ranking (P0 LOCK — FROZEN)
+
+### Top 50 Rule
+- **Sort key:** `party_billed DESC` (highest billed first)
+- **Tie-breaker:** `party_id ASC` (stable ordering — same result on every call)
+- **Limit:** 50 rows max
+- **Include:** All party types unless `party_type` filter is active
+
+### party_type Filter in Party Summary
+- Bills and payments both store `party_type` directly on document.
+- Party summary queries ONLY bills + payments (not expenses/challans).
+- Therefore: **direct `$match: {"party_type": X}`** on both bills + payments pipelines is acceptable here.
+- This is an exception to the general `allowed_party_ids` rule because party_summary doesn't touch expenses.
+- If party_summary ever includes expenses → must switch to `allowed_party_ids` method.
+
+---
+
+## CANONICAL RULE: Site Comparison Sort + OFFICE Inclusion (P0 LOCK — FROZEN)
+
+### Sort Rule
+- **Sort key:** `(site_billed + site_expenses) DESC`
+- **Tie-breaker:** `site_id ASC` (stable ordering)
+
+### OFFICE Site Inclusion
+- Default (no site_id filter): OFFICE site **included** in results if it has data
+- With site_id filter: only selected site(s) returned
+- OFFICE is a normal site row — no special UI treatment in site_comparison
+
+---
+
+## CANONICAL RULE: Monthly Trend Zero-Fill (P0 LOCK — FROZEN)
+
+### Backend Responsibility
+- Returns ONLY months that have data (no zero-fill)
+- Month key format: `"YYYY-MM"` (first 7 chars of date field)
+- Sorted ASC by month key
+
+### Frontend Responsibility
+- Must zero-fill missing months between FY start and current month for chart continuity
+- IST FY months list: Apr (04) → Mar (03) of next year
+- Missing month = `{billed: 0, paid: 0, expenses: 0, bill_count: 0}`
+- This ensures no gaps in area/bar charts
+
+### site_id Filter in Monthly Trend
+- If `site_id` passed → ALL collection pipelines (bills, payments, expenses, challans) must include `{"site_id": site_id}` in `$match`
+- Consistent with site_id canonical rule above
 
 ### Query Params
 | Param | Type | Required | Default |

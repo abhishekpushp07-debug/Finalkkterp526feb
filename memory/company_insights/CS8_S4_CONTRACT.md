@@ -71,6 +71,12 @@
   - `is_office` is site classification only; filtering is purely by `site_id`, never by `is_office` boolean.
 - See `CS8_S1_CONTRACT.md > Global Filter Governance (site_id)` for full rule.
 
+### Status/Exclusion Parity
+- Operational Summary already excludes `converted` challans correctly (pending_challans = total - converted).
+- `unchecked_bills` / `unchecked_expenses`: uses `checked_status != "checked"` — includes all non-checked (flagged, unchecked).
+- If Insights adds bill-value KPIs with own queries, MUST exclude `bill_type = "site_transfer_bill"` per S10A rule.
+- See `CS8_S1_CONTRACT.md > Global Governance: Document Status / Exclusion Rules` for full rule.
+
 ---
 
 ## P0 Micro-Notes (User Review — 2026-02-28)

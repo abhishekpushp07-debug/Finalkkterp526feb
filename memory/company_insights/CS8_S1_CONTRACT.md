@@ -112,3 +112,19 @@ If Insights wants party_type to apply on a Part-B-derived KPI, it must implement
 | **Part-B wrapper** (compute_partb_site_table) | site_id **APPLIES** — Part-B accepts site_ids param |
 | **Own query** (direct DB aggregate/count) | site_id **MUST be applied uniformly** to bills, payments, challans, expenses |
 | **Derived** (from other KPIs) | Inherits parent KPI's filter behavior |
+
+---
+
+## Global Governance: Document Status / Exclusion Rules
+
+Insights must follow the same status/exclusion semantics as S10A when a KPI overlaps:
+- **Bills:** exclude `bill_type = "site_transfer_bill"` (internal transfers, not real expenditure)
+- **Challans:** exclude `status = "converted"` (already counted as bills, prevents double-count)
+- **Payments/Expenses:** include all, no status exclusions currently
+- If future statuses (draft/cancelled/void) are introduced in any collection, Insights must adopt the same exclusion rules as S10A. New version + flag + proof required.
+
+## Global Governance: Ranking + Zero-fill
+
+- **Party Summary:** if Insights builds party-level KPIs, use `party_billed DESC` + `party_id ASC` tie-break, max 50 rows (match S10A)
+- **Site Comparison:** sort `(site_billed + site_expenses) DESC` + `site_id ASC` tie-break
+- **Monthly Trend:** backend returns present months only; frontend zero-fills missing IST FY months for chart continuity

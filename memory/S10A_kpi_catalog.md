@@ -113,8 +113,22 @@
 **party_type:**
 - `party_type` filter, when active, MUST use `allowed_party_ids` (precomputed from `parties.distinct("id", {party_type: X})`) and apply `{"party_id": {"$in": allowed_ids}}` uniformly to ALL collections (bills, payments, challans, expenses).
 - Reason: `expenses` collection does NOT store `party_type` field. Direct `$match` on `party_type` would silently skip expenses, causing totals to drift. Canonical = precompute + uniform apply.
+- Exception: Party Summary section (bills+payments only) may use direct `$match` since both collections have `party_type`.
 
 **site_id:**
 - All transactional collections are site-scoped. If `site_id` is provided, apply uniformly: `bills.site_id`, `payments.site_id`, `challans.site_id`, `expenses.site_id`.
 - Each company has exactly one site with `is_office=true`. Office transactions use `site_id = OFFICE_SITE_UUID` (never null). Selecting a construction site auto-excludes office entries.
 - `site_id` is UUID string, must always be non-null. Any legacy nulls must be migrated to OFFICE site.
+
+**Status/Exclusion:**
+- Bills: include all `checked_status`, exclude `bill_type = "site_transfer_bill"`.
+- Payments: include all. No reverse/refund in current model.
+- Expenses: include all.
+- Challans: exclude `status = "converted"` (already counted as bills). Only unbilled challans in totals/counts.
+
+**Ranking:**
+- Party Summary: top 50 by `party_billed DESC`, tie-break `party_id ASC`.
+- Site Comparison: sort by `(site_billed + site_expenses) DESC`, tie-break `site_id ASC`.
+
+**Zero-fill:**
+- Monthly Trend: backend returns present months only. Frontend zero-fills missing IST FY months for chart continuity.
