@@ -1,0 +1,15 @@
+=== FE-R0 Network Proof: No Extra Insights API Calls ===
+Date: 2026-02-28T09:56Z
+
+API calls captured during dashboard load (login + dashboard):
+1. POST /api/auth/login        — existing (auth)
+2. GET  /api/auth/me           — existing (auth)
+3. GET  /api/kpi/pack          — existing (dashboard KPIs)
+4. GET  /api/user/widget-settings — existing (dashboard)
+5. GET  /api/sites             — existing (sidebar)
+6. GET  /api/projects          — existing (sidebar)
+
+Insights-specific API calls (/api/dashboard/company-insights/*): ZERO
+Note: "insights" in network log = hostname (insights-kpi-dash.preview...) + Cloudflare beacon, NOT Company Insights endpoints.
+
+PASS: Dashboard makes zero additional API calls related to Company Insights.
