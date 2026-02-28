@@ -1,0 +1,15 @@
+=== FE-R0 Flags OFF Proof ===
+Date: 2026-02-28T09:56:43Z
+
+FF_DASH_INSIGHTS_V1: DISABLED
+FF_DASH_INSIGHTS_REGISTRY_V1: DISABLED
+FF_DASH_INSIGHTS_V1_REALDATA_S1: DISABLED
+FF_DASH_INSIGHTS_V1_REALDATA_S2: DISABLED
+FF_DASH_INSIGHTS_V1_REALDATA_O1: DISABLED
+
+ALL FLAGS DISABLED: True
+
+--- API proof (insights_v1 returns error when flag OFF) ---
+{"error":"FF_DASH_INSIGHTS_V1 is DISABLED","version":"insights_v1"}
+--- Registry also disabled ---
+{"error":"FF_DASH_INSIGHTS_REGISTRY_V1 is DISABLED","version":"insights_registry_v1"}
