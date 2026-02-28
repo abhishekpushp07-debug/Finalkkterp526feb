@@ -21,7 +21,7 @@ Acceptance Gates:
 | G3 | PASS — All 10 insight flags reset to DISABLED |
 
 Notes:
-- avg_payment_days (#22) remains null: no payment-to-bill date pairs in seed data (expected)
+- 1 remaining null: avg_payment_days (#22, operational_kpis) — no payment-to-bill date pairs in seed data (expected, not schema-pending)
 - All 4 schema KPIs (#31,#34,#35,#37) compute real values when flags enabled
 - $facet optimization: #35 and #37 share 1 query
 
