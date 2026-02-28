@@ -11,30 +11,35 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 │   └── routers/dashboard_widgets.py
 ├── frontend/src/
 │   ├── components/debug/
-│   │   └── DebugSpecPanel.js     # CS5-S4/S5: Spec panel + Coverage + ChangeRequest
+│   │   └── DebugSpecPanel.js     # CS5-S4/S5/S6: Spec panel + Coverage + ChangeRequest + Shadow Compare
 │   ├── utils/specCoverage.js     # CS5-S4: Coverage guard utility
 │   └── pages/CompanyReportPage.js
 └── memory/current_status/        # All proof artifacts
 ```
 
 ## Completed Stages
-| Stage | Description | Date |
-|-------|-------------|------|
-| CS1 | Alias endpoint current_status_v1 | 2026-02-27 |
-| CS2 | Parity proof | 2026-02-27 |
-| CS3/3.1 | Frontend wiring + fallback | 2026-02-27 |
-| CS4 | Contract registry | 2026-02-27 |
-| CS5-S1 | UI Registry backend | 2026-02-27 |
-| CS5-S2 | Frontend registry consumption | 2026-02-27 |
-| CS5-S3 | Spec drift guard + tenant caching | 2026-02-27 |
-| CS5-S4 | Coverage guard + lazy-load (P0) | 2026-02-27 |
-| CS5-S5 | ChangeRequest JSON + Auto Classifier | 2026-02-27 |
+| Stage | Description | Date | Status |
+|-------|-------------|------|--------|
+| CS1 | Alias endpoint current_status_v1 | 2026-02-27 | FROZEN |
+| CS2 | Parity proof | 2026-02-27 | FROZEN |
+| CS3/3.1 | Frontend wiring + fallback | 2026-02-27 | FROZEN |
+| CS4 | Contract registry | 2026-02-27 | FROZEN |
+| CS5-S1 | UI Registry backend | 2026-02-27 | FROZEN |
+| CS5-S2 | Frontend registry consumption | 2026-02-27 | FROZEN |
+| CS5-S3 | Spec drift guard + tenant caching | 2026-02-27 | FROZEN |
+| CS5-S4 | Coverage guard + lazy-load (P0) | 2026-02-27 | FROZEN |
+| CS5-S5 | ChangeRequest JSON + Auto Classifier | 2026-02-27 | FROZEN |
+| CS5-S6 | Shadow Compare (Render Diff) | 2026-02-27 | FROZEN |
+| CS5-S7 | Final Shadow Regression Pack | 2026-02-28 | PENDING REVIEW |
 
 ## Pending Issues
 - P1: Data inconsistency (total_amount vs grand_total) — deferred
 - P2: Dead code (company_report_v1.py) — deferred
+- P3: lucide-react + react-window crash root cause — deferred
 
 ## Upcoming
-- P0: Await PASS for CS5-S5, then next stage
+- P0: Await PASS for CS5-S7 (Governance Freeze)
 - P1: Company Insights KPI card (41 KPIs, 3 tabs)
+- P2: Address data inconsistency (total_amount vs grand_total)
+- P3: Remove dead code (company_report_v1.py)
 - LAST: CEO Performance Dashboard
