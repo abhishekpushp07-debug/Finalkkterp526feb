@@ -8,6 +8,7 @@ import uuid
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
 from feature_flags import flag_enabled
 from materialization import on_bill_create, on_challan_create, on_payment_create, on_expense_create, on_receipt_create
+from routers.site_lifecycle import guard_site_active
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
 
