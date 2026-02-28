@@ -203,14 +203,22 @@ const LoginPage = () => {
           <Link to="/signup/company" style={{ textDecoration: 'none' }}>
             <div style={{
               borderRadius: 18, padding: '18px 16px', textAlign: 'center',
-              background: 'linear-gradient(145deg, #fef3c7 0%, #fde68a 50%, #fcd34d 100%)',
-              border: '1px solid rgba(251,191,36,0.3)',
-              boxShadow: '0 6px 20px rgba(251,191,36,0.25)',
+              background: `
+                linear-gradient(175deg, rgba(255,255,255,0.18) 0%, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%, rgba(255,255,255,0.12) 100%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0) 4px),
+                linear-gradient(160deg, #dda8a0 0%, #c88a82 25%, #b06860 50%, #c88a82 75%, #e8c0b8 100%)
+              `,
+              border: '1px solid rgba(255,255,255,0.25)',
+              boxShadow: '0 8px 24px rgba(180,110,100,0.35), 0 2px 8px rgba(200,138,130,0.25), inset 0 1px 0 rgba(255,220,210,0.4)',
               transition: 'all 0.2s',
             }}>
-              <div style={{ fontSize: 28, marginBottom: 8 }}>🏗️</div>
-              <p style={{ fontSize: 13, fontWeight: 800, color: '#78350f', margin: '0 0 4px' }}>Create Company</p>
-              <p style={{ fontSize: 10, color: '#92400e', margin: 0, opacity: 0.8 }}>Start free today</p>
+              <div style={{
+                width: 30, height: 22, borderRadius: 5, margin: '0 auto 10px',
+                background: 'linear-gradient(135deg, #c88a82, #dda8a0 40%, #c88a82 70%, #b06860)',
+                border: '1px solid rgba(80,30,20,0.25)',
+              }} />
+              <p style={{ fontSize: 13, fontWeight: 800, color: '#2a0e0a', margin: '0 0 4px', textShadow: '0 1px 1px rgba(240,180,170,0.4)' }}>Create Company</p>
+              <p style={{ fontSize: 10, color: '#5a1a10', margin: 0, opacity: 0.7 }}>Start free today</p>
             </div>
           </Link>
           <Link to="/signup/employee" style={{ textDecoration: 'none' }}>
