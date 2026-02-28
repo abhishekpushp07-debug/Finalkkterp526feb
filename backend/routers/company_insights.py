@@ -477,6 +477,7 @@ async def insights_v1(user: dict = Depends(get_current_user)):
                     "FF_DASH_INSIGHTS_V1": True,
                     "FF_DASH_INSIGHTS_V1_REALDATA_S1": s1_on,
                     "FF_DASH_INSIGHTS_V1_REALDATA_S2": s2_on,
+                    "FF_DASH_INSIGHTS_V1_REALDATA_O1": o1_on,
                 },
                 "computed_at": datetime.now(timezone.utc).isoformat(),
             },
