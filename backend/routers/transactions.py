@@ -184,6 +184,7 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
 async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     if not user.get("is_admin") and not user.get("is_owner"):
         if user.get("assigned_site_ids") and request.site_id not in user["assigned_site_ids"]:
             raise HTTPException(status_code=403, detail="You don't have access to this site")
