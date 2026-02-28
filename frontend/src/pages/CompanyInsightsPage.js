@@ -666,15 +666,57 @@ const TABS = [
 ];
 
 // ══════════════════════════════════════════════════════════════════════════════
-// FE-I3.1: KPI Detail Modal Shell — Open/Close + Structure Placeholder
+// FE-I3.1 + FE-I3.2: KPI Detail Modal — Real Content from Registry + Insights
 // Uses Radix Dialog for ESC/backdrop/scroll-lock. No extra API calls.
 // ══════════════════════════════════════════════════════════════════════════════
+
+const SOURCE_LABELS = {
+  partb_wrapper: 'Current Status (Part-B) canonical',
+  s10a_endpoint: 'Company Report v1 section endpoint',
+  insights_own_query: 'Insights v1 compute',
+  derived_only: 'Derived from other KPIs',
+};
+
+const FILTER_CHIP_LABELS = { from_to: 'Date Range', site_id: 'Site', party_type: 'Party Type' };
+
+const FilterChip = ({ filterKey, filterVal }) => {
+  const label = FILTER_CHIP_LABELS[filterKey] || filterKey;
+  const isActive = filterVal === 'apply';
+  const isMuted = filterVal === 'ignore' || filterVal === 'na' || filterVal === 'tbd' || filterVal === 'derived';
+  const displayVal = filterVal === 'apply' ? 'Active'
+    : filterVal === 'ignore' ? 'Ignored'
+    : filterVal === 'na' ? 'N/A'
+    : filterVal === 'tbd' ? 'TBD'
+    : filterVal === 'derived' ? 'Derived'
+    : filterVal;
+  return (
+    <span data-testid={`filter-chip-${filterKey}`} style={{
+      display: 'inline-flex', alignItems: 'center', gap: 4,
+      fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 8,
+      background: isActive ? '#ecfdf5' : '#f8fafc',
+      color: isActive ? '#059669' : '#94a3b8',
+      border: `1px solid ${isActive ? '#a7f3d0' : '#e2e8f0'}`,
+      opacity: isMuted ? 0.7 : 1,
+    }}>
+      <span style={{ width: 5, height: 5, borderRadius: '50%', background: isActive ? '#10b981' : '#cbd5e1' }} />
+      {label}: {displayVal}
+    </span>
+  );
+};
 
 const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
   if (!kpi) return null;
   const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
   const kpiId = catalogEntry?.id ?? '?';
   const kpiLabel = catalogEntry?.label || kpi.label || kpi.kpi_key;
+  const displayValue = formatValue(kpi.value, kpi.unit);
+  const isSchemaPending = catalogEntry?.formula_text?.startsWith('TBD');
+  const isNull = kpi.value === null || kpi.value === undefined;
+  const nullReason = isNull
+    ? (isSchemaPending ? 'Not available (pending schema)' : 'Insufficient data')
+    : null;
+  const sourceLabel = SOURCE_LABELS[catalogEntry?.compute_source] || catalogEntry?.compute_source || '—';
+  const sourceRaw = catalogEntry?.compute_source || null;
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={v => { if (!v) onClose(); }}>
@@ -713,7 +755,6 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
             flexShrink: 0,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {/* Category chip */}
               <span style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4,
                 fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 10,
@@ -725,10 +766,8 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
                 </svg>
                 {t.cat}
               </span>
-              {/* KPI ID */}
               <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8' }}>#{kpiId}</span>
             </div>
-            {/* Close X */}
             <DialogPrimitive.Close asChild>
               <button
                 data-testid="kpi-modal-close-x"
@@ -747,69 +786,88 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
             </DialogPrimitive.Close>
           </div>
 
-          {/* ── TITLE BAR ── */}
-          <DialogPrimitive.Title style={{
-            padding: '14px 20px 0', margin: 0,
-            fontSize: 16, fontWeight: 800, color: '#0f172a',
-            letterSpacing: '-0.01em', lineHeight: 1.3,
-          }}>
-            {kpiLabel}
-          </DialogPrimitive.Title>
+          {/* ── TITLE + VALUE BAR ── */}
+          <div style={{ padding: '14px 20px 0', flexShrink: 0 }}>
+            <DialogPrimitive.Title style={{
+              margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a',
+              letterSpacing: '-0.01em', lineHeight: 1.3,
+            }}>
+              {kpiLabel}
+            </DialogPrimitive.Title>
+            {/* Current Value display */}
+            <div data-testid="kpi-modal-value" style={{
+              display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8,
+            }}>
+              <span style={{
+                fontSize: 22, fontWeight: 900, color: isNull ? '#94a3b8' : t.accent,
+                letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums',
+              }}>
+                {isNull ? '—' : displayValue}
+              </span>
+              {isNull && nullReason && (
+                <span data-testid="kpi-modal-null-reason" style={{
+                  fontSize: 10, fontWeight: 600, color: '#f59e0b',
+                  background: '#fffbeb', padding: '2px 8px', borderRadius: 6,
+                  border: '1px solid #fef3c7',
+                }}>{nullReason}</span>
+              )}
+              {!isNull && kpi.unit && (
+                <span style={{ fontSize: 10, fontWeight: 600, color: '#94a3b8' }}>{kpi.unit}</span>
+              )}
+            </div>
+          </div>
 
           {/* ── SCROLLABLE BODY ── */}
           <div data-testid="kpi-modal-body" style={{
-            flex: 1, overflowY: 'auto', padding: '12px 20px 0',
+            flex: 1, overflowY: 'auto', padding: '16px 20px 0',
             minHeight: 0,
           }}>
-            {/* Section: WHAT IS THIS? */}
+            {/* WHAT IS THIS? */}
             <div style={{ marginBottom: 20 }}>
-              <p data-testid="kpi-modal-section-what" style={{
-                fontSize: 9, fontWeight: 800, color: '#94a3b8',
-                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
-              }}>WHAT IS THIS?</p>
-              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 }}>
-                {catalogEntry?.definition || 'Details will be available in the next update.'}
+              <p data-testid="kpi-modal-section-what" style={sectionHeadingStyle}>WHAT IS THIS?</p>
+              <p style={sectionBodyStyle}>
+                {catalogEntry?.definition || '—'}
               </p>
             </div>
 
-            {/* Section: FORMULA */}
+            {/* FORMULA */}
             <div style={{ marginBottom: 20 }}>
-              <p data-testid="kpi-modal-section-formula" style={{
-                fontSize: 9, fontWeight: 800, color: '#94a3b8',
-                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
-              }}>FORMULA</p>
-              <div style={{
+              <p data-testid="kpi-modal-section-formula" style={sectionHeadingStyle}>FORMULA</p>
+              <div data-testid="kpi-modal-formula-block" style={{
                 background: '#f8fafc', borderRadius: 10, padding: '10px 14px',
-                border: '1px solid #e2e8f0',
+                border: '1px solid #e2e8f0', userSelect: 'text',
               }}>
-                <code style={{ fontSize: 11, color: '#334155', fontFamily: 'monospace', lineHeight: 1.5, wordBreak: 'break-all' }}>
+                <code style={{ fontSize: 11, color: '#334155', fontFamily: '"SF Mono", "Fira Code", "Consolas", monospace', lineHeight: 1.6, wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
                   {catalogEntry?.formula_text || '—'}
                 </code>
               </div>
             </div>
 
-            {/* Section: DATA SOURCE */}
+            {/* DATA SOURCE */}
             <div style={{ marginBottom: 20 }}>
-              <p data-testid="kpi-modal-section-source" style={{
-                fontSize: 9, fontWeight: 800, color: '#94a3b8',
-                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
-              }}>DATA SOURCE</p>
-              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 }}>
-                {catalogEntry?.compute_source || '—'}
+              <p data-testid="kpi-modal-section-source" style={sectionHeadingStyle}>DATA SOURCE</p>
+              <p data-testid="kpi-modal-source-label" style={{ ...sectionBodyStyle, fontWeight: 600, marginBottom: 2 }}>
+                {sourceLabel}
               </p>
+              {sourceRaw && sourceRaw !== sourceLabel && (
+                <p data-testid="kpi-modal-source-raw" style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontFamily: 'monospace' }}>
+                  {sourceRaw}
+                </p>
+              )}
             </div>
 
-            {/* Section: FILTERS APPLIED */}
+            {/* FILTERS APPLIED */}
             <div style={{ marginBottom: 8 }}>
-              <p data-testid="kpi-modal-section-filters" style={{
-                fontSize: 9, fontWeight: 800, color: '#94a3b8',
-                letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
-              }}>FILTERS APPLIED</p>
-              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 }}>
-                {catalogEntry?.filter_matrix
-                  ? Object.entries(catalogEntry.filter_matrix).map(([k, v]) => `${k}: ${v}`).join(' · ')
-                  : '—'}
-              </p>
+              <p data-testid="kpi-modal-section-filters" style={sectionHeadingStyle}>FILTERS APPLIED</p>
+              {catalogEntry?.filter_matrix ? (
+                <div data-testid="kpi-modal-filter-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {Object.entries(catalogEntry.filter_matrix).map(([k, v]) => (
+                    <FilterChip key={k} filterKey={k} filterVal={v} />
+                  ))}
+                </div>
+              ) : (
+                <p style={sectionBodyStyle}>—</p>
+              )}
             </div>
           </div>
 
@@ -842,6 +900,13 @@ const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
     </DialogPrimitive.Root>
   );
 });
+
+/* Shared styles for modal section headings/body */
+const sectionHeadingStyle = {
+  fontSize: 9, fontWeight: 800, color: '#94a3b8',
+  letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
+};
+const sectionBodyStyle = { fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 };
 
 /* Modal animation keyframes (injected once) */
 const ModalStyles = () => (
