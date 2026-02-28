@@ -54,11 +54,17 @@ _BASE_SPEC = {
         {"kpi_key": "cost_ratio_pct", "label": "Cost to Revenue Ratio", "format": "percent", "section": "financial_kpis", "order": 8, "click_rule": None},
         {"kpi_key": "transfer_net_effect", "label": "Transfer Net Effect", "format": "money", "section": "financial_kpis", "order": 9, "click_rule": None},
         {"kpi_key": "other_cost_total", "label": "Other Costs", "format": "money", "section": "financial_kpis", "order": 10, "click_rule": None},
-        # operational (placeholder)
+        # operational_summary (CS8-S4) — 8 KPIs
         {"kpi_key": "active_sites", "label": "Active Sites", "format": "count", "section": "operational_summary", "order": 1, "click_rule": None},
-        {"kpi_key": "active_parties", "label": "Active Parties", "format": "count", "section": "operational_summary", "order": 2, "click_rule": None},
-        {"kpi_key": "pending_challans", "label": "Pending Challans", "format": "count", "section": "operational_kpis", "order": 1, "click_rule": "drilldown"},
-        {"kpi_key": "avg_payment_days", "label": "Avg Payment Days", "format": "days", "section": "operational_kpis", "order": 2, "click_rule": None},
+        {"kpi_key": "inactive_sites", "label": "Inactive Sites", "format": "count", "section": "operational_summary", "order": 2, "click_rule": None},
+        {"kpi_key": "total_parties", "label": "Total Parties", "format": "count", "section": "operational_summary", "order": 3, "click_rule": None},
+        {"kpi_key": "total_challans", "label": "Total Challans", "format": "count", "section": "operational_summary", "order": 4, "click_rule": None},
+        {"kpi_key": "pending_challans", "label": "Pending Challans", "format": "count", "section": "operational_summary", "order": 5, "click_rule": "drilldown"},
+        {"kpi_key": "unchecked_bills", "label": "Unchecked Bills", "format": "count", "section": "operational_summary", "order": 6, "click_rule": "drilldown"},
+        {"kpi_key": "unchecked_expenses", "label": "Unchecked Expenses", "format": "count", "section": "operational_summary", "order": 7, "click_rule": "drilldown"},
+        {"kpi_key": "last_activity_days", "label": "Days Since Last Activity", "format": "days", "section": "operational_summary", "order": 8, "click_rule": None},
+        # operational_kpis (placeholder)
+        {"kpi_key": "avg_payment_days", "label": "Avg Payment Days", "format": "days", "section": "operational_kpis", "order": 1, "click_rule": None},
         # adhoc (placeholder)
         {"kpi_key": "retention_money", "label": "Retention Money", "format": "money", "section": "adhoc_summary", "order": 1, "click_rule": "drilldown"},
         {"kpi_key": "bg_amount", "label": "Bank Guarantee Amount", "format": "money", "section": "adhoc_summary", "order": 2, "click_rule": None},
