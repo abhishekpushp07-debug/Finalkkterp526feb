@@ -1,0 +1,29 @@
+CS8_S6_PERF_DBQ.txt — Performance & DB Query Budget Proof
+
+All flags ON (S1+S2+O1+O2):
+  Run 1: db_queries=29, perf_ms=24.8
+  Run 2: db_queries=29, perf_ms=19.0
+  Run 3: db_queries=29, perf_ms=22.8
+
+Budget: <= 50 queries. Actual: 29. PASS.
+
+Query breakdown:
+  Part-B shared call:    ~12 queries (for financial_summary + financial_kpis + operational_summary + operational_kpis)
+  Financial KPIs (S2):    3 queries (bills agg, bank_accounts, payments count)
+  Operational Summary (O1): 7 queries (sites, parties, challans, bills unchecked, expenses unchecked, 2x last activity)
+  Operational KPIs (O2):   7 queries:
+    - #22 avg_payment_days: 1 (payments find) + 0 (no bill_references in seed data)
+    - #26+#27 bills $facet:  1 (single $facet query for both party and site grouping)
+    - #26 payments by party: 1
+    - #27 expenses by site:  1
+    - #27 sites name lookup:  1
+    - #28+#29 inventory $facet: 1 (single $facet for distinct items + low stock)
+    - #26 party name lookup:   1
+  Total: 12 + 3 + 7 + 7 = 29
+
+No N+1 patterns:
+  - $facet used to combine bills GROUP BY party + GROUP BY site in 1 query
+  - $facet used to combine inventory distinct + low_stock in 1 query
+  - No per-site/per-party loops
+  - Single party name lookup for TOP 1 only
+  - Single sites lookup for name mapping

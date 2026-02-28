@@ -1,0 +1,24 @@
+CS8_S6_SCHEMA_STABILITY.txt — Schema Stability Proof
+
+O2 ON — all sections present with correct structure:
+  financial_summary:   status=ready,       kpis=3   (unchanged from CS8-S2)
+  financial_kpis:      status=ready,       kpis=10  (unchanged from CS8-S3)
+  operational_summary: status=ready,       kpis=8   (unchanged from CS8-S4)
+  operational_kpis:    status=ready,       kpis=9   (NEW — CS8-S6)
+  adhoc_summary:       status=placeholder, kpis=5   (placeholder, complete key set)
+  adhoc_kpis:          status=placeholder, kpis=6   (placeholder, complete key set)
+
+O2 OFF — operational_kpis reverts to placeholder:
+  operational_kpis:    status=placeholder, kpis=9   (all 9 keys, all None, 0 DB)
+  Other sections:      UNCHANGED (ready/placeholder as before)
+
+No changes to:
+  - insights_registry_v1 endpoint (frozen catalog)
+  - _CATALOG_V1 array (41 entries, ids 1..41)
+  - _BASE_SPEC structure
+  - Financial/operational_summary compute logic
+  - Response schema (version, tabs, sections[], meta{})
+
+Adhoc placeholders ALSO fixed — now complete:
+  - adhoc_summary: 5 KPIs (was 2, now 5 to match catalog)
+  - adhoc_kpis: 6 KPIs (was 1, now 6 to match catalog)
