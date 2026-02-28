@@ -813,6 +813,9 @@ app.include_router(dashboard_widgets_router)
 from routers.company_insights import router as company_insights_router
 app.include_router(company_insights_router)
 
+from routers.kpi_schema_backfill import router as kpi_schema_backfill_router
+app.include_router(kpi_schema_backfill_router)
+
 
 # CORS
 app.add_middleware(
