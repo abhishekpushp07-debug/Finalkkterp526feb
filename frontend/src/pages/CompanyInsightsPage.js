@@ -347,6 +347,34 @@ const SECTIONS = {
 };
 
 // ══════════════════════════════════════════════════════════════════════════════
+// FE-I2: Value Formatting + Loading Skeleton
+// ══════════════════════════════════════════════════════════════════════════════
+
+const formatValue = (value, unit) => {
+  if (value === null || value === undefined) return '--';
+  if (unit === 'INR') return `₹${Number(value).toLocaleString('en-IN')}`;
+  if (unit === '%') return `${value}%`;
+  if (unit === 'days') return `${value}d`;
+  if (unit === 'count') return Number(value).toLocaleString('en-IN');
+  if (unit === 'text') return String(value);
+  return String(value);
+};
+
+const SkeletonCard = ({ isMetal }) => (
+  <div style={{
+    background: isMetal ? 'linear-gradient(160deg,#e2e8f0,#cbd5e1,#e2e8f0)' : 'linear-gradient(145deg,#f8fafc,#f1f5f9,#e2e8f0)',
+    borderRadius: isMetal ? 16 : 20, padding: isMetal ? '18px 16px 14px' : 16,
+    minHeight: 130,
+  }}>
+    <div style={{ width: 32, height: 24, borderRadius: 4, background: 'rgba(148,163,184,0.2)', marginBottom: 14 }} />
+    <div style={{ width: '55%', height: 22, borderRadius: 6, background: 'rgba(148,163,184,0.15)', marginBottom: 8 }} />
+    <div style={{ width: '70%', height: 10, borderRadius: 4, background: 'rgba(148,163,184,0.12)' }} />
+    <style>{`@keyframes shimmer { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }`}</style>
+    <div style={{ animation: 'shimmer 1.5s ease-in-out infinite' }} />
+  </div>
+);
+
+// ══════════════════════════════════════════════════════════════════════════════
 // METALLIC CREDIT CARD SURFACE — for summary section cards ONLY
 // Inspired by brushed gold, rose gold, matte black, silver metal cards
 // Pure CSS: layered gradients + pseudo-element chip + embossed text
