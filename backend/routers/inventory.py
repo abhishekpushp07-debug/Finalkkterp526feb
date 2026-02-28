@@ -301,6 +301,7 @@ async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_dat
 async def create_grn(request: GRNRequest, user: dict = Depends(require_permission("challan_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     grn_no = await get_next_number(user["company_id"], "grn", "GRN")
     total = sum(i.get("amount", i.get("quantity", 0) * i.get("rate", 0)) for i in request.items)
     txn = {
@@ -325,6 +326,7 @@ async def create_grn(request: GRNRequest, user: dict = Depends(require_permissio
 async def create_consumption(request: ConsumptionRequest, user: dict = Depends(require_permission("challan_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     issue_no = await get_next_number(user["company_id"], "consumption", "ISS")
     txn = {
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
@@ -349,6 +351,8 @@ async def create_transfer(request: TransferRequest, user: dict = Depends(require
     to_site = await db.sites.find_one({"id": request.to_site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not from_site: raise HTTPException(status_code=404, detail="Source site not found")
     if not to_site: raise HTTPException(status_code=404, detail="Destination site not found")
+    guard_site_active(from_site)
+    guard_site_active(to_site)
     if request.from_site_id == request.to_site_id: raise HTTPException(status_code=400, detail="Cannot transfer to same site")
     transfer_no = await get_next_number(user["company_id"], "transfer", "TRF")
     transfer = {
@@ -395,6 +399,7 @@ async def approve_transfer(transfer_id: str, user: dict = Depends(require_permis
 async def create_adjustment(request: AdjustmentRequest, user: dict = Depends(require_permission("bill_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     adj_no = await get_next_number(user["company_id"], "adjustment", "ADJ")
     txn_type = "adjustment_plus" if request.adjustment_type == "increase" else "adjustment_minus"
     txn = {
