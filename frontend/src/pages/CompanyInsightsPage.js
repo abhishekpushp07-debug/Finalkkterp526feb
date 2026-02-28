@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { PAGE_BG } from '../components/Theme.jsx';
 
 // ══════════════════════════════════════════════════════════════════════════════
-// FE-I1: Company Insights UI Shell — Pure static, ZERO API calls, ZERO deps
-// Entry: rendered inline on DashboardPage via ?insights=1 URL param
+// FE-I1.1: Company Insights UI Shell — Icon Policy Update
+// Metallic = summary sections ONLY. Abstract = KPI sections.
+// Helmet BANNED. Zero API calls. Zero deps.
 // ══════════════════════════════════════════════════════════════════════════════
 
-// ── METALLIC PALETTES (locked set) ──
+// ── METALLIC PALETTES (locked, used ONLY for summary section cards) ──
 const METAL = {
   gold:        { stops: ['#4b3700','#7a5c00','#d6b35a','#fff2c6','#d6b35a','#c89a2b','#4b3700'], rim: '#c89a2b', spec: 'rgba(255,242,198,0.22)' },
   silver:      { stops: ['#2b2b2b','#3c3c3c','#bfc6cf','#ffffff','#bfc6cf','#9aa3ad','#2b2b2b'], rim: '#9aa3ad', spec: 'rgba(255,255,255,0.25)' },
@@ -16,7 +17,7 @@ const METAL = {
   emerald:     { stops: ['#02140c','#05311f','#2bbf87','#eafff6','#2bbf87','#159a68','#02140c'], rim: '#159a68', spec: 'rgba(234,255,246,0.22)' },
 };
 
-// ── METALLIC SVG ICON COMPONENTS ──
+// ── METALLIC SVG helpers (summary cards only) ──
 const MetallicDefs = ({ id, palette }) => (
   <defs>
     <linearGradient id={`mg-${id}`} x1="0" y1="0" x2="1" y2="1">
@@ -48,16 +49,17 @@ const IconATM = ({ metal, size = 36 }) => {
   );
 };
 
-const IconHelmet = ({ metal, size = 36 }) => {
-  const p = METAL[metal] || METAL.steel;
-  const uid = `helm-${metal}`;
+const IconWarehouse = ({ metal, size = 36 }) => {
+  const p = METAL[metal] || METAL.emerald;
+  const uid = `wh-${metal}`;
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
       <MetallicDefs id={uid} palette={p} />
-      <path d="M6 22 C6 12 12 4 18 4 C24 4 30 12 30 22 L30 26 C30 28 28 29 26 29 L10 29 C8 29 6 28 6 26 Z" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
-      <path d="M6 22 C6 12 12 4 18 4 C24 4 30 12 30 22 L30 26 C30 28 28 29 26 29 L10 29 C8 29 6 28 6 26 Z" fill={`url(#ms-${uid})`} />
-      <rect x="8" y="20" width="20" height="3" rx="1.5" fill={p.rim} opacity="0.35" />
-      <circle cx="26" cy="10" r="1.5" fill="#fff" opacity="0.15" />
+      <path d="M4 16 L18 5 L32 16 L32 31 L4 31 Z" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
+      <path d="M4 16 L18 5 L32 16 L32 31 L4 31 Z" fill={`url(#ms-${uid})`} />
+      <rect x="13" y="20" width="10" height="11" rx="1" fill={p.rim} opacity="0.3" />
+      <rect x="15" y="22" width="6" height="6" rx="0.5" fill={p.spec} />
+      <circle cx="28" cy="12" r="1.2" fill="#fff" opacity="0.15" />
     </svg>
   );
 };
@@ -94,21 +96,6 @@ const IconTarget = ({ metal, size = 36 }) => {
   );
 };
 
-const IconWarehouse = ({ metal, size = 36 }) => {
-  const p = METAL[metal] || METAL.emerald;
-  const uid = `wh-${metal}`;
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
-      <MetallicDefs id={uid} palette={p} />
-      <path d="M4 16 L18 5 L32 16 L32 31 L4 31 Z" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
-      <path d="M4 16 L18 5 L32 16 L32 31 L4 31 Z" fill={`url(#ms-${uid})`} />
-      <rect x="13" y="20" width="10" height="11" rx="1" fill={p.rim} opacity="0.3" />
-      <rect x="15" y="22" width="6" height="6" rx="0.5" fill={p.spec} />
-      <circle cx="28" cy="12" r="1.2" fill="#fff" opacity="0.15" />
-    </svg>
-  );
-};
-
 const IconAlert = ({ metal, size = 36 }) => {
   const p = METAL[metal] || METAL.rose;
   const uid = `alt-${metal}`;
@@ -124,50 +111,122 @@ const IconAlert = ({ metal, size = 36 }) => {
   );
 };
 
-// ── ICON REGISTRY (kpi_key → component + metal) ──
-const ICON_REG = {
-  total_revenue:            { Comp: IconATM, metal: 'gold' },
-  total_expenditure:        { Comp: IconATM, metal: 'rose' },
-  net_position:             { Comp: IconATM, metal: 'chrome_blue' },
-  outstanding_payables:     { Comp: IconATM, metal: 'gold' },
-  outstanding_receivables:  { Comp: IconATM, metal: 'silver' },
-  cash_in_hand:             { Comp: IconATM, metal: 'emerald' },
-  total_bills_count:        { Comp: IconClipboard, metal: 'chrome_blue' },
-  total_payments_count:     { Comp: IconATM, metal: 'steel' },
-  avg_bill_value:           { Comp: IconATM, metal: 'gold' },
-  collection_efficiency_pct:{ Comp: IconTarget, metal: 'emerald' },
-  cost_ratio_pct:           { Comp: IconTarget, metal: 'rose' },
-  transfer_net_effect:      { Comp: IconATM, metal: 'silver' },
-  other_cost_total:         { Comp: IconATM, metal: 'steel' },
-  active_sites:             { Comp: IconWarehouse, metal: 'emerald' },
-  inactive_sites:           { Comp: IconWarehouse, metal: 'silver' },
-  total_parties:            { Comp: IconHelmet, metal: 'chrome_blue' },
-  total_challans:           { Comp: IconClipboard, metal: 'gold' },
-  pending_challans:         { Comp: IconClipboard, metal: 'rose' },
-  unchecked_bills:          { Comp: IconAlert, metal: 'rose' },
-  unchecked_expenses:       { Comp: IconAlert, metal: 'steel' },
-  last_activity_days:       { Comp: IconTarget, metal: 'chrome_blue' },
-  avg_payment_days:         { Comp: IconATM, metal: 'steel' },
-  bills_per_month_avg:      { Comp: IconClipboard, metal: 'chrome_blue' },
-  payments_per_month_avg:   { Comp: IconATM, metal: 'emerald' },
-  expenses_per_month_avg:   { Comp: IconATM, metal: 'rose' },
-  top_party_outstanding:    { Comp: IconAlert, metal: 'gold' },
-  top_site_expenditure:     { Comp: IconWarehouse, metal: 'gold' },
-  stock_items_count:        { Comp: IconWarehouse, metal: 'chrome_blue' },
-  low_stock_alerts:         { Comp: IconAlert, metal: 'rose' },
-  challan_conversion_rate:  { Comp: IconTarget, metal: 'emerald' },
-  retention_money:          { Comp: IconATM, metal: 'chrome_blue' },
-  bg_amount:                { Comp: IconATM, metal: 'silver' },
-  advance_balance:          { Comp: IconATM, metal: 'gold' },
-  security_deposit:         { Comp: IconATM, metal: 'steel' },
-  overdue_bills_count:      { Comp: IconAlert, metal: 'gold' },
-  interest_accrued:         { Comp: IconTarget, metal: 'gold' },
-  overdue_amount:           { Comp: IconAlert, metal: 'rose' },
-  cash_burn_rate:           { Comp: IconAlert, metal: 'steel' },
-  highest_expense_category: { Comp: IconClipboard, metal: 'emerald' },
-  expense_category_count:   { Comp: IconClipboard, metal: 'silver' },
-  month_on_month_change:    { Comp: IconTarget, metal: 'gold' },
+// ══════════════════════════════════════════════════════════════════════════════
+// ABSTRACT ICONS — Bold, minimal, geometric. For KPI section cards.
+// No metallic gradient. Uses accent color from card theme.
+// ══════════════════════════════════════════════════════════════════════════════
+
+const AbsSolidRing = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="12" stroke={color} strokeWidth="4" opacity="0.85" />
+    <circle cx="16" cy="16" r="5" fill={color} opacity="0.35" />
+    <circle cx="12" cy="10" r="1.5" fill="#fff" opacity="0.20" />
+  </svg>
+);
+
+const AbsStar5 = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M16 3 L19.5 12 L29 12.5 L22 19 L24 29 L16 24 L8 29 L10 19 L3 12.5 L12.5 12 Z" fill={color} opacity="0.82" stroke={color} strokeWidth="0.5" strokeLinejoin="round" />
+    <circle cx="13" cy="11" r="1.2" fill="#fff" opacity="0.18" />
+  </svg>
+);
+
+const AbsRhombus = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <rect x="16" y="3" width="18" height="18" rx="2" transform="rotate(45 16 3)" fill={color} opacity="0.80" />
+    <rect x="16" y="8" width="10" height="10" rx="1" transform="rotate(45 16 8)" fill="#fff" opacity="0.12" />
+    <circle cx="13" cy="14" r="1" fill="#fff" opacity="0.15" />
+  </svg>
+);
+
+const AbsCube = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M16 4 L28 10 L28 22 L16 28 L4 22 L4 10 Z" fill={color} opacity="0.75" stroke={color} strokeWidth="0.5" />
+    <path d="M4 10 L16 16 L28 10" stroke="#fff" strokeWidth="0.8" opacity="0.20" />
+    <path d="M16 16 L16 28" stroke="#fff" strokeWidth="0.8" opacity="0.15" />
+    <path d="M16 4 L28 10 L28 22 L16 28" fill="#fff" opacity="0.08" />
+    <circle cx="20" cy="8" r="1" fill="#fff" opacity="0.18" />
+  </svg>
+);
+
+const AbsInfinity = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M10 16 C10 12 4 8 4 16 C4 24 10 20 16 16 C22 12 28 8 28 16 C28 24 22 20 16 16" stroke={color} strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.82" />
+    <circle cx="8" cy="14" r="1" fill="#fff" opacity="0.15" />
+    <circle cx="24" cy="14" r="1" fill="#fff" opacity="0.15" />
+  </svg>
+);
+
+const AbsSpark = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M16 2 L18 13 L29 16 L18 19 L16 30 L14 19 L3 16 L14 13 Z" fill={color} opacity="0.82" />
+    <path d="M16 7 L17 13.5 L23 16 L17 18.5 L16 25 L15 18.5 L9 16 L15 13.5 Z" fill="#fff" opacity="0.12" />
+    <circle cx="14" cy="11" r="0.8" fill="#fff" opacity="0.20" />
+  </svg>
+);
+
+const AbsWave = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M3 20 C7 12 11 22 16 14 C21 6 25 20 29 12" stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.80" />
+    <path d="M3 24 C7 16 11 26 16 18 C21 10 25 24 29 16" stroke={color} strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.40" />
+  </svg>
+);
+
+const AbsTriStack = ({ color, size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+    <path d="M16 3 L26 17 L6 17 Z" fill={color} opacity="0.75" />
+    <path d="M16 11 L26 25 L6 25 Z" fill={color} opacity="0.45" />
+    <circle cx="14" cy="10" r="1" fill="#fff" opacity="0.18" />
+  </svg>
+);
+
+// ── Abstract icon set array (for deterministic pick by index) ──
+const ABS_ICONS = [AbsSolidRing, AbsStar5, AbsRhombus, AbsCube, AbsInfinity, AbsSpark, AbsWave, AbsTriStack];
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ICON REGISTRY — Deterministic mapping per KPI
+// Summary sections → metallic icons
+// KPI sections → abstract icons (picked by stable index)
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Summary KPIs → metallic
+const ICON_REG_METALLIC = {
+  // financial_summary (3)
+  total_revenue:       { Comp: IconATM, metal: 'gold' },
+  total_expenditure:   { Comp: IconATM, metal: 'rose' },
+  net_position:        { Comp: IconATM, metal: 'chrome_blue' },
+  // operational_summary (8)
+  active_sites:        { Comp: IconWarehouse, metal: 'emerald' },
+  inactive_sites:      { Comp: IconWarehouse, metal: 'silver' },
+  total_parties:       { Comp: IconTarget, metal: 'chrome_blue' },
+  total_challans:      { Comp: IconClipboard, metal: 'gold' },
+  pending_challans:    { Comp: IconClipboard, metal: 'rose' },
+  unchecked_bills:     { Comp: IconAlert, metal: 'rose' },
+  unchecked_expenses:  { Comp: IconAlert, metal: 'steel' },
+  last_activity_days:  { Comp: IconTarget, metal: 'emerald' },
+  // adhoc_summary (5)
+  retention_money:     { Comp: IconATM, metal: 'chrome_blue' },
+  bg_amount:           { Comp: IconATM, metal: 'silver' },
+  advance_balance:     { Comp: IconATM, metal: 'gold' },
+  security_deposit:    { Comp: IconATM, metal: 'steel' },
+  overdue_bills_count: { Comp: IconAlert, metal: 'gold' },
 };
+
+// KPI section cards → abstract icons (deterministic by key hash)
+const KPI_SECTION_KEYS = [
+  'outstanding_payables', 'outstanding_receivables', 'cash_in_hand',
+  'total_bills_count', 'total_payments_count', 'avg_bill_value',
+  'collection_efficiency_pct', 'cost_ratio_pct', 'transfer_net_effect', 'other_cost_total',
+  'avg_payment_days', 'bills_per_month_avg', 'payments_per_month_avg',
+  'expenses_per_month_avg', 'top_party_outstanding', 'top_site_expenditure',
+  'stock_items_count', 'low_stock_alerts', 'challan_conversion_rate',
+  'interest_accrued', 'overdue_amount', 'cash_burn_rate',
+  'highest_expense_category', 'expense_category_count', 'month_on_month_change',
+];
+const ICON_REG_ABSTRACT = {};
+KPI_SECTION_KEYS.forEach((key, idx) => {
+  ICON_REG_ABSTRACT[key] = { AbsComp: ABS_ICONS[idx % ABS_ICONS.length] };
+});
 
 // ── CARD THEME MAP ──
 const THEME = {
