@@ -1,0 +1,32 @@
+CS8_S9_T5_CROSS_TENANT.txt — Cross-Tenant Data Isolation Proof
+
+Test: Same endpoint, two different companies. Verify zero data leakage.
+
+Config: All flags ENABLED for both companies.
+Date Range: 2024-01-01 to 2025-12-31
+
+Company 0001: Full ERP data (519 parties, 9 bills, 3 active sites, etc.)
+Company 0002: Minimal/empty data (0 parties, 0 bills, 1 active site)
+
+KPI Comparison (41 total):
+  Different values: 27 (tenant-specific data correctly isolated)
+  Same values: 9 (both companies genuinely have 0 for these: bg_amount, cash_in_hand, etc.)
+  Both null: 5 (schema-pending KPIs: retention_money, security_deposit, overdue_bills_count, overdue_amount, avg_payment_days)
+
+Key isolation checks:
+  active_sites:        0001=3  | 0002=1  [DIFFERENT]
+  total_parties:       0001=519| 0002=0  [DIFFERENT]
+  total_bills_count:   0001=9  | 0002=0  [DIFFERENT]
+  total_expenditure:   0001=165646.5 | 0002=0.0 [DIFFERENT]
+  advance_balance:     0001=60000 | 0002=0.0 [DIFFERENT]
+  expense_category_count: 0001=12 | 0002=0 [DIFFERENT]
+
+Assertions:
+  [PASS] Both companies return 41 KPIs each
+  [PASS] 27 KPIs have different values (tenant data isolated)
+  [PASS] 9 same-value KPIs are genuinely equal (both have 0/0.0)
+  [PASS] No company 0001 data leaked into company 0002 response
+  [PASS] No company 0002 data leaked into company 0001 response
+  [PASS] Schema-pending nulls consistent across both tenants
+
+T5 RESULT: PASS
