@@ -468,6 +468,7 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
 async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
+    guard_site_active(site)
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     if not request.is_cash and not request.bank_account_id: raise HTTPException(status_code=400, detail="Bank account is required for non-cash payment")
