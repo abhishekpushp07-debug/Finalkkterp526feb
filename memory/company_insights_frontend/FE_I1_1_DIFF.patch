@@ -1,18 +1,726 @@
 diff --git a/frontend/src/pages/CompanyInsightsPage.js b/frontend/src/pages/CompanyInsightsPage.js
-index 42492a31..fe738f72 100644
+index 9ff48d53..fe738f72 100644
 --- a/frontend/src/pages/CompanyInsightsPage.js
 +++ b/frontend/src/pages/CompanyInsightsPage.js
-@@ -416,10 +416,11 @@ const SectionBlock = React.memo(({ section }) => {
+@@ -1,42 +1,235 @@
+-import React, { useState, useEffect, useCallback } from 'react';
+-import { useNavigate } from 'react-router-dom';
+-import { useAuth } from '../context/AuthContext';
+-import { formatCurrency } from '../services/api';
+-import {
+-  ArrowLeft, TrendingUp, TrendingDown, Scale, AlertCircle, Inbox, Wallet,
+-  FileText, CreditCard, Calculator, Percent, PieChart, Repeat, PlusCircle,
+-  MapPin, MapPinOff, Users, Clipboard, Clock, AlertTriangle, Activity,
+-  Hourglass, BarChart2, Building, Package, AlertOctagon, CheckCircle,
+-  Lock, Shield, ArrowUpCircle, Key, Flame, Folder, Grid, Loader2
+-} from 'lucide-react';
+-import { FloatCard, SectionLabel, PAGE_BG } from '../components/Theme.jsx';
+-import { toast } from 'sonner';
+-import axios from '../services/managedAxios';
+-
+-const API = process.env.REACT_APP_BACKEND_URL;
+-const api = axios.create({ baseURL: API });
+-api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+-
+-// ── ICON MAP: kpi_key → lucide icon component ──
+-const ICON_MAP = {
+-  total_revenue: TrendingUp, total_expenditure: TrendingDown, net_position: Scale,
+-  outstanding_payables: AlertCircle, outstanding_receivables: Inbox, cash_in_hand: Wallet,
+-  total_bills_count: FileText, total_payments_count: CreditCard, avg_bill_value: Calculator,
+-  collection_efficiency_pct: Percent, cost_ratio_pct: PieChart, transfer_net_effect: Repeat,
+-  other_cost_total: PlusCircle, active_sites: MapPin, inactive_sites: MapPinOff,
+-  total_parties: Users, total_challans: Clipboard, pending_challans: Clock,
+-  unchecked_bills: AlertTriangle, unchecked_expenses: AlertTriangle, last_activity_days: Activity,
+-  avg_payment_days: Hourglass, bills_per_month_avg: BarChart2, payments_per_month_avg: BarChart2,
+-  expenses_per_month_avg: BarChart2, top_party_outstanding: AlertCircle, top_site_expenditure: Building,
+-  stock_items_count: Package, low_stock_alerts: AlertOctagon, challan_conversion_rate: CheckCircle,
+-  retention_money: Lock, bg_amount: Shield, advance_balance: ArrowUpCircle, security_deposit: Key,
+-  overdue_bills_count: Clock, interest_accrued: Percent, overdue_amount: AlertCircle,
+-  cash_burn_rate: Flame, highest_expense_category: Folder, expense_category_count: Grid,
+-  month_on_month_change: TrendingUp,
++import React, { useState } from 'react';
++import { PAGE_BG } from '../components/Theme.jsx';
++
++// ══════════════════════════════════════════════════════════════════════════════
++// FE-I1.1: Company Insights UI Shell — Icon Policy Update
++// Metallic = summary sections ONLY. Abstract = KPI sections.
++// Helmet BANNED. Zero API calls. Zero deps.
++// ══════════════════════════════════════════════════════════════════════════════
++
++// ── METALLIC PALETTES (locked, used ONLY for summary section cards) ──
++const METAL = {
++  gold:        { stops: ['#4b3700','#7a5c00','#d6b35a','#fff2c6','#d6b35a','#c89a2b','#4b3700'], rim: '#c89a2b', spec: 'rgba(255,242,198,0.22)' },
++  silver:      { stops: ['#2b2b2b','#3c3c3c','#bfc6cf','#ffffff','#bfc6cf','#9aa3ad','#2b2b2b'], rim: '#9aa3ad', spec: 'rgba(255,255,255,0.25)' },
++  rose:        { stops: ['#3a171b','#5a2b2f','#d7a0a6','#fff1f2','#d7a0a6','#b97b83','#3a171b'], rim: '#b97b83', spec: 'rgba(255,241,242,0.22)' },
++  steel:       { stops: ['#0f141a','#1f2a33','#7f93a3','#f5fbff','#7f93a3','#556a79','#0f141a'], rim: '#556a79', spec: 'rgba(245,251,255,0.22)' },
++  chrome_blue: { stops: ['#050a14','#0b1a3d','#3c7bd9','#e9f2ff','#3c7bd9','#1f4ea3','#050a14'], rim: '#1f4ea3', spec: 'rgba(233,242,255,0.22)' },
++  emerald:     { stops: ['#02140c','#05311f','#2bbf87','#eafff6','#2bbf87','#159a68','#02140c'], rim: '#159a68', spec: 'rgba(234,255,246,0.22)' },
++};
++
++// ── METALLIC SVG helpers (summary cards only) ──
++const MetallicDefs = ({ id, palette }) => (
++  <defs>
++    <linearGradient id={`mg-${id}`} x1="0" y1="0" x2="1" y2="1">
++      {palette.stops.map((s, i) => <stop key={i} offset={`${(i / (palette.stops.length - 1)) * 100}%`} stopColor={s} />)}
++    </linearGradient>
++    <linearGradient id={`ms-${id}`} x1="0.2" y1="0" x2="0.5" y2="1">
++      <stop offset="0%" stopColor="#fff" stopOpacity="0.30" />
++      <stop offset="40%" stopColor="#fff" stopOpacity="0.08" />
++      <stop offset="100%" stopColor="#fff" stopOpacity="0" />
++    </linearGradient>
++  </defs>
++);
++
++const IconATM = ({ metal, size = 36 }) => {
++  const p = METAL[metal] || METAL.gold;
++  const uid = `atm-${metal}`;
++  return (
++    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
++      <MetallicDefs id={uid} palette={p} />
++      <rect x="4" y="3" width="28" height="30" rx="4" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
++      <rect x="4" y="3" width="28" height="30" rx="4" fill={`url(#ms-${uid})`} />
++      <rect x="9" y="7" width="18" height="8" rx="2" fill={p.spec} stroke={p.rim} strokeWidth="0.5" />
++      <rect x="10" y="18" width="16" height="1.2" rx="0.6" fill={p.rim} opacity="0.5" />
++      {[[11,22],[17,22],[23,22],[11,26],[17,26],[23,26]].map(([cx,cy],i) =>
++        <circle key={i} cx={cx} cy={cy} r="1.8" fill={p.rim} opacity="0.45" />
++      )}
++      <circle cx="27" cy="8" r="1.2" fill="#fff" opacity="0.18" />
++    </svg>
++  );
++};
++
++const IconWarehouse = ({ metal, size = 36 }) => {
++  const p = METAL[metal] || METAL.emerald;
++  const uid = `wh-${metal}`;
++  return (
++    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
++      <MetallicDefs id={uid} palette={p} />
++      <path d="M4 16 L18 5 L32 16 L32 31 L4 31 Z" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
++      <path d="M4 16 L18 5 L32 16 L32 31 L4 31 Z" fill={`url(#ms-${uid})`} />
++      <rect x="13" y="20" width="10" height="11" rx="1" fill={p.rim} opacity="0.3" />
++      <rect x="15" y="22" width="6" height="6" rx="0.5" fill={p.spec} />
++      <circle cx="28" cy="12" r="1.2" fill="#fff" opacity="0.15" />
++    </svg>
++  );
++};
++
++const IconClipboard = ({ metal, size = 36 }) => {
++  const p = METAL[metal] || METAL.silver;
++  const uid = `clip-${metal}`;
++  return (
++    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
++      <MetallicDefs id={uid} palette={p} />
++      <rect x="7" y="6" width="22" height="26" rx="3" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
++      <rect x="7" y="6" width="22" height="26" rx="3" fill={`url(#ms-${uid})`} />
++      <rect x="13" y="3" width="10" height="5" rx="2" fill={p.rim} opacity="0.6" />
++      {[14, 18, 22, 26].map((y, i) =>
++        <rect key={i} x="11" y={y} width="14" height="1.5" rx="0.75" fill={p.rim} opacity="0.3" />
++      )}
++      <circle cx="25" cy="8" r="1" fill="#fff" opacity="0.18" />
++    </svg>
++  );
++};
++
++const IconTarget = ({ metal, size = 36 }) => {
++  const p = METAL[metal] || METAL.chrome_blue;
++  const uid = `tgt-${metal}`;
++  return (
++    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
++      <MetallicDefs id={uid} palette={p} />
++      <circle cx="18" cy="18" r="14" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
++      <circle cx="18" cy="18" r="14" fill={`url(#ms-${uid})`} />
++      <circle cx="18" cy="18" r="9" fill="none" stroke={p.rim} strokeWidth="1.2" opacity="0.4" />
++      <circle cx="18" cy="18" r="4" fill={p.rim} opacity="0.5" />
++      <circle cx="14" cy="12" r="2" fill="#fff" opacity="0.15" />
++    </svg>
++  );
++};
++
++const IconAlert = ({ metal, size = 36 }) => {
++  const p = METAL[metal] || METAL.rose;
++  const uid = `alt-${metal}`;
++  return (
++    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
++      <MetallicDefs id={uid} palette={p} />
++      <path d="M18 4 L33 30 L3 30 Z" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
++      <path d="M18 4 L33 30 L3 30 Z" fill={`url(#ms-${uid})`} />
++      <rect x="16.5" y="14" width="3" height="8" rx="1.5" fill={p.rim} opacity="0.5" />
++      <circle cx="18" cy="26" r="1.8" fill={p.rim} opacity="0.5" />
++      <circle cx="14" cy="10" r="1" fill="#fff" opacity="0.12" />
++    </svg>
++  );
++};
++
++// ══════════════════════════════════════════════════════════════════════════════
++// ABSTRACT ICONS — Bold, minimal, geometric. For KPI section cards.
++// No metallic gradient. Uses accent color from card theme.
++// ══════════════════════════════════════════════════════════════════════════════
++
++const AbsSolidRing = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <circle cx="16" cy="16" r="12" stroke={color} strokeWidth="4" opacity="0.85" />
++    <circle cx="16" cy="16" r="5" fill={color} opacity="0.35" />
++    <circle cx="12" cy="10" r="1.5" fill="#fff" opacity="0.20" />
++  </svg>
++);
++
++const AbsStar5 = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <path d="M16 3 L19.5 12 L29 12.5 L22 19 L24 29 L16 24 L8 29 L10 19 L3 12.5 L12.5 12 Z" fill={color} opacity="0.82" stroke={color} strokeWidth="0.5" strokeLinejoin="round" />
++    <circle cx="13" cy="11" r="1.2" fill="#fff" opacity="0.18" />
++  </svg>
++);
++
++const AbsRhombus = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <rect x="16" y="3" width="18" height="18" rx="2" transform="rotate(45 16 3)" fill={color} opacity="0.80" />
++    <rect x="16" y="8" width="10" height="10" rx="1" transform="rotate(45 16 8)" fill="#fff" opacity="0.12" />
++    <circle cx="13" cy="14" r="1" fill="#fff" opacity="0.15" />
++  </svg>
++);
++
++const AbsCube = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <path d="M16 4 L28 10 L28 22 L16 28 L4 22 L4 10 Z" fill={color} opacity="0.75" stroke={color} strokeWidth="0.5" />
++    <path d="M4 10 L16 16 L28 10" stroke="#fff" strokeWidth="0.8" opacity="0.20" />
++    <path d="M16 16 L16 28" stroke="#fff" strokeWidth="0.8" opacity="0.15" />
++    <path d="M16 4 L28 10 L28 22 L16 28" fill="#fff" opacity="0.08" />
++    <circle cx="20" cy="8" r="1" fill="#fff" opacity="0.18" />
++  </svg>
++);
++
++const AbsInfinity = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <path d="M10 16 C10 12 4 8 4 16 C4 24 10 20 16 16 C22 12 28 8 28 16 C28 24 22 20 16 16" stroke={color} strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.82" />
++    <circle cx="8" cy="14" r="1" fill="#fff" opacity="0.15" />
++    <circle cx="24" cy="14" r="1" fill="#fff" opacity="0.15" />
++  </svg>
++);
++
++const AbsSpark = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <path d="M16 2 L18 13 L29 16 L18 19 L16 30 L14 19 L3 16 L14 13 Z" fill={color} opacity="0.82" />
++    <path d="M16 7 L17 13.5 L23 16 L17 18.5 L16 25 L15 18.5 L9 16 L15 13.5 Z" fill="#fff" opacity="0.12" />
++    <circle cx="14" cy="11" r="0.8" fill="#fff" opacity="0.20" />
++  </svg>
++);
++
++const AbsWave = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <path d="M3 20 C7 12 11 22 16 14 C21 6 25 20 29 12" stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.80" />
++    <path d="M3 24 C7 16 11 26 16 18 C21 10 25 24 29 16" stroke={color} strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.40" />
++  </svg>
++);
++
++const AbsTriStack = ({ color, size = 32 }) => (
++  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
++    <path d="M16 3 L26 17 L6 17 Z" fill={color} opacity="0.75" />
++    <path d="M16 11 L26 25 L6 25 Z" fill={color} opacity="0.45" />
++    <circle cx="14" cy="10" r="1" fill="#fff" opacity="0.18" />
++  </svg>
++);
++
++// ── Abstract icon set array (for deterministic pick by index) ──
++const ABS_ICONS = [AbsSolidRing, AbsStar5, AbsRhombus, AbsCube, AbsInfinity, AbsSpark, AbsWave, AbsTriStack];
++
++// ══════════════════════════════════════════════════════════════════════════════
++// ICON REGISTRY — Deterministic mapping per KPI
++// Summary sections → metallic icons
++// KPI sections → abstract icons (picked by stable index)
++// ══════════════════════════════════════════════════════════════════════════════
++
++// Summary KPIs → metallic
++const ICON_REG_METALLIC = {
++  // financial_summary (3)
++  total_revenue:       { Comp: IconATM, metal: 'gold' },
++  total_expenditure:   { Comp: IconATM, metal: 'rose' },
++  net_position:        { Comp: IconATM, metal: 'chrome_blue' },
++  // operational_summary (8)
++  active_sites:        { Comp: IconWarehouse, metal: 'emerald' },
++  inactive_sites:      { Comp: IconWarehouse, metal: 'silver' },
++  total_parties:       { Comp: IconTarget, metal: 'chrome_blue' },
++  total_challans:      { Comp: IconClipboard, metal: 'gold' },
++  pending_challans:    { Comp: IconClipboard, metal: 'rose' },
++  unchecked_bills:     { Comp: IconAlert, metal: 'rose' },
++  unchecked_expenses:  { Comp: IconAlert, metal: 'steel' },
++  last_activity_days:  { Comp: IconTarget, metal: 'emerald' },
++  // adhoc_summary (5)
++  retention_money:     { Comp: IconATM, metal: 'chrome_blue' },
++  bg_amount:           { Comp: IconATM, metal: 'silver' },
++  advance_balance:     { Comp: IconATM, metal: 'gold' },
++  security_deposit:    { Comp: IconATM, metal: 'steel' },
++  overdue_bills_count: { Comp: IconAlert, metal: 'gold' },
+ };
+ 
+-// ── THEME MAP: kpi_key → gradient card colors ──
+-const THEME_MAP = {
++// KPI section cards → abstract icons (deterministic by key hash)
++const KPI_SECTION_KEYS = [
++  'outstanding_payables', 'outstanding_receivables', 'cash_in_hand',
++  'total_bills_count', 'total_payments_count', 'avg_bill_value',
++  'collection_efficiency_pct', 'cost_ratio_pct', 'transfer_net_effect', 'other_cost_total',
++  'avg_payment_days', 'bills_per_month_avg', 'payments_per_month_avg',
++  'expenses_per_month_avg', 'top_party_outstanding', 'top_site_expenditure',
++  'stock_items_count', 'low_stock_alerts', 'challan_conversion_rate',
++  'interest_accrued', 'overdue_amount', 'cash_burn_rate',
++  'highest_expense_category', 'expense_category_count', 'month_on_month_change',
++];
++const ICON_REG_ABSTRACT = {};
++KPI_SECTION_KEYS.forEach((key, idx) => {
++  ICON_REG_ABSTRACT[key] = { AbsComp: ABS_ICONS[idx % ABS_ICONS.length] };
++});
++
++// ── CARD THEME MAP ──
++const THEME = {
+   total_revenue:            { bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7,#d1fae5)', accent: '#10B981', shadow: '5,150,105',   badge: '#059669', cat: 'REVENUE' },
+   total_expenditure:        { bg: 'linear-gradient(145deg,#fef2f2,#fecaca,#fecdd3)', accent: '#EF4444', shadow: '220,38,38',   badge: '#DC2626', cat: 'EXPENSE' },
+   net_position:             { bg: 'linear-gradient(145deg,#eff6ff,#dbeafe,#bfdbfe)', accent: '#3B82F6', shadow: '37,99,235',   badge: '#2563EB', cat: 'NET' },
+@@ -79,279 +272,234 @@ const THEME_MAP = {
+   expense_category_count:   { bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe,#bae6fd)', accent: '#0EA5E9', shadow: '2,132,199',   badge: '#0284C7', cat: 'CATEGORIES' },
+   month_on_month_change:    { bg: 'linear-gradient(145deg,#ecfdf5,#d1fae5,#a7f3d0)', accent: '#10B981', shadow: '4,120,87',    badge: '#047857', cat: 'MOM CHANGE' },
+ };
+-
+ const DEFAULT_THEME = { bg: 'linear-gradient(145deg,#f8fafc,#f1f5f9,#e2e8f0)', accent: '#64748B', shadow: '100,116,139', badge: '#475569', cat: 'KPI' };
+ 
+-// ── TAB CONFIG ──
+-const TABS = [
+-  { key: 'financial', label: 'Financial', icon: TrendingUp, color: '#10B981' },
+-  { key: 'operational', label: 'Operational', icon: Activity, color: '#3B82F6' },
+-  { key: 'adhoc', label: 'Ad-Hoc', icon: Flame, color: '#F59E0B' },
+-];
++// ── STATIC PLACEHOLDER DATA (hardcoded, zero API) ──
++const SECTIONS = {
++  financial: [
++    { key: 'financial_summary', title: 'Financial Summary', status: 'shell',
++      kpis: [
++        { kpi_key: 'total_revenue', label: 'Total Revenue' },
++        { kpi_key: 'total_expenditure', label: 'Total Expenditure' },
++        { kpi_key: 'net_position', label: 'Net Position' },
++      ]},
++    { key: 'financial_kpis', title: 'Financial KPIs', status: 'shell',
++      kpis: [
++        { kpi_key: 'outstanding_payables', label: 'Outstanding Payables' },
++        { kpi_key: 'outstanding_receivables', label: 'Outstanding Receivables' },
++        { kpi_key: 'cash_in_hand', label: 'Cash in Hand' },
++        { kpi_key: 'total_bills_count', label: 'Total Bills' },
++        { kpi_key: 'total_payments_count', label: 'Total Payments' },
++        { kpi_key: 'avg_bill_value', label: 'Avg Bill Value' },
++        { kpi_key: 'collection_efficiency_pct', label: 'Collection Efficiency' },
++        { kpi_key: 'cost_ratio_pct', label: 'Cost to Revenue Ratio' },
++        { kpi_key: 'transfer_net_effect', label: 'Transfer Net Effect' },
++        { kpi_key: 'other_cost_total', label: 'Other Costs' },
++      ]},
++  ],
++  operational: [
++    { key: 'operational_summary', title: 'Operational Summary', status: 'shell',
++      kpis: [
++        { kpi_key: 'active_sites', label: 'Active Sites' },
++        { kpi_key: 'inactive_sites', label: 'Inactive Sites' },
++        { kpi_key: 'total_parties', label: 'Total Parties' },
++        { kpi_key: 'total_challans', label: 'Total Challans' },
++        { kpi_key: 'pending_challans', label: 'Pending Challans' },
++        { kpi_key: 'unchecked_bills', label: 'Unchecked Bills' },
++        { kpi_key: 'unchecked_expenses', label: 'Unchecked Expenses' },
++        { kpi_key: 'last_activity_days', label: 'Days Since Last Activity' },
++      ]},
++    { key: 'operational_kpis', title: 'Operational KPIs', status: 'coming_soon',
++      kpis: [
++        { kpi_key: 'avg_payment_days', label: 'Avg Payment Days' },
++        { kpi_key: 'bills_per_month_avg', label: 'Bills per Month' },
++        { kpi_key: 'payments_per_month_avg', label: 'Payments per Month' },
++        { kpi_key: 'expenses_per_month_avg', label: 'Expenses per Month' },
++        { kpi_key: 'top_party_outstanding', label: 'Top Party Outstanding' },
++        { kpi_key: 'top_site_expenditure', label: 'Top Site Expenditure' },
++        { kpi_key: 'stock_items_count', label: 'Stock Items' },
++        { kpi_key: 'low_stock_alerts', label: 'Low Stock Alerts' },
++        { kpi_key: 'challan_conversion_rate', label: 'Challan Conversion' },
++      ]},
++  ],
++  adhoc: [
++    { key: 'adhoc_summary', title: 'Ad-Hoc Insights', status: 'coming_soon',
++      kpis: [
++        { kpi_key: 'retention_money', label: 'Retention Money' },
++        { kpi_key: 'bg_amount', label: 'Bank Guarantee' },
++        { kpi_key: 'advance_balance', label: 'Advance Balance' },
++        { kpi_key: 'security_deposit', label: 'Security Deposit' },
++        { kpi_key: 'overdue_bills_count', label: 'Overdue Bills' },
++      ]},
++    { key: 'adhoc_kpis', title: 'Ad-Hoc KPIs', status: 'coming_soon',
++      kpis: [
++        { kpi_key: 'interest_accrued', label: 'Interest Accrued' },
++        { kpi_key: 'overdue_amount', label: 'Overdue Amount' },
++        { kpi_key: 'cash_burn_rate', label: 'Cash Burn Rate' },
++        { kpi_key: 'highest_expense_category', label: 'Highest Expense Cat.' },
++        { kpi_key: 'expense_category_count', label: 'Expense Categories' },
++        { kpi_key: 'month_on_month_change', label: 'MoM Change' },
++      ]},
++  ],
++};
+ 
+-// ── FORMAT VALUE ──
+-function formatKpiValue(value, unit, format) {
+-  if (value === null || value === undefined) return '--';
+-  if (format === 'money' || unit === 'INR') return formatCurrency(value);
+-  if (format === 'percent' || unit === '%') return `${value}%`;
+-  if (format === 'days' || unit === 'days') return `${value} days`;
+-  if (format === 'count' || unit === 'count' || unit === '#') return Number(value).toLocaleString('en-IN');
+-  if (format === 'text' || unit === 'text') return String(value);
+-  return String(value);
+-}
+-
+-// ── KPI CARD ──
+-const InsightKpiCard = React.memo(({ kpi, index }) => {
+-  const [hovered, setHovered] = useState(false);
+-  const theme = THEME_MAP[kpi.kpi_key] || DEFAULT_THEME;
+-  const Icon = ICON_MAP[kpi.kpi_key] || BarChart2;
+-  const isPlaceholder = kpi.value === null || kpi.value === undefined;
+-  const meta = kpi.meta || {};
+-  const label = kpi.label || kpi.kpi_key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
++// ── KPI CARD (memoized) — uses metallic OR abstract icon based on section ──
++const InsightCard = React.memo(({ kpi, isSummarySection }) => {
++  const [hov, setHov] = useState(false);
++  const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
++
++  // Metallic icon for summary sections, abstract for KPI sections
++  const metallicEntry = ICON_REG_METALLIC[kpi.kpi_key];
++  const abstractEntry = ICON_REG_ABSTRACT[kpi.kpi_key];
++
++  const renderIcon = () => {
++    if (isSummarySection && metallicEntry) {
++      const { Comp, metal } = metallicEntry;
++      return <Comp metal={metal} size={36} />;
++    }
++    if (abstractEntry) {
++      const { AbsComp } = abstractEntry;
++      return <AbsComp color={t.accent} size={32} />;
++    }
++    return <AbsSolidRing color={t.accent} size={32} />;
++  };
+ 
+   return (
+     <div
+-      data-testid={`insight-kpi-${kpi.kpi_key}`}
+-      onMouseEnter={() => setHovered(true)}
+-      onMouseLeave={() => setHovered(false)}
++      data-testid={`insight-card-${kpi.kpi_key}`}
++      onMouseEnter={() => setHov(true)}
++      onMouseLeave={() => setHov(false)}
+       style={{
+-        background: theme.bg,
+-        borderRadius: 16,
++        background: t.bg, borderRadius: 20,
+         borderTop: '1.5px solid rgba(255,255,255,0.9)',
+         borderLeft: '1px solid rgba(255,255,255,0.7)',
+         borderRight: '1px solid rgba(255,255,255,0.3)',
+-        borderBottom: `3px solid rgba(${theme.shadow},0.25)`,
+-        boxShadow: hovered
+-          ? `0 4px 8px rgba(${theme.shadow},0.15),0 16px 36px rgba(${theme.shadow},0.22)`
+-          : `0 2px 4px rgba(${theme.shadow},0.10),0 8px 20px rgba(${theme.shadow},0.14),0 1px 0 rgba(255,255,255,0.9) inset`,
+-        transform: hovered ? 'translateY(-2px)' : 'none',
++        borderBottom: `3px solid rgba(${t.shadow},0.25)`,
++        boxShadow: hov
++          ? `0 6px 12px rgba(${t.shadow},0.18), 0 18px 40px rgba(${t.shadow},0.24)`
++          : `0 2px 4px rgba(${t.shadow},0.10), 0 8px 20px rgba(${t.shadow},0.14), 0 1px 0 rgba(255,255,255,0.9) inset`,
++        transform: hov ? 'translateY(-3px)' : 'none',
+         transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
+-        padding: 16, position: 'relative', overflow: 'hidden',
+-        opacity: isPlaceholder ? 0.55 : 1,
++        padding: 16, position: 'relative', overflow: 'hidden', cursor: 'default',
+       }}
+     >
+-      {/* Radial glow */}
+-      <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${theme.shadow},0.12), transparent 70%)`, pointerEvents: 'none' }} />
+-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
+-        <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg,${theme.accent},rgba(${theme.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 10px rgba(${theme.shadow},0.3)` }}>
+-          <Icon style={{ width: 16, height: 16, color: '#fff' }} />
+-        </div>
+-        <span style={{ fontSize: 8, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${theme.shadow},0.12)`, color: theme.badge }}>{theme.cat}</span>
++      <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${t.shadow},0.10), transparent 70%)`, pointerEvents: 'none' }} />
++      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
++        {renderIcon()}
++        <span style={{ fontSize: 8, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${t.shadow},0.12)`, color: t.badge, letterSpacing: '0.04em' }}>{t.cat}</span>
+       </div>
+-      <p style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: '-0.03em', lineHeight: 1 }}>
+-        {isPlaceholder ? '--' : formatKpiValue(kpi.value, kpi.unit, kpi.format)}
++      <p style={{ fontSize: 24, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
++        --
+       </p>
+-      <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p>
+-      {isPlaceholder && meta.source === 'placeholder' && (
+-        <p style={{ fontSize: 8, color: '#94a3b8', margin: '4px 0 0', fontWeight: 600, fontStyle: 'italic' }}>Coming soon</p>
+-      )}
++      <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: '0 0 8px' }}>{kpi.label}</p>
++      <p style={{ fontSize: 8, color: '#94a3b8', fontWeight: 600, margin: 0, fontStyle: 'italic' }}>Tap for details</p>
+     </div>
+   );
+ });
+ 
+-// ── SKELETON ──
+-const KpiSkeleton = () => (
+-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
+-    {Array.from({ length: 8 }).map((_, i) => (
+-      <div key={i} style={{ background: 'linear-gradient(145deg,#f0fdf4,#dcfce7)', borderRadius: 16, padding: 16, height: 110 }}>
+-        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(90deg, rgba(5,150,105,0.2) 25%, rgba(5,150,105,0.3) 50%, rgba(5,150,105,0.2) 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite', marginBottom: 12 }} />
+-        <div style={{ width: '70%', height: 24, borderRadius: 6, background: 'linear-gradient(90deg, rgba(5,150,105,0.15) 25%, rgba(5,150,105,0.25) 50%, rgba(5,150,105,0.15) 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite', marginBottom: 6 }} />
+-        <div style={{ width: '50%', height: 12, borderRadius: 4, background: 'linear-gradient(90deg, rgba(5,150,105,0.1) 25%, rgba(5,150,105,0.2) 50%, rgba(5,150,105,0.1) 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+-      </div>
+-    ))}
+-    <style>{`@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
+-  </div>
+-);
++// ── SECTION BLOCK ──
++const SUMMARY_SECTIONS = new Set(['financial_summary', 'operational_summary', 'adhoc_summary']);
+ 
+-// ── SECTION RENDERER ──
+-const SectionBlock = ({ section }) => {
+-  if (!section) return null;
+-  const isAllPlaceholder = section.kpis.every(k => k.value === null || k.value === undefined);
++const SectionBlock = React.memo(({ section }) => {
++  const isSummary = SUMMARY_SECTIONS.has(section.key);
+   return (
+-    <div style={{ marginBottom: 24 }} data-testid={`insight-section-${section.key}`}>
+-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+-        <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
+-          {section.title}
+-        </p>
+-        {section.status === 'ready' && (
+-          <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(16,185,129,0.1)', color: '#059669' }}>LIVE</span>
+-        )}
+-        {section.status === 'placeholder' && (
+-          <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(245,158,11,0.1)', color: '#D97706' }}>COMING SOON</span>
+-        )}
+-        {section.status === 'degraded' && (
+-          <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(239,68,68,0.1)', color: '#DC2626' }}>DEGRADED</span>
+-        )}
+-      </div>
+-      {isAllPlaceholder ? (
+-        <div style={{ background: 'linear-gradient(145deg,#f8fafc,#f1f5f9)', borderRadius: 16, padding: '32px 20px', textAlign: 'center', border: '1px dashed #e2e8f0' }}>
+-          <Clock style={{ width: 28, height: 28, color: '#cbd5e1', margin: '0 auto 8px' }} />
+-          <p style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600, margin: 0 }}>This section is under development</p>
+-          <p style={{ fontSize: 10, color: '#cbd5e1', margin: '4px 0 0' }}>KPIs will appear here once backend is ready</p>
+-        </div>
+-      ) : (
+-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
+-          {section.kpis.map((kpi, idx) => (
+-            <InsightKpiCard key={kpi.kpi_key} kpi={kpi} index={idx} />
+-          ))}
+-        </div>
++  <div style={{ marginBottom: 24 }} data-testid={`insight-section-${section.key}`}>
++    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
++      <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
++        {section.title}
++      </p>
++      {section.status === 'shell' && (
++        <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(100,116,139,0.1)', color: '#64748b' }}>SHELL</span>
++      )}
++      {section.status === 'coming_soon' && (
++        <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(245,158,11,0.1)', color: '#D97706' }}>COMING SOON</span>
        )}
      </div>
-     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
--      {section.kpis.map(kpi => <InsightCard key={kpi.kpi_key} kpi={kpi} />)}
++    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
 +      {section.kpis.map(kpi => <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={isSummary} />)}
-     </div>
-   </div>
--));
-+  );
++    </div>
++  </div>
+   );
+-};
 +});
  
- // ── TAB ICONS (inline SVG, no deps) ──
- const TabIconFinancial = () => (
+-// ── MAIN PAGE ──
+-const CompanyInsightsPage = () => {
+-  const navigate = useNavigate();
+-  const { user } = useAuth();
+-  const [data, setData] = useState(null);
+-  const [loading, setLoading] = useState(true);
+-  const [error, setError] = useState(null);
+-  const [activeTab, setActiveTab] = useState('financial');
++// ── TAB ICONS (inline SVG, no deps) ──
++const TabIconFinancial = () => (
++  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 11L5 5L8 8L12 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
++);
++const TabIconOperational = () => (
++  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="7" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.5"/><rect x="5.5" y="4" width="3" height="9" rx="0.5" fill="currentColor" opacity="0.7"/><rect x="10" y="1" width="3" height="12" rx="0.5" fill="currentColor"/></svg>
++);
++const TabIconAdhoc = () => (
++  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polygon points="7,1 9,5 13,5.5 10,8.5 11,12.5 7,10.5 3,12.5 4,8.5 1,5.5 5,5" fill="currentColor" opacity="0.8"/></svg>
++);
+ 
+-  const loadInsights = useCallback(async () => {
+-    setLoading(true);
+-    setError(null);
+-    try {
+-      const res = await api.get('/api/dashboard/company-insights/insights_v1');
+-      if (res.data.error) {
+-        setError(res.data.error);
+-        return;
+-      }
+-      setData(res.data);
+-    } catch (err) {
+-      const msg = err.response?.data?.error || err.message || 'Failed to load insights';
+-      setError(msg);
+-      toast.error(msg);
+-    } finally {
+-      setLoading(false);
+-    }
+-  }, []);
+-
+-  useEffect(() => { loadInsights(); }, [loadInsights]);
+-
+-  const sectionsForTab = data?.sections?.filter(s => s.tab === activeTab) || [];
+-  const meta = data?.meta || {};
+-
+-  // Loading state
+-  if (loading) {
+-    return (
+-      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="company-insights-page">
+-        <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+-          <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+-            <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+-              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+-              <div>
+-                <div style={{ width: 200, height: 20, borderRadius: 8, background: 'linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite', marginBottom: 6 }} />
+-                <div style={{ width: 140, height: 12, borderRadius: 6, background: 'linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
+-              </div>
+-            </div>
+-          </FloatCard>
+-          <KpiSkeleton />
+-        </div>
+-        <style>{`@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }`}</style>
+-      </div>
+-    );
+-  }
+-
+-  // Error state
+-  if (error) {
+-    return (
+-      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="company-insights-page">
+-        <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+-          <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent="#e11d48" shadow="225,29,72">
+-            <div style={{ padding: '24px 20px', textAlign: 'center' }}>
+-              <AlertCircle style={{ width: 32, height: 32, color: '#e11d48', margin: '0 auto 10px' }} />
+-              <p style={{ fontSize: 14, fontWeight: 700, color: '#be123c', margin: '0 0 6px' }}>Unable to load Company Insights</p>
+-              <p style={{ fontSize: 11, color: '#fb7185', margin: '0 0 16px' }}>{error}</p>
+-              <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+-                <button onClick={loadInsights} data-testid="retry-btn" style={{ padding: '8px 16px', borderRadius: 10, background: '#e11d48', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>Retry</button>
+-                <button onClick={() => navigate('/dashboard')} data-testid="back-to-dashboard-btn" style={{ padding: '8px 16px', borderRadius: 10, background: '#f1f5f9', color: '#64748b', border: '1px solid #e2e8f0', cursor: 'pointer', fontSize: 11, fontWeight: 700 }}>Back to Dashboard</button>
+-              </div>
+-            </div>
+-          </FloatCard>
+-        </div>
+-      </div>
+-    );
+-  }
++const TABS = [
++  { key: 'financial', label: 'Financial', Icon: TabIconFinancial, color: '#10B981', count: 13 },
++  { key: 'operational', label: 'Operational', Icon: TabIconOperational, color: '#3B82F6', count: 17 },
++  { key: 'adhoc', label: 'Ad-Hoc', Icon: TabIconAdhoc, color: '#F59E0B', count: 11 },
++];
++
++// ── MAIN SHELL ──
++const CompanyInsightsShell = ({ onClose }) => {
++  const [activeTab, setActiveTab] = useState('financial');
++  const sections = SECTIONS[activeTab] || [];
+ 
+   return (
+-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="company-insights-page">
++    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="company-insights-shell">
+       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+-
+         {/* ── HEADER ── */}
+-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+-          <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+-              <button onClick={() => navigate('/dashboard')} data-testid="insights-back-btn"
++        <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 18, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
++          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
++            {onClose && (
++              <button onClick={onClose} data-testid="insights-close-btn"
+                 style={{ width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)', cursor: 'pointer' }}>
+-                <ArrowLeft style={{ width: 16, height: 16, color: '#0d9488' }} />
++                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke="#0d9488" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+               </button>
+-              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
+-                <TrendingUp style={{ width: 20, height: 20, color: '#fff' }} />
+-              </div>
+-              <div>
+-                <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }} data-testid="insights-title">
+-                  Company Insights
+-                </h1>
+-                <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
+-                  {data?.sections?.reduce((n, s) => n + (s.kpis?.filter(k => k.value !== null && k.value !== undefined).length || 0), 0)} of 41 KPIs live
+-                  {meta.perf_ms ? ` · ${meta.perf_ms}ms` : ''}
+-                </p>
+-              </div>
++            )}
++            <IconATM metal="emerald" size={44} />
++            <div>
++              <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }} data-testid="insights-title">Company Insights</h1>
++              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>41 KPIs · 3 Tabs · UI Shell</p>
+             </div>
+           </div>
+-        </FloatCard>
++        </div>
+ 
+         {/* ── TABS ── */}
+         <div style={{ display: 'flex', gap: 6, background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 14, padding: 6, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }} data-testid="insights-tabs">
+           {TABS.map(tab => {
+-            const isActive = activeTab === tab.key;
+-            const TabIcon = tab.icon;
+-            const kpiCount = data?.sections?.filter(s => s.tab === tab.key).reduce((n, s) => n + (s.kpis?.length || 0), 0) || 0;
+-            const liveCount = data?.sections?.filter(s => s.tab === tab.key).reduce((n, s) => n + (s.kpis?.filter(k => k.value !== null && k.value !== undefined).length || 0), 0) || 0;
++            const active = activeTab === tab.key;
+             return (
+               <button key={tab.key} onClick={() => setActiveTab(tab.key)} data-testid={`tab-${tab.key}`}
+                 style={{
+                   flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+                   padding: '10px 14px', borderRadius: 10, border: 'none', cursor: 'pointer',
+-                  background: isActive ? `linear-gradient(135deg,${tab.color},${tab.color}dd)` : 'transparent',
+-                  color: isActive ? '#fff' : '#64748b',
+-                  fontWeight: 700, fontSize: 12,
++                  background: active ? `linear-gradient(135deg,${tab.color},${tab.color}dd)` : 'transparent',
++                  color: active ? '#fff' : '#64748b', fontWeight: 700, fontSize: 12,
+                   transition: 'all 0.2s ease',
+-                  boxShadow: isActive ? `0 4px 12px ${tab.color}40` : 'none',
++                  boxShadow: active ? `0 4px 12px ${tab.color}40` : 'none',
+                 }}>
+-                <TabIcon style={{ width: 14, height: 14 }} />
++                <tab.Icon />
+                 {tab.label}
+                 <span style={{
+                   fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 8,
+-                  background: isActive ? 'rgba(255,255,255,0.25)' : 'rgba(100,116,139,0.1)',
+-                  color: isActive ? '#fff' : '#94a3b8',
+-                }}>{liveCount}/{kpiCount}</span>
++                  background: active ? 'rgba(255,255,255,0.25)' : 'rgba(100,116,139,0.1)',
++                  color: active ? '#fff' : '#94a3b8',
++                }}>{tab.count}</span>
+               </button>
+             );
+           })}
+         </div>
+ 
+         {/* ── SECTIONS ── */}
+-        {sectionsForTab.length > 0 ? (
+-          sectionsForTab.map(section => <SectionBlock key={section.key} section={section} />)
+-        ) : (
+-          <div style={{ textAlign: 'center', padding: '48px 20px' }}>
+-            <Clock style={{ width: 36, height: 36, color: '#cbd5e1', margin: '0 auto 8px' }} />
+-            <p style={{ fontSize: 13, color: '#94a3b8', fontWeight: 600 }}>No sections available for this tab</p>
+-          </div>
+-        )}
++        {sections.map(s => <SectionBlock key={s.key} section={s} />)}
+ 
+-        {/* ── FOOTER META ── */}
++        {/* ── FOOTER ── */}
+         <div style={{ textAlign: 'center', padding: '8px 0' }}>
+-          <p style={{ fontSize: 9, color: '#cbd5e1', fontWeight: 600 }}>
+-            v{data?.version || '1'} · {meta.db_queries || 0} DB queries · Computed {meta.computed_at ? new Date(meta.computed_at).toLocaleTimeString() : 'just now'}
+-          </p>
++          <p style={{ fontSize: 9, color: '#cbd5e1', fontWeight: 600 }}>v1 shell · 0 DB queries · Static UI</p>
+         </div>
+       </div>
+     </div>
+   );
+ };
+ 
+-export default CompanyInsightsPage;
++export default CompanyInsightsShell;
