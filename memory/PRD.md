@@ -8,24 +8,22 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 |-------|-------------|--------|
 | CS8-S2→S8 | Backend KPIs (41 total, 6 stages) | FROZEN |
 | CS8-S9 | Regression Pack (8/8 tests PASS) | FROZEN |
-| FE-I1.1 | UI Shell + Metallic Cards | FROZEN |
-| FE-I2 | Hook UI to Backend API | FROZEN |
-| FE-I3.1 | Modal Shell (Open/Close) | DELIVERED |
-| FE-I3.2 | Modal Real Content | DELIVERED |
-| FE-I3.3 | Breakdown Panel + Null UX | DELIVERED |
-| **S-KPI1** | **Schema Spec for 4 Pending KPIs** | **DELIVERED (docs only)** |
+| FE-I1.1→I3.3 | Frontend UI + Modal (3 stages) | DELIVERED |
+| S-KPI1 | Schema Spec for 4 Pending KPIs (docs only) | DELIVERED |
+| **S-KPI2** | **Write-path: retention_amount + security_deposit_amount + due_date auto-fill** | **DELIVERED** |
 
-## S-KPI1 Key Discovery
-- `bills.due_date` ALREADY EXISTS in schema (nullable, user-entered). Backend comment "bills lack due_date" is incorrect — field exists but unpopulated.
-- Only 2 truly new fields needed: `bills.retention_amount` (float, default 0) + `parties.security_deposit_amount` (float, default 0)
-- Overdue KPIs (#35, #37) need NO new bill fields — compute outstanding from `payments.bill_references`
+## S-KPI2 Summary (2026-02-28)
+- 3 new flags (all default OFF): FF_BILL_DUE_DATE_V1, FF_BILL_RETENTION_AMOUNT_V1, FF_PARTY_SECURITY_DEPOSIT_V1
+- Bill write-path: due_date auto-fills to bill_date when missing + flag ON; retention_amount persisted when flag ON
+- Party write-path: security_deposit_amount persisted when flag ON
+- All 6 gates PASS. Zero regressions.
 
 ## Flag Governance
-All 8 insight flags: DISABLED
+- All 8 insight flags: DISABLED
+- All 3 S-KPI2 flags: DISABLED (default OFF)
 
 ## Next Tasks
-- S-KPI2: Add retention_amount to bill model + security_deposit_amount to party model (behind flags)
-- S-KPI3: Update KPI logic for 4 pending KPIs
+- S-KPI3: Update KPI compute logic for 4 pending KPIs (#31, #34, #35, #37)
 - LAST: CEO Performance Dashboard
 
 ## Known Issues
