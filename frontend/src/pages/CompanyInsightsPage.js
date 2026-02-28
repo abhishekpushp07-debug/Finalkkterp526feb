@@ -666,7 +666,7 @@ const TABS = [
 ];
 
 // ══════════════════════════════════════════════════════════════════════════════
-// FE-I3.1 + FE-I3.2: KPI Detail Modal — Real Content from Registry + Insights
+// FE-I3.1 + FE-I3.2 + FE-I3.3: KPI Detail Modal — Full Content + Breakdown + Null UX
 // Uses Radix Dialog for ESC/backdrop/scroll-lock. No extra API calls.
 // ══════════════════════════════════════════════════════════════════════════════
 
