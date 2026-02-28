@@ -1,0 +1,28 @@
+{
+  "test": "CS8_S9_T3_ALL_FLAGS_ON",
+  "company": "0001",
+  "date_range": "2024-01-01 to 2025-12-31",
+  "http_status": 200,
+  "wall_clock_ms": 204,
+  "internal_perf_ms": 37.8,
+  "db_queries": 34,
+  "total_kpis": 41,
+  "non_null_kpis": 36,
+  "null_kpis": 5,
+  "schema_pending": ["retention_money", "security_deposit", "overdue_bills_count", "overdue_amount"],
+  "data_dependent_null": ["avg_payment_days"],
+  "flags_active": {
+    "FF_DASH_INSIGHTS_V1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_S1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_S2": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_O1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_O2": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_A1": true,
+    "FF_DASH_INSIGHTS_V1_REALDATA_A2": true
+  },
+  "security_headers": {
+    "cache_control": "no-store, no-cache, must-revalidate",
+    "vary": "Authorization, Cookie, X-Client"
+  },
+  "result": "PASS"
+}
