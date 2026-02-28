@@ -136,6 +136,28 @@ const ProjectsSitesPage = () => {
     setSiteForm({ project_id: '', name: '', code: '', address: '', is_office: false });
   };
 
+  const handleLifecycleChange = async (newStatus) => {
+    if (!editSite) return;
+    setLifecycleLoading(true);
+    try {
+      const API = (await import('../services/api')).default;
+      await API.put(`/api/sites/${editSite.id}/lifecycle`, {
+        new_status: newStatus,
+        reason: `Status changed to ${newStatus} via UI`,
+      });
+      toast.success(`Site status changed to ${newStatus}`);
+      setShowSiteDialog(false);
+      resetSiteForm();
+      loadData();
+      refreshSites();
+    } catch (error) {
+      const detail = error.response?.data?.detail;
+      toast.error(typeof detail === 'string' ? detail : detail?.message || 'Failed to change status');
+    } finally {
+      setLifecycleLoading(false);
+    }
+  };
+
   const getSitesByProject = (projectId) => {
     return sites.filter(s => s.project_id === projectId);
   };
