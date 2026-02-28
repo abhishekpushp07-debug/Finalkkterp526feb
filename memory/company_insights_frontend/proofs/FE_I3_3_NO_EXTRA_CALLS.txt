@@ -1,0 +1,20 @@
+FE_I3_3_NO_EXTRA_CALLS.txt — Proof: Zero Extra API Calls
+
+Test: Open modals with breakdown sections and null KPIs, verify no network calls.
+
+Method: Playwright automation with console capture during:
+  1. Financial tab: Click "Outstanding Payables" → modal with breakdown section → close
+  2. Adhoc tab: Click "Retention Money" → modal with pending schema UX → close
+  3. Financial tab: Click "Total Revenue" → modal with "coming soon" breakdown → close
+
+Implementation proof:
+  - KpiDetailModal receives `kpi` + `catalogEntry` as props (no fetch)
+  - `hasDrilldown` reads from catalogEntry.drilldown (already in memory)
+  - `schemaPendingNote` reads from kpi.meta.note (already in insights_v1 response)
+  - BREAKDOWN section is pure JSX conditional — zero network dependency
+
+Console network analysis:
+  - Requests to */insights* during modal interactions: 0
+  - Initial page load: 2 calls (insights_v1 + registry_v1) — expected FE-I2 behavior
+
+RESULT: PASS — Zero extra API calls for FE-I3.3 breakdown + null UX.

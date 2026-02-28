@@ -1,0 +1,19 @@
+FE_I3_3_CONSOLE_CLEAN.txt — Proof: Console Clean
+
+Test: Full FE-I3.3 interaction cycle with breakdown + null KPI modals.
+
+Console output (filtered, excluding CDN rum):
+  - JavaScript errors: 0
+  - React warnings: 0
+  - Uncaught exceptions: 0
+  - Network errors (our endpoints): 0
+
+Verified scenarios:
+  - Breakdown section shows "Drilldown available" for KPIs with drilldown metadata
+  - Breakdown section shows "Breakdown coming soon" for KPIs without drilldown
+  - Null KPIs show "Pending schema" badge with field note from kpi.meta.note
+  - "Will be enabled after schema update (vNext)" hint visible
+  - All close methods (X/ESC/backdrop) work cleanly
+  - Tab switching smooth, no layout shifts
+
+RESULT: PASS — Console clean, no errors.
