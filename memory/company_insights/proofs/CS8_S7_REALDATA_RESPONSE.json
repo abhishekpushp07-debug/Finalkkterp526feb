@@ -1,0 +1,74 @@
+{
+  "section": {
+    "key": "adhoc_summary",
+    "tab": "adhoc",
+    "title": "Ad-Hoc Insights",
+    "status": "ready",
+    "kpis": [
+      {
+        "kpi_key": "retention_money",
+        "value": null,
+        "unit": "INR",
+        "meta": {
+          "source": "schema_pending",
+          "db_queries": 0,
+          "note": "bills lack retention_amount field"
+        }
+      },
+      {
+        "kpi_key": "bg_amount",
+        "value": 0.0,
+        "unit": "INR",
+        "meta": {
+          "source": "bg_expenses_aggregate",
+          "db_queries": 1
+        }
+      },
+      {
+        "kpi_key": "advance_balance",
+        "value": 60000,
+        "unit": "INR",
+        "meta": {
+          "source": "parties_aggregate",
+          "db_queries": 1
+        }
+      },
+      {
+        "kpi_key": "security_deposit",
+        "value": null,
+        "unit": "INR",
+        "meta": {
+          "source": "schema_pending",
+          "db_queries": 0,
+          "note": "no security_deposit field on sites"
+        }
+      },
+      {
+        "kpi_key": "overdue_bills_count",
+        "value": null,
+        "unit": "count",
+        "meta": {
+          "source": "schema_pending",
+          "db_queries": 0,
+          "note": "bills lack due_date field"
+        }
+      }
+    ]
+  },
+  "meta": {
+    "perf_ms": 21.8,
+    "db_queries": 31,
+    "source": "insights_v1",
+    "flags": {
+      "FF_DASH_INSIGHTS_V1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_S1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_S2": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_O1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_O2": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_A1": true
+    },
+    "computed_at": "2026-02-28T11:25:19.962311+00:00"
+  },
+  "company_code": "0001",
+  "captured_at": "2026-02-28T11:25:19.962311+00:00"
+}
