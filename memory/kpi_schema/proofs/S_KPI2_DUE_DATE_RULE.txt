@@ -1,0 +1,28 @@
+S_KPI2_DUE_DATE_RULE.txt — Proof: due_date Rule is Deterministic
+
+Rule: When FF_BILL_DUE_DATE_V1 is ON:
+  - If due_date is provided → use provided value (preserve explicit input)
+  - If due_date is missing (None) → auto-set due_date = bill_date
+
+Test Case 1: due_date missing
+  Input: {"bill_date": "2026-02-28", "due_date": null, ...}
+  Output: due_date = "2026-02-28" (auto-filled from bill_date)
+  [PASS] Missing due_date → bill_date used
+
+Test Case 2: due_date explicit
+  Input: {"bill_date": "2026-02-28", "due_date": "2026-03-30", ...}
+  Output: due_date = "2026-03-30" (preserved)
+  [PASS] Explicit due_date → preserved as-is
+
+Determinism proof:
+  - Rule is: `if flag_enabled(...) and not due_date: due_date = bill_date`
+  - "not due_date" is True only for None/empty — never overwrites a provided date
+  - bill_date is always YYYY-MM-DD (validated by Pydantic model)
+  - Output is always YYYY-MM-DD string (lexicographic-safe, zero-padded)
+
+Edge cases:
+  - Flag OFF + no due_date → due_date stays None (no auto-fill)
+  - Flag ON + explicit due_date → preserved (no overwrite)
+  - Flag ON + no due_date → bill_date (deterministic)
+
+RESULT: PASS — due_date rule is deterministic in all scenarios.

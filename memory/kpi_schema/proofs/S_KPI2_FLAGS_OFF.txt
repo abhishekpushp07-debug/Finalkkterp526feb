@@ -1,0 +1,13 @@
+S_KPI2_FLAGS_OFF.txt — Proof: 3 S-KPI2 Flags Exist, Default OFF
+
+Flags in feature_flags.py:
+  FF_BILL_DUE_DATE_V1:           DISABLED (default)
+  FF_BILL_RETENTION_AMOUNT_V1:   DISABLED (default)
+  FF_PARTY_SECURITY_DEPOSIT_V1:  DISABLED (default)
+
+Descriptions:
+  FF_BILL_DUE_DATE_V1: "Auto-populate due_date on bill create/update if missing (defaults to bill_date). Rollback=disable flag."
+  FF_BILL_RETENTION_AMOUNT_V1: "Accept and persist retention_amount (float, default 0) on bill create/update. Rollback=disable flag."
+  FF_PARTY_SECURITY_DEPOSIT_V1: "Accept and persist security_deposit_amount (float, default 0) on party create/update. Rollback=disable flag."
+
+RESULT: PASS — All 3 flags exist, all default DISABLED.

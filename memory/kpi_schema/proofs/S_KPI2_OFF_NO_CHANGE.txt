@@ -1,0 +1,25 @@
+S_KPI2_OFF_NO_CHANGE.txt — Proof: Flags OFF = Zero Behavior Change
+
+Test: Create bill with old payload (no retention_amount, no due_date) while all 3 S-KPI2 flags DISABLED.
+
+Request:
+  POST /api/bills
+  {"bill_date": "2026-02-28", "bill_type": "standard", "site_id": "...", "party_id": "...",
+   "party_type": "supplier", "grand_total": 1000, "total_amount": 1000, "subtotal": 1000,
+   "remarks": "S-KPI2 test bill flags OFF"}
+
+Response:
+  Message: Bill created
+  bill_id: 73bb5666-39b7-4247-9264-559962a4f722
+  due_date: None (NOT auto-filled — flag OFF)
+  retention_amount: NOT_IN_DOC (not stored — flag OFF)
+  grand_total: 1000.0 (unchanged)
+
+Assertions:
+  [PASS] Bill created successfully with old payload
+  [PASS] due_date remains None (no auto-fill when flag OFF)
+  [PASS] retention_amount not present in document (not stored when flag OFF)
+  [PASS] grand_total unchanged
+  [PASS] No validation errors from new model fields (defaults handle it)
+
+RESULT: PASS — Flags OFF = identical behavior to pre-S-KPI2.

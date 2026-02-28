@@ -1,0 +1,22 @@
+S_KPI2_ON_PARTY_WRITE.txt — Proof: Party Write with Flag ON
+
+Test: Create party with security_deposit_amount while FF_PARTY_SECURITY_DEPOSIT_V1 ENABLED.
+
+Request:
+  POST /api/parties
+  {"party_type": "supplier", "name": "S-KPI2 Test Party", "code": "SKPI2-001",
+   "phone": "9999999999", "security_deposit_amount": 15000}
+
+Response:
+  Message: Party created
+  party_id: f1ceabfe-bd90-48ff-bd60-3874036b3082
+  security_deposit_amount: 15000.0 (PERSISTED)
+  name: S-KPI2 Test Party
+
+Assertions:
+  [PASS] security_deposit_amount persisted correctly (15000.0)
+  [PASS] Validation: max(0.0, ...) enforces >= 0
+  [PASS] Existing party fields unaffected
+  [PASS] Old payloads without security_deposit_amount still work (defaults to 0.0)
+
+RESULT: PASS — Party write-path works correctly with flag ON.

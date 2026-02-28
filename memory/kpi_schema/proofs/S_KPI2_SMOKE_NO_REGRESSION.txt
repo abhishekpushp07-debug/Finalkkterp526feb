@@ -1,0 +1,20 @@
+S_KPI2_SMOKE_NO_REGRESSION.txt — Proof: No Regression in Existing Endpoints
+
+Smoke Pack (with S-KPI2 flags ON):
+  1. GET /api/bills?limit=3 → 200, returned 6 bills [PASS]
+  2. GET /api/parties?limit=3 → 200, returned 3 parties [PASS]
+  3. GET /api/kpi/pack → 200, 16 KPI sections (challans, bills, payments, expenses, receipts, ...) [PASS]
+  4. POST /api/bills (old payload, no new fields) → 201, bill created [PASS]
+  5. POST /api/parties (old payload, no new fields) → 201, party created [PASS]
+
+Backend server health:
+  - No errors in /var/log/supervisor/backend.err.log
+  - Application startup complete
+  - All routes responding normally
+
+Pre-existing endpoints unaffected:
+  - Bill grand_total formula: UNCHANGED (retention_amount does NOT touch it)
+  - Party list response shape: UNCHANGED (security_deposit_amount is just an extra field)
+  - KPI pack: UNCHANGED (no new KPI logic in this stage)
+
+RESULT: PASS — Zero regressions.

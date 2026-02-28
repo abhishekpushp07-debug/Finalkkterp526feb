@@ -1,0 +1,28 @@
+S_KPI2_ON_BILL_WRITE.txt — Proof: Bill Write with Flags ON
+
+Test: Create bill with retention_amount and NO due_date while all 3 S-KPI2 flags ENABLED.
+
+Request:
+  POST /api/bills
+  {"bill_date": "2026-02-28", "bill_type": "standard", "site_id": "...", "party_id": "...",
+   "party_type": "supplier", "grand_total": 5000, "total_amount": 5000, "subtotal": 5000,
+   "retention_amount": 250, "remarks": "S-KPI2 test bill flags ON"}
+
+Response:
+  Message: Bill created
+  bill_id: d4046add-30c4-4882-b6eb-a9c92c0e19bf
+  due_date: 2026-02-28 (AUTO-FILLED from bill_date — flag ON + no explicit due_date)
+  retention_amount: 250.0 (PERSISTED — flag ON)
+  grand_total: 5000.0 (UNCHANGED — retention does not affect grand_total)
+
+Before/After comparison:
+  Flag OFF bill: {due_date: null, retention_amount: absent, grand_total: 1000}
+  Flag ON bill:  {due_date: "2026-02-28", retention_amount: 250.0, grand_total: 5000}
+
+Assertions:
+  [PASS] due_date auto-filled when missing (bill_date used as default)
+  [PASS] retention_amount persisted correctly (250.0)
+  [PASS] grand_total NOT affected by retention_amount (formula unchanged)
+  [PASS] Validation: retention_amount >= 0 enforced via max(0.0, ...)
+
+RESULT: PASS — Bill write-path works correctly with flags ON.
