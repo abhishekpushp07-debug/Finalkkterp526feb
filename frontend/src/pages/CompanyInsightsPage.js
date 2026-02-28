@@ -561,7 +561,7 @@ const MetallicKpiCard = React.memo(({ kpi, onCardClick }) => {
 });
 
 // ── KPI CARD (memoized) — uses metallic OR abstract icon, shows real value ──
-const InsightCard = React.memo(({ kpi, isSummarySection }) => {
+const InsightCard = React.memo(({ kpi, isSummarySection, onCardClick }) => {
   const [hov, setHov] = useState(false);
   const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
   const displayValue = formatValue(kpi.value, kpi.unit);
@@ -585,6 +585,7 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
   return (
     <div
       data-testid={`insight-card-${kpi.kpi_key}`}
+      onClick={() => onCardClick?.(kpi)}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
@@ -598,7 +599,7 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
           : `0 2px 4px rgba(${t.shadow},0.10), 0 8px 20px rgba(${t.shadow},0.14), 0 1px 0 rgba(255,255,255,0.9) inset`,
         transform: hov ? 'translateY(-3px)' : 'none',
         transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
-        padding: 16, position: 'relative', overflow: 'hidden', cursor: 'default',
+        padding: 16, position: 'relative', overflow: 'hidden', cursor: 'pointer',
       }}
     >
       <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${t.shadow},0.10), transparent 70%)`, pointerEvents: 'none' }} />
