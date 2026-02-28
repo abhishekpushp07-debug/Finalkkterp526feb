@@ -105,3 +105,9 @@
 ---
 
 **Total: 45 KPIs across 7 sections + summary.**
+
+---
+
+### Footnote: party_type Filter Parity Rule
+- `party_type` filter, when active, MUST use `allowed_party_ids` (precomputed from `parties.distinct("id", {party_type: X})`) and apply `{"party_id": {"$in": allowed_ids}}` uniformly to ALL collections (bills, payments, challans, expenses).
+- Reason: `expenses` collection does NOT store `party_type` field. Direct `$match` on `party_type` would silently skip expenses, causing totals to drift. Canonical = precompute + uniform apply.

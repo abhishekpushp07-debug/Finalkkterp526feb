@@ -11,7 +11,7 @@ base = {"company_id": user.company_id}  # from JWT, never from query
 
 # Optional filters
 if site_id:    base["site_id"] = site_id
-if party_type: base["party_type"] = party_type
+if party_type: base["party_type"] = party_type  # SEE CANONICAL RULE BELOW
 
 # Date filter per collection:
 bills:    {"bill_date":    {"$gte": from, "$lte": to}}
@@ -19,6 +19,51 @@ payments: {"payment_date": {"$gte": from, "$lte": to}}
 expenses: {"expense_date": {"$gte": from, "$lte": to}}
 challans: {"challan_date": {"$gte": from, "$lte": to}}
 ```
+
+---
+
+## CANONICAL RULE: party_type Filter Semantics (FROZEN)
+
+**Status:** STRONG — This is a canonical rule. Any deviation requires a new version + proof.
+
+### Data Reality (verified Feb 2026)
+| Collection | `party_type` stored on doc? | `party_id` stored? |
+|---|---|---|
+| bills | YES | YES |
+| payments | YES | YES |
+| challans | YES | YES |
+| expenses | NO | YES (often null) |
+
+### Rule: Uniform Filter via allowed_party_ids
+`party_type` filter MUST be applied uniformly across **bills + payments + challans + expenses**.
+Even though bills/payments/challans store `party_type` directly, canonical implementation
+MUST use **allowed_party_ids** from `parties` collection to avoid drift between collections.
+
+```python
+# CANONICAL party_type filter implementation
+if party_type:
+    allowed_ids = await db.parties.distinct(
+        "id",
+        {"company_id": cid, "party_type": party_type}
+    )
+    # Apply to ALL collections uniformly:
+    bills_match["party_id"]    = {"$in": allowed_ids}
+    payments_match["party_id"] = {"$in": allowed_ids}
+    expenses_match["party_id"] = {"$in": allowed_ids}
+    challans_match["party_id"] = {"$in": allowed_ids}
+```
+
+### Edge Cases
+- Adds **+1 DB query** (`parties.distinct`) only when party_type filter is active.
+- If `expenses.party_id` is null for a record, that record is **excluded** when party_type filter is active. This is explicit, not a bug.
+- If a party's `party_type` changes in `parties` collection, the filter reflects the CURRENT type, not the type at time of bill/payment creation.
+
+### Scope Boundaries (SUPER IMPORTANT)
+| Module | party_type filter behavior |
+|---|---|
+| **S10A v1 (Company Report)** | party_type filter **APPLIES** — these are report endpoints |
+| **Part-B / Current Status** | party_type filter **IGNORED** — documented, by design (line 626 dashboard_widgets.py) |
+| **CS8 Insights** | If KPI wraps Part-B → party_type also ignored. If KPI uses own query → must follow this canonical rule. Each KPI must declare which source it follows. |
 
 ---
 

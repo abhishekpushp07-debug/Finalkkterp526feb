@@ -75,3 +75,21 @@
 - UI-only changes (add/delete/rename/reorder/regroup/icons): Allowed via registry
 - Formula changes: Requires new version + flag + rollback + parity + golden diff
 - v1 contract is stable
+
+---
+
+## Global Filter Governance (party_type)
+
+### Rule: Insights filters must match S10A v1 filter semantics when a KPI overlaps.
+For `party_type`, Insights MUST use the same **allowed_party_ids** method (precompute from `parties` collection); never direct-match only some collections.
+
+### Source Declaration Requirement
+Each Insights KPI must declare its data source. Filter behavior follows the source:
+| KPI Source | party_type behavior |
+|---|---|
+| **Part-B wrapper** (compute_partb_site_table) | party_type **IGNORED** — Part-B ignores it by design |
+| **Own query** (direct DB aggregate/count) | party_type **MUST follow S10A canonical rule** — uniform allowed_party_ids |
+| **Derived** (from other KPIs) | Inherits parent KPI's filter behavior |
+
+### Implication
+If Insights wants party_type to apply on a Part-B-derived KPI, it must implement party_type filtering independently (new version + flag), NOT modify Part-B.
