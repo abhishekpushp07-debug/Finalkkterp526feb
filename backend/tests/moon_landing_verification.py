@@ -8,7 +8,7 @@ import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 
-API = "https://insights-kpi-dash.preview.emergentagent.com"
+API = "https://kpi-data-layer.preview.emergentagent.com"
 RESULTS = {"passed": 0, "failed": 0, "details": []}
 
 def check(name, expected, actual, tolerance=0.01):

@@ -25,7 +25,7 @@ Roznamcha: site wallet 45000, staff wallet 12000
 """
 import requests, json, sys
 
-API = "https://insights-kpi-dash.preview.emergentagent.com"
+API = "https://kpi-data-layer.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

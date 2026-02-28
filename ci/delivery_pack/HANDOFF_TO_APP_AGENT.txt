@@ -5,7 +5,7 @@ Generated: 2026-02-25 11:24 IST
 ==========================
 
 == 1. TEST ENVIRONMENT FACTS ==
-backend_base_url: https://insights-kpi-dash.preview.emergentagent.com
+backend_base_url: https://kpi-data-layer.preview.emergentagent.com
 test_company_code: 5524
 test_phone: 7004186276
 token_ok: true

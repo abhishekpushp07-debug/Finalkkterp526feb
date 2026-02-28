@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://insights-kpi-dash.preview.emergentagent.com
-SWAGGER: https://insights-kpi-dash.preview.emergentagent.com/docs
-OPENAPI: https://insights-kpi-dash.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://kpi-data-layer.preview.emergentagent.com
+SWAGGER: https://kpi-data-layer.preview.emergentagent.com/docs
+OPENAPI: https://kpi-data-layer.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
