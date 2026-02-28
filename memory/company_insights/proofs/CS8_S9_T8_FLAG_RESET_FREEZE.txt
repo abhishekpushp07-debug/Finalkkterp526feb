@@ -1,0 +1,43 @@
+CS8_S9_T8_FLAG_RESET_FREEZE.txt — Final Flag Reset & Freeze Proof
+
+Test: All 8 insight flags reset to DISABLED. Verify clean shutdown.
+
+Flags Reset (feature_flags.py lines 79-86):
+  FF_DASH_INSIGHTS_V1:               DISABLED
+  FF_DASH_INSIGHTS_REGISTRY_V1:      DISABLED
+  FF_DASH_INSIGHTS_V1_REALDATA_S1:   DISABLED
+  FF_DASH_INSIGHTS_V1_REALDATA_S2:   DISABLED
+  FF_DASH_INSIGHTS_V1_REALDATA_O1:   DISABLED
+  FF_DASH_INSIGHTS_V1_REALDATA_O2:   DISABLED
+  FF_DASH_INSIGHTS_V1_REALDATA_A1:   DISABLED
+  FF_DASH_INSIGHTS_V1_REALDATA_A2:   DISABLED
+
+Post-Reset Responses:
+  insights_v1: {"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"}
+  registry_v1: {"error": "FF_DASH_INSIGHTS_REGISTRY_V1 is DISABLED", "version": "insights_registry_v1"}
+
+Assertions:
+  [PASS] All 8 flags confirmed DISABLED in source code
+  [PASS] insights_v1 returns disabled error (0 DB queries, no data)
+  [PASS] registry_v1 returns disabled error (0 DB queries, no catalog)
+  [PASS] No data leakage in disabled state
+  [PASS] HTTP 200 with clean error message (no 500)
+
+GATE G3 (Flag Reset): PASS — All flags DISABLED, clean shutdown confirmed.
+
+T8 RESULT: PASS
+
+════════════════════════════════════════════════════════
+CS8-S9 REGRESSION PACK — FULL TEST MATRIX SUMMARY
+════════════════════════════════════════════════════════
+
+T1: All Flags OFF                    → PASS
+T2: Registry Only ON                 → PASS
+T3: All Flags ON (full data)         → PASS
+T4: Selective Flag Combinations      → PASS
+T5: Cross-Tenant Isolation           → PASS
+T6: Performance/Latency Benchmark    → PASS
+T7: Error Handling & Resilience      → PASS
+T8: Final Flag Reset + Freeze        → PASS
+
+ALL 8 TESTS PASSED. FEATURE FROZEN.
