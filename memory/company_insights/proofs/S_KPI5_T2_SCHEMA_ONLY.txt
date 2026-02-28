@@ -1,0 +1,24 @@
+T2: Schema Flag ON Only (realdata flags OFF)
+===============================================
+Date: 2026-02-28
+Endpoint: GET /api/dashboard/company-insights/insights_v1
+Company: 0001 (GOLDEN_A)
+
+Flag State:
+  FF_DASH_INSIGHTS_V1: ENABLED (master)
+  FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1: ENABLED
+  All REALDATA flags (S1,S2,O1,O2,A1,A2): DISABLED
+
+Response: HTTP 200 OK (no crash)
+  db_queries: 0
+  perf_ms: 0.0
+  sections: 6 (all status=placeholder)
+
+Behavior:
+  - All 41 KPIs return value=null, source=placeholder
+  - Schema KPIs (#31,#34,#35,#37) also null/placeholder because
+    section builders (A1/A2) are not invoked when their flags are OFF
+  - Schema flag ON alone does NOT trigger computation (correct design)
+  - No crash, no errors, deterministic placeholder response
+
+VERDICT: PASS (no crash, deterministic behavior)
