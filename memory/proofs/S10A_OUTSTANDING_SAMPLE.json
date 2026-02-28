@@ -1,0 +1,23 @@
+{
+    "filters_hash": "4c3226bb6abaef71",
+    "section_id": "outstanding",
+    "snapshot_used": false,
+    "data": {
+        "rows": [
+            {
+                "party_type": "supplier",
+                "os_billed": 88484,
+                "os_paid": 113656,
+                "os_outstanding": -25172,
+                "os_bill_count": 5
+            }
+        ]
+    },
+    "meta": {
+        "request_id": "1ce36f772fcf",
+        "server_time_ms": 1.3,
+        "db_time_ms": 1.3,
+        "query_count": 2,
+        "resp_bytes": 222
+    }
+}

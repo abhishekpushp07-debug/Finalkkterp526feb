@@ -1,0 +1,77 @@
+{
+    "filters_hash": "4c3226bb6abaef71",
+    "section_id": "expense_analysis",
+    "snapshot_used": false,
+    "data": {
+        "rows": [
+            {
+                "exp_category": "Diesel/Fuel",
+                "exp_total": 8500,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Safety/PPE",
+                "exp_total": 6500,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Transport",
+                "exp_total": 6000,
+                "exp_count": 2
+            },
+            {
+                "exp_category": "Salaries",
+                "exp_total": 5100.0,
+                "exp_count": 2
+            },
+            {
+                "exp_category": "Repair/Maintenance",
+                "exp_total": 4200,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Tools/Consumables",
+                "exp_total": 3800,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Water/Supply",
+                "exp_total": 3000,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Labour Misc",
+                "exp_total": 2500,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Site Office",
+                "exp_total": 1800,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Electrical Petty",
+                "exp_total": 1500,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Misc Petty Cash",
+                "exp_total": 1500,
+                "exp_count": 1
+            },
+            {
+                "exp_category": "Plumbing Petty",
+                "exp_total": 950,
+                "exp_count": 1
+            }
+        ],
+        "exp_grand_total": 45350.0
+    },
+    "meta": {
+        "request_id": "d0a3f708c796",
+        "server_time_ms": 1.2,
+        "db_time_ms": 1.1,
+        "query_count": 1,
+        "resp_bytes": 979
+    }
+}

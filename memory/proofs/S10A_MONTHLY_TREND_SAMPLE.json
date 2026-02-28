@@ -1,0 +1,30 @@
+{
+    "filters_hash": "4c3226bb6abaef71",
+    "section_id": "monthly_trend",
+    "snapshot_used": false,
+    "data": {
+        "rows": [
+            {
+                "month": "2026-01",
+                "month_billed": 61948,
+                "month_paid": 0.0,
+                "month_expenses": 34950,
+                "month_bill_count": 3
+            },
+            {
+                "month": "2026-02",
+                "month_billed": 26536,
+                "month_paid": 113656,
+                "month_expenses": 10400.0,
+                "month_bill_count": 2
+            }
+        ]
+    },
+    "meta": {
+        "request_id": "61197f4f20b3",
+        "server_time_ms": 2.3,
+        "db_time_ms": 2.3,
+        "query_count": 3,
+        "resp_bytes": 340
+    }
+}

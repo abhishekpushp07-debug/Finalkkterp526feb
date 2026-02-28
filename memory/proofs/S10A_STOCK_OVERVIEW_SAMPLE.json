@@ -1,0 +1,40 @@
+{
+    "filters_hash": "4c3226bb6abaef71",
+    "section_id": "stock_overview",
+    "snapshot_used": false,
+    "data": {
+        "rows": [
+            {
+                "stock_item_name": "Red Bricks 9x4x3",
+                "stock_qty": 2000.0,
+                "stock_unit": "nos",
+                "stock_source": "inventory_stock"
+            },
+            {
+                "stock_item_name": "Wire 1.5 sqmm",
+                "stock_qty": 1000.0,
+                "stock_unit": "mtr",
+                "stock_source": "inventory_stock"
+            },
+            {
+                "stock_item_name": "TMT 12mm Fe500D",
+                "stock_qty": 500.0,
+                "stock_unit": "kg",
+                "stock_source": "inventory_stock"
+            },
+            {
+                "stock_item_name": "Cement OPC 43",
+                "stock_qty": 100.0,
+                "stock_unit": "bag",
+                "stock_source": "inventory_stock"
+            }
+        ]
+    },
+    "meta": {
+        "request_id": "f0a78737a753",
+        "server_time_ms": 1.1,
+        "db_time_ms": 1.1,
+        "query_count": 1,
+        "resp_bytes": 574
+    }
+}
