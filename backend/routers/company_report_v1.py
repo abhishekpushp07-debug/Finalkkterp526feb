@@ -492,16 +492,71 @@ async def _section_monthly_trend_legacy(cid: str, f: dict) -> tuple:
 
 
 async def _section_outstanding(cid: str, f: dict) -> tuple:
-    """Receivables and payables snapshot."""
+    """Receivables and payables snapshot (cumulative ≤ to_date).
+    FF_REPORT_SECTIONS_V1 ON: P0-locked (excl site_transfer_bill, proper party_types).
+    FF_REPORT_SECTIONS_V1 OFF: Legacy behavior.
+    """
+    from feature_flags import flag_enabled
+    if not flag_enabled("FF_REPORT_SECTIONS_V1"):
+        return await _section_outstanding_legacy(cid, f)
+
     match_base = {"company_id": cid}
     if f.get("site_id"):
         match_base["site_id"] = f["site_id"]
 
-    # Cumulative up to to_date
+    # Cumulative ≤ to_date (from IGNORED for outstanding)
+    bill_match = {**match_base, "bill_date": {"$lte": f["to"]},
+                  "bill_type": {"$ne": "site_transfer_bill"}}
+    pay_match = {**match_base, "payment_date": {"$lte": f["to"]}}
+
+    if f.get("party_type"):
+        bill_match["party_type"] = f["party_type"]
+        pay_match["party_type"] = f["party_type"]
+
+    b_pipe = [
+        {"$match": bill_match},
+        {"$group": {"_id": "$party_type", "os_billed": {"$sum": "$grand_total"}, "os_bill_count": {"$sum": 1}}},
+    ]
+    p_pipe = [
+        {"$match": pay_match},
+        {"$group": {"_id": "$party_type", "os_paid": {"$sum": "$amount"}}},
+    ]
+
+    bills_by_type, pays_by_type = await asyncio.gather(
+        db.bills.aggregate(b_pipe).to_list(10),
+        db.payments.aggregate(p_pipe).to_list(10),
+    )
+
+    bmap = {r["_id"]: r for r in bills_by_type}
+    pmap = {r["_id"]: r for r in pays_by_type}
+
+    all_types = set(bmap.keys()) | set(pmap.keys())
+    rows = []
+    for pt in sorted(all_types):
+        if pt is None:
+            continue
+        billed = round(bmap.get(pt, {}).get("os_billed", 0), 2)
+        paid = round(pmap.get(pt, {}).get("os_paid", 0), 2)
+        rows.append({
+            "party_type": pt,
+            "os_billed": billed,
+            "os_paid": paid,
+            "os_outstanding": round(billed - paid, 2),
+            "os_bill_count": bmap.get(pt, {}).get("os_bill_count", 0),
+        })
+    rows.sort(key=lambda x: (-x["os_outstanding"], x["party_type"]))
+    return {"rows": rows}, 2
+
+
+async def _section_outstanding_legacy(cid: str, f: dict) -> tuple:
+    """Legacy outstanding (pre-P0-lock)."""
+    match_base = {"company_id": cid}
+    if f.get("site_id"):
+        match_base["site_id"] = f["site_id"]
+
     bill_match = {**match_base, "bill_date": {"$lte": f["to"]}}
     pay_match = {**match_base, "payment_date": {"$lte": f["to"]}}
 
-    # Split by party_type
     async def _by_type(coll, match, sum_field):
         pipe = [
             {"$match": match},
