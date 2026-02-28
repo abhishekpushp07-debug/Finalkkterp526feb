@@ -10,7 +10,7 @@ import time
 from deps import require_permission, db
 from feature_flags import flag_enabled
 
-router = APIRouter(prefix="/admin/kpi-schema-backfill", tags=["admin"])
+router = APIRouter(prefix="/api/admin/kpi-schema-backfill", tags=["admin"])
 
 BATCH_SIZE = 200
 HARD_CAP = 2000
