@@ -1,0 +1,19 @@
+HTTP/2 200 
+date: Sat, 28 Feb 2026 11:40:12 GMT
+content-type: application/json
+content-length: 5981
+server: cloudflare
+cf-ray: 9d4fa5536f8153f3-ATL
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+vary: Authorization, Cookie, X-Client
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+access-control-max-age: 300
+server-timing: total;dur=53
+x-request-id: 08f56d34
+x-service: erp-api
+set-cookie: __cf_bm=PDtgtvROxuvAnb0f3F.6CFypeuNdo_vFuCLjtd6tu5s-1772278812-1.0.1.1-cSsxfWlQD7MXiG3Ul8qFI0o5UZHI_gL7ZcIFG_k9GExDo0xyl7G6BlnzBGdnH_g0pDgLsM0jY2Lmm35BN6umxtQ.S.iWf.YyC1FS9G56Pkc; path=/; expires=Sat, 28-Feb-26 12:10:12 GMT; domain=.preview.emergentagent.com; HttpOnly; Secure; SameSite=None
+

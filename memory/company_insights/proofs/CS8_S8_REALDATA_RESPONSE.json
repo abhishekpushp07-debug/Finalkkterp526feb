@@ -1,0 +1,83 @@
+{
+  "section": {
+    "key": "adhoc_kpis",
+    "tab": "adhoc",
+    "title": "Ad-Hoc KPIs",
+    "status": "ready",
+    "kpis": [
+      {
+        "kpi_key": "interest_accrued",
+        "value": 0.0,
+        "unit": "INR",
+        "meta": {
+          "source": "loan_schedule_v2_aggregate",
+          "db_queries": 1
+        }
+      },
+      {
+        "kpi_key": "overdue_amount",
+        "value": null,
+        "unit": "INR",
+        "meta": {
+          "source": "schema_pending",
+          "db_queries": 0,
+          "note": "bills lack paid_amount and due_date fields"
+        }
+      },
+      {
+        "kpi_key": "cash_burn_rate",
+        "value": 14923.11,
+        "unit": "INR",
+        "meta": {
+          "source": "derived_from_partb",
+          "db_queries": 0
+        }
+      },
+      {
+        "kpi_key": "highest_expense_category",
+        "value": "Diesel/Fuel",
+        "unit": "text",
+        "meta": {
+          "source": "expenses_facet",
+          "db_queries": 1,
+          "top_amount": 8500
+        }
+      },
+      {
+        "kpi_key": "expense_category_count",
+        "value": 12,
+        "unit": "count",
+        "meta": {
+          "source": "expenses_facet",
+          "db_queries": 0
+        }
+      },
+      {
+        "kpi_key": "month_on_month_change",
+        "value": -57.16,
+        "unit": "%",
+        "meta": {
+          "source": "bills_facet_mom",
+          "db_queries": 1
+        }
+      }
+    ]
+  },
+  "meta": {
+    "perf_ms": 49.0,
+    "db_queries": 34,
+    "source": "insights_v1",
+    "flags": {
+      "FF_DASH_INSIGHTS_V1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_S1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_S2": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_O1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_O2": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_A1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_A2": true
+    },
+    "computed_at": "2026-02-28T11:40:12.810695+00:00"
+  },
+  "company_code": "0001",
+  "captured_at": "2026-02-28T11:40:12.810695+00:00"
+}
