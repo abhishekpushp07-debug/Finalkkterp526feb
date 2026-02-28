@@ -96,6 +96,8 @@ const KpiCard = React.memo(({ icon: Icon, value, label, sub, pal, onClick, testI
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showInsights = searchParams.get('insights') === '1';
   const { user, hasPermission } = useAuth();
   const { sites } = useSite();
   const [stats, setStats] = useState(null);
