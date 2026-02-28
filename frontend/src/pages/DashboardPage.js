@@ -201,6 +201,15 @@ const DashboardPage = () => {
     );
   };
 
+  // ── Insights shell: gated by ?insights=1 URL param (FE-I2, renders BEFORE dashboard loading) ──
+  if (showInsights) {
+    return (
+      <Suspense fallback={<div style={{ padding: 40, textAlign: 'center', color: '#94a3b8' }}>Loading Insights...</div>}>
+        <CompanyInsightsShell onClose={() => setSearchParams({})} />
+      </Suspense>
+    );
+  }
+
   if (loading && !stats) {
     // ── SKELETON UI: Show instantly while data loads ──
     return (
