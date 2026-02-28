@@ -637,8 +637,8 @@ const SectionBlock = React.memo(({ section, loading, onCardClick }) => {
         ? Array.from({ length: section.kpis?.length || 3 }).map((_, i) => <SkeletonCard key={i} isMetal={isSummary} />)
         : section.kpis.map(kpi =>
             isSummary
-              ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} />
-              : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} />
+              ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} onCardClick={onCardClick} />
+              : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} onCardClick={onCardClick} />
           )
       }
     </div>
