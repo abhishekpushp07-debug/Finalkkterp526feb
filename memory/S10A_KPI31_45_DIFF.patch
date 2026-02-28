@@ -1,0 +1,14 @@
+--- S10A_KPI31_45 Patch ---
+Date: 2026-02-28
+Files modified:
+  backend/feature_flags.py (+3 lines: FF_REPORT_SECTIONS_V1 flag)
+  backend/routers/company_report_v1.py (~250 lines: 4 upgraded section builders + 4 legacy preserves + security headers)
+
+Key changes:
+  1. Added FF_REPORT_SECTIONS_V1 flag (DISABLED default)
+  2. _section_monthly_trend: excl site_transfer_bill, party_type canonical, new response shape
+  3. _section_outstanding: excl site_transfer_bill, cumulative from=ignored, dynamic party_types
+  4. _section_expense_analysis: allowed_party_ids for expenses, limit 50, proper sort
+  5. _section_stock_overview: inventory_stock primary, challans fallback excl converted, stock_source enum
+  6. Security headers: Cache-Control no-store + Vary on section endpoint
+  7. Legacy builders preserved as *_legacy() functions for rollback
