@@ -1,0 +1,110 @@
+{
+  "section": {
+    "key": "operational_kpis",
+    "tab": "operational",
+    "title": "Operational KPIs",
+    "status": "ready",
+    "kpis": [
+      {
+        "kpi_key": "avg_payment_days",
+        "value": null,
+        "unit": "days",
+        "meta": {
+          "source": "payments+bills_lookup",
+          "db_queries": 2
+        }
+      },
+      {
+        "kpi_key": "bills_per_month_avg",
+        "value": 0.8,
+        "unit": "count",
+        "meta": {
+          "source": "derived_from_#7",
+          "db_queries": 0
+        }
+      },
+      {
+        "kpi_key": "payments_per_month_avg",
+        "value": 0.4,
+        "unit": "count",
+        "meta": {
+          "source": "derived_from_#8",
+          "db_queries": 0
+        }
+      },
+      {
+        "kpi_key": "expenses_per_month_avg",
+        "value": 14923.11,
+        "unit": "INR",
+        "meta": {
+          "source": "derived_from_partb",
+          "db_queries": 0
+        }
+      },
+      {
+        "kpi_key": "top_party_outstanding",
+        "value": 8000,
+        "unit": "INR",
+        "meta": {
+          "source": "bills+payments_aggregate",
+          "db_queries": 2,
+          "party_name": "Rajesh Sand & Aggregate",
+          "party_id": "d1d008e0-d89c-55e3-ac4e-7862552e9d5f"
+        }
+      },
+      {
+        "kpi_key": "top_site_expenditure",
+        "value": 96604,
+        "unit": "INR",
+        "meta": {
+          "source": "bills+expenses_aggregate",
+          "db_queries": 3,
+          "site_name": "SITE_A1 (Civil)",
+          "site_id": "f466c9a4-36bd-5f50-b8a5-2d52f20cab57"
+        }
+      },
+      {
+        "kpi_key": "stock_items_count",
+        "value": 4,
+        "unit": "count",
+        "meta": {
+          "source": "inventory_stock_facet",
+          "db_queries": 1
+        }
+      },
+      {
+        "kpi_key": "low_stock_alerts",
+        "value": 0,
+        "unit": "count",
+        "meta": {
+          "source": "inventory_stock_facet",
+          "db_queries": 0
+        }
+      },
+      {
+        "kpi_key": "challan_conversion_rate",
+        "value": 40.0,
+        "unit": "%",
+        "meta": {
+          "source": "derived_from_#17",
+          "db_queries": 0
+        }
+      }
+    ]
+  },
+  "meta": {
+    "perf_ms": 21.4,
+    "db_queries": 29,
+    "source": "insights_v1",
+    "flags": {
+      "FF_DASH_INSIGHTS_V1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_S1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_S2": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_O1": true,
+      "FF_DASH_INSIGHTS_V1_REALDATA_O2": true
+    },
+    "computed_at": "2026-02-28T11:00:56.299595+00:00"
+  },
+  "company_code": "0001",
+  "captured_at": "2026-02-28T11:00:56.299595+00:00"
+}
