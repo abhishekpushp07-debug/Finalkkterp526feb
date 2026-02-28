@@ -1,0 +1,37 @@
+CS8_S9_T7_ERROR_HANDLING.txt — Error Handling & Resilience Proof
+
+Test: Multiple error scenarios to verify graceful failure modes.
+
+T7-A: No Auth Token
+  Response: HTTP 401 [PASS]
+  No data leakage, proper auth gate.
+
+T7-B: Invalid Token (Bearer INVALID_TOKEN_XYZ)
+  Response: HTTP 401 [PASS]
+  Rejected invalid JWT.
+
+T7-C: Missing from_date parameter
+  Response: HTTP 200, uses default date range [PASS]
+  No 500 crash. Endpoint handles missing params gracefully with defaults.
+
+T7-D: Missing to_date parameter
+  Response: HTTP 200, uses default date range [PASS]
+  No 500 crash. Same graceful default behavior.
+
+T7-E: No Auth on Registry endpoint
+  Response: HTTP 401 [PASS]
+  Registry also protected by auth.
+
+T7-F: POST instead of GET (wrong method)
+  Response: HTTP 405 [PASS]
+  Method Not Allowed — correct RESTful behavior.
+
+Assertions:
+  [PASS] Unauthenticated requests → 401 (both endpoints)
+  [PASS] Invalid JWT → 401 (no data leakage)
+  [PASS] Missing query params → graceful defaults (no 500)
+  [PASS] Wrong HTTP method → 405
+  [PASS] No 500 errors in any scenario
+  [PASS] No stack traces or internal details exposed
+
+T7 RESULT: PASS
