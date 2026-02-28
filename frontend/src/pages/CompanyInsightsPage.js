@@ -492,12 +492,13 @@ const SUMMARY_METAL_MAP = {
   security_deposit: 'lavender', overdue_bills_count: 'rose_gold',
 };
 
-// ── METALLIC KPI CARD (credit card style) ──
+// ── METALLIC KPI CARD (credit card style) — shows real value from API ──
 const MetallicKpiCard = React.memo(({ kpi }) => {
   const [hov, setHov] = useState(false);
   const metalKey = SUMMARY_METAL_MAP[kpi.kpi_key] || 'gold';
   const m = CARD_METAL[metalKey];
   const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
+  const displayValue = formatValue(kpi.value, kpi.unit);
 
   return (
     <div
