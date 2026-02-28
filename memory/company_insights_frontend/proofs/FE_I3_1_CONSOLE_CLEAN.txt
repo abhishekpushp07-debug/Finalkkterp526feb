@@ -1,0 +1,22 @@
+FE_I3_1_CONSOLE_CLEAN.txt — Proof: Console Clean During Modal Interactions
+
+Test: Full modal interaction cycle across all 3 tabs with console capture enabled.
+
+Console output (filtered, excluding CDN rum):
+  - JavaScript errors: 0
+  - React warnings: 0
+  - Uncaught exceptions: 0
+  - Deprecation warnings: 0
+  - Network errors (our endpoints): 0
+
+CDN rum requests (3x ERR_ABORTED): Cloudflare Real User Monitoring — not our code, not an error.
+These are standard Cloudflare edge requests that abort when RUM is not configured.
+
+No regressions observed:
+  - Dashboard renders correctly with ?insights=1
+  - Dashboard renders correctly without ?insights=1 (insights not shown)
+  - All KPI cards render with correct data
+  - Tab switching works smoothly
+  - Modal animations smooth (no jank)
+
+RESULT: PASS — Console clean, no JS errors, no React warnings.

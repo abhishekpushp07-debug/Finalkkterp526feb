@@ -1,0 +1,21 @@
+FE_I3_1_NO_EXTRA_CALLS.txt — Proof: Zero Extra API Calls on Modal Open/Close
+
+Test: Open and close modal in all 3 tabs, monitor network activity.
+
+Method: Playwright automation with console log capture during:
+  1. Financial tab: Click "Outstanding Payables" → open modal → close via ESC
+  2. Operational tab: Click "Active Sites" → open modal → close via backdrop
+  3. Ad-Hoc tab: Click "Advance Balance" → open modal → close via footer button
+
+Console log analysis:
+  - Total requests to */insights*: 0 (during modal interactions)
+  - Only API calls: initial page load fetch of insights_v1 + insights_registry_v1 (before any modal open)
+  - CDN rum requests (Cloudflare infra): 3 (not our code, ERR_ABORTED — irrelevant)
+
+Implementation proof:
+  - Modal receives `kpi` + `catalogEntry` as props from already-fetched state
+  - `KpiDetailModal` component has zero useEffect, zero fetch/axios calls
+  - Opening modal: `setSelectedKpi(kpi)` — pure state update
+  - Closing modal: `setSelectedKpi(null)` — pure state update
+
+RESULT: PASS — Zero extra API calls during modal open/close across all 3 tabs.
