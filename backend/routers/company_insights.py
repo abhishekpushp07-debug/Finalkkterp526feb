@@ -1384,7 +1384,7 @@ async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, sche
         {"kpi_key": "interest_accrued", "value": interest_accrued, "unit": "INR",
          "meta": {"source": "loan_schedule_v2_aggregate", "db_queries": 1}},
         {"kpi_key": "overdue_amount", "value": overdue_amount, "unit": "INR",
-         "meta": {"source": "schema_pending", "db_queries": 0, "note": "bills lack paid_amount and due_date fields"}},
+         "meta": overdue_amt_meta},
         {"kpi_key": "cash_burn_rate", "value": cash_burn_rate, "unit": "INR",
          "meta": {"source": "derived_from_partb", "db_queries": 0}},
         {"kpi_key": "highest_expense_category", "value": highest_expense_category, "unit": "text",
