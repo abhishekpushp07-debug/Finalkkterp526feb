@@ -42,6 +42,7 @@ const ProjectsSitesPage = () => {
   const [siteForm, setSiteForm] = useState({
     project_id: '', name: '', code: '', address: '', is_office: false
   });
+  const [lifecycleLoading, setLifecycleLoading] = useState(false);
 
   useEffect(() => {
     loadData();
