@@ -3,7 +3,7 @@ import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
 
 let VirtualList;
 try {
-  VirtualList = require('react-window').FixedSizeList;
+  VirtualList = require('react-window').List;
 } catch {
   VirtualList = null;
 }
