@@ -1252,14 +1252,15 @@ async def _build_adhoc_summary(company_id, from_date, to_date):
 # CS8-S8: Adhoc KPIs (6 KPIs #36-41) — 3 own queries
 # ══════════════════════════════════════════════════════════════════════════════
 
-async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date):
+async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, schema_kpi_shared=None):
     """
     Build 6 adhoc KPIs (#36-41).
     CS8-S8: Real data for adhoc_kpis section.
-    Schema-gated: KPIs without required fields return null.
+    S-KPI4: #37 overdue_amount becomes real via schema_kpi_shared from _build_adhoc_summary.
     """
     from datetime import date
     extra_dbq = 0
+    _shared = schema_kpi_shared or {}
 
     # ── Common: months_in_range for #38 ───────────────────────────────────
     try:
