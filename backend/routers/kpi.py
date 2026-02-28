@@ -160,7 +160,7 @@ async def get_kpi_pack(
         def _month_group(date_field):
             return [
                 {"$addFields": {"_ym": {"$substr": [f"${date_field}", 0, 7]}}},
-                {"$group": {"_id": "$_ym", "t": {"$sum": "$total_amount" if "bill" in date_field else ("$net_amount" if "receipt" in date_field else "$amount")}}},
+                {"$group": {"_id": "$_ym", "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]} if "bill" in date_field else ("$net_amount" if "receipt" in date_field else "$amount")}}},
                 {"$sort": {"_id": 1}},
             ]
 
