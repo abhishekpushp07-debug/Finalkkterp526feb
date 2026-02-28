@@ -171,10 +171,9 @@ async def insights_v1(user: dict = Depends(get_current_user)):
 
     # ── financial_summary: real or placeholder ────────────────────────────
     if realdata_on:
-        company = user.get("company", {})
-        company_id = company.get("id") or company.get("company_id", "")
+        company_id = user.get("company_id", "")
         now = datetime.now(timezone.utc)
-        fy_start = f"{now.year - 1}-04-01" if now.month < 4 else f"{now.year}-04-01"
+        fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
         to_date = now.strftime("%Y-%m-%d")
 
         fin_kpis, fin_dbq = await _compute_financial_summary(company_id, fy_start, to_date)
