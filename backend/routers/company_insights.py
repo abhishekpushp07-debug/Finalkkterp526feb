@@ -372,11 +372,15 @@ async def insights_v1(user: dict = Depends(get_current_user)):
     total_db_queries = 0
     s1_on = flag_enabled("FF_DASH_INSIGHTS_V1_REALDATA_S1")
     s2_on = flag_enabled("FF_DASH_INSIGHTS_V1_REALDATA_S2")
+    o1_on = flag_enabled("FF_DASH_INSIGHTS_V1_REALDATA_O1")
 
-    # ── Shared Part-B call (if either S1 or S2 needs it) ─────────────────
+    # ── Shared Part-B call (if any financial or operational section needs it) ─
     company_totals = None
     partb_dbq = 0
-    if s1_on or s2_on:
+    company_id = ""
+    fy_start = ""
+    to_date = ""
+    if s1_on or s2_on or o1_on:
         company_id = user.get("company_id", "")
         now = datetime.now(timezone.utc)
         fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
