@@ -416,10 +416,11 @@ const SectionBlock = React.memo(({ section }) => {
       )}
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 14 }}>
-      {section.kpis.map(kpi => <InsightCard key={kpi.kpi_key} kpi={kpi} />)}
+      {section.kpis.map(kpi => <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={isSummary} />)}
     </div>
   </div>
-));
+  );
+});
 
 // ── TAB ICONS (inline SVG, no deps) ──
 const TabIconFinancial = () => (
