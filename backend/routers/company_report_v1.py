@@ -586,7 +586,43 @@ async def _section_outstanding_legacy(cid: str, f: dict) -> tuple:
 
 
 async def _section_expense_analysis(cid: str, f: dict) -> tuple:
-    """Expenses by category."""
+    """Expenses by category.
+    FF_REPORT_SECTIONS_V1 ON: P0-locked (party_type via allowed_party_ids, limit 50, sorting).
+    FF_REPORT_SECTIONS_V1 OFF: Legacy behavior.
+    """
+    from feature_flags import flag_enabled
+    if not flag_enabled("FF_REPORT_SECTIONS_V1"):
+        return await _section_expense_analysis_legacy(cid, f)
+
+    match = {"company_id": cid, "expense_date": {"$gte": f["from"], "$lte": f["to"]}}
+    if f.get("site_id"):
+        match["site_id"] = f["site_id"]
+    dbq = 1
+    if f.get("party_type"):
+        ids = await db.parties.distinct("id", {"company_id": cid, "party_type": f["party_type"]})
+        match["party_id"] = {"$in": ids}
+        dbq += 1
+
+    pipe = [
+        {"$match": match},
+        {"$group": {"_id": "$category", "exp_total": {"$sum": "$amount"}, "exp_count": {"$sum": 1}}},
+        {"$sort": {"exp_total": -1, "_id": 1}},
+        {"$limit": 50},
+    ]
+    cats = await db.expenses.aggregate(pipe).to_list(50)
+
+    rows = []
+    grand = 0.0
+    for r in cats:
+        total = round(r["exp_total"], 2)
+        grand += total
+        rows.append({"exp_category": r["_id"] or "Uncategorized", "exp_total": total, "exp_count": r["exp_count"]})
+
+    return {"rows": rows, "exp_grand_total": round(grand, 2)}, dbq
+
+
+async def _section_expense_analysis_legacy(cid: str, f: dict) -> tuple:
+    """Legacy expense analysis (pre-P0-lock)."""
     match = {"company_id": cid, "expense_date": {"$gte": f["from"], "$lte": f["to"]}}
     if f.get("site_id"):
         match["site_id"] = f["site_id"]
