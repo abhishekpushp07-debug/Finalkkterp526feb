@@ -1243,17 +1243,59 @@ async def insights_v1(user: dict = Depends(get_current_user)):
              ("unchecked_expenses", "count"), ("last_activity_days", "days")],
         )
 
+    # ── operational_kpis ─────────────────────────────────────────────────
+    _ok_placeholder_defs = [
+        ("avg_payment_days", "days"), ("bills_per_month_avg", "count"),
+        ("payments_per_month_avg", "count"), ("expenses_per_month_avg", "INR"),
+        ("top_party_outstanding", "INR"), ("top_site_expenditure", "INR"),
+        ("stock_items_count", "count"), ("low_stock_alerts", "count"),
+        ("challan_conversion_rate", "%"),
+    ]
+    if o2_on and company_totals is not None:
+        try:
+            # Collect shared data from prior sections for derived KPIs
+            shared_data = {}
+            if financial_kpis.get("status") == "ready":
+                for kpi in financial_kpis.get("kpis", []):
+                    if kpi["kpi_key"] == "total_bills_count":
+                        shared_data["bills_count"] = kpi["value"]
+                    elif kpi["kpi_key"] == "total_payments_count":
+                        shared_data["payments_count"] = kpi["value"]
+            if operational_summary.get("status") == "ready":
+                for kpi in operational_summary.get("kpis", []):
+                    if kpi["kpi_key"] == "total_challans":
+                        shared_data["total_challans"] = kpi["value"]
+                    elif kpi["kpi_key"] == "pending_challans":
+                        shared_data["pending_challans"] = kpi["value"]
+
+            operational_kpis, ok_extra_dbq = await _build_operational_kpis(
+                company_id, company_totals, fy_start, to_date, shared_data,
+            )
+            total_db_queries += ok_extra_dbq
+        except Exception:
+            operational_kpis = _placeholder_section(
+                "operational_kpis", "operational", "Operational KPIs", _ok_placeholder_defs,
+            )
+            operational_kpis["status"] = "degraded"
+    else:
+        operational_kpis = _placeholder_section(
+            "operational_kpis", "operational", "Operational KPIs", _ok_placeholder_defs,
+        )
+
     # ── Other sections: always placeholders ───────────────────────────────
     sections = [
         financial_summary,
         financial_kpis,
         operational_summary,
-        _placeholder_section("operational_kpis", "operational", "Operational KPIs",
-                             [("avg_payment_days", "days")]),
+        operational_kpis,
         _placeholder_section("adhoc_summary", "adhoc", "Ad-Hoc Insights",
-                             [("retention_money", "INR"), ("bg_amount", "INR")]),
+                             [("retention_money", "INR"), ("bg_amount", "INR"),
+                              ("advance_balance", "INR"), ("security_deposit", "INR"),
+                              ("overdue_bills_count", "count")]),
         _placeholder_section("adhoc_kpis", "adhoc", "Ad-Hoc KPIs",
-                             [("interest_accrued", "INR")]),
+                             [("interest_accrued", "INR"), ("overdue_amount", "INR"),
+                              ("cash_burn_rate", "INR"), ("highest_expense_category", "text"),
+                              ("expense_category_count", "count"), ("month_on_month_change", "%")]),
     ]
 
     perf_ms = round((time.time() - t0) * 1000, 1)
