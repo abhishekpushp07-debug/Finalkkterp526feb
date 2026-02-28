@@ -18,6 +18,7 @@ import { FF_THEME_DASHBOARD_V1 } from '../utils/featureFlags';
 
 // Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
 const DashboardCharts = lazy(() => import(/* webpackChunkName: "dashboard-charts" */ '../components/DashboardCharts'));
+const CompanyInsightsShell = lazy(() => import(/* webpackChunkName: "insights-shell" */ './CompanyInsightsPage'));
 
 // Chart skeleton — shows while recharts loads
 const ChartsSkeleton = () => (
