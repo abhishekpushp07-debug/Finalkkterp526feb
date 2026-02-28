@@ -75,6 +75,7 @@ class BillRequest(BaseModel):
     total_amount: float = 0.0
     grand_total: float = 0.0
     due_date: Optional[str] = None
+    retention_amount: float = 0.0
     remarks: Optional[str] = None
 
 class PaymentRequest(BaseModel):
