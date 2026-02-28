@@ -1,36 +1,34 @@
 <analysis>**original_problem_statement:**
 The user's primary goal is to achieve Instagram-grade performance and stability for their ERP application by following a series of ultra-detailed, proof-only MASTER PROMPTS.
 
-The current master task is a multi-stage plan to safely refactor a dashboard component (Summary -> Current Status). This involves backend aliasing, feature flags, and building a shadow governance framework. This framework consists of a suite of debug-only frontend panels that allow for safe simulation, validation, coverage checking, and impact analysis of UI specification changes before they are implemented in production.
+The current master task is the backend-first, incremental implementation of a Company Insights dashboard. This process involves creating born-versioned APIs, gating all new computations behind feature flags, and ensuring data consistency by wrapping canonical business logic where possible. Each stage of development requires the generation of specific proof artifacts for user verification.
 
 **PRODUCT REQUIREMENTS:**
 *   **P5 - Growth & Reporting:**
-    *   **Dashboard KPI Cards:** Refactor the Company Report card to Current Status and build a comprehensive, future-safe governance system for its UI specification.
+    *   **CS8: Company Insights KPI Card:** Build a new, versioned, and safely-evolving dashboard module with 41 KPIs across 3 tabs. The implementation is happening in stages, section by section, backend-first.
 
-**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, CS3 ka prompt bhej do.
+**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, CS8 ka agla prompt bhej do.
 
 **what currently exists?**
 The application is a full-stack ERP with a React frontend and FastAPI backend.
 *   **Backend:**
-    *   An alias endpoint  exists for the original  endpoint.
-    *   Zero-database contract () and UI spec registry () endpoints exist to govern the component.
-    *   All new features are behind feature flags (), which are set to  by default.
+    *   A Current Status dashboard module (, ) with a complete and frozen governance framework.
+    *   A new Company Insights module (, ) is being built. The API is designed to be progressively populated.
+    *   The  endpoint's real data computation is gated by section-specific sub-flags ().
+    *   Real data has been implemented for three sections:  (CS8-S2),  (CS8-S3), and  (CS8-S4).
+    *   All feature flags are  by default in the code.
 *   **Frontend:**
-    *    is the primary component for this feature. It has been significantly enhanced with multiple debug-only governance tools, accessible via URL query parameters (, ).
-    *   **CS5-S3:** A spec drift guard prevents the UI from using a backend UI spec unless its version and hash match the frontend's expectations. Caching is tenant-safe.
-    *   **CS5-S4/P0:** A lazy-loaded Spec Simulation Panel allows pasting a proposed UI spec and classifying it as SAFE/BREAKING. A Spec Coverage Guard compares the live API response against the spec to find discrepancies.
-    *   **CS5-S5:** A Change Request generator and classifier helps formalize spec change proposals.
-    *   **CS5-S6:** A Shadow Compare tool builds render plans for two different specs against the same live API data and produces a detailed diff, predicting the impact of a change without affecting the live UI.
+    *   The frontend for the Company Insights module has not been built yet. All work is currently backend-first.
 
 **Last working item**:
-- Last item agent was working: The agent just completed **CS5-S6 — “Shadow Compare” Mode**. This stage involved extending the lazy-loaded  to build render plans for the current and a proposed spec, using the same live API data, and then generating a detailed diff report. This is a debug-only feature activated by .
+- Last item agent was working: The agent just completed **CS8-S4 — Insights v1 Real Data (Operational Summary)**. This involved populating the  section of the  API with real data from 8 KPIs. The work was gated by a new feature flag (), and the agent proved that database queries remained low () and did not impact other sections.
 - Status: USER VERIFICATION PENDING
 - Agent Testing Done: Y
-- Which testing method agent to use? The user will provide the next prompt, which will contain its own specific proof requirements. The agent should use a combination of  and  to generate the mandated proof artifacts.
+- Which testing method agent to use? The user will provide the next prompt, which will contain its own specific proof requirements. The agent should use  with  to generate the mandated proof artifacts.
 - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Data inconsistency between dashboard KPIs (, uses ) and canonical reports (, uses ). (P1)
+  - Issue 1: Data inconsistency between  (uses ) and  (uses ). (P1)
   - Issue 2: Redundant/dead code in . (P2)
   - Issue 3: Root cause of  +  crash. (P3)
 
@@ -39,12 +37,11 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
      - Attempted fixes: The issue was identified and its fix was deferred by the user.
      - Next debug checklist: 
         1. Wait for user confirmation to prioritize this.
-        2. Propose changing  to use  from .
-     - Why fix this issue and what will be achieved with the fix? To ensure data consistency across the entire application, which is critical for user trust in an ERP.
+        2. Propose changing  to use .
+     - Why fix this issue and what will be achieved with the fix? To ensure data consistency across the entire application.
      - Status:  BLOCKED (on user priority)
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix? Backend
-     - Blocked on other issue: None
   - Issue 2:
      - Attempted fixes: Identified and deferred by the user.
      - Next debug checklist: Propose deleting the file .
@@ -52,42 +49,42 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
      - Status: BLOCKED (on user priority)
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix? Backend
-     - Blocked on other issue: None
   - Issue 3:
-     - Attempted fixes: A Safe Mode workaround is in place.
+     - Attempted fixes: A Safe Mode workaround is in place in the frontend.
      - Next debug checklist: Investigate library versions and potential conflicts when the user prioritizes it.
-     - Why fix this issue and what will be achieved with the fix? To improve application stability and remove the need for a workaround.
+     - Why fix this issue and what will be achieved with the fix? To improve application stability.
      - Status: BLOCKED (on user priority)
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix? Frontend
-     - Blocked on other issue: None
 
 **In progress Task List**:
-  - Task 1:  Complete the Current Status Shadow Governance implementation. (P0)
+  - Task 1:  Complete the Company Insights backend module. (P0)
 
  Task Detail:
   - Task 1: 
-     - Where to resume: Await user feedback and a PASS for the completed CS5-S6 stage. The user will then provide a new MASTER PROMPT for the next stage (likely **CS5-S7**, a regression pack). Execute that prompt exactly.
-     - What will be achieved with this? This will complete the multi-stage governance framework for the Current Status KPI card, making all future UI changes safe, predictable, and provable before deployment.
-     - Status:  IN PROGRESS (CS1 through CS5-S6 are implemented; CS5-S6 is pending user review).
-     - Should Test frontend/backend/both after fix? The next stage will be frontend-focused, requiring specific proof artifacts as defined by the user's prompt.
-     - Blocked on something: User PASS on CS5-S6.
+     - Where to resume: Present the summary of the completed CS8-S4 stage to the user. Await their PASS/FAIL verdict and the next MASTER PROMPT (likely for CS8-S5, the next section of the Insights dashboard).
+     - What will be achieved with this? This will continue the incremental, safe, and performant build-out of the Company Insights API.
+     - Status:  IN PROGRESS (CS8-S1 through S4 are implemented; CS8-S4 is pending user review).
+     - Should Test frontend/backend/both after fix? The user's prompts will define the specific backend proofs required.
+     - Blocked on something: User PASS on CS8-S4.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-    - **P0:** Execute **CS5-S7** (Regression Pack) upon user's request after CS5-S6 is approved.
+    - **P0:** Execute **CS8-S5** (likely the next  section, e.g., operational_kpis) upon user's request after CS8-S4 is approved.
 - **Future Tasks:**
-    - **P1:** Implement the Company Insights KPI card (41 KPIs across 3 tabs).
-    - **P2:** Address the data inconsistency issue ( vs ).
-    - **P3:** Remove dead code ().
+    - **P1:** Complete all remaining backend sections for the Company Insights module.
+    - **P2:** Implement the Frontend UI for the Company Insights dashboard.
+    - **P3:** Address the deferred issues (data inconsistency, dead code, UI crash).
     - **LAST PRIORITY:** Build the CEO Performance Dashboard.
 
 **Completed work in this session**
-- **CS5-S3:** Implemented strict spec drift guard and tenant-safe caching.
-- **CS5-S4 (Simulation & Coverage):** Added debug-only panels to simulate spec changes, classify them, and check live API response coverage.
-- **CS5-S4 P0 (Lazy Loading):** Made the debug panels lazy-loaded to ensure zero impact on production performance.
-- **CS5-S5 (Change Request Generator):** Extended the debug panel to generate and auto-classify formal  JSON objects.
-- **CS5-S6 (Shadow Compare):** Extended the debug panel to perform a shadow diff of two specs against the same live API data, predicting the impact of a change.
+- **CS8-S4:** Implemented real data compute for the **Operational Summary** section of Insights v1. (PENDING USER VERIFICATION)
+- **CS8-S3:** Implemented real data compute for the **Financial KPIs** section of Insights v1. (DONE)
+- **CS8-S2:** Implemented real data compute for the **Financial Summary** section of Insights v1. (DONE)
+- **CS8-S1:** Created the **Company Insights v1** born-versioned governance skeleton (backend-first). (DONE)
+- **CS6-S1:** Created the **Born-Versioned 'Current Status v2' Skeleton**. (DONE)
+- **CS5-S7:** Executed the **Final Shadow Regression Pack** for the Current Status governance framework. (DONE)
+- **CS5-S6:** Generated all deliverables for the **Shadow Compare** mode. (DONE)
 
 **Earlier issues found/mentioned but not fixed**
    - See **All Pending/In progress Issue list** above. All known issues are captured there.
@@ -99,57 +96,51 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 
 
 **Key Technical Concepts**
-- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of specific proof artifacts (logs, screenshots, text files) for every step.
-- **Shadow Governance:** A suite of debug-only, non-blocking frontend panels (, ) that allow for safe simulation, validation, coverage checking, and diffing of UI specification changes before they are implemented.
-- **Lazy Loading:** Debug-only components are dynamically imported using  and  to ensure they are not included in the main production bundle, preserving performance.
-- **Render Plan / Shadow Compare:** A debug-only technique to build a normalized representation of what the UI *would* render for different specs using the same API data, and then diffing those plans to predict the impact of a spec change without altering the live UI.
-- **Spec Drift Guarding:** Frontend enforces strict version and hash matching for UI specs fetched from the backend registry.
+- **Proof-Only Development:** Strict adherence to user-provided prompts and generation of specific proof artifacts (logs, test files, patch files) for every step.
+- **Born-Versioned APIs:** Building new modules (, ) with versioning and governance contracts from day one to ensure future changes are safe.
+- **Progressive Population:** Building out a complex API response section by section, with each section's real data computation gated by its own feature flag for safe, incremental rollouts.
+- **Canonical Wrappers:** Reusing existing, trusted business logic functions (like ) instead of duplicating them for new APIs to ensure data consistency and low maintenance.
 
 **key DB schema**
-  - No changes have been made to the database schema.
+  - No changes have been made to the database schema. The agent is interacting with existing collections like , , , , etc.
 
 **changes in tech stack**
   - None.
 
 **All files of reference**
-- : Contains feature flags for all new endpoints.
-- : Contains the implementation for , , and .
-- : The main page, which conditionally renders and passes props to the lazy-loaded debug panels.
-- : A new, large component containing the core logic for the CS5-S4, CS5-S5, and CS5-S6 debug-only governance tools.
-- : A helper utility for the spec coverage guard panel.
-- : The directory containing all user-mandated proof artifacts for the multi-stage task.
+- : Contains all feature flags, including the new .
+- : The primary file for the Company Insights module. It was updated to add the  section to the registry and implement its real data computation.
+- : Used as a reference for canonical data computations.
+- : The directory where all proof artifacts for the CS8 stages are stored.
 
 **key api endpoints**
--  (Frozen, Legacy)
--  (Flag-gated alias)
--  (Flag-gated, Zero-DB)
--  (Flag-gated, Zero-DB)
+- 
+- 
+- 
+- 
+- 
 
 **Critical Info for New Agent**
-- **Your immediate task is to wait.** The user must provide a PASS for the CS5-S6 stage. After they do, they will give you a new MASTER PROMPT for the next stage (likely CS5-S7).
+- **Your immediate task is to wait.** You must first present the summary for the completed CS8-S4 stage to the user and get a PASS.
+- After they PASS CS8-S4, they will provide a new MASTER PROMPT for the next stage (likely CS8-S5).
 - **Execute the user's next prompt *exactly* as given.** The user's process is your primary directive. Do not deviate, assume, or take shortcuts.
-- **All recent work is DEBUG-ONLY.** The entire shadow governance framework is gated by URL parameters (, etc.) and must have zero impact on production UI/performance.
-- All feature flags must remain  in the code by default at the end of each stage.
+- All feature flags must be left  by default in the code at the end of each stage.
 
 **documents and test reports created in this job**
-- A comprehensive set of proof artifacts, contracts, and diffs for stages CS5-S3, CS5-S4, CS5-S5, and CS5-S6 have been created and stored in  and its subdirectories.
--  has been updated to reflect the completion of these stages.
+- A comprehensive set of proof artifacts, contracts, and diffs for stages CS5-S6, CS5-S7, CS6-S1, CS8-S1, CS8-S2, CS8-S3, and CS8-S4 have been created and stored in  and .
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User (LATEST):** Provided the full, detailed prompt for **CS5-S6 (Shadow Compare)**. (Status: **COMPLETED**, pending user review)
-2.  **User:** Provided a P0 improvement prompt for CS5-S4 to lazy-load the debug panel. (Status: **COMPLETED**)
-3.  **User:** Asked for a list of completed CS stages. (Status: **RESPONDED**)
-4.  **User:** Provided the detailed prompt for **CS5-S4 (Spec Coverage Guard)**. (Status: **COMPLETED**)
-5.  **User:** Provided two micro-checks for the completed CS5-S3 stage. (Status: **COMPLETED**)
-6.  **User:** Provided the detailed prompt for **CS5-S5 (ChangeRequest JSON + Auto Classifier)**. This was provided out of order but was implemented correctly by the agent. (Status: **COMPLETED**)
-7.  **User:** Provided the detailed prompt for **CS5-S4 (Debug Spec Preview Panel)**. (Status: **COMPLETED**)
-8.  **User:** Provided the detailed prompt for **CS5-S3 (Spec Drift Guard)**. (Status: **COMPLETED**)
-... and so on. The user provides extremely detailed prompts for each stage.
+- The user communication follows a strict pattern:
+    1.  User provides a MASTER PROMPT for a specific stage (e.g., ).
+    2.  Agent executes the prompt, generating all required proof artifacts.
+    3.  Agent presents a summary of deliverables and acceptance gates.
+    4.  User provides a PASS verdict and the next MASTER PROMPT.
+- The last user message was the prompt for CS8-S4. The next expected message is the user's PASS/FAIL verdict on the agent's CS8-S4 work.
 
 **Project Health Check:**
-- **Working:** Core ERP features, the staged rollout of the Current Status feature, and the extensive, lazy-loaded shadow governance debug suite.
+- **Working:** Core ERP features, the Current Status governance framework, and the progressively-built Company Insights backend API.
 - **Broken:** A known data inconsistency between  and other reports persists (deferred by user).
-- **Mocked:** None.
+- **Mocked:** The  API returns placeholder data for sections where the corresponding  feature flag is .
 
 **3rd Party Integrations**
 - 
@@ -158,13 +149,12 @@ The application is a full-stack ERP with a React frontend and FastAPI backend.
 - 
 - 
 -  (for async MongoDB)
--  (via Shadcn, for Dialogs/Modals)
 
 **Testing status**
-  - Testing agent used after significant changes: NO (The user has mandated a specific, manual proof-artifact generation process for each stage, which the agent has followed).
+  - Testing agent used after significant changes: NO (The user has mandated a specific, manual proof-artifact generation process for each stage).
   - Troubleshoot agent used after agent stuck in loop: NO
   - Test files created: Numerous proof artifacts and markdown reports are located in .
-  - Known regressions: None from this session's work.
+  - Known regressions: None.
 
 **Credentials to test flow:**
 -   **Company Code:**  / **Phone:** 

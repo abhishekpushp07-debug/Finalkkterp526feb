@@ -19,7 +19,7 @@ import httpx
 import os
 from datetime import datetime
 
-BASE_URL = os.environ.get("TEST_BASE_URL", os.environ.get("REACT_APP_BACKEND_URL", "https://governance-debug-1.preview.emergentagent.com"))
+BASE_URL = os.environ.get("TEST_BASE_URL", os.environ.get("REACT_APP_BACKEND_URL", "https://insights-backend.preview.emergentagent.com"))
 API = f"{BASE_URL}/api"
 
 # ═══════════════════════════════════════

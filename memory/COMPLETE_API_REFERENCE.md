@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://governance-debug-1.preview.emergentagent.com
-SWAGGER: https://governance-debug-1.preview.emergentagent.com/docs
-OPENAPI: https://governance-debug-1.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://insights-backend.preview.emergentagent.com
+SWAGGER: https://insights-backend.preview.emergentagent.com/docs
+OPENAPI: https://insights-backend.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

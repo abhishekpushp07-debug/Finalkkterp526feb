@@ -24,7 +24,7 @@ import uuid
 from datetime import datetime
 
 # Configuration
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://governance-debug-1.preview.emergentagent.com")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://insights-backend.preview.emergentagent.com")
 COMPANY_CODE = "5524"
 PHONE = "7004186276"
 

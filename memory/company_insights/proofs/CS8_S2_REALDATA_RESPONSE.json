@@ -2,7 +2,7 @@
   "proof": "CS8_S2_REALDATA_RESPONSE",
   "generated": "2026-02-28T05:55:00Z",
   "test": "Both flags ENABLED: FF_DASH_INSIGHTS_V1=ON + FF_DASH_INSIGHTS_V1_REALDATA_S1=ON",
-  "tenant": "0001 (company_id=d584ffa5-3c0f-5558-9f95-eda8944789ae)",
+  "tenant": "0001 (company_id=insights-backend)",
   "response": {
     "version": "v1",
     "tabs": ["financial", "operational", "adhoc"],
