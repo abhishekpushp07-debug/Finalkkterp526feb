@@ -1,0 +1,58 @@
+{
+  "proof": "CS8_S1_INSIGHTS_ENABLED",
+  "generated": "2026-02-28T05:32:00Z",
+  "test": "Call insights_v1 + insights_registry_v1 with flags temporarily ENABLED",
+  "insights_v1_response": {
+    "version": "v1",
+    "tabs": ["financial", "operational", "adhoc"],
+    "sections_count": 6,
+    "total_kpis": 13,
+    "sections": [
+      {"key": "financial_summary", "tab": "financial", "kpi_count": 3, "kpis": ["total_revenue", "total_expenditure", "net_position"]},
+      {"key": "financial_kpis", "tab": "financial", "kpi_count": 3, "kpis": ["outstanding_payables", "outstanding_receivables", "cash_in_hand"]},
+      {"key": "operational_summary", "tab": "operational", "kpi_count": 2, "kpis": ["active_sites", "active_parties"]},
+      {"key": "operational_kpis", "tab": "operational", "kpi_count": 2, "kpis": ["pending_challans", "avg_payment_days"]},
+      {"key": "adhoc_summary", "tab": "adhoc", "kpi_count": 2, "kpis": ["retention_money", "bg_amount"]},
+      {"key": "adhoc_kpis", "tab": "adhoc", "kpi_count": 1, "kpis": ["interest_accrued"]}
+    ],
+    "meta": {
+      "perf_ms": 0.0,
+      "db_queries": 0,
+      "source": "insights_v1",
+      "flags": {"FF_DASH_INSIGHTS_V1": true},
+      "computed_at": "2026-02-28T05:31:59.269492+00:00"
+    }
+  },
+  "insights_registry_v1_response": {
+    "version": "v1",
+    "base_spec_tabs": ["financial", "operational", "adhoc"],
+    "base_spec_sections_count": 6,
+    "kpi_catalog_count": 13,
+    "hashes": {
+      "base_spec_sha256": "sha256:75eccc3737a34af2c85a42c6fab6d31ce87cc35d9d0c402560c8062e9248769b",
+      "change_policy_sha256": "sha256:dd6779c320926ba7cbd8cd73566f860c1fc264a5bc9c72636748a21808528e1d"
+    },
+    "change_policy": {
+      "ui_only_changes_allowed": true,
+      "kpi_add_delete_rename_regroup_allowed_via_registry": true,
+      "formula_change_requires_new_version": true,
+      "v1_contract_stable": true
+    },
+    "meta": {"db_queries": 0}
+  },
+  "validation": {
+    "v1_version_correct": true,
+    "tabs_present": true,
+    "sections_have_status_ready": true,
+    "kpis_have_value_unit_meta": true,
+    "meta_has_perf_ms": true,
+    "meta_has_db_queries": true,
+    "registry_db_queries_zero": true,
+    "hashes_present": true,
+    "change_policy_present": true,
+    "headers_cache_control": "no-store, no-cache, must-revalidate",
+    "headers_vary": "Authorization, Cookie, X-Client"
+  },
+  "flags_restored_to_disabled_after_test": true,
+  "result": "PASS"
+}

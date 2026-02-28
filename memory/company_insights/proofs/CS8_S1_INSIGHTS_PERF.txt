@@ -1,0 +1,45 @@
+CS8-S1 PROOF: G4 — insights_v1 Performance & Schema Validation
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T05:32:00Z
+
+ENDPOINT: GET /api/dashboard/company-insights/insights_v1
+
+PERFORMANCE (when enabled):
+  meta.perf_ms: 0.0 ms (skeleton — no DB queries, no computation)
+  meta.db_queries: 0 (skeleton stage, all values are null)
+  meta.source: "insights_v1"
+  meta.flags: {"FF_DASH_INSIGHTS_V1": true}
+
+SCHEMA VALIDATION:
+  ✓ "version": "v1" — present, correct
+  ✓ "tabs": ["financial","operational","adhoc"] — 3 tabs present
+  ✓ "sections": 6 sections — matches spec (2 per tab)
+  ✓ Each section has: key, tab, title, status="ready", kpis[]
+  ✓ Each KPI has: kpi_key, value, unit, meta.source, meta.db_queries
+  ✓ meta.perf_ms — present (number)
+  ✓ meta.db_queries — present (number)
+  ✓ meta.source — present ("insights_v1")
+  ✓ meta.flags — present (FF_DASH_INSIGHTS_V1: true)
+  ✓ meta.computed_at — present (ISO 8601)
+
+PROGRESSIVE-READY PROOF:
+  The response shape supports progressive loading:
+  - Each section has "status" field ("ready" | "loading" | "error")
+  - Each KPI has "value" (null for skeleton, number when computed)
+  - Each KPI has "meta.source" ("skeleton" now, will be "computed" later)
+  - Sections are independent — can be loaded/computed in parallel
+
+NO N+1 PATTERN:
+  - Skeleton returns 0 DB queries total
+  - When real KPIs are added, they will be computed in bounded batches
+  - Each KPI's meta.db_queries tracks its individual query count
+
+OBSERVABILITY:
+  - Top-level meta.perf_ms tracks total endpoint time
+  - Top-level meta.db_queries tracks total queries
+  - Per-KPI meta.db_queries tracks individual query counts
+  - Per-KPI meta.source identifies data origin
+
+RESULT: PASS ✓
+  insights_v1 returns valid schema with meta.perf_ms + meta.db_queries.
+  Shape is final and progressive-ready.
