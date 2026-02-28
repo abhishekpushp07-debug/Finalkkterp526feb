@@ -8,6 +8,7 @@ CS8-S2: Real data for financial_summary via compute_partb_site_table wrapper.
 CS8-S3: Real data for financial_kpis (10 KPIs). Shares Part-B call with S2.
 CS8-S4: Real data for operational_summary (8 KPIs). Shares Part-B + 7 own queries.
 CS8-S6: Real data for operational_kpis (9 KPIs #22-30). 7-8 own queries + derived.
+CS8-S7: Real data for adhoc_summary (5 KPIs #31-35). 2 own queries + 3 schema-pending.
 """
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
