@@ -343,6 +343,161 @@ const SECTIONS = {
   ],
 };
 
+// ══════════════════════════════════════════════════════════════════════════════
+// METALLIC CREDIT CARD SURFACE — for summary section cards ONLY
+// Inspired by brushed gold, rose gold, matte black, silver metal cards
+// Pure CSS: layered gradients + pseudo-element chip + embossed text
+// ══════════════════════════════════════════════════════════════════════════════
+
+const CARD_METAL = {
+  gold: {
+    base: '#c5a028',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.18) 0%, transparent 35%, rgba(255,255,255,0.06) 50%, transparent 65%, rgba(255,255,255,0.12) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.08) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #e8c84a 0%, #d4a821 25%, #a37b10 50%, #d4a821 75%, #f0d860 100%)
+    `,
+    text: '#fff9e0', textShadow: '0 1px 2px rgba(120,80,0,0.6)', badgeBg: 'rgba(255,249,224,0.18)', badgeText: '#fff9e0',
+    chipBg: 'linear-gradient(135deg, #d4a821 0%, #f0d860 40%, #d4a821 70%, #a37b10 100%)',
+    chipRim: 'rgba(120,80,0,0.4)', shadow: '160,120,20',
+    border: '1px solid rgba(255,249,224,0.25)',
+  },
+  rose_gold: {
+    base: '#b07060',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.15) 0%, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%, rgba(255,255,255,0.10) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #e8b4a0 0%, #c07860 25%, #8b4835 50%, #c07860 75%, #e8c0b0 100%)
+    `,
+    text: '#fff1ee', textShadow: '0 1px 2px rgba(80,30,20,0.5)', badgeBg: 'rgba(255,241,238,0.18)', badgeText: '#fff1ee',
+    chipBg: 'linear-gradient(135deg, #c07860, #e8b4a0 40%, #c07860 70%, #8b4835)',
+    chipRim: 'rgba(80,30,20,0.4)', shadow: '180,100,80',
+    border: '1px solid rgba(255,241,238,0.25)',
+  },
+  matte_black: {
+    base: '#1a1a1a',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.06) 0%, transparent 30%, rgba(255,255,255,0.02) 50%, transparent 70%, rgba(255,255,255,0.04) 100%),
+      linear-gradient(160deg, #333333 0%, #1a1a1a 30%, #0d0d0d 50%, #1a1a1a 70%, #2a2a2a 100%)
+    `,
+    text: '#d0d0d0', textShadow: '0 1px 3px rgba(0,0,0,0.8)', badgeBg: 'rgba(200,200,200,0.12)', badgeText: '#b0b0b0',
+    chipBg: 'linear-gradient(135deg, #555 0%, #888 40%, #666 70%, #444 100%)',
+    chipRim: 'rgba(255,255,255,0.15)', shadow: '30,30,30',
+    border: '1px solid rgba(255,255,255,0.08)',
+  },
+  silver: {
+    base: '#a0a8b0',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.25) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.15) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.07) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #d8dde3 0%, #b8c0c8 25%, #8a9098 50%, #b8c0c8 75%, #e0e5ea 100%)
+    `,
+    text: '#ffffff', textShadow: '0 1px 2px rgba(50,55,60,0.5)', badgeBg: 'rgba(255,255,255,0.20)', badgeText: '#ffffff',
+    chipBg: 'linear-gradient(135deg, #b8c0c8, #e0e5ea 40%, #b8c0c8 70%, #8a9098)',
+    chipRim: 'rgba(50,55,60,0.3)', shadow: '120,128,136',
+    border: '1px solid rgba(255,255,255,0.30)',
+  },
+  chrome_blue: {
+    base: '#1a3060',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.12) 0%, transparent 30%, rgba(255,255,255,0.04) 50%, transparent 70%, rgba(255,255,255,0.08) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #4a80c0 0%, #2a5090 25%, #142850 50%, #2a5090 75%, #6090d0 100%)
+    `,
+    text: '#e0ecff', textShadow: '0 1px 2px rgba(10,20,40,0.6)', badgeBg: 'rgba(224,236,255,0.15)', badgeText: '#e0ecff',
+    chipBg: 'linear-gradient(135deg, #2a5090, #4a80c0 40%, #2a5090 70%, #142850)',
+    chipRim: 'rgba(10,20,40,0.4)', shadow: '40,70,120',
+    border: '1px solid rgba(224,236,255,0.20)',
+  },
+  emerald: {
+    base: '#1a5040',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.12) 0%, transparent 30%, rgba(255,255,255,0.04) 50%, transparent 70%, rgba(255,255,255,0.08) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #40b088 0%, #208060 25%, #104030 50%, #208060 75%, #50c098 100%)
+    `,
+    text: '#e0fff4', textShadow: '0 1px 2px rgba(10,40,30,0.6)', badgeBg: 'rgba(224,255,244,0.15)', badgeText: '#e0fff4',
+    chipBg: 'linear-gradient(135deg, #208060, #40b088 40%, #208060 70%, #104030)',
+    chipRim: 'rgba(10,40,30,0.4)', shadow: '30,100,80',
+    border: '1px solid rgba(224,255,244,0.20)',
+  },
+};
+
+// Deterministic metal assignment for summary KPIs
+const SUMMARY_METAL_MAP = {
+  total_revenue: 'gold', total_expenditure: 'rose_gold', net_position: 'chrome_blue',
+  active_sites: 'emerald', inactive_sites: 'matte_black', total_parties: 'chrome_blue',
+  total_challans: 'gold', pending_challans: 'rose_gold', unchecked_bills: 'matte_black',
+  unchecked_expenses: 'silver', last_activity_days: 'emerald',
+  retention_money: 'chrome_blue', bg_amount: 'silver', advance_balance: 'gold',
+  security_deposit: 'matte_black', overdue_bills_count: 'rose_gold',
+};
+
+// ── METALLIC KPI CARD (credit card style) ──
+const MetallicKpiCard = React.memo(({ kpi }) => {
+  const [hov, setHov] = useState(false);
+  const metalKey = SUMMARY_METAL_MAP[kpi.kpi_key] || 'gold';
+  const m = CARD_METAL[metalKey];
+  const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
+
+  return (
+    <div
+      data-testid={`insight-card-${kpi.kpi_key}`}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        background: m.bg,
+        borderRadius: 16,
+        border: m.border,
+        boxShadow: hov
+          ? `0 8px 20px rgba(${m.shadow},0.35), 0 20px 50px rgba(${m.shadow},0.25), inset 0 1px 0 rgba(255,255,255,0.15)`
+          : `0 4px 12px rgba(${m.shadow},0.25), 0 10px 30px rgba(${m.shadow},0.15), inset 0 1px 0 rgba(255,255,255,0.12)`,
+        transform: hov ? 'translateY(-3px) scale(1.01)' : 'none',
+        transition: 'transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s',
+        padding: '18px 16px 14px',
+        position: 'relative', overflow: 'hidden', cursor: 'default',
+        minHeight: 130,
+      }}
+    >
+      {/* Brushed highlight sweep */}
+      <div style={{ position: 'absolute', top: '-20%', left: '-10%', width: '60%', height: '140%', background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.08) 55%, transparent 60%)', pointerEvents: 'none', transform: hov ? 'translateX(120%)' : 'translateX(0)', transition: 'transform 0.6s ease' }} />
+
+      {/* Chip (credit card style) */}
+      <div style={{
+        width: 32, height: 24, borderRadius: 4, marginBottom: 14,
+        background: m.chipBg,
+        border: `1px solid ${m.chipRim}`,
+        boxShadow: `inset 0 1px 2px rgba(255,255,255,0.20), inset 0 -1px 1px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.15)`,
+        position: 'relative',
+      }}>
+        {/* Chip inner lines */}
+        <div style={{ position: 'absolute', top: 5, left: 5, width: 10, height: 14, borderRadius: 2, border: `0.5px solid ${m.chipRim}`, opacity: 0.5 }} />
+        <div style={{ position: 'absolute', top: 10, left: 0, width: 32, height: '0.5px', background: m.chipRim, opacity: 0.4 }} />
+        <div style={{ position: 'absolute', top: 0, left: 15, width: '0.5px', height: 24, background: m.chipRim, opacity: 0.3 }} />
+      </div>
+
+      {/* Category badge */}
+      <div style={{ position: 'absolute', top: 14, right: 14 }}>
+        <span style={{ fontSize: 7, fontWeight: 800, padding: '2px 8px', borderRadius: 10, background: m.badgeBg, color: m.badgeText, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{t.cat}</span>
+      </div>
+
+      {/* Value */}
+      <p style={{
+        fontSize: 26, fontWeight: 900, color: m.text, margin: '0 0 4px',
+        letterSpacing: '-0.02em', lineHeight: 1,
+        textShadow: m.textShadow,
+        fontVariantNumeric: 'tabular-nums',
+      }}>--</p>
+
+      {/* Label */}
+      <p style={{ fontSize: 10, color: m.text, fontWeight: 600, margin: '0 0 6px', opacity: 0.75, textShadow: m.textShadow }}>{kpi.label}</p>
+
+      {/* Tap label */}
+      <p style={{ fontSize: 7, color: m.text, fontWeight: 600, margin: 0, opacity: 0.45, letterSpacing: '0.05em' }}>TAP FOR DETAILS</p>
+    </div>
+  );
+});
+
 // ── KPI CARD (memoized) — uses metallic OR abstract icon based on section ──
 const InsightCard = React.memo(({ kpi, isSummarySection }) => {
   const [hov, setHov] = useState(false);
