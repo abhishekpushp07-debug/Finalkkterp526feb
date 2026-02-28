@@ -1017,6 +1017,15 @@ const CompanyInsightsShell = ({ onClose }) => {
           </p>
         </div>
       </div>
+
+      {/* ── KPI DETAIL MODAL (FE-I3.1) ── */}
+      <ModalStyles />
+      <KpiDetailModal
+        kpi={selectedKpi}
+        catalogEntry={selectedKpi ? catalogMap[selectedKpi.kpi_key] : null}
+        isOpen={!!selectedKpi}
+        onClose={() => setSelectedKpi(null)}
+      />
     </div>
   );
 };
