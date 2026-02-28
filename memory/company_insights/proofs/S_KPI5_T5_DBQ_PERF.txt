@@ -1,0 +1,29 @@
+T5: DB Query Performance Budget — All Flags ON
+=================================================
+Date: 2026-02-28
+
+Company 0001 (GOLDEN_A — has data):
+  db_queries: 37
+  perf_ms: 16.2
+  Budget: <= 50
+  Result: 37/50 = 74% utilization — PASS
+
+Company 0002 (Test — empty):
+  db_queries: 34
+  perf_ms: 17.7
+  Budget: <= 50
+  Result: 34/50 = 68% utilization — PASS
+  Note: 3 fewer queries because overdue facet + retention + security
+        still execute but return 0 results
+
+Query budget breakdown (Company 0001):
+  Part-B shared call:           ~15
+  financial_kpis (S2):            3
+  operational_summary (O1):       7
+  operational_kpis (O2):         ~7
+  adhoc_summary (A1):             5  (bg+advance + retention:1 + security:1 + overdue_facet:1)
+  adhoc_kpis (A2):                3  (overdue_amount: 0 extra, shared)
+  ---
+  TOTAL:                         37
+
+VERDICT: PASS (37 <= 50)

@@ -1,0 +1,29 @@
+T6: Tenant Isolation
+=====================
+Date: 2026-02-28
+All insight + schema flags ENABLED
+
+Company 0001 (GOLDEN_A — has data):
+  retention_money: 250.0
+  security_deposit: 15000.0
+  overdue_bills_count: 5
+  overdue_amount: 88484
+  total_expenditure: 173646.5
+  outstanding_payables: 114884.0
+
+Company 0002 (Test — no data):
+  retention_money: 0.0
+  security_deposit: 0.0
+  overdue_bills_count: 0
+  overdue_amount: 0.0
+  total_expenditure: 0.0
+  outstanding_payables: 0.0
+
+Headers (both companies):
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+No data leakage: Company 0002 sees 0/empty for all KPIs.
+Company 0001 data is isolated.
+
+VERDICT: PASS
