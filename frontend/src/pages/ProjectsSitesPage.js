@@ -53,7 +53,7 @@ const ProjectsSitesPage = () => {
     try {
       const [projectsRes, sitesRes] = await Promise.all([
         projectAPI.getProjects(),
-        siteAPI.getSites()
+        siteAPI.getSites({ include_inactive: true, include_archived: true })
       ]);
       setProjects(projectsRes.data.projects || []);
       setSites(sitesRes.data.sites || []);
