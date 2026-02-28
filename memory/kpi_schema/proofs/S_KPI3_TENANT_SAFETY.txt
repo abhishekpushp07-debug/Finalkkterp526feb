@@ -1,0 +1,18 @@
+S_KPI3_TENANT_SAFETY.txt — Proof: Cannot Backfill Cross-Company
+
+Test: After backfilling company 0001 (d584ffa5...), verify other companies untouched.
+
+Company 0002 (08d0403a...):
+  bills with retention_amount: 0 (untouched)
+  parties with security_deposit_amount: 0 (untouched)
+
+Company other (a1a09abb...):
+  bills with retention_amount: 0 (untouched)
+  parties with security_deposit_amount: 0 (untouched)
+
+Tenant isolation mechanisms:
+  1. company_id is REQUIRED parameter (400 error if missing)
+  2. All queries filter by company_id
+  3. Auth token validates user belongs to company
+
+RESULT: PASS — Zero cross-tenant contamination.

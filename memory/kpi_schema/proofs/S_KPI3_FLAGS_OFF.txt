@@ -1,0 +1,10 @@
+S_KPI3_FLAGS_OFF.txt — Proof: Flag Exists, Default OFF
+
+Flag: FF_KPI_SCHEMA_BACKFILL_V1
+State: DISABLED (default)
+Description: "Admin backfill job: populate due_date/retention_amount on bills + security_deposit_amount on parties. Rollback=disable flag + $unset."
+
+Endpoint behavior when flag OFF:
+  POST /api/admin/kpi-schema-backfill/run → {"error": "FF_KPI_SCHEMA_BACKFILL_V1 is DISABLED", "status": "blocked"}
+
+RESULT: PASS

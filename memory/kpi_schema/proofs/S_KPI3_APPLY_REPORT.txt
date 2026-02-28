@@ -1,0 +1,19 @@
+S_KPI3_APPLY_REPORT.txt — Proof: Apply Updates Missing Fields Only
+
+Mode: apply
+Company: d584ffa5-3c0f-5558-9f95-eda8944789ae (0001)
+
+Updates:
+  bills.due_date: 10 missing → 10 updated (set to bill_date)
+  bills.retention_amount: 10 missing → 10 updated (set to 0.0)
+  parties.security_deposit_amount: 519 missing → 519 updated (set to 0.0)
+  Total: 539 updates
+
+Performance: 19 DB queries, 15.0ms
+Errors: []
+
+Existing values NOT overwritten:
+  - Bills created by S-KPI2 tests (with retention_amount=250.0 and due_date=2026-03-30) were not modified
+  - Only $exists: False / null checks used for update queries
+
+RESULT: PASS — Only missing fields updated, existing values preserved.

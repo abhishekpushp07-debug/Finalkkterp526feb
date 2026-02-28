@@ -1,0 +1,19 @@
+S_KPI3_DRYRUN_REPORT.txt — Proof: Dry-Run Counts Correct, Zero Writes
+
+Mode: dry_run
+Company: d584ffa5-3c0f-5558-9f95-eda8944789ae (0001)
+
+Counts:
+  bills.due_date.missing: 10
+  bills.retention_amount.missing: 10
+  parties.security_deposit_amount.missing: 519
+
+Updates: 0 (dry_run mode — zero writes)
+
+Samples provided:
+  Bills: be961099... (bill_date=2026-01-15, due_date=null), 840b5443... (2026-01-20), 927922e5... (2026-01-30)
+  Parties: 64212751... (Ajay Sharma), a4060360... (Ambuja Cement), e2824add... (Bharat Tiles)
+
+Performance: 6 DB queries, 4.4ms
+
+RESULT: PASS — Correct counts, zero writes in dry_run mode.

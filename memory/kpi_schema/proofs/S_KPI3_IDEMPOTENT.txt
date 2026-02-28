@@ -1,0 +1,16 @@
+S_KPI3_IDEMPOTENT.txt — Proof: Second Apply Run = 0 Updates
+
+Test: Run apply mode twice on same company.
+
+Run 1: 539 total updates (10 + 10 + 519)
+Run 2: 0 total updates
+  bills.due_date.missing: 0
+  bills.retention_amount.missing: 0
+  parties.security_deposit_amount.missing: 0
+
+Idempotency mechanism:
+  - Queries use {"$exists": False} and {"due_date": None} conditions
+  - After first run, all fields exist with values
+  - Second run finds 0 matching docs → 0 updates
+
+RESULT: PASS — Fully idempotent.

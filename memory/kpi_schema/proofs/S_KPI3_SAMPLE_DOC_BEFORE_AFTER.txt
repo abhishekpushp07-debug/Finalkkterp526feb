@@ -1,0 +1,47 @@
+S_KPI3_SAMPLE_DOC_BEFORE_AFTER.txt — Proof: Document Before/After Snapshots
+
+=== BILL (id: 73bb5666-39b7-4247-9264-559962a4f722) ===
+
+BEFORE:
+{
+  "id": "73bb5666-39b7-4247-9264-559962a4f722",
+  "bill_date": "2026-02-28",
+  "grand_total": 1000.0,
+  "due_date": null,
+  "retention_amount": <ABSENT>
+}
+
+AFTER:
+{
+  "id": "73bb5666-39b7-4247-9264-559962a4f722",
+  "bill_date": "2026-02-28",
+  "grand_total": 1000.0,
+  "due_date": "2026-02-28",
+  "retention_amount": 0.0
+}
+
+Changes:
+  due_date: null → "2026-02-28" (set to bill_date per v1 rule)
+  retention_amount: <absent> → 0.0 (default backfill)
+  grand_total: UNCHANGED (1000.0)
+
+=== PARTY (id: 64212751-34fc-5e0f-8e4a-42738201dd46) ===
+
+BEFORE:
+{
+  "id": "64212751-34fc-5e0f-8e4a-42738201dd46",
+  "name": "Ajay Sharma (Accountant)",
+  "security_deposit_amount": <ABSENT>
+}
+
+AFTER:
+{
+  "id": "64212751-34fc-5e0f-8e4a-42738201dd46",
+  "name": "Ajay Sharma (Accountant)",
+  "security_deposit_amount": 0.0
+}
+
+Changes:
+  security_deposit_amount: <absent> → 0.0 (default backfill)
+
+RESULT: PASS — Fields correctly backfilled with expected values.
