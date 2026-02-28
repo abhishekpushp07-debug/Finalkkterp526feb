@@ -804,9 +804,6 @@ app.include_router(dashboard_widgets_router)
 from routers.company_insights import router as company_insights_router
 app.include_router(company_insights_router)
 
-from routers.company_report_sections_v1 import router as report_sections_v1_router
-app.include_router(report_sections_v1_router)
-
 
 # CORS
 app.add_middleware(
