@@ -1,0 +1,6 @@
+CS8-S4 PROOF: G1 — Flag Default OFF
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:55:00Z
+CONFIG: "FF_DASH_INSIGHTS_V1_REALDATA_O1": ("DISABLED")
+RUNTIME: All flags OFF → {"error": "FF_DASH_INSIGHTS_V1 is DISABLED"}
+RESULT: PASS ✓

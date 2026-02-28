@@ -1,0 +1,9 @@
+CS8-S4 PROOF: G2 — REALDATA_O1 OFF = Zero DB for operational_summary
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:55:00Z
+TEST: FF_DASH_INSIGHTS_V1=ON, all REALDATA flags=OFF
+Response:
+  meta.db_queries: 0
+  operational_summary: status=placeholder, kpis=8 (all null)
+  All other sections: placeholder
+RESULT: PASS ✓

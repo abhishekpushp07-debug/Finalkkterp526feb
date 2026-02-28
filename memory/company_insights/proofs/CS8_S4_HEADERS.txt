@@ -1,0 +1,8 @@
+CS8-S4 PROOF: G6 — Headers & Auth
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:55:00Z
+All response states:
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+Auth: No token → 401 ✓
+RESULT: PASS ✓

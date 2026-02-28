@@ -1,0 +1,19 @@
+CS8-S4 PROOF: G4 — Performance & No N+1
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:55:00Z
+
+All flags ON:
+  meta.db_queries: 22
+  meta.perf_ms: 16.7
+  Gate: db_queries <= 50 → 22 <= 50 = PASS ✓
+
+Query Breakdown:
+  Part-B (shared): 12
+  Financial KPIs: 3 (bills aggregate + bank_accounts + payments count)
+  Operational: 7 (sites $group + parties count + challans $group + bills unchecked + expenses unchecked + latest bill + latest payment)
+  Total: 22
+
+No N+1: All queries are single aggregates/counts. No loops per entity.
+Part-B shared: called ONCE for S1+S2+O1.
+
+RESULT: PASS ✓

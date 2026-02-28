@@ -1,0 +1,28 @@
+CS8-S4 PROOF: G5+G8 — Schema Stability + Financial Unchanged
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T06:55:00Z
+
+SCHEMA STABILITY:
+  - Response shape: version, tabs, sections[], meta ← UNCHANGED ✓
+  - Each section: key, tab, title, status, kpis[] ← UNCHANGED ✓
+  - Each KPI: kpi_key, value, unit, meta ← UNCHANGED ✓
+  - tabs: ["financial","operational","adhoc"] ← UNCHANGED ✓
+
+FINANCIAL SECTIONS UNCHANGED (with all flags ON):
+  financial_summary:
+    total_revenue: 0.0 (matches CS8-S2 proof)
+    total_expenditure: 165646.5 (matches CS8-S2 proof)
+    net_position: -165646.5 (matches CS8-S2 proof)
+  financial_kpis:
+    All 10 KPIs present (matches CS8-S3 proof)
+    outstanding_payables: 106884
+    transfer_net_effect: 0.0, other_cost_total: 77162.5
+
+ADHOC SECTIONS: Both placeholder ← UNCHANGED ✓
+
+OPERATIONAL_SUMMARY:
+  Expanded from 2 placeholder KPIs to 8 real KPIs.
+  This is ADDITIVE only — no existing KPI keys removed.
+  "active_sites" key preserved (parity: 3 = Part-B active_sites).
+
+RESULT: PASS ✓
