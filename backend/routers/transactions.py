@@ -388,7 +388,14 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     if not before: raise HTTPException(status_code=404, detail="Bill not found")
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
-    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total or request.total_amount, "due_date": request.due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    # S-KPI2: due_date auto-fill when flag ON
+    due_date = request.due_date
+    if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
+        due_date = request.bill_date
+    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total or request.total_amount, "due_date": due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    # S-KPI2: retention_amount when flag ON
+    if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1"):
+        update_data["retention_amount"] = max(0.0, request.retention_amount)
     # Reverse old stock and apply new stock (only for direct bills, not challan-converted)
     if not before.get("source_challan_id"):
         for line in before.get("line_items", []):
