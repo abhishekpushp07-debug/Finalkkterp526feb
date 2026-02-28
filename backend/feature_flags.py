@@ -91,7 +91,7 @@ FLAG_REGISTRY: dict = {
     "FF_PARTY_SECURITY_DEPOSIT_V1":       ("DISABLED", "Accept and persist security_deposit_amount (float, default 0) on party create/update. Rollback=disable flag.", "2026-02-28"),
 
     # ── S-KPI3: Schema backfill (Feb 2026) ───────────────────────────────────
-    "FF_KPI_SCHEMA_BACKFILL_V1":          ("DISABLED", "Admin backfill job: populate due_date/retention_amount on bills + security_deposit_amount on parties. Rollback=disable flag + $unset.", "2026-02-28"),
+    "FF_KPI_SCHEMA_BACKFILL_V1":          ("ENABLED", "Admin backfill job: populate due_date/retention_amount on bills + security_deposit_amount on parties. Rollback=disable flag + $unset.", "2026-02-28"),
 
     # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
     "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
