@@ -1,0 +1,429 @@
+diff --git a/frontend/src/pages/CompanyInsightsPage.js b/frontend/src/pages/CompanyInsightsPage.js
+index 72e042c9..ddad860c 100644
+--- a/frontend/src/pages/CompanyInsightsPage.js
++++ b/frontend/src/pages/CompanyInsightsPage.js
+@@ -1,5 +1,6 @@
+ import React, { useState, useEffect, useCallback } from 'react';
+ import axios from 'axios';
++import * as DialogPrimitive from '@radix-ui/react-dialog';
+ import { PAGE_BG } from '../components/Theme.jsx';
+ 
+ const API = process.env.REACT_APP_BACKEND_URL;
+@@ -493,7 +494,7 @@ const SUMMARY_METAL_MAP = {
+ };
+ 
+ // ── METALLIC KPI CARD (credit card style) — shows real value from API ──
+-const MetallicKpiCard = React.memo(({ kpi }) => {
++const MetallicKpiCard = React.memo(({ kpi, onCardClick }) => {
+   const [hov, setHov] = useState(false);
+   const metalKey = SUMMARY_METAL_MAP[kpi.kpi_key] || 'gold';
+   const m = CARD_METAL[metalKey];
+@@ -503,6 +504,7 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
+   return (
+     <div
+       data-testid={`insight-card-${kpi.kpi_key}`}
++      onClick={() => onCardClick?.(kpi)}
+       onMouseEnter={() => setHov(true)}
+       onMouseLeave={() => setHov(false)}
+       style={{
+@@ -515,7 +517,7 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
+         transform: hov ? 'translateY(-3px) scale(1.01)' : 'none',
+         transition: 'transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s',
+         padding: '18px 16px 14px',
+-        position: 'relative', overflow: 'hidden', cursor: 'default',
++        position: 'relative', overflow: 'hidden', cursor: 'pointer',
+         minHeight: 130,
+       }}
+     >
+@@ -559,7 +561,7 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
+ });
+ 
+ // ── KPI CARD (memoized) — uses metallic OR abstract icon, shows real value ──
+-const InsightCard = React.memo(({ kpi, isSummarySection }) => {
++const InsightCard = React.memo(({ kpi, isSummarySection, onCardClick }) => {
+   const [hov, setHov] = useState(false);
+   const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
+   const displayValue = formatValue(kpi.value, kpi.unit);
+@@ -583,6 +585,7 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
+   return (
+     <div
+       data-testid={`insight-card-${kpi.kpi_key}`}
++      onClick={() => onCardClick?.(kpi)}
+       onMouseEnter={() => setHov(true)}
+       onMouseLeave={() => setHov(false)}
+       style={{
+@@ -596,7 +599,7 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
+           : `0 2px 4px rgba(${t.shadow},0.10), 0 8px 20px rgba(${t.shadow},0.14), 0 1px 0 rgba(255,255,255,0.9) inset`,
+         transform: hov ? 'translateY(-3px)' : 'none',
+         transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
+-        padding: 16, position: 'relative', overflow: 'hidden', cursor: 'default',
++        padding: 16, position: 'relative', overflow: 'hidden', cursor: 'pointer',
+       }}
+     >
+       <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${t.shadow},0.10), transparent 70%)`, pointerEvents: 'none' }} />
+@@ -616,7 +619,7 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
+ // ── SECTION BLOCK ──
+ const SUMMARY_SECTIONS = new Set(['financial_summary', 'operational_summary', 'adhoc_summary']);
+ 
+-const SectionBlock = React.memo(({ section, loading }) => {
++const SectionBlock = React.memo(({ section, loading, onCardClick }) => {
+   const isSummary = SUMMARY_SECTIONS.has(section.key);
+   const cols = isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))';
+   const statusLabel = section.status === 'ready' ? 'LIVE' : section.status === 'placeholder' ? 'COMING SOON' : section.status === 'degraded' ? 'PARTIAL' : section.status === 'shell' ? 'SHELL' : 'COMING SOON';
+@@ -636,8 +639,8 @@ const SectionBlock = React.memo(({ section, loading }) => {
+         ? Array.from({ length: section.kpis?.length || 3 }).map((_, i) => <SkeletonCard key={i} isMetal={isSummary} />)
+         : section.kpis.map(kpi =>
+             isSummary
+-              ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} />
+-              : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} />
++              ? <MetallicKpiCard key={kpi.kpi_key} kpi={kpi} onCardClick={onCardClick} />
++              : <InsightCard key={kpi.kpi_key} kpi={kpi} isSummarySection={false} onCardClick={onCardClick} />
+           )
+       }
+     </div>
+@@ -662,6 +665,306 @@ const TABS = [
+   { key: 'adhoc', label: 'Ad-Hoc', Icon: TabIconAdhoc, color: '#F59E0B', count: 11 },
+ ];
+ 
++// ══════════════════════════════════════════════════════════════════════════════
++// FE-I3.1 + FE-I3.2 + FE-I3.3: KPI Detail Modal — Full Content + Breakdown + Null UX
++// Uses Radix Dialog for ESC/backdrop/scroll-lock. No extra API calls.
++// ══════════════════════════════════════════════════════════════════════════════
++
++const SOURCE_LABELS = {
++  partb_wrapper: 'Current Status (Part-B) canonical',
++  s10a_endpoint: 'Company Report v1 section endpoint',
++  insights_own_query: 'Insights v1 compute',
++  derived_only: 'Derived from other KPIs',
++};
++
++const FILTER_CHIP_LABELS = { from_to: 'Date Range', site_id: 'Site', party_type: 'Party Type' };
++
++const FilterChip = ({ filterKey, filterVal }) => {
++  const label = FILTER_CHIP_LABELS[filterKey] || filterKey;
++  const isActive = filterVal === 'apply';
++  const isMuted = filterVal === 'ignore' || filterVal === 'na' || filterVal === 'tbd' || filterVal === 'derived';
++  const displayVal = filterVal === 'apply' ? 'Active'
++    : filterVal === 'ignore' ? 'Ignored'
++    : filterVal === 'na' ? 'N/A'
++    : filterVal === 'tbd' ? 'TBD'
++    : filterVal === 'derived' ? 'Derived'
++    : filterVal;
++  return (
++    <span data-testid={`filter-chip-${filterKey}`} style={{
++      display: 'inline-flex', alignItems: 'center', gap: 4,
++      fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 8,
++      background: isActive ? '#ecfdf5' : '#f8fafc',
++      color: isActive ? '#059669' : '#94a3b8',
++      border: `1px solid ${isActive ? '#a7f3d0' : '#e2e8f0'}`,
++      opacity: isMuted ? 0.7 : 1,
++    }}>
++      <span style={{ width: 5, height: 5, borderRadius: '50%', background: isActive ? '#10b981' : '#cbd5e1' }} />
++      {label}: {displayVal}
++    </span>
++  );
++};
++
++const KpiDetailModal = React.memo(({ kpi, catalogEntry, isOpen, onClose }) => {
++  if (!kpi) return null;
++  const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
++  const kpiId = catalogEntry?.id ?? '?';
++  const kpiLabel = catalogEntry?.label || kpi.label || kpi.kpi_key;
++  const displayValue = formatValue(kpi.value, kpi.unit);
++  const isSchemaPending = kpi.meta?.source === 'schema_pending' || catalogEntry?.formula_text?.startsWith('TBD');
++  const isNull = kpi.value === null || kpi.value === undefined;
++  const schemaPendingNote = kpi.meta?.note || (catalogEntry?.formula_text?.startsWith('TBD') ? catalogEntry.formula_text.replace('TBD — ', '') : null);
++  const nullReason = isNull
++    ? (isSchemaPending ? 'Pending schema' : 'Insufficient data')
++    : null;
++  const sourceLabel = SOURCE_LABELS[catalogEntry?.compute_source] || catalogEntry?.compute_source || '—';
++  const sourceRaw = catalogEntry?.compute_source || null;
++  const hasDrilldown = !!catalogEntry?.drilldown;
++
++  return (
++    <DialogPrimitive.Root open={isOpen} onOpenChange={v => { if (!v) onClose(); }}>
++      <DialogPrimitive.Portal>
++        <DialogPrimitive.Overlay
++          data-testid="kpi-modal-overlay"
++          style={{
++            position: 'fixed', inset: 0, zIndex: 100,
++            background: 'rgba(15,23,42,0.45)',
++            backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
++            animation: 'kpiModalFadeIn 0.18s ease-out',
++          }}
++        />
++        <DialogPrimitive.Content
++          data-testid="kpi-detail-modal"
++          aria-describedby={undefined}
++          style={{
++            position: 'fixed', left: '50%', top: '50%', zIndex: 101,
++            transform: 'translate(-50%, -50%)',
++            width: 'min(440px, calc(100vw - 32px))',
++            maxHeight: 'calc(100vh - 48px)',
++            display: 'flex', flexDirection: 'column',
++            background: '#ffffff',
++            borderRadius: 20,
++            boxShadow: `0 24px 80px rgba(${t.shadow},0.18), 0 8px 24px rgba(0,0,0,0.12)`,
++            border: `1px solid rgba(${t.shadow},0.12)`,
++            animation: 'kpiModalSlideIn 0.22s cubic-bezier(.4,0,.2,1)',
++            outline: 'none',
++          }}
++        >
++          {/* ── HEADER ── */}
++          <div data-testid="kpi-modal-header" style={{
++            padding: '18px 20px 14px',
++            borderBottom: '1px solid #f1f5f9',
++            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
++            flexShrink: 0,
++          }}>
++            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
++              <span style={{
++                display: 'inline-flex', alignItems: 'center', gap: 4,
++                fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 10,
++                background: `rgba(${t.shadow},0.10)`, color: t.badge,
++                letterSpacing: '0.06em', textTransform: 'uppercase',
++              }}>
++                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
++                  <circle cx="5" cy="5" r="3.5" fill={t.accent} opacity="0.8" />
++                </svg>
++                {t.cat}
++              </span>
++              <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8' }}>#{kpiId}</span>
++            </div>
++            <DialogPrimitive.Close asChild>
++              <button
++                data-testid="kpi-modal-close-x"
++                style={{
++                  width: 30, height: 30, borderRadius: 8, border: '1px solid #e2e8f0',
++                  background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center',
++                  cursor: 'pointer', transition: 'background 0.15s',
++                }}
++                onMouseEnter={e => { e.currentTarget.style.background = '#f1f5f9'; }}
++                onMouseLeave={e => { e.currentTarget.style.background = '#f8fafc'; }}
++              >
++                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
++                  <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round" />
++                </svg>
++              </button>
++            </DialogPrimitive.Close>
++          </div>
++
++          {/* ── TITLE + VALUE BAR ── */}
++          <div style={{ padding: '14px 20px 0', flexShrink: 0 }}>
++            <DialogPrimitive.Title style={{
++              margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a',
++              letterSpacing: '-0.01em', lineHeight: 1.3,
++            }}>
++              {kpiLabel}
++            </DialogPrimitive.Title>
++            {/* Current Value display */}
++            <div data-testid="kpi-modal-value" style={{
++              display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8, flexWrap: 'wrap',
++            }}>
++              <span style={{
++                fontSize: 22, fontWeight: 900, color: isNull ? '#94a3b8' : t.accent,
++                letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums',
++              }}>
++                {isNull ? '—' : displayValue}
++              </span>
++              {isNull && nullReason && (
++                <span data-testid="kpi-modal-null-reason" style={{
++                  fontSize: 10, fontWeight: 700, color: isSchemaPending ? '#d97706' : '#64748b',
++                  background: isSchemaPending ? '#fffbeb' : '#f1f5f9',
++                  padding: '2px 8px', borderRadius: 6,
++                  border: `1px solid ${isSchemaPending ? '#fef3c7' : '#e2e8f0'}`,
++                }}>{nullReason}</span>
++              )}
++              {!isNull && kpi.unit && (
++                <span style={{ fontSize: 10, fontWeight: 600, color: '#94a3b8' }}>{kpi.unit}</span>
++              )}
++            </div>
++            {/* Schema-pending field note + action hint */}
++            {isNull && isSchemaPending && (
++              <div data-testid="kpi-modal-schema-hint" style={{ marginTop: 6 }}>
++                {schemaPendingNote && (
++                  <p style={{ fontSize: 11, color: '#92400e', margin: '0 0 2px', lineHeight: 1.4 }}>
++                    {schemaPendingNote}
++                  </p>
++                )}
++                <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontStyle: 'italic' }}>
++                  Will be enabled after schema update (vNext)
++                </p>
++              </div>
++            )}
++          </div>
++
++          {/* ── SCROLLABLE BODY ── */}
++          <div data-testid="kpi-modal-body" style={{
++            flex: 1, overflowY: 'auto', padding: '16px 20px 0',
++            minHeight: 0,
++          }}>
++            {/* WHAT IS THIS? */}
++            <div style={{ marginBottom: 20 }}>
++              <p data-testid="kpi-modal-section-what" style={sectionHeadingStyle}>WHAT IS THIS?</p>
++              <p style={sectionBodyStyle}>
++                {catalogEntry?.definition || '—'}
++              </p>
++            </div>
++
++            {/* FORMULA */}
++            <div style={{ marginBottom: 20 }}>
++              <p data-testid="kpi-modal-section-formula" style={sectionHeadingStyle}>FORMULA</p>
++              <div data-testid="kpi-modal-formula-block" style={{
++                background: '#f8fafc', borderRadius: 10, padding: '10px 14px',
++                border: '1px solid #e2e8f0', userSelect: 'text',
++              }}>
++                <code style={{ fontSize: 11, color: '#334155', fontFamily: '"SF Mono", "Fira Code", "Consolas", monospace', lineHeight: 1.6, wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
++                  {catalogEntry?.formula_text || '—'}
++                </code>
++              </div>
++            </div>
++
++            {/* DATA SOURCE */}
++            <div style={{ marginBottom: 20 }}>
++              <p data-testid="kpi-modal-section-source" style={sectionHeadingStyle}>DATA SOURCE</p>
++              <p data-testid="kpi-modal-source-label" style={{ ...sectionBodyStyle, fontWeight: 600, marginBottom: 2 }}>
++                {sourceLabel}
++              </p>
++              {sourceRaw && sourceRaw !== sourceLabel && (
++                <p data-testid="kpi-modal-source-raw" style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontFamily: 'monospace' }}>
++                  {sourceRaw}
++                </p>
++              )}
++            </div>
++
++            {/* FILTERS APPLIED */}
++            <div style={{ marginBottom: 16 }}>
++              <p data-testid="kpi-modal-section-filters" style={sectionHeadingStyle}>FILTERS APPLIED</p>
++              {catalogEntry?.filter_matrix ? (
++                <div data-testid="kpi-modal-filter-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
++                  {Object.entries(catalogEntry.filter_matrix).map(([k, v]) => (
++                    <FilterChip key={k} filterKey={k} filterVal={v} />
++                  ))}
++                </div>
++              ) : (
++                <p style={sectionBodyStyle}>—</p>
++              )}
++            </div>
++
++            {/* BREAKDOWN (FE-I3.3) */}
++            <div data-testid="kpi-modal-section-breakdown" style={{ marginBottom: 8 }}>
++              <p style={sectionHeadingStyle}>BREAKDOWN</p>
++              {hasDrilldown ? (
++                <div style={{
++                  background: '#f8fafc', borderRadius: 10, padding: '10px 14px',
++                  border: '1px solid #e2e8f0',
++                }}>
++                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
++                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
++                      <rect x="1" y="1" width="10" height="10" rx="2" stroke="#94a3b8" strokeWidth="1.2" fill="none" />
++                      <line x1="4" y1="4" x2="8" y2="4" stroke="#94a3b8" strokeWidth="1" />
++                      <line x1="4" y1="6" x2="7" y2="6" stroke="#94a3b8" strokeWidth="1" />
++                      <line x1="4" y1="8" x2="6" y2="8" stroke="#94a3b8" strokeWidth="1" />
++                    </svg>
++                    <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>
++                      Drilldown available
++                    </span>
++                  </div>
++                  <p style={{ fontSize: 10, color: '#94a3b8', margin: '0 0 2px', fontFamily: 'monospace' }}>
++                    source: {catalogEntry.drilldown.source}
++                  </p>
++                  <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontStyle: 'italic' }}>
++                    Breakdown coming soon
++                  </p>
++                </div>
++              ) : (
++                <p data-testid="kpi-modal-breakdown-coming-soon" style={{ ...sectionBodyStyle, color: '#94a3b8', fontStyle: 'italic' }}>
++                  Breakdown coming soon
++                </p>
++              )}
++            </div>
++          </div>
++
++          {/* ── FOOTER ── */}
++          <div data-testid="kpi-modal-footer" style={{
++            padding: '14px 20px 16px',
++            borderTop: '1px solid #f1f5f9',
++            flexShrink: 0,
++          }}>
++            <DialogPrimitive.Close asChild>
++              <button
++                data-testid="kpi-modal-close-btn"
++                style={{
++                  width: '100%', padding: '10px 0', borderRadius: 12,
++                  background: `linear-gradient(135deg, ${t.accent}, ${t.accent}dd)`,
++                  color: '#fff', fontSize: 12, fontWeight: 700,
++                  border: 'none', cursor: 'pointer',
++                  boxShadow: `0 4px 12px rgba(${t.shadow},0.25)`,
++                  transition: 'opacity 0.15s',
++                }}
++                onMouseEnter={e => { e.currentTarget.style.opacity = '0.9'; }}
++                onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
++              >
++                Close
++              </button>
++            </DialogPrimitive.Close>
++          </div>
++        </DialogPrimitive.Content>
++      </DialogPrimitive.Portal>
++    </DialogPrimitive.Root>
++  );
++});
++
++/* Shared styles for modal section headings/body */
++const sectionHeadingStyle = {
++  fontSize: 9, fontWeight: 800, color: '#94a3b8',
++  letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px',
++};
++const sectionBodyStyle = { fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 };
++
++/* Modal animation keyframes (injected once) */
++const ModalStyles = () => (
++  <style>{`
++    @keyframes kpiModalFadeIn { from { opacity: 0; } to { opacity: 1; } }
++    @keyframes kpiModalSlideIn { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
++  `}</style>
++);
++
+ // ── MAIN COMPONENT (with API wiring) ──
+ const CompanyInsightsShell = ({ onClose }) => {
+   const [activeTab, setActiveTab] = useState('financial');
+@@ -670,6 +973,13 @@ const CompanyInsightsShell = ({ onClose }) => {
+   const [liveData, setLiveData] = useState(null);
+   const [registry, setRegistry] = useState(null);
+   const [meta, setMeta] = useState(null);
++  const [selectedKpi, setSelectedKpi] = useState(null);
++
++  // Build catalog lookup from registry (for modal)
++  const catalogMap = {};
++  if (registry?.catalog_v1) {
++    registry.catalog_v1.forEach(r => { catalogMap[r.kpi_key] = r; });
++  }
+ 
+   // Build label map from registry
+   const registryLabelMap = {};
+@@ -809,7 +1119,7 @@ const CompanyInsightsShell = ({ onClose }) => {
+         </div>
+ 
+         {/* ── SECTIONS ── */}
+-        {sections.map(s => <SectionBlock key={s.key} section={s} loading={loading} />)}
++        {sections.map(s => <SectionBlock key={s.key} section={s} loading={loading} onCardClick={kpi => setSelectedKpi(kpi)} />)}
+ 
+         {/* ── FOOTER ── */}
+         <div style={{ textAlign: 'center', padding: '8px 0' }}>
+@@ -821,6 +1131,15 @@ const CompanyInsightsShell = ({ onClose }) => {
+           </p>
+         </div>
+       </div>
++
++      {/* ── KPI DETAIL MODAL (FE-I3.1) ── */}
++      <ModalStyles />
++      <KpiDetailModal
++        kpi={selectedKpi}
++        catalogEntry={selectedKpi ? catalogMap[selectedKpi.kpi_key] : null}
++        isOpen={!!selectedKpi}
++        onClose={() => setSelectedKpi(null)}
++      />
+     </div>
+   );
+ };
