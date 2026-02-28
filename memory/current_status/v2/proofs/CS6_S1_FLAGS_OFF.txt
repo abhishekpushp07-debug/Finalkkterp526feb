@@ -1,0 +1,25 @@
+CS6-S1 PROOF: G2 — Flags Default OFF
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:47:00Z
+
+CONFIG SOURCE: /app/backend/feature_flags.py
+
+FLAG REGISTRY ENTRIES:
+  "FF_DASH_CURRENT_STATUS_V2":          ("DISABLED", "Current Status v2 skeleton...", "2026-02-28")
+  "FF_DASH_CURRENT_STATUS_CONTRACT_V2": ("DISABLED", "Contract registry for current_status_v2...", "2026-02-28")
+
+RUNTIME EVIDENCE:
+  After backend restart with default config:
+  
+  curl /api/dashboard/company-report/current_status_v2
+  Response: {"error": "FF_DASH_CURRENT_STATUS_V2 is DISABLED", "version": "current_status_v2"}
+  
+  curl /api/dashboard/company-report/current_status_contract_v2
+  Response: {"error": "FF_DASH_CURRENT_STATUS_CONTRACT_V2 is DISABLED", "version": "current_status_contract_v2"}
+
+ROLLBACK PATH:
+  Flags are already DISABLED by default. No action needed for rollback.
+  If accidentally enabled: change ("ENABLED") → ("DISABLED") + restart backend.
+
+RESULT: PASS ✓
+  Both flags default to DISABLED in config and at runtime.

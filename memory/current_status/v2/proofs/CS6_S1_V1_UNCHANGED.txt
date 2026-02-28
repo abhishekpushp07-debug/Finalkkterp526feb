@@ -1,0 +1,33 @@
+CS6-S1 PROOF: G1 — v1 Code Unchanged (Zero Diff)
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:47:00Z
+
+METHOD: SHA-256 hash comparison of v1 code lines before and after CS6-S1 changes.
+
+PRE-CHANGE HASHES (captured before any edits):
+  Full file:     ac5c722ac351ce1d19a75b968000e91cbda64265a317bdf72e83524f532e46c6
+  Lines 41-505:  bea579df18eb6dae74bb3274bc0b00d07e7a8ce79b22a26d97137828b2e22e3d
+  Lines 369-460: 2fa565b191721c3e60d5c5d07b81e938dddf1e388708bb702215a1a68e644d49
+
+POST-CHANGE HASHES (after v2 endpoints appended):
+  Lines 41-505:  bea579df18eb6dae74bb3274bc0b00d07e7a8ce79b22a26d97137828b2e22e3d  ← MATCH
+  Lines 369-460: 2fa565b191721c3e60d5c5d07b81e938dddf1e388708bb702215a1a68e644d49  ← MATCH
+
+WHAT THE HASHES COVER:
+  Lines 41-505:  compute_partb_site_table() + summary_v1 + current_status_v1 + widget1 + contract_v1
+  Lines 369-460: summary_v1 endpoint + current_status_v1 endpoint specifically
+
+VERIFICATION:
+  sed -n '41,505p' dashboard_widgets.py | sha256sum  → IDENTICAL before and after
+  sed -n '369,460p' dashboard_widgets.py | sha256sum  → IDENTICAL before and after
+
+ALSO VERIFIED:
+  - summary_v1 API response: version=summary_v1, total_bill_value=88484.0, sites=3
+  - No modifications to any line between 1-728 (original file end)
+  - CS6 code was APPENDED after line 728 (new lines only)
+
+RESULT: PASS ✓
+  - compute_partb_site_table() = ZERO DIFF
+  - summary_v1 = ZERO DIFF
+  - current_status_v1 = ZERO DIFF
+  - All v1 code paths completely untouched

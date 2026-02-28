@@ -1,0 +1,47 @@
+CS6-S1 PROOF: G3a — V2 Endpoint Disabled Behavior
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:47:00Z
+
+TEST: Call current_status_v2 with flag OFF (default)
+
+REQUEST:
+  GET /api/dashboard/company-report/current_status_v2
+  Authorization: Bearer <valid_token>
+
+RESPONSE:
+  HTTP 200
+  Content-Type: application/json
+  Cache-Control: no-store, no-cache, must-revalidate
+  Vary: Authorization, Cookie, X-Client
+
+  Body:
+  {
+    "error": "FF_DASH_CURRENT_STATUS_V2 is DISABLED",
+    "version": "current_status_v2"
+  }
+
+TEST: Call current_status_contract_v2 with flag OFF
+
+REQUEST:
+  GET /api/dashboard/company-report/current_status_contract_v2
+  Authorization: Bearer <valid_token>
+
+RESPONSE:
+  HTTP 200
+  Content-Type: application/json
+  Cache-Control: no-store, no-cache, must-revalidate
+  Vary: Authorization, Cookie, X-Client
+
+  Body:
+  {
+    "error": "FF_DASH_CURRENT_STATUS_CONTRACT_V2 is DISABLED",
+    "version": "current_status_contract_v2"
+  }
+
+BEHAVIOR:
+  - No DB queries executed
+  - No computation performed
+  - Consistent "disabled" response style (same as v1 flagged endpoints)
+  - Security headers present even when disabled
+
+RESULT: PASS ✓
