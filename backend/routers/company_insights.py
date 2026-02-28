@@ -426,14 +426,36 @@ async def insights_v1(user: dict = Depends(get_current_user)):
              ("transfer_net_effect", "INR"), ("other_cost_total", "INR")],
         )
 
+    # ── operational_summary ──────────────────────────────────────────────
+    if o1_on and company_totals is not None:
+        try:
+            operational_summary, os_extra_dbq = await _build_operational_summary(
+                company_id, company_totals, fy_start, to_date,
+            )
+            total_db_queries += os_extra_dbq
+        except Exception:
+            operational_summary = _placeholder_section(
+                "operational_summary", "operational", "Operational Summary",
+                [("active_sites", "count"), ("inactive_sites", "count"), ("total_parties", "count"),
+                 ("total_challans", "count"), ("pending_challans", "count"), ("unchecked_bills", "count"),
+                 ("unchecked_expenses", "count"), ("last_activity_days", "days")],
+            )
+            operational_summary["status"] = "degraded"
+    else:
+        operational_summary = _placeholder_section(
+            "operational_summary", "operational", "Operational Summary",
+            [("active_sites", "count"), ("inactive_sites", "count"), ("total_parties", "count"),
+             ("total_challans", "count"), ("pending_challans", "count"), ("unchecked_bills", "count"),
+             ("unchecked_expenses", "count"), ("last_activity_days", "days")],
+        )
+
     # ── Other sections: always placeholders ───────────────────────────────
     sections = [
         financial_summary,
         financial_kpis,
-        _placeholder_section("operational_summary", "operational", "Operational Summary",
-                             [("active_sites", "count"), ("active_parties", "count")]),
+        operational_summary,
         _placeholder_section("operational_kpis", "operational", "Operational KPIs",
-                             [("pending_challans", "count"), ("avg_payment_days", "days")]),
+                             [("avg_payment_days", "days")]),
         _placeholder_section("adhoc_summary", "adhoc", "Ad-Hoc Insights",
                              [("retention_money", "INR"), ("bg_amount", "INR")]),
         _placeholder_section("adhoc_kpis", "adhoc", "Ad-Hoc KPIs",
