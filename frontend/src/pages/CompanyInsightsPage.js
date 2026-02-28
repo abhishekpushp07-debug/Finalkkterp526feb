@@ -558,10 +558,11 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
   );
 });
 
-// ── KPI CARD (memoized) — uses metallic OR abstract icon based on section ──
+// ── KPI CARD (memoized) — uses metallic OR abstract icon, shows real value ──
 const InsightCard = React.memo(({ kpi, isSummarySection }) => {
   const [hov, setHov] = useState(false);
   const t = THEME[kpi.kpi_key] || DEFAULT_THEME;
+  const displayValue = formatValue(kpi.value, kpi.unit);
 
   // Metallic icon for summary sections, abstract for KPI sections
   const metallicEntry = ICON_REG_METALLIC[kpi.kpi_key];
