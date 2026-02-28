@@ -82,6 +82,9 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_INSIGHTS_V1_REALDATA_S2":   ("DISABLED", "Insights v1 real data compute: financial_kpis section. Shares Part-B call with S1. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_INSIGHTS_V1_REALDATA_O1":   ("DISABLED", "Insights v1 real data compute: operational_summary section. Shares Part-B + 4 count queries. Rollback=disable flag.", "2026-02-28"),
 
+    # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
+    "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
+
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 
