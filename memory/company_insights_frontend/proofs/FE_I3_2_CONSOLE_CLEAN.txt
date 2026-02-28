@@ -1,0 +1,22 @@
+FE_I3_2_CONSOLE_CLEAN.txt — Proof: Console Clean
+
+Test: Full modal interaction cycle with real content across all 3 tabs.
+
+Console output (filtered, excluding CDN rum):
+  - JavaScript errors: 0
+  - React warnings: 0
+  - Uncaught exceptions: 0
+  - Network errors (our endpoints): 0
+
+Verified scenarios:
+  - Financial modal: value displayed, definition shown, formula in monospace, filter chips rendered
+  - Operational modal: different compute_source (Part-B), different filter states (N/A, Active, Ignored)
+  - Adhoc modal: null value with "Not available (pending schema)" badge, TBD formula, TBD filter chips
+  - All close methods (X/ESC/backdrop) still work cleanly
+
+No regressions:
+  - Dashboard renders correctly with ?insights=1
+  - Tab switching smooth
+  - No blank screens or layout shifts
+
+RESULT: PASS — Console clean, no JS errors, no React warnings.

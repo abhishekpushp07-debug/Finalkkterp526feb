@@ -1,0 +1,21 @@
+FE_I3_2_NO_EXTRA_CALLS.txt — Proof: Zero Extra API Calls
+
+Test: Open modals from all 3 tabs, verify no network calls to insights endpoints.
+
+Method: Playwright automation with console capture during:
+  1. Financial tab: Click "Outstanding Payables" → modal shows real value + registry data → close
+  2. Operational tab: Click "Active Sites" → modal shows real value + registry data → close
+  3. Adhoc tab: Click "Retention Money" → modal shows null + pending schema badge → close
+
+Implementation proof:
+  - KpiDetailModal receives `kpi` + `catalogEntry` as props (already-fetched state)
+  - No useEffect, no fetch/axios inside modal component
+  - `catalogMap` built from `registry.catalog_v1` on initial render (memo'd)
+  - SOURCE_LABELS / FilterChip are pure display transforms — zero API dependency
+
+Console network analysis:
+  - Requests to */insights*: 0 (during modal interactions)
+  - Initial page load: 2 calls (insights_v1 + insights_registry_v1) — expected, FE-I2 behavior
+  - Modal open/close: 0 additional calls
+
+RESULT: PASS — Zero extra API calls during FE-I3.2 modal content rendering.
