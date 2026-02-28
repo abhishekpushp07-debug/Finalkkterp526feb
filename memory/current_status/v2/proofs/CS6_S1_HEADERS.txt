@@ -1,0 +1,62 @@
+CS6-S1 PROOF: G5+G6 — Headers & Isolation (No Cross-Tenant Cache)
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:47:00Z
+
+HEADER CAPTURES (from GET requests with valid auth):
+
+═══ current_status_v2 (flag OFF) ═══
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+  x-request-id: ba16a075
+  x-service: erp-api
+
+═══ current_status_contract_v2 (flag OFF) ═══
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+  x-request-id: 3de0c7da
+  x-service: erp-api
+
+═══ current_status_v2 (flag ON) ═══
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+═══ current_status_contract_v2 (flag ON) ═══
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+AUTH CHECK (no token):
+  Request without Authorization header:
+  Response: {"detail": "Not authenticated"}
+  → 401 Unauthorized ✓
+
+HEADER ANALYSIS:
+  1. Cache-Control: no-store → browser/CDN MUST NOT cache
+  2. no-cache → must revalidate before use
+  3. must-revalidate → stale responses forbidden
+  4. Vary: Authorization → different tokens = different cache keys
+  5. Vary: Cookie → different sessions = different cache keys
+  6. Vary: X-Client → ERP vs App = different cache keys
+
+CROSS-TENANT PROTECTION:
+  - no-store prevents ANY caching (strongest protection)
+  - JWT-based auth ensures backend returns tenant-specific data only
+  - v2 skeleton returns no tenant data at all (empty company_totals, empty site_table)
+  - Contract v2 returns only static schema (no tenant data)
+
+IMPLEMENTATION:
+  Both endpoints use FastAPI JSONResponse with explicit headers:
+  ```python
+  return JSONResponse(
+      content=payload,
+      headers={
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Vary": "Authorization, Cookie, X-Client",
+      },
+  )
+  ```
+
+RESULT: PASS ✓
+  - Cache-Control: no-store + no-cache + must-revalidate on all responses
+  - Vary: Authorization, Cookie, X-Client on all responses
+  - Auth required (401 without token)
+  - No cross-tenant cache risk (no-store prevents all caching)

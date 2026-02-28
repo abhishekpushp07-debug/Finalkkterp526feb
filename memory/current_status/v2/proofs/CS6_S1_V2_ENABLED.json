@@ -1,0 +1,78 @@
+{
+  "proof": "CS6_S1_V2_ENABLED",
+  "generated": "2026-02-28T04:47:00Z",
+  "test": "Call current_status_v2 with flag ENABLED (temporarily for testing)",
+  "current_status_v2_response": {
+    "version": "v2",
+    "company_totals": {},
+    "site_table": [],
+    "drilldown_fields": [],
+    "drilldown_base": {},
+    "meta": {
+      "perf_ms": 0.0,
+      "db_queries": 0,
+      "source": "current_status_v2",
+      "flags": {
+        "FF_DASH_CURRENT_STATUS_V2": true
+      },
+      "computed_at": "2026-02-28T04:46:18.965800+00:00"
+    }
+  },
+  "contract_v2_response": {
+    "version": "v2",
+    "base_spec": {
+      "spec_version": "2.0.0",
+      "card": {
+        "id": "current_status_v2",
+        "title": "Current Status",
+        "subtitle": "v2 — Born-Versioned Skeleton",
+        "icon": "ActivityPulse",
+        "theme_hint": "status"
+      },
+      "fields": [],
+      "sections": [],
+      "notes": "CS6-S1 skeleton. Fields and sections will be defined in CS6-S2+."
+    },
+    "hashes": {
+      "base_spec_sha256": "sha256:5934d7efe26f6008e9f9f793b85ebd66d35c80e9830340f19262c11116a1de1e",
+      "change_policy_sha256": "sha256:67a64a55c9090a716c91c97a43e17f7ade2661379b64293b751b0ba4958cdccd"
+    },
+    "change_policy": {
+      "ui_only_changes_allowed": true,
+      "formula_change_requires_new_version": true,
+      "proof_gates": [
+        "flag_off_by_default",
+        "rollback",
+        "parity",
+        "golden_diff",
+        "staged_rollout"
+      ],
+      "v1_is_frozen_forever": true,
+      "v2_evolution_rules": [
+        "v2 fields can be added (additive only) without new version",
+        "v2 formula changes require CS6-S3+ stage with full parity proof",
+        "v2 field removal requires deprecation cycle (hidden -> removed in v3)",
+        "v2 drilldown changes are BREAKING -> require proof gate + flag"
+      ]
+    },
+    "meta": {
+      "db_queries": 0,
+      "computed_at": "2026-02-28T04:46:19.096605+00:00"
+    }
+  },
+  "validation": {
+    "v2_version_correct": true,
+    "v2_has_company_totals": true,
+    "v2_has_site_table": true,
+    "v2_has_meta_perf_ms": true,
+    "v2_has_meta_db_queries": true,
+    "v2_meta_db_queries_is_zero": true,
+    "contract_has_hashes": true,
+    "contract_has_change_policy": true,
+    "contract_v1_frozen_forever": true,
+    "headers_cache_control": "no-store, no-cache, must-revalidate",
+    "headers_vary": "Authorization, Cookie, X-Client"
+  },
+  "flags_restored_to_disabled_after_test": true,
+  "result": "PASS"
+}

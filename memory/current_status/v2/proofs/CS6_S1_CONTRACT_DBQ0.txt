@@ -1,0 +1,48 @@
+CS6-S1 PROOF: G4 — Contract V2 is Zero DB Queries
+════════════════════════════════════════════════════════════════════════════════
+Generated: 2026-02-28T04:47:00Z
+
+ENDPOINT: GET /api/dashboard/company-report/current_status_contract_v2
+
+CODE ANALYSIS (dashboard_widgets.py):
+  The endpoint function dashboard_current_status_contract_v2():
+  1. Checks flag → if DISABLED, returns error (no DB call)
+  2. Calls _spec_hash(_V2_BASE_SPEC) → pure in-memory SHA-256 computation
+  3. Calls _spec_hash(_V2_CHANGE_POLICY) → pure in-memory SHA-256 computation
+  4. Returns static dict with meta.db_queries = 0
+
+  ZERO references to:
+  - db (MongoDB client)
+  - any collection
+  - any find/aggregate/insert/update
+  - any async DB operation
+
+RUNTIME EVIDENCE:
+  Response when enabled:
+  {
+    "meta": {
+      "db_queries": 0,
+      "computed_at": "2026-02-28T04:46:19.096605+00:00"
+    }
+  }
+
+  meta.db_queries = 0 ← self-reported AND verified by code inspection
+
+ALSO VERIFIED FOR current_status_v2 (skeleton):
+  Response when enabled:
+  {
+    "meta": {
+      "perf_ms": 0.0,
+      "db_queries": 0,
+      "source": "current_status_v2"
+    }
+  }
+
+  v2 skeleton also has 0 DB queries (it returns empty objects/arrays).
+
+RESULT: PASS ✓
+  - Contract v2: 0 DB queries (code + runtime proof)
+  - V2 skeleton: 0 DB queries (code + runtime proof)
+  - No tenant data in contract response
+  - No collection names exposed
+  - No secrets exposed
