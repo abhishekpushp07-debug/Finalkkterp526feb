@@ -1,0 +1,54 @@
+diff --git a/backend/feature_flags.py b/backend/feature_flags.py
+index ef919b5e..c6c12d91 100644
+--- a/backend/feature_flags.py
++++ b/backend/feature_flags.py
+@@ -76,11 +76,11 @@ FLAG_REGISTRY: dict = {
+     "FF_DASH_CURRENT_STATUS_CONTRACT_V2": ("DISABLED", "Contract registry for current_status_v2: GET /api/dashboard/company-report/current_status_contract_v2. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
+ 
+     # ── Company Insights (Feb 2026) ──────────────────────────────────────────
+-    "FF_DASH_INSIGHTS_V1":               ("ENABLED", "Company Insights v1: GET /api/dashboard/company-insights/insights_v1. Born-versioned KPI module. Rollback=disable flag.", "2026-02-28"),
+-    "FF_DASH_INSIGHTS_REGISTRY_V1":      ("ENABLED", "Company Insights Registry v1: GET /api/dashboard/company-insights/insights_registry_v1. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
+-    "FF_DASH_INSIGHTS_V1_REALDATA_S1":   ("ENABLED", "Insights v1 real data compute: financial_summary section only. Wraps compute_partb_site_table(). Rollback=disable flag.", "2026-02-28"),
+-    "FF_DASH_INSIGHTS_V1_REALDATA_S2":   ("ENABLED", "Insights v1 real data compute: financial_kpis section. Shares Part-B call with S1. Rollback=disable flag.", "2026-02-28"),
+-    "FF_DASH_INSIGHTS_V1_REALDATA_O1":   ("ENABLED", "Insights v1 real data compute: operational_summary section. Shares Part-B + 4 count queries. Rollback=disable flag.", "2026-02-28"),
++    "FF_DASH_INSIGHTS_V1":               ("DISABLED", "Company Insights v1: GET /api/dashboard/company-insights/insights_v1. Born-versioned KPI module. Rollback=disable flag.", "2026-02-28"),
++    "FF_DASH_INSIGHTS_REGISTRY_V1":      ("DISABLED", "Company Insights Registry v1: GET /api/dashboard/company-insights/insights_registry_v1. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
++    "FF_DASH_INSIGHTS_V1_REALDATA_S1":   ("DISABLED", "Insights v1 real data compute: financial_summary section only. Wraps compute_partb_site_table(). Rollback=disable flag.", "2026-02-28"),
++    "FF_DASH_INSIGHTS_V1_REALDATA_S2":   ("DISABLED", "Insights v1 real data compute: financial_kpis section. Shares Part-B call with S1. Rollback=disable flag.", "2026-02-28"),
++    "FF_DASH_INSIGHTS_V1_REALDATA_O1":   ("DISABLED", "Insights v1 real data compute: operational_summary section. Shares Part-B + 4 count queries. Rollback=disable flag.", "2026-02-28"),
+ 
+     # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
+     "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
+diff --git a/frontend/src/App.js b/frontend/src/App.js
+index b30a3f41..8a0e683f 100644
+--- a/frontend/src/App.js
++++ b/frontend/src/App.js
+@@ -98,7 +98,6 @@ const BackupPage             = React.lazy(() => import('./pages/BackupPage'));
+ const OtherIncomePage        = React.lazy(() => import('./pages/OtherIncomePage'));
+ const OtherExpensesPage      = React.lazy(() => import('./pages/OtherExpensesPage'));
+ const CompanyReportPage      = React.lazy(() => import('./pages/CompanyReportPage'));
+-const CompanyInsightsPage    = React.lazy(() => import('./pages/CompanyInsightsPage'));
+ const BudgetPage             = React.lazy(() => import('./pages/BudgetPage'));
+ const MarketRatesPage        = React.lazy(() => import('./pages/MarketRatesPage'));
+ const WP_OverviewPage        = React.lazy(() => import('./pages/WP_OverviewPage'));
+@@ -343,7 +342,6 @@ function AppRoutes() {
+         <Route path="other-income" element={<OtherIncomePage />} />
+         <Route path="other-expenses" element={<OtherExpensesPage />} />
+         <Route path="company-report" element={<CompanyReportPage />} />
+-        <Route path="company-insights" element={<CompanyInsightsPage />} />
+         <Route path="budget" element={<BudgetPage />} />
+         <Route path="market-rates" element={<MarketRatesPage />} />
+         
+diff --git a/frontend/src/pages/DashboardPage.js b/frontend/src/pages/DashboardPage.js
+index f498ac29..f92bcee5 100644
+--- a/frontend/src/pages/DashboardPage.js
++++ b/frontend/src/pages/DashboardPage.js
+@@ -321,8 +321,6 @@ const DashboardPage = () => {
+                 sub={null} pal={PALETTE[1]} onClick={() => navigate('/receipts')} testId="kpi-receipts" />
+               <KpiCard icon={BarChart3} value="40" label="Current Status"
+                 sub="Site Summary · Drilldown" pal={PALETTE[0]} onClick={() => navigate('/company-report')} testId="kpi-company-report" />
+-              <KpiCard icon={TrendingUp} value="41" label="Company Insights"
+-                sub="3-Tab · 41 KPIs" pal={PALETTE[1]} onClick={() => navigate('/company-insights')} testId="kpi-company-insights" />
+             </div>
+           </>
+         )}
