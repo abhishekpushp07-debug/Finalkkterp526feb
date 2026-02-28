@@ -80,7 +80,7 @@ async def get_kpi_pack(
             db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "t": {"$sum": "$grand_total"}}}]).to_list(1),
             db.bills.count_documents(bl_q),
             db.bills.count_documents({**bl_q, "checked_status": "unchecked"}),
-            db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": None, "t": {"$sum": "$total_amount"}}}]).to_list(1),
+            db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1),
             db.payments.count_documents(py_q),
             db.payments.count_documents({**py_q, "checked_status": "unchecked"}),
             db.payments.aggregate([{"$match": py_q}, {"$group": {"_id": None, "t": {"$sum": "$amount"}}}]).to_list(1),
