@@ -725,3 +725,134 @@ async def dashboard_current_status_registry_v1(
             "hash_method": "sha256(json.dumps(obj, sort_keys=True, separators=(',',':'), ensure_ascii=False).encode('utf-8'))",
         },
     }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CS6 — Born-Versioned "Current Status v2" Skeleton
+# v1 frozen forever. v2 is the ONLY path for future formula/meaning changes.
+# ══════════════════════════════════════════════════════════════════════════════
+
+# ── v2 Base Spec (skeleton: empty fields, stable schema) ─────────────────────
+_V2_BASE_SPEC = {
+    "spec_version": "2.0.0",
+    "card": {
+        "id": "current_status_v2",
+        "title": "Current Status",
+        "subtitle": "v2 — Born-Versioned Skeleton",
+        "icon": "ActivityPulse",
+        "theme_hint": "status",
+    },
+    "fields": [],
+    "sections": [],
+    "notes": "CS6-S1 skeleton. Fields and sections will be defined in CS6-S2+.",
+}
+
+# ── v2 Change Policy ─────────────────────────────────────────────────────────
+_V2_CHANGE_POLICY = {
+    "ui_only_changes_allowed": True,
+    "formula_change_requires_new_version": True,
+    "proof_gates": [
+        "flag_off_by_default",
+        "rollback",
+        "parity",
+        "golden_diff",
+        "staged_rollout",
+    ],
+    "v1_is_frozen_forever": True,
+    "v2_evolution_rules": [
+        "v2 fields can be added (additive only) without new version",
+        "v2 formula changes require CS6-S3+ stage with full parity proof",
+        "v2 field removal requires deprecation cycle (hidden → removed in v3)",
+        "v2 drilldown changes are BREAKING → require proof gate + flag",
+    ],
+}
+
+
+@router.get("/current_status_v2")
+async def dashboard_current_status_v2(
+    user: dict = Depends(get_current_user),
+):
+    """
+    Current Status v2 — Born-Versioned Skeleton.
+    Returns minimal valid payload shape. No formulas, no computation.
+    v1 stays frozen forever.
+    """
+    from fastapi.responses import JSONResponse
+
+    if not flag_enabled("FF_DASH_CURRENT_STATUS_V2"):
+        return JSONResponse(
+            content={"error": "FF_DASH_CURRENT_STATUS_V2 is DISABLED", "version": "current_status_v2"},
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate",
+                "Vary": "Authorization, Cookie, X-Client",
+            },
+        )
+
+    t0 = time.time()
+    payload = {
+        "version": "v2",
+        "company_totals": {},
+        "site_table": [],
+        "drilldown_fields": [],
+        "drilldown_base": {},
+        "meta": {
+            "perf_ms": round((time.time() - t0) * 1000, 1),
+            "db_queries": 0,
+            "source": "current_status_v2",
+            "flags": {"FF_DASH_CURRENT_STATUS_V2": True},
+            "computed_at": datetime.now(timezone.utc).isoformat(),
+        },
+    }
+
+    return JSONResponse(
+        content=payload,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Vary": "Authorization, Cookie, X-Client",
+        },
+    )
+
+
+@router.get("/current_status_contract_v2")
+async def dashboard_current_status_contract_v2(
+    user: dict = Depends(get_current_user),
+):
+    """
+    Current Status v2 Contract Registry — pure static JSON, zero DB queries.
+    Governance doc: schema, hashes, change policy.
+    """
+    from fastapi.responses import JSONResponse
+
+    if not flag_enabled("FF_DASH_CURRENT_STATUS_CONTRACT_V2"):
+        return JSONResponse(
+            content={"error": "FF_DASH_CURRENT_STATUS_CONTRACT_V2 is DISABLED", "version": "current_status_contract_v2"},
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate",
+                "Vary": "Authorization, Cookie, X-Client",
+            },
+        )
+
+    base_hash = _spec_hash(_V2_BASE_SPEC)
+    policy_hash = _spec_hash(_V2_CHANGE_POLICY)
+
+    contract = {
+        "version": "v2",
+        "base_spec": _V2_BASE_SPEC,
+        "hashes": {
+            "base_spec_sha256": base_hash,
+            "change_policy_sha256": policy_hash,
+        },
+        "change_policy": _V2_CHANGE_POLICY,
+        "meta": {
+            "db_queries": 0,
+            "computed_at": datetime.now(timezone.utc).isoformat(),
+        },
+    }
+
+    return JSONResponse(
+        content=contract,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Vary": "Authorization, Cookie, X-Client",
+        },
+    )
