@@ -1,0 +1,35 @@
+CS8_S9_T6_PERFORMANCE.txt — Performance & Latency Benchmark Proof
+
+Test: 5 consecutive API calls each for insights_v1 and registry_v1. Measure consistency.
+
+insights_v1 (All flags ON, date range 2024-01-01 to 2025-12-31):
+  Run 1: wall=167ms, internal=17.0ms, dbq=34
+  Run 2: wall=155ms, internal=14.3ms, dbq=34
+  Run 3: wall=163ms, internal=23.2ms, dbq=34
+  Run 4: wall=138ms, internal=13.6ms, dbq=34
+  Run 5: wall=155ms, internal=15.0ms, dbq=34
+
+  Avg wall: 155.6ms
+  Avg internal: 16.6ms
+  DB queries: 34 (consistent across all runs, within 50 budget)
+  P95 internal: ~23ms
+
+registry_v1 (0 DB queries, static catalog):
+  Run 1: wall=158ms
+  Run 2: wall=156ms
+  Run 3: wall=164ms
+  Run 4: wall=154ms
+  Run 5: wall=161ms
+
+  Avg wall: 158.6ms
+  DB queries: 0 (all runs)
+
+Assertions:
+  [PASS] insights_v1 internal perf avg 16.6ms < 200ms threshold
+  [PASS] insights_v1 P95 23ms < 200ms threshold
+  [PASS] DB queries consistent at 34 across 5 runs (no query drift)
+  [PASS] registry_v1 at 0 DB queries (pure frozen catalog)
+  [PASS] No timeouts or 500 errors across 10 total calls
+  [PASS] Wall clock < 200ms avg (network overhead included)
+
+T6 RESULT: PASS
