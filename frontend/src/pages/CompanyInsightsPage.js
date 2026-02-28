@@ -662,10 +662,99 @@ const TABS = [
   { key: 'adhoc', label: 'Ad-Hoc', Icon: TabIconAdhoc, color: '#F59E0B', count: 11 },
 ];
 
-// ── MAIN SHELL ──
+// ── MAIN COMPONENT (with API wiring) ──
 const CompanyInsightsShell = ({ onClose }) => {
   const [activeTab, setActiveTab] = useState('financial');
-  const sections = SECTIONS[activeTab] || [];
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [liveData, setLiveData] = useState(null);
+  const [registry, setRegistry] = useState(null);
+  const [meta, setMeta] = useState(null);
+
+  // Build label map from registry
+  const registryLabelMap = {};
+  if (registry?.catalog) {
+    registry.catalog.forEach(r => { registryLabelMap[r.kpi_key] = r.display_name || r.kpi_key; });
+  }
+
+  // Merge API data with static shell (fallback-first)
+  const mergedSections = useCallback(() => {
+    const staticSections = SECTIONS[activeTab] || [];
+    if (!liveData?.sections) return staticSections;
+
+    const apiMap = {};
+    liveData.sections.forEach(s => { apiMap[s.key] = s; });
+
+    return staticSections.map(ss => {
+      const apiSection = apiMap[ss.key];
+      if (!apiSection) return ss;
+
+      // Merge KPIs: use API values, fallback to static label
+      const mergedKpis = ss.kpis.map(staticKpi => {
+        const apiKpi = apiSection.kpis?.find(k => k.kpi_key === staticKpi.kpi_key);
+        return {
+          kpi_key: staticKpi.kpi_key,
+          label: registryLabelMap[staticKpi.kpi_key] || staticKpi.label,
+          value: apiKpi?.value ?? null,
+          unit: apiKpi?.unit || '',
+          meta: apiKpi?.meta || {},
+        };
+      });
+
+      return {
+        ...ss,
+        status: apiSection.status || ss.status,
+        title: apiSection.title || ss.title,
+        kpis: mergedKpis,
+      };
+    });
+  }, [activeTab, liveData, registryLabelMap]);
+
+  // Fetch data on mount
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) { setLoading(false); setError('Not authenticated'); return; }
+    const headers = { Authorization: `Bearer ${token}` };
+
+    setLoading(true);
+    setError(null);
+
+    Promise.allSettled([
+      axios.get(`${API}/api/dashboard/company-insights/insights_v1`, { headers }),
+      axios.get(`${API}/api/dashboard/company-insights/insights_registry_v1`, { headers }),
+    ]).then(([insightsRes, registryRes]) => {
+      if (insightsRes.status === 'fulfilled') {
+        setLiveData(insightsRes.value.data);
+        setMeta(insightsRes.value.data.meta);
+      }
+      if (registryRes.status === 'fulfilled') {
+        setRegistry(registryRes.value.data);
+      }
+      // If insights failed but registry worked, still show shell
+      if (insightsRes.status === 'rejected' && registryRes.status === 'rejected') {
+        setError('APIs unavailable — showing shell');
+      }
+    }).catch(() => {
+      setError('Network error — showing shell');
+    }).finally(() => {
+      setLoading(false);
+    });
+  }, []);
+
+  const sections = mergedSections();
+
+  // Dynamic tab counts from live data
+  const tabCounts = { financial: 13, operational: 17, adhoc: 11 };
+  if (liveData?.sections) {
+    const countByTab = {};
+    liveData.sections.forEach(s => {
+      countByTab[s.tab] = (countByTab[s.tab] || 0) + (s.kpis?.length || 0);
+    });
+    Object.keys(countByTab).forEach(t => { tabCounts[t] = countByTab[t]; });
+  }
+
+  const isLive = !!liveData?.sections;
+  const dbQueries = meta?.db_queries ?? 0;
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="company-insights-shell">
@@ -682,9 +771,15 @@ const CompanyInsightsShell = ({ onClose }) => {
             <IconATM metal="emerald" size={44} />
             <div>
               <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }} data-testid="insights-title">Company Insights</h1>
-              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>41 KPIs · 3 Tabs · UI Shell</p>
+              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
+                41 KPIs · 3 Tabs · {isLive ? 'Live Data' : 'UI Shell'}
+                {isLive && <span style={{ color: '#059669', fontWeight: 700 }}> · {dbQueries} DB queries</span>}
+              </p>
             </div>
           </div>
+          {error && (
+            <span data-testid="insights-error-badge" style={{ fontSize: 9, fontWeight: 700, padding: '3px 10px', borderRadius: 10, background: 'rgba(245,158,11,0.1)', color: '#D97706' }}>{error}</span>
+          )}
         </div>
 
         {/* ── TABS ── */}
@@ -707,18 +802,23 @@ const CompanyInsightsShell = ({ onClose }) => {
                   fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 8,
                   background: active ? 'rgba(255,255,255,0.25)' : 'rgba(100,116,139,0.1)',
                   color: active ? '#fff' : '#94a3b8',
-                }}>{tab.count}</span>
+                }}>{tabCounts[tab.key]}</span>
               </button>
             );
           })}
         </div>
 
         {/* ── SECTIONS ── */}
-        {sections.map(s => <SectionBlock key={s.key} section={s} />)}
+        {sections.map(s => <SectionBlock key={s.key} section={s} loading={loading} />)}
 
         {/* ── FOOTER ── */}
         <div style={{ textAlign: 'center', padding: '8px 0' }}>
-          <p style={{ fontSize: 9, color: '#cbd5e1', fontWeight: 600 }}>v1 shell · 0 DB queries · Static UI</p>
+          <p style={{ fontSize: 9, color: '#cbd5e1', fontWeight: 600 }}>
+            {isLive
+              ? `v1 live · ${dbQueries} DB queries · ${meta?.perf_ms ?? '?'}ms`
+              : 'v1 shell · 0 DB queries · Static UI'
+            }
+          </p>
         </div>
       </div>
     </div>
