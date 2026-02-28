@@ -1,0 +1,23 @@
+# CS8-S6 Changes (manual diff summary)
+
+## backend/feature_flags.py
++ Added: FF_DASH_INSIGHTS_V1_REALDATA_O2 (DISABLED)
+
+## backend/routers/company_insights.py
++ Added: _build_operational_kpis() function (~160 lines)
+  - KPI #22: avg_payment_days (payments + bills lookup, 1-2 queries)
+  - KPI #23: bills_per_month_avg (derived from #7)
+  - KPI #24: payments_per_month_avg (derived from #8)
+  - KPI #25: expenses_per_month_avg (derived from Part-B)
+  - KPI #26: top_party_outstanding (bills+payments  + party lookup)
+  - KPI #27: top_site_expenditure (bills+expenses  + sites lookup)
+  - KPI #28: stock_items_count (inventory )
+  - KPI #29: low_stock_alerts (inventory , shared with #28)
+  - KPI #30: challan_conversion_rate (derived from #17)
++ Modified: insights_v1 endpoint
+  - Added o2_on flag check
+  - Added O2 to Part-B condition
+  - Shared data extraction from prior sections
+  - Conditional real/placeholder for operational_kpis
+  - Fixed adhoc placeholders (complete key sets)
+  - Added O2 to meta.flags
