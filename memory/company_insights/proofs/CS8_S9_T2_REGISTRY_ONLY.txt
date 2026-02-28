@@ -1,0 +1,29 @@
+CS8_S9_T2_REGISTRY_ONLY.txt — Registry ON, Sub-flags OFF Proof
+
+Config: FF_DASH_INSIGHTS_V1=ENABLED, FF_DASH_INSIGHTS_REGISTRY_V1=ENABLED, all REALDATA flags=DISABLED
+
+Results:
+  registry_v1:
+    Keys: version, base_spec, catalog_v1, catalog_stats, hashes, change_policy, meta
+    catalog_v1: 41 items (ids 1..41)
+    0 DB queries (pure frozen catalog)
+
+  insights_v1 (all sub-flags OFF):
+    DB queries: 0
+    Perf: 0.0ms
+    All sub-flags OFF: True
+    Sections:
+      financial_summary:   status=placeholder, kpis=3,  all_null=True
+      financial_kpis:      status=placeholder, kpis=10, all_null=True
+      operational_summary: status=placeholder, kpis=8,  all_null=True
+      operational_kpis:    status=placeholder, kpis=9,  all_null=True
+      adhoc_summary:       status=placeholder, kpis=5,  all_null=True
+      adhoc_kpis:          status=placeholder, kpis=6,  all_null=True
+
+Assertions:
+  [PASS] Registry returns 41 KPIs with 0 DB queries
+  [PASS] insights_v1 returns all 6 sections as placeholder (0 DB queries)
+  [PASS] All 41 KPI values are null (no data leakage)
+  [PASS] UI can render cards from registry labels + placeholder values
+
+T2 RESULT: PASS
