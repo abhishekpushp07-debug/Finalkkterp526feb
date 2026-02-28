@@ -494,7 +494,7 @@ const SUMMARY_METAL_MAP = {
 };
 
 // ── METALLIC KPI CARD (credit card style) — shows real value from API ──
-const MetallicKpiCard = React.memo(({ kpi }) => {
+const MetallicKpiCard = React.memo(({ kpi, onCardClick }) => {
   const [hov, setHov] = useState(false);
   const metalKey = SUMMARY_METAL_MAP[kpi.kpi_key] || 'gold';
   const m = CARD_METAL[metalKey];
@@ -504,6 +504,7 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
   return (
     <div
       data-testid={`insight-card-${kpi.kpi_key}`}
+      onClick={() => onCardClick?.(kpi)}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
@@ -516,7 +517,7 @@ const MetallicKpiCard = React.memo(({ kpi }) => {
         transform: hov ? 'translateY(-3px) scale(1.01)' : 'none',
         transition: 'transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s',
         padding: '18px 16px 14px',
-        position: 'relative', overflow: 'hidden', cursor: 'default',
+        position: 'relative', overflow: 'hidden', cursor: 'pointer',
         minHeight: 130,
       }}
     >
