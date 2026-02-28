@@ -63,7 +63,7 @@ export const projectAPI = {
 
 // Site API
 export const siteAPI = {
-  getSites: (projectId) => api.get(`${API}/sites`, { params: { project_id: projectId } }),
+  getSites: (params) => api.get(`${API}/sites`, { params: params || {} }),
   createSite: (data) => api.post(`${API}/sites`, data),
   updateSite: (id, data) => api.put(`${API}/sites/${id}`, data),
 };
