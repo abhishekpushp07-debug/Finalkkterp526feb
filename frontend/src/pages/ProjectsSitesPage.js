@@ -406,11 +406,68 @@ const ProjectsSitesPage = () => {
                 onCheckedChange={(v) => setSiteForm({ ...siteForm, is_office: v })}
               />
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowSiteDialog(false)}>Cancel</Button>
-              <Button type="submit" className="btn-glossy-secondary" data-testid="save-site-btn">
-                {editSite ? 'Update' : 'Create'}
-              </Button>
+            <DialogFooter className="flex-col gap-2 sm:flex-col">
+              {editSite && !editSite.is_office && (
+                <div className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200" data-testid="site-lifecycle-controls">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Site Lifecycle</p>
+                  <div className="flex items-center gap-2">
+                    {(editSite.status || 'active') === 'active' && (
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                        onClick={() => handleLifecycleChange('inactive')}
+                        disabled={lifecycleLoading}
+                        data-testid="site-deactivate-btn"
+                      >
+                        <ShieldOff className="w-3.5 h-3.5 mr-1.5" />
+                        Deactivate
+                      </Button>
+                    )}
+                    {(editSite.status || 'active') === 'inactive' && (
+                      <>
+                        <Button
+                          type="button" size="sm" variant="outline"
+                          className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                          onClick={() => handleLifecycleChange('active')}
+                          disabled={lifecycleLoading}
+                          data-testid="site-reactivate-btn"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
+                          Reactivate
+                        </Button>
+                        <Button
+                          type="button" size="sm" variant="outline"
+                          className="border-slate-300 text-slate-500 hover:bg-slate-100"
+                          onClick={() => handleLifecycleChange('archived')}
+                          disabled={lifecycleLoading}
+                          data-testid="site-archive-btn"
+                        >
+                          <Archive className="w-3.5 h-3.5 mr-1.5" />
+                          Archive
+                        </Button>
+                      </>
+                    )}
+                    {editSite.status === 'archived' && (
+                      <Button
+                        type="button" size="sm" variant="outline"
+                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                        onClick={() => handleLifecycleChange('inactive')}
+                        disabled={lifecycleLoading}
+                        data-testid="site-unarchive-btn"
+                      >
+                        <ShieldOff className="w-3.5 h-3.5 mr-1.5" />
+                        Unarchive
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+              <div className="flex w-full gap-2 justify-end">
+                <Button type="button" variant="outline" onClick={() => setShowSiteDialog(false)}>Cancel</Button>
+                <Button type="submit" className="btn-glossy-secondary" data-testid="save-site-btn">
+                  {editSite ? 'Update' : 'Create'}
+                </Button>
+              </div>
             </DialogFooter>
           </form>
         </DialogContent>
