@@ -1,0 +1,39 @@
+--- STAGE1 DIFF ---
+Files changed:
+  backend/feature_flags.py (1 line added)
+  backend/routers/site_lifecycle.py (NEW, ~110 lines)
+  backend/server.py (2 lines: router import + get_sites filter logic)
+  backend/routers/transactions.py (1 import + 5 guard calls)
+  backend/routers/inventory.py (1 import + 4 guard calls)
+  frontend/src/pages/ProjectsSitesPage.js (status badges + lifecycle controls)
+  frontend/src/services/api.js (getSites params update)
+
+=== backend/feature_flags.py ===
++ "FF_SITE_LIFECYCLE_V1": ("DISABLED", "Site lifecycle: active/inactive/archived...", "2026-02-28"),
+
+=== backend/routers/site_lifecycle.py (NEW) ===
++ guard_site_active(site: dict) — 0-query guard, raises 409 if flag ON + site non-active
++ PUT /{site_id}/lifecycle — status transition with validation
++ _VALID_TRANSITIONS = {active: [inactive], inactive: [active, archived], archived: [inactive]}
++ OFFICE invariant: cannot deactivate/archive office site
+
+=== backend/server.py ===
++ from routers.site_lifecycle import router as site_lifecycle_router
++ get_sites: include_inactive/include_archived params, flag-gated filtering
+
+=== backend/routers/transactions.py ===
++ from routers.site_lifecycle import guard_site_active
++ guard_site_active(site) after site fetch in: create_challan, create_bill, create_payment, create_expense, create_govt_receipt
+
+=== backend/routers/inventory.py ===
++ from routers.site_lifecycle import guard_site_active
++ guard_site_active(site) after site fetch in: create_grn, create_consumption, create_transfer, create_adjustment
+
+=== frontend/src/pages/ProjectsSitesPage.js ===
++ Status badges: Active (default), Inactive (amber), Archived (slate)
++ Lifecycle controls in edit modal: Deactivate/Reactivate/Archive buttons
++ loadData: passes include_inactive/include_archived to API
+
+=== frontend/src/services/api.js ===
+- getSites: (projectId) => api.get(... params: { project_id: projectId })
++ getSites: (params) => api.get(... params: params || {})
