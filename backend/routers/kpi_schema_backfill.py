@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from datetime import datetime, timezone
 import time
 
-from auth import require_permission
+from deps import require_permission
 from database import db
 from feature_flags import flag_enabled
 
