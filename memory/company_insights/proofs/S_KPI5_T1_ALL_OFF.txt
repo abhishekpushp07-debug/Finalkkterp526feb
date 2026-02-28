@@ -1,0 +1,19 @@
+T1: All Flags OFF
+===================
+Date: 2026-02-28
+Endpoint: GET /api/dashboard/company-insights/insights_v1
+Company: 0001 (GOLDEN_A)
+
+Flag State: ALL 9 insight flags DISABLED (verified: 9/9 DISABLED)
+
+Response:
+  {"error": "FF_DASH_INSIGHTS_V1 is DISABLED", "version": "insights_v1"}
+
+Headers:
+  cache-control: no-store, no-cache, must-revalidate
+  vary: Authorization, Cookie, X-Client
+
+Behavior: Endpoint correctly blocks when master flag OFF.
+Schema KPIs: N/A (entire endpoint blocked).
+
+VERDICT: PASS
