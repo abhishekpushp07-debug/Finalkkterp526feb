@@ -377,16 +377,41 @@ const CARD_METAL = {
     chipRim: 'rgba(80,30,20,0.4)', shadow: '180,100,80',
     border: '1px solid rgba(255,241,238,0.25)',
   },
-  matte_black: {
-    base: '#1a1a1a',
+  champagne: {
+    base: '#d4b896',
     bg: `
-      linear-gradient(175deg, rgba(255,255,255,0.06) 0%, transparent 30%, rgba(255,255,255,0.02) 50%, transparent 70%, rgba(255,255,255,0.04) 100%),
-      linear-gradient(160deg, #333333 0%, #1a1a1a 30%, #0d0d0d 50%, #1a1a1a 70%, #2a2a2a 100%)
+      linear-gradient(175deg, rgba(255,255,255,0.28) 0%, transparent 30%, rgba(255,255,255,0.10) 50%, transparent 70%, rgba(255,255,255,0.20) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.09) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #f0dcc0 0%, #d4b896 25%, #b89870 50%, #d4b896 75%, #f0e4d0 100%)
     `,
-    text: '#d0d0d0', textShadow: '0 1px 3px rgba(0,0,0,0.8)', badgeBg: 'rgba(200,200,200,0.12)', badgeText: '#b0b0b0',
-    chipBg: 'linear-gradient(135deg, #555 0%, #888 40%, #666 70%, #444 100%)',
-    chipRim: 'rgba(255,255,255,0.15)', shadow: '30,30,30',
-    border: '1px solid rgba(255,255,255,0.08)',
+    text: '#3a2800', textShadow: '0 1px 1px rgba(255,220,170,0.4)', badgeBg: 'rgba(60,40,0,0.12)', badgeText: '#5a3800',
+    chipBg: 'linear-gradient(135deg, #d4b896, #f0dcc0 40%, #d4b896 70%, #b89870)',
+    chipRim: 'rgba(120,80,40,0.25)', shadow: '180,150,110',
+    border: '1px solid rgba(255,255,255,0.35)',
+  },
+  lavender: {
+    base: '#a090c0',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.22) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.16) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.07) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #c8b8e0 0%, #a090c0 25%, #7868a0 50%, #a090c0 75%, #d8c8f0 100%)
+    `,
+    text: '#1a1030', textShadow: '0 1px 1px rgba(200,180,230,0.4)', badgeBg: 'rgba(30,20,50,0.12)', badgeText: '#3a2860',
+    chipBg: 'linear-gradient(135deg, #a090c0, #c8b8e0 40%, #a090c0 70%, #7868a0)',
+    chipRim: 'rgba(60,40,80,0.25)', shadow: '140,120,180',
+    border: '1px solid rgba(255,255,255,0.35)',
+  },
+  peach: {
+    base: '#d8a090',
+    bg: `
+      linear-gradient(175deg, rgba(255,255,255,0.25) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.18) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.08) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #f0c8b8 0%, #d8a090 25%, #b87868 50%, #d8a090 75%, #f0d8c8 100%)
+    `,
+    text: '#301810', textShadow: '0 1px 1px rgba(240,190,170,0.4)', badgeBg: 'rgba(48,24,16,0.12)', badgeText: '#5a2818',
+    chipBg: 'linear-gradient(135deg, #d8a090, #f0c8b8 40%, #d8a090 70%, #b87868)',
+    chipRim: 'rgba(100,50,30,0.25)', shadow: '200,140,120',
+    border: '1px solid rgba(255,255,255,0.35)',
   },
   silver: {
     base: '#a0a8b0',
