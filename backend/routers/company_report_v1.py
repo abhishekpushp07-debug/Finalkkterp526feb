@@ -380,7 +380,85 @@ async def _section_site_comparison(cid: str, f: dict) -> tuple:
 
 
 async def _section_monthly_trend(cid: str, f: dict) -> tuple:
-    """Monthly billing/payment/expense trends."""
+    """Monthly billing/payment/expense trends.
+    FF_REPORT_SECTIONS_V1 ON: P0-locked (excl site_transfer_bill, party_type semantics, security).
+    FF_REPORT_SECTIONS_V1 OFF: Legacy behavior (backward compatible).
+    """
+    from feature_flags import flag_enabled
+    if not flag_enabled("FF_REPORT_SECTIONS_V1"):
+        return await _section_monthly_trend_legacy(cid, f)
+
+    match_base = {"company_id": cid}
+    if f.get("site_id"):
+        match_base["site_id"] = f["site_id"]
+
+    # ── Bills: excl site_transfer_bill ──
+    b_match = {**match_base, "bill_date": {"$gte": f["from"], "$lte": f["to"]},
+               "bill_type": {"$ne": "site_transfer_bill"}}
+    if f.get("party_type"):
+        b_match["party_type"] = f["party_type"]
+
+    b_pipe = [
+        {"$match": b_match},
+        {"$group": {"_id": {"$substr": ["$bill_date", 0, 7]},
+                    "billed": {"$sum": "$grand_total"}, "cnt": {"$sum": 1}}},
+        {"$sort": {"_id": 1}},
+    ]
+
+    # ── Payments: direct party_type ──
+    p_match = {**match_base, "payment_date": {"$gte": f["from"], "$lte": f["to"]}}
+    if f.get("party_type"):
+        p_match["party_type"] = f["party_type"]
+
+    p_pipe = [
+        {"$match": p_match},
+        {"$group": {"_id": {"$substr": ["$payment_date", 0, 7]},
+                    "paid": {"$sum": "$amount"}}},
+        {"$sort": {"_id": 1}},
+    ]
+
+    # ── Expenses: allowed_party_ids if party_type ──
+    e_match = {**match_base, "expense_date": {"$gte": f["from"], "$lte": f["to"]}}
+    dbq = 3
+    if f.get("party_type"):
+        ids = await db.parties.distinct("id", {"company_id": cid, "party_type": f["party_type"]})
+        e_match["party_id"] = {"$in": ids}
+        dbq += 1
+
+    e_pipe = [
+        {"$match": e_match},
+        {"$group": {"_id": {"$substr": ["$expense_date", 0, 7]},
+                    "expenses": {"$sum": "$amount"}}},
+        {"$sort": {"_id": 1}},
+    ]
+
+    bills_m, pays_m, exps_m = await asyncio.gather(
+        db.bills.aggregate(b_pipe).to_list(24),
+        db.payments.aggregate(p_pipe).to_list(24),
+        db.expenses.aggregate(e_pipe).to_list(24),
+    )
+
+    months: dict = {}
+    for r in bills_m:
+        m = r["_id"]
+        months.setdefault(m, {"month": m, "month_billed": 0.0, "month_paid": 0.0, "month_expenses": 0.0, "month_bill_count": 0})
+        months[m]["month_billed"] = round(r["billed"], 2)
+        months[m]["month_bill_count"] = r["cnt"]
+    for r in pays_m:
+        m = r["_id"]
+        months.setdefault(m, {"month": m, "month_billed": 0.0, "month_paid": 0.0, "month_expenses": 0.0, "month_bill_count": 0})
+        months[m]["month_paid"] = round(r["paid"], 2)
+    for r in exps_m:
+        m = r["_id"]
+        months.setdefault(m, {"month": m, "month_billed": 0.0, "month_paid": 0.0, "month_expenses": 0.0, "month_bill_count": 0})
+        months[m]["month_expenses"] = round(r["expenses"], 2)
+
+    rows = [months[k] for k in sorted(months)]
+    return {"rows": rows}, dbq
+
+
+async def _section_monthly_trend_legacy(cid: str, f: dict) -> tuple:
+    """Legacy monthly trend (pre-P0-lock)."""
     match_base = {"company_id": cid}
     if f.get("site_id"):
         match_base["site_id"] = f["site_id"]
@@ -400,7 +478,6 @@ async def _section_monthly_trend(cid: str, f: dict) -> tuple:
         _monthly("expenses", "expense_date", "amount", f["from"], f["to"]),
     )
 
-    # Merge into unified months
     months = {}
     for r in bills_m:
         months.setdefault(r["_id"], {})["billed"] = round(r["total"], 2)
