@@ -222,6 +222,115 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# CS8-S4: Operational Summary (8 KPIs) — Part-B reuse + 4 count queries
+# ══════════════════════════════════════════════════════════════════════════════
+
+async def _build_operational_summary(company_id, company_totals, from_date, to_date):
+    """
+    Build 8 operational KPIs.
+    Reuses company_totals.active_sites from shared Part-B call.
+    4 NEW queries: sites count, parties count, challans aggregate, bills/expenses unchecked.
+    """
+    extra_dbq = 0
+
+    # ── KPI: active_sites (from Part-B, 0 extra queries) ─────────────────
+    active_sites = company_totals.get("active_sites", 0)
+
+    # ── KPI: inactive_sites + total sites (1 query) ─────────────────────
+    try:
+        pipeline = [
+            {"$match": {"company_id": company_id}},
+            {"$group": {"_id": "$status", "count": {"$sum": 1}}},
+        ]
+        status_counts = await db.sites.aggregate(pipeline).to_list(10)
+        extra_dbq += 1
+        status_map = {r["_id"]: r["count"] for r in status_counts}
+        inactive_sites = status_map.get("inactive", 0)
+    except Exception:
+        inactive_sites = None
+
+    # ── KPI: total_parties (1 query) ─────────────────────────────────────
+    try:
+        total_parties = await db.parties.count_documents({"company_id": company_id})
+        extra_dbq += 1
+    except Exception:
+        total_parties = None
+
+    # ── KPI: total_challans + pending_challans (1 query) ─────────────────
+    try:
+        ch_pipeline = [
+            {"$match": {"company_id": company_id, "challan_date": {"$gte": from_date, "$lte": to_date}}},
+            {"$group": {"_id": "$status", "count": {"$sum": 1}}},
+        ]
+        ch_counts = await db.challans.aggregate(ch_pipeline).to_list(20)
+        extra_dbq += 1
+        ch_map = {r["_id"]: r["count"] for r in ch_counts}
+        total_challans = sum(ch_map.values())
+        pending_challans = total_challans - ch_map.get("converted", 0)
+    except Exception:
+        total_challans = None
+        pending_challans = None
+
+    # ── KPI: unchecked_bills + unchecked_expenses (1 query with union) ───
+    try:
+        unchecked_bills = await db.bills.count_documents(
+            {"company_id": company_id, "checked_status": {"$ne": "checked"}}
+        )
+        extra_dbq += 1
+        unchecked_expenses = await db.expenses.count_documents(
+            {"company_id": company_id, "checked_status": {"$ne": "checked"}}
+        )
+        extra_dbq += 1
+    except Exception:
+        unchecked_bills = None
+        unchecked_expenses = None
+
+    # ── KPI: last_activity_days (derived from latest bill/payment date) ──
+    try:
+        from datetime import date
+        today = date.today()
+        latest_bill = await db.bills.find_one(
+            {"company_id": company_id}, {"_id": 0, "bill_date": 1},
+            sort=[("bill_date", -1)],
+        )
+        extra_dbq += 1
+        latest_pay = await db.payments.find_one(
+            {"company_id": company_id}, {"_id": 0, "payment_date": 1},
+            sort=[("payment_date", -1)],
+        )
+        extra_dbq += 1
+        dates = []
+        if latest_bill and latest_bill.get("bill_date"):
+            dates.append(latest_bill["bill_date"])
+        if latest_pay and latest_pay.get("payment_date"):
+            dates.append(latest_pay["payment_date"])
+        if dates:
+            latest_str = max(dates)
+            latest_date = date.fromisoformat(latest_str) if isinstance(latest_str, str) else latest_str
+            last_activity_days = (today - latest_date).days
+        else:
+            last_activity_days = None
+    except Exception:
+        last_activity_days = None
+
+    kpis = [
+        {"kpi_key": "active_sites", "value": active_sites, "unit": "count", "meta": {"source": "compute_partb_site_table", "db_queries": 0}},
+        {"kpi_key": "inactive_sites", "value": inactive_sites, "unit": "count", "meta": {"source": "sites_aggregate", "db_queries": 1}},
+        {"kpi_key": "total_parties", "value": total_parties, "unit": "count", "meta": {"source": "parties_count", "db_queries": 1}},
+        {"kpi_key": "total_challans", "value": total_challans, "unit": "count", "meta": {"source": "challans_aggregate", "db_queries": 1}},
+        {"kpi_key": "pending_challans", "value": pending_challans, "unit": "count", "meta": {"source": "challans_aggregate", "db_queries": 0}},
+        {"kpi_key": "unchecked_bills", "value": unchecked_bills, "unit": "count", "meta": {"source": "bills_count", "db_queries": 1}},
+        {"kpi_key": "unchecked_expenses", "value": unchecked_expenses, "unit": "count", "meta": {"source": "expenses_count", "db_queries": 1}},
+        {"kpi_key": "last_activity_days", "value": last_activity_days, "unit": "days", "meta": {"source": "bills+payments_latest", "db_queries": 2}},
+    ]
+
+    return {
+        "key": "operational_summary", "tab": "operational", "title": "Operational Summary",
+        "status": "ready", "kpis": kpis,
+    }, extra_dbq
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # ENDPOINTS
 # ══════════════════════════════════════════════════════════════════════════════
 
