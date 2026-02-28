@@ -1614,7 +1614,7 @@ async def insights_v1(user: dict = Depends(get_current_user)):
     if a2_on and company_id:
         try:
             adhoc_kpis, ak_extra_dbq = await _build_adhoc_kpis(
-                company_id, company_totals, fy_start, to_date,
+                company_id, company_totals, fy_start, to_date, schema_kpi_shared,
             )
             total_db_queries += ak_extra_dbq
         except Exception:
