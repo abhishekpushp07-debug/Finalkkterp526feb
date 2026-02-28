@@ -617,7 +617,7 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
 // ── SECTION BLOCK ──
 const SUMMARY_SECTIONS = new Set(['financial_summary', 'operational_summary', 'adhoc_summary']);
 
-const SectionBlock = React.memo(({ section, loading }) => {
+const SectionBlock = React.memo(({ section, loading, onCardClick }) => {
   const isSummary = SUMMARY_SECTIONS.has(section.key);
   const cols = isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))';
   const statusLabel = section.status === 'ready' ? 'LIVE' : section.status === 'placeholder' ? 'COMING SOON' : section.status === 'degraded' ? 'PARTIAL' : section.status === 'shell' ? 'SHELL' : 'COMING SOON';
