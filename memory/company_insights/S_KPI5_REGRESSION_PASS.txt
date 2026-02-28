@@ -1,0 +1,36 @@
+S-KPI5 Regression Pack — PASS
+================================
+Date: 2026-02-28
+Stage: S-KPI5 — Regression Pack + Final Freeze after Schema KPIs
+
+Tests:
+| Test | Description | Result |
+|------|-------------|--------|
+| T1 | All flags OFF: endpoint blocked | PASS |
+| T2 | Schema flag ON only: no crash, deterministic placeholders | PASS |
+| T3 | All flags ON: 40/41 KPIs real, 4 schema KPIs real | PASS |
+| T4 | Overdue correctness: 5 bills, 88484 total, sample verified | PASS |
+| T5 | db_queries=37 (0001), 34 (0002), both <= 50 | PASS |
+| T6 | Tenant isolation: 0002 = all zeros, no leakage, headers ok | PASS |
+
+Acceptance Gates:
+| Gate | Result |
+|------|--------|
+| G1 | PASS — T1-T6 all PASS with proofs |
+| G2 | PASS — No code/formula change in this stage (verification only) |
+| G3 | PASS — All 10 insight flags reset to DISABLED |
+
+Notes:
+- avg_payment_days (#22) remains null: no payment-to-bill date pairs in seed data (expected)
+- All 4 schema KPIs (#31,#34,#35,#37) compute real values when flags enabled
+- $facet optimization: #35 and #37 share 1 query
+
+Artifacts:
+1. /app/memory/company_insights/S_KPI5_REGRESSION_PASS.txt (this file)
+2. /app/memory/company_insights/proofs/S_KPI5_T1_ALL_OFF.txt
+3. /app/memory/company_insights/proofs/S_KPI5_T2_SCHEMA_ONLY.txt
+4. /app/memory/company_insights/proofs/S_KPI5_T3_ALL_ON.json
+5. /app/memory/company_insights/proofs/S_KPI5_T4_OVERDUE_SAMPLES.txt
+6. /app/memory/company_insights/proofs/S_KPI5_T5_DBQ_PERF.txt
+7. /app/memory/company_insights/proofs/S_KPI5_T6_TENANT_ISOLATION.txt
+8. /app/memory/company_insights/S_KPI5_ROLLBACK.md
