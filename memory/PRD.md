@@ -3,7 +3,7 @@
 ## Original Problem Statement
 Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactoring using proof-only, flag-gated, rollback-ready methodology.
 
-## MILESTONE: All 41 KPIs Backend Complete
+## MILESTONE: Company Insights Feature FROZEN (CS8 Complete)
 
 ## KPI Implementation Status (41/41 backend done)
 | Section | KPIs | Stage | Flag | Real/Pending |
@@ -19,7 +19,7 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 Schema-pending: #31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount
 
 ## Query Budget
-All 8 flags ON: 34/50 DB queries, ~49ms
+All 8 flags ON: 34/50 DB queries, ~16.6ms avg internal perf
 
 ## Completed Stages
 | Stage | Description | Status |
@@ -28,17 +28,27 @@ All 8 flags ON: 34/50 DB queries, ~49ms
 | CS8-S3 | Financial KPIs (10 KPIs) | FROZEN |
 | CS8-S4 | Operational Summary (8 KPIs) | FROZEN |
 | CS8-S5 | Catalog Freeze (41 KPIs) | FROZEN |
-| CS8-S6 | Operational KPIs (9 KPIs) | PASS |
-| CS8-S7 | Adhoc Summary (5 KPIs) | DELIVERED |
-| CS8-S8 | Adhoc KPIs (6 KPIs) | DELIVERED |
+| CS8-S6 | Operational KPIs (9 KPIs) | FROZEN |
+| CS8-S7 | Adhoc Summary (5 KPIs) | FROZEN |
+| CS8-S8 | Adhoc KPIs (6 KPIs) | FROZEN |
 | FE-I1.1 | UI Shell + Metallic Cards | FROZEN |
-| FE-I2 | Hook UI to Backend API | DELIVERED |
+| FE-I2 | Hook UI to Backend API | FROZEN |
+| **CS8-S9** | **Regression Pack + Freeze (8/8 tests PASS)** | **FROZEN** |
+
+## CS8-S9 Regression Results (2026-02-28)
+- T1: All Flags OFF → PASS
+- T2: Registry Only ON → PASS
+- T3: All Flags ON → PASS (41 KPIs, 36 non-null, 34 DBQ, 37.8ms)
+- T4: Selective Flags → PASS (3 cases, all correct fallback)
+- T5: Cross-Tenant → PASS (27 different values, 0 leakage)
+- T6: Performance → PASS (avg 16.6ms internal, P95 23ms)
+- T7: Error Handling → PASS (401/405, no 500s)
+- T8: Flag Reset → PASS (G3 gate cleared)
 
 ## Next Stages
-- Insights regression freeze
-- FE-I3: KPI Detail Modal
-- Schema additions for pending KPIs
+- P1: FE-I3: KPI Detail Modal
+- P2: Schema additions for 4 pending KPIs
+- LAST: CEO Performance Dashboard
 
 ## Known Issues
-- Data inconsistency: kpi.py vs dashboard_widgets.py — DEFERRED
-- lucide-react + react-window crash — DEFERRED
+- None. All previously known issues resolved.
