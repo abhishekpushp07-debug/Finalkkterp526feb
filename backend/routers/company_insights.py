@@ -1117,6 +1117,74 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# CS8-S7: Adhoc Summary (5 KPIs #31-35) — 2 own queries
+# ══════════════════════════════════════════════════════════════════════════════
+
+async def _build_adhoc_summary(company_id, from_date, to_date):
+    """
+    Build 5 adhoc summary KPIs (#31-35).
+    CS8-S7: Real data for adhoc_summary section.
+    Schema-gated: KPIs without required fields return null.
+    """
+    extra_dbq = 0
+
+    # ── KPI #31: retention_money ──────────────────────────────────────────
+    # Schema pending: bills have no retention_amount/retention_percent field.
+    retention_money = None
+
+    # ── KPI #32: bg_amount (1 query) ──────────────────────────────────────
+    bg_amount = None
+    try:
+        bg_result = await db.bg_expenses.aggregate([
+            {"$match": {"company_id": company_id}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+        ]).to_list(1)
+        extra_dbq += 1
+        bg_amount = round(bg_result[0]["total"], 2) if bg_result and bg_result[0].get("total") else 0.0
+    except Exception:
+        bg_amount = None
+
+    # ── KPI #33: advance_balance (1 query) ────────────────────────────────
+    advance_balance = None
+    try:
+        adv_result = await db.parties.aggregate([
+            {"$match": {"company_id": company_id, "opening_balance": {"$gt": 0}}},
+            {"$group": {"_id": None, "total": {"$sum": "$opening_balance"}}},
+        ]).to_list(1)
+        extra_dbq += 1
+        advance_balance = round(adv_result[0]["total"], 2) if adv_result and adv_result[0].get("total") else 0.0
+    except Exception:
+        advance_balance = None
+
+    # ── KPI #34: security_deposit ─────────────────────────────────────────
+    # Schema pending: no security_deposit field on sites/contracts.
+    security_deposit = None
+
+    # ── KPI #35: overdue_bills_count ──────────────────────────────────────
+    # Schema pending: bills have no due_date field. Per spec: placeholder until feature.
+    overdue_bills_count = None
+
+    # ── Build section ─────────────────────────────────────────────────────
+    kpis = [
+        {"kpi_key": "retention_money", "value": retention_money, "unit": "INR",
+         "meta": {"source": "schema_pending", "db_queries": 0, "note": "bills lack retention_amount field"}},
+        {"kpi_key": "bg_amount", "value": bg_amount, "unit": "INR",
+         "meta": {"source": "bg_expenses_aggregate", "db_queries": 1}},
+        {"kpi_key": "advance_balance", "value": advance_balance, "unit": "INR",
+         "meta": {"source": "parties_aggregate", "db_queries": 1}},
+        {"kpi_key": "security_deposit", "value": security_deposit, "unit": "INR",
+         "meta": {"source": "schema_pending", "db_queries": 0, "note": "no security_deposit field on sites"}},
+        {"kpi_key": "overdue_bills_count", "value": overdue_bills_count, "unit": "count",
+         "meta": {"source": "schema_pending", "db_queries": 0, "note": "bills lack due_date field"}},
+    ]
+
+    return {
+        "key": "adhoc_summary", "tab": "adhoc", "title": "Ad-Hoc Insights",
+        "status": "ready", "kpis": kpis,
+    }, extra_dbq
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # ENDPOINTS
 # ══════════════════════════════════════════════════════════════════════════════
 
