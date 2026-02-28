@@ -233,7 +233,15 @@ async def company_report_section(
         "data": data,
     }
     resp["meta"] = _meta(t0, query_count, db_ms, resp)
-    return resp
+
+    from fastapi.responses import JSONResponse
+    return JSONResponse(
+        content=resp,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Vary": "Authorization, Cookie, X-Client",
+        },
+    )
 
 
 async def _build_section(section_id: str, company_id: str, f: dict) -> tuple:
