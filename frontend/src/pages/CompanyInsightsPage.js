@@ -398,7 +398,11 @@ const InsightCard = React.memo(({ kpi, isSummarySection }) => {
 });
 
 // ── SECTION BLOCK ──
-const SectionBlock = React.memo(({ section }) => (
+const SUMMARY_SECTIONS = new Set(['financial_summary', 'operational_summary', 'adhoc_summary']);
+
+const SectionBlock = React.memo(({ section }) => {
+  const isSummary = SUMMARY_SECTIONS.has(section.key);
+  return (
   <div style={{ marginBottom: 24 }} data-testid={`insight-section-${section.key}`}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
       <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
