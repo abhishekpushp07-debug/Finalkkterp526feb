@@ -72,8 +72,8 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_CURRENT_STATUS_V1":           ("DISABLED", "Alias for Part-B Summary: GET /api/dashboard/company-report/current_status_v1. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_CURRENT_STATUS_CONTRACT_V1": ("DISABLED", "Contract registry for current_status_v1: GET /api/dashboard/company-report/current_status_contract_v1. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_CURRENT_STATUS_REGISTRY_V1": ("DISABLED", "Current Status UI Registry v1: /api/dashboard/company-report/current_status_registry_v1. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_V2":          ("DISABLED", "Current Status v2 skeleton: GET /api/dashboard/company-report/current_status_v2. Born-versioned, formula-safe. Rollback=disable flag.", "2026-02-28"),
-    "FF_DASH_CURRENT_STATUS_CONTRACT_V2": ("DISABLED", "Contract registry for current_status_v2: GET /api/dashboard/company-report/current_status_contract_v2. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_CURRENT_STATUS_V2":          ("ENABLED", "Current Status v2 skeleton: GET /api/dashboard/company-report/current_status_v2. Born-versioned, formula-safe. Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_CURRENT_STATUS_CONTRACT_V2": ("ENABLED", "Contract registry for current_status_v2: GET /api/dashboard/company-report/current_status_contract_v2. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
 
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
