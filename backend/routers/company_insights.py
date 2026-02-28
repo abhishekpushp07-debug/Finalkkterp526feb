@@ -1467,6 +1467,7 @@ async def insights_v1(user: dict = Depends(get_current_user)):
     o2_on = flag_enabled("FF_DASH_INSIGHTS_V1_REALDATA_O2")
     a1_on = flag_enabled("FF_DASH_INSIGHTS_V1_REALDATA_A1")
     a2_on = flag_enabled("FF_DASH_INSIGHTS_V1_REALDATA_A2")
+    schema_kpis_on = flag_enabled("FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1")
 
     # ── Shared Part-B call (if any financial or operational section needs it) ─
     company_totals = None
