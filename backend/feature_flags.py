@@ -76,7 +76,7 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_CURRENT_STATUS_CONTRACT_V2": ("DISABLED", "Contract registry for current_status_v2: GET /api/dashboard/company-report/current_status_contract_v2. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
 
     # ── Company Insights (Feb 2026) ──────────────────────────────────────────
-    "FF_DASH_INSIGHTS_V1":               ("DISABLED", "Company Insights v1: GET /api/dashboard/company-insights/insights_v1. Born-versioned KPI module. Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_INSIGHTS_V1":               ("ENABLED", "Company Insights v1: GET /api/dashboard/company-insights/insights_v1. Born-versioned KPI module. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_INSIGHTS_REGISTRY_V1":      ("DISABLED", "Company Insights Registry v1: GET /api/dashboard/company-insights/insights_registry_v1. 0 DBQ. Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_INSIGHTS_V1_REALDATA_S1":   ("DISABLED", "Insights v1 real data compute: financial_summary section only. Wraps compute_partb_site_table(). Rollback=disable flag.", "2026-02-28"),
     "FF_DASH_INSIGHTS_V1_REALDATA_S2":   ("DISABLED", "Insights v1 real data compute: financial_kpis section. Shares Part-B call with S1. Rollback=disable flag.", "2026-02-28"),
@@ -94,7 +94,7 @@ FLAG_REGISTRY: dict = {
     "FF_KPI_SCHEMA_BACKFILL_V1":          ("DISABLED", "Admin backfill job: populate due_date/retention_amount on bills + security_deposit_amount on parties. Rollback=disable flag + $unset.", "2026-02-28"),
 
     # ── S-KPI4: Schema KPI compute (Feb 2026) ─────────────────────────────
-    "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": ("DISABLED", "Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.", "2026-02-28"),
+    "FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1": ("ENABLED", "Insights v1: enable 4 schema KPIs (#31 retention_money, #34 security_deposit, #35 overdue_bills_count, #37 overdue_amount). Rollback=disable flag.", "2026-02-28"),
 
     # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
     "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
