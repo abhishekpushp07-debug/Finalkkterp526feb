@@ -1,0 +1,458 @@
+diff --git a/backend/routers/inventory.py b/backend/routers/inventory.py
+index 364d39cd..9596579c 100644
+--- a/backend/routers/inventory.py
++++ b/backend/routers/inventory.py
+@@ -6,6 +6,7 @@ from datetime import datetime, timezone
+ import uuid
+ 
+ from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
++from routers.site_lifecycle import guard_site_active
+ 
+ router = APIRouter(prefix="/api", tags=["Inventory"])
+ 
+@@ -300,6 +301,7 @@ async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_dat
+ async def create_grn(request: GRNRequest, user: dict = Depends(require_permission("challan_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     grn_no = await get_next_number(user["company_id"], "grn", "GRN")
+     total = sum(i.get("amount", i.get("quantity", 0) * i.get("rate", 0)) for i in request.items)
+     txn = {
+@@ -324,6 +326,7 @@ async def create_grn(request: GRNRequest, user: dict = Depends(require_permissio
+ async def create_consumption(request: ConsumptionRequest, user: dict = Depends(require_permission("challan_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     issue_no = await get_next_number(user["company_id"], "consumption", "ISS")
+     txn = {
+         "id": str(uuid.uuid4()), "company_id": user["company_id"],
+@@ -348,6 +351,8 @@ async def create_transfer(request: TransferRequest, user: dict = Depends(require
+     to_site = await db.sites.find_one({"id": request.to_site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not from_site: raise HTTPException(status_code=404, detail="Source site not found")
+     if not to_site: raise HTTPException(status_code=404, detail="Destination site not found")
++    guard_site_active(from_site)
++    guard_site_active(to_site)
+     if request.from_site_id == request.to_site_id: raise HTTPException(status_code=400, detail="Cannot transfer to same site")
+     transfer_no = await get_next_number(user["company_id"], "transfer", "TRF")
+     transfer = {
+@@ -394,6 +399,7 @@ async def approve_transfer(transfer_id: str, user: dict = Depends(require_permis
+ async def create_adjustment(request: AdjustmentRequest, user: dict = Depends(require_permission("bill_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     adj_no = await get_next_number(user["company_id"], "adjustment", "ADJ")
+     txn_type = "adjustment_plus" if request.adjustment_type == "increase" else "adjustment_minus"
+     txn = {
+diff --git a/backend/routers/site_lifecycle.py b/backend/routers/site_lifecycle.py
+new file mode 100644
+index 00000000..4baf65c8
+--- /dev/null
++++ b/backend/routers/site_lifecycle.py
+@@ -0,0 +1,125 @@
++"""
++Site Lifecycle V1 — Guard helper + status transition endpoint.
++Flag: FF_SITE_LIFECYCLE_V1 (default OFF).
++"""
++from fastapi import APIRouter, HTTPException, Depends, Query
++from pydantic import BaseModel
++from typing import Optional
++from datetime import datetime, timezone
++
++from deps import db
++from feature_flags import flag_enabled
++from deps import get_current_user, require_permission, create_audit_log
++
++router = APIRouter(prefix="/api/sites", tags=["site_lifecycle"])
++
++
++# ── Guard (ZERO extra queries — uses already-fetched site doc) ────────
++def guard_site_active(site: dict):
++    """
++    Call AFTER you already fetched the site doc.
++    If FF_SITE_LIFECYCLE_V1 is OFF → no-op.
++    If site.status is 'inactive' or 'archived' → raise 409.
++    """
++    if not flag_enabled("FF_SITE_LIFECYCLE_V1"):
++        return
++    status = site.get("status", "active")
++    if status == "inactive":
++        raise HTTPException(
++            status_code=409,
++            detail={
++                "code": "SITE_INACTIVE",
++                "message": f"Site '{site.get('name', '')}' is inactive. New transactions are blocked.",
++                "site_id": site.get("id"),
++                "site_status": "inactive",
++            },
++        )
++    if status == "archived":
++        raise HTTPException(
++            status_code=409,
++            detail={
++                "code": "SITE_ARCHIVED",
++                "message": f"Site '{site.get('name', '')}' is archived (read-only). No writes allowed.",
++                "site_id": site.get("id"),
++                "site_status": "archived",
++            },
++        )
++
++
++# ── Status transition endpoint ────────────────────────────────────────
++_VALID_TRANSITIONS = {
++    "active":   ["inactive"],
++    "inactive": ["active", "archived"],
++    "archived": ["inactive"],
++}
++
++
++class StatusChangeRequest(BaseModel):
++    new_status: str
++    reason: Optional[str] = None
++
++
++@router.put("/{site_id}/lifecycle")
++async def change_site_status(
++    site_id: str,
++    request: StatusChangeRequest,
++    user: dict = Depends(require_permission("master_site")),
++):
++    if not flag_enabled("FF_SITE_LIFECYCLE_V1"):
++        raise HTTPException(status_code=400, detail="FF_SITE_LIFECYCLE_V1 is DISABLED")
++
++    site = await db.sites.find_one(
++        {"id": site_id, "company_id": user["company_id"]}, {"_id": 0}
++    )
++    if not site:
++        raise HTTPException(status_code=404, detail="Site not found")
++
++    current = site.get("status", "active")
++    target = request.new_status
++
++    if target not in ("active", "inactive", "archived"):
++        raise HTTPException(status_code=400, detail=f"Invalid status: {target}")
++
++    allowed = _VALID_TRANSITIONS.get(current, [])
++    if target not in allowed:
++        raise HTTPException(
++            status_code=400,
++            detail=f"Cannot transition from '{current}' to '{target}'. Allowed: {allowed}",
++        )
++
++    # OFFICE invariant: cannot deactivate/archive the office site
++    if site.get("is_office") and target != "active":
++        raise HTTPException(
++            status_code=400,
++            detail="Cannot deactivate or archive the Office site.",
++        )
++
++    now = datetime.now(timezone.utc).isoformat()
++    update = {
++        "status": target,
++        "status_reason": request.reason or "",
++        "updated_by": user["id"],
++        "updated_at": now,
++    }
++    if target == "inactive":
++        update["inactivated_at"] = now
++    elif target == "archived":
++        update["archived_at"] = now
++    elif target == "active":
++        update["inactivated_at"] = None
++        update["archived_at"] = None
++
++    before = {**site}
++    await db.sites.update_one({"id": site_id}, {"$set": update})
++    after = {**site, **update}
++    await create_audit_log(
++        user["company_id"], "site", site_id, "status_change",
++        user["id"], user["name"], before, after,
++    )
++
++    return {
++        "message": f"Site status changed to '{target}'",
++        "site_id": site_id,
++        "previous_status": current,
++        "new_status": target,
++    }
+diff --git a/backend/routers/transactions.py b/backend/routers/transactions.py
+index cbee540c..833222d9 100644
+--- a/backend/routers/transactions.py
++++ b/backend/routers/transactions.py
+@@ -8,6 +8,7 @@ import uuid
+ from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
+ from feature_flags import flag_enabled
+ from materialization import on_bill_create, on_challan_create, on_payment_create, on_expense_create, on_receipt_create
++from routers.site_lifecycle import guard_site_active
+ 
+ router = APIRouter(prefix="/api", tags=["Transactions"])
+ 
+@@ -183,6 +184,7 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
+ async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     if not user.get("is_admin") and not user.get("is_owner"):
+         if user.get("assigned_site_ids") and request.site_id not in user["assigned_site_ids"]:
+             raise HTTPException(status_code=403, detail="You don't have access to this site")
+@@ -342,6 +344,7 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
+ async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not party: raise HTTPException(status_code=404, detail="Party not found")
+     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
+@@ -465,6 +468,7 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
+ async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not party: raise HTTPException(status_code=404, detail="Party not found")
+     if not request.is_cash and not request.bank_account_id: raise HTTPException(status_code=400, detail="Bank account is required for non-cash payment")
+@@ -513,6 +517,7 @@ async def get_expenses(site_id: Optional[str] = None, category: Optional[str] =
+ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     expense_no = await get_next_number(user["company_id"], "expense", "EXP")
+     expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+     await db.expenses.insert_one(expense)
+@@ -563,6 +568,7 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
+ async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(require_permission("receipt_create"))):
+     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+     if not site: raise HTTPException(status_code=404, detail="Site not found")
++    guard_site_active(site)
+     receipt_no = await get_next_number(user["company_id"], "receipt", "REC")
+     expected = request.expected_amount if request.expected_amount is not None else request.gross_amount
+     receipt = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "receipt_no": receipt_no, "receipt_date": request.receipt_date, "site_id": request.site_id, "project_id": site["project_id"], "ra_bill_no": request.ra_bill_no, "expected_amount": expected, "gross_amount": request.gross_amount, "tds_deduction": request.tds_deduction, "gst_deduction": request.gst_deduction, "retention_deduction": request.retention_deduction, "other_deduction": request.other_deduction, "net_amount": request.net_amount, "pending_amount": expected - request.net_amount, "payment_mode": request.payment_mode, "cheque_no": request.cheque_no, "bank_account_id": request.bank_account_id, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+diff --git a/backend/server.py b/backend/server.py
+index 2208bd8c..c83b9099 100644
+--- a/backend/server.py
++++ b/backend/server.py
+@@ -322,10 +322,20 @@ async def update_project(project_id: str, request: ProjectRequest, user: dict =
+ # ═══ SITE ROUTES ═══
+ 
+ @api_router.get("/sites")
+-async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, user: dict = Depends(get_current_user)):
++async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, include_inactive: bool = False, include_archived: bool = False, user: dict = Depends(get_current_user)):
++    from feature_flags import flag_enabled
+     query = {"company_id": user["company_id"]}
+     if project_id: query["project_id"] = project_id
+-    if status: query["status"] = status
++    if status:
++        query["status"] = status
++    elif flag_enabled("FF_SITE_LIFECYCLE_V1"):
++        # Default: show active. Optionally include inactive/archived.
++        allowed_statuses = ["active"]
++        if include_inactive:
++            allowed_statuses.append("inactive")
++        if include_archived:
++            allowed_statuses.append("archived")
++        query["status"] = {"$in": allowed_statuses}
+     sites = await db.sites.find(query, {"_id": 0}).to_list(500)
+     # Bulk prefetch projects (eliminates N+1)
+     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
+@@ -815,6 +825,8 @@ app.include_router(company_insights_router)
+ 
+ from routers.kpi_schema_backfill import router as kpi_schema_backfill_router
+ app.include_router(kpi_schema_backfill_router)
++from routers.site_lifecycle import router as site_lifecycle_router
++app.include_router(site_lifecycle_router)
+ 
+ 
+ # CORS
+diff --git a/frontend/src/pages/ProjectsSitesPage.js b/frontend/src/pages/ProjectsSitesPage.js
+index d9c66bea..f9993b58 100644
+--- a/frontend/src/pages/ProjectsSitesPage.js
++++ b/frontend/src/pages/ProjectsSitesPage.js
+@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
+ import { projectAPI, siteAPI } from '../services/api';
+ import { useAuth } from '../context/AuthContext';
+ import { useSite } from '../context/SiteContext';
+-import { Plus, Building2, MapPin, Edit, FolderOpen } from 'lucide-react';
++import { Plus, Building2, MapPin, Edit, FolderOpen, ShieldCheck, ShieldOff, Archive } from 'lucide-react';
+ import { Button } from '../components/ui/button';
+ import { Input } from '../components/ui/input';
+ import { Label } from '../components/ui/label';
+@@ -42,6 +42,7 @@ const ProjectsSitesPage = () => {
+   const [siteForm, setSiteForm] = useState({
+     project_id: '', name: '', code: '', address: '', is_office: false
+   });
++  const [lifecycleLoading, setLifecycleLoading] = useState(false);
+ 
+   useEffect(() => {
+     loadData();
+@@ -52,7 +53,7 @@ const ProjectsSitesPage = () => {
+     try {
+       const [projectsRes, sitesRes] = await Promise.all([
+         projectAPI.getProjects(),
+-        siteAPI.getSites()
++        siteAPI.getSites({ include_inactive: true, include_archived: true })
+       ]);
+       setProjects(projectsRes.data.projects || []);
+       setSites(sitesRes.data.sites || []);
+@@ -135,6 +136,28 @@ const ProjectsSitesPage = () => {
+     setSiteForm({ project_id: '', name: '', code: '', address: '', is_office: false });
+   };
+ 
++  const handleLifecycleChange = async (newStatus) => {
++    if (!editSite) return;
++    setLifecycleLoading(true);
++    try {
++      const API = (await import('../services/api')).default;
++      await API.put(`/api/sites/${editSite.id}/lifecycle`, {
++        new_status: newStatus,
++        reason: `Status changed to ${newStatus} via UI`,
++      });
++      toast.success(`Site status changed to ${newStatus}`);
++      setShowSiteDialog(false);
++      resetSiteForm();
++      loadData();
++      refreshSites();
++    } catch (error) {
++      const detail = error.response?.data?.detail;
++      toast.error(typeof detail === 'string' ? detail : detail?.message || 'Failed to change status');
++    } finally {
++      setLifecycleLoading(false);
++    }
++  };
++
+   const getSitesByProject = (projectId) => {
+     return sites.filter(s => s.project_id === projectId);
+   };
+@@ -215,26 +238,39 @@ const ProjectsSitesPage = () => {
+               <div className="mt-4 pt-4 border-t border-slate-100">
+                 <h3 className="text-sm font-semibold text-slate-600 mb-3">Sites ({getSitesByProject(project.id).length})</h3>
+                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
+-                  {getSitesByProject(project.id).map(site => (
++                  {getSitesByProject(project.id).map(site => {
++                    const status = site.status || 'active';
++                    const badgeStyles = {
++                      active: 'bg-emerald-100 text-emerald-700',
++                      inactive: 'bg-amber-100 text-amber-700',
++                      archived: 'bg-slate-200 text-slate-500',
++                    };
++                    return (
+                     <div 
+                       key={site.id}
+-                      className={`p-3 rounded-xl flex items-center justify-between ${site.is_office ? 'bg-pink-50 border border-pink-200' : 'bg-slate-50'}`}
++                      className={`p-3 rounded-xl flex items-center justify-between ${site.is_office ? 'bg-pink-50 border border-pink-200' : status === 'archived' ? 'bg-slate-50 opacity-60' : status === 'inactive' ? 'bg-amber-50/50 border border-amber-200' : 'bg-slate-50'}`}
+                       data-testid={`site-${site.id}`}
+                     >
+-                      <div className="flex items-center gap-2">
+-                        <MapPin className={`w-4 h-4 ${site.is_office ? 'text-pink-500' : 'text-sky-500'}`} />
+-                        <span className="font-medium text-slate-800">{site.name}</span>
++                      <div className="flex items-center gap-2 min-w-0">
++                        <MapPin className={`w-4 h-4 flex-shrink-0 ${site.is_office ? 'text-pink-500' : status === 'inactive' ? 'text-amber-500' : status === 'archived' ? 'text-slate-400' : 'text-sky-500'}`} />
++                        <span className={`font-medium truncate ${status === 'archived' ? 'text-slate-400' : 'text-slate-800'}`}>{site.name}</span>
+                         {site.is_office && (
+-                          <span className="text-xs bg-pink-200 text-pink-700 px-2 py-0.5 rounded">Office</span>
++                          <span className="text-xs bg-pink-200 text-pink-700 px-2 py-0.5 rounded flex-shrink-0">Office</span>
++                        )}
++                        {status !== 'active' && (
++                          <span className={`text-xs px-2 py-0.5 rounded flex-shrink-0 ${badgeStyles[status]}`} data-testid={`site-status-${site.id}`}>
++                            {status === 'inactive' ? 'Inactive' : 'Archived'}
++                          </span>
+                         )}
+                       </div>
+                       {hasPermission('master_site') && (
+-                        <Button size="sm" variant="ghost" onClick={() => openEditSite(site)}>
++                        <Button size="sm" variant="ghost" onClick={() => openEditSite(site)} data-testid={`edit-site-${site.id}`}>
+                           <Edit className="w-3 h-3" />
+                         </Button>
+                       )}
+                     </div>
+-                  ))}
++                    );
++                  })}
+                 </div>
+               </div>
+             </div>
+@@ -370,11 +406,68 @@ const ProjectsSitesPage = () => {
+                 onCheckedChange={(v) => setSiteForm({ ...siteForm, is_office: v })}
+               />
+             </div>
+-            <DialogFooter>
+-              <Button type="button" variant="outline" onClick={() => setShowSiteDialog(false)}>Cancel</Button>
+-              <Button type="submit" className="btn-glossy-secondary" data-testid="save-site-btn">
+-                {editSite ? 'Update' : 'Create'}
+-              </Button>
++            <DialogFooter className="flex-col gap-2 sm:flex-col">
++              {editSite && !editSite.is_office && (
++                <div className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200" data-testid="site-lifecycle-controls">
++                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Site Lifecycle</p>
++                  <div className="flex items-center gap-2">
++                    {(editSite.status || 'active') === 'active' && (
++                      <Button
++                        type="button" size="sm" variant="outline"
++                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
++                        onClick={() => handleLifecycleChange('inactive')}
++                        disabled={lifecycleLoading}
++                        data-testid="site-deactivate-btn"
++                      >
++                        <ShieldOff className="w-3.5 h-3.5 mr-1.5" />
++                        Deactivate
++                      </Button>
++                    )}
++                    {(editSite.status || 'active') === 'inactive' && (
++                      <>
++                        <Button
++                          type="button" size="sm" variant="outline"
++                          className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
++                          onClick={() => handleLifecycleChange('active')}
++                          disabled={lifecycleLoading}
++                          data-testid="site-reactivate-btn"
++                        >
++                          <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
++                          Reactivate
++                        </Button>
++                        <Button
++                          type="button" size="sm" variant="outline"
++                          className="border-slate-300 text-slate-500 hover:bg-slate-100"
++                          onClick={() => handleLifecycleChange('archived')}
++                          disabled={lifecycleLoading}
++                          data-testid="site-archive-btn"
++                        >
++                          <Archive className="w-3.5 h-3.5 mr-1.5" />
++                          Archive
++                        </Button>
++                      </>
++                    )}
++                    {editSite.status === 'archived' && (
++                      <Button
++                        type="button" size="sm" variant="outline"
++                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
++                        onClick={() => handleLifecycleChange('inactive')}
++                        disabled={lifecycleLoading}
++                        data-testid="site-unarchive-btn"
++                      >
++                        <ShieldOff className="w-3.5 h-3.5 mr-1.5" />
++                        Unarchive
++                      </Button>
++                    )}
++                  </div>
++                </div>
++              )}
++              <div className="flex w-full gap-2 justify-end">
++                <Button type="button" variant="outline" onClick={() => setShowSiteDialog(false)}>Cancel</Button>
++                <Button type="submit" className="btn-glossy-secondary" data-testid="save-site-btn">
++                  {editSite ? 'Update' : 'Create'}
++                </Button>
++              </div>
+             </DialogFooter>
+           </form>
+         </DialogContent>
+diff --git a/frontend/src/services/api.js b/frontend/src/services/api.js
+index 49d613d1..49a40d80 100644
+--- a/frontend/src/services/api.js
++++ b/frontend/src/services/api.js
+@@ -63,7 +63,7 @@ export const projectAPI = {
+ 
+ // Site API
+ export const siteAPI = {
+-  getSites: (projectId) => api.get(`${API}/sites`, { params: { project_id: projectId } }),
++  getSites: (params) => api.get(`${API}/sites`, { params: params || {} }),
+   createSite: (data) => api.post(`${API}/sites`, data),
+   updateSite: (id, data) => api.put(`${API}/sites/${id}`, data),
+ };
