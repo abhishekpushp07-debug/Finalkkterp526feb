@@ -640,7 +640,87 @@ async def _section_expense_analysis_legacy(cid: str, f: dict) -> tuple:
 
 
 async def _section_stock_overview(cid: str, f: dict) -> tuple:
-    """Stock summary from inventory."""
+    """Stock summary from inventory.
+    FF_REPORT_SECTIONS_V1 ON: P0-locked (inventory_stock, converted challan exclusion, source enum).
+    FF_REPORT_SECTIONS_V1 OFF: Legacy behavior.
+    """
+    from feature_flags import flag_enabled
+    if not flag_enabled("FF_REPORT_SECTIONS_V1"):
+        return await _section_stock_overview_legacy(cid, f)
+
+    match = {"company_id": cid}
+    if f.get("site_id"):
+        match["site_id"] = f["site_id"]
+    dbq = 1
+
+    if f.get("site_id"):
+        inv_pipe = [
+            {"$match": match},
+            {"$sort": {"quantity": -1}},
+            {"$limit": 50},
+            {"$project": {"_id": 0, "item_name": 1, "quantity": 1, "unit": 1}},
+        ]
+    else:
+        inv_pipe = [
+            {"$match": match},
+            {"$group": {
+                "_id": "$item_id",
+                "qty": {"$sum": "$quantity"},
+                "item_name": {"$first": "$item_name"},
+                "unit": {"$first": "$unit"},
+            }},
+            {"$sort": {"qty": -1}},
+            {"$limit": 50},
+        ]
+
+    inv_rows = await db.inventory_stock.aggregate(inv_pipe).to_list(50)
+
+    if inv_rows:
+        rows = []
+        for r in inv_rows:
+            if f.get("site_id"):
+                name, qty, unit = r.get("item_name", ""), r.get("quantity", 0), r.get("unit", "")
+            else:
+                name, qty, unit = r.get("item_name", ""), r.get("qty", 0), r.get("unit", "")
+            rows.append({
+                "stock_item_name": name or "Unknown",
+                "stock_qty": round(float(qty or 0), 2),
+                "stock_unit": unit or "",
+                "stock_source": "inventory_stock",
+            })
+        rows.sort(key=lambda x: (-x["stock_qty"], x["stock_item_name"]))
+        return {"rows": rows}, dbq
+
+    # Fallback: challans-derived (only unbilled — excl converted)
+    ch_match = {**match, "status": {"$ne": "converted"}}
+    ch_pipe = [
+        {"$match": ch_match},
+        {"$unwind": "$line_items"},
+        {"$group": {
+            "_id": "$line_items.item_id",
+            "qty": {"$sum": "$line_items.quantity"},
+            "unit": {"$first": "$line_items.unit"},
+            "name": {"$first": "$line_items.item_name"},
+        }},
+        {"$sort": {"qty": -1}},
+        {"$limit": 50},
+    ]
+    ch_rows = await db.challans.aggregate(ch_pipe).to_list(50)
+    dbq += 1
+
+    rows = []
+    for r in ch_rows:
+        rows.append({
+            "stock_item_name": r.get("name") or "Unknown",
+            "stock_qty": round(float(r.get("qty", 0)), 2),
+            "stock_unit": r.get("unit") or "",
+            "stock_source": "challans_derived",
+        })
+    return {"rows": rows}, dbq
+
+
+async def _section_stock_overview_legacy(cid: str, f: dict) -> tuple:
+    """Legacy stock overview (pre-P0-lock)."""
     match = {"company_id": cid}
     if f.get("site_id"):
         match["site_id"] = f["site_id"]
@@ -653,7 +733,6 @@ async def _section_stock_overview(cid: str, f: dict) -> tuple:
     except Exception:
         stocks = []
 
-    # Challan-derived stock if stock_status is empty
     if not stocks:
         ch_match = {**match, "challan_date": {"$gte": f["from"], "$lte": f["to"]}}
         pipe = [
