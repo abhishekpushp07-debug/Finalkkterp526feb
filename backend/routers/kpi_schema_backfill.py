@@ -7,8 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from datetime import datetime, timezone
 import time
 
-from deps import require_permission
-from database import db
+from deps import require_permission, db
 from feature_flags import flag_enabled
 
 router = APIRouter(prefix="/admin/kpi-schema-backfill", tags=["admin"])
