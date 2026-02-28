@@ -11,24 +11,29 @@ Build a "World-Best" ERP with Instagram-grade performance. Multi-stage refactori
 | FE-I1.1 to I3.3 | Frontend UI + Modal (3 stages) | DELIVERED |
 | S-KPI1 | Schema Spec for 4 Pending KPIs (docs only) | DELIVERED |
 | S-KPI2 | Write-path: retention_amount + security_deposit_amount + due_date auto-fill | DELIVERED |
-| **S-KPI3** | **Backfill existing docs for new KPI schema fields** | **DELIVERED** |
+| S-KPI3 | Backfill existing docs for new KPI schema fields | DELIVERED |
+| **S-KPI4** | **KPI Compute Logic: 4 schema KPIs enabled (retention, deposit, overdue)** | **DELIVERED** |
 
-## S-KPI3 Summary (2026-02-28)
-- Admin endpoint: `POST /api/admin/kpi-schema-backfill/run` (flag-gated, tenant-scoped)
-- Flag: `FF_KPI_SCHEMA_BACKFILL_V1` (default OFF)
-- Backfills: `due_date` (from bill_date), `retention_amount` (0.0), `security_deposit_amount` (0.0)
-- Tested on Company 0001 (0 missing, seed pre-populated) and Company 5524 (4 fields updated)
-- All 7 acceptance gates PASS: dry-run, apply, idempotency, tenant isolation, flag governance
-- Proofs: `/app/memory/kpi_schema/proofs/S_KPI3_*.json`
+## S-KPI4 Summary (2026-02-28)
+- New flag: `FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1` (default OFF)
+- 4 KPIs now compute real values when flag ON:
+  - #31 retention_money = SUM(bills.retention_amount), excl site_transfer_bill
+  - #34 security_deposit = SUM(parties.security_deposit_amount)
+  - #35 overdue_bills_count = COUNT overdue bills (due_date < as_of, outstanding > 0)
+  - #37 overdue_amount = SUM outstanding on overdue bills (shared $facet with #35)
+- 3 new DB queries added (total 37 with all sections, under 50 budget)
+- All 7 acceptance gates PASS
+- Proofs: `/app/memory/company_insights/proofs/S_KPI4_*.{txt,json}`
 
 ## Flag Governance
-- All 8 insight flags: DISABLED
-- All 3 S-KPI2 flags: DISABLED (default OFF)
-- S-KPI3 flag (FF_KPI_SCHEMA_BACKFILL_V1): DISABLED (reset after testing)
+- All 8 insight section flags: DISABLED
+- All 3 S-KPI2 write-path flags: DISABLED
+- S-KPI3 backfill flag: DISABLED
+- S-KPI4 schema KPIs flag: DISABLED
 
 ## Next Tasks
-- S-KPI4: KPI Compute Logic Update for 4 pending KPIs (retention_money, security_deposit, overdue_bills_count, overdue_invoices_value)
-- LAST: CEO Performance Dashboard
+- Awaiting user's next MASTER PROMPT
+- LAST: CEO Performance Dashboard (P1)
 
 ## Known Issues
 - None.
