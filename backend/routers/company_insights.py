@@ -1283,8 +1283,12 @@ async def _build_adhoc_kpis(company_id, company_totals, from_date, to_date, sche
         interest_accrued = None
 
     # ── KPI #37: overdue_amount ───────────────────────────────────────────
-    # Schema pending: bills lack paid_amount and due_date fields.
+    # S-KPI4: use shared $facet result from _build_adhoc_summary (#35)
     overdue_amount = None
+    overdue_amt_meta = {"source": "schema_pending", "db_queries": 0, "note": "bills lack paid_amount and due_date fields"}
+    if flag_enabled("FF_DASH_INSIGHTS_V1_SCHEMA_KPIS_V1") and "overdue_amount" in _shared:
+        overdue_amount = _shared["overdue_amount"]
+        overdue_amt_meta = {"source": "bills_overdue_facet", "db_queries": 0, "note": "shared with #35"}
 
     # ── KPI #38: cash_burn_rate (derived from Part-B) ─────────────────────
     total_expenditure = round(company_totals.get("total_expense", 0), 2) if company_totals else None
