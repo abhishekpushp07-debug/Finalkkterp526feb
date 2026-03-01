@@ -524,7 +524,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
                   const gt_p = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
                   d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportExcel(d, 'supplier_aggregate');
+                  exportExcel(d, 'concurrent_supplier_report');
                 }}
               />
 
@@ -970,7 +970,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                   const gt_p = siteGroups.reduce((a,s) => a + s.subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
                   d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportExcel(d, 'concurrent_supplier');
+                  exportExcel(d, 'concurrent_site_report');
                 }}
               />
 
