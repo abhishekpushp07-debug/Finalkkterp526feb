@@ -11,11 +11,12 @@ Build an ERP application following ultra-detailed, proof-only "MASTER PROMPTS" u
 
 ## Completed Features
 
-### Company Insights Dashboard (Feb 2026) — LIVE (Full Rollout)
-- 41 KPIs across 3 tabs (Financial, Operational, Ad-Hoc)
-- All 9 flags ENABLED — real data live
-- S-KPI3 backfill, S-KPI4 compute logic, S-KPI5 regression — all PASS
-- Dashboard button added for easy access
+### Company Insights Dashboard (Feb-Mar 2026) — LIVE (Real Part A KPIs)
+- 38 KPIs from `detailed-analysis` endpoint (user's custom formulas)
+- 3 tabs: Revenue & Cost (15), Profit & Dues (11), Finance & Reports (12)
+- Metallic + abstract card design, LIVE data, modal with formula/breakdown
+- Previously had 41 generic KPIs, now replaced with real Part A KPIs
+- Dashboard card shows company name + "38 KPIs · Live Data"
 
 ### Site Lifecycle V1 — Stage 1 (Feb 2026) — AWAITING USER PASS
 - `active`/`inactive`/`archived` status with flag-gated write-blocking
