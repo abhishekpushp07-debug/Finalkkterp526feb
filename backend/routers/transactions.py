@@ -357,6 +357,13 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
+    # FIX E001, E002: Server-side grand_total validation
+    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1"):
+        computed_subtotal = sum(line.quantity * line.rate for line in request.line_items)
+        computed_grand = computed_subtotal - (request.discount_amount or 0) + (request.transport_charge or 0) + (request.labour_charge or 0) + (request.other_charge or 0) + (request.gst_amount or 0)
+        submitted_grand = request.grand_total or request.total_amount
+        if abs(computed_grand - submitted_grand) > 1.0:
+            raise HTTPException(400, f"Grand total mismatch: computed={round(computed_grand,2)}, submitted={round(submitted_grand,2)}. Tolerance=1.0")
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
