@@ -145,6 +145,8 @@ async def create_unit(request: UnitRequest, user: dict = Depends(require_permiss
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     await db.units.insert_one(unit)
+    # FIX I010: Audit trail for unit creation
+    await create_audit_log(user["company_id"], "unit", unit["id"], "create", user["id"], user["name"], after_data=unit)
     return {"message": "Unit created", "unit": {k: v for k, v in unit.items() if k != "_id"}}
 
 @router.put("/units/{unit_id}")
