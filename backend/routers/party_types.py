@@ -151,6 +151,11 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
         # FIX A013: Prevent deactivating system party types
         if existing.get("is_system") and not req.is_active:
             raise HTTPException(400, "Cannot deactivate system party type")
+        # FIX C005: Warn about existing parties when deactivating
+        if not req.is_active:
+            party_count = await db.parties.count_documents({"company_id": cid, "party_type": existing.get("code")})
+            if party_count > 0:
+                updates["_deactivation_warning"] = f"{party_count} parties exist with this type"
         updates["is_active"] = req.is_active
 
     await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": updates})
