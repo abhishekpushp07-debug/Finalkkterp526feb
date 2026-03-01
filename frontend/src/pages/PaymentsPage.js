@@ -94,7 +94,10 @@ const PaymentsPage = () => {
     !!(filters.from_date || filters.to_date),
   ].filter(Boolean).length;
 
+  // FIX CM-C002: Dynamic payment type labels from API
+  const { getLabel: getPayLabel } = usePaymentTypes();
   const typeLabels = { supplier_payment: 'Supplier', subcontractor_payment: 'Subcon', labour_payment: 'Labour', staff_salary: 'Salary', staff_advance: 'Advance', interest_payment: 'Interest', loan_repayment: 'Loan' };
+  const getTypeLabel = (code) => typeLabels[code] || getPayLabel(code);
 
   const handleCSV = () => {
     if (!payments.length) return;
