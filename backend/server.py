@@ -1130,6 +1130,22 @@ async def _ensure_master_indexes():
             "expense_categories": [
                 IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_expcats_cid_status"),
             ],
+            # FIX H007: Units index (missing)
+            "units": [
+                IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_units_cid_status"),
+                IndexModel([("company_id", ASCENDING), ("unit_type", ASCENDING)], name="ix_units_cid_type"),
+            ],
+            # FIX H008: Additional master collection indexes
+            "equipment": [
+                IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_equipment_cid_status"),
+            ],
+            "item_categories": [
+                IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_itemcats_cid_status"),
+                IndexModel([("company_id", ASCENDING), ("parent_id", ASCENDING)], name="ix_itemcats_cid_parent"),
+            ],
+            "site_party_mappings": [
+                IndexModel([("company_id", ASCENDING), ("site_id", ASCENDING)], name="ix_spm_cid_site"),
+            ],
         }
         for coll_name, indexes in idx_specs.items():
             for idx in indexes:
