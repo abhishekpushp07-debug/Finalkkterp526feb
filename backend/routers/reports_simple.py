@@ -78,8 +78,9 @@ async def a1_supplier_due_summary(
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
 
-    # Get all supplier parties
-    party_q = {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"}
+    # FIX D008: Dynamic party types instead of hardcoded
+    payable_types = await get_payable_party_types(cid)
+    party_q = {"company_id": cid, "party_type": {"$in": payable_types}, "status": "active"}
     if suppliers:
         party_q["id"] = {"$in": suppliers}
     all_parties = await db.parties.find(party_q, {"_id": 0}).to_list(5000)
