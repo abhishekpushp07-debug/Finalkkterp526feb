@@ -114,7 +114,7 @@
 
 | module_slug | 300Q Created | PASS | FAIL | UNKNOWN | Completion | Approved |
 |-------------|-------------|------|------|---------|------------|----------|
-| `core_masters` | **300/300** | **84** | **137** | **74** | **100%** | PENDING USER APPROVAL |
+| `core_masters` | **300/300** | **84** | **137** | **74** | **100%** | GATE PACKET SUBMITTED — AWAITING USER APPROVAL |
 | `bills` | 0/300 | - | - | - | 0% | NO |
 | `payments` | 0/300 | - | - | - | 0% | NO |
 | `ledger` | 0/300 | - | - | - | 0% | NO |
@@ -144,5 +144,8 @@
 |----------|------|--------|
 | Module Registry + Audit Master | `/app/memory/ERP_AUDIT_MASTER.md` | CREATED |
 | Canonical Source Matrix | `/app/memory/erp_audit/CANONICAL_SOURCE_MATRIX.md` | CREATED |
-| Failures Register | `/app/memory/erp_audit/FAILURES_REGISTER.md` | SKELETON |
-| Module Test Banks | `/app/memory/erp_audit/modules/<module_slug>/TESTBANK_300.md` | PENDING |
+| Failures Register | `/app/memory/erp_audit/FAILURES_REGISTER.md` | POPULATED (core_masters) |
+| core_masters TESTBANK_300 | `/app/memory/erp_audit/modules/core_masters/TESTBANK_300.md` | COMPLETE |
+| core_masters ACCEPTANCE_PACKET | `/app/memory/erp_audit/modules/core_masters/ACCEPTANCE_PACKET.md` | COMPLETE |
+| core_masters MANIFEST | `/app/memory/erp_audit/modules/core_masters/TESTBANK_MANIFEST.json` | COMPLETE |
+| Module Test Banks (remaining) | `/app/memory/erp_audit/modules/<module_slug>/TESTBANK_300.md` | PENDING |

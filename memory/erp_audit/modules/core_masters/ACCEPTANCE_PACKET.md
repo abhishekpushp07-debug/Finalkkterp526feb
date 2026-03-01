@@ -161,7 +161,7 @@ Core Masters is a CRUD module — it does not produce computed financial totals 
 | File | SHA256 |
 |------|--------|
 | TESTBANK_300.md | `ac47432d24044285d551411fbcc366f5df43f6214eae3e2a2fefcb2f18521fb0` |
-| ACCEPTANCE_PACKET.md | *(computed after generation)* |
+| ACCEPTANCE_PACKET.md | `87890857680709e8555fd02012b632ca8409512c147ce49b091c983852a93da5` |
 
 ---
 
