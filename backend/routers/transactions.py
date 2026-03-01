@@ -264,8 +264,17 @@ async def convert_challan_to_bill(challan_id: str, user: dict = Depends(require_
         bl = {"item_id": line.get("item_id"), "item_name": line["item_name"], "unit": line.get("unit", "nos"), "quantity": line.get("quantity", 0), "rate": line.get("rate", 0), "amount": line.get("amount", 0), "tax_percent": 0, "tax_amount": 0, "total_amount": line.get("amount", 0), "wp_stage_id": line.get("wp_stage_id")}
         bill_lines.append(bl)
         subtotal += bl["amount"]
-    bill_type_map = {"supplier": "supplier_bill", "subcontractor": "subcontractor_bill", "labour_contractor": "labour_bill"}
-    bill_type = bill_type_map.get(challan.get("party_type", "supplier"), "supplier_bill")
+    # FIX D006: Dynamic bill_type mapping instead of hardcoded map
+    party_type = challan.get("party_type", "supplier")
+    bill_type_doc = await db.bill_types.find_one(
+        {"company_id": user["company_id"], "party_type_code": party_type, "is_active": True},
+        {"_id": 0, "code": 1}
+    )
+    if bill_type_doc:
+        bill_type = bill_type_doc["code"]
+    else:
+        # Fallback to convention: {party_type}_bill
+        bill_type = f"{party_type}_bill"
     # If challan was already checked, auto-check the bill
     bill_checked_status = "unchecked"
     bill_extra = {}
