@@ -177,6 +177,15 @@ const CARD_METAL = {
     chipBg: 'linear-gradient(135deg, #b8c0c8, #e0e5ea 40%, #b8c0c8 70%, #8a9098)',
     chipRim: 'rgba(50,55,60,0.3)', shadow: '120,128,136', border: '1px solid rgba(255,255,255,0.30)',
   },
+  peach: {
+    base: '#d8a090',
+    bg: `linear-gradient(175deg, rgba(255,255,255,0.25) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.18) 100%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.08) 2px, rgba(255,255,255,0) 4px),
+      linear-gradient(160deg, #f0c8b8 0%, #d8a090 25%, #b87868 50%, #d8a090 75%, #f0d8c8 100%)`,
+    text: '#301810', textShadow: '0 1px 1px rgba(240,190,170,0.4)', badgeBg: 'rgba(48,24,16,0.12)', badgeText: '#5a2818',
+    chipBg: 'linear-gradient(135deg, #d8a090, #f0c8b8 40%, #d8a090 70%, #b87868)',
+    chipRim: 'rgba(100,50,30,0.25)', shadow: '200,140,120', border: '1px solid rgba(255,255,255,0.35)',
+  },
   chrome_blue: {
     base: '#1a3060',
     bg: `linear-gradient(175deg, rgba(255,255,255,0.12) 0%, transparent 30%, rgba(255,255,255,0.04) 50%, transparent 70%, rgba(255,255,255,0.08) 100%),
