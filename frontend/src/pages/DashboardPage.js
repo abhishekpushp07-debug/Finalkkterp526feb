@@ -98,7 +98,7 @@ const DashboardPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const showInsights = searchParams.get('insights') === '1';
-  const { user, hasPermission } = useAuth();
+  const { user, hasPermission, company } = useAuth();
   const { sites } = useSite();
   const [stats, setStats] = useState(null);
   const [activities, setActivities] = useState([]);
