@@ -1605,7 +1605,7 @@ async def company_detailed_analysis(
         # Payments — NON-SUPPLIER ONLY
         # Supplier payments settle supplier bills (already in Bill Value) — not double-counted
         spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt},
-               "party_type": {"$ne": "supplier"}}
+               "party_type": {"$nin": _payable_types}}
         site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(5000)
         s_payments = round(sum(p.get("amount", 0) for p in site_pays), 2)
 
@@ -2055,7 +2055,7 @@ async def company_detailed_analysis(
             [{"title": "Recent Material Rates", "rows": [{"label": f"{m['item_name']} ({m['unit']}) — {m['site_name']} [{m['date']}]", "value": m["rate"]} for m in material_rates]}])}); n += 1
 
     # KPI #34 — Supplier Aggregate Report
-    sup_count = await db.parties.count_documents({"company_id": cid, "party_type": "supplier", "status": "active"})
+    sup_count = await db.parties.count_documents({"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"})
     kpis.append({"no": n, "group": "Suppliers", "label": f"Concurrent Supplier Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
         "details": detail("Site-wise Bills vs Payments per supplier — click to view full report",
             "Bills + Payments modules (party_type = supplier)", "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
@@ -2068,8 +2068,8 @@ async def company_detailed_analysis(
             ]}])}); n += 1
 
     # KPI #35 — Individual Aggregate (all party types EXCEPT supplier + salary staff)
-    all_party_count = await db.parties.count_documents({"company_id": cid, "status": "active", "party_type": {"$ne": "supplier"}})
-    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active", "party_type": {"$ne": "supplier"}})
+    all_party_count = await db.parties.count_documents({"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}})
+    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}})
     sal_staff_count = await db.salary_staff.count_documents({"company_id": cid})
     kpis.append({"no": n, "group": "Parties", "label": f"Concurrent Party (Except Suppliers) ({all_party_count} parties + {sal_staff_count} staff)", "value": all_party_count + sal_staff_count, "type": "number", "drilldown_type": "party_individual_aggregate",
         "details": detail("Party Type → Individual → Site-wise Bills vs Payments (excludes suppliers; includes salary staff)",
