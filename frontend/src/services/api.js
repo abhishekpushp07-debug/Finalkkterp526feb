@@ -240,6 +240,7 @@ export const inventoryAPI = {
 // Audit API
 export const auditAPI = {
   getLogs: (params) => api.get(`${API}/audit-logs`, { params }),
+  list: (params) => api.get(`${API}/audit-logs`, { params }),
 };
 
 // Dashboard API
