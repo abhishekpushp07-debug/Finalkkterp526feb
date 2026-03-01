@@ -749,6 +749,58 @@ export const PartyAggModal = ({ onClose, period }) => {
                 </div>
               )}
             </div>
+
+            {/* Individual dropdown (dependent on party type) */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setIndDropOpen(!indDropOpen);setTypeDropOpen(false);setSiteDropOpen(false);setIndShowCount(4);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selInds.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {indLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {indDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:200,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelInds([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selInds.length===0?'#f5f3ff':'#fff'}}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selInds.length===0?COLOR:'#cbd5e1'}`,background:selInds.length===0?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>{selInds.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                    <span style={{fontSize:11,fontWeight:700,color:COLOR}}>All Individuals</span>
+                  </div>
+                  {availableInds.slice(0, indShowCount).map(ind=>{const sel=selInds.includes(ind.id);return(
+                    <div key={ind.id} onClick={()=>toggleInd(ind.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f5f3ff':'#fff'}}>
+                      <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?COLOR:'#cbd5e1'}`,background:sel?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                      <span style={{fontSize:10,fontWeight:600,color:'#374151'}}>{ind.name}</span>
+                    </div>
+                  );})}
+                  {availableInds.length > indShowCount && (
+                    <div onClick={()=>setIndShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#6366f1'}}>Load More ({availableInds.length - indShowCount} remaining)</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Site dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setSiteDropOpen(!siteDropOpen);setTypeDropOpen(false);setIndDropOpen(false);setSiteShowCount(4);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSites.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {siteLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {siteDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:180,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelSites([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selSites.length===0?'#f5f3ff':'#fff'}}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selSites.length===0?COLOR:'#cbd5e1'}`,background:selSites.length===0?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>{selSites.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                    <span style={{fontSize:11,fontWeight:700,color:COLOR}}>All Sites</span>
+                  </div>
+                  {allSitesList.slice(0, siteShowCount).map(s=>{const sel=selSites.includes(s.id);return(
+                    <div key={s.id} onClick={()=>toggleSite(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f5f3ff':'#fff'}}>
+                      <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?COLOR:'#cbd5e1'}`,background:sel?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                      <span style={{fontSize:10,fontWeight:600,color:'#374151'}}>{s.name}</span>
+                    </div>
+                  );})}
+                  {allSitesList.length > siteShowCount && (
+                    <div onClick={()=>setSiteShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#6366f1'}}>Load More ({allSitesList.length - siteShowCount} remaining)</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
           <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'8px auto 0'}}/>
         </div>
