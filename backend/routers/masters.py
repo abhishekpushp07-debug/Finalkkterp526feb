@@ -662,6 +662,22 @@ async def get_equipment(
 @router.post("/equipment")
 async def create_equipment(request: EquipmentRequest, user: dict = Depends(require_permission("master_item"))):
     """Create equipment"""
+    from feature_flags import flag_enabled
+    # FIX A023: Validate owner_party_id if provided
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.owner_party_id:
+        party = await db.parties.find_one({"id": request.owner_party_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+        if not party:
+            raise HTTPException(400, f"Owner party not found: '{request.owner_party_id}'")
+    # FIX A024: Validate current_site_id if provided
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.current_site_id:
+        site = await db.sites.find_one({"id": request.current_site_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+        if not site:
+            raise HTTPException(400, f"Current site not found: '{request.current_site_id}'")
+    # FIX E014: Validate rates are non-negative
+    if request.hourly_rate and request.hourly_rate < 0:
+        raise HTTPException(400, "hourly_rate cannot be negative")
+    if request.daily_rate and request.daily_rate < 0:
+        raise HTTPException(400, "daily_rate cannot be negative")
     equipment = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
