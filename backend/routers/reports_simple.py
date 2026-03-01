@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 import asyncio
 
-from deps import db, get_current_user
+from deps import db, get_current_user, get_payable_party_types, get_labour_party_types
 from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 
