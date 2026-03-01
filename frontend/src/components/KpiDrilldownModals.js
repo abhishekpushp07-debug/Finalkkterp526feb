@@ -660,7 +660,6 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
       const suppliers = (data?.suppliers || [])
         .filter(sup => {
           if (selSuppliers.length > 0 && !selSuppliers.includes(sup.supplier_id)) return false;
-          if (search && !sup.supplier_name.toLowerCase().includes(search.toLowerCase())) return false;
           return (sup.site_breakdown || []).some(sb => sb.site_id === site.id);
         })
         .map(sup => {
