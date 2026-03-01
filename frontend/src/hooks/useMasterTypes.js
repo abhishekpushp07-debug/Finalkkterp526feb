@@ -119,7 +119,7 @@ export function usePaymentTypes() {
 
   useEffect(() => {
     if (_paymentTypesCache) return;
-    api.get(`${BACKEND_URL}/api/payment-types`)
+    paymentTypeAPI.list()
       .then(r => {
         const types = (r.data?.payment_types || []).map(pt => ({
           code: pt.code, label: pt.label || pt.name || pt.code,
