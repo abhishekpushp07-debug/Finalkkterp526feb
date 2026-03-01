@@ -19,7 +19,7 @@
 
 ---
 
-# STAGE 0: MODULE REGISTRY (Auto-Discovered from Code)
+# STAGE 0: MODULE REGISTRY (Auto-Discovered from Code) — COMPLETE
 
 ## Discovery Sources
 - Backend routers: 53 files under `/app/backend/routers/`
@@ -145,10 +145,21 @@
 
 | Artifact | Path | Status |
 |----------|------|--------|
-| Module Registry + Audit Master | `/app/memory/ERP_AUDIT_MASTER.md` | CREATED |
-| Canonical Source Matrix | `/app/memory/erp_audit/CANONICAL_SOURCE_MATRIX.md` | CREATED |
-| Failures Register | `/app/memory/erp_audit/FAILURES_REGISTER.md` | POPULATED (core_masters) |
+| Module Registry + Audit Master | `/app/memory/ERP_AUDIT_MASTER.md` | COMPLETE |
+| Canonical Source Matrix | `/app/memory/erp_audit/CANONICAL_SOURCE_MATRIX.md` | COMPLETE (40+ entries, 7 SPLIT, 2 MISSING) |
+| Failures Register | `/app/memory/erp_audit/FAILURES_REGISTER.md` | COMPLETE — 220 FAILs with fix specs |
 | core_masters TESTBANK_300 | `/app/memory/erp_audit/modules/core_masters/TESTBANK_300.md` | COMPLETE |
 | core_masters ACCEPTANCE_PACKET | `/app/memory/erp_audit/modules/core_masters/ACCEPTANCE_PACKET.md` | COMPLETE |
 | core_masters MANIFEST | `/app/memory/erp_audit/modules/core_masters/TESTBANK_MANIFEST.json` | COMPLETE |
 | Module Test Banks (remaining) | `/app/memory/erp_audit/modules/<module_slug>/TESTBANK_300.md` | PENDING |
+
+---
+
+## STAGE STATUS
+
+| Stage | Status | Details |
+|-------|--------|---------|
+| Stage 0 — Discovery | **COMPLETE** | 40 modules, 91 DB collections, 105 routes, CANONICAL_SOURCE_MATRIX filled |
+| Stage 1 — core_masters | **COMPLETE** | 300Q, 77 PASS, 220 FAIL, 0 UNKNOWN, ACCEPTANCE_PACKET ready |
+| Stage 2 — bills | PENDING | Next in queue |
+| Stage 3+ | PENDING | 38 modules remaining |
