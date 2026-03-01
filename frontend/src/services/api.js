@@ -82,6 +82,13 @@ export const partyTypeAPI = {
   update: (id, data) => api.put(`${BACKEND_URL}/api/party-types/${id}`, data),
 };
 
+// Bill Type API — FIX A015: Dynamic bill types
+export const billTypeAPI = {
+  list: () => api.get(`${BACKEND_URL}/api/bill-types`),
+  create: (data) => api.post(`${BACKEND_URL}/api/bill-types`, data),
+  update: (id, data) => api.put(`${BACKEND_URL}/api/bill-types/${id}`, data),
+};
+
 // Item API
 export const itemAPI = {
   getItems: (category, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/items`, { params: { category, search, limit, cursor, sort_by, sort_dir } }),
