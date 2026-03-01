@@ -89,6 +89,13 @@ export const billTypeAPI = {
   update: (id, data) => api.put(`${BACKEND_URL}/api/bill-types/${id}`, data),
 };
 
+// Payment Type API — FIX CM-C002: Dynamic payment types
+export const paymentTypeAPI = {
+  list: () => api.get(`${BACKEND_URL}/api/payment-types`),
+  create: (data) => api.post(`${BACKEND_URL}/api/payment-types`, data),
+  update: (id, data) => api.put(`${BACKEND_URL}/api/payment-types/${id}`, data),
+};
+
 // Item API
 export const itemAPI = {
   getItems: (category, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/items`, { params: { category, search, limit, cursor, sort_by, sort_dir } }),
