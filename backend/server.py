@@ -395,7 +395,7 @@ async def get_sites(project_id: Optional[str] = None, status: Optional[str] = No
     proj_map = {p["id"]: p["name"] for p in await db.projects.find({"id": {"$in": list(proj_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if proj_ids else {}
     for site in sites:
         site["project_name"] = proj_map.get(site.get("project_id"))
-    return {"sites": sites}
+    return {"sites": sites, "total": total, "page": page, "limit": limit}
 
 @api_router.post("/sites")
 async def create_site(request: SiteRequest, user: dict = Depends(require_permission("master_site"))):
