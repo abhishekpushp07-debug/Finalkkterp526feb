@@ -885,7 +885,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
               {siteGroups.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No data found</p>}
 
               {siteGroups.map(site => {
-                const isOpen = expanded[site.id] !== false;
+                const isOpen = expanded[site.id] === true;
                 return (
                   <div key={site.id} style={{marginBottom:10}}>
                     {/* Site header */}
