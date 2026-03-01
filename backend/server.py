@@ -620,8 +620,23 @@ async def get_items(
 
 @api_router.post("/items")
 async def create_item(request: ItemRequest, user: dict = Depends(require_permission("master_item"))):
+    from feature_flags import flag_enabled
+    # FIX A035: Validate unique item code per company
+    if flag_enabled("FF_VALIDATE_UNIQUENESS_V1") and request.code:
+        from validators import check_unique_code
+        await check_unique_code("items", user["company_id"], request.code)
+    # FIX A008: Validate unit against units collection
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1"):
+        from validators import validate_unit_exists
+        await validate_unit_exists(user["company_id"], request.unit)
+    # FIX A009: Validate category against item_categories
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.category:
+        from validators import validate_item_category_exists
+        await validate_item_category_exists(user["company_id"], request.category)
     item = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "unit": request.unit, "hsn_code": request.hsn_code, "category": request.category, "description": request.description, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.items.insert_one(item)
+    # FIX I008: Audit trail for item creation
+    await create_audit_log(user["company_id"], "item", item["id"], "create", user["id"], user["name"], after_data=item)
     return {"message": "Item created", "item": serialize_doc(item)}
 
 @api_router.put("/items/{item_id}")
