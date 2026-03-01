@@ -115,22 +115,36 @@ async def get_units(
     search: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Get all units"""
+    """Get all units. FIX H021: DB-level search instead of in-memory."""
     query = {"company_id": user["company_id"], "status": "active"}
     if unit_type:
         query["unit_type"] = unit_type
-    
-    units = await db.units.find(query, {"_id": 0}).to_list(500)
-    
+    # FIX H021: DB-level search
     if search:
-        search_lower = search.lower()
-        units = [u for u in units if search_lower in u["name"].lower() or search_lower in u["symbol"].lower()]
-    
+        escaped = re.escape(search)
+        query["$or"] = [
+            {"name": {"$regex": escaped, "$options": "i"}},
+            {"symbol": {"$regex": escaped, "$options": "i"}}
+        ]
+    units = await db.units.find(query, {"_id": 0}).to_list(500)
+    # FIX C014: Enrich with base_unit name
+    base_ids = {u.get("base_unit_id") for u in units if u.get("base_unit_id")}
+    if base_ids:
+        base_map = {b["id"]: b["name"] for b in await db.units.find({"id": {"$in": list(base_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        for u in units:
+            if u.get("base_unit_id"):
+                u["base_unit_name"] = base_map.get(u["base_unit_id"])
     return {"units": units}
 
 @router.post("/units")
 async def create_unit(request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
     """Create new unit"""
+    # FIX C022: Validate unit_type
+    from validators import validate_enum_field, VALID_UNIT_TYPES
+    validate_enum_field(request.unit_type, VALID_UNIT_TYPES, "unit_type")
+    # FIX E021: conversion_factor must be > 0
+    if request.conversion_factor <= 0:
+        raise HTTPException(400, "conversion_factor must be > 0")
     unit = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
@@ -152,6 +166,10 @@ async def create_unit(request: UnitRequest, user: dict = Depends(require_permiss
 @router.put("/units/{unit_id}")
 async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
     """Update unit"""
+    from validators import validate_enum_field, VALID_UNIT_TYPES
+    validate_enum_field(request.unit_type, VALID_UNIT_TYPES, "unit_type")
+    if request.conversion_factor <= 0:
+        raise HTTPException(400, "conversion_factor must be > 0")
     result = await db.units.update_one(
         {"id": unit_id, "company_id": user["company_id"]},
         {"$set": {
