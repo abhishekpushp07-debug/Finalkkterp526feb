@@ -1258,7 +1258,9 @@ async def e4_due_vs_paid(
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
 
-    pq = {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"}
+    # FIX D008: Dynamic payable party types
+    payable_types = await get_payable_party_types(cid)
+    pq = {"company_id": cid, "party_type": {"$in": payable_types}, "status": "active"}
     if p_filter: pq["id"] = {"$in": p_filter}
     parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
 
