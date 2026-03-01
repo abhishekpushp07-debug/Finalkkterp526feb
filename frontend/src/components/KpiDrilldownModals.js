@@ -259,6 +259,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [drill, setDrill] = useState(null);
+  const [expanded, setExpanded] = useState({});
   const [selSuppliers, setSelSuppliers] = useState([]);
   const [selSites, setSelSites] = useState([]);
   const [dateFrom, setDateFrom] = useState(period?.from || '');
