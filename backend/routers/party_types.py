@@ -1,0 +1,124 @@
+"""
+Party Types Master — CRUD for dynamic party types
+"""
+from fastapi import APIRouter, HTTPException, Depends
+from pydantic import BaseModel
+from typing import Optional
+from datetime import datetime, timezone
+import uuid
+
+from deps import db, get_current_user, create_audit_log
+
+router = APIRouter(prefix="/api/party-types", tags=["Party Types"])
+
+DEFAULT_TYPES = [
+    {"code": "supplier", "label": "Supplier", "icon": "Truck", "sort_order": 1},
+    {"code": "subcontractor", "label": "Subcontractor", "icon": "Building2", "sort_order": 2},
+    {"code": "labour_contractor", "label": "Labour Contractor", "icon": "UserCog", "sort_order": 3},
+    {"code": "staff", "label": "Staff", "icon": "Users", "sort_order": 4},
+    {"code": "lender", "label": "Lender", "icon": "Landmark", "sort_order": 5},
+]
+
+
+async def ensure_defaults(company_id: str):
+    """Seed default party types for a company if none exist."""
+    count = await db.party_types.count_documents({"company_id": company_id})
+    if count == 0:
+        now = datetime.now(timezone.utc).isoformat()
+        docs = []
+        for t in DEFAULT_TYPES:
+            docs.append({
+                "id": str(uuid.uuid4()),
+                "company_id": company_id,
+                "code": t["code"],
+                "label": t["label"],
+                "icon": t["icon"],
+                "sort_order": t["sort_order"],
+                "is_system": True,
+                "is_active": True,
+                "created_at": now,
+                "updated_at": now,
+            })
+        await db.party_types.insert_many(docs)
+
+
+class PartyTypeCreate(BaseModel):
+    code: str
+    label: str
+    icon: Optional[str] = "Users"
+
+
+class PartyTypeUpdate(BaseModel):
+    label: Optional[str] = None
+    icon: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+@router.get("")
+async def list_party_types(user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    await ensure_defaults(cid)
+    types = await db.party_types.find(
+        {"company_id": cid, "is_active": True},
+        {"_id": 0}
+    ).sort("sort_order", 1).to_list(100)
+    return {"party_types": types}
+
+
+@router.post("")
+async def create_party_type(req: PartyTypeCreate, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    await ensure_defaults(cid)
+
+    code = req.code.lower().strip().replace(" ", "_")
+    existing = await db.party_types.find_one({"company_id": cid, "code": code}, {"_id": 0})
+    if existing:
+        if not existing.get("is_active"):
+            await db.party_types.update_one(
+                {"company_id": cid, "code": code},
+                {"$set": {"is_active": True, "label": req.label, "icon": req.icon or "Users", "updated_at": datetime.now(timezone.utc).isoformat()}}
+            )
+            return {"message": "Party type re-activated", "code": code}
+        raise HTTPException(400, f"Party type '{code}' already exists")
+
+    max_order = await db.party_types.find_one(
+        {"company_id": cid}, {"_id": 0, "sort_order": 1},
+        sort=[("sort_order", -1)]
+    )
+    next_order = (max_order.get("sort_order", 0) if max_order else 0) + 1
+
+    doc = {
+        "id": str(uuid.uuid4()),
+        "company_id": cid,
+        "code": code,
+        "label": req.label,
+        "icon": req.icon or "Users",
+        "sort_order": next_order,
+        "is_system": False,
+        "is_active": True,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.party_types.insert_one(doc)
+    doc.pop("_id", None)
+    await create_audit_log(cid, "party_types", doc["id"], "create", user["id"], user["name"], after_data={"code": code, "label": req.label})
+    return {"message": "Party type created", "party_type": doc}
+
+
+@router.put("/{type_id}")
+async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    existing = await db.party_types.find_one({"company_id": cid, "id": type_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(404, "Party type not found")
+
+    updates = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    if req.label is not None:
+        updates["label"] = req.label
+    if req.icon is not None:
+        updates["icon"] = req.icon
+    if req.is_active is not None:
+        updates["is_active"] = req.is_active
+
+    await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": updates})
+    return {"message": "Party type updated"}
