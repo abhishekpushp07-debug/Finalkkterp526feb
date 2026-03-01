@@ -466,14 +466,26 @@ async def create_party(request: PartyRequest, user: dict = Depends(require_permi
 async def update_party(party_id: str, request: PartyRequest, user: dict = Depends(require_permission("master_party"))):
     before = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Party not found")
+    # FIX A006: Validate opening_balance_type
+    if request.opening_balance_type not in ("cr", "dr"):
+        raise HTTPException(400, "opening_balance_type must be 'cr' or 'dr'")
+    from feature_flags import flag_enabled
+    # FIX A021: Validate assigned_site_id
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.assigned_site_id:
+        from validators import validate_site_exists_and_active
+        await validate_site_exists_and_active(user["company_id"], request.assigned_site_id)
+    # FIX A036-A039: Format validations
+    if flag_enabled("FF_VALIDATE_FORMAT_V1"):
+        from validators import validate_gstin, validate_pan
+        if request.gstin: validate_gstin(request.gstin)
+        if request.pan: validate_pan(request.pan)
     update_data = {"party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: security_deposit_amount when flag ON
-    from feature_flags import flag_enabled
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
         update_data["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     # FIX I002: Audit trail for party updates
-    await create_audit_log(db, user, "party", "update", party_id, {"updated_fields": list(update_data.keys())})
+    await create_audit_log(user["company_id"], "party", party_id, "update", user["id"], user["name"], before, {**before, **update_data})
     # FIX B015: Return updated party object
     updated = await db.parties.find_one({"id": party_id}, {"_id": 0})
     return {"message": "Party updated", "party": serialize_doc(updated) if updated else None}
