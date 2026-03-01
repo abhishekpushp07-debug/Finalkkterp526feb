@@ -39,6 +39,7 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
             {"code": "staff_advance", "name": "Advance", "applicable_party_types": ["staff"], "is_system": True},
             {"code": "interest_payment", "name": "Interest Payment", "applicable_party_types": ["lender"], "is_system": True},
             {"code": "loan_repayment", "name": "Loan Repayment", "applicable_party_types": ["lender"], "is_system": True},
+            {"code": "govt_fee", "name": "Government Fee", "applicable_party_types": ["government"], "is_system": True},
         ]
         for d in defaults:
             d.update({"id": str(uuid.uuid4()), "company_id": user["company_id"], "is_active": True, "description": "", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()})
