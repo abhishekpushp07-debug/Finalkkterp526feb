@@ -57,6 +57,9 @@ const PaymentsPage = () => {
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
 
+  // FIX CM-C002: Dynamic payment type labels from API - MUST be called before any early return
+  const { getLabel: getPayLabel } = usePaymentTypes();
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadPayments(); }, [filters, pagination.page]);
 
@@ -94,8 +97,7 @@ const PaymentsPage = () => {
     !!(filters.from_date || filters.to_date),
   ].filter(Boolean).length;
 
-  // FIX CM-C002: Dynamic payment type labels from API
-  const { getLabel: getPayLabel } = usePaymentTypes();
+  // FIX CM-C002: Type label helper (hook already called above, before early return)
   const typeLabels = { supplier_payment: 'Supplier', subcontractor_payment: 'Subcon', labour_payment: 'Labour', staff_salary: 'Salary', staff_advance: 'Advance', interest_payment: 'Interest', loan_repayment: 'Loan' };
   const getTypeLabel = (code) => typeLabels[code] || getPayLabel(code);
 
