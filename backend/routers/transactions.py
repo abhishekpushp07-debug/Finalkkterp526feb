@@ -652,6 +652,11 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
         bank = await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
         if not bank:
             raise HTTPException(400, f"Invalid bank_account_id: '{request.bank_account_id}'")
+    # FIX D053: Validate party_id if provided
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.party_id:
+        party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+        if not party:
+            raise HTTPException(400, f"Invalid party_id: '{request.party_id}'")
     expense_no = await get_next_number(user["company_id"], "expense", "EXP")
     expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.expenses.insert_one(expense)
