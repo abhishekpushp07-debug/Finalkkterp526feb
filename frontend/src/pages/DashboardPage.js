@@ -250,11 +250,9 @@ const DashboardPage = () => {
     );
   }
 
-  const partyTypeOpts = [
-    { value: 'supplier', label: 'Supplier', color: 'bg-blue-500' },
-    { value: 'subcontractor', label: 'Subcontractor', color: 'bg-violet-500' },
-    { value: 'labour_contractor', label: 'Labour', color: 'bg-amber-500' },
-  ];
+  // FIX CM-C002: Dynamic party types from API hook
+  const { partyTypes: dynPT } = usePartyTypes();
+  const partyTypeOpts = dynPT.filter(pt => ['supplier', 'subcontractor', 'labour_contractor'].includes(pt.code)).map(pt => ({ value: pt.code, label: pt.label, color: pt.code === 'supplier' ? 'bg-blue-500' : pt.code === 'subcontractor' ? 'bg-violet-500' : 'bg-amber-500' }));
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
