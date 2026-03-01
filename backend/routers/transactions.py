@@ -948,6 +948,45 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
             entry["entity_id"]   = p.get("id")
         entries.append(entry)
 
+    # FIX D016: Include salary_payments in staff ledger
+    if party.get("party_type") == "staff" and flag_enabled("PARTY_STAFF_ADVANCE_SALARY_MODULE_V2"):
+        sal_query = {"company_id": user["company_id"], "staff_party_id": party_id}
+        if from_date: sal_query["salary_date"] = {"$gte": from_date}
+        if to_date: sal_query.setdefault("salary_date", {})["$lte"] = to_date
+        if site_filter: sal_query["site_id"] = {"$in": site_filter}
+        salary_payments = await db.salary_payments.find(sal_query, {"_id": 0}).to_list(5000)
+        for sp in salary_payments:
+            sname = site_map.get(sp.get("site_id"), "N/A")
+            entry = {"date": sp.get("salary_date", sp.get("created_at", "")), "type": "salary", "ref_no": sp.get("salary_no", ""), "description": f"Salary ({sp.get('month','')}/{sp.get('year','')}) - {sname}", "remarks": sp.get("remarks", ""), "debit": 0, "credit": sp.get("net_salary", sp.get("amount", 0)), "site_id": sp.get("site_id"), "site_name": sname}
+            if _links_on: entry["entity_type"] = "salary"; entry["entity_id"] = sp.get("id")
+            entries.append(entry)
+
+    # FIX D017: Include loans in lender ledger
+    if party.get("party_type") == "lender" and flag_enabled("PARTY_LENDER_INTEREST_CANONICAL_V2"):
+        loan_query = {"company_id": user["company_id"], "lender_party_id": party_id}
+        if from_date: loan_query["loan_date"] = {"$gte": from_date}
+        if to_date: loan_query.setdefault("loan_date", {})["$lte"] = to_date
+        loans = await db.loans_v2.find(loan_query, {"_id": 0}).to_list(1000)
+        for loan in loans:
+            entry = {"date": loan.get("loan_date", loan.get("created_at", "")), "type": "loan_received", "ref_no": loan.get("loan_no", ""), "description": f"Loan Received @ {loan.get('interest_rate',0)}%", "remarks": loan.get("remarks", ""), "debit": 0, "credit": loan.get("principal_amount", 0), "site_id": None, "site_name": "N/A"}
+            if _links_on: entry["entity_type"] = "loan"; entry["entity_id"] = loan.get("id")
+            entries.append(entry)
+
+    # FIX D018: Include staff advances
+    if party.get("party_type") == "staff" and flag_enabled("PARTY_STAFF_ADVANCE_SALARY_MODULE_V2"):
+        adv_query = {"company_id": user["company_id"], "party_id": party_id, "payment_type": "staff_advance"}
+        if from_date: adv_query["payment_date"] = {"$gte": from_date}
+        if to_date: adv_query.setdefault("payment_date", {})["$lte"] = to_date
+        if site_filter: adv_query["site_id"] = {"$in": site_filter}
+        advances = await db.payments.find(adv_query, {"_id": 0}).to_list(5000)
+        for adv in advances:
+            sname = site_map.get(adv.get("site_id"), "N/A")
+            entry = {"date": adv.get("payment_date", ""), "type": "advance", "ref_no": adv.get("payment_no", ""), "description": f"Staff Advance - {sname}", "remarks": adv.get("remarks", ""), "debit": adv.get("amount", 0), "credit": 0, "site_id": adv.get("site_id"), "site_name": sname}
+            if _links_on: entry["entity_type"] = "advance"; entry["entity_id"] = adv.get("id")
+            # Only add if not already in entries (avoid double-counting with payments)
+            if not any(e.get("ref_no") == entry["ref_no"] and e["type"] == "payment" for e in entries):
+                entries.append(entry)
+
     entries.sort(key=lambda x: x["date"])
     opening = party.get("opening_balance", 0)
     if party.get("opening_balance_type") == "dr": opening = -opening
