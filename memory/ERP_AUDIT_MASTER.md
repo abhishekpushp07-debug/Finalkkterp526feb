@@ -114,7 +114,7 @@
 
 | module_slug | 300Q Created | PASS | FAIL | UNKNOWN | Completion | Approved |
 |-------------|-------------|------|------|---------|------------|----------|
-| `core_masters` | 0/300 | - | - | - | 0% | NO |
+| `core_masters` | **300/300** | **84** | **137** | **74** | **100%** | PENDING USER APPROVAL |
 | `bills` | 0/300 | - | - | - | 0% | NO |
 | `payments` | 0/300 | - | - | - | 0% | NO |
 | `ledger` | 0/300 | - | - | - | 0% | NO |
