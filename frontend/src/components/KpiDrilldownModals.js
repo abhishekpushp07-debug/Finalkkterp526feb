@@ -352,7 +352,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
                     </div>
                     <span style={{fontSize:11,fontWeight:700,color:'#0f766e'}}>All Sites</span>
                   </div>
-                  {allSites.map(s=>{
+                  {allSites.slice(0, siteShowCount).map(s=>{
                     const sel=selSites.includes(s.id);
                     return(
                       <div key={s.id} onClick={()=>toggleSite(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#f0fdfa':'#fff'}>
@@ -363,6 +363,11 @@ export const SupplierAggModal = ({ onClose, period }) => {
                       </div>
                     );
                   })}
+                  {allSites.length > siteShowCount && (
+                    <div onClick={()=>setSiteShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#0891b2'}}>Load More ({allSites.length - siteShowCount} remaining)</span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
