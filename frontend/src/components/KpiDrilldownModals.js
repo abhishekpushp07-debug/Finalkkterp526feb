@@ -499,28 +499,32 @@ export const SupplierAggModal = ({ onClose, period }) => {
               {/* Export buttons */}
               <ExportBar
                 onPDF={() => {
-                  const rows = [];
+                  const d = [];
+                  d.push({ type: 'colheader', values: ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'] });
                   filtered.forEach(sup => {
-                    sup.rows.forEach(r => rows.push([sup.supplier_name, r.site_name, fmtPlain(r.bill_total), fmtPlain(r.pay_total), fmtPlain(r.status), r.remarks]));
-                    rows.push([sup.supplier_name + ' SUBTOTAL', '', fmtPlain(sup.subtotal.bill_total), fmtPlain(sup.subtotal.pay_total), fmtPlain(sup.subtotal.status), sup.subtotal.remarks]);
+                    d.push({ type: 'supplier_header', values: [sup.supplier_name, `${sup.rows.length} site(s)`, '', '', '', ''] });
+                    sup.rows.forEach(r => d.push({ type: 'row', values: ['', r.site_name, fmtPlain(r.bill_total), fmtPlain(r.pay_total), fmtPlain(r.status), r.remarks] }));
+                    d.push({ type: 'subtotal', values: [sup.supplier_name + ' Subtotal', '', fmtPlain(sup.subtotal.bill_total), fmtPlain(sup.subtotal.pay_total), fmtPlain(sup.subtotal.status), sup.subtotal.remarks] });
                   });
                   const gt_b = filtered.reduce((a,s) => a + s.subtotal.bill_total, 0);
                   const gt_p = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
-                  rows.push(['GRAND TOTAL', '', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED']);
-                  exportPDF(rows, ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'], 'supplier_aggregate', 'Supplier Aggregate Report');
+                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
+                  exportPDF(d, 'supplier_aggregate', 'Supplier Aggregate Report', `${dateFrom} to ${dateTo}`);
                 }}
                 onExcel={() => {
-                  const rows = [];
+                  const d = [];
+                  d.push({ type: 'colheader', values: ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'] });
                   filtered.forEach(sup => {
-                    sup.rows.forEach(r => rows.push([sup.supplier_name, r.site_name, r.bill_total, r.pay_total, r.status, r.remarks]));
-                    rows.push([sup.supplier_name + ' SUBTOTAL', '', sup.subtotal.bill_total, sup.subtotal.pay_total, sup.subtotal.status, sup.subtotal.remarks]);
+                    d.push({ type: 'supplier_header', values: [sup.supplier_name, `${sup.rows.length} site(s)`, '', '', '', ''] });
+                    sup.rows.forEach(r => d.push({ type: 'row', values: ['', r.site_name, r.bill_total, r.pay_total, r.status, r.remarks] }));
+                    d.push({ type: 'subtotal', values: [sup.supplier_name + ' Subtotal', '', sup.subtotal.bill_total, sup.subtotal.pay_total, sup.subtotal.status, sup.subtotal.remarks] });
                   });
                   const gt_b = filtered.reduce((a,s) => a + s.subtotal.bill_total, 0);
                   const gt_p = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
-                  rows.push(['GRAND TOTAL', '', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED']);
-                  exportExcel(rows, ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'], 'supplier_aggregate');
+                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
+                  exportExcel(d, 'supplier_aggregate');
                 }}
               />
 
