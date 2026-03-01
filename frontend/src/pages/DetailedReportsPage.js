@@ -222,6 +222,14 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
   const [itemList, setItemList]       = useState([]);
   const [incomeSrcs, setIncomeSrcs]   = useState([]);
   const [rozCats, setRozCats]         = useState([]);
+  const [dynPartyTypes, setDynPartyTypes] = useState(PARTY_TYPES_DEFAULT);
+
+  useEffect(() => {
+    partyTypeAPI.list().then(r => {
+      const types = (r.data?.party_types || []).map(pt => ({ value: pt.code, label: pt.label }));
+      if (types.length) setDynPartyTypes([...types, { value: 'other', label: 'Other' }]);
+    }).catch(() => {});
+  }, []);
 
   // Load dynamic options based on report type
   useEffect(() => {
