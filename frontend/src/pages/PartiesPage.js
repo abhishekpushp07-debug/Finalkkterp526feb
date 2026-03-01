@@ -197,23 +197,21 @@ const PartiesPage = () => {
   };
 
   const getPartyIcon = (type) => {
-    switch (type) {
-      case 'supplier': return Truck;
-      case 'subcontractor': return Building2;
-      case 'labour_contractor': return UserCog;
-      case 'staff': return Users;
-      case 'lender': return Landmark;
-      default: return Users;
-    }
+    const pt = partyTypes.find(p => p.code === type);
+    return pt ? getIconComponent(pt.icon) : Users;
   };
 
-  const partyTypes = [
-    { value: 'supplier', label: 'Suppliers', icon: Truck },
-    { value: 'subcontractor', label: 'Subcontractors', icon: Building2 },
-    { value: 'labour_contractor', label: 'Labour', icon: UserCog },
-    { value: 'staff', label: 'Staff', icon: Users },
-    { value: 'lender', label: 'Lenders', icon: Landmark },
-  ];
+  const handleCreateType = async () => {
+    if (!newTypeForm.code || !newTypeForm.label) { toast.error('Code and Label required'); return; }
+    try {
+      await partyTypeAPI.create({ code: newTypeForm.code, label: newTypeForm.label });
+      toast.success('Party type created!');
+      setShowNewTypeDialog(false);
+      setNewTypeForm({ code: '', label: '' });
+      const r = await partyTypeAPI.list();
+      setPartyTypes(r.data?.party_types || []);
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to create'); }
+  };
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="parties-page">
