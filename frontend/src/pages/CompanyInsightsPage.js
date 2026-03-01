@@ -746,6 +746,9 @@ const CompanyInsightsShell = ({ onClose }) => {
       {specialModal?.type === 'expense_aggregate' && (
         <ExpenseAggregateModal kpi={specialModal.kpi} onClose={() => setSpecialModal(null)} />
       )}
+      {specialModal?.type === 'total_party_dues' && (
+        <TotalDuesModal onClose={() => setSpecialModal(null)} period={period} />
+      )}
     </div>
   );
 };
