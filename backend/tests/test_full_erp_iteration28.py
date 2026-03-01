@@ -9,7 +9,7 @@ import requests
 import os
 import time
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://audit-fix-batch.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://core-masters-fix.preview.emergentagent.com').rstrip('/')
 
 # Test credentials
 COMPANY_A = {"company_code": "3345", "phone": "9876543210"}  # Sharma Construction

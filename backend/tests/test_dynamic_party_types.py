@@ -6,7 +6,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://audit-fix-batch.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://core-masters-fix.preview.emergentagent.com')
 
 # ─── Test Credentials ───
 COMPANY_CODE = "0001"
