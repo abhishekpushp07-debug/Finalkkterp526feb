@@ -299,9 +299,15 @@ async def service_info():
 # ═══ PROJECT ROUTES ═══
 
 @api_router.get("/projects")
-async def get_projects(user: dict = Depends(get_current_user)):
-    projects = await db.projects.find({"company_id": user["company_id"]}, {"_id": 0}).to_list(100)
-    return {"projects": projects}
+async def get_projects(page: int = 1, limit: int = 100, search: str = None, user: dict = Depends(get_current_user)):
+    # FIX B006, H018: Add pagination to projects endpoint
+    query = {"company_id": user["company_id"]}
+    if search:
+        query["name"] = {"$regex": re.escape(search), "$options": "i"}
+    total = await db.projects.count_documents(query)
+    skip = (page - 1) * limit
+    projects = await db.projects.find(query, {"_id": 0}).sort("name", 1).skip(skip).limit(limit).to_list(limit)
+    return {"projects": projects, "total": total, "page": page, "limit": limit}
 
 @api_router.post("/projects")
 async def create_project(request: ProjectRequest, user: dict = Depends(require_permission("master_project"))):
