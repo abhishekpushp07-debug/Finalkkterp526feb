@@ -3152,9 +3152,12 @@ async def supplier_aggregate_report(
         active_ids = [s for s in active_ids if s in sites_filter]
     site_name_map = {s["id"]: s["name"] for s in all_sites}
 
+    # FIX C001: Dynamic payable types
+    _payable_types = await get_payable_party_types(cid)
+
     # All suppliers for this company
     suppliers = await db.parties.find(
-        {"company_id": cid, "party_type": "supplier", "status": "active"},
+        {"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"},
         {"_id": 0, "id": 1, "name": 1}
     ).to_list(2000)
     sup_name_map = {s["id"]: s["name"] for s in suppliers}
@@ -3163,7 +3166,7 @@ async def supplier_aggregate_report(
     bills_pipe = [
         {"$match": {
             "company_id": cid,
-            "party_type": "supplier",
+            "party_type": {"$in": _payable_types},
             "bill_type": {"$ne": "site_transfer_bill"},
             "bill_date": {"$gte": df, "$lte": dt},
             "site_id": {"$in": active_ids},
@@ -3179,7 +3182,7 @@ async def supplier_aggregate_report(
     pay_pipe = [
         {"$match": {
             "company_id": cid,
-            "party_type": "supplier",
+            "party_type": {"$in": _payable_types},
             "payment_date": {"$gte": df, "$lte": dt},
             "site_id": {"$in": active_ids},
         }},
