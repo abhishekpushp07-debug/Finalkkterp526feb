@@ -845,7 +845,7 @@ export const PartyAggModal = ({ onClose, period }) => {
                   const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
                   d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportPDF(d, 'party_individual_aggregate', 'Party Individual Aggregate', `${dateFrom} to ${dateTo}`);
+                  exportPDF(d, 'concurrent_party_report', 'Concurrent Party (Except Suppliers)', `${dateFrom} to ${dateTo}`);
                 }}
                 onExcel={() => {
                   const d = [];
