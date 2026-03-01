@@ -1,6 +1,6 @@
 STAGE 7 — FINAL SCROLL REGRESSION PACK
 Timestamp: 2026-02-27T15:48:00Z
-Domain: https://integrity-checkup.preview.emergentagent.com
+Domain: https://auth-quality-check.preview.emergentagent.com
 Debug: ?debugScroll=1
 
 ═══ A) MOBILE 375x667 ═══

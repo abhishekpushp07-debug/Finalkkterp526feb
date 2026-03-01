@@ -14,7 +14,7 @@ import io
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://integrity-checkup.preview.emergentagent.com"
+    BASE_URL = "https://auth-quality-check.preview.emergentagent.com"
 
 # Test credentials from previous iterations
 TEST_CREDENTIALS = {

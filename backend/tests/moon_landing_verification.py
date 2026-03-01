@@ -8,7 +8,7 @@ import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 
-API = "https://integrity-checkup.preview.emergentagent.com"
+API = "https://auth-quality-check.preview.emergentagent.com"
 RESULTS = {"passed": 0, "failed": 0, "details": []}
 
 def check(name, expected, actual, tolerance=0.01):
