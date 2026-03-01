@@ -182,6 +182,17 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
 
 @router.post("/challans")
 async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
+    # FIX D001, D050: Validate party_type against party_types collection
+    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
+        pt_valid = await db.party_types.find_one(
+            {"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1})
+        if not pt_valid:
+            raise HTTPException(400, f"Invalid party_type: '{request.party_type}'")
+        if request.party_id:
+            party_check = await db.parties.find_one(
+                {"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1})
+            if party_check and party_check.get("party_type") != request.party_type:
+                raise HTTPException(400, f"Party type mismatch: party is '{party_check['party_type']}', request says '{request.party_type}'")
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
