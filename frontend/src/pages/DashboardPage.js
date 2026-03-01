@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
+import { usePartyTypes } from '../hooks/useMasterTypes';
 import {
   FileText, Receipt, CreditCard, Wallet, AlertCircle, TrendingUp, ArrowRight,
   Plus, CheckCircle, Clock, BarChart3, Filter, X, ChevronRight, Package, Settings,
