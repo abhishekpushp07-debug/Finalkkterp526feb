@@ -1397,8 +1397,11 @@ async def company_detailed_analysis(
     total_payments_all = round(sum(payments_by_type.values()), 2)
 
     # ── 4. Supplier outstanding dues ──────────────────────────────────
-    # Party-type dues: bills vs payments
-    all_party_types = await db.parties.distinct("party_type", {"company_id": cid})
+    # Party-type dues: bills vs payments (from party_types master)
+    from routers.party_types import ensure_defaults
+    await ensure_defaults(cid)
+    pt_master_docs = await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)
+    all_party_types = [p["code"] for p in pt_master_docs]
     dues_by_type: dict = {}
     for pt in all_party_types:
         pt_parties = await db.parties.find(
