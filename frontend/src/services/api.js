@@ -77,9 +77,9 @@ export const partyAPI = {
 };
 
 export const partyTypeAPI = {
-  list: () => api.get(`${API_BASE}/api/party-types`),
-  create: (data) => api.post(`${API_BASE}/api/party-types`, data),
-  update: (id, data) => api.put(`${API_BASE}/api/party-types/${id}`, data),
+  list: () => api.get(`${BACKEND_URL}/api/party-types`),
+  create: (data) => api.post(`${BACKEND_URL}/api/party-types`, data),
+  update: (id, data) => api.put(`${BACKEND_URL}/api/party-types/${id}`, data),
 };
 
 // Item API
