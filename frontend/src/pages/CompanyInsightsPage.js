@@ -341,7 +341,7 @@ const InsightCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
 });
 
 // ── SECTION BLOCK ──
-const SectionBlock = React.memo(({ groupName, kpis, isSummary, loading, onCardClick }) => {
+const SectionBlock = React.memo(({ groupName, kpis, isSummary, loading, onCardClick, tabOffset }) => {
   const theme = GROUP_THEMES[groupName] || DEFAULT_THEME;
   const cols = isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))';
 
