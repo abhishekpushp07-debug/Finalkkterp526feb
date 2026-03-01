@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { paymentAPI, partyAPI, bankAPI, billAPI, partyTypeAPI } from '../services/api';
+import { usePaymentTypes } from '../hooks/useMasterTypes';
 import { ArrowLeft, Save, Loader2, Banknote, Plus, Upload } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { Button } from '../components/ui/button';
