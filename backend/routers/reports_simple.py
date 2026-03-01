@@ -1340,6 +1340,9 @@ async def company_detailed_analysis(
     party_type_filter = [p.strip() for p in party_types.split(",") if p.strip()] if party_types else None
     show_office = include_office.lower() != "false"
 
+    # FIX C001: Dynamic payable type codes from DB (replaces hardcoded "supplier")
+    _payable_types = await get_payable_party_types(cid)
+
     # ── CACHING: 3 minute TTL for repeated requests ────────────────────
     ck = cache_key("company:detailed", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [])
     cached = await report_cache.get(ck)
