@@ -234,8 +234,8 @@ const SkeletonCard = ({ isMetal }) => (
   </div>
 );
 
-// Rainbow metals for metallic cards — each KPI gets a different color
-const RAINBOW_METALS = ['gold', 'rose_gold', 'champagne', 'lavender', 'emerald', 'silver', 'chrome_blue'];
+// Rainbow metals for metallic cards — light aesthetic only
+const RAINBOW_METALS = ['gold', 'rose_gold', 'champagne', 'lavender', 'peach', 'silver'];
 
 // ── METALLIC KPI CARD (credit card style) ──
 const MetallicKpiCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
