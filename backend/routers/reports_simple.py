@@ -1376,10 +1376,13 @@ async def company_detailed_analysis(
               "bill_type": {"$ne": "site_transfer_bill"}}
     if active_site_ids:
         bill_q["site_id"] = {"$in": active_site_ids}
-    # Apply party_type filter to bill_type mapping
+    # FIX D006: Dynamic bill type mapping instead of hardcoded
     if party_type_filter:
-        _pt_to_bill = {"supplier": "supplier_bill", "subcontractor": "subcontractor_bill", "labour_contractor": "labour_bill", "staff": "staff_claim"}
-        allowed_bill_types = [_pt_to_bill[pt] for pt in party_type_filter if pt in _pt_to_bill]
+        from deps import get_bill_type_for_party
+        allowed_bill_types = []
+        for pt in party_type_filter:
+            bt = await get_bill_type_for_party(cid, pt)
+            allowed_bill_types.append(bt)
         if allowed_bill_types:
             bill_q["bill_type"] = {"$in": allowed_bill_types}
     all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(50000)
