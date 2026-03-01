@@ -648,6 +648,7 @@ const CompanyInsightsShell = ({ onClose }) => {
               isSummary={SUMMARY_GROUPS.has(groupName)}
               loading={loading}
               onCardClick={kpi => setSelectedKpi(kpi)}
+              tabOffset={TAB_METAL_OFFSET[activeTab] || 0}
             />
           );
         })}
