@@ -309,6 +309,16 @@ const BillFormPage = () => {
             </div>
 
             <div className="space-y-2">
+              <Label>Party Type *</Label>
+              <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '' })}>
+                <SelectTrigger data-testid="bill-party-type"><SelectValue placeholder="Select party type" /></SelectTrigger>
+                <SelectContent>
+                  {billPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label>Party / Supplier *</Label>
               <SmartPartySelector
                 value={formData.party_id}
