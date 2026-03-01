@@ -16,7 +16,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, HTTPException
 
-from deps import db, get_current_user
+from deps import db, get_current_user, get_payable_party_types
 
 logger = logging.getLogger("company_report")
 
@@ -581,7 +581,10 @@ async def _section_outstanding_legacy(cid: str, f: dict) -> tuple:
     pmap = {r["_id"]: r for r in pays_by_type}
 
     result = {}
-    for pt in ["supplier", "customer", "contractor", "sub_contractor"]:
+    # FIX D014: Dynamic party types instead of hardcoded list (which included non-existent "customer", "sub_contractor")
+    payable_types = await get_payable_party_types(cid)
+    all_types = set(list(bmap.keys()) + list(pmap.keys()) + payable_types)
+    for pt in all_types:
         billed = bmap.get(pt, {}).get("total", 0)
         paid = pmap.get(pt, {}).get("total", 0)
         result[pt] = {
