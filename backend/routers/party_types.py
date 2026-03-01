@@ -120,6 +120,9 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
     if req.icon is not None:
         updates["icon"] = req.icon
     if req.is_active is not None:
+        # FIX A013: Prevent deactivating system party types
+        if existing.get("is_system") and not req.is_active:
+            raise HTTPException(400, "Cannot deactivate system party type")
         updates["is_active"] = req.is_active
 
     await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": updates})
