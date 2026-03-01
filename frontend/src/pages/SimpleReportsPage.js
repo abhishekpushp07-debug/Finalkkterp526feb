@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency } from '../services/api';
+import { formatCurrency, partyTypeAPI } from '../services/api';
 import {
   Truck, Building2, Users, CreditCard, TrendingUp,
   ArrowLeft, ChevronRight, Loader2, Filter, FileSpreadsheet, FileText
