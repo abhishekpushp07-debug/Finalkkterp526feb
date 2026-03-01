@@ -1,0 +1,720 @@
+/**
+ * Shared KPI Drilldown Modals — used by both CompanyReportPage and CompanyInsightsPage.
+ * Contains: ExpenseAggregateModal, SupplierAggModal, PartyAggModal,
+ *           ConcurrentSupplierModal, ConcurrentPartyModal, LoanAggregateModal
+ * + all helper components they need.
+ */
+import React, { useState, useEffect, useCallback } from 'react';
+import { X, Loader2 } from 'lucide-react';
+import axios from 'axios';
+
+const API = process.env.REACT_APP_BACKEND_URL;
+const authAxios = () => {
+  const a = axios.create({ baseURL: API });
+  a.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
+  return a;
+};
+
+const fmt = v => {
+  if (v === null || v === undefined) return '₹0';
+  if (v === 0) return '₹0';
+  const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  return v < 0 ? `-₹${abs}` : `₹${abs}`;
+};
+
+// ═══ HELPERS ═══════════════════════════════════════════════════════════════════
+
+const PARTY_TYPE_STYLES = {
+  supplier:   { color: '#0f766e', bg: 'linear-gradient(90deg,#f0fdfa,#e6fffa)', border: '#ccfbf1', icon: '🏭' },
+  staff:      { color: '#7c3aed', bg: 'linear-gradient(90deg,#f5f3ff,#ede9fe)', border: '#ddd6fe', icon: '👷' },
+  lender:     { color: '#ca8a04', bg: 'linear-gradient(90deg,#fefce8,#fef9c3)', border: '#fde047', icon: '🏦' },
+  contractor: { color: '#0891b2', bg: 'linear-gradient(90deg,#f0f9ff,#e0f2fe)', border: '#bae6fd', icon: '🔧' },
+  labour:     { color: '#ea580c', bg: 'linear-gradient(90deg,#fff7ed,#ffedd5)', border: '#fed7aa', icon: '🪚' },
+  default:    { color: '#475569', bg: 'linear-gradient(90deg,#f8fafc,#f1f5f9)', border: '#e2e8f0', icon: '👤' },
+};
+const getPTStyle = pt => PARTY_TYPE_STYLES[pt?.toLowerCase()] || PARTY_TYPE_STYLES.default;
+
+const RemarksTagC = ({ r }) => {
+  const m = { DUE: ['#fef2f2','#dc2626','#fecaca'], ADVANCE: ['#f0fdf4','#059669','#bbf7d0'], SETTLED: ['#f8fafc','#64748b','#e2e8f0'] };
+  const [bg, txt, bdr] = m[r] || m.SETTLED;
+  return <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 7px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.06em' }}>{r}</span>;
+};
+
+const SiteFilterBar = ({ allSites, selSites, toggleSite, selectAll }) => (
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '10px 14px', background: 'rgba(255,255,255,0.08)', borderRadius: 10, marginBottom: 10 }}>
+    <button onClick={selectAll} style={{ fontSize: 9, fontWeight: 800, padding: '4px 10px', borderRadius: 20, border: '1px solid rgba(255,255,255,0.4)', background: selSites.length === 0 ? 'rgba(255,255,255,0.3)' : 'transparent', color: '#fff', cursor: 'pointer', letterSpacing: '0.07em' }}>ALL</button>
+    {(allSites || []).map(s => (
+      <button key={s.id} onClick={() => toggleSite(s.id)} style={{ fontSize: 9, fontWeight: 700, padding: '4px 10px', borderRadius: 20, border: '1px solid rgba(255,255,255,0.3)', background: selSites.includes(s.id) ? 'rgba(255,255,255,0.3)' : 'transparent', color: selSites.includes(s.id) ? '#fff' : 'rgba(255,255,255,0.65)', cursor: 'pointer' }}>{s.name}</button>
+    ))}
+  </div>
+);
+
+const ConcTableHdr = ({ color }) => (
+  <div style={{ background: color, padding: '8px 14px', display: 'grid', gridTemplateColumns: '30px 1fr 105px 105px 105px 70px', gap: 2, borderRadius: 10, marginBottom: 8 }}>
+    {['#','Name / Site','Bill Value','Paid','Status','Remark'].map((h,i) => (
+      <p key={i} style={{ fontSize: 9, fontWeight: 800, color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0, textAlign: i>1&&i<5?'right':'left', padding: '0 3px' }}>{h}</p>
+    ))}
+  </div>
+);
+
+const GrandBanner = ({ gt, color, title }) => (
+  <div style={{ borderRadius: 14, overflow: 'hidden', border: `2px solid ${color}`, marginBottom: 12 }}>
+    <div style={{ background: color, padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <p style={{ fontSize: 11, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{title}</p>
+    </div>
+    <div style={{ background: '#f8fafc', padding: '12px 16px', display: 'grid', gridTemplateColumns: '1fr 110px 110px 110px 70px', gap: 2, alignItems: 'center' }}>
+      <p style={{ fontSize: 11, fontWeight: 700, color: '#64748b', margin: 0 }}>All · All Sites</p>
+      <p style={{ fontSize: 13, fontWeight: 900, color: '#7c3aed', margin: 0, textAlign: 'right' }}>{fmt(gt.bill_total)}</p>
+      <p style={{ fontSize: 13, fontWeight: 900, color: '#0891b2', margin: 0, textAlign: 'right' }}>{fmt(gt.pay_total)}</p>
+      <p style={{ fontSize: 14, fontWeight: 900, color: gt.status<0?'#dc2626':gt.status>0?'#059669':'#64748b', margin: 0, textAlign: 'right' }}>{fmt(gt.status)}</p>
+      <div style={{ textAlign: 'center' }}><RemarksTagC r={gt.remarks} /></div>
+    </div>
+  </div>
+);
+
+const DrillPanel = ({ drill, onClose, color, titleKey, typeKey }) => {
+  if (!drill) return null;
+  return (
+    <div style={{ position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)' }}>
+        <div style={{ padding:'14px 20px 12px',background:'linear-gradient(135deg,#f0fdfa,#ccfbf1)',borderBottom:'1px solid #ccfbf1',display:'flex',justifyContent:'space-between',alignItems:'flex-start' }}>
+          <div>
+            <p style={{ fontSize:13,fontWeight:900,color,margin:'0 0 2px' }}>{drill[titleKey]}</p>
+            {typeKey && <span style={{ fontSize:9,fontWeight:800,padding:'1px 7px',borderRadius:12,background:`${color}18`,color,textTransform:'uppercase' }}>{drill[typeKey]}</span>}
+          </div>
+          <button onClick={onClose} style={{ padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer' }}><X style={{ width:14,height:14,color:'#64748b' }}/></button>
+        </div>
+        <div style={{ overflowY:'auto',padding:16 }}>
+          {[['Total Bill Value',fmt(drill.bill_total),'#7c3aed'],['Total Payments',fmt(drill.pay_total),'#0891b2'],['Status',fmt(drill.status),drill.status<0?'#dc2626':'#059669'],['Remark',drill.remarks,drill.remarks==='DUE'?'#dc2626':'#059669']].map(([l,v,c],i)=>(
+            <div key={i} style={{ display:'flex',justifyContent:'space-between',padding:'9px 12px',borderRadius:10,background:i%2===0?'#f8fafc':'#fff',marginBottom:5 }}>
+              <p style={{ fontSize:11,color:'#64748b',fontWeight:600,margin:0 }}>{l}</p><p style={{ fontSize:12,fontWeight:800,color:c,margin:0 }}>{v}</p>
+            </div>
+          ))}
+          <div style={{ padding:'10px 12px',borderRadius:10,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:6 }}>
+            <p style={{ fontSize:10,color,fontWeight:700,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.08em' }}>Reconciliation</p>
+            <p style={{ fontFamily:'monospace',fontSize:11,color:'#475569',margin:0 }}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const useConcurrentData = (endpoint, period) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [selSites, setSelSites] = useState([]);
+  const fetchData = useCallback((siteList) => {
+    setLoading(true);
+    const a = authAxios();
+    const siteParam = siteList.length > 0 ? siteList.join(',') : 'all';
+    const params = `?site_ids=${siteParam}${period ? `&date_from=${period.from}&date_to=${period.to}` : ''}`;
+    a.get(`/api/simple-reports/company/${endpoint}${params}`)
+      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
+  }, [endpoint, period]);
+  useEffect(() => { fetchData([]); }, [fetchData]);
+  const toggleSite = sid => { const next = selSites.includes(sid) ? selSites.filter(s => s !== sid) : [...selSites, sid]; setSelSites(next); fetchData(next); };
+  const selectAll = () => { setSelSites([]); fetchData([]); };
+  return { data, loading, selSites, toggleSite, selectAll };
+};
+
+const slideUpStyle = `@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`;
+
+// ═══ EXPENSE AGGREGATE MODAL (KPI #38) ═══════════════════════════════════════
+
+export const ExpenseAggregateModal = ({ kpi, onClose }) => {
+  const eb = kpi?.expense_breakdown || {};
+  const total = eb.total || 0;
+  const pct = v => total > 0 ? (v/total*100).toFixed(1) : '0.0';
+
+  const categories = [
+    {no:2, label:'Bills (Excl. Transfer)',   sub:'Site-to-site transfer bills excluded · all active sites', value:eb.bills||0,               color:'#7c3aed', shadow:'124,58,237', bg:'linear-gradient(145deg,#f5f3ff,#ede9fe)', icon:'🧾'},
+    {no:3, label:'Payments — Non-Supplier',  sub:'Contractor, labour, staff etc. · supplier excluded (in bills)', value:eb.payments_non_supplier||0, color:'#0891b2', shadow:'8,145,178',  bg:'linear-gradient(145deg,#f0f9ff,#e0f2fe)', icon:'💸'},
+    {no:4, label:'P2 Commission',            sub:'Active P2 deals · commission_amount',                    value:eb.p2_commission||0,       color:'#ca8a04', shadow:'202,138,4',  bg:'linear-gradient(145deg,#fefce8,#fef9c3)', icon:'🤝'},
+    {no:5, label:'Interest Accrued',         sub:'Active loans · accrual basis · period_end in range',     value:eb.interest||0,            color:'#b45309', shadow:'180,83,9',   bg:'linear-gradient(145deg,#fffbeb,#fef3c7)', icon:'🏦'},
+    {no:6, label:'Daily Kharch',             sub:'Daily expense entries · non-salary · all active sites',  value:eb.daily_kharch||0,        color:'#ea580c', shadow:'234,88,12',  bg:'linear-gradient(145deg,#fff7ed,#ffedd5)', icon:'📋'},
+    {no:7, label:'Wallet / Roznamcha',       sub:'Roznamcha expense entries · all active sites',           value:eb.wallet||0,              color:'#0d9488', shadow:'13,148,136', bg:'linear-gradient(145deg,#f0fdfa,#ccfbf1)', icon:'👛'},
+    {no:8, label:'Salary Expense',           sub:'Salary payments made · all staff · in period',           value:eb.salary||0,              color:'#059669', shadow:'5,150,105',  bg:'linear-gradient(145deg,#f0fdf4,#dcfce7)', icon:'👷'},
+  ];
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        <div style={{background:'linear-gradient(135deg,#7f1d1d,#dc2626,#ef4444)',padding:'18px 20px 14px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:22}}>📊</span>
+              <div>
+                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Aggregate All Expense</p>
+                <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #38 · {eb.period?.from} → {eb.period?.to}</p>
+              </div>
+            </div>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+          </div>
+          <div style={{background:'rgba(255,255,255,0.12)',borderRadius:14,padding:'14px 16px',border:'1px solid rgba(255,255,255,0.2)',marginBottom:10}}>
+            <p style={{fontSize:10,color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 4px'}}>1. Total Expense (Sum of 2 to 8)</p>
+            <p style={{fontSize:26,fontWeight:900,color:'#fff',margin:0,letterSpacing:'-0.02em'}}>{fmt(total)}</p>
+            <p style={{fontSize:10,color:'rgba(255,255,255,0.4)',margin:'4px 0 0'}}>Bills + Payments + P2 + Interest + Kharch + Wallet + Salary</p>
+          </div>
+          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'0 auto'}}/>
+        </div>
+        <div style={{flex:1,overflowY:'auto',padding:'12px 16px',display:'flex',flexDirection:'column',gap:10}}>
+          {categories.map(cat=>(
+            <div key={cat.no} style={{ borderRadius:14,background:cat.bg, borderTop:'1.5px solid rgba(255,255,255,0.9)', borderLeft:'1px solid rgba(255,255,255,0.7)', borderRight:'1px solid rgba(255,255,255,0.3)', borderBottom:`3px solid rgba(${cat.shadow},0.18)`, boxShadow:`0 4px 10px rgba(${cat.shadow},0.09),0 1px 0 rgba(255,255,255,0.9) inset`, padding:'12px 14px' }}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  <span style={{fontSize:18}}>{cat.icon}</span>
+                  <div>
+                    <p style={{fontSize:12,fontWeight:800,color:'#0f172a',margin:0}}>{cat.no}. {cat.label}</p>
+                    <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>{cat.sub}</p>
+                  </div>
+                </div>
+                <div style={{textAlign:'right'}}>
+                  <p style={{fontSize:16,fontWeight:900,color:cat.color,margin:0,letterSpacing:'-0.01em'}}>{fmt(cat.value)}</p>
+                  <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>{pct(cat.value)}% of total</p>
+                </div>
+              </div>
+              <div style={{height:5,borderRadius:3,background:`rgba(${cat.shadow},0.10)`,overflow:'hidden'}}>
+                <div style={{height:'100%',width:`${Math.min(100,parseFloat(pct(cat.value)))}%`,borderRadius:3,background:`linear-gradient(90deg,${cat.color},rgba(${cat.shadow},0.5))`,transition:'width 0.7s'}}/>
+              </div>
+            </div>
+          ))}
+          <div style={{borderRadius:14,background:'#0f172a',padding:'14px 16px',border:'2px solid #1e293b'}}>
+            <p style={{fontSize:9,color:'rgba(255,255,255,0.4)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 6px'}}>Reconciliation Check</p>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+              <p style={{fontSize:11,color:'rgba(255,255,255,0.6)',margin:0,fontFamily:'monospace'}}>Sum(2→8) = {fmt(categories.reduce((s,c)=>s+c.value,0))}</p>
+              <span style={{fontSize:10,fontWeight:800,padding:'3px 10px',borderRadius:20,
+                background: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'rgba(5,150,105,0.2)':'rgba(220,38,38,0.2)',
+                color: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'#34d399':'#f87171'}}>
+                {Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'MATCHES TOTAL':'MISMATCH'}
+              </span>
+            </div>
+          </div>
+          {(eb.supplier_payments_excl||0) > 0 && (
+            <div style={{borderRadius:14,background:'linear-gradient(145deg,#f8fafc,#f1f5f9)',border:'1.5px dashed #cbd5e1',padding:'12px 14px'}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  <span style={{fontSize:16}}>ℹ️</span>
+                  <div>
+                    <p style={{fontSize:12,fontWeight:800,color:'#475569',margin:0}}>Supplier Payments (Info Only)</p>
+                    <p style={{fontSize:9,color:'#94a3b8',margin:'2px 0 0'}}>Excluded from Total — already counted in Bills</p>
+                  </div>
+                </div>
+                <p style={{fontSize:15,fontWeight:900,color:'#64748b',margin:0}}>{fmt(eb.supplier_payments_excl)}</p>
+              </div>
+            </div>
+          )}
+          <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',paddingBottom:4}}>All active sites · {eb.period?.from} – {eb.period?.to}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ═══ SUPPLIER AGGREGATE MODAL (KPI #33) ══════════════════════════════════════
+
+export const SupplierAggModal = ({ onClose, period }) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [drill, setDrill] = useState(null);
+
+  useEffect(() => {
+    const a = authAxios();
+    const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
+    a.get(`/api/simple-reports/company/supplier-aggregate${params}`)
+      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
+  }, [period]);
+
+  const filtered = data?.suppliers?.filter(s => !search || s.supplier_name.toLowerCase().includes(search.toLowerCase())) || [];
+  const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        <div style={{background:'linear-gradient(135deg,#0f766e,#0891b2)',padding:'18px 20px 14px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:20}}>🏭</span>
+              <div>
+                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Supplier Aggregate Report</p>
+                <p style={{fontSize:10,color:'rgba(255,255,255,0.6)',margin:'2px 0 0'}}>KPI #33 · {data?.period?.from} → {data?.period?.to} · {filtered.length} suppliers</p>
+              </div>
+            </div>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.15)',borderRadius:10,padding:'7px 12px',border:'1px solid rgba(255,255,255,0.25)'}}>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,fontWeight:500,flex:1}}/>
+            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.7)',fontSize:14}}>×</button>}
+          </div>
+          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'12px auto 0'}}/>
+        </div>
+        <div style={{flex:1,overflowY:'auto'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:'#0f766e',animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(
+            <div style={{padding:'12px 16px'}}>
+              <div style={{position:'sticky',top:0,zIndex:10,background:'#0f766e',borderRadius:12,padding:'10px 8px',display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,marginBottom:10}}>
+                {['#','Supplier / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
+                  <div key={i} style={{fontSize:9,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 6px'}}>{h}</div>
+                ))}
+              </div>
+              {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:32}}>No suppliers found</p>}
+              {filtered.map(sup=>(
+                <div key={sup.supplier_id} style={{marginBottom:10}}>
+                  <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:'10px 10px 0 0',padding:'8px 14px',display:'flex',alignItems:'center',gap:8}}>
+                    <div style={{width:26,height:26,borderRadius:7,background:'#0f766e',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:900,color:'#fff',flexShrink:0}}>{sup.supplier_name.charAt(0).toUpperCase()}</div>
+                    <p style={{fontSize:12,fontWeight:800,color:'#0f766e',margin:0}}>{sup.supplier_name}</p>
+                    <span style={{fontSize:9,color:'#94a3b8',marginLeft:'auto'}}>{sup.rows.length} site{sup.rows.length!==1?'s':''}</span>
+                  </div>
+                  <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 10px 10px',overflow:'hidden'}}>
+                    {sup.rows.map((row,ri)=>(
+                      <div key={row.site_id} onClick={()=>setDrill({supplierName:sup.supplier_name,...row})} style={{display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,padding:'9px 8px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<sup.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
+                        <div style={{fontSize:9,color:'#94a3b8',padding:'0 6px'}}>{row.serial}</div>
+                        <div style={{padding:'0 6px'}}><p style={{fontSize:11,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p><p style={{fontSize:9,color:'#94a3b8',margin:'1px 0 0'}}>tap for details →</p></div>
+                        <div style={{fontSize:11,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 6px'}}>{fmt(row.bill_total)}</div>
+                        <div style={{fontSize:11,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 6px'}}>{fmt(row.pay_total)}</div>
+                        <div style={{fontSize:11,fontWeight:800,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 6px'}}>{fmt(row.status)}</div>
+                        <div style={{padding:'0 6px'}}><RTag r={row.remarks}/></div>
+                      </div>
+                    ))}
+                    <div style={{display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,padding:'9px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',borderTop:'2px solid #d1fae5'}}>
+                      <div style={{fontSize:9,color:'#059669',padding:'0 6px'}}>∑</div>
+                      <div style={{padding:'0 6px'}}><p style={{fontSize:10,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.08em'}}>Subtotal</p></div>
+                      <div style={{fontSize:11,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 6px'}}>{fmt(sup.subtotal.bill_total)}</div>
+                      <div style={{fontSize:11,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 6px'}}>{fmt(sup.subtotal.pay_total)}</div>
+                      <div style={{fontSize:11,fontWeight:800,color:sup.subtotal.status<0?'#dc2626':sup.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 6px'}}>{fmt(sup.subtotal.status)}</div>
+                      <div style={{padding:'0 6px'}}><RTag r={sup.subtotal.remarks}/></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {data.grand_total&&!search&&(
+                <div style={{marginTop:8,borderRadius:14,overflow:'hidden',border:'2px solid #0f766e'}}>
+                  <div style={{background:'#0f766e',padding:'8px 16px'}}><p style={{fontSize:11,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.12em'}}>Grand Total</p></div>
+                  <div style={{display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,padding:'12px 8px',alignItems:'center',background:'#f0fdfa'}}>
+                    <div/>
+                    <div style={{fontSize:11,fontWeight:800,color:'#0f766e',padding:'0 6px'}}>All Suppliers · All Sites</div>
+                    <div style={{fontSize:11,fontWeight:900,color:'#7c3aed',textAlign:'right',padding:'0 6px'}}>{fmt(data.grand_total.bill_total)}</div>
+                    <div style={{fontSize:11,fontWeight:900,color:'#0891b2',textAlign:'right',padding:'0 6px'}}>{fmt(data.grand_total.pay_total)}</div>
+                    <div style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 6px'}}>{fmt(data.grand_total.status)}</div>
+                    <div style={{padding:'0 6px'}}><RTag r={data.grand_total.remarks}/></div>
+                  </div>
+                </div>
+              )}
+              <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'16px 0 4px'}}>Status = Payment − Bill · Excludes internal transfers</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {drill&&(
+        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:480,margin:'0 auto',maxHeight:'70vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
+            <div style={{padding:'16px 20px 12px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderBottom:'1px solid #d1fae5',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+              <div><p style={{fontSize:12,fontWeight:800,color:'#0f766e',margin:'0 0 2px'}}>{drill.supplierName}</p><p style={{fontSize:10,color:'#64748b',margin:0}}>{drill.site_name} · Row #{drill.serial}</p></div>
+              <button onClick={()=>setDrill(null)} style={{padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer'}}><X style={{width:14,height:14,color:'#64748b'}}/></button>
+            </div>
+            <div style={{overflowY:'auto',padding:16}}>
+              {[{l:'Supplier',v:drill.supplierName,c:'#0f766e'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Total Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Total Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
+                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',borderRadius:10,background:i%2===0?'#f8fafc':'#fff',marginBottom:6}}>
+                  <p style={{fontSize:11,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:12,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
+                </div>
+              ))}
+              <div style={{padding:'10px 12px',borderRadius:10,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:6}}>
+                <p style={{fontSize:10,color:'#0f766e',fontWeight:700,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
+                <p style={{fontFamily:'monospace',fontSize:11,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ═══ PARTY INDIVIDUAL AGGREGATE MODAL (KPI #34) ══════════════════════════════
+
+export const PartyAggModal = ({ onClose, period }) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [selPT, setSelPT] = useState('all');
+  const [drill, setDrill] = useState(null);
+  const [expanded, setExpanded] = useState({});
+
+  useEffect(() => {
+    const a = authAxios();
+    const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
+    a.get(`/api/simple-reports/company/party-individual-aggregate${params}`)
+      .then(r => { setData(r.data); const exp = {}; (r.data?.party_types||[]).forEach(pt => { exp[pt.party_type] = true; }); setExpanded(exp); })
+      .catch(() => setData(null)).finally(() => setLoading(false));
+  }, [period]);
+
+  const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
+
+  const filteredTypes = (data?.party_types||[]).filter(pt=>selPT==='all'||pt.party_type===selPT).map(pt=>({...pt,individuals:pt.individuals.filter(ind=>!search||ind.party_name.toLowerCase().includes(search.toLowerCase()))})).filter(pt=>pt.individuals.length>0);
+  const allTypes = data?.party_types?.map(pt=>pt.party_type)||[];
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        <div style={{background:'linear-gradient(135deg,#1e1b4b,#312e81)',padding:'18px 20px 14px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:20}}>👥</span>
+              <div>
+                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Individual Aggregate Report</p>
+                <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #34 · {data?.period?.from} → {data?.period?.to} · All Party Types</p>
+              </div>
+            </div>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.12)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+          </div>
+          <div style={{display:'flex',gap:8,marginBottom:10}}>
+            <div style={{flex:1,display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:10,padding:'7px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party name…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
+              {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
+            </div>
+            <select value={selPT} onChange={e=>setSelPT(e.target.value)} style={{background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.2)',borderRadius:10,color:'#fff',fontSize:11,fontWeight:700,padding:'7px 10px',outline:'none',cursor:'pointer'}}>
+              <option value="all" style={{background:'#1e1b4b'}}>All Types</option>
+              {allTypes.map(pt=><option key={pt} value={pt} style={{background:'#1e1b4b'}}>{pt.charAt(0).toUpperCase()+pt.slice(1)}</option>)}
+            </select>
+          </div>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+            {allTypes.map(pt=>{const s=getPTStyle(pt);return(<button key={pt} onClick={()=>setSelPT(selPT===pt?'all':pt)} style={{fontSize:9,fontWeight:800,padding:'3px 10px',borderRadius:20,border:`1px solid ${selPT===pt?s.color:'rgba(255,255,255,0.25)'}`,background:selPT===pt?s.color:'rgba(255,255,255,0.1)',color:selPT===pt?'#fff':'rgba(255,255,255,0.7)',cursor:'pointer',letterSpacing:'0.06em',textTransform:'uppercase'}}>{s.icon} {pt}</button>);})}
+          </div>
+          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'12px auto 0'}}/>
+        </div>
+        <div style={{background:'#1e1b4b',padding:'8px 16px',flexShrink:0}}>
+          <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2}}>
+            {['#','Party / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
+              <p key={i} style={{fontSize:9,fontWeight:800,color:'rgba(255,255,255,0.7)',textTransform:'uppercase',letterSpacing:'0.1em',margin:0,textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</p>
+            ))}
+          </div>
+        </div>
+        <div style={{flex:1,overflowY:'auto'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:'#312e81',animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(
+            <div style={{padding:'10px 14px'}}>
+              {filteredTypes.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:32}}>No matching parties</p>}
+              {filteredTypes.map(ptData=>{const pts=getPTStyle(ptData.party_type);const isOpen=expanded[ptData.party_type]!==false;return(
+                <div key={ptData.party_type} style={{marginBottom:12}}>
+                  <div style={{background:pts.bg,border:`1.5px solid ${pts.border}`,borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:8,cursor:'pointer'}} onClick={()=>setExpanded(p=>({...p,[ptData.party_type]:!isOpen}))}>
+                    <span style={{fontSize:16}}>{pts.icon}</span>
+                    <p style={{fontSize:13,fontWeight:900,color:pts.color,margin:0,flex:1,textTransform:'capitalize'}}>{ptData.party_type}</p>
+                    <span style={{fontSize:10,color:'#94a3b8'}}>{ptData.individuals.length} individual{ptData.individuals.length!==1?'s':''}</span>
+                    <span style={{fontSize:14,color:pts.color,marginLeft:4}}>{isOpen?'▼':'▶'}</span>
+                  </div>
+                  {isOpen&&(
+                    <div style={{border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:'0 0 12px 12px',overflow:'hidden',marginBottom:2}}>
+                      {ptData.individuals.map((ind,ii)=>(
+                        <div key={ind.party_id}>
+                          <div style={{background:`rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.06)`,padding:'7px 14px',display:'flex',alignItems:'center',gap:8,borderTop:ii>0?`1px solid ${pts.border}`:'none'}}>
+                            <div style={{width:22,height:22,borderRadius:6,background:pts.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:900,color:'#fff',flexShrink:0}}>{ind.party_name.charAt(0).toUpperCase()}</div>
+                            <p style={{fontSize:11,fontWeight:800,color:pts.color,margin:0,flex:1}}>{ind.party_name}</p>
+                            <span style={{fontSize:9,color:'#94a3b8'}}>{ind.rows.length} site{ind.rows.length!==1?'s':''}</span>
+                          </div>
+                          {ind.rows.map((row,ri)=>(
+                            <div key={row.site_id} onClick={()=>setDrill({partyName:ind.party_name,partyType:ptData.party_type,...row})} style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'8px 14px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<ind.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background=`rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.05)`} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
+                              <p style={{fontSize:9,color:'#94a3b8',margin:0,padding:'0 4px'}}>{row.serial}</p>
+                              <div style={{padding:'0 4px'}}><p style={{fontSize:11,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p><p style={{fontSize:9,color:'#94a3b8',margin:'1px 0 0'}}>tap for details →</p></div>
+                              <p style={{fontSize:11,fontWeight:700,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(row.bill_total)}</p>
+                              <p style={{fontSize:11,fontWeight:700,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(row.pay_total)}</p>
+                              <p style={{fontSize:11,fontWeight:700,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(row.status)}</p>
+                              <div style={{padding:'0 4px'}}><RTag r={row.remarks}/></div>
+                            </div>
+                          ))}
+                          <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'7px 14px',alignItems:'center',background:`rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.08)`,borderTop:`1.5px dashed ${pts.border}`}}>
+                            <p style={{fontSize:9,color:pts.color,margin:0,fontWeight:900,padding:'0 4px'}}>∑</p>
+                            <p style={{fontSize:10,fontWeight:800,color:pts.color,margin:0,padding:'0 4px',textTransform:'uppercase',letterSpacing:'0.07em'}}>{ind.party_name}</p>
+                            <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.bill_total)}</p>
+                            <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.pay_total)}</p>
+                            <p style={{fontSize:11,fontWeight:900,color:ind.subtotal.status<0?'#dc2626':ind.subtotal.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.status)}</p>
+                            <div style={{padding:'0 4px'}}><RTag r={ind.subtotal.remarks}/></div>
+                          </div>
+                        </div>
+                      ))}
+                      <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'10px 14px',alignItems:'center',background:pts.bg,borderTop:`2px solid ${pts.border}`}}>
+                        <p style={{fontSize:12,color:pts.color,margin:0,fontWeight:900,padding:'0 4px'}}>Σ</p>
+                        <p style={{fontSize:11,fontWeight:900,color:pts.color,margin:0,padding:'0 4px',textTransform:'uppercase',letterSpacing:'0.08em'}}>{ptData.party_type} Total</p>
+                        <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.bill_total)}</p>
+                        <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.pay_total)}</p>
+                        <p style={{fontSize:11,fontWeight:900,color:ptData.type_subtotal.status<0?'#dc2626':ptData.type_subtotal.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.status)}</p>
+                        <div style={{padding:'0 4px'}}><RTag r={ptData.type_subtotal.remarks}/></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );})}
+              {data.grand_total&&!search&&selPT==='all'&&(
+                <div style={{marginTop:8,borderRadius:14,overflow:'hidden',border:'2px solid #312e81'}}>
+                  <div style={{background:'#1e1b4b',padding:'8px 16px'}}><p style={{fontSize:11,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.12em'}}>Grand Total — All Parties</p></div>
+                  <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'12px 14px',alignItems:'center',background:'linear-gradient(90deg,#f5f3ff,#ede9fe)'}}>
+                    <div/>
+                    <p style={{fontSize:11,fontWeight:900,color:'#312e81',margin:0,padding:'0 4px'}}>All Party Types · All Sites</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(data.grand_total.bill_total)}</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(data.grand_total.pay_total)}</p>
+                    <p style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(data.grand_total.status)}</p>
+                    <div style={{padding:'0 4px'}}><RTag r={data.grand_total.remarks}/></div>
+                  </div>
+                </div>
+              )}
+              <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'14px 0 4px'}}>Status = Payment − Bill · Excludes site-to-site transfer bills</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {drill&&(
+        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
+            {(()=>{const dpts=getPTStyle(drill.partyType);return(<>
+              <div style={{padding:'16px 20px 12px',background:dpts.bg,borderBottom:`1px solid ${dpts.border}`,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                <div><p style={{fontSize:11,fontWeight:800,color:dpts.color,margin:'0 0 2px',textTransform:'capitalize'}}>{dpts.icon} {drill.partyType}</p><p style={{fontSize:13,fontWeight:900,color:'#0f172a',margin:'0 0 2px'}}>{drill.partyName}</p><p style={{fontSize:10,color:'#64748b',margin:0}}>{drill.site_name} · Row #{drill.serial}</p></div>
+                <button onClick={()=>setDrill(null)} style={{padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer'}}><X style={{width:14,height:14,color:'#64748b'}}/></button>
+              </div>
+              <div style={{overflowY:'auto',padding:16}}>
+                {[{l:'Party Type',v:drill.partyType?.charAt(0).toUpperCase()+drill.partyType?.slice(1),c:dpts.color},{l:'Individual',v:drill.partyName,c:'#0f172a'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Total Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Total Payments Made',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status (Paid − Billed)',v:fmt(drill.status),c:drill.status<0?'#dc2626':drill.status>0?'#059669':'#94a3b8'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':drill.remarks==='ADVANCE'?'#059669':'#64748b'}].map((item,i)=>(
+                  <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 12px',borderRadius:10,background:i%2===0?'#f8fafc':'#fff',marginBottom:5}}>
+                    <p style={{fontSize:11,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:12,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
+                  </div>
+                ))}
+                <div style={{padding:'10px 12px',borderRadius:10,background:dpts.bg,border:`1px solid ${dpts.border}`,marginTop:6}}>
+                  <p style={{fontSize:10,color:dpts.color,fontWeight:700,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
+                  <p style={{fontFamily:'monospace',fontSize:11,color:'#475569',margin:0,lineHeight:1.7}}>Status = {fmt(drill.pay_total)} (paid) − {fmt(drill.bill_total)} (billed) = {fmt(drill.status)}</p>
+                </div>
+              </div>
+            </>);})()}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ═══ CONCURRENT SUPPLIER MODAL (KPI #35) ═════════════════════════════════════
+
+export const ConcurrentSupplierModal = ({ onClose, period }) => {
+  const { data, loading, selSites, toggleSite, selectAll } = useConcurrentData('concurrent-suppliers', period);
+  const [search, setSearch] = useState('');
+  const [expanded, setExpanded] = useState({});
+  const [drill, setDrill] = useState(null);
+  const COLOR = '#0f766e';
+  const filtered = (data?.suppliers||[]).filter(s=>!search||s.supplier_name.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        <div style={{background:`linear-gradient(135deg,${COLOR},#0891b2)`,padding:'18px 20px 12px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:20}}>🏭</span>
+              <div><p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Concurrent Supplier</p><p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #35 · {data?.period?.from} → {data?.period?.to} · {filtered.length} suppliers</p></div>
+            </div>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+          </div>
+          <SiteFilterBar allSites={data?.all_sites||[]} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll}/>
+          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
+            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
+          </div>
+          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
+        </div>
+        <div style={{flex:1,overflowY:'auto',padding:'12px 16px'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(<>
+            {data.grand_total&&<GrandBanner gt={data.grand_total} color={COLOR} title="Grand Total — All Suppliers"/>}
+            <ConcTableHdr color={COLOR}/>
+            {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:24}}>No suppliers found</p>}
+            {filtered.map(sup=>{const isExp=expanded[sup.supplier_id];return(
+              <div key={sup.supplier_id} style={{marginBottom:6,borderRadius:10,overflow:'hidden',border:'1px solid #e2e8f0'}}>
+                <div onClick={()=>setDrill(sup)} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'10px 14px',alignItems:'center',background:'#fff',cursor:'pointer'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+                  <p style={{fontSize:10,color:'#94a3b8',margin:0,padding:'0 3px'}}>{sup.serial}</p>
+                  <div style={{padding:'0 4px'}}>
+                    <p style={{fontSize:12,fontWeight:700,color:'#0f172a',margin:0}}>{sup.supplier_name}</p>
+                    <button onClick={e=>{e.stopPropagation();setExpanded(p=>({...p,[sup.supplier_id]:!isExp}));}} style={{fontSize:9,color:COLOR,background:'none',border:'none',cursor:'pointer',padding:0,fontWeight:700}}>{isExp?'▲ collapse':`▼ ${sup.site_breakdown?.length||0} site(s)`}</button>
+                  </div>
+                  <p style={{fontSize:11,fontWeight:700,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sup.bill_total)}</p>
+                  <p style={{fontSize:11,fontWeight:700,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sup.pay_total)}</p>
+                  <p style={{fontSize:11,fontWeight:800,color:sup.status<0?'#dc2626':sup.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sup.status)}</p>
+                  <div style={{padding:'0 3px'}}><RemarksTagC r={sup.remarks}/></div>
+                </div>
+                {isExp&&(sup.site_breakdown||[]).map((sr,ri)=>(
+                  <div key={sr.site_id} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'7px 14px',alignItems:'center',background:ri%2===0?'#f8fafc':'#fff',borderTop:'1px solid #f1f5f9'}}>
+                    <p style={{fontSize:8,color:'#cbd5e1',margin:0}}>↳</p>
+                    <p style={{fontSize:10,color:'#475569',margin:0,padding:'0 4px',fontStyle:'italic'}}>{sr.site_name}</p>
+                    <p style={{fontSize:10,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.bill_total)}</p>
+                    <p style={{fontSize:10,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.pay_total)}</p>
+                    <p style={{fontSize:10,color:sr.status<0?'#dc2626':sr.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.status)}</p>
+                    <div style={{padding:'0 3px'}}><RemarksTagC r={sr.remarks}/></div>
+                  </div>
+                ))}
+              </div>
+            );})}
+            <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes transfer bills</p>
+          </>)}
+        </div>
+      </div>
+      {drill&&<DrillPanel drill={drill} onClose={()=>setDrill(null)} color={COLOR} titleKey="supplier_name" typeKey={null}/>}
+    </div>
+  );
+};
+
+// ═══ CONCURRENT PARTY MODAL (KPI #36) ════════════════════════════════════════
+
+export const ConcurrentPartyModal = ({ onClose, period }) => {
+  const { data, loading, selSites, toggleSite, selectAll } = useConcurrentData('concurrent-parties', period);
+  const [search, setSearch] = useState('');
+  const [expanded, setExpanded] = useState({});
+  const [drill, setDrill] = useState(null);
+  const COLOR = '#4f46e5';
+  const getPTC = pt => ({supplier:'#0f766e',staff:'#7c3aed',lender:'#ca8a04',contractor:'#0891b2',labour:'#ea580c'}[pt?.toLowerCase()]||'#475569');
+  const filtered = (data?.parties||[]).filter(p=>!search||p.party_name.toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        <div style={{background:`linear-gradient(135deg,${COLOR},#7c3aed)`,padding:'18px 20px 12px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:20}}>👥</span>
+              <div><p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Concurrent Party</p><p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #36 · {data?.period?.from} → {data?.period?.to} · {filtered.length} parties</p></div>
+            </div>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+          </div>
+          <SiteFilterBar allSites={data?.all_sites||[]} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll}/>
+          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party name…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
+            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
+          </div>
+          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
+        </div>
+        <div style={{flex:1,overflowY:'auto',padding:'12px 16px'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(<>
+            {data.grand_total&&<GrandBanner gt={data.grand_total} color={COLOR} title="Grand Total — All Parties"/>}
+            <ConcTableHdr color={COLOR}/>
+            {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:24}}>No parties found</p>}
+            {filtered.map(pty=>{const isExp=expanded[pty.party_id];const ptc=getPTC(pty.party_type);return(
+              <div key={pty.party_id} style={{marginBottom:6,borderRadius:10,overflow:'hidden',border:'1px solid #e2e8f0'}}>
+                <div onClick={()=>setDrill(pty)} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'10px 14px',alignItems:'center',background:'#fff',cursor:'pointer'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+                  <p style={{fontSize:10,color:'#94a3b8',margin:0,padding:'0 3px'}}>{pty.serial}</p>
+                  <div style={{padding:'0 4px'}}>
+                    <p style={{fontSize:12,fontWeight:700,color:'#0f172a',margin:0}}>{pty.party_name}</p>
+                    <div style={{display:'flex',alignItems:'center',gap:5}}>
+                      <span style={{fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:12,background:`${ptc}18`,color:ptc,textTransform:'uppercase'}}>{pty.party_type}</span>
+                      <button onClick={e=>{e.stopPropagation();setExpanded(p=>({...p,[pty.party_id]:!isExp}));}} style={{fontSize:9,color:COLOR,background:'none',border:'none',cursor:'pointer',padding:0,fontWeight:700}}>{isExp?'▲':`▼ ${pty.site_breakdown?.length||0} site(s)`}</button>
+                    </div>
+                  </div>
+                  <p style={{fontSize:11,fontWeight:700,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(pty.bill_total)}</p>
+                  <p style={{fontSize:11,fontWeight:700,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(pty.pay_total)}</p>
+                  <p style={{fontSize:11,fontWeight:800,color:pty.status<0?'#dc2626':pty.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(pty.status)}</p>
+                  <div style={{padding:'0 3px'}}><RemarksTagC r={pty.remarks}/></div>
+                </div>
+                {isExp&&(pty.site_breakdown||[]).map((sr,ri)=>(
+                  <div key={sr.site_id} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'7px 14px',alignItems:'center',background:ri%2===0?'#f8fafc':'#fff',borderTop:'1px solid #f1f5f9'}}>
+                    <p style={{fontSize:8,color:'#cbd5e1',margin:0}}>↳</p>
+                    <p style={{fontSize:10,color:'#475569',margin:0,padding:'0 4px',fontStyle:'italic'}}>{sr.site_name}</p>
+                    <p style={{fontSize:10,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.bill_total)}</p>
+                    <p style={{fontSize:10,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.pay_total)}</p>
+                    <p style={{fontSize:10,color:sr.status<0?'#dc2626':sr.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.status)}</p>
+                    <div style={{padding:'0 3px'}}><RemarksTagC r={sr.remarks}/></div>
+                  </div>
+                ))}
+              </div>
+            );})}
+            <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes transfer bills</p>
+          </>)}
+        </div>
+      </div>
+      {drill&&<DrillPanel drill={drill} onClose={()=>setDrill(null)} color={COLOR} titleKey="party_name" typeKey="party_type"/>}
+    </div>
+  );
+};
+
+// ═══ LOAN AGGREGATE MODAL (KPI #37) ══════════════════════════════════════════
+
+export const LoanAggregateModal = ({ kpi, onClose }) => {
+  const loans = kpi?.loan_summaries || [];
+  const [search, setSearch] = useState('');
+  const filtered = loans.filter(l=>!search||l.loan_name.toLowerCase().includes(search.toLowerCase())||l.lender_name.toLowerCase().includes(search.toLowerCase()));
+  const pct = (a,b) => b>0?(a/b*100).toFixed(1)+'%':'—';
+  const totalOutstanding = loans.reduce((s,l)=>s+l.principal_outstanding,0);
+  const totalDue = loans.reduce((s,l)=>s+l.interest_due_unpaid,0);
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        <div style={{background:'linear-gradient(135deg,#78350f,#b45309,#d97706)',padding:'18px 20px 14px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <span style={{fontSize:22}}>🏦</span>
+              <div>
+                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Loan Aggregate Report</p>
+                <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #37 · {filtered.length} active loan{filtered.length!==1?'s':''}</p>
+              </div>
+            </div>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:8,marginBottom:10}}>
+            {[['Total Loans',loans.length,'#fff'],['Outstanding',fmt(totalOutstanding),'#fde68a'],['Int Due',fmt(totalDue),'#fca5a5']].map(([l,v,c],i)=>(
+              <div key={i} style={{background:'rgba(255,255,255,0.10)',borderRadius:10,padding:'8px 10px'}}>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.5)',textTransform:'uppercase',letterSpacing:'0.08em',margin:'0 0 3px'}}>{l}</p>
+                <p style={{fontSize:13,fontWeight:900,color:c,margin:0}}>{v}</p>
+              </div>
+            ))}
+          </div>
+          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search loan or lender…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
+            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
+          </div>
+          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
+        </div>
+        <div style={{flex:1,overflowY:'auto',padding:'12px 16px',display:'flex',flexDirection:'column',gap:14}}>
+          {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:32}}>No loans found</p>}
+          {filtered.map((loan,li)=>{
+            const GRAD=['linear-gradient(145deg,#fffbeb,#fef3c7)','linear-gradient(145deg,#f0fdfa,#ccfbf1)','linear-gradient(145deg,#eff6ff,#dbeafe)','linear-gradient(145deg,#f5f3ff,#ede9fe)'];
+            const ACCENTS=['#b45309','#0d9488','#2563eb','#7c3aed'];
+            const SHADOWS=['180,83,9','13,148,136','37,99,235','124,58,237'];
+            const acc=ACCENTS[li%ACCENTS.length];const shd=SHADOWS[li%SHADOWS.length];const isOverdue=loan.interest_due_unpaid>0;
+            const rows12=[{l:'Loan No.',v:loan.loan_no,c:'#475569'},{l:'Lender',v:`${loan.lender_name} (${loan.lender_type})`,c:'#0f172a'},{l:'Start Date',v:loan.start_date,c:'#475569'},{l:'Interest Rate',v:`${loan.interest_rate}% p.a.`,c:acc},{l:'Frequency',v:loan.interest_frequency,c:'#475569'},{l:'Principal',v:fmt(loan.principal_amount),c:'#0f172a'},{l:'Disbursed',v:fmt(loan.principal_disbursed),c:'#2563eb'},{l:'Outstanding',v:fmt(loan.principal_outstanding),c:'#dc2626'},{l:'Interest Accrued',v:fmt(loan.total_interest_accrued),c:acc},{l:'Interest Due',v:fmt(loan.interest_due_unpaid),c:isOverdue?'#dc2626':'#059669'},{l:'Interest Paid',v:fmt(loan.interest_paid_total),c:'#059669'},{l:'Next Due Date',v:loan.next_due_date||'—',c:isOverdue?'#dc2626':'#475569'}];
+            return(
+              <div key={loan.loan_id} style={{borderRadius:16,background:GRAD[li%GRAD.length],borderTop:'1.5px solid rgba(255,255,255,0.9)',borderLeft:'1px solid rgba(255,255,255,0.7)',borderRight:'1px solid rgba(255,255,255,0.3)',borderBottom:`3px solid rgba(${shd},0.20)`,boxShadow:`0 4px 12px rgba(${shd},0.10),0 8px 24px rgba(${shd},0.07),0 1px 0 rgba(255,255,255,0.9) inset`,overflow:'hidden'}}>
+                <div style={{padding:'14px 16px 10px',borderBottom:`1px solid rgba(${shd},0.10)`}}>
+                  <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between'}}>
+                    <div style={{display:'flex',alignItems:'center',gap:10}}>
+                      <div style={{width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${acc},rgba(${shd},0.7))`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0,boxShadow:`0 4px 10px rgba(${shd},0.3)`}}>🏦</div>
+                      <div><p style={{fontSize:13,fontWeight:900,color:'#0f172a',margin:0}}>{loan.loan_name}</p><p style={{fontSize:10,color:'#64748b',margin:'2px 0 0'}}>{loan.lender_name} · {loan.interest_rate}% p.a. {loan.interest_frequency}</p></div>
+                    </div>
+                    <div style={{textAlign:'right'}}>
+                      {isOverdue&&<span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'#fef2f2',color:'#dc2626',border:'1px solid #fecaca',display:'block',marginBottom:4}}>INTEREST DUE</span>}
+                      <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'#f0fdf4',color:'#059669',border:'1px solid #bbf7d0'}}>{loan.status?.toUpperCase()}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style={{padding:'12px 16px',display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'10px 12px'}}>
+                  {rows12.map((row,ri)=>(<div key={ri} style={ri<9?{paddingBottom:8,borderBottom:`1px solid rgba(${shd},0.08)`}:{}}><p style={{fontSize:9,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.08em',margin:'0 0 2px',fontWeight:600}}>{row.l}</p><p style={{fontSize:11,fontWeight:800,color:row.c,margin:0,lineHeight:1.3}}>{row.v}</p></div>))}
+                </div>
+                {loan.total_interest_accrued>0&&(
+                  <div style={{padding:'0 16px 12px'}}>
+                    <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}><p style={{fontSize:9,color:'#94a3b8',margin:0}}>Interest paid vs accrued</p><p style={{fontSize:9,fontWeight:700,color:acc,margin:0}}>{pct(loan.interest_paid_total,loan.total_interest_accrued)}</p></div>
+                    <div style={{height:5,borderRadius:3,background:`rgba(${shd},0.12)`,overflow:'hidden'}}><div style={{height:'100%',width:pct(loan.interest_paid_total,loan.total_interest_accrued),borderRadius:3,background:`linear-gradient(90deg,${acc},rgba(${shd},0.6))`,transition:'width 0.6s'}}/></div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',paddingBottom:4}}>Active loans · Loan Module v2</p>
+        </div>
+      </div>
+    </div>
+  );
+};
