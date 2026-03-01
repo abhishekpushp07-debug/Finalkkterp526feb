@@ -863,10 +863,53 @@ async def server_warm():
         # 3) Run a trivial aggregation on each hot collection to compile query plans
         for coll in ["challans", "bills", "payments"]:
             await db[coll].find({"company_id": "__warm__"}, {"_id": 0}).limit(1).to_list(1)
+        # 4) FIX H001-H008: Ensure indexes on master collections (additive, idempotent)
+        await _ensure_master_indexes()
         ms = (_t.perf_counter() - t0) * 1000
-        perf_logger.info(f"WARM|server_warm|{ms:.0f}ms|pool+plans precompiled")
+        perf_logger.info(f"WARM|server_warm|{ms:.0f}ms|pool+plans+indexes precompiled")
     except Exception as e:
         perf_logger.warning(f"WARM|server_warm|FAIL|{e}")
+
+
+async def _ensure_master_indexes():
+    """FIX H001-H008: Create compound indexes on master collections. Idempotent."""
+    try:
+        from pymongo import IndexModel, ASCENDING
+        idx_specs = {
+            "parties": [
+                IndexModel([("company_id", ASCENDING), ("party_type", ASCENDING), ("status", ASCENDING)], name="ix_parties_cid_type_status"),
+                IndexModel([("company_id", ASCENDING), ("name_lower", ASCENDING)], name="ix_parties_cid_name"),
+            ],
+            "items": [
+                IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_items_cid_status"),
+                IndexModel([("company_id", ASCENDING), ("name_lower", ASCENDING)], name="ix_items_cid_name"),
+                IndexModel([("company_id", ASCENDING), ("category", ASCENDING)], name="ix_items_cid_category"),
+            ],
+            "sites": [
+                IndexModel([("company_id", ASCENDING), ("project_id", ASCENDING)], name="ix_sites_cid_project"),
+            ],
+            "projects": [
+                IndexModel([("company_id", ASCENDING)], name="ix_projects_cid"),
+            ],
+            "party_types": [
+                IndexModel([("company_id", ASCENDING), ("code", ASCENDING)], unique=True, name="ix_party_types_cid_code"),
+            ],
+            "payment_types": [
+                IndexModel([("company_id", ASCENDING), ("code", ASCENDING)], unique=True, name="ix_payment_types_cid_code"),
+            ],
+            "bank_accounts": [
+                IndexModel([("company_id", ASCENDING)], name="ix_bank_accounts_cid"),
+            ],
+            "rate_contracts": [
+                IndexModel([("company_id", ASCENDING), ("supplier_party_id", ASCENDING)], name="ix_rate_contracts_cid_supplier"),
+                IndexModel([("company_id", ASCENDING), ("item_id", ASCENDING)], name="ix_rate_contracts_cid_item"),
+            ],
+        }
+        for coll_name, indexes in idx_specs.items():
+            await db[coll_name].create_indexes(indexes)
+        perf_logger.info("INDEXES|master_collections|created/verified")
+    except Exception as e:
+        perf_logger.warning(f"INDEXES|master_collections|FAIL|{e}")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
