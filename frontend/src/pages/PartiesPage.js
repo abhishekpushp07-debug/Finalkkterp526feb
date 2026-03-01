@@ -23,7 +23,7 @@ const PartiesPage = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
-  const [activeTab, setActiveTab] = useState('supplier');
+  const [activeTab, setActiveTab] = useState('');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [nextCursor, setNextCursor] = useState(null);
@@ -31,6 +31,9 @@ const PartiesPage = () => {
   const [hasMore, setHasMore] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
   const [editParty, setEditParty] = useState(null);
+  const [partyTypes, setPartyTypes] = useState([]);
+  const [showNewTypeDialog, setShowNewTypeDialog] = useState(false);
+  const [newTypeForm, setNewTypeForm] = useState({ code: '', label: '' });
   const PAGE_SIZE = 50;
   const scrollRef = useRef(null);
   const abortRef = useRef(null);
