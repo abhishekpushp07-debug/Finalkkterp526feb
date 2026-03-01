@@ -875,12 +875,27 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                 );
               })()}
 
+              {/* Export buttons */}
+              <ExportBar
+                onPDF={() => {
+                  const rows = [];
+                  siteGroups.forEach(site => {
+                    site.suppliers.forEach((s,i) => rows.push([site.name, s.supplier_name, fmtPlain(s.bill_total), fmtPlain(s.pay_total), fmtPlain(s.status), s.remarks]));
+                    rows.push([site.name + ' TOTAL', '', fmtPlain(site.subtotal.bill_total), fmtPlain(site.subtotal.pay_total), fmtPlain(site.subtotal.status), site.subtotal.remarks]);
+                  });
+                  exportPDF(rows, ['Site', 'Supplier', 'Bill Value', 'Paid', 'Status', 'Remark'], 'concurrent_supplier', 'Concurrent Supplier Report');
+                }}
+                onExcel={() => {
+                  const rows = [];
+                  siteGroups.forEach(site => {
+                    site.suppliers.forEach(s => rows.push([site.name, s.supplier_name, s.bill_total, s.pay_total, s.status, s.remarks]));
+                    rows.push([site.name + ' TOTAL', '', site.subtotal.bill_total, site.subtotal.pay_total, site.subtotal.status, site.subtotal.remarks]);
+                  });
+                  exportExcel(rows, ['Site', 'Supplier', 'Bill Value', 'Paid', 'Status', 'Remark'], 'concurrent_supplier');
+                }}
+              />
+
               {/* Column header */}
-              <div style={{position:'sticky',top:0,zIndex:10,background:COLOR,borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
-                {['#','Supplier','Bill Value','Paid','Status','Remark'].map((h,i)=>(
-                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
-                ))}
-              </div>
 
               {siteGroups.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No data found</p>}
 
