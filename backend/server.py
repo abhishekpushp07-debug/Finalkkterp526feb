@@ -38,6 +38,10 @@ ERP_ONLY_PREFIXES = [
     "/api/admin/summary-rebuild",  # Materialization rebuild
     "/api/checking/",        # Operator verification flow (30s timer)
     "/api/ceo/",             # CEO control center
+    "/api/masters/",         # FIX G009: Master management endpoints
+    "/api/party-types",      # FIX G009: Party type management
+    "/api/bill-types",       # FIX G009: Bill type management
+    "/api/payment-types",    # FIX G009: Payment type management
 ]
 
 def _is_erp_only(path: str) -> bool:
