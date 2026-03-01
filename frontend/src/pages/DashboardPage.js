@@ -333,6 +333,8 @@ const DashboardPage = () => {
                 sub={null} pal={PALETTE[1]} onClick={() => navigate('/receipts')} testId="kpi-receipts" />
               <KpiCard icon={BarChart3} value="40" label="Current Status"
                 sub="Site Summary · Drilldown" pal={PALETTE[0]} onClick={() => navigate('/company-report')} testId="kpi-company-report" />
+              <KpiCard icon={LineChart} value={company?.name || 'Company'} label="Company Insights"
+                sub="41 KPIs · Live Data" pal={PALETTE[7]} onClick={() => setSearchParams({ insights: '1' })} testId="company-insights-btn" />
             </div>
           </>
         )}
