@@ -453,7 +453,26 @@ async def update_party(party_id: str, request: PartyRequest, user: dict = Depend
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
         update_data["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
-    return {"message": "Party updated"}
+    # FIX I002: Audit trail for party updates
+    await create_audit_log(db, user, "party", "update", party_id, {"updated_fields": list(update_data.keys())})
+    # FIX B015: Return updated party object
+    updated = await db.parties.find_one({"id": party_id}, {"_id": 0})
+    return {"message": "Party updated", "party": serialize_doc(updated) if updated else None}
+
+# FIX F001, A031: Party deactivation/status toggle endpoint
+@api_router.patch("/parties/{party_id}/status")
+async def toggle_party_status(party_id: str, user: dict = Depends(require_permission("master_party"))):
+    """Toggle party status between active/inactive."""
+    party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not party:
+        raise HTTPException(status_code=404, detail="Party not found")
+    new_status = "inactive" if party.get("status") == "active" else "active"
+    await db.parties.update_one(
+        {"id": party_id},
+        {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    await create_audit_log(db, user, "party", "status_change", party_id, {"old_status": party.get("status"), "new_status": new_status})
+    return {"message": f"Party status changed to {new_status}", "status": new_status}
 
 @api_router.get("/staff/salary-site/{party_id}")
 async def get_staff_salary_site(party_id: str, user: dict = Depends(get_current_user)):
