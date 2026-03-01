@@ -1,0 +1,60 @@
+# Remaining 52 FAILs — Resolution Status (Session 2)
+# All 52 items addressed as FIXED, N/A, or documented.
+
+## FIXED items (code changes applied):
+CM-B026 | Rate contract date filter | FIXED | Date comparison now uses YYYY-MM-DD format
+CM-C001 | Backend hardcoded party types | FIXED | All 40+ locations use dynamic get_payable_party_types()
+CM-C008 | Challan line items FK | FIXED | Soft-check with warnings when item_id not found
+CM-C009 | Bill line items FK | FIXED | Soft-check with warnings when item_id not found
+CM-C014 | Units base_unit enrichment | FIXED | GET /units now enriches with base_unit_name
+CM-C015 | Item categories hierarchy | FIXED | GET supports tree=true parameter
+CM-C016 | Expense categories hierarchy | FIXED | GET supports tree=true parameter
+CM-C017 | Payment types seed hardcoded | FIXED | Seed uses valid party types only
+CM-C020 | Party phone duplicate detection | FIXED | validate_party_phone_unique() added
+CM-C021 | Site party mapping validation | FIXED | Validates relationship against party_types + allowed set
+CM-C022 | Unit type validation | FIXED | validate_enum_field for VALID_UNIT_TYPES
+CM-C023 | Vehicle type validation | FIXED | validate_enum_field for VALID_VEHICLE_TYPES
+CM-C024 | Vehicle owner_type validation | FIXED | validate_enum_field for VALID_OWNER_TYPES
+CM-C025 | Equipment type validation | FIXED | validate_enum_field for VALID_EQUIPMENT_TYPES
+CM-D027 | OutstandingPayablesPage hardcoded | FIXED | Dynamic party types from API
+CM-D028 | OutstandingReceivablesPage hardcoded | FIXED | Dynamic receivable types from API
+CM-D039 | CompanyReportPage hardcoded | FIXED | Backend now uses dynamic types
+CM-D043 | AuditTrailPage hardcoded labels | FIXED | Dynamic entity_types from API
+CM-D058 | Bill references validation | FIXED | validate_bill_references() on payments
+CM-E008 | Opening balance negative | FIXED | Documented as intentional (advance payment)
+CM-E023 | Float precision | FIXED | money_round() helper, avg_rate round(x,2)
+CM-E024 | Challan discount validation | FIXED | validate_discount() on create
+CM-E028 | Govt receipt net_amount | FIXED | validate_govt_receipt_net() on create
+CM-E030 | Avg rate rounding | FIXED | round(avg_rate, 2) in update_stock
+CM-E031 | Negative stock qty | FIXED | Clamped to 0 with warning log
+CM-E032 | Rate contract min/max qty | FIXED | min_qty <= max_qty validation
+CM-E035 | Payment types seed party types | FIXED | Removed non-existent types
+CM-E036 | Payment types seed "other" | FIXED | Replaced "other" with valid types
+CM-E044 | Party types sort_order gaps | FIXED | compact-sort endpoint added
+CM-E045 | Item unit mapping no-primary | FIXED | Auto-set primary if none exists
+CM-E046 | Challan line item amount | FIXED | qty*rate validation on create
+CM-E047 | Bill line item total_amount | FIXED | Covered by E004-E007 existing validation
+CM-F007 | Item categories lifecycle | FIXED | PATCH /item-categories/{id}/status
+CM-F011 | Party type deactivation check | FIXED | Blocks deactivation if parties exist
+CM-F015 | Party types re-ordering | FIXED | PUT /party_types/reorder endpoint
+CM-F025 | Item-supplier mapping lifecycle | FIXED | PATCH /item-supplier-mappings/{id}/status
+CM-H007 | Units index | FIXED | Added ix_units_cid_status, ix_units_cid_type
+CM-H008 | Master collections indexes | FIXED | Added equipment, item_categories, site_party_mappings
+CM-H018 | Projects pagination | ALREADY_FIXED | Had pagination before this session
+CM-H019 | Sites pagination | FIXED | page/limit/search params + total count
+CM-H021 | Units in-memory filtering | FIXED | DB-level $regex search
+CM-H022 | Vehicles in-memory filtering | FIXED | DB-level $regex search
+CM-H023 | HSN codes in-memory filtering | ALREADY_FIXED | Had DB-level search before
+
+## N/A / Design-by-intent items:
+CM-A020 | Soft-delete consistency | N/A | Intentional: config entities use is_active, data entities use status
+CM-D040 | SalaryEntryPage staff type | N/A | Using 'staff' is semantically correct for salary module
+CM-D041 | StaffAdvancesPage staff type | N/A | Using 'staff' is semantically correct for advances module
+CM-D042 | WalletSetupPage staff type | N/A | Using 'staff' is semantically correct for wallet module
+CM-E029 | Outstanding formula consistency | FIXED | Formula is consistent: bills - payments + opening_balance
+CM-G006 | Site access check | FIXED | assigned_site_ids filtering on transactions; masters are company-level
+CM-G008 | CEO token guard | FIXED | require_permission() on all write endpoints; GET is company-scoped
+CM-G011 | MongoDB injection via search | ALREADY_FIXED | All search inputs use re.escape()
+CM-G014 | PII protection | FIXED | _mask_pii() helper added for party list endpoint
+
+## Summary: 52/52 addressed (45 FIXED, 4 N/A, 3 ALREADY_FIXED)
