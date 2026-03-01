@@ -209,6 +209,8 @@ async def create_item_category(request: ItemCategoryRequest, user: dict = Depend
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     await db.item_categories.insert_one(category)
+    # FIX I010: Audit trail for category creation
+    await create_audit_log(user["company_id"], "item_category", category["id"], "create", user["id"], user["name"], after_data=category)
     return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
 
 @router.put("/item-categories/{category_id}")
