@@ -818,10 +818,15 @@ async def get_rate_contracts(
 @router.post("/rate-contracts")
 async def create_rate_contract(request: RateContractRequest, user: dict = Depends(require_permission("master_item"))):
     """Create rate contract"""
-    # Generate contract number
-    count = await db.rate_contracts.count_documents({"company_id": user["company_id"]})
-    contract_no = f"RC{count + 1:05d}"
-    
+    # FIX B026: Validate valid_from < valid_to
+    if request.valid_from and request.valid_to and request.valid_from >= request.valid_to:
+        raise HTTPException(400, "valid_from must be before valid_to")
+    # FIX B028: Validate rate > 0
+    if request.rate <= 0:
+        raise HTTPException(400, "Rate must be greater than 0")
+    # FIX B023: Atomic number generation for rate contracts
+    from deps import get_next_number
+    contract_no = await get_next_number(user["company_id"], "rate_contract", "RC")
     contract = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
@@ -842,6 +847,19 @@ async def create_rate_contract(request: RateContractRequest, user: dict = Depend
     }
     await db.rate_contracts.insert_one(contract)
     return {"message": "Rate contract created", "contract": {k: v for k, v in contract.items() if k != "_id"}}
+
+# FIX F017: Rate contract status management
+@router.patch("/rate-contracts/{contract_id}/status")
+async def update_rate_contract_status(contract_id: str, status: str, user: dict = Depends(require_permission("master_item"))):
+    if status not in ("active", "expired", "cancelled"):
+        raise HTTPException(400, f"Invalid status: '{status}'")
+    result = await db.rate_contracts.update_one(
+        {"id": contract_id, "company_id": user["company_id"]},
+        {"$set": {"status": status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(404, "Rate contract not found")
+    return {"message": f"Rate contract status changed to {status}", "status": status}
 
 # ==================== SMART SELECTOR ENDPOINTS ====================
 
