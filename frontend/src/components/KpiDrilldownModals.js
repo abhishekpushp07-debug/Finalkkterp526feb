@@ -33,19 +33,74 @@ const fmtPlain = v => {
   return Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 };
 
-const exportExcel = (rows, headers, filename) => {
-  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+const exportExcel = (sheetData, filename) => {
+  // sheetData = [{ type: 'header'|'row'|'subtotal'|'grandtotal', values: [...] }]
+  const rows = sheetData.map(r => r.values);
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  // Set column widths
+  ws['!cols'] = [{ wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 12 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Report');
   const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
   saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
 };
 
-const exportPDF = (rows, headers, filename, title) => {
+const exportPDF = (sheetData, filename, title, period) => {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-  doc.setFontSize(14);
+  
+  // Title
+  doc.setFontSize(16);
+  doc.setTextColor(15, 118, 110);
   doc.text(title, 14, 15);
-  autoTable(doc, { head: [headers], body: rows, startY: 22, styles: { fontSize: 8 }, headStyles: { fillColor: [15, 118, 110] } });
+  if (period) {
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Period: ${period}`, 14, 21);
+  }
+
+  const head = sheetData.filter(r => r.type === 'colheader').map(r => r.values);
+  const body = sheetData.filter(r => r.type !== 'colheader').map(r => r.values);
+
+  autoTable(doc, {
+    head: head,
+    body: body,
+    startY: period ? 25 : 20,
+    styles: { fontSize: 8, cellPadding: 2 },
+    headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
+    didParseCell: function(data) {
+      if (data.section !== 'body') return;
+      const row = sheetData.filter(r => r.type !== 'colheader')[data.row.index];
+      if (!row) return;
+      
+      if (row.type === 'supplier_header' || row.type === 'site_header') {
+        data.cell.styles.fillColor = [240, 253, 250];
+        data.cell.styles.textColor = [15, 118, 110];
+        data.cell.styles.fontStyle = 'bold';
+        data.cell.styles.fontSize = 9;
+      } else if (row.type === 'subtotal') {
+        data.cell.styles.fillColor = [240, 253, 244];
+        data.cell.styles.textColor = [5, 150, 105];
+        data.cell.styles.fontStyle = 'bold';
+      } else if (row.type === 'grandtotal') {
+        data.cell.styles.fillColor = [15, 118, 110];
+        data.cell.styles.textColor = [255, 255, 255];
+        data.cell.styles.fontStyle = 'bold';
+        data.cell.styles.fontSize = 9;
+      }
+      // Color code Status column (index 4) and Remark (index 5)
+      if (data.column.index === 5) {
+        const val = String(data.cell.raw);
+        if (val === 'DUE') { data.cell.styles.textColor = [220, 38, 38]; }
+        else if (val === 'ADVANCE') { data.cell.styles.textColor = [5, 150, 105]; }
+      }
+    },
+    columnStyles: {
+      2: { halign: 'right' },
+      3: { halign: 'right' },
+      4: { halign: 'right' },
+      5: { halign: 'center' },
+    }
+  });
   doc.save(`${filename}.pdf`);
 };
 
