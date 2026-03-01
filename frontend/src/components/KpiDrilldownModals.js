@@ -308,7 +308,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
 
             {/* Supplier dropdown */}
             <div style={{position:'relative'}}>
-              <button onClick={()=>{setSupDropOpen(!supDropOpen);setSiteDropOpen(false);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSuppliers.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+              <button onClick={()=>{setSupDropOpen(!supDropOpen);setSiteDropOpen(false);setSupShowCount(4);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSuppliers.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
                 {supLabel} <span style={{fontSize:8}}>▾</span>
               </button>
               {supDropOpen&&(
