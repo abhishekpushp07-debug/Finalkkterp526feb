@@ -725,6 +725,26 @@ const CompanyInsightsShell = ({ onClose }) => {
         isOpen={!!selectedKpi}
         onClose={() => setSelectedKpi(null)}
       />
+
+      {/* Specialized Drilldown Modals */}
+      {specialModal?.type === 'supplier_aggregate' && (
+        <SupplierAggModal onClose={() => setSpecialModal(null)} period={period} />
+      )}
+      {specialModal?.type === 'party_individual_aggregate' && (
+        <PartyAggModal onClose={() => setSpecialModal(null)} period={period} />
+      )}
+      {specialModal?.type === 'concurrent_suppliers' && (
+        <ConcurrentSupplierModal onClose={() => setSpecialModal(null)} period={period} />
+      )}
+      {specialModal?.type === 'concurrent_parties' && (
+        <ConcurrentPartyModal onClose={() => setSpecialModal(null)} period={period} />
+      )}
+      {specialModal?.type === 'loan_aggregate' && (
+        <LoanAggregateModal kpi={specialModal.kpi} onClose={() => setSpecialModal(null)} />
+      )}
+      {specialModal?.type === 'expense_aggregate' && (
+        <ExpenseAggregateModal kpi={specialModal.kpi} onClose={() => setSpecialModal(null)} />
+      )}
     </div>
   );
 };
