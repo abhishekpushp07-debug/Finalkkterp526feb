@@ -433,8 +433,11 @@ async def get_party(party_id: str, user: dict = Depends(get_current_user)):
 
 @api_router.post("/parties")
 async def create_party(request: PartyRequest, user: dict = Depends(require_permission("master_party"))):
-    # FIX A007: Validate party_type against party_types collection
     from feature_flags import flag_enabled
+    # FIX A006: Validate opening_balance_type
+    if request.opening_balance_type not in ("cr", "dr"):
+        raise HTTPException(400, "opening_balance_type must be 'cr' or 'dr'")
+    # FIX A007: Validate party_type against party_types collection
     if flag_enabled("FF_VALIDATE_PARTY_TYPE_V1"):
         valid_type = await db.party_types.find_one(
             {"company_id": user["company_id"], "code": request.party_type, "is_active": True},
@@ -442,6 +445,15 @@ async def create_party(request: PartyRequest, user: dict = Depends(require_permi
         )
         if not valid_type:
             raise HTTPException(400, f"Invalid party_type: '{request.party_type}'. Must be an active party type.")
+    # FIX A021: Validate assigned_site_id if provided
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.assigned_site_id:
+        from validators import validate_site_exists_and_active
+        await validate_site_exists_and_active(user["company_id"], request.assigned_site_id)
+    # FIX A036-A039: Format validations
+    if flag_enabled("FF_VALIDATE_FORMAT_V1"):
+        from validators import validate_gstin, validate_pan
+        if request.gstin: validate_gstin(request.gstin)
+        if request.pan: validate_pan(request.pan)
     party = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: security_deposit_amount when flag ON
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
