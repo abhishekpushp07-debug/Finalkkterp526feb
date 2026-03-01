@@ -370,7 +370,7 @@ async def update_project_status(project_id: str, status: str, user: dict = Depen
 # ═══ SITE ROUTES ═══
 
 @api_router.get("/sites")
-async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, include_inactive: bool = False, include_archived: bool = False, user: dict = Depends(get_current_user)):
+async def get_sites(project_id: Optional[str] = None, status: Optional[str] = None, include_inactive: bool = False, include_archived: bool = False, page: int = 1, limit: int = 500, search: Optional[str] = None, user: dict = Depends(get_current_user)):
     from feature_flags import flag_enabled
     query = {"company_id": user["company_id"]}
     if project_id: query["project_id"] = project_id
@@ -384,7 +384,12 @@ async def get_sites(project_id: Optional[str] = None, status: Optional[str] = No
         if include_archived:
             allowed_statuses.append("archived")
         query["status"] = {"$in": allowed_statuses}
-    sites = await db.sites.find(query, {"_id": 0}).sort("name", 1).to_list(500)
+    # FIX H019: DB-level search + pagination for sites
+    if search:
+        query["name"] = {"$regex": re.escape(search), "$options": "i"}
+    total = await db.sites.count_documents(query)
+    skip = (page - 1) * limit
+    sites = await db.sites.find(query, {"_id": 0}).sort("name", 1).skip(skip).limit(limit).to_list(limit)
     # Bulk prefetch projects (eliminates N+1)
     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
     proj_map = {p["id"]: p["name"] for p in await db.projects.find({"id": {"$in": list(proj_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if proj_ids else {}
