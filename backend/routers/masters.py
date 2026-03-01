@@ -201,14 +201,26 @@ async def delete_unit(unit_id: str, user: dict = Depends(require_permission("mas
 @router.get("/item-categories")
 async def get_item_categories(
     parent_id: Optional[str] = None,
+    tree: bool = False,
     user: dict = Depends(get_current_user)
 ):
-    """Get item categories"""
+    """Get item categories. FIX C015: Support hierarchy tree building."""
     query = {"company_id": user["company_id"], "status": "active"}
-    if parent_id:
+    if parent_id and not tree:
         query["parent_id"] = parent_id
     
     categories = await db.item_categories.find(query, {"_id": 0}).to_list(500)
+    # FIX C015: Build tree structure if requested
+    if tree:
+        cat_map = {c["id"]: {**c, "children": []} for c in categories}
+        roots = []
+        for c in categories:
+            pid = c.get("parent_id")
+            if pid and pid in cat_map:
+                cat_map[pid]["children"].append(cat_map[c["id"]])
+            else:
+                roots.append(cat_map[c["id"]])
+        return {"categories": roots, "flat_count": len(categories)}
     return {"categories": categories}
 
 @router.post("/item-categories")
