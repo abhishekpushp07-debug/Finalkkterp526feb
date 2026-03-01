@@ -613,151 +613,243 @@ export const PartyAggModal = ({ onClose, period }) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [selPT, setSelPT] = useState('all');
-  const [drill, setDrill] = useState(null);
   const [expanded, setExpanded] = useState({});
+  const [drill, setDrill] = useState(null);
+  const [dateFrom, setDateFrom] = useState(period?.from || '');
+  const [dateTo, setDateTo] = useState(period?.to || '');
+  const [selTypes, setSelTypes] = useState([]);
+  const [typeDropOpen, setTypeDropOpen] = useState(false);
+  const [typeShowCount, setTypeShowCount] = useState(4);
 
-  useEffect(() => {
+  const fetchData = useCallback((from, to) => {
+    setLoading(true);
     const a = authAxios();
-    const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
+    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
     a.get(`/api/simple-reports/company/party-individual-aggregate${params}`)
-      .then(r => { setData(r.data); const exp = {}; (r.data?.party_types||[]).forEach(pt => { exp[pt.party_type] = true; }); setExpanded(exp); })
-      .catch(() => setData(null)).finally(() => setLoading(false));
-  }, [period]);
+      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
+  }, []);
 
+  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
+
+  const allTypes = (data?.party_types || []).map(pt => pt.party_type);
   const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
 
-  const filteredTypes = (data?.party_types||[]).filter(pt=>selPT==='all'||pt.party_type===selPT).map(pt=>({...pt,individuals:pt.individuals.filter(ind=>!search||ind.party_name.toLowerCase().includes(search.toLowerCase()))})).filter(pt=>pt.individuals.length>0);
-  const allTypes = data?.party_types?.map(pt=>pt.party_type)||[];
+  // Filter: party type + search individual
+  const filteredTypes = (data?.party_types || [])
+    .filter(pt => selTypes.length === 0 || selTypes.includes(pt.party_type))
+    .map(pt => {
+      const filtInds = pt.individuals.filter(ind => !search || ind.party_name.toLowerCase().includes(search.toLowerCase()));
+      if (filtInds.length === 0) return null;
+      // Recalculate type subtotal from filtered individuals
+      const sub = { bill_total: filtInds.reduce((a, i) => a + i.subtotal.bill_total, 0), pay_total: filtInds.reduce((a, i) => a + i.subtotal.pay_total, 0), status: 0, remarks: '' };
+      sub.status = sub.pay_total - sub.bill_total;
+      sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
+      return { ...pt, individuals: filtInds, type_subtotal: sub };
+    })
+    .filter(Boolean);
+
+  const toggleType = t => setSelTypes(p => p.includes(t) ? p.filter(x => x !== t) : [...p, t]);
+  const typeLabel = selTypes.length === 0 ? 'All Party Types' : `${selTypes.length} Type${selTypes.length > 1 ? 's' : ''}`;
+  const COLOR = '#312e81';
 
   return (
     <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
       <style>{slideUpStyle}</style>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
-        <div style={{background:'linear-gradient(135deg,#1e1b4b,#312e81)',padding:'18px 20px 14px',flexShrink:0}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <span style={{fontSize:20}}>👥</span>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+
+        {/* HEADER */}
+        <div style={{background:'linear-gradient(135deg,#1e1b4b,#312e81)',padding:'14px 18px 12px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:16}}>👥</span>
               <div>
-                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Individual Aggregate Report</p>
-                <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #34 · {data?.period?.from} → {data?.period?.to} · All Party Types</p>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Party Individual Aggregate</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #34 · {filteredTypes.length} type{filteredTypes.length!==1?'s':''}</p>
               </div>
             </div>
-            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.12)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <X style={{width:13,height:13,color:'#fff'}}/>
+            </button>
           </div>
-          <div style={{display:'flex',gap:8,marginBottom:10}}>
-            <div style={{flex:1,display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:10,padding:'7px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
+
+          {/* Date range */}
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
+            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
+            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+          </div>
+
+          {/* Search + Party Type dropdown */}
+          <div style={{display:'flex',gap:6}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party name…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
-              {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search individual…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+              {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
             </div>
-            <select value={selPT} onChange={e=>setSelPT(e.target.value)} style={{background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.2)',borderRadius:10,color:'#fff',fontSize:11,fontWeight:700,padding:'7px 10px',outline:'none',cursor:'pointer'}}>
-              <option value="all" style={{background:'#1e1b4b'}}>All Types</option>
-              {allTypes.map(pt=><option key={pt} value={pt} style={{background:'#1e1b4b'}}>{pt.charAt(0).toUpperCase()+pt.slice(1)}</option>)}
-            </select>
-          </div>
-          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-            {allTypes.map(pt=>{const s=getPTStyle(pt);return(<button key={pt} onClick={()=>setSelPT(selPT===pt?'all':pt)} style={{fontSize:9,fontWeight:800,padding:'3px 10px',borderRadius:20,border:`1px solid ${selPT===pt?s.color:'rgba(255,255,255,0.25)'}`,background:selPT===pt?s.color:'rgba(255,255,255,0.1)',color:selPT===pt?'#fff':'rgba(255,255,255,0.7)',cursor:'pointer',letterSpacing:'0.06em',textTransform:'uppercase'}}>{s.icon} {pt}</button>);})}
-          </div>
-          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'12px auto 0'}}/>
-        </div>
-        <div style={{background:'#1e1b4b',padding:'8px 16px',flexShrink:0}}>
-          <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2}}>
-            {['#','Party / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
-              <p key={i} style={{fontSize:9,fontWeight:800,color:'rgba(255,255,255,0.7)',textTransform:'uppercase',letterSpacing:'0.1em',margin:0,textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</p>
-            ))}
-          </div>
-        </div>
-        <div style={{flex:1,overflowY:'auto'}}>
-          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:'#312e81',animation:'spin 1s linear infinite'}}/></div>}
-          {!loading&&data&&(
-            <div style={{padding:'10px 14px'}}>
-              {filteredTypes.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:32}}>No matching parties</p>}
-              {filteredTypes.map(ptData=>{const pts=getPTStyle(ptData.party_type);const isOpen=expanded[ptData.party_type]!==false;return(
-                <div key={ptData.party_type} style={{marginBottom:12}}>
-                  <div style={{background:pts.bg,border:`1.5px solid ${pts.border}`,borderRadius:12,padding:'10px 14px',display:'flex',alignItems:'center',gap:8,cursor:'pointer'}} onClick={()=>setExpanded(p=>({...p,[ptData.party_type]:!isOpen}))}>
-                    <span style={{fontSize:16}}>{pts.icon}</span>
-                    <p style={{fontSize:13,fontWeight:900,color:pts.color,margin:0,flex:1,textTransform:'capitalize'}}>{ptData.party_type}</p>
-                    <span style={{fontSize:10,color:'#94a3b8'}}>{ptData.individuals.length} individual{ptData.individuals.length!==1?'s':''}</span>
-                    <span style={{fontSize:14,color:pts.color,marginLeft:4}}>{isOpen?'▼':'▶'}</span>
+
+            {/* Party Type dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setTypeDropOpen(!typeDropOpen);setTypeShowCount(4);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selTypes.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {typeLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {typeDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:200,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelTypes([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selTypes.length===0?'#f5f3ff':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background=selTypes.length===0?'#f5f3ff':'#fff'}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selTypes.length===0?COLOR:'#cbd5e1'}`,background:selTypes.length===0?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>{selTypes.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                    <span style={{fontSize:11,fontWeight:700,color:COLOR}}>All Party Types</span>
                   </div>
-                  {isOpen&&(
-                    <div style={{border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:'0 0 12px 12px',overflow:'hidden',marginBottom:2}}>
-                      {ptData.individuals.map((ind,ii)=>(
-                        <div key={ind.party_id}>
-                          <div style={{background:`rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.06)`,padding:'7px 14px',display:'flex',alignItems:'center',gap:8,borderTop:ii>0?`1px solid ${pts.border}`:'none'}}>
-                            <div style={{width:22,height:22,borderRadius:6,background:pts.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:900,color:'#fff',flexShrink:0}}>{ind.party_name.charAt(0).toUpperCase()}</div>
-                            <p style={{fontSize:11,fontWeight:800,color:pts.color,margin:0,flex:1}}>{ind.party_name}</p>
-                            <span style={{fontSize:9,color:'#94a3b8'}}>{ind.rows.length} site{ind.rows.length!==1?'s':''}</span>
-                          </div>
-                          {ind.rows.map((row,ri)=>(
-                            <div key={row.site_id} onClick={()=>setDrill({partyName:ind.party_name,partyType:ptData.party_type,...row})} style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'8px 14px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<ind.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background=`rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.05)`} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
-                              <p style={{fontSize:9,color:'#94a3b8',margin:0,padding:'0 4px'}}>{row.serial}</p>
-                              <div style={{padding:'0 4px'}}><p style={{fontSize:11,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p><p style={{fontSize:9,color:'#94a3b8',margin:'1px 0 0'}}>tap for details →</p></div>
-                              <p style={{fontSize:11,fontWeight:700,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(row.bill_total)}</p>
-                              <p style={{fontSize:11,fontWeight:700,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(row.pay_total)}</p>
-                              <p style={{fontSize:11,fontWeight:700,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(row.status)}</p>
-                              <div style={{padding:'0 4px'}}><RTag r={row.remarks}/></div>
-                            </div>
-                          ))}
-                          <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'7px 14px',alignItems:'center',background:`rgba(${pts.color.slice(1).match(/.{2}/g).map(x=>parseInt(x,16)).join(',')},0.08)`,borderTop:`1.5px dashed ${pts.border}`}}>
-                            <p style={{fontSize:9,color:pts.color,margin:0,fontWeight:900,padding:'0 4px'}}>∑</p>
-                            <p style={{fontSize:10,fontWeight:800,color:pts.color,margin:0,padding:'0 4px',textTransform:'uppercase',letterSpacing:'0.07em'}}>{ind.party_name}</p>
-                            <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.bill_total)}</p>
-                            <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.pay_total)}</p>
-                            <p style={{fontSize:11,fontWeight:900,color:ind.subtotal.status<0?'#dc2626':ind.subtotal.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.status)}</p>
-                            <div style={{padding:'0 4px'}}><RTag r={ind.subtotal.remarks}/></div>
-                          </div>
-                        </div>
-                      ))}
-                      <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'10px 14px',alignItems:'center',background:pts.bg,borderTop:`2px solid ${pts.border}`}}>
-                        <p style={{fontSize:12,color:pts.color,margin:0,fontWeight:900,padding:'0 4px'}}>Σ</p>
-                        <p style={{fontSize:11,fontWeight:900,color:pts.color,margin:0,padding:'0 4px',textTransform:'uppercase',letterSpacing:'0.08em'}}>{ptData.party_type} Total</p>
-                        <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.bill_total)}</p>
-                        <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.pay_total)}</p>
-                        <p style={{fontSize:11,fontWeight:900,color:ptData.type_subtotal.status<0?'#dc2626':ptData.type_subtotal.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.status)}</p>
-                        <div style={{padding:'0 4px'}}><RTag r={ptData.type_subtotal.remarks}/></div>
-                      </div>
+                  {allTypes.slice(0, typeShowCount).map(t=>{const sel=selTypes.includes(t);const pts=getPTStyle(t);return(
+                    <div key={t} onClick={()=>toggleType(t)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f5f3ff':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#f5f3ff':'#fff'}>
+                      <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?COLOR:'#cbd5e1'}`,background:sel?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                      <span style={{fontSize:10,fontWeight:600,color:'#374151',textTransform:'capitalize'}}>{pts.icon} {t}</span>
+                    </div>
+                  );})}
+                  {allTypes.length > typeShowCount && (
+                    <div onClick={()=>setTypeShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#6366f1'}}>Load More ({allTypes.length - typeShowCount} remaining)</span>
                     </div>
                   )}
                 </div>
-              );})}
-              {data.grand_total&&!search&&selPT==='all'&&(
-                <div style={{marginTop:8,borderRadius:14,overflow:'hidden',border:'2px solid #312e81'}}>
-                  <div style={{background:'#1e1b4b',padding:'8px 16px'}}><p style={{fontSize:11,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.12em'}}>Grand Total — All Parties</p></div>
-                  <div style={{display:'grid',gridTemplateColumns:'32px 1fr 100px 100px 100px 72px',gap:2,padding:'12px 14px',alignItems:'center',background:'linear-gradient(90deg,#f5f3ff,#ede9fe)'}}>
-                    <div/>
-                    <p style={{fontSize:11,fontWeight:900,color:'#312e81',margin:0,padding:'0 4px'}}>All Party Types · All Sites</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(data.grand_total.bill_total)}</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(data.grand_total.pay_total)}</p>
-                    <p style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 4px'}}>{fmt(data.grand_total.status)}</p>
-                    <div style={{padding:'0 4px'}}><RTag r={data.grand_total.remarks}/></div>
+              )}
+            </div>
+          </div>
+          <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'8px auto 0'}}/>
+        </div>
+
+        {/* BODY */}
+        <div style={{flex:1,overflowY:'auto'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(
+            <div style={{padding:'10px 14px'}}>
+              {/* Dynamic Grand Total */}
+              {(()=>{
+                const gt_b = filteredTypes.reduce((a,t) => a + t.type_subtotal.bill_total, 0);
+                const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
+                const gt_s = gt_p - gt_b;
+                const gt_r = gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED';
+                return (
+                <div style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
+                  <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f5f3ff'}}>
+                    <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0}}>All Selected Types · All Individuals</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(gt_b)}</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(gt_p)}</p>
+                    <p style={{fontSize:12,fontWeight:900,color:gt_s<0?'#dc2626':gt_s>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(gt_s)}</p>
+                    <div style={{textAlign:'center'}}><RTag r={gt_r}/></div>
                   </div>
                 </div>
-              )}
-              <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'14px 0 4px'}}>Status = Payment − Bill · Excludes site-to-site transfer bills</p>
+                );
+              })()}
+
+              {/* Export */}
+              <ExportBar
+                onPDF={() => {
+                  const d = [];
+                  d.push({ type: 'colheader', values: ['Party Type', 'Individual', 'Bill Value', 'Paid', 'Status', 'Remark'] });
+                  filteredTypes.forEach(pt => {
+                    const pts = getPTStyle(pt.party_type);
+                    d.push({ type: 'site_header', values: [`${pts.icon} ${pt.party_type}`, `${pt.individuals.length} individual(s)`, '', '', '', ''] });
+                    pt.individuals.forEach(ind => d.push({ type: 'row', values: ['', ind.party_name, fmtPlain(ind.subtotal.bill_total), fmtPlain(ind.subtotal.pay_total), fmtPlain(ind.subtotal.status), ind.subtotal.remarks] }));
+                    d.push({ type: 'subtotal', values: [`${pt.party_type} Total`, '', fmtPlain(pt.type_subtotal.bill_total), fmtPlain(pt.type_subtotal.pay_total), fmtPlain(pt.type_subtotal.status), pt.type_subtotal.remarks] });
+                  });
+                  const gt_b = filteredTypes.reduce((a,t) => a + t.type_subtotal.bill_total, 0);
+                  const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
+                  const gt_s = gt_p - gt_b;
+                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
+                  exportPDF(d, 'party_individual_aggregate', 'Party Individual Aggregate', `${dateFrom} to ${dateTo}`);
+                }}
+                onExcel={() => {
+                  const d = [];
+                  d.push({ type: 'colheader', values: ['Party Type', 'Individual', 'Bill Value', 'Paid', 'Status', 'Remark'] });
+                  filteredTypes.forEach(pt => {
+                    d.push({ type: 'site_header', values: [pt.party_type, `${pt.individuals.length} individual(s)`, '', '', '', ''] });
+                    pt.individuals.forEach(ind => d.push({ type: 'row', values: ['', ind.party_name, ind.subtotal.bill_total, ind.subtotal.pay_total, ind.subtotal.status, ind.subtotal.remarks] }));
+                    d.push({ type: 'subtotal', values: [`${pt.party_type} Total`, '', pt.type_subtotal.bill_total, pt.type_subtotal.pay_total, pt.type_subtotal.status, pt.type_subtotal.remarks] });
+                  });
+                  const gt_b = filteredTypes.reduce((a,t) => a + t.type_subtotal.bill_total, 0);
+                  const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
+                  const gt_s = gt_p - gt_b;
+                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
+                  exportExcel(d, 'party_individual_aggregate');
+                }}
+              />
+
+              {/* Column header */}
+              <div style={{position:'sticky',top:0,zIndex:10,background:COLOR,borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
+                {['#','Individual','Bill Value','Paid','Status','Remark'].map((h,i)=>(
+                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
+                ))}
+              </div>
+
+              {filteredTypes.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No matching parties</p>}
+
+              {filteredTypes.map(ptData => {
+                const pts = getPTStyle(ptData.party_type);
+                const isOpen = expanded[ptData.party_type] === true;
+                return (
+                <div key={ptData.party_type} style={{marginBottom:10}}>
+                  {/* Party Type header */}
+                  <div style={{background:pts.bg,border:`1.5px solid ${pts.border}`,borderRadius:'8px 8px 0 0',padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
+                    <span style={{fontSize:14}}>{pts.icon}</span>
+                    <p style={{fontSize:12,fontWeight:800,color:pts.color,margin:0,flex:1,textTransform:'capitalize'}}>{ptData.party_type}</p>
+                    <button onClick={()=>setExpanded(p=>({...p,[ptData.party_type]:!isOpen}))} style={{fontSize:9,fontWeight:700,padding:'3px 10px',borderRadius:14,border:`1px solid ${pts.color}`,background:isOpen?pts.color:'transparent',color:isOpen?'#fff':pts.color,cursor:'pointer'}}>
+                      {isOpen ? '▲ Hide' : `▼ ${ptData.individuals.length} Individuals`}
+                    </button>
+                  </div>
+
+                  {/* Type subtotal — always visible */}
+                  <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:pts.bg,border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
+                    <div style={{fontSize:8,color:pts.color,padding:'0 4px'}}>∑</div>
+                    <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:pts.color,margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>{ptData.party_type} Total</p></div>
+                    <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.bill_total)}</div>
+                    <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.pay_total)}</div>
+                    <div style={{fontSize:10,fontWeight:800,color:ptData.type_subtotal.status<0?'#dc2626':ptData.type_subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.status)}</div>
+                    <div style={{padding:'0 4px'}}><RTag r={ptData.type_subtotal.remarks}/></div>
+                  </div>
+
+                  {/* Individuals — only when expanded */}
+                  {isOpen && (
+                    <div style={{border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
+                      {ptData.individuals.map((ind, ii) => (
+                        <div key={ind.party_id} onClick={()=>setDrill({partyName:ind.party_name,partyType:ptData.party_type,...ind.subtotal})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',cursor:'pointer',background:ii%2===0?'#fff':'#fafafa',borderBottom:ii<ptData.individuals.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background=ii%2===0?'#fff':'#fafafa'}>
+                          <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{ii+1}</div>
+                          <div style={{padding:'0 4px',display:'flex',alignItems:'center',gap:6}}>
+                            <div style={{width:20,height:20,borderRadius:5,background:pts.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:9,fontWeight:900,color:'#fff',flexShrink:0}}>{ind.party_name.charAt(0).toUpperCase()}</div>
+                            <p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{ind.party_name}</p>
+                          </div>
+                          <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.bill_total)}</div>
+                          <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.pay_total)}</div>
+                          <div style={{fontSize:10,fontWeight:800,color:ind.subtotal.status<0?'#dc2626':ind.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.status)}</div>
+                          <div style={{padding:'0 4px'}}><RTag r={ind.subtotal.remarks}/></div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                );
+              })}
+              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes site-to-site transfers</p>
             </div>
           )}
         </div>
       </div>
+
+      {/* Drill panel */}
       {drill&&(
         <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
             {(()=>{const dpts=getPTStyle(drill.partyType);return(<>
-              <div style={{padding:'16px 20px 12px',background:dpts.bg,borderBottom:`1px solid ${dpts.border}`,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
-                <div><p style={{fontSize:11,fontWeight:800,color:dpts.color,margin:'0 0 2px',textTransform:'capitalize'}}>{dpts.icon} {drill.partyType}</p><p style={{fontSize:13,fontWeight:900,color:'#0f172a',margin:'0 0 2px'}}>{drill.partyName}</p><p style={{fontSize:10,color:'#64748b',margin:0}}>{drill.site_name} · Row #{drill.serial}</p></div>
-                <button onClick={()=>setDrill(null)} style={{padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer'}}><X style={{width:14,height:14,color:'#64748b'}}/></button>
+              <div style={{padding:'12px 16px 10px',background:dpts.bg,borderBottom:`1px solid ${dpts.border}`,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                <div><p style={{fontSize:9,fontWeight:700,color:dpts.color,margin:'0 0 2px',textTransform:'capitalize'}}>{dpts.icon} {drill.partyType}</p><p style={{fontSize:11,fontWeight:800,color:'#0f172a',margin:0}}>{drill.partyName}</p></div>
+                <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:'50%',background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
               </div>
-              <div style={{overflowY:'auto',padding:16}}>
-                {[{l:'Party Type',v:drill.partyType?.charAt(0).toUpperCase()+drill.partyType?.slice(1),c:dpts.color},{l:'Individual',v:drill.partyName,c:'#0f172a'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Total Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Total Payments Made',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status (Paid − Billed)',v:fmt(drill.status),c:drill.status<0?'#dc2626':drill.status>0?'#059669':'#94a3b8'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':drill.remarks==='ADVANCE'?'#059669':'#64748b'}].map((item,i)=>(
-                  <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 12px',borderRadius:10,background:i%2===0?'#f8fafc':'#fff',marginBottom:5}}>
-                    <p style={{fontSize:11,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:12,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
+              <div style={{overflowY:'auto',padding:14}}>
+                {[{l:'Party Type',v:drill.partyType,c:dpts.color},{l:'Individual',v:drill.partyName,c:'#0f172a'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
+                  <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
+                    <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0,textTransform:'capitalize'}}>{item.v}</p>
                   </div>
                 ))}
-                <div style={{padding:'10px 12px',borderRadius:10,background:dpts.bg,border:`1px solid ${dpts.border}`,marginTop:6}}>
-                  <p style={{fontSize:10,color:dpts.color,fontWeight:700,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
-                  <p style={{fontFamily:'monospace',fontSize:11,color:'#475569',margin:0,lineHeight:1.7}}>Status = {fmt(drill.pay_total)} (paid) − {fmt(drill.bill_total)} (billed) = {fmt(drill.status)}</p>
-                </div>
               </div>
             </>);})()}
           </div>
