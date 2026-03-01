@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { billAPI, formatCurrency, formatDate } from '../services/api';
+import { useBillTypes } from '../hooks/useMasterTypes';
 import { 
   ArrowLeft, Edit, Calendar, MapPin, User, FileText, Link2
 } from 'lucide-react';
