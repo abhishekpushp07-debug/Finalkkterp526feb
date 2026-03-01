@@ -117,9 +117,9 @@
 | CM-B040 | P2 | Detect if equipment GET filters by active status | Should only return active equipment. | Code: `masters.py:643` | `{"company_id": ..., "status": "active"}` — correct filter. | **PASS** |
 | CM-B041 | P2 | Detect if GET response for masters includes `created_by` and `created_at` | Audit fields should be present in responses. | Code: various GET endpoints | All master collections store `created_by`, `created_at`, `updated_at`. GET responses include them (no field exclusion beyond `_id`). | **PASS** |
 | CM-B042 | P2 | Detect if hsn_codes GET supports search | HSN codes should be searchable by code or description. | Code: `masters.py:718-732` | Now uses MongoDB `$regex` for DB-level search. Scalable for large HSN masters. FIX B042. | **PASS** (FIXED) |
-| CM-B043 | P2 | Detect if labour_categories has UPDATE endpoint | Should be able to update daily/overtime rates. | Code: `masters.py:607-632` | Only GET and POST. **No PUT endpoint for labour categories.** Cannot update rates. | **FAIL** |
-| CM-B044 | P2 | Detect if departments has UPDATE endpoint | Should be able to update department details. | Code: `masters.py:751-776` | Only GET and POST. **No PUT endpoint for departments.** | **FAIL** |
-| CM-B045 | P2 | Detect if cost_centers has UPDATE endpoint | Should be able to update budget and details. | Code: `masters.py:682-714` | Only GET and POST. **No PUT endpoint for cost centers.** | **FAIL** |
+| CM-B043 | P2 | Detect if labour_categories has UPDATE endpoint | Should be able to update daily/overtime rates. | Code: `masters.py:607-632` | PUT `/api/master/labour-categories/{id}` added. FIX B043. | **PASS** (FIXED) |
+| CM-B044 | P2 | Detect if departments has UPDATE endpoint | Should be able to update department details. | Code: `masters.py:751-776` | PUT `/api/master/departments/{id}` added. FIX B044. | **PASS** (FIXED) |
+| CM-B045 | P2 | Detect if cost_centers has UPDATE endpoint | Should be able to update budget and details. | Code: `masters.py:682-714` | PUT `/api/master/cost-centers/{id}` added. FIX B045. | **PASS** (FIXED) |
 
 ---
 
