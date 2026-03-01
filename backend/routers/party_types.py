@@ -158,5 +158,9 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
                 updates["_deactivation_warning"] = f"{party_count} parties exist with this type"
         updates["is_active"] = req.is_active
 
-    await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": updates})
-    return {"message": "Party type updated"}
+    await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": {k: v for k, v in updates.items() if not k.startswith("_")}})
+    warning = updates.get("_deactivation_warning")
+    resp = {"message": "Party type updated"}
+    if warning:
+        resp["warning"] = warning
+    return resp
