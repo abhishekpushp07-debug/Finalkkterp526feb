@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useSite } from '../context/SiteContext';
 import { ledgerAPI, formatCurrency, formatDate } from '../services/api';
+import { usePartyTypes } from '../hooks/useMasterTypes';
 import {
   BookOpen, ArrowUpRight, ArrowDownRight, Loader2,
   FileSpreadsheet, FileText, Filter, CalendarDays, X,
