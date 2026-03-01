@@ -748,6 +748,22 @@ async def create_department(request: DepartmentRequest, user: dict = Depends(req
     await db.departments.insert_one(dept)
     return {"message": "Department created", "department": {k: v for k, v in dept.items() if k != "_id"}}
 
+# FIX B044: Missing PUT endpoint for departments
+@router.put("/departments/{dept_id}")
+async def update_department(dept_id: str, request: DepartmentRequest, user: dict = Depends(require_permission("master_item"))):
+    """Update department"""
+    result = await db.departments.update_one(
+        {"id": dept_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name, "code": request.code,
+            "head_user_id": request.head_user_id,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Department not found")
+    return {"message": "Department updated"}
+
 # ==================== Rate Contract Routes ====================
 
 @router.get("/rate-contracts")
