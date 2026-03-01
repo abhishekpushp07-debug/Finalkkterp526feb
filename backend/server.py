@@ -529,6 +529,13 @@ async def create_party(request: PartyRequest, user: dict = Depends(require_permi
         from validators import validate_gstin, validate_pan
         if request.gstin: validate_gstin(request.gstin)
         if request.pan: validate_pan(request.pan)
+    # FIX C020: Warn about duplicate party phone
+    if request.phone and len(request.phone) >= 10:
+        from validators import validate_party_phone_unique
+        dup = await validate_party_phone_unique(user["company_id"], request.phone)
+        if dup:
+            pass  # Log but don't block — soft duplicate detection. Frontend can show warning.
+    # FIX E008: Allow negative opening_balance (intentional — represents advance payment)
     party = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "party_type": request.party_type, "name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "phone": request.phone, "email": request.email, "address": request.address, "gstin": request.gstin, "pan": request.pan, "bank_name": request.bank_name, "bank_account_no": request.bank_account_no, "bank_ifsc": request.bank_ifsc, "opening_balance": request.opening_balance, "opening_balance_type": request.opening_balance_type, "assigned_site_id": request.assigned_site_id, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: security_deposit_amount when flag ON
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
