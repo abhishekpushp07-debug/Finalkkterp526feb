@@ -252,10 +252,16 @@ export const SupplierAggModal = ({ onClose, period }) => {
     })
     .filter(Boolean);
 
+  const [supDropOpen, setSupDropOpen] = useState(false);
+  const [siteDropOpen, setSiteDropOpen] = useState(false);
+
   const toggleSupplier = id => setSelSuppliers(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
   const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
 
   const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
+
+  const supLabel = selSuppliers.length === 0 ? 'All Suppliers' : `${selSuppliers.length} Supplier${selSuppliers.length>1?'s':''}`;
+  const siteLabel = selSites.length === 0 ? 'All Sites' : `${selSites.length} Site${selSites.length>1?'s':''}`;
 
   return (
     <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
@@ -276,39 +282,72 @@ export const SupplierAggModal = ({ onClose, period }) => {
             </button>
           </div>
 
-          {/* Search */}
-          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',marginBottom:8}}>
-            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
-            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
+          {/* Search + Dropdowns row */}
+          <div style={{display:'flex',gap:6,marginBottom:6}}>
+            {/* Search */}
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+              {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
+            </div>
+
+            {/* Supplier dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setSupDropOpen(!supDropOpen);setSiteDropOpen(false);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSuppliers.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {supLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {supDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:200,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelSuppliers([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selSuppliers.length===0?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=selSuppliers.length===0?'#f0fdfa':'#fff'}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selSuppliers.length===0?'#0f766e':'#cbd5e1'}`,background:selSuppliers.length===0?'#0f766e':'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                      {selSuppliers.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                    </div>
+                    <span style={{fontSize:11,fontWeight:700,color:'#0f766e'}}>All Suppliers</span>
+                  </div>
+                  {allSuppliers.map(s=>{
+                    const sel=selSuppliers.includes(s.id);
+                    return(
+                      <div key={s.id} onClick={()=>toggleSupplier(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#f0fdfa':'#fff'}>
+                        <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?'#0f766e':'#cbd5e1'}`,background:sel?'#0f766e':'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                          {sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                        </div>
+                        <span style={{fontSize:10,fontWeight:600,color:'#374151',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Site dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setSiteDropOpen(!siteDropOpen);setSupDropOpen(false);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSites.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {siteLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {siteDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:180,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelSites([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selSites.length===0?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=selSites.length===0?'#f0fdfa':'#fff'}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selSites.length===0?'#0f766e':'#cbd5e1'}`,background:selSites.length===0?'#0f766e':'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                      {selSites.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                    </div>
+                    <span style={{fontSize:11,fontWeight:700,color:'#0f766e'}}>All Sites</span>
+                  </div>
+                  {allSites.map(s=>{
+                    const sel=selSites.includes(s.id);
+                    return(
+                      <div key={s.id} onClick={()=>toggleSite(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#f0fdfa':'#fff'}>
+                        <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?'#0f766e':'#cbd5e1'}`,background:sel?'#0f766e':'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                          {sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                        </div>
+                        <span style={{fontSize:10,fontWeight:600,color:'#374151'}}>{s.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
-
-          {/* Supplier filter chips */}
-          {allSuppliers.length > 1 && (
-            <div style={{marginBottom:6}}>
-              <p style={{fontSize:8,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 4px'}}>Suppliers</p>
-              <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
-                <button onClick={()=>setSelSuppliers([])} style={{fontSize:8,fontWeight:800,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.35)',background:selSuppliers.length===0?'rgba(255,255,255,0.25)':'transparent',color:'#fff',cursor:'pointer'}}>ALL</button>
-                {allSuppliers.map(s=>(
-                  <button key={s.id} onClick={()=>toggleSupplier(s.id)} style={{fontSize:8,fontWeight:700,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.25)',background:selSuppliers.includes(s.id)?'rgba(255,255,255,0.25)':'transparent',color:selSuppliers.includes(s.id)?'#fff':'rgba(255,255,255,0.6)',cursor:'pointer',maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.name}</button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Site filter chips */}
-          {allSites.length > 1 && (
-            <div>
-              <p style={{fontSize:8,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 4px'}}>Sites</p>
-              <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
-                <button onClick={()=>setSelSites([])} style={{fontSize:8,fontWeight:800,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.35)',background:selSites.length===0?'rgba(255,255,255,0.25)':'transparent',color:'#fff',cursor:'pointer'}}>ALL</button>
-                {allSites.map(s=>(
-                  <button key={s.id} onClick={()=>toggleSite(s.id)} style={{fontSize:8,fontWeight:700,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.25)',background:selSites.includes(s.id)?'rgba(255,255,255,0.25)':'transparent',color:selSites.includes(s.id)?'#fff':'rgba(255,255,255,0.6)',cursor:'pointer'}}>{s.name}</button>
-                ))}
-              </div>
-            </div>
-          )}
-          <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'8px auto 0'}}/>
+          <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'4px auto 0'}}/>
         </div>
 
         {/* ── SCROLLABLE BODY ── */}
