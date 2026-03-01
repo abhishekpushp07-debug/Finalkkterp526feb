@@ -522,7 +522,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     # FIX E012: Validate payment amount > 0
     if request.amount <= 0:
         raise HTTPException(400, "Payment amount must be greater than 0")
-    # FIX D003, D054: Validate payment_type and party against masters (flag-gated)
+    # FIX D003, D004: Validate payment_type against masters (flag-gated)
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
         pt_valid = await db.payment_types.find_one(
             {"company_id": user["company_id"], "code": request.payment_type, "is_active": True}, {"_id": 0, "id": 1})
@@ -533,7 +533,16 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     guard_site_active(site)
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
+    # FIX D053: Cross-validate party_type matches actual party
+    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.party_type:
+        if party.get("party_type") != request.party_type:
+            raise HTTPException(400, f"Party type mismatch: party is '{party.get('party_type')}', request says '{request.party_type}'")
     if not request.is_cash and not request.bank_account_id: raise HTTPException(status_code=400, detail="Bank account is required for non-cash payment")
+    # FIX D057: Validate bank account exists
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.bank_account_id:
+        bank = await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+        if not bank:
+            raise HTTPException(400, f"Invalid bank_account_id: '{request.bank_account_id}'")
     payment_no = await get_next_number(user["company_id"], "payment", "PAY")
     payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.payments.insert_one(payment)
