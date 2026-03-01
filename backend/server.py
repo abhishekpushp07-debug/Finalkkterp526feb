@@ -576,9 +576,13 @@ async def toggle_item_status(item_id: str, user: dict = Depends(require_permissi
 # ═══ BANK ACCOUNT ROUTES ═══
 
 @api_router.get("/bank-accounts")
-async def get_bank_accounts(user: dict = Depends(get_current_user)):
-    accounts = await db.bank_accounts.find({"company_id": user["company_id"]}, {"_id": 0}).to_list(100)
-    return {"accounts": accounts}
+async def get_bank_accounts(page: int = 1, limit: int = 100, user: dict = Depends(get_current_user)):
+    # FIX B008, H019: Add pagination to bank accounts endpoint
+    query = {"company_id": user["company_id"]}
+    total = await db.bank_accounts.count_documents(query)
+    skip = (page - 1) * limit
+    accounts = await db.bank_accounts.find(query, {"_id": 0}).sort("bank_name", 1).skip(skip).limit(limit).to_list(limit)
+    return {"accounts": accounts, "total": total, "page": page, "limit": limit}
 
 @api_router.post("/bank-accounts")
 async def create_bank_account(request: BankAccountRequest, user: dict = Depends(require_permission("master_bank"))):
