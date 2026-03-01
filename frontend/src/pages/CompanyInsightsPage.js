@@ -9,6 +9,7 @@ import {
   ConcurrentPartyModal,
   LoanAggregateModal,
   ExpenseAggregateModal,
+  TotalDuesModal,
 } from '../components/KpiDrilldownModals';
 
 const API = process.env.REACT_APP_BACKEND_URL;
