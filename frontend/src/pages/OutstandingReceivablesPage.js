@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
-import { outstandingAPI, formatCurrency, formatDate } from '../services/api';
+import { outstandingAPI, formatCurrency, formatDate, partyTypeAPI } from '../services/api';
 import {
   Loader2, Filter, TrendingUp, Plus, X, Search, Phone
 } from 'lucide-react';
@@ -12,13 +12,6 @@ import { ServerSelect } from '../components/ServerSelect';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
-
-const RECEIVABLE_TYPE_OPTS = [
-  { value: 'government', label: 'Government' },
-  { value: 'supplier', label: 'Supplier' },
-  { value: 'sub_contractor', label: 'Subcontractor' },
-  { value: 'other', label: 'Other' },
-];
 
 const OutstandingReceivablesPage = () => {
   const { sites } = useSite();
@@ -32,6 +25,14 @@ const OutstandingReceivablesPage = () => {
     party_id: '', party_type: 'other', site_id: '', expected_amount: '', received_amount: '0',
     due_date: '', category: '', description: '', remarks: ''
   });
+  const [RECEIVABLE_TYPE_OPTS, setReceivableTypeOpts] = useState([]);
+
+  useEffect(() => {
+    partyTypeAPI.list().then(r => {
+      const types = (r.data?.party_types || []).map(pt => ({ value: pt.code, label: pt.label }));
+      if (types.length) setReceivableTypeOpts(types);
+    }).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
