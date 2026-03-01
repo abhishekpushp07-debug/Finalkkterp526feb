@@ -114,6 +114,11 @@ FLAG_REGISTRY: dict = {
     "FF_COMPLETE_LEDGER_V1":                ("DISABLED", "D016: Ledger includes salary/loans/advances entries. Rollback=disable flag.", "2026-03-01"),
     "FF_MASTERS_SHARED_DB_V1":              ("ENABLED",  "B001: masters.py now uses shared deps.py DB + cached auth. Rollback=restore local client.", "2026-03-01"),
     "FF_MASTERS_INDEXES_V1":                ("ENABLED",  "H001: Compound indexes on all master collections. Rollback=dropIndex.", "2026-03-01"),
+    "FF_VALIDATE_MASTER_FK_V1":             ("DISABLED", "A007-A030: FK validation on master fields (unit, category, site, party). Rollback=disable flag.", "2026-03-01"),
+    "FF_PROJECT_LIFECYCLE_V1":              ("DISABLED", "A016/F002: Project lifecycle management (active/completed/on_hold/archived). Rollback=disable flag.", "2026-03-01"),
+    "FF_VALIDATE_FORMAT_V1":                ("DISABLED", "A036-A040: Format validation for IFSC/GSTIN/PAN/account_no/phone. Rollback=disable flag.", "2026-03-01"),
+    "FF_VALIDATE_UNIQUENESS_V1":            ("DISABLED", "A033-A035: Unique code enforcement for projects/sites/items. Rollback=disable flag.", "2026-03-01"),
+    "FF_AUTO_UPDATE_LAST_RATE_V1":          ("DISABLED", "E037: Auto-update item_supplier_mappings.last_rate on challan/bill create. Rollback=disable flag.", "2026-03-01"),
 
     # ── Performance V2 flags (Feb 2026) — MASTER PROMPT Stage Gates ──
     "perf_v2_shell":               ("ENABLED",  "Stage 1: route-level lazy loading + skeleton shells", "2026-02-26"),
