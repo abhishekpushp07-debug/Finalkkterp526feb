@@ -22,11 +22,11 @@
 # STAGE 0: MODULE REGISTRY (Auto-Discovered from Code)
 
 ## Discovery Sources
-- Backend routers: 50 files under `/app/backend/routers/`
+- Backend routers: 53 files under `/app/backend/routers/`
 - Backend core: `server.py`, `deps.py`, `auth.py`, `models.py`
 - Backend engines: `profit_engine.py`, `materialization.py`, `snapshot_engine.py`, `cache.py`, `hot_cache.py`
-- DB collections: 87 unique collections identified via `db.<name>` grep
-- Frontend routes: `App.js` — 90+ routes
+- DB collections: 91 unique collections identified via `db.<name>` grep
+- Frontend routes: `App.js` — 105 routes
 - Frontend pages: 80+ page components under `/app/frontend/src/pages/`
 
 ---
