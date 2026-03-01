@@ -146,4 +146,6 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
         if log.get("user_id"):
             _u = _log_um.get(log["user_id"])
             log["user_phone"] = _u["phone"] if _u else None
-    return {"logs": logs, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit}
+    # FIX D043: Include distinct entity_types for dynamic frontend dropdowns
+    entity_types = await db.audit_logs.distinct("entity_type", {"company_id": user["company_id"]})
+    return {"logs": logs, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit, "entity_types": sorted(entity_types)}
