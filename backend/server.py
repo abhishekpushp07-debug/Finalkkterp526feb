@@ -500,6 +500,19 @@ async def get_parties(
 
     return {"data": rows, "page": page_obj, "meta": meta}
 
+
+def _mask_pii(parties: list) -> list:
+    """FIX G014: Mask PII fields in party list view (phone, PAN, aadhaar)."""
+    for p in parties:
+        if p.get("phone"):
+            p["phone"] = p["phone"][:3] + "****" + p["phone"][-3:] if len(p["phone"]) >= 10 else "****"
+        if p.get("pan"):
+            p["pan"] = p["pan"][:2] + "****" + p["pan"][-2:] if len(p["pan"]) >= 6 else "****"
+        if p.get("aadhaar"):
+            p["aadhaar"] = "****" + p["aadhaar"][-4:] if len(p["aadhaar"]) >= 8 else "****"
+    return parties
+
+
 @api_router.get("/parties/{party_id}")
 async def get_party(party_id: str, user: dict = Depends(get_current_user)):
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
