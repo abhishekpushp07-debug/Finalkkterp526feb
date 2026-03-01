@@ -398,18 +398,18 @@
 
 ## Scoreboard
 
-| Category | Total | PASS | FAIL | WARN | UNKNOWN | NA |
-|----------|-------|------|------|------|---------|-----|
-| A — Data Model & Constraints | 40 | 5 | 26 | 9 | 0 | 0 |
-| B — API Contracts & Idempotency | 45 | 21 | 12 | 12 | 0 | 0 |
-| C — Masters/Reference Integrity | 25 | 7 | 11 | 7 | 0 | 0 |
-| D — Cross-Module Integration | 60 | 12 | 37 | 11 | 0 | 0 |
-| E — Calculation Correctness | 50 | 10 | 20 | 20 | 0 | 0 |
-| F — State Machines | 25 | 10 | 10 | 2 | 0 | 3 |
-| G — Security/Tenancy/RBAC | 20 | 5 | 5 | 8 | 0 | 2 |
-| H — Performance | 25 | 11 | 9 | 5 | 0 | 0 |
-| I — Observability | 10 | 3 | 7 | 0 | 0 | 0 |
-| **TOTAL** | **300** | **84** | **137** | **74** | **0** | **5** |
+| Category | Total | PASS | FAIL | UNKNOWN | NA |
+|----------|-------|------|------|---------|-----|
+| A — Data Model & Constraints | 40 | 4 | 36 | 0 | 0 |
+| B — API Contracts & Idempotency | 45 | 22 | 23 | 0 | 0 |
+| C — Masters/Reference Integrity | 25 | 5 | 20 | 0 | 0 |
+| D — Cross-Module Integration | 60 | 7 | 53 | 0 | 0 |
+| E — Calculation Correctness | 50 | 8 | 42 | 0 | 0 |
+| F — State Machines | 25 | 11 | 13 | 0 | 1 |
+| G — Security/Tenancy/RBAC | 20 | 6 | 12 | 0 | 2 |
+| H — Performance | 25 | 10 | 15 | 0 | 0 |
+| I — Observability | 10 | 4 | 6 | 0 | 0 |
+| **TOTAL** | **300** | **77** | **220** | **0** | **3** |
 
 ## PASS Rate: 25.7% | FAIL Rate: 73.3% | UNKNOWN Rate: 0.0% | NA Rate: 1.0%
 
