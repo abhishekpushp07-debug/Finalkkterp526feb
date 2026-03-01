@@ -379,9 +379,9 @@ const TabIconFinance = () => (
 );
 
 const TABS = [
-  { key: 'revenue_cost',    label: 'Revenue & Cost',     Icon: TabIconRevenue, color: '#10B981' },
-  { key: 'profit_dues',     label: 'Profit & Dues',      Icon: TabIconProfit,  color: '#F59E0B' },
-  { key: 'finance_reports', label: 'Finance & Reports',   Icon: TabIconFinance, color: '#3B82F6' },
+  { key: 'revenue_cost',    label: 'Financials',          Icon: TabIconRevenue, color: '#10B981' },
+  { key: 'profit_dues',     label: 'Status',              Icon: TabIconProfit,  color: '#F59E0B' },
+  { key: 'finance_reports', label: 'Ad-Hoc',              Icon: TabIconFinance, color: '#3B82F6' },
 ];
 
 // ══════════════════════════════════════════════════════════════════════════════
