@@ -119,7 +119,8 @@ async def expense_monthly_trend(
     # Get raw data for monthly bucketing
     payable_types = await get_payable_party_types(cid)
     bq = {"company_id": cid, "party_type": {"$in": payable_types}}
-    pq = {"company_id": cid, "payment_type": {"$ne": "supplier_payment"}}
+    # FIX C001: Use dynamic party_type filter instead of hardcoded payment_type
+    pq = {"company_id": cid, "party_type": {"$nin": payable_types}}
     eq = {"company_id": cid}
     if s:
         bq["site_id"] = {"$in": s}
