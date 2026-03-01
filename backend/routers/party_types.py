@@ -170,8 +170,34 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
     await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": {k: v for k, v in updates.items() if not k.startswith("_")}})
     # FIX I009: Audit trail for party_type updates
     await create_audit_log(cid, "party_types", type_id, "update", user["id"], user["name"], existing, {**existing, **updates})
-    warning = updates.get("_deactivation_warning")
-    resp = {"message": "Party type updated"}
-    if warning:
-        resp["warning"] = warning
-    return resp
+    return {"message": "Party type updated"}
+
+
+# FIX F015: Party type re-ordering endpoint
+class PartyTypeReorderRequest(BaseModel):
+    ordered_ids: list  # List of type IDs in desired order
+
+
+@router.put("/reorder")
+async def reorder_party_types(req: PartyTypeReorderRequest, user: dict = Depends(require_permission("master_party"))):
+    """FIX F015, E044: Re-order party types. Compacts sort_order with no gaps."""
+    cid = user["company_id"]
+    for idx, type_id in enumerate(req.ordered_ids):
+        await db.party_types.update_one(
+            {"company_id": cid, "id": type_id},
+            {"$set": {"sort_order": idx + 1, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        )
+    return {"message": f"Re-ordered {len(req.ordered_ids)} party types"}
+
+
+# FIX E044: Compact sort_order (fill gaps from deactivations)
+@router.post("/compact-sort")
+async def compact_sort_order(user: dict = Depends(require_permission("master_party"))):
+    """Remove gaps in sort_order by re-numbering active types sequentially."""
+    cid = user["company_id"]
+    types = await db.party_types.find(
+        {"company_id": cid, "is_active": True}, {"_id": 0, "id": 1, "sort_order": 1}
+    ).sort("sort_order", 1).to_list(100)
+    for idx, t in enumerate(types):
+        await db.party_types.update_one({"company_id": cid, "id": t["id"]}, {"$set": {"sort_order": idx + 1}})
+    return {"message": f"Compacted {len(types)} party types"}
