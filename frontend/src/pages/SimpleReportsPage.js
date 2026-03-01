@@ -152,7 +152,7 @@ const SimpleReportsPage = () => {
   const itemOptions = items.map(i => ({ value: i.id, label: i.name }));
   const bankOptions = banks.map(b => ({ value: b.id, label: `${b.bank_name} - ${(b.account_no||'').slice(-4)}` }));
   const ptOptions = paymentTypes.map(p => ({ value: p.code, label: p.name }));
-  const partyTypeOpts = [{ value: 'supplier', label: 'Supplier' }, { value: 'subcontractor', label: 'Subcontractor' }, { value: 'labour_contractor', label: 'Labour' }, { value: 'staff', label: 'Staff' }, { value: 'lender', label: 'Lender' }];
+  const partyTypeOpts = dynPartyTypes.map(pt => ({ value: pt.code, label: pt.label }));
 
   // Section-specific EXTRA filters (site + date handled by ReportFilterPanel above)
   const getFiltersForSection = () => {
