@@ -437,6 +437,14 @@ async def get_site_party_mappings(
 @router.post("/site-party-mappings")
 async def create_site_party_mapping(request: SitePartyMappingRequest, user: dict = Depends(require_permission("master_site"))):
     """Create site-party mapping"""
+    # FIX C021: Validate relationship against party_types or allowed values
+    from validators import validate_enum_field, VALID_RELATIONSHIPS
+    # Allow party_type codes as relationships too
+    party_types = await db.party_types.find(
+        {"company_id": user["company_id"], "is_active": True}, {"_id": 0, "code": 1}
+    ).to_list(100)
+    allowed = VALID_RELATIONSHIPS | {pt["code"] for pt in party_types}
+    validate_enum_field(request.relationship, allowed, "relationship")
     # Check if exists
     existing = await db.site_party_mappings.find_one({
         "company_id": user["company_id"],
