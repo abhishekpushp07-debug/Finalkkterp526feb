@@ -752,6 +752,20 @@ async def get_cost_centers(
 @router.post("/cost-centers")
 async def create_cost_center(request: CostCenterRequest, user: dict = Depends(require_permission("master_site"))):
     """Create cost center"""
+    from feature_flags import flag_enabled
+    # FIX A030: Validate site_id and parent_id
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1"):
+        if request.site_id:
+            site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+            if not site:
+                raise HTTPException(400, f"Site not found: '{request.site_id}'")
+        if request.parent_id:
+            parent = await db.cost_centers.find_one({"id": request.parent_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+            if not parent:
+                raise HTTPException(400, f"Parent cost center not found: '{request.parent_id}'")
+    # FIX E014: Budget cannot be negative
+    if request.budget and request.budget < 0:
+        raise HTTPException(400, "Budget cannot be negative")
     center = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
