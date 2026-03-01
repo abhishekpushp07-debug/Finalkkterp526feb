@@ -297,11 +297,16 @@ const MetallicKpiCard = React.memo(({ kpi, theme, onCardClick, cardIndex, tabOff
 });
 
 // ── ABSTRACT KPI CARD ──
-const InsightCard = React.memo(({ kpi, theme, onCardClick }) => {
+const InsightCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
   const [hov, setHov] = useState(false);
+  // Rainbow accent per KPI
+  const accent = ABS_ACCENTS[(cardIndex || 0) % ABS_ACCENTS.length];
   const t = theme;
   const displayValue = formatValue(kpi.value, kpi.type);
   const AbsComp = ABS_ICONS[(kpi.no - 1) % ABS_ICONS.length];
+  // Derive shadow from accent
+  const hexToRgb = (hex) => { const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16); return `${r},${g},${b}`; };
+  const kpiShadow = hexToRgb(accent);
 
   return (
     <div
