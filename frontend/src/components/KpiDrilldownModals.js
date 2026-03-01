@@ -699,7 +699,7 @@ export const PartyAggModal = ({ onClose, period }) => {
             <div style={{display:'flex',alignItems:'center',gap:8}}>
               <span style={{fontSize:16}}>👥</span>
               <div>
-                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Party Individual Aggregate</p>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Party (Except Suppliers)</p>
                 <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #34 · {filteredTypes.length} type{filteredTypes.length!==1?'s':''}</p>
               </div>
             </div>
