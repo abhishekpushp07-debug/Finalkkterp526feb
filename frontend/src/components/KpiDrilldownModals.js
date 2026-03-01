@@ -782,7 +782,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                 <div style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
                   <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
                   <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f0fdfa'}}>
-                    <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0}}>All Sites · All Suppliers</p>
+                    <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0}}>All Selected Sites · All Suppliers</p>
                     <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(data.grand_total.bill_total)}</p>
                     <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(data.grand_total.pay_total)}</p>
                     <p style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(data.grand_total.status)}</p>
