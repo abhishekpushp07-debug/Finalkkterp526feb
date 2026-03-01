@@ -45,7 +45,7 @@ const exportPDF = (rows, headers, filename, title) => {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   doc.setFontSize(14);
   doc.text(title, 14, 15);
-  doc.autoTable({ head: [headers], body: rows, startY: 22, styles: { fontSize: 8 }, headStyles: { fillColor: [15, 118, 110] } });
+  autoTable(doc, { head: [headers], body: rows, startY: 22, styles: { fontSize: 8 }, headStyles: { fillColor: [15, 118, 110] } });
   doc.save(`${filename}.pdf`);
 };
 
