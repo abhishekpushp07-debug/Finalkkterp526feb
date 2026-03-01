@@ -592,6 +592,10 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
         bank = await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
         if not bank:
             raise HTTPException(400, f"Invalid bank_account_id: '{request.bank_account_id}'")
+    # FIX D058: Validate bill references exist and belong to same party
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.bill_references:
+        from validators import validate_bill_references
+        await validate_bill_references(user["company_id"], request.party_id, request.bill_references)
     payment_no = await get_next_number(user["company_id"], "payment", "PAY")
     payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.payments.insert_one(payment)
