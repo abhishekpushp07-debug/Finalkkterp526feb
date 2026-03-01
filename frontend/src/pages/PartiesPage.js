@@ -238,16 +238,26 @@ const PartiesPage = () => {
       {/* Party Type Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">
-          <div style={{ padding: '10px 14px' }}>
-            <TabsList className="w-full grid grid-cols-5 bg-slate-100/50 rounded-xl p-1">
-              {partyTypes.map(type => (
-                <TabsTrigger key={type.value} value={type.value}
-                  className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                  data-testid={`tab-${type.value}`}>
-                  <type.icon className="w-4 h-4 mr-1" /><span className="hidden md:inline text-xs">{type.label}</span>
-                </TabsTrigger>
-              ))}
+          <div style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <TabsList className="flex-1 flex flex-wrap bg-slate-100/50 rounded-xl p-1" style={{ display: 'grid', gridTemplateColumns: `repeat(${partyTypes.length}, 1fr)` }}>
+              {partyTypes.map(type => {
+                const Icon = getIconComponent(type.icon);
+                return (
+                  <TabsTrigger key={type.code} value={type.code}
+                    className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                    data-testid={`tab-${type.code}`}>
+                    <Icon className="w-4 h-4 mr-1" /><span className="hidden md:inline text-xs">{type.label}</span>
+                  </TabsTrigger>
+                );
+              })}
             </TabsList>
+            {hasPermission('master_party') && (
+              <button onClick={() => setShowNewTypeDialog(true)} data-testid="add-party-type-btn"
+                style={{ width: 32, height: 32, borderRadius: 8, border: '2px dashed #cbd5e1', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+                title="Add new party type">
+                <Plus style={{ width: 14, height: 14, color: '#64748b' }} />
+              </button>
+            )}
           </div>
         </FloatCard>
 
