@@ -219,6 +219,8 @@ export const SupplierAggModal = ({ onClose, period }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [drill, setDrill] = useState(null);
+  const [selSuppliers, setSelSuppliers] = useState([]); // multi-supplier filter
+  const [selSites, setSelSites] = useState([]);           // multi-site filter
 
   useEffect(() => {
     const a = authAxios();
@@ -227,104 +229,166 @@ export const SupplierAggModal = ({ onClose, period }) => {
       .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
   }, [period]);
 
-  const filtered = data?.suppliers?.filter(s => !search || s.supplier_name.toLowerCase().includes(search.toLowerCase())) || [];
+  // Derive unique sites from data
+  const allSites = [];
+  const siteSet = new Set();
+  (data?.suppliers || []).forEach(s => s.rows?.forEach(r => {
+    if (!siteSet.has(r.site_id)) { siteSet.add(r.site_id); allSites.push({ id: r.site_id, name: r.site_name }); }
+  }));
+  const allSuppliers = (data?.suppliers || []).map(s => ({ id: s.supplier_id, name: s.supplier_name }));
+
+  // Filter logic: search + supplier filter + site filter
+  const filtered = (data?.suppliers || [])
+    .filter(s => !search || s.supplier_name.toLowerCase().includes(search.toLowerCase()))
+    .filter(s => selSuppliers.length === 0 || selSuppliers.includes(s.supplier_id))
+    .map(s => {
+      if (selSites.length === 0) return s;
+      const filteredRows = s.rows.filter(r => selSites.includes(r.site_id));
+      if (filteredRows.length === 0) return null;
+      const sub = { bill_total: filteredRows.reduce((a, r) => a + r.bill_total, 0), pay_total: filteredRows.reduce((a, r) => a + r.pay_total, 0), status: 0, remarks: '' };
+      sub.status = sub.pay_total - sub.bill_total;
+      sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
+      return { ...s, rows: filteredRows, subtotal: sub };
+    })
+    .filter(Boolean);
+
+  const toggleSupplier = id => setSelSuppliers(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+
   const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
 
   return (
     <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
       <style>{slideUpStyle}</style>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
-        <div style={{background:'linear-gradient(135deg,#0f766e,#0891b2)',padding:'18px 20px 14px',flexShrink:0}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <span style={{fontSize:20}}>🏭</span>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        {/* ── HEADER ── */}
+        <div style={{background:'linear-gradient(135deg,#0f766e,#0891b2)',padding:'14px 18px 12px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:16}}>🏭</span>
               <div>
-                <p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Supplier Aggregate Report</p>
-                <p style={{fontSize:10,color:'rgba(255,255,255,0.6)',margin:'2px 0 0'}}>KPI #33 · {data?.period?.from} → {data?.period?.to} · {filtered.length} suppliers</p>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Supplier Aggregate Report</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #33 · {data?.period?.from} → {data?.period?.to} · {filtered.length} supplier{filtered.length!==1?'s':''}</p>
               </div>
             </div>
-            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{width:28,height:28,borderRadius:8,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <X style={{width:14,height:14,color:'#fff'}}/>
+            </button>
           </div>
-          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.15)',borderRadius:10,padding:'7px 12px',border:'1px solid rgba(255,255,255,0.25)'}}>
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.7)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,fontWeight:500,flex:1}}/>
-            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.7)',fontSize:14}}>×</button>}
+
+          {/* Search */}
+          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',marginBottom:8}}>
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
           </div>
-          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'12px auto 0'}}/>
+
+          {/* Supplier filter chips */}
+          {allSuppliers.length > 1 && (
+            <div style={{marginBottom:6}}>
+              <p style={{fontSize:8,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 4px'}}>Suppliers</p>
+              <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
+                <button onClick={()=>setSelSuppliers([])} style={{fontSize:8,fontWeight:800,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.35)',background:selSuppliers.length===0?'rgba(255,255,255,0.25)':'transparent',color:'#fff',cursor:'pointer'}}>ALL</button>
+                {allSuppliers.map(s=>(
+                  <button key={s.id} onClick={()=>toggleSupplier(s.id)} style={{fontSize:8,fontWeight:700,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.25)',background:selSuppliers.includes(s.id)?'rgba(255,255,255,0.25)':'transparent',color:selSuppliers.includes(s.id)?'#fff':'rgba(255,255,255,0.6)',cursor:'pointer',maxWidth:140,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.name}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Site filter chips */}
+          {allSites.length > 1 && (
+            <div>
+              <p style={{fontSize:8,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 4px'}}>Sites</p>
+              <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
+                <button onClick={()=>setSelSites([])} style={{fontSize:8,fontWeight:800,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.35)',background:selSites.length===0?'rgba(255,255,255,0.25)':'transparent',color:'#fff',cursor:'pointer'}}>ALL</button>
+                {allSites.map(s=>(
+                  <button key={s.id} onClick={()=>toggleSite(s.id)} style={{fontSize:8,fontWeight:700,padding:'3px 8px',borderRadius:14,border:'1px solid rgba(255,255,255,0.25)',background:selSites.includes(s.id)?'rgba(255,255,255,0.25)':'transparent',color:selSites.includes(s.id)?'#fff':'rgba(255,255,255,0.6)',cursor:'pointer'}}>{s.name}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'8px auto 0'}}/>
         </div>
+
+        {/* ── SCROLLABLE BODY ── */}
         <div style={{flex:1,overflowY:'auto'}}>
           {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:'#0f766e',animation:'spin 1s linear infinite'}}/></div>}
           {!loading&&data&&(
-            <div style={{padding:'12px 16px'}}>
-              <div style={{position:'sticky',top:0,zIndex:10,background:'#0f766e',borderRadius:12,padding:'10px 8px',display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,marginBottom:10}}>
+            <div style={{padding:'10px 14px'}}>
+              {/* Grand Total — RIGHT AT TOP */}
+              {data.grand_total&&(
+                <div style={{borderRadius:12,overflow:'hidden',border:'2px solid #0f766e',marginBottom:12}}>
+                  <div style={{background:'#0f766e',padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f0fdfa'}}>
+                    <p style={{fontSize:10,fontWeight:800,color:'#0f766e',margin:0}}>All Suppliers · All Sites</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(data.grand_total.bill_total)}</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(data.grand_total.pay_total)}</p>
+                    <p style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(data.grand_total.status)}</p>
+                    <div style={{textAlign:'center'}}><RTag r={data.grand_total.remarks}/></div>
+                  </div>
+                </div>
+              )}
+
+              {/* Column header */}
+              <div style={{position:'sticky',top:0,zIndex:10,background:'#0f766e',borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
                 {['#','Supplier / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
-                  <div key={i} style={{fontSize:9,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 6px'}}>{h}</div>
+                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
                 ))}
               </div>
-              {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:32}}>No suppliers found</p>}
+
+              {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No suppliers found</p>}
+
               {filtered.map(sup=>(
-                <div key={sup.supplier_id} style={{marginBottom:10}}>
-                  <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:'10px 10px 0 0',padding:'8px 14px',display:'flex',alignItems:'center',gap:8}}>
-                    <div style={{width:26,height:26,borderRadius:7,background:'#0f766e',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:900,color:'#fff',flexShrink:0}}>{sup.supplier_name.charAt(0).toUpperCase()}</div>
-                    <p style={{fontSize:12,fontWeight:800,color:'#0f766e',margin:0}}>{sup.supplier_name}</p>
-                    <span style={{fontSize:9,color:'#94a3b8',marginLeft:'auto'}}>{sup.rows.length} site{sup.rows.length!==1?'s':''}</span>
+                <div key={sup.supplier_id} style={{marginBottom:8}}>
+                  <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:'8px 8px 0 0',padding:'7px 12px',display:'flex',alignItems:'center',gap:7}}>
+                    <div style={{width:22,height:22,borderRadius:6,background:'#0f766e',display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:900,color:'#fff',flexShrink:0}}>{sup.supplier_name.charAt(0).toUpperCase()}</div>
+                    <p style={{fontSize:11,fontWeight:800,color:'#0f766e',margin:0,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{sup.supplier_name}</p>
+                    <span style={{fontSize:8,color:'#94a3b8'}}>{sup.rows.length} site{sup.rows.length!==1?'s':''}</span>
                   </div>
-                  <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 10px 10px',overflow:'hidden'}}>
+                  <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
                     {sup.rows.map((row,ri)=>(
-                      <div key={row.site_id} onClick={()=>setDrill({supplierName:sup.supplier_name,...row})} style={{display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,padding:'9px 8px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<sup.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
-                        <div style={{fontSize:9,color:'#94a3b8',padding:'0 6px'}}>{row.serial}</div>
-                        <div style={{padding:'0 6px'}}><p style={{fontSize:11,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p><p style={{fontSize:9,color:'#94a3b8',margin:'1px 0 0'}}>tap for details →</p></div>
-                        <div style={{fontSize:11,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 6px'}}>{fmt(row.bill_total)}</div>
-                        <div style={{fontSize:11,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 6px'}}>{fmt(row.pay_total)}</div>
-                        <div style={{fontSize:11,fontWeight:800,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 6px'}}>{fmt(row.status)}</div>
-                        <div style={{padding:'0 6px'}}><RTag r={row.remarks}/></div>
+                      <div key={row.site_id} onClick={()=>setDrill({supplierName:sup.supplier_name,...row})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<sup.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
+                        <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{row.serial}</div>
+                        <div style={{padding:'0 4px'}}><p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p></div>
+                        <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(row.bill_total)}</div>
+                        <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(row.pay_total)}</div>
+                        <div style={{fontSize:10,fontWeight:800,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(row.status)}</div>
+                        <div style={{padding:'0 4px'}}><RTag r={row.remarks}/></div>
                       </div>
                     ))}
-                    <div style={{display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,padding:'9px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',borderTop:'2px solid #d1fae5'}}>
-                      <div style={{fontSize:9,color:'#059669',padding:'0 6px'}}>∑</div>
-                      <div style={{padding:'0 6px'}}><p style={{fontSize:10,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.08em'}}>Subtotal</p></div>
-                      <div style={{fontSize:11,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 6px'}}>{fmt(sup.subtotal.bill_total)}</div>
-                      <div style={{fontSize:11,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 6px'}}>{fmt(sup.subtotal.pay_total)}</div>
-                      <div style={{fontSize:11,fontWeight:800,color:sup.subtotal.status<0?'#dc2626':sup.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 6px'}}>{fmt(sup.subtotal.status)}</div>
-                      <div style={{padding:'0 6px'}}><RTag r={sup.subtotal.remarks}/></div>
+                    <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',borderTop:'2px solid #d1fae5'}}>
+                      <div style={{fontSize:8,color:'#059669',padding:'0 4px'}}>∑</div>
+                      <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>Subtotal</p></div>
+                      <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(sup.subtotal.bill_total)}</div>
+                      <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(sup.subtotal.pay_total)}</div>
+                      <div style={{fontSize:10,fontWeight:800,color:sup.subtotal.status<0?'#dc2626':sup.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(sup.subtotal.status)}</div>
+                      <div style={{padding:'0 4px'}}><RTag r={sup.subtotal.remarks}/></div>
                     </div>
                   </div>
                 </div>
               ))}
-              {data.grand_total&&!search&&(
-                <div style={{marginTop:8,borderRadius:14,overflow:'hidden',border:'2px solid #0f766e'}}>
-                  <div style={{background:'#0f766e',padding:'8px 16px'}}><p style={{fontSize:11,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.12em'}}>Grand Total</p></div>
-                  <div style={{display:'grid',gridTemplateColumns:'36px 1fr 110px 110px 110px 76px',gap:2,padding:'12px 8px',alignItems:'center',background:'#f0fdfa'}}>
-                    <div/>
-                    <div style={{fontSize:11,fontWeight:800,color:'#0f766e',padding:'0 6px'}}>All Suppliers · All Sites</div>
-                    <div style={{fontSize:11,fontWeight:900,color:'#7c3aed',textAlign:'right',padding:'0 6px'}}>{fmt(data.grand_total.bill_total)}</div>
-                    <div style={{fontSize:11,fontWeight:900,color:'#0891b2',textAlign:'right',padding:'0 6px'}}>{fmt(data.grand_total.pay_total)}</div>
-                    <div style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 6px'}}>{fmt(data.grand_total.status)}</div>
-                    <div style={{padding:'0 6px'}}><RTag r={data.grand_total.remarks}/></div>
-                  </div>
-                </div>
-              )}
-              <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'16px 0 4px'}}>Status = Payment − Bill · Excludes internal transfers</p>
+              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes internal transfers</p>
             </div>
           )}
         </div>
       </div>
       {drill&&(
         <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:480,margin:'0 auto',maxHeight:'70vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
-            <div style={{padding:'16px 20px 12px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderBottom:'1px solid #d1fae5',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
-              <div><p style={{fontSize:12,fontWeight:800,color:'#0f766e',margin:'0 0 2px'}}>{drill.supplierName}</p><p style={{fontSize:10,color:'#64748b',margin:0}}>{drill.site_name} · Row #{drill.serial}</p></div>
-              <button onClick={()=>setDrill(null)} style={{padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer'}}><X style={{width:14,height:14,color:'#64748b'}}/></button>
+          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
+            <div style={{padding:'12px 16px 10px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderBottom:'1px solid #d1fae5',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+              <div><p style={{fontSize:11,fontWeight:800,color:'#0f766e',margin:'0 0 2px'}}>{drill.supplierName}</p><p style={{fontSize:9,color:'#64748b',margin:0}}>{drill.site_name} · Row #{drill.serial}</p></div>
+              <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:6,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
             </div>
-            <div style={{overflowY:'auto',padding:16}}>
-              {[{l:'Supplier',v:drill.supplierName,c:'#0f766e'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Total Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Total Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
-                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'10px 12px',borderRadius:10,background:i%2===0?'#f8fafc':'#fff',marginBottom:6}}>
-                  <p style={{fontSize:11,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:12,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
+            <div style={{overflowY:'auto',padding:14}}>
+              {[{l:'Supplier',v:drill.supplierName,c:'#0f766e'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
+                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
+                  <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
                 </div>
               ))}
-              <div style={{padding:'10px 12px',borderRadius:10,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:6}}>
-                <p style={{fontSize:10,color:'#0f766e',fontWeight:700,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
-                <p style={{fontFamily:'monospace',fontSize:11,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
+              <div style={{padding:'8px 10px',borderRadius:8,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:4}}>
+                <p style={{fontSize:9,color:'#0f766e',fontWeight:700,margin:'0 0 3px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
+                <p style={{fontFamily:'monospace',fontSize:10,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
               </div>
             </div>
           </div>
