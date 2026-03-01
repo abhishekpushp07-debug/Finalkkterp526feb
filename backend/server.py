@@ -829,6 +829,8 @@ from routers.site_lifecycle import router as site_lifecycle_router
 app.include_router(site_lifecycle_router)
 from routers.party_types import router as party_types_router
 app.include_router(party_types_router)
+from routers.bill_types import router as bill_types_router
+app.include_router(bill_types_router)
 
 
 # CORS
