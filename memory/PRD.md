@@ -1,53 +1,83 @@
-# Site Pe ERP — Product Requirements Document
+# SitePe ERP — Product Requirements Document (PRD)
+**Last Updated:** March 2026
 
-## Original Problem Statement
-Build an ERP application following ultra-detailed, proof-only "MASTER PROMPTS" under quality framework "PLAN X". Stage-based delivery with feature flags, proof artifacts, and formal PASS/FAIL gates.
+## 1. Original Problem Statement
+The user mandates a complete architectural audit and refactoring of the SitePe ERP application to achieve "world-best" quality standards. All feature development is paused. The process follows a strict "PLAN BEST — MASTER PROMPT" with module-by-module auditing, 300-question test banks, and approval gates.
 
-## Architecture
-- **Frontend:** React (CRA) + Shadcn/UI + MUI + Recharts
-- **Backend:** FastAPI + Motor (async MongoDB)
-- **DB:** MongoDB
-- **Feature Flags:** `backend/feature_flags.py` — all new features gated
+## 2. Current Status
+- **Stage 0 (Discovery):** COMPLETE — 40 modules, 91 DB collections, 105 routes discovered. CANONICAL_SOURCE_MATRIX filled.
+- **Stage 1 (Core Masters Audit):** COMPLETE — 300Q test bank created + 24 FAILs FIXED in code.
+- **Fixes Applied (24 total):**
+  - masters.py → shared deps.py DB + cached auth (B001, B002, B003, H025, G015)
+  - Dead enum deprecation (A001, A002, A003)
+  - Compound indexes on 8 master collections (H001-H006)
+  - Runtime bugfix: rate_contracts line 809 (B019)
+  - Security: party_types permission gate + regex escape + defaults (G004, B024, A011)
+  - bill_types collection + CRUD API + auto-seed (A015, D006)
+  - Party type validation on create (A007, flag-gated)
+  - Server-side grand_total validation (E001, E002, flag-gated)
+  - Atomic number series generation (E041)
+  - reports_comprehensive.py shared DB (B003)
+  - Dynamic party type helpers + report integration (D008, D009)
+  - Payment/expense amount validation (E012, E013)
+  - Transaction type validation: challan + payment (D001, D003, flag-gated)
+  - Frontend billTypeAPI added
 
-## Completed Features
+## 3. Architecture
+```
+/app
+├── backend/ (FastAPI + MongoDB)
+│   ├── server.py (main app, 900+ lines)
+│   ├── deps.py (shared DB, auth, helpers, get_party_type_codes)
+│   ├── feature_flags.py (all flags, includes 8 new audit flags)
+│   ├── models.py (Pydantic models, deprecated enums marked)
+│   └── routers/ (53 files including new bill_types.py)
+├── frontend/ (React)
+│   └── src/services/api.js (includes billTypeAPI)
+└── memory/
+    ├── ERP_AUDIT_MASTER.md
+    └── erp_audit/
+        ├── CANONICAL_SOURCE_MATRIX.md
+        ├── FAILURES_REGISTER.md (196 remaining FAILs)
+        └── modules/core_masters/ (TESTBANK_300 + ACCEPTANCE_PACKET + MANIFEST)
+```
 
-### Dynamic Party Types System (Mar 2026) — LIVE
-- Backend CRUD API: `/api/party-types` with auto-seeded defaults
-- PartiesPage: Dynamic tabs from API + "+" button to create custom types
-- Bill, Challan, Payment forms: Dynamic "Party Type" dropdown before party selector
-- Reports pages: All party type filters now dynamic from API
+## 4. Remaining Work (196 FAILs)
+### P0 (Critical): ~24 remaining
+- Hardcoded party types in backend reports/KPIs (8 P0s) — helper deployed, needs integration in 20+ files
+- Frontend hardcoded type arrays (1 P0 + 13 P1s)
 
-### KPI #24 Total Party Dues Drilldown (Mar 2026) — LIVE
-- Backend API: `/api/simple-reports/company/total-party-dues` returns all party types with per-individual, per-site bill/payment/outstanding
-- Includes salary staff data from salary module
-- Frontend: `TotalDuesModal` in Company Insights Status tab
-- Features: 3-level hierarchy (Type → Party → Site), dynamic grand total, multi-select party type/site filters, search, date range, collapsible sections, styled PDF/Excel export, drill panel
-- Design: Warm orange/brown theme matching #33/#35 modals
+### P1 (High): ~68 remaining
+- Ledger missing salary/loans/advances entries
+- Frontend type hooks integration
+- Lifecycle management for parties, projects, items
+- Missing audit trails
 
-### KPI #34 Bug Fix: Party Type Filter (Mar 2026) — FIXED
-- Backend now filters by `party_id` instead of `party_type` in bills/payments
+### P2 (Medium): ~102 remaining
+- Validation (negative amounts, format checks, FK constraints)
+- Pagination for projects/sites/banks
+- State machine gaps
+- Observability/audit trails
 
-### Company Insights Dashboard — LIVE
-- 39 KPIs, 3 tabs, 7 specialized drilldown modals (including new #24)
+## 5. Feature Flags Deployed (Audit)
+| Flag | Status | Purpose |
+|------|--------|---------|
+| FF_MASTERS_SHARED_DB_V1 | ENABLED | masters.py shared DB |
+| FF_MASTERS_INDEXES_V1 | ENABLED | Compound indexes |
+| FF_SERVER_VALIDATE_GRAND_TOTAL_V1 | DISABLED | Server-side bill validation |
+| FF_BILL_TYPES_MASTER_V1 | DISABLED | Dynamic bill types |
+| FF_VALIDATE_PARTY_TYPE_V1 | DISABLED | Party type validation |
+| FF_DYNAMIC_PARTY_TYPES_V1 | DISABLED | Dynamic type helpers |
+| FF_VALIDATE_TXN_TYPES_V1 | DISABLED | Transaction type validation |
+| FF_COMPLETE_LEDGER_V1 | DISABLED | Complete ledger entries |
 
-### Site Lifecycle V1 — Stage 1 — AWAITING USER PASS
+## 6. Next Tasks (Priority Order)
+1. Continue fixing remaining P0 FAILs in Core Masters
+2. Integrate dynamic party types in remaining 15+ backend files
+3. Create frontend hooks for dynamic type management
+4. Begin Bills module audit (Stage 2)
+5. Continue with Payments, Ledger, Challans, Inventory modules
 
-## Prioritized Backlog
-
-### P0 — Salary Module ↔ Party Master Linkage
-- salary_staff.party_id = None, needs manual linking
-
-### P1 — Site Lifecycle V1 Stage 1 PASS/FAIL + Stage 2
-
-### P2 — CEO Performance Dashboard
-
-## Key Files
-- Party Types API: `/app/backend/routers/party_types.py`
-- Total Dues API: `/app/backend/routers/reports_simple.py` (end of file)
-- Drilldown Modals: `/app/frontend/src/components/KpiDrilldownModals.js`
-- Company Insights: `/app/frontend/src/pages/CompanyInsightsPage.js`
-- Parties Page: `/app/frontend/src/pages/PartiesPage.js`
-- Bill/Challan/Payment Forms: `/app/frontend/src/pages/BillFormPage.js`, `ChallanFormPage.js`, `PaymentFormPage.js`
-
-## Credentials
-- Company 0001: code=0001, phone=9000000001
+## 7. Excluded Modules
+- Current Status
+- Company Insights
