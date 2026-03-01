@@ -101,6 +101,8 @@ const DashboardPage = () => {
   const showInsights = searchParams.get('insights') === '1';
   const { user, hasPermission, company } = useAuth();
   const { sites } = useSite();
+  // FIX CM-C002: Dynamic party types from API hook (must be before any conditionals)
+  const { partyTypes: dynPT } = usePartyTypes();
   const [stats, setStats] = useState(null);
   const [activities, setActivities] = useState([]);
   const [analytics, setAnalytics] = useState(null);
