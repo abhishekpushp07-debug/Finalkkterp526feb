@@ -1041,10 +1041,12 @@ async def _ensure_master_indexes():
         idx_specs = {
             "parties": [
                 IndexModel([("company_id", ASCENDING), ("party_type", ASCENDING), ("status", ASCENDING)], name="ix_parties_cid_type_status"),
+                IndexModel([("company_id", ASCENDING), ("name_lower", ASCENDING)], name="ix_parties_cid_name_lower"),
             ],
             "items": [
                 IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_items_cid_status"),
                 IndexModel([("company_id", ASCENDING), ("category", ASCENDING)], name="ix_items_cid_category"),
+                IndexModel([("company_id", ASCENDING), ("name_lower", ASCENDING)], name="ix_items_cid_name_lower"),
             ],
             "sites": [
                 IndexModel([("company_id", ASCENDING), ("project_id", ASCENDING)], name="ix_sites_cid_project"),
@@ -1055,6 +1057,9 @@ async def _ensure_master_indexes():
             "party_types": [
                 IndexModel([("company_id", ASCENDING), ("code", ASCENDING)], unique=True, name="ix_party_types_cid_code"),
             ],
+            "bill_types": [
+                IndexModel([("company_id", ASCENDING), ("code", ASCENDING)], unique=True, name="ix_bill_types_cid_code"),
+            ],
             "payment_types": [
                 IndexModel([("company_id", ASCENDING), ("code", ASCENDING)], unique=True, name="ix_payment_types_cid_code"),
             ],
@@ -1064,6 +1069,24 @@ async def _ensure_master_indexes():
             "rate_contracts": [
                 IndexModel([("company_id", ASCENDING), ("supplier_party_id", ASCENDING)], name="ix_rate_contracts_cid_supplier"),
                 IndexModel([("company_id", ASCENDING), ("item_id", ASCENDING)], name="ix_rate_contracts_cid_item"),
+            ],
+            "master_audit_trails": [
+                IndexModel([("company_id", ASCENDING), ("entity_type", ASCENDING), ("entity_id", ASCENDING)], name="ix_audit_trails_entity"),
+            ],
+            "item_supplier_mappings": [
+                IndexModel([("company_id", ASCENDING), ("item_id", ASCENDING), ("supplier_party_id", ASCENDING)], name="ix_ism_cid_item_supplier"),
+            ],
+            "item_unit_mappings": [
+                IndexModel([("company_id", ASCENDING), ("item_id", ASCENDING)], name="ix_ium_cid_item"),
+            ],
+            "hsn_codes": [
+                IndexModel([("company_id", ASCENDING), ("code", ASCENDING)], name="ix_hsn_cid_code"),
+            ],
+            "vehicles": [
+                IndexModel([("company_id", ASCENDING), ("vehicle_no", ASCENDING)], name="ix_vehicles_cid_vno"),
+            ],
+            "expense_categories": [
+                IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_expcats_cid_status"),
             ],
         }
         for coll_name, indexes in idx_specs.items():
