@@ -263,6 +263,35 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
     await db.audit_logs.insert_one(log)
 
 
+# FIX: FF_DYNAMIC_PARTY_TYPES_V1 — Helper to get party type codes from DB instead of hardcoding
+_PARTY_TYPE_CACHE: dict = {}  # {company_id: (codes_list, expires_at)}
+_PARTY_TYPE_CACHE_TTL = 300  # 5 minutes
+
+async def get_party_type_codes(company_id: str, category: str = None) -> list:
+    """Get active party type codes for a company from the party_types collection.
+    Uses in-memory cache with 5min TTL to avoid repeated DB queries.
+    category: optional filter (e.g., 'payable', 'receivable') — for future use.
+    """
+    cache_key = f"{company_id}:{category or 'all'}"
+    cached = _PARTY_TYPE_CACHE.get(cache_key)
+    if cached and time.time() < cached[1]:
+        return cached[0]
+
+    types = await db.party_types.find(
+        {"company_id": company_id, "is_active": True},
+        {"_id": 0, "code": 1}
+    ).to_list(100)
+    codes = [t["code"] for t in types]
+
+    # If no types found (first run, no seed yet), return hardcoded defaults
+    if not codes:
+        codes = ["supplier", "subcontractor", "labour_contractor", "staff", "lender", "bank", "government"]
+
+    _PARTY_TYPE_CACHE[cache_key] = (codes, time.time() + _PARTY_TYPE_CACHE_TTL)
+    return codes
+
+
+
 async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0, wp_stage_id: str = None):
     """Update inventory_stock materialized view. If wp_stage_id provided, stock is tracked per stage."""
     # Build query — use item_id if available, fallback to item_name
