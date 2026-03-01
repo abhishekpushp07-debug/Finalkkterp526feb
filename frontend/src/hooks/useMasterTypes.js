@@ -4,10 +4,7 @@
  * across all pages with centralized, API-backed hooks.
  */
 import { useState, useEffect, useCallback } from 'react';
-import { partyTypeAPI, billTypeAPI } from '../services/api';
-import api from '../services/api';
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+import { partyTypeAPI, billTypeAPI, paymentTypeAPI } from '../services/api';
 
 // ── Fallback defaults (shown while API loads, or if API fails) ──
 const DEFAULT_PARTY_TYPES = [
