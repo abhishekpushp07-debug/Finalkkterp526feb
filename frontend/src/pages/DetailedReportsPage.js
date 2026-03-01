@@ -5,7 +5,7 @@
  */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, formatDate } from '../services/api';
+import { formatCurrency, formatDate, partyTypeAPI } from '../services/api';
 import {
   FileText, Receipt, CreditCard, Wallet, TrendingUp, Package,
   ArrowLeft, ChevronRight, ChevronDown, ChevronUp, Loader2, Filter,
