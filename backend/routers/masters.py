@@ -993,7 +993,8 @@ async def get_rate_contracts(
         query["item_id"] = item_id
     if active_only:
         query["status"] = "active"
-        now = datetime.now(timezone.utc).isoformat()
+        # FIX B026: Use date-only comparison (YYYY-MM-DD) for consistent filtering
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         query["valid_from"] = {"$lte": now}
         query["valid_to"] = {"$gte": now}
     
