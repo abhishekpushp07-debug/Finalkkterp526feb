@@ -117,7 +117,8 @@ async def expense_monthly_trend(
     cid = user["company_id"]
     s = _parse(sites)
     # Get raw data for monthly bucketing
-    bq = {"company_id": cid, "party_type": "supplier"}
+    payable_types = await get_payable_party_types(cid)
+    bq = {"company_id": cid, "party_type": {"$in": payable_types}}
     pq = {"company_id": cid, "payment_type": {"$ne": "supplier_payment"}}
     eq = {"company_id": cid}
     if s:
@@ -185,7 +186,8 @@ async def top_expenses(
     sm = await _site_map(cid)
     items = []
     # Supplier bills
-    bq = {"company_id": cid, "party_type": "supplier"}
+    payable_types = await get_payable_party_types(cid)
+    bq = {"company_id": cid, "party_type": {"$in": payable_types}}
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
@@ -220,7 +222,8 @@ async def expense_by_party(
     pm = await _party_map(cid)
     by_party = defaultdict(lambda: {"name": "", "type": "", "bills": 0, "payments": 0, "total": 0})
     # Supplier bills
-    bq = {"company_id": cid, "party_type": "supplier"}
+    payable_types = await get_payable_party_types(cid)
+    bq = {"company_id": cid, "party_type": {"$in": payable_types}}
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
@@ -254,7 +257,8 @@ async def expense_checking(
     cid = user["company_id"]
     s = _parse(sites)
     checked_bills = 0; unchecked_bills = 0; checked_pay = 0; unchecked_pay = 0
-    bq = {"company_id": cid, "party_type": "supplier"}
+    payable_types = await get_payable_party_types(cid)
+    bq = {"company_id": cid, "party_type": {"$in": payable_types}}
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
@@ -288,7 +292,8 @@ async def expense_daily(
     cid = user["company_id"]
     s = _parse(sites)
     daily = defaultdict(lambda: {"supplier_bills": 0, "payments": 0, "daily_kharch": 0, "total": 0})
-    bq = {"company_id": cid, "party_type": "supplier"}
+    payable_types = await get_payable_party_types(cid)
+    bq = {"company_id": cid, "party_type": {"$in": payable_types}}
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
