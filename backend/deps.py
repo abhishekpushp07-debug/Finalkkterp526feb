@@ -216,22 +216,16 @@ async def require_not_ceo(user: dict = Depends(get_current_user)) -> dict:
 
 
 async def get_next_number(company_id: str, series_type: str, prefix: str = "") -> str:
+    """FIX E045: Atomic number generation using find_one_and_update to prevent race conditions."""
     fy = get_financial_year()
-    series = await db.number_series.find_one(
-        {"company_id": company_id, "series_type": series_type, "financial_year": fy}, {"_id": 0}
-    )
-    if not series:
-        series = {
-            "id": str(uuid.uuid4()), "company_id": company_id,
-            "series_type": series_type, "prefix": prefix,
-            "current_number": 0, "financial_year": fy
-        }
-        await db.number_series.insert_one(series)
-    new_number = series["current_number"] + 1
-    await db.number_series.update_one(
+    result = await db.number_series.find_one_and_update(
         {"company_id": company_id, "series_type": series_type, "financial_year": fy},
-        {"$set": {"current_number": new_number}}
+        {"$inc": {"current_number": 1}},
+        upsert=True,
+        return_document=True,
+        projection={"_id": 0, "current_number": 1, "prefix": 1}
     )
+    new_number = result["current_number"]
     return f"{prefix}{new_number:05d}/{fy}"
 
 
