@@ -661,6 +661,43 @@ async def create_equipment(request: EquipmentRequest, user: dict = Depends(requi
     await db.equipment.insert_one(equipment)
     return {"message": "Equipment created", "equipment": {k: v for k, v in equipment.items() if k != "_id"}}
 
+# FIX B046: Missing PUT for equipment
+@router.put("/equipment/{equipment_id}")
+async def update_equipment(equipment_id: str, request: EquipmentRequest, user: dict = Depends(require_permission("master_item"))):
+    """Update equipment"""
+    result = await db.equipment.update_one(
+        {"id": equipment_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name, "code": request.code,
+            "equipment_type": request.equipment_type, "owner_type": request.owner_type,
+            "owner_party_id": request.owner_party_id,
+            "hourly_rate": request.hourly_rate, "daily_rate": request.daily_rate,
+            "current_site_id": request.current_site_id,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Equipment not found")
+    return {"message": "Equipment updated"}
+
+# FIX F007: Equipment lifecycle management
+@router.patch("/equipment/{equipment_id}/status")
+async def toggle_equipment_status(equipment_id: str, user: dict = Depends(require_permission("master_item"))):
+    equip = await db.equipment.find_one({"id": equipment_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not equip: raise HTTPException(404, "Equipment not found")
+    new_status = "inactive" if equip.get("status") == "active" else "active"
+    await db.equipment.update_one({"id": equipment_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Equipment status changed to {new_status}", "status": new_status}
+
+# FIX F009: Expense category lifecycle
+@router.patch("/expense-categories/{category_id}/status")
+async def toggle_expense_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
+    cat = await db.expense_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not cat: raise HTTPException(404, "Expense category not found")
+    new_status = "inactive" if cat.get("status") == "active" else "active"
+    await db.expense_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Expense category status changed to {new_status}", "status": new_status}
+
 # ==================== Cost Center Routes ====================
 
 @router.get("/cost-centers")
