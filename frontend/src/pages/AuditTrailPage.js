@@ -9,12 +9,13 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 
-const ENTITY_TYPES = [
+const ENTITY_TYPES_FALLBACK = [
   { value: 'challan', label: 'Challans' }, { value: 'bill', label: 'Bills' },
   { value: 'payment', label: 'Payments' }, { value: 'expense', label: 'Expenses' },
   { value: 'project', label: 'Projects' }, { value: 'site', label: 'Sites' },
   { value: 'party', label: 'Parties' }, { value: 'interest_entry', label: 'Interest' },
   { value: 'staff_advance', label: 'Advances' }, { value: 'receipt', label: 'Receipts' },
+  { value: 'party_types', label: 'Party Types' }, { value: 'bank_account', label: 'Bank Accounts' },
 ];
 
 const AuditTrailPage = () => {
