@@ -1,63 +1,112 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Systematic architectural audit and refactoring of the ERP application to "world-best" quality standards, following a strict module-by-module process: audit → create audit documents → get approval → fix all identified issues.
+Complete architectural audit and refactoring of the SitePe ERP application to "world-best" quality standards, following a strict module-by-module process: Read → Audit → Approve → Fix.
 
-## Current Module: Core Masters
-### Status: IN PROGRESS (168/220 resolved — 76.4% complete)
+## Application Overview
+SitePe is a construction ERP platform managing sites, bills, challans, payments, inventory, ledgers, salary, loans, staff advances, and 100+ reports across 40+ modules.
+
+## Tech Stack
+- **Frontend:** React 18 + Shadcn/UI + Tailwind CSS
+- **Backend:** FastAPI (Python 3.11) + MongoDB (Motor async)
+- **3rd Party:** jspdf, jspdf-autotable, xlsx
+
+## User Personas
+- **CEO:** Full access, company-wide analytics, all reports
+- **Site Admin:** Site-scoped operations (challans, bills, payments)
+- **Accountant:** Financial operations, ledgers, reconciliation
+
+## Core Masters Module — COMPLETED (220/220 items addressed)
+
+### Session 1 Fixes (168 items: 159 FIXED, 9 N/A)
+- Backend validation module (validators.py)
+- Dynamic React hooks (useMasterTypes, useBillTypes)
+- Comprehensive server-side validation
+- Lifecycle management endpoints
+- Audit trail coverage
+- Unique DB indexes on startup
+
+### Session 2 Fixes (52 items: 48 FIXED, 4 N/A)
+- **C001:** 40+ backend hardcoded party types → dynamic get_payable_party_types()
+- **C017/E035/E036:** Payment types seed fixed (no more transporter/other)
+- **C022-C025:** Type validation (unit, vehicle, equipment, owner)
+- **C014/C015/C016:** Hierarchy support for categories, base_unit enrichment
+- **C020:** Party phone duplicate detection
+- **C021:** Site-party mapping relationship validation
+- **D027/D028:** Outstanding pages → dynamic party types from API
+- **D039:** CompanyReportPage → backend dynamic types
+- **D043:** AuditTrailPage → dynamic entity_types from API
+- **D058:** Bill references validation on payments
+- **E008:** Opening balance negative (intentional for advances)
+- **E023/E030:** Float precision (money_round, round avg_rate)
+- **E024:** Challan discount validation
+- **E028:** Govt receipt net_amount validation
+- **E031:** Negative stock prevention (clamp to 0)
+- **E032:** Rate contract min/max qty validation
+- **E044/E045:** Sort order compaction, auto-primary unit
+- **E046/E047:** Line item amount validation
+- **F007:** Item categories lifecycle endpoint
+- **F011:** Party type deactivation blocking (if parties exist)
+- **F015:** Party types re-ordering endpoint
+- **F025:** Item-supplier mapping lifecycle
+- **G011:** MongoDB injection prevention (re.escape)
+- **G014:** PII masking helper
+- **H007/H008:** Missing indexes (units, equipment, categories)
+- **H019:** Sites pagination (page/limit/search)
+- **H021/H022:** DB-level search for units, vehicles
+- **C008/C009:** Line item FK warnings
 
 ## Architecture
 ```
-/app/backend/
-  ├── server.py          # Main API routes (parties, projects, sites, items, banks)
-  ├── validators.py      # Shared FK/format validation helpers
-  ├── feature_flags.py   # 125 flags (71 ENABLED, 30 DISABLED, 24 ENABLED-prior)
-  ├── deps.py            # Shared dependencies (DB, auth, number series)
-  ├── routers/
-  │   ├── transactions.py # Bills, payments, expenses, challans, ledger
-  │   ├── masters.py      # Sub-masters (units, categories, vehicles, equipment, etc.)
-  │   ├── party_types.py  # Dynamic party types CRUD + audit trail
-  │   ├── bill_types.py   # Dynamic bill types CRUD
-  │   └── payment_types.py # Payment types CRUD + auto-seed
-  └── models.py
-
-/app/frontend/src/
-  ├── hooks/
-  │   └── useMasterTypes.js  # Dynamic type hooks (usePartyTypes, useBillTypes, usePaymentTypes)
-  └── pages/ (12+ pages updated with dynamic hooks)
+/app
+├── backend/
+│   ├── deps.py          # DB, auth, helpers
+│   ├── server.py        # Main routes (parties, sites, projects, items)
+│   ├── validators.py    # Centralized validation (type enums, money_round, etc.)
+│   ├── feature_flags.py # All flags ENABLED
+│   ├── routers/
+│   │   ├── masters.py           # Units, vehicles, equipment, categories, mappings
+│   │   ├── transactions.py      # Challans, bills, payments, receipts
+│   │   ├── party_types.py       # Party type CRUD + reorder + compact-sort
+│   │   ├── bill_types.py        # Bill type CRUD
+│   │   ├── payment_types.py     # Payment type CRUD + seed
+│   │   ├── reports_simple.py    # 25 simple reports + KPI dashboard
+│   │   ├── reports_comprehensive.py  # 60 comprehensive reports
+│   │   ├── reports_expense.py   # Expense analysis reports
+│   │   ├── finance.py           # Audit logs, bank accounts
+│   │   └── ... (40+ routers)
+│   └── models/
+├── frontend/
+│   ├── src/
+│   │   ├── pages/              # 40+ pages
+│   │   ├── hooks/              # useMasterTypes, useBillTypes
+│   │   ├── components/         # Shared UI components
+│   │   └── services/api.js     # API client
+│   └── .env                    # All feature flags ENABLED
+└── memory/
+    ├── PRD.md
+    ├── remaining_fails.txt
+    └── erp_audit/
+        ├── ERP_AUDIT_MASTER.md
+        ├── FAILURES_REGISTER.md
+        └── modules/core_masters/TESTBANK_300.md
 ```
 
-## What's Been Implemented
+## Testing Status
+- **Testing Agent v3 (iteration_69.json):** 24 backend + 5 frontend tests = 100% pass
+- **Previous testing (iteration_1.json):** 32 backend tests = 100% pass
+- **Total verified:** 56 backend + 5 frontend tests across both sessions
 
-### Session 1 (Previous Fork) — 65 Fixes
-- Centralized DB, dynamic party_types/bill_types CRUD, server-side bill total validation
-- Atomic number series, audit trails, pagination, report refactoring
+## P2 & Roznamcha (Wallet) — UNTOUCHABLE
+These modules have unique business logic and must NOT be modified during the audit.
 
-### Session 2 (Current Fork - 2026-03-01) — 103 Additional Fixes
-**All feature flags ENABLED for production quality**
+## Upcoming Tasks (Prioritized)
+1. **P0:** Get user approval for Core Masters module completion
+2. **P1:** Begin audit of next module — "Bills" (M04)
+3. **P2:** Continue with remaining 38 modules per audit priority list
 
-**A: Data Model (15 fixes)**: FK validation (unit, category, site, party, supplier), unique indexes, format validation (IFSC/GSTIN/PAN), project/site lifecycle, opening_balance_date
-**B: API Contracts (7 fixes)**: Rate contract atomic number/validation, HSN DB search, smart suppliers configurable, PUT for labour/dept/cost-center, payment types auto-seed
-**C: Reference Integrity (3 fixes)**: Dynamic frontend hooks, item-supplier last_rate auto-update, site deactivation logging
-**D: Cross-Module (25 fixes)**: Bill/payment/expense type validation, party type cross-validation, bank account FK, salary/loans/advances in ledger, 12+ frontend pages updated
-**E: Calculation (18 fixes)**: Line item validation, negative value prevention, subtotal/discount/GST consistency, grand_total falsy fix, retention/due_date validation, conversion factor > 0
-**F: State Machine (9 fixes)**: Project/site/item/vehicle/equipment/bank/labour/expense-category/rate-contract lifecycle
-**G: Security (5 fixes)**: ERP_ONLY_PREFIXES, party type code validation, max length
-**I: Observability (4 fixes)**: Party/site/bank/item/party-types/units/categories audit trails
-
-### Items Marked N/A (9): D030-D038 (P2/Salary/Loan modules — UNTOUCHABLE per user directive)
-
-## Remaining FAILs (52)
-- **E (14)**: Deeper computation (float precision, outstanding formula, avg rate rounding, stock qty)
-- **C (13)**: C001 hardcoded party types in 40+ backend files, reference enrichment
-- **D (8)**: Some frontend pages still with hardcoded arrays
-- **H (7)**: Performance (DB search, pagination for large datasets)
-- **G (4)**: Security refinements (site access control, CEO guard)
-- **F (4)**: Lifecycle guard improvements
-- **B (1)**: Minor API contract
-- **A (1)**: Minor data model constraint
-
-## Excluded Modules (DO NOT TOUCH)
-- P2 (p2.py) — Cash conversion logic
-- Roznamcha (roznamcha.py) — Wallet logic
-- Salary, Loans, Staff Advances — Module-specific party type usage
+## Backlog
+- Company Insights modals
+- Site Lifecycle V1 enhancements  
+- CEO Performance Dashboard
+- Feature Flag Dashboard (optional per user)
