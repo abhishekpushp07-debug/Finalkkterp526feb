@@ -56,6 +56,11 @@ const ChallanFormPage = () => {
   const [wpStages, setWpStages] = useState([]);
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null);
+  const [challanPartyTypes, setChallanPartyTypes] = useState([]);
+
+  useEffect(() => {
+    partyTypeAPI.list().then(r => setChallanPartyTypes(r.data?.party_types || [])).catch(() => {});
+  }, []);
 
   // Fetch WP stages when site changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
