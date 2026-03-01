@@ -700,7 +700,7 @@ const CompanyInsightsShell = ({ onClose }) => {
                 const dt = kpi.drilldown_type;
                 if (dt === 'supplier_aggregate' || dt === 'party_individual_aggregate' ||
                     dt === 'concurrent_suppliers' || dt === 'concurrent_parties' ||
-                    dt === 'loan_aggregate' || dt === 'expense_aggregate') {
+                    dt === 'loan_aggregate' || dt === 'expense_aggregate' || dt === 'total_party_dues') {
                   setSpecialModal({ type: dt, kpi });
                 } else {
                   setSelectedKpi(kpi);
