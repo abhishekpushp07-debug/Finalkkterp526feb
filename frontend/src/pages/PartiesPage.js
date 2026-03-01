@@ -54,6 +54,15 @@ const PartiesPage = () => {
     assigned_site_id: null,
   });
 
+  // Fetch dynamic party types
+  useEffect(() => {
+    partyTypeAPI.list().then(r => {
+      const types = r.data?.party_types || [];
+      setPartyTypes(types);
+      if (types.length > 0 && !activeTab) setActiveTab(types[0].code);
+    }).catch(() => toast.error('Failed to load party types'));
+  }, []);
+
   // Debounce search — reset cursor on search/tab change
   useEffect(() => {
     const timer = setTimeout(() => { setDebouncedSearch(search); }, 300);
