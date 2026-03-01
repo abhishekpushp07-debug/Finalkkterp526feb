@@ -723,6 +723,13 @@ async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
+    # FIX E028: Validate govt receipt net_amount = gross - all deductions
+    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1"):
+        from validators import validate_govt_receipt_net
+        validate_govt_receipt_net(
+            request.gross_amount, request.tds_deduction, request.gst_deduction,
+            request.retention_deduction, request.other_deduction, request.net_amount
+        )
     receipt_no = await get_next_number(user["company_id"], "receipt", "REC")
     expected = request.expected_amount if request.expected_amount is not None else request.gross_amount
     receipt = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "receipt_no": receipt_no, "receipt_date": request.receipt_date, "site_id": request.site_id, "project_id": site["project_id"], "ra_bill_no": request.ra_bill_no, "expected_amount": expected, "gross_amount": request.gross_amount, "tds_deduction": request.tds_deduction, "gst_deduction": request.gst_deduction, "retention_deduction": request.retention_deduction, "other_deduction": request.other_deduction, "net_amount": request.net_amount, "pending_amount": expected - request.net_amount, "payment_mode": request.payment_mode, "cheque_no": request.cheque_no, "bank_account_id": request.bank_account_id, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
