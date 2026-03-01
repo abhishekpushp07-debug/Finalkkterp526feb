@@ -618,8 +618,14 @@ export const PartyAggModal = ({ onClose, period }) => {
   const [dateFrom, setDateFrom] = useState(period?.from || '');
   const [dateTo, setDateTo] = useState(period?.to || '');
   const [selTypes, setSelTypes] = useState([]);
+  const [selSites, setSelSites] = useState([]);
+  const [selInds, setSelInds] = useState([]);
   const [typeDropOpen, setTypeDropOpen] = useState(false);
+  const [siteDropOpen, setSiteDropOpen] = useState(false);
+  const [indDropOpen, setIndDropOpen] = useState(false);
   const [typeShowCount, setTypeShowCount] = useState(4);
+  const [siteShowCount, setSiteShowCount] = useState(4);
+  const [indShowCount, setIndShowCount] = useState(4);
 
   const fetchData = useCallback((from, to) => {
     setLoading(true);
@@ -631,16 +637,42 @@ export const PartyAggModal = ({ onClose, period }) => {
 
   useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
 
-  const allTypes = (data?.party_types || []).map(pt => pt.party_type);
+  // Exclude supplier types
+  const nonSupTypes = (data?.party_types || []).filter(pt => !pt.party_type.toLowerCase().includes('supplier'));
+  const allTypes = nonSupTypes.map(pt => pt.party_type);
+  
+  // Derive all sites from all individuals' rows
+  const allSitesList = [];
+  const siteSet = new Set();
+  nonSupTypes.forEach(pt => pt.individuals.forEach(ind => ind.rows?.forEach(r => {
+    if (!siteSet.has(r.site_id)) { siteSet.add(r.site_id); allSitesList.push({ id: r.site_id, name: r.site_name }); }
+  })));
+
+  // Derive individuals based on selected party types
+  const availableInds = nonSupTypes
+    .filter(pt => selTypes.length === 0 || selTypes.includes(pt.party_type))
+    .flatMap(pt => pt.individuals.map(ind => ({ id: ind.party_id, name: ind.party_name })));
+
   const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
 
-  // Filter: party type + search individual
-  const filteredTypes = (data?.party_types || [])
+  // Filter: party type + search + individual + site
+  const filteredTypes = nonSupTypes
     .filter(pt => selTypes.length === 0 || selTypes.includes(pt.party_type))
     .map(pt => {
-      const filtInds = pt.individuals.filter(ind => !search || ind.party_name.toLowerCase().includes(search.toLowerCase()));
+      let filtInds = pt.individuals
+        .filter(ind => !search || ind.party_name.toLowerCase().includes(search.toLowerCase()))
+        .filter(ind => selInds.length === 0 || selInds.includes(ind.party_id))
+        .map(ind => {
+          if (selSites.length === 0) return ind;
+          const filtRows = ind.rows.filter(r => selSites.includes(r.site_id));
+          if (filtRows.length === 0) return null;
+          const sub = { bill_total: filtRows.reduce((a,r) => a + r.bill_total, 0), pay_total: filtRows.reduce((a,r) => a + r.pay_total, 0), status: 0, remarks: '' };
+          sub.status = sub.pay_total - sub.bill_total;
+          sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
+          return { ...ind, rows: filtRows, subtotal: sub };
+        })
+        .filter(Boolean);
       if (filtInds.length === 0) return null;
-      // Recalculate type subtotal from filtered individuals
       const sub = { bill_total: filtInds.reduce((a, i) => a + i.subtotal.bill_total, 0), pay_total: filtInds.reduce((a, i) => a + i.subtotal.pay_total, 0), status: 0, remarks: '' };
       sub.status = sub.pay_total - sub.bill_total;
       sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
@@ -648,8 +680,12 @@ export const PartyAggModal = ({ onClose, period }) => {
     })
     .filter(Boolean);
 
-  const toggleType = t => setSelTypes(p => p.includes(t) ? p.filter(x => x !== t) : [...p, t]);
+  const toggleType = t => { setSelTypes(p => p.includes(t) ? p.filter(x => x !== t) : [...p, t]); setSelInds([]); };
+  const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const toggleInd = id => setSelInds(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
   const typeLabel = selTypes.length === 0 ? 'All Party Types' : `${selTypes.length} Type${selTypes.length > 1 ? 's' : ''}`;
+  const siteLabel = selSites.length === 0 ? 'All Sites' : `${selSites.length} Site${selSites.length > 1 ? 's' : ''}`;
+  const indLabel = selInds.length === 0 ? 'All Individuals' : `${selInds.length} Individual${selInds.length > 1 ? 's' : ''}`;
   const COLOR = '#312e81';
 
   return (
