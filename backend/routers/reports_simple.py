@@ -2855,6 +2855,13 @@ async def party_individual_aggregate(
         party_name_map[sid_s] = sal_staff_map[sid_s]
         party_type_map[sid_s] = "staff (salary)"
 
+    # Ensure ALL non-supplier party types appear, even with no activity
+    for p in all_parties:
+        pt = p["party_type"]
+        pid = p["id"]
+        if pid not in type_party_data.get(pt, {}):
+            type_party_data[pt][pid]  # triggers defaultdict creation
+
     def remarks(st):
         return "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"
 
