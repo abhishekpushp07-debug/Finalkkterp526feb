@@ -367,25 +367,52 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     guard_site_active(site)
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
+    # FIX D002, D005: Validate party_type and bill_type (flag-gated)
+    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
+        pt_valid = await db.party_types.find_one(
+            {"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1})
+        if not pt_valid:
+            raise HTTPException(400, f"Invalid party_type: '{request.party_type}'")
+        # FIX D054: Cross-validate party_type matches actual party
+        if party.get("party_type") != request.party_type:
+            raise HTTPException(400, f"Party type mismatch: party is '{party.get('party_type')}', request says '{request.party_type}'")
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
     # FIX E001, E002: Server-side grand_total validation
     if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1"):
-        computed_subtotal = sum(line.quantity * line.rate for line in request.line_items)
+        computed_subtotal = sum(round(line.quantity * line.rate, 2) for line in request.line_items)
         computed_grand = computed_subtotal - (request.discount_amount or 0) + (request.transport_charge or 0) + (request.labour_charge or 0) + (request.other_charge or 0) + (request.gst_amount or 0)
-        submitted_grand = request.grand_total or request.total_amount
+        # FIX E043: Use 'is not None' instead of falsy check
+        submitted_grand = request.grand_total if request.grand_total is not None else request.total_amount
         if abs(computed_grand - submitted_grand) > 1.0:
             raise HTTPException(400, f"Grand total mismatch: computed={round(computed_grand,2)}, submitted={round(submitted_grand,2)}. Tolerance=1.0")
+    # FIX E048: Validate retention_amount doesn't exceed grand_total
+    if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1") and request.retention_amount > 0:
+        effective_grand = request.grand_total if request.grand_total else request.total_amount
+        if request.retention_amount > effective_grand:
+            raise HTTPException(400, f"retention_amount ({request.retention_amount}) cannot exceed grand_total ({effective_grand})")
+    # FIX E049: Validate due_date >= bill_date
+    if request.due_date and request.due_date < request.bill_date:
+        raise HTTPException(400, "due_date cannot be before bill_date")
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
         due_date = request.bill_date
-    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total or request.total_amount, "due_date": due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    # FIX E043: Use 'is not None' for grand_total
+    grand_total = request.grand_total if request.grand_total is not None else request.total_amount
+    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": grand_total, "due_date": due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
     if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1"):
         bill["retention_amount"] = max(0.0, request.retention_amount)
     await db.bills.insert_one(bill)
+    # FIX E037: Auto-update item-supplier last_rate
+    if flag_enabled("FF_AUTO_UPDATE_LAST_RATE_V1") and request.party_id:
+        for line in request.line_items:
+            if line.item_id and line.rate > 0:
+                await db.item_supplier_mappings.update_one(
+                    {"company_id": user["company_id"], "item_id": line.item_id, "supplier_party_id": request.party_id, "status": "active"},
+                    {"$set": {"last_rate": round(line.rate, 2), "updated_at": datetime.now(timezone.utc).isoformat()}}
+                )
     # Update inventory: Bill without source challan = direct purchase → increase stock
-    # (Bills from challan conversion don't update stock — challan already did)
     if not request.source_challan_id and request.line_items:
         for line in request.line_items:
             if line.item_name and line.quantity > 0:
@@ -394,7 +421,6 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
                     line.item_id or "", line.item_name, line.unit,
                     line.quantity, line.rate, line.wp_stage_id
                 )
-        # Stock transaction for traceability (with stage tagging)
         stock_txn = {
             "id": str(uuid.uuid4()), "company_id": user["company_id"],
             "txn_no": bill_no, "txn_type": "bill_receive",
@@ -402,7 +428,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             "project_id": site.get("project_id"), "party_id": request.party_id,
             "source_bill_id": bill["id"],
             "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount, "wp_stage_id": li.wp_stage_id} for li in request.line_items if li.quantity > 0],
-            "total_amount": request.grand_total or request.total_amount,
+            "total_amount": grand_total,
             "remarks": f"Auto from Bill {bill_no}",
             "checked_status": "unchecked", "created_by": user["id"],
             "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
