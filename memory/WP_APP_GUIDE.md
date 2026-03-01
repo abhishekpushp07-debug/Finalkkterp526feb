@@ -4,7 +4,7 @@
 # Sample responses: GET /api/docs/wp-samples
 
 ===============================================================================
-BASE URL: https://erp-audit-master.preview.emergentagent.com
+BASE URL: https://audit-fix-batch.preview.emergentagent.com
 AUTH: POST /api/auth/login {"company_code":"3345","phone":"9876543210"}
 HEADER: Authorization: Bearer <token>
 ===============================================================================

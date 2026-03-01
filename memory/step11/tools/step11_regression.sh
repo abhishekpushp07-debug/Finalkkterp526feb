@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-API_URL="https://erp-audit-master.preview.emergentagent.com"
+API_URL="https://audit-fix-batch.preview.emergentagent.com"
 TOKEN=$(curl -s -X POST "${API_URL}/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"company_code":"0001","phone":"9000000001"}' \
