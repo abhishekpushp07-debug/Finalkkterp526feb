@@ -328,10 +328,10 @@ const InsightCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
         padding: 16, position: 'relative', overflow: 'hidden', cursor: 'pointer',
       }}
     >
-      <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${t.shadow},0.10), transparent 70%)`, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${kpiShadow},0.10), transparent 70%)`, pointerEvents: 'none' }} />
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
-        <AbsComp color={t.accent} size={32} />
-        <span style={{ fontSize: 8, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${t.shadow},0.12)`, color: t.badge, letterSpacing: '0.04em' }}>{t.cat}</span>
+        <AbsComp color={accent} size={32} />
+        <span style={{ fontSize: 8, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${kpiShadow},0.12)`, color: accent, letterSpacing: '0.04em' }}>{t.cat}</span>
       </div>
       <p style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{displayValue}</p>
       <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: '0 0 8px' }}>{kpi.label}</p>
