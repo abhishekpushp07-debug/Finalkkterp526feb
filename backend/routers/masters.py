@@ -329,14 +329,28 @@ async def get_item_supplier_mappings(
 @router.post("/item-supplier-mappings")
 async def create_item_supplier_mapping(request: ItemSupplierMappingRequest, user: dict = Depends(require_permission("master_item"))):
     """Create item-supplier mapping"""
+    from feature_flags import flag_enabled
+    # FIX A029: Validate supplier_party_id is a valid supplier
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1"):
+        supplier = await db.parties.find_one(
+            {"id": request.supplier_party_id, "company_id": user["company_id"], "status": "active"},
+            {"_id": 0, "party_type": 1})
+        if not supplier:
+            raise HTTPException(400, f"Supplier party not found: '{request.supplier_party_id}'")
+        if supplier.get("party_type") != "supplier":
+            raise HTTPException(400, f"Party is not a supplier (type: {supplier.get('party_type')})")
+        # FIX A026: Validate item exists
+        item = await db.items.find_one({"id": request.item_id, "company_id": user["company_id"], "status": "active"}, {"_id": 0, "id": 1})
+        if not item:
+            raise HTTPException(400, f"Item not found: '{request.item_id}'")
     mapping = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
         "item_id": request.item_id,
         "supplier_party_id": request.supplier_party_id,
         "unit_id": request.unit_id,
-        "last_rate": request.last_rate,
-        "min_order_qty": request.min_order_qty,
+        "last_rate": max(0.0, request.last_rate) if request.last_rate else 0.0,
+        "min_order_qty": max(0.0, request.min_order_qty) if request.min_order_qty else 0.0,
         "lead_time_days": request.lead_time_days,
         "is_preferred": request.is_preferred,
         "status": "active",
