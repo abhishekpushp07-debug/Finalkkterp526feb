@@ -7,6 +7,24 @@ import re
 from fastapi import HTTPException
 from deps import db
 
+# ── FIX C022-C025, C021: Valid type lists for enum-like fields ──
+VALID_UNIT_TYPES = {"weight", "volume", "count", "length", "area", "time", "pack", "other"}
+VALID_VEHICLE_TYPES = {"truck", "tipper", "trailer", "tanker", "pickup", "car", "jcb", "crane", "tractor", "auto", "other"}
+VALID_OWNER_TYPES = {"own", "hired"}
+VALID_EQUIPMENT_TYPES = {"excavator", "crane", "loader", "compactor", "mixer", "pump", "generator", "welding", "drilling", "scaffolding", "other"}
+VALID_RELATIONSHIPS = {"supplier", "subcontractor", "labour_contractor", "client", "partner", "other"}
+
+
+def validate_enum_field(value: str, valid_set: set, field_name: str):
+    """Validate that a string value is in an allowed set (case-insensitive)."""
+    if value and value.lower().strip() not in valid_set:
+        raise HTTPException(400, f"Invalid {field_name}: '{value}'. Must be one of: {sorted(valid_set)}")
+
+
+def money_round(val: float) -> float:
+    """FIX E023: Round financial values to 2 decimal places consistently."""
+    return round(val, 2) if val else 0.0
+
 # ── Format Validation Patterns (A036-A039) ──
 IFSC_PATTERN = re.compile(r'^[A-Z]{4}0[A-Z0-9]{6}$')
 GSTIN_PATTERN = re.compile(r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$')
