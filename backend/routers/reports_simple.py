@@ -2784,11 +2784,12 @@ async def party_individual_aggregate(
     ).to_list(5000)
     party_name_map = {p["id"]: p["name"]       for p in all_parties}
     party_type_map = {p["id"]: p["party_type"] for p in all_parties}
+    non_sup_ids = [p["id"] for p in all_parties]
 
     bills_pipe = [
         {"$match": {
             "company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
-            "party_type": {"$ne": "supplier"},
+            "party_id": {"$in": non_sup_ids},
             "bill_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": active_ids},
         }},
         {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
@@ -2798,7 +2799,7 @@ async def party_individual_aggregate(
 
     pay_pipe = [
         {"$match": {
-            "company_id": cid, "party_type": {"$ne": "supplier"},
+            "company_id": cid, "party_id": {"$in": non_sup_ids},
             "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": active_ids},
         }},
         {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
