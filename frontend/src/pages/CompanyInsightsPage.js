@@ -555,7 +555,7 @@ const CompanyInsightsShell = ({ onClose }) => {
     }).finally(() => setLoading(false));
   }, []);
 
-  // Group KPIs by their group field
+  // Group KPIs by their group field, then merge Bills+Suppliers+Parties+Expense → "Current Reports"
   const groupedKpis = useCallback(() => {
     const groups = {};
     kpis.forEach(k => {
@@ -563,6 +563,19 @@ const CompanyInsightsShell = ({ onClose }) => {
       if (!groups[g]) groups[g] = [];
       groups[g].push(k);
     });
+    // Merge: Suppliers + Parties + Expense + Bills → "Current Reports"
+    // Order: 5 report KPIs first, then Total Supplier Bills last
+    const reportKpis = [
+      ...(groups['Suppliers'] || []),
+      ...(groups['Parties'] || []),
+      ...(groups['Expense'] || []),
+    ];
+    const billsKpis = groups['Bills'] || [];
+    groups['Current Reports'] = [...reportKpis, ...billsKpis];
+    delete groups['Bills'];
+    delete groups['Suppliers'];
+    delete groups['Parties'];
+    delete groups['Expense'];
     return groups;
   }, [kpis]);
 
