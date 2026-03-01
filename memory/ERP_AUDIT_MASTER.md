@@ -72,6 +72,9 @@
 | M35 | `infra` | Infrastructure (Flags, Cache, Perf, Snapshots) | `feature_flags.py`, `cache.py`, `hot_cache.py`, `snapshot_engine.py`, `report_jobs.py`, `pagination.py`, `report_budgets.py` | `/api/readyz`, `/api/livez`, `/api/metrics`, `/api/cache/*`, `/api/admin/feature-flags` | `report_snapshots_daily_v1`, `saved_filters` | (cross-cutting) | P2 | PENDING |
 | M36 | `kpi` | KPI Fast Path | `routers/kpi.py` (259L) | `/api/kpi/pack` | (computed: reads dashboard + reports data) | (embedded in dashboard) | P1 | PENDING |
 | M37 | `site_lifecycle` | Site Lifecycle | `routers/site_lifecycle.py` | `/api/sites/lifecycle/*` | `sites` | (embedded in site management) | P2 | PENDING |
+| M38 | `uploads` | File Uploads & Attachments | `routers/uploads.py` | `/api/upload`, `/api/{module}/{entity_id}/attachments`, `/api/files/{company_id}/{filename}` | (filesystem-based, references in `challans`, `bills`, `payments`, `expenses`) | (cross-cutting) | P2 | PENDING |
+| M39 | `summary_admin` | Summary Health & Reconciliation | `routers/summary_admin.py` | `/api/admin/summary-health`, `/api/admin/summary-rebuild` | `daily_summary` | (admin-only) | P2 | PENDING |
+| M40 | `kpi_schema_backfill` | KPI Schema Backfill (Admin) | `routers/kpi_schema_backfill.py` | `/api/admin/kpi-schema-backfill/run` | `bills`, `parties` (writes `due_date`, `retention_amount`, `security_deposit_amount`) | (admin-only) | P3 | PENDING |
 
 **EXCLUDED FROM AUDIT:**
 - `company_insights` — Company Insights module (custom logic, 1666 lines) — excluded per user request
