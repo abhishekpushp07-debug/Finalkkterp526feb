@@ -678,7 +678,9 @@ async def c4_labour_subcontract(
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
 
-    pq = {"company_id": cid, "party_type": {"$in": ["labour_contractor", "subcontractor"]}, "status": "active"}
+    # FIX D008: Dynamic labour party types
+    labour_types = await get_labour_party_types(cid)
+    pq = {"company_id": cid, "party_type": {"$in": labour_types}, "status": "active"}
     if p_filter: pq["id"] = {"$in": p_filter}
     parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
 
