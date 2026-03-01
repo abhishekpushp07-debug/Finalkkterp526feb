@@ -48,7 +48,7 @@ const DATE_PRESETS = [
   { key: 'custom',    label: 'Custom Range', get: () => null },
 ];
 
-const PARTY_TYPES = [
+const PARTY_TYPES_FALLBACK = [
   { value:'', label:'All Types' }, { value:'supplier', label:'Suppliers' },
   { value:'subcontractor', label:'Subcontractors' }, { value:'labour_contractor', label:'Labour' },
   { value:'staff', label:'Staff' }, { value:'lender', label:'Lenders' },
