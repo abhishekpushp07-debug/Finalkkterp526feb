@@ -275,10 +275,6 @@ const DashboardPage = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => setSearchParams({ insights: '1' })} data-testid="company-insights-btn"
-                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#6366f1,#4f46e5)', color: '#fff', border: '1px solid rgba(99,102,241,0.4)', boxShadow: '0 2px 8px rgba(99,102,241,0.25)' }}>
-                <LineChart style={{ width: 13, height: 13 }} />Company Insights
-              </button>
               <button onClick={() => setWidgetSettingsOpen(!widgetSettingsOpen)} data-testid="widget-settings-btn"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: T.textSecondary, borderRadius: 10, cursor: 'pointer', background: `rgba(100,116,139,0.08)`, border: '1px solid rgba(100,116,139,0.2)' }}>
                 <Settings style={{ width: 13, height: 13 }} />Widgets
