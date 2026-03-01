@@ -144,6 +144,23 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_p
     return {"message": "Party type created", "party_type": doc}
 
 
+# FIX F015: Party type re-ordering endpoint (MUST be before /{type_id} to avoid path conflict)
+class PartyTypeReorderRequest(BaseModel):
+    ordered_ids: list  # List of type IDs in desired order
+
+
+@router.put("/reorder")
+async def reorder_party_types(req: PartyTypeReorderRequest, user: dict = Depends(require_permission("master_party"))):
+    """FIX F015, E044: Re-order party types. Compacts sort_order with no gaps."""
+    cid = user["company_id"]
+    for idx, type_id in enumerate(req.ordered_ids):
+        await db.party_types.update_one(
+            {"company_id": cid, "id": type_id},
+            {"$set": {"sort_order": idx + 1, "updated_at": datetime.now(timezone.utc).isoformat()}}
+        )
+    return {"message": f"Re-ordered {len(req.ordered_ids)} party types"}
+
+
 @router.put("/{type_id}")
 async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Depends(require_permission("master_party"))):
     cid = user["company_id"]
@@ -171,23 +188,6 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
     # FIX I009: Audit trail for party_type updates
     await create_audit_log(cid, "party_types", type_id, "update", user["id"], user["name"], existing, {**existing, **updates})
     return {"message": "Party type updated"}
-
-
-# FIX F015: Party type re-ordering endpoint
-class PartyTypeReorderRequest(BaseModel):
-    ordered_ids: list  # List of type IDs in desired order
-
-
-@router.put("/reorder")
-async def reorder_party_types(req: PartyTypeReorderRequest, user: dict = Depends(require_permission("master_party"))):
-    """FIX F015, E044: Re-order party types. Compacts sort_order with no gaps."""
-    cid = user["company_id"]
-    for idx, type_id in enumerate(req.ordered_ids):
-        await db.party_types.update_one(
-            {"company_id": cid, "id": type_id},
-            {"$set": {"sort_order": idx + 1, "updated_at": datetime.now(timezone.utc).isoformat()}}
-        )
-    return {"message": f"Re-ordered {len(req.ordered_ids)} party types"}
 
 
 # FIX E044: Compact sort_order (fill gaps from deactivations)
