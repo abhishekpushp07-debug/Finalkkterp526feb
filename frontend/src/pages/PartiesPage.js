@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { partyAPI } from '../services/api';
+import { partyAPI, partyTypeAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
-import { Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search, MapPin } from 'lucide-react';
+import { Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search, MapPin, Zap, HardHat } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -12,6 +12,9 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
+
+const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
+const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
 
 const PartiesPage = () => {
   const { hasPermission } = useAuth();
