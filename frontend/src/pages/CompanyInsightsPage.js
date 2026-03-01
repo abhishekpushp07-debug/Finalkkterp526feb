@@ -127,7 +127,7 @@ const GROUP_METALS = {
   Cost: 'rose_gold', Profit: 'gold', Dues: 'rose_gold',
   Salary: 'lavender', Analysis: 'emerald', Finance: 'chrome_blue',
   Income: 'emerald', Materials: 'silver', Suppliers: 'rose_gold',
-  Parties: 'lavender', Expense: 'champagne',
+  Parties: 'lavender', Expense: 'champagne', Loans: 'lavender',
 };
 
 // Credit card surface metals (same as original)
