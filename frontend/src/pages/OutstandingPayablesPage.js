@@ -11,28 +11,18 @@ import { toast } from 'sonner';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
-const PARTY_TYPE_OPTS_DEFAULT = [
-  { value: 'supplier', label: 'Supplier' },
-  { value: 'labour', label: 'Labour' },
-  { value: 'sub_contractor', label: 'Subcontractor' },
-  { value: 'staff', label: 'Staff' },
-  { value: 'transporter', label: 'Transporter' },
-  { value: 'bg_charge', label: 'BG Charges' },
-  { value: 'other', label: 'Other' },
-];
-
 const OutstandingPayablesPage = () => {
   const { sites } = useSite();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({ site_ids_arr: [], party_types_arr: [], date_from: '', date_to: '' });
-  const [PARTY_TYPE_OPTS, setPartyTypeOpts] = useState(PARTY_TYPE_OPTS_DEFAULT);
+  const [PARTY_TYPE_OPTS, setPartyTypeOpts] = useState([]);
 
   useEffect(() => {
     partyTypeAPI.list().then(r => {
       const types = (r.data?.party_types || []).map(pt => ({ value: pt.code, label: pt.label }));
-      if (types.length) setPartyTypeOpts([...types, { value: 'bg_charge', label: 'BG Charges' }, { value: 'other', label: 'Other' }]);
+      if (types.length) setPartyTypeOpts(types);
     }).catch(() => {});
   }, []);
 
