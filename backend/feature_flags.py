@@ -86,9 +86,9 @@ FLAG_REGISTRY: dict = {
     "FF_DASH_INSIGHTS_V1_REALDATA_A2":   ("ENABLED", "Insights v1 real data compute: adhoc_kpis section. 6 KPIs (#36-41). Rollback=disable flag.", "2026-02-28"),
 
     # ── S-KPI2: Schema write-path flags (Feb 2026) ───────────────────────────
-    "FF_BILL_DUE_DATE_V1":                ("DISABLED", "Auto-populate due_date on bill create/update if missing (defaults to bill_date). Rollback=disable flag.", "2026-02-28"),
-    "FF_BILL_RETENTION_AMOUNT_V1":        ("DISABLED", "Accept and persist retention_amount (float, default 0) on bill create/update. Rollback=disable flag.", "2026-02-28"),
-    "FF_PARTY_SECURITY_DEPOSIT_V1":       ("DISABLED", "Accept and persist security_deposit_amount (float, default 0) on party create/update. Rollback=disable flag.", "2026-02-28"),
+    "FF_BILL_DUE_DATE_V1":                ("ENABLED",  "Auto-populate due_date on bill create/update if missing (defaults to bill_date). Rollback=disable flag.", "2026-02-28"),
+    "FF_BILL_RETENTION_AMOUNT_V1":        ("ENABLED",  "Accept and persist retention_amount (float, default 0) on bill create/update. Rollback=disable flag.", "2026-02-28"),
+    "FF_PARTY_SECURITY_DEPOSIT_V1":       ("ENABLED",  "Accept and persist security_deposit_amount (float, default 0) on party create/update. Rollback=disable flag.", "2026-02-28"),
 
     # ── S-KPI3: Schema backfill (Feb 2026) ───────────────────────────────────
     "FF_KPI_SCHEMA_BACKFILL_V1":          ("DISABLED", "Admin backfill job: populate due_date/retention_amount on bills + security_deposit_amount on parties. Rollback=disable flag + $unset.", "2026-02-28"),
