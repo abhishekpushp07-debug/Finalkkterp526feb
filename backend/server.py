@@ -9,7 +9,7 @@ from starlette.responses import JSONResponse
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
-import os, uuid, time, logging
+import os, uuid, time, logging, re
 
 perf_logger = logging.getLogger("perf")
 perf_logger.setLevel(logging.INFO)
