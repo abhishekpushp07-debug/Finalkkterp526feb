@@ -24,8 +24,18 @@ const AuditTrailPage = () => {
   const [expandedLog, setExpandedLog] = useState(null);
   const [filters, setFilters] = useState({ entity_type: '', user_id: '', from_date: '', to_date: '' });
   const [pagination, setPagination] = useState({ page: 1, limit: 30, total: 0, pages: 0 });
+  const [entityTypes, setEntityTypes] = useState([]);
 
-  useEffect(() => { loadUsers(); }, []);
+  useEffect(() => {
+    loadUsers();
+    // FIX D043: Fetch distinct entity_types from audit API dynamically
+    auditAPI.list({ limit: 0 }).then(r => {
+      const types = r.data?.entity_types;
+      if (types && types.length) {
+        setEntityTypes(types.map(t => ({ value: t, label: t.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) })));
+      }
+    }).catch(() => {});
+  }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadLogs(); }, [filters.entity_type, filters.user_id, pagination.page]);
 
