@@ -342,7 +342,7 @@ async def get_sites(project_id: Optional[str] = None, status: Optional[str] = No
         if include_archived:
             allowed_statuses.append("archived")
         query["status"] = {"$in": allowed_statuses}
-    sites = await db.sites.find(query, {"_id": 0}).to_list(500)
+    sites = await db.sites.find(query, {"_id": 0}).sort("name", 1).to_list(500)
     # Bulk prefetch projects (eliminates N+1)
     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
     proj_map = {p["id"]: p["name"] for p in await db.projects.find({"id": {"$in": list(proj_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if proj_ids else {}
