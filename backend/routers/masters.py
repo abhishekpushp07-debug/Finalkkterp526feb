@@ -962,15 +962,18 @@ async def smart_supplier_search(
     search: Optional[str] = Query(None),
     item_id: Optional[str] = None,
     site_id: Optional[str] = None,
+    party_type: Optional[str] = None,  # FIX B031: Configurable party_type, defaults to "supplier"
     limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
     """
     Smart supplier search with MongoDB regex. Returns top N when no search query.
+    FIX B031: party_type is now configurable (defaults to 'supplier').
     """
     import re as re_mod
     cid = user["company_id"]
-    base_query = {"company_id": cid, "status": "active", "party_type": "supplier"}
+    effective_type = party_type or "supplier"
+    base_query = {"company_id": cid, "status": "active", "party_type": effective_type}
 
     # If item filter, restrict to suppliers who provide this item
     if item_id:
