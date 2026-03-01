@@ -264,7 +264,10 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     await create_audit_log(user["company_id"], "challan", challan["id"], "create", user["id"], user["name"], after_data=challan)
     # Materialization: increment daily_summary (non-blocking — never fails main flow)
     await on_challan_create(user["company_id"], challan["site_id"], challan["challan_date"], challan.get("grand_total", 0))
-    return {"message": "Challan created", "challan": serialize_doc(challan)}
+    resp_final = {"message": "Challan created", "challan": serialize_doc(challan)}
+    if line_warnings:
+        resp_final["warnings"] = line_warnings
+    return resp_final
 
 @router.put("/challans/{challan_id}")
 async def update_challan(challan_id: str, request: ChallanRequest, user: dict = Depends(require_permission("challan_edit"))):
