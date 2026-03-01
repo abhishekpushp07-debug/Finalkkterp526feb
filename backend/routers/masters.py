@@ -530,6 +530,12 @@ async def get_vehicles(
 @router.post("/vehicles")
 async def create_vehicle(request: VehicleRequest, user: dict = Depends(require_permission("master_item"))):
     """Create vehicle"""
+    from feature_flags import flag_enabled
+    # FIX A022: Validate owner_party_id if provided
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.owner_party_id:
+        party = await db.parties.find_one({"id": request.owner_party_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+        if not party:
+            raise HTTPException(400, f"Owner party not found: '{request.owner_party_id}'")
     vehicle = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
