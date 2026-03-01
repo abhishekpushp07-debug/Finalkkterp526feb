@@ -192,3 +192,54 @@ async def validate_no_active_transactions(company_id: str, entity_type: str, ent
         q = {"company_id": company_id, "site_id": entity_id}
         count = await db.challans.count_documents(q) + await db.bills.count_documents(q) + await db.payments.count_documents(q)
     return count
+
+
+
+async def validate_bill_references(company_id: str, party_id: str, bill_refs: list):
+    """FIX D058: Validate bill references on payments exist and belong to same party."""
+    if not bill_refs:
+        return
+    for ref in bill_refs:
+        bill_id = ref if isinstance(ref, str) else ref.get("bill_id", ref.get("id", ""))
+        if not bill_id:
+            continue
+        bill = await db.bills.find_one(
+            {"id": bill_id, "company_id": company_id},
+            {"_id": 0, "id": 1, "party_id": 1}
+        )
+        if not bill:
+            raise HTTPException(400, f"Referenced bill '{bill_id}' not found.")
+        if bill.get("party_id") != party_id:
+            raise HTTPException(400, f"Referenced bill '{bill_id}' belongs to a different party.")
+
+
+def validate_discount(discount_type: str, discount_value: float, discount_amount: float, subtotal: float):
+    """FIX E024: Validate discount_amount matches discount_type + discount_value."""
+    if not discount_type or not discount_value or discount_value == 0:
+        return
+    if discount_type == "percentage":
+        expected = money_round(subtotal * discount_value / 100)
+    elif discount_type == "fixed":
+        expected = money_round(discount_value)
+    else:
+        return
+    if abs(discount_amount - expected) > 1.0:
+        raise HTTPException(400, f"Discount mismatch: expected {expected}, got {discount_amount}")
+
+
+def validate_govt_receipt_net(gross: float, tds: float, gst_ded: float, retention: float, other_ded: float, net: float):
+    """FIX E028: Validate govt receipt net_amount = gross - all deductions."""
+    expected = money_round(gross - tds - gst_ded - retention - other_ded)
+    if abs(net - expected) > 1.0:
+        raise HTTPException(400, f"Net amount mismatch: expected {expected} (gross {gross} - deductions), got {net}")
+
+
+async def validate_party_phone_unique(company_id: str, phone: str, exclude_id: str = None):
+    """FIX C020: Detect duplicate parties by phone number."""
+    if not phone or len(phone) < 10:
+        return None
+    query = {"company_id": company_id, "phone": phone, "status": "active"}
+    if exclude_id:
+        query["id"] = {"$ne": exclude_id}
+    existing = await db.parties.find_one(query, {"_id": 0, "id": 1, "name": 1})
+    return existing  # Returns the duplicate if found, None otherwise
