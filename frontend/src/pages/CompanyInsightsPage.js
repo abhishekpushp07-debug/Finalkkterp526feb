@@ -254,9 +254,9 @@ const SkeletonCard = ({ isMetal }) => (
 const RAINBOW_METALS = ['gold', 'rose_gold', 'champagne', 'lavender', 'peach', 'silver'];
 
 // ── METALLIC KPI CARD (credit card style) ──
-const MetallicKpiCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
+const MetallicKpiCard = React.memo(({ kpi, theme, onCardClick, cardIndex, tabOffset }) => {
   const [hov, setHov] = useState(false);
-  const metalKey = RAINBOW_METALS[cardIndex % RAINBOW_METALS.length];
+  const metalKey = RAINBOW_METALS[(cardIndex + (tabOffset || 0)) % RAINBOW_METALS.length];
   const m = CARD_METAL[metalKey] || CARD_METAL.gold;
   const displayValue = formatValue(kpi.value, kpi.type);
 
