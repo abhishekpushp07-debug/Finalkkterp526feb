@@ -416,6 +416,27 @@ async def update_site(site_id: str, request: SiteRequest, user: dict = Depends(r
     await create_audit_log(user["company_id"], "site", site_id, "update", user["id"], user["name"], before, {**before, **update_data})
     return {"message": "Site updated"}
 
+# FIX C019, F003: Site lifecycle management
+@api_router.patch("/sites/{site_id}/status")
+async def toggle_site_status(site_id: str, user: dict = Depends(require_permission("master_site"))):
+    site = await db.sites.find_one({"id": site_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not site: raise HTTPException(404, "Site not found")
+    new_status = "inactive" if site.get("status") == "active" else "active"
+    await db.sites.update_one({"id": site_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "site", site_id, "status_change", user["id"], user["name"], {"status": site.get("status")}, {"status": new_status})
+    return {"message": f"Site status changed to {new_status}", "status": new_status}
+
+# FIX F010: Bank account lifecycle
+@api_router.patch("/bank-accounts/{account_id}/status")
+async def toggle_bank_account_status(account_id: str, user: dict = Depends(require_permission("master_bank"))):
+    account = await db.bank_accounts.find_one({"id": account_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not account: raise HTTPException(404, "Bank account not found")
+    new_status = "inactive" if account.get("status") == "active" else "active"
+    await db.bank_accounts.update_one({"id": account_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "bank_account", account_id, "status_change", user["id"], user["name"], {"status": account.get("status")}, {"status": new_status})
+    return {"message": f"Bank account status changed to {new_status}", "status": new_status}
+
+
 # ═══ PARTY ROUTES ═══
 
 @api_router.get("/parties")
