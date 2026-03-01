@@ -625,69 +625,249 @@ export const PartyAggModal = ({ onClose, period }) => {
 // ═══ CONCURRENT SUPPLIER MODAL (KPI #35) ═════════════════════════════════════
 
 export const ConcurrentSupplierModal = ({ onClose, period }) => {
-  const { data, loading, selSites, toggleSite, selectAll } = useConcurrentData('concurrent-suppliers', period);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState({});
   const [drill, setDrill] = useState(null);
+  const [dateFrom, setDateFrom] = useState(period?.from || '');
+  const [dateTo, setDateTo] = useState(period?.to || '');
+  const [selSuppliers, setSelSuppliers] = useState([]);
+  const [selSites, setSelSites] = useState([]);
+  const [supDropOpen, setSupDropOpen] = useState(false);
+  const [siteDropOpen, setSiteDropOpen] = useState(false);
+  const [supShowCount, setSupShowCount] = useState(4);
+  const [siteShowCount, setSiteShowCount] = useState(4);
+
+  const fetchData = useCallback((from, to) => {
+    setLoading(true);
+    const a = authAxios();
+    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
+    a.get(`/api/simple-reports/company/concurrent-suppliers${params}`)
+      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
+
+  // Pivot: supplier→site_breakdown to site→suppliers
+  const allSitesList = data?.all_sites || [];
+  const allSuppliersList = (data?.suppliers || []).map(s => ({ id: s.supplier_id, name: s.supplier_name }));
+
+  const siteGroups = (allSitesList)
+    .filter(site => selSites.length === 0 || selSites.includes(site.id))
+    .map(site => {
+      const suppliers = (data?.suppliers || [])
+        .filter(sup => {
+          if (selSuppliers.length > 0 && !selSuppliers.includes(sup.supplier_id)) return false;
+          if (search && !sup.supplier_name.toLowerCase().includes(search.toLowerCase())) return false;
+          return (sup.site_breakdown || []).some(sb => sb.site_id === site.id);
+        })
+        .map(sup => {
+          const sb = (sup.site_breakdown || []).find(sb => sb.site_id === site.id);
+          return { supplier_id: sup.supplier_id, supplier_name: sup.supplier_name, bill_total: sb?.bill_total || 0, pay_total: sb?.pay_total || 0, status: sb?.status || 0, remarks: sb?.remarks || 'SETTLED' };
+        });
+      if (suppliers.length === 0) return null;
+      const subtotal = { bill_total: suppliers.reduce((a, s) => a + s.bill_total, 0), pay_total: suppliers.reduce((a, s) => a + s.pay_total, 0), status: 0, remarks: '' };
+      subtotal.status = subtotal.pay_total - subtotal.bill_total;
+      subtotal.remarks = subtotal.status < 0 ? 'DUE' : subtotal.status > 0 ? 'ADVANCE' : 'SETTLED';
+      return { ...site, suppliers, subtotal };
+    })
+    .filter(Boolean);
+
+  const toggleSupplier = id => setSelSuppliers(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
+  const supLabel = selSuppliers.length === 0 ? 'All Suppliers' : `${selSuppliers.length} Supplier${selSuppliers.length>1?'s':''}`;
+  const siteLabel = selSites.length === 0 ? 'All Sites' : `${selSites.length} Site${selSites.length>1?'s':''}`;
   const COLOR = '#0f766e';
-  const filtered = (data?.suppliers||[]).filter(s=>!search||s.supplier_name.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
       <style>{slideUpStyle}</style>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
-        <div style={{background:`linear-gradient(135deg,${COLOR},#0891b2)`,padding:'18px 20px 12px',flexShrink:0}}>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+
+        {/* HEADER */}
+        <div style={{background:`linear-gradient(135deg,${COLOR},#0891b2)`,padding:'14px 18px 12px',flexShrink:0}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <span style={{fontSize:20}}>🏭</span>
-              <div><p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Concurrent Supplier</p><p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #35 · {data?.period?.from} → {data?.period?.to} · {filtered.length} suppliers</p></div>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:16}}>🏗️</span>
+              <div>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Supplier Report</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #35 · Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''}</p>
+              </div>
             </div>
-            <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <X style={{width:13,height:13,color:'#fff'}}/>
+            </button>
           </div>
-          <SiteFilterBar allSites={data?.all_sites||[]} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll}/>
-          <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
-            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
-            {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
+
+          {/* Date range */}
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
+            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
+            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
           </div>
-          <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
-        </div>
-        <div style={{flex:1,overflowY:'auto',padding:'12px 16px'}}>
-          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
-          {!loading&&data&&(<>
-            {data.grand_total&&<GrandBanner gt={data.grand_total} color={COLOR} title="Grand Total — All Suppliers"/>}
-            <ConcTableHdr color={COLOR}/>
-            {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:24}}>No suppliers found</p>}
-            {filtered.map(sup=>{const isExp=expanded[sup.supplier_id];return(
-              <div key={sup.supplier_id} style={{marginBottom:6,borderRadius:10,overflow:'hidden',border:'1px solid #e2e8f0'}}>
-                <div onClick={()=>setDrill(sup)} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'10px 14px',alignItems:'center',background:'#fff',cursor:'pointer'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
-                  <p style={{fontSize:10,color:'#94a3b8',margin:0,padding:'0 3px'}}>{sup.serial}</p>
-                  <div style={{padding:'0 4px'}}>
-                    <p style={{fontSize:12,fontWeight:700,color:'#0f172a',margin:0}}>{sup.supplier_name}</p>
-                    <button onClick={e=>{e.stopPropagation();setExpanded(p=>({...p,[sup.supplier_id]:!isExp}));}} style={{fontSize:9,color:COLOR,background:'none',border:'none',cursor:'pointer',padding:0,fontWeight:700}}>{isExp?'▲ collapse':`▼ ${sup.site_breakdown?.length||0} site(s)`}</button>
+
+          {/* Search + Dropdowns */}
+          <div style={{display:'flex',gap:6,marginBottom:6}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+              {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
+            </div>
+
+            {/* Supplier dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setSupDropOpen(!supDropOpen);setSiteDropOpen(false);setSupShowCount(4);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSuppliers.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {supLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {supDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:200,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelSuppliers([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selSuppliers.length===0?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=selSuppliers.length===0?'#f0fdfa':'#fff'}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selSuppliers.length===0?COLOR:'#cbd5e1'}`,background:selSuppliers.length===0?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>{selSuppliers.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                    <span style={{fontSize:11,fontWeight:700,color:COLOR}}>All Suppliers</span>
                   </div>
-                  <p style={{fontSize:11,fontWeight:700,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sup.bill_total)}</p>
-                  <p style={{fontSize:11,fontWeight:700,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sup.pay_total)}</p>
-                  <p style={{fontSize:11,fontWeight:800,color:sup.status<0?'#dc2626':sup.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sup.status)}</p>
-                  <div style={{padding:'0 3px'}}><RemarksTagC r={sup.remarks}/></div>
+                  {allSuppliersList.slice(0, supShowCount).map(s=>{const sel=selSuppliers.includes(s.id);return(
+                    <div key={s.id} onClick={()=>toggleSupplier(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#f0fdfa':'#fff'}>
+                      <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?COLOR:'#cbd5e1'}`,background:sel?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                      <span style={{fontSize:10,fontWeight:600,color:'#374151',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.name}</span>
+                    </div>
+                  );})}
+                  {allSuppliersList.length > supShowCount && (
+                    <div onClick={()=>setSupShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#0891b2'}}>Load More ({allSuppliersList.length - supShowCount} remaining)</span>
+                    </div>
+                  )}
                 </div>
-                {isExp&&(sup.site_breakdown||[]).map((sr,ri)=>(
-                  <div key={sr.site_id} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'7px 14px',alignItems:'center',background:ri%2===0?'#f8fafc':'#fff',borderTop:'1px solid #f1f5f9'}}>
-                    <p style={{fontSize:8,color:'#cbd5e1',margin:0}}>↳</p>
-                    <p style={{fontSize:10,color:'#475569',margin:0,padding:'0 4px',fontStyle:'italic'}}>{sr.site_name}</p>
-                    <p style={{fontSize:10,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.bill_total)}</p>
-                    <p style={{fontSize:10,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.pay_total)}</p>
-                    <p style={{fontSize:10,color:sr.status<0?'#dc2626':sr.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.status)}</p>
-                    <div style={{padding:'0 3px'}}><RemarksTagC r={sr.remarks}/></div>
+              )}
+            </div>
+
+            {/* Site dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setSiteDropOpen(!siteDropOpen);setSupDropOpen(false);setSiteShowCount(4);}} style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSites.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {siteLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {siteDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:180,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelSites([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selSites.length===0?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=selSites.length===0?'#f0fdfa':'#fff'}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selSites.length===0?COLOR:'#cbd5e1'}`,background:selSites.length===0?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>{selSites.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                    <span style={{fontSize:11,fontWeight:700,color:COLOR}}>All Sites</span>
                   </div>
+                  {allSitesList.slice(0, siteShowCount).map(s=>{const sel=selSites.includes(s.id);return(
+                    <div key={s.id} onClick={()=>toggleSite(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#f0fdfa':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#f0fdfa':'#fff'}>
+                      <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?COLOR:'#cbd5e1'}`,background:sel?COLOR:'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}</div>
+                      <span style={{fontSize:10,fontWeight:600,color:'#374151'}}>{s.name}</span>
+                    </div>
+                  );})}
+                  {allSitesList.length > siteShowCount && (
+                    <div onClick={()=>setSiteShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}} onMouseEnter={e=>e.currentTarget.style.background='#f8fafc'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#0891b2'}}>Load More ({allSitesList.length - siteShowCount} remaining)</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'4px auto 0'}}/>
+        </div>
+
+        {/* BODY */}
+        <div style={{flex:1,overflowY:'auto'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(
+            <div style={{padding:'10px 14px'}}>
+              {/* Grand Total at TOP */}
+              {data.grand_total&&(
+                <div style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
+                  <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f0fdfa'}}>
+                    <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0}}>All Sites · All Suppliers</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(data.grand_total.bill_total)}</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(data.grand_total.pay_total)}</p>
+                    <p style={{fontSize:12,fontWeight:900,color:data.grand_total.status<0?'#dc2626':data.grand_total.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(data.grand_total.status)}</p>
+                    <div style={{textAlign:'center'}}><RTag r={data.grand_total.remarks}/></div>
+                  </div>
+                </div>
+              )}
+
+              {/* Column header */}
+              <div style={{position:'sticky',top:0,zIndex:10,background:COLOR,borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
+                {['#','Supplier','Bill Value','Paid','Status','Remark'].map((h,i)=>(
+                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
                 ))}
               </div>
-            );})}
-            <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes transfer bills</p>
-          </>)}
+
+              {siteGroups.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No data found</p>}
+
+              {siteGroups.map(site => {
+                const isOpen = expanded[site.id] !== false;
+                return (
+                  <div key={site.id} style={{marginBottom:10}}>
+                    {/* Site header */}
+                    <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:isOpen?'8px 8px 0 0':'8px',padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
+                      <div style={{width:24,height:24,borderRadius:6,background:COLOR,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:900,color:'#fff',flexShrink:0}}>{site.name.charAt(0)}</div>
+                      <p style={{fontSize:12,fontWeight:800,color:COLOR,margin:0,flex:1}}>{site.name}</p>
+                      <button onClick={()=>setExpanded(p=>({...p,[site.id]:!isOpen}))} style={{fontSize:9,fontWeight:700,padding:'3px 10px',borderRadius:14,border:`1px solid ${COLOR}`,background:isOpen?COLOR:'transparent',color:isOpen?'#fff':COLOR,cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
+                        {isOpen ? '▲ Hide' : `▼ ${site.suppliers.length} Suppliers`}
+                      </button>
+                    </div>
+
+                    {/* Suppliers list */}
+                    {isOpen && (
+                      <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
+                        {site.suppliers.map((sup, si) => (
+                          <div key={sup.supplier_id} onClick={()=>setDrill({siteName:site.name,...sup})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',cursor:'pointer',background:si%2===0?'#fff':'#fafafa',borderBottom:si<site.suppliers.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=si%2===0?'#fff':'#fafafa'}>
+                            <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{si+1}</div>
+                            <div style={{padding:'0 4px'}}><p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{sup.supplier_name}</p></div>
+                            <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(sup.bill_total)}</div>
+                            <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(sup.pay_total)}</div>
+                            <div style={{fontSize:10,fontWeight:800,color:sup.status<0?'#dc2626':sup.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(sup.status)}</div>
+                            <div style={{padding:'0 4px'}}><RTag r={sup.remarks}/></div>
+                          </div>
+                        ))}
+                        {/* Site subtotal */}
+                        <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',borderTop:'2px solid #d1fae5'}}>
+                          <div style={{fontSize:8,color:'#059669',padding:'0 4px'}}>∑</div>
+                          <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>{site.name} Total</p></div>
+                          <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.bill_total)}</div>
+                          <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.pay_total)}</div>
+                          <div style={{fontSize:10,fontWeight:800,color:site.subtotal.status<0?'#dc2626':site.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.status)}</div>
+                          <div style={{padding:'0 4px'}}><RTag r={site.subtotal.remarks}/></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes transfer bills</p>
+            </div>
+          )}
         </div>
       </div>
-      {drill&&<DrillPanel drill={drill} onClose={()=>setDrill(null)} color={COLOR} titleKey="supplier_name" typeKey={null}/>}
+
+      {/* Drill panel */}
+      {drill&&(
+        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
+            <div style={{padding:'12px 16px 10px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderBottom:'1px solid #d1fae5',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+              <div><p style={{fontSize:11,fontWeight:800,color:COLOR,margin:'0 0 2px'}}>{drill.supplier_name}</p><p style={{fontSize:9,color:'#64748b',margin:0}}>{drill.siteName}</p></div>
+              <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:'50%',background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
+            </div>
+            <div style={{overflowY:'auto',padding:14}}>
+              {[{l:'Site',v:drill.siteName,c:COLOR},{l:'Supplier',v:drill.supplier_name,c:'#475569'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
+                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
+                  <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
+                </div>
+              ))}
+              <div style={{padding:'8px 10px',borderRadius:8,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:4}}>
+                <p style={{fontSize:9,color:COLOR,fontWeight:700,margin:'0 0 3px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
+                <p style={{fontFamily:'monospace',fontSize:10,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
