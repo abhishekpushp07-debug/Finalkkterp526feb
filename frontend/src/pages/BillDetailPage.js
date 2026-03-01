@@ -30,6 +30,8 @@ const BillDetailPage = () => {
     finally { setLoading(false); }
   };
 
+  // FIX D045: Dynamic bill type labels using hook (fallback to hardcoded)
+  const { getLabel: dynBillLabel, getStyle: dynBillStyle } = useBillTypes();
   const getTypeBadge = (t) => ({
     supplier_bill: { style: 'bg-sky-100 text-sky-700', label: 'Supplier Bill' },
     subcontractor_bill: { style: 'bg-pink-100 text-pink-700', label: 'Subcontractor Bill' },
@@ -37,7 +39,7 @@ const BillDetailPage = () => {
     staff_claim: { style: 'bg-yellow-100 text-yellow-700', label: 'Staff Claim' },
     office_expense: { style: 'bg-slate-100 text-slate-700', label: 'Office Expense' },
     site_transfer_bill: { style: 'bg-orange-100 text-orange-700', label: 'Site Transfer' },
-  }[t] || { style: 'bg-slate-100 text-slate-700', label: t });
+  }[t] || { style: dynBillStyle(t), label: dynBillLabel(t) });
 
   if (loading) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
   if (!bill) return null;
