@@ -2795,9 +2795,11 @@ async def party_individual_aggregate(
         active_ids = [s for s in active_ids if s in sites_filter]
     site_name_map = {s["id"]: s["name"] for s in all_sites}
 
-    # ALL parties EXCEPT supplier
+    # FIX C001: Dynamic payable types
+    _payable_types = await get_payable_party_types(cid)
+    # ALL parties EXCEPT payable (supplier, etc.)
     all_parties = await db.parties.find(
-        {"company_id": cid, "status": "active", "party_type": {"$ne": "supplier"}},
+        {"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}},
         {"_id": 0, "id": 1, "name": 1, "party_type": 1}
     ).to_list(5000)
     party_name_map = {p["id"]: p["name"]       for p in all_parties}
