@@ -15,7 +15,7 @@ Rules aligned with Company Report KPIs:
 """
 from typing import Optional
 from collections import defaultdict
-from deps import db
+from deps import db, get_payable_party_types
 
 
 def _dq(q, field, date_from, date_to):
@@ -133,7 +133,9 @@ async def calculate_profit(
         bills_by_type[b.get("bill_type", "other")] += b.get("grand_total", b.get("total_amount", 0))
 
     # ── NON-SUPPLIER PAYMENTS ─────────────────────────────────────────────────
-    pq = {"company_id": company_id, "party_type": {"$ne": "supplier"}}
+    # FIX D013: Dynamic party types instead of hardcoded "supplier"
+    payable_types = await get_payable_party_types(company_id)
+    pq = {"company_id": company_id, "party_type": {"$nin": payable_types}}
     if sites:
         pq["site_id"] = {"$in": sites}
     _dq(pq, "payment_date", date_from, date_to)
@@ -142,7 +144,7 @@ async def calculate_profit(
     ns_pmts = await db.payments.find(pq, {"_id": 0, "amount": 1, "party_type": 1}).to_list(10000)
     non_supplier_payments = sum(p.get("amount", 0) for p in ns_pmts)
 
-    spq = {"company_id": company_id, "party_type": "supplier"}
+    spq = {"company_id": company_id, "party_type": {"$in": payable_types}}
     if sites:
         spq["site_id"] = {"$in": sites}
     _dq(spq, "payment_date", date_from, date_to)
