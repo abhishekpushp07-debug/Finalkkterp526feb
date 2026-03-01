@@ -710,15 +710,16 @@ async def get_hsn_codes(
     search: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Get HSN codes"""
-    codes = await db.hsn_codes.find(
-        {"company_id": user["company_id"], "status": "active"},
-        {"_id": 0}
-    ).to_list(1000)
-    
+    """Get HSN codes. FIX B042: DB-level search instead of in-memory."""
+    query = {"company_id": user["company_id"], "status": "active"}
     if search:
-        codes = [c for c in codes if search in c["code"] or search.lower() in c["description"].lower()]
-    
+        import re as re_mod
+        escaped = re_mod.escape(search)
+        query["$or"] = [
+            {"code": {"$regex": escaped, "$options": "i"}},
+            {"description": {"$regex": escaped, "$options": "i"}}
+        ]
+    codes = await db.hsn_codes.find(query, {"_id": 0}).limit(200).to_list(200)
     return {"hsn_codes": codes}
 
 @router.post("/hsn-codes")
