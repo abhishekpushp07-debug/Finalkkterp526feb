@@ -236,6 +236,9 @@ const InlineDetailCard = ({ entry, onClose }) => {
 // ═══════════════════════════════════════════════════════════════════════════
 const LedgersPage = () => {
   const { sites } = useSite();
+  // FIX CM-C002: Dynamic party types from API
+  const { partyTypes: dynPT } = usePartyTypes();
+  const PARTY_TYPES = [{ value: '', label: 'All Types' }, ...dynPT.map(pt => ({ value: pt.code, label: pt.label }))];
 
   // ── Filter state ──────────────────────────────────────────────────────
   const [partyType,       setPartyType]       = useState('');
