@@ -4,7 +4,7 @@ Single source of truth: compute_partb_site_table()
 No N+1. Feature-flagged. Tenant-isolated.
 """
 from fastapi import APIRouter, Depends, Query
-from deps import db, get_current_user
+from deps import db, get_current_user, get_payable_party_types
 from feature_flags import flag_enabled
 from datetime import datetime, timezone
 from typing import Optional
@@ -94,9 +94,11 @@ async def compute_partb_site_table(
     bills_by_site = {r["_id"]: r for r in bills_agg}
 
     # ── Data #2: Non-supplier payments — bulk $group by site_id ──────────
+    # FIX D015: Dynamic party types instead of hardcoded $ne "supplier"
+    payable_types = await get_payable_party_types(company_id)
     pay_match = {
         "company_id": company_id,
-        "party_type": {"$ne": "supplier"},
+        "party_type": {"$nin": payable_types},
         "payment_date": {"$gte": df, "$lte": dt},
     }
     if active_site_ids:
