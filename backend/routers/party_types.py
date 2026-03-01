@@ -73,6 +73,15 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_p
     await ensure_defaults(cid)
 
     code = req.code.lower().strip().replace(" ", "_")
+    # FIX G016: Reject empty code
+    if not code:
+        raise HTTPException(400, "Party type code cannot be empty")
+    # FIX G017: Max length check
+    if len(code) > 50:
+        raise HTTPException(400, "Party type code too long (max 50 characters)")
+    # FIX G018: Label max length
+    if req.label and len(req.label) > 100:
+        raise HTTPException(400, "Label too long (max 100 characters)")
     existing = await db.party_types.find_one({"company_id": cid, "code": code}, {"_id": 0})
     if existing:
         if not existing.get("is_active"):
