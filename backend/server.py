@@ -312,6 +312,14 @@ async def get_projects(page: int = 1, limit: int = 100, search: str = None, user
 
 @api_router.post("/projects")
 async def create_project(request: ProjectRequest, user: dict = Depends(require_permission("master_project"))):
+    from feature_flags import flag_enabled
+    # FIX A033: Validate unique project code per company
+    if flag_enabled("FF_VALIDATE_UNIQUENESS_V1") and request.code:
+        from validators import check_unique_code
+        await check_unique_code("projects", user["company_id"], request.code)
+    # FIX E020: Validate work_order_value >= 0
+    if request.work_order_value is not None and request.work_order_value < 0:
+        raise HTTPException(400, "work_order_value must be >= 0")
     project = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "name": request.name, "code": request.code, "description": request.description, "client_name": request.client_name, "work_order_no": request.work_order_no, "work_order_value": request.work_order_value, "start_date": request.start_date, "expected_end_date": request.expected_end_date, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.projects.insert_one(project)
     await create_audit_log(user["company_id"], "project", project["id"], "create", user["id"], user["name"], after_data=project)
@@ -321,10 +329,39 @@ async def create_project(request: ProjectRequest, user: dict = Depends(require_p
 async def update_project(project_id: str, request: ProjectRequest, user: dict = Depends(require_permission("master_project"))):
     before = await db.projects.find_one({"id": project_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Project not found")
+    from feature_flags import flag_enabled
+    # FIX A033: Validate unique project code
+    if flag_enabled("FF_VALIDATE_UNIQUENESS_V1") and request.code:
+        from validators import check_unique_code
+        await check_unique_code("projects", user["company_id"], request.code, exclude_id=project_id)
+    # FIX E020: Validate work_order_value >= 0
+    if request.work_order_value is not None and request.work_order_value < 0:
+        raise HTTPException(400, "work_order_value must be >= 0")
     update_data = {"name": request.name, "code": request.code, "description": request.description, "client_name": request.client_name, "work_order_no": request.work_order_no, "work_order_value": request.work_order_value, "start_date": request.start_date, "expected_end_date": request.expected_end_date, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.projects.update_one({"id": project_id}, {"$set": update_data})
     await create_audit_log(user["company_id"], "project", project_id, "update", user["id"], user["name"], before, {**before, **update_data})
     return {"message": "Project updated"}
+
+# FIX A016, F002: Project lifecycle management
+@api_router.patch("/projects/{project_id}/status")
+async def update_project_status(project_id: str, status: str, user: dict = Depends(require_permission("master_project"))):
+    """Update project lifecycle status. Valid statuses: active, completed, on_hold, archived."""
+    from feature_flags import flag_enabled
+    if not flag_enabled("FF_PROJECT_LIFECYCLE_V1"):
+        raise HTTPException(400, "Project lifecycle management is not enabled")
+    valid_statuses = ["active", "completed", "on_hold", "archived"]
+    if status not in valid_statuses:
+        raise HTTPException(400, f"Invalid status: '{status}'. Must be one of: {valid_statuses}")
+    project = await db.projects.find_one({"id": project_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    old_status = project.get("status", "active")
+    await db.projects.update_one(
+        {"id": project_id},
+        {"$set": {"status": status, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    await create_audit_log(user["company_id"], "project", project_id, "status_change", user["id"], user["name"], {"status": old_status}, {"status": status})
+    return {"message": f"Project status changed to {status}", "status": status}
 
 # ═══ SITE ROUTES ═══
 
