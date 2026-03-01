@@ -464,6 +464,8 @@ const ReportsPage = () => {
                     <SelectItem value="subcontractor">Subcontractor</SelectItem>
                     <SelectItem value="labour_contractor">Labour Contractor</SelectItem>
                     <SelectItem value="staff">Staff</SelectItem>
+                    <SelectItem value="lender">Lender</SelectItem>
+                    <SelectItem value="staff">Staff</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
