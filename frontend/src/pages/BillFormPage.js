@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { billAPI, partyTypeAPI } from '../services/api';
+import { useBillTypes } from '../hooks/useMasterTypes';
 import { ArrowLeft, Plus, Trash2, Save, Loader2, Star, Upload } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { Button } from '../components/ui/button';
