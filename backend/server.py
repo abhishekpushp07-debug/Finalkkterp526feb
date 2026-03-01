@@ -250,14 +250,14 @@ class ProjectRequest(BaseModel):
 
 class SiteRequest(BaseModel):
     project_id: str
-    name: str
+    name: str  # FIX G020: Max length validated at API level
     code: str
     address: Optional[str] = None
     is_office: bool = False
 
 class PartyRequest(BaseModel):
     party_type: str
-    name: str
+    name: str  # FIX G018: Max length validated at API level
     code: Optional[str] = None
     phone: Optional[str] = None
     email: Optional[str] = None
