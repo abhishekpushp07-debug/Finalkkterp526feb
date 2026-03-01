@@ -259,6 +259,8 @@ export const SupplierAggModal = ({ onClose, period }) => {
 
   const [supDropOpen, setSupDropOpen] = useState(false);
   const [siteDropOpen, setSiteDropOpen] = useState(false);
+  const [supShowCount, setSupShowCount] = useState(4);
+  const [siteShowCount, setSiteShowCount] = useState(4);
 
   const toggleSupplier = id => setSelSuppliers(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
   const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
