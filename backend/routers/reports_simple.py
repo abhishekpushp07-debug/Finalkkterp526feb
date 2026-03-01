@@ -2737,7 +2737,7 @@ async def partb_drilldown(
         # Non-supplier payments
         pays_te = await db.payments.find(
             {"company_id": cid, "site_id": {"$in": target_sites},
-             "payment_date": {"$gte": df, "$lte": dt}, "party_type": {"$ne": "supplier"}},
+             "payment_date": {"$gte": df, "$lte": dt}, "party_type": {"$nin": _payable_types}},
             {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "party_type": 1, "site_id": 1}
         ).sort("payment_date", -1).to_list(1000)
         # Other expenses
