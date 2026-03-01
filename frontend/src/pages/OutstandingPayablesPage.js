@@ -27,6 +27,14 @@ const OutstandingPayablesPage = () => {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({ site_ids_arr: [], party_types_arr: [], date_from: '', date_to: '' });
+  const [PARTY_TYPE_OPTS, setPartyTypeOpts] = useState(PARTY_TYPE_OPTS_DEFAULT);
+
+  useEffect(() => {
+    partyTypeAPI.list().then(r => {
+      const types = (r.data?.party_types || []).map(pt => ({ value: pt.code, label: pt.label }));
+      if (types.length) setPartyTypeOpts([...types, { value: 'bg_charge', label: 'BG Charges' }, { value: 'other', label: 'Other' }]);
+    }).catch(() => {});
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
