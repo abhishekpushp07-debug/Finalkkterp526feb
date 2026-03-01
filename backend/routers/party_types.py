@@ -7,7 +7,7 @@ from typing import Optional
 from datetime import datetime, timezone
 import uuid
 
-from deps import db, get_current_user, create_audit_log
+from deps import db, get_current_user, create_audit_log, require_permission
 
 router = APIRouter(prefix="/api/party-types", tags=["Party Types"])
 
