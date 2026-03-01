@@ -260,6 +260,21 @@ async def update_item_category(category_id: str, request: ItemCategoryRequest, u
         raise HTTPException(status_code=404, detail="Category not found")
     return {"message": "Category updated"}
 
+# FIX F007: Item category lifecycle management
+@router.patch("/item-categories/{category_id}/status")
+async def toggle_item_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
+    cat = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not cat:
+        raise HTTPException(404, "Item category not found")
+    new_status = "inactive" if cat.get("status") == "active" else "active"
+    # Check if any items use this category before deactivating
+    if new_status == "inactive":
+        item_count = await db.items.count_documents({"company_id": user["company_id"], "category": cat.get("name"), "status": "active"})
+        if item_count > 0:
+            return {"message": f"Warning: {item_count} active items use this category. Category deactivated.", "status": new_status, "warning": f"{item_count} items affected"}
+    await db.item_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Category status changed to {new_status}", "status": new_status}
+
 # ==================== Item-Unit Mapping Routes ====================
 
 @router.get("/item-unit-mappings")
