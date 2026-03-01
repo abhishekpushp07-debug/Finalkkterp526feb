@@ -1,83 +1,123 @@
-# SitePe ERP — Product Requirements Document (PRD)
-**Last Updated:** March 2026
+# SitePe ERP — Product Requirements Document
 
-## 1. Original Problem Statement
-The user mandates a complete architectural audit and refactoring of the SitePe ERP application to achieve "world-best" quality standards. All feature development is paused. The process follows a strict "PLAN BEST — MASTER PROMPT" with module-by-module auditing, 300-question test banks, and approval gates.
+## Original Problem Statement
+Systematic architectural audit and refactoring of the ERP application to "world-best" quality standards, following a strict module-by-module process: audit → create audit documents → get approval → fix all identified issues.
 
-## 2. Current Status
-- **Stage 0 (Discovery):** COMPLETE — 40 modules, 91 DB collections, 105 routes discovered. CANONICAL_SOURCE_MATRIX filled.
-- **Stage 1 (Core Masters Audit):** COMPLETE — 300Q test bank created + 24 FAILs FIXED in code.
-- **Fixes Applied (24 total):**
-  - masters.py → shared deps.py DB + cached auth (B001, B002, B003, H025, G015)
-  - Dead enum deprecation (A001, A002, A003)
-  - Compound indexes on 8 master collections (H001-H006)
-  - Runtime bugfix: rate_contracts line 809 (B019)
-  - Security: party_types permission gate + regex escape + defaults (G004, B024, A011)
-  - bill_types collection + CRUD API + auto-seed (A015, D006)
-  - Party type validation on create (A007, flag-gated)
-  - Server-side grand_total validation (E001, E002, flag-gated)
-  - Atomic number series generation (E041)
-  - reports_comprehensive.py shared DB (B003)
-  - Dynamic party type helpers + report integration (D008, D009)
-  - Payment/expense amount validation (E012, E013)
-  - Transaction type validation: challan + payment (D001, D003, flag-gated)
-  - Frontend billTypeAPI added
+## Current Module: Core Masters
+### Status: IN PROGRESS (Phase 2 of fixing)
 
-## 3. Architecture
+## What's Been Implemented
+
+### Session 1 (Previous Fork) — 65 Fixes
+- Centralized DB & Indexes for masters.py
+- Dynamic party_types and bill_types CRUD APIs
+- Server-side bill grand_total validation
+- Atomic number series generation
+- Audit trails & lifecycle for key masters
+- Pagination on projects, sites, bank_accounts
+- Report refactoring: replaced hardcoded party types in reports
+
+### Session 2 (Current Fork - 2026-03-01) — ~65 Additional Fixes
+**Batch A: Backend Validation & FK Constraints**
+- A006: opening_balance_type Literal validation (cr/dr)
+- A008/A009: Item unit/category FK validation against master collections
+- A012/A014: Unique indexes for party_types.code, payment_types.code, bill_types.code
+- A016: Project lifecycle management (active/completed/on_hold/archived)
+- A018: Bank account opening_balance_date exposed in API
+- A021: Party assigned_site_id validation against active sites
+- A033-A035: Unique code enforcement for projects/sites/items
+- A036-A039: Format validation (IFSC, GSTIN, PAN, account number)
+
+**Batch B: Transaction Validations**
+- B023: Rate contract atomic number generation
+- B026/B028: Rate contract date/rate validation
+- B031: Smart suppliers configurable party_type parameter
+- B042: HSN codes DB-level search (replaced in-memory)
+- B043-B045: Missing PUT endpoints for labour_categories, departments, cost_centers
+
+**Batch C: Lifecycle & State Machine**
+- C019: Site lifecycle management
+- D002/D004/D005/D007: Bill/payment/expense type validation
+- D016-D018: Salary, loans, staff advances in party ledger
+- D053/D054: Party type cross-validation on transactions
+- D057: Bank account FK validation
+- F002-F010: Lifecycle for projects, sites, items, vehicles, equipment, expense categories, bank accounts, rate contracts
+
+**Batch D: Computation Fixes**
+- E004/E010/E011: Bill/challan line item validation (qty >= 0, rate >= 0, amount = qty*rate)
+- E020: work_order_value >= 0 validation
+- E037: Auto-update item_supplier_mappings.last_rate on bill create
+- E043: grand_total 'is not None' fix
+- E048/E049: retention_amount <= grand_total, due_date >= bill_date
+
+**Batch E: Frontend Dynamic Types Hooks**
+- Created usePartyTypes(), useBillTypes(), usePaymentTypes() hooks
+- Updated DashboardPage, LedgersPage, BillsPage, PaymentsPage, DetailedReportsPage, ReportsPage
+
+**Batch F: Audit Trails**
+- I002/I004/I007/I008: Party, site, bank account, item update audit trails
+
+## Scoreboard
+- Total: 300 test items
+- PASS (including FIXED): ~203
+- FAIL: ~94 remaining
+- PASS Rate: 67.7% (up from 47.3%)
+
+## Remaining FAILs (~94) — Prioritized Backlog
+
+### P0 (High Priority)
+- CM-C001: 40+ hardcoded party types in backend (reports need more refactoring)
+- CM-C017: payment_types seed defaults have hardcoded party types
+
+### P1 (Medium Priority)
+- CM-E005-E007: Bill tax_amount/subtotal/total_amount server validation
+- CM-E023: Float precision in financial calculations
+- CM-D019-D023: BillFormPage, PaymentFormPage hardcoded mappings
+- CM-D030-D038: Module-specific hardcoded party types (salary, loans, P2)
+- CM-G006/G008: Security improvements (site access, CEO guard)
+- CM-F007/F011/F025: Item categories lifecycle, party type deactivation guard
+- CM-I009/I010: Audit trails for party_types, masters.py operations
+
+### P2 (Low Priority)
+- CM-C014-C016: Unit/category hierarchy enrichment
+- CM-C020-C025: Various field validation improvements
+- CM-E008/E014-E018: Additional negative value prevention
+- CM-E021-E022: Conversion factor zero prevention
+- CM-E024-E026/E028-E032: Discount/GST/outstanding calculation validation
+- CM-H021-H023: DB-level search for units/vehicles
+- CM-D039-D046: Frontend pages with hardcoded type labels
+
+## Architecture
 ```
-/app
-├── backend/ (FastAPI + MongoDB)
-│   ├── server.py (main app, 900+ lines)
-│   ├── deps.py (shared DB, auth, helpers, get_party_type_codes)
-│   ├── feature_flags.py (all flags, includes 8 new audit flags)
-│   ├── models.py (Pydantic models, deprecated enums marked)
-│   └── routers/ (53 files including new bill_types.py)
-├── frontend/ (React)
-│   └── src/services/api.js (includes billTypeAPI)
-└── memory/
-    ├── ERP_AUDIT_MASTER.md
-    └── erp_audit/
-        ├── CANONICAL_SOURCE_MATRIX.md
-        ├── FAILURES_REGISTER.md (196 remaining FAILs)
-        └── modules/core_masters/ (TESTBANK_300 + ACCEPTANCE_PACKET + MANIFEST)
+/app/backend/
+  ├── server.py          # Main API routes (parties, projects, sites, items, banks)
+  ├── validators.py      # NEW: Shared FK/format validation helpers
+  ├── feature_flags.py   # 125+ feature flags for safe rollout
+  ├── deps.py            # Shared dependencies (DB, auth, number series)
+  ├── routers/
+  │   ├── transactions.py # Bills, payments, expenses, challans
+  │   ├── masters.py      # Sub-masters (units, categories, vehicles, etc.)
+  │   ├── party_types.py  # Dynamic party types CRUD
+  │   ├── bill_types.py   # Dynamic bill types CRUD
+  │   └── payment_types.py # Payment types CRUD
+  └── models.py
+
+/app/frontend/src/
+  ├── hooks/
+  │   └── useMasterTypes.js  # NEW: Dynamic type hooks
+  └── pages/
+      ├── DashboardPage.js   # Uses usePartyTypes hook
+      ├── LedgersPage.js     # Uses usePartyTypes hook
+      ├── BillsPage.js       # Uses useBillTypes hook
+      ├── PaymentsPage.js    # Uses usePaymentTypes hook
+      └── ...
 ```
 
-## 4. Remaining Work (196 FAILs)
-### P0 (Critical): ~24 remaining
-- Hardcoded party types in backend reports/KPIs (8 P0s) — helper deployed, needs integration in 20+ files
-- Frontend hardcoded type arrays (1 P0 + 13 P1s)
+## Upcoming Tasks
+1. Fix remaining ~94 FAILs for Core Masters
+2. Get user approval for Core Masters completion
+3. Begin audit of next module (Bills)
 
-### P1 (High): ~68 remaining
-- Ledger missing salary/loans/advances entries
-- Frontend type hooks integration
-- Lifecycle management for parties, projects, items
-- Missing audit trails
-
-### P2 (Medium): ~102 remaining
-- Validation (negative amounts, format checks, FK constraints)
-- Pagination for projects/sites/banks
-- State machine gaps
-- Observability/audit trails
-
-## 5. Feature Flags Deployed (Audit)
-| Flag | Status | Purpose |
-|------|--------|---------|
-| FF_MASTERS_SHARED_DB_V1 | ENABLED | masters.py shared DB |
-| FF_MASTERS_INDEXES_V1 | ENABLED | Compound indexes |
-| FF_SERVER_VALIDATE_GRAND_TOTAL_V1 | DISABLED | Server-side bill validation |
-| FF_BILL_TYPES_MASTER_V1 | DISABLED | Dynamic bill types |
-| FF_VALIDATE_PARTY_TYPE_V1 | DISABLED | Party type validation |
-| FF_DYNAMIC_PARTY_TYPES_V1 | DISABLED | Dynamic type helpers |
-| FF_VALIDATE_TXN_TYPES_V1 | DISABLED | Transaction type validation |
-| FF_COMPLETE_LEDGER_V1 | DISABLED | Complete ledger entries |
-
-## 6. Next Tasks (Priority Order)
-1. Continue fixing remaining P0 FAILs in Core Masters
-2. Integrate dynamic party types in remaining 15+ backend files
-3. Create frontend hooks for dynamic type management
-4. Begin Bills module audit (Stage 2)
-5. Continue with Payments, Ledger, Challans, Inventory modules
-
-## 7. Excluded Modules
-- Current Status
-- Company Insights
+## Excluded Modules (DO NOT TOUCH)
+- P2 (p2.py) — Cash conversion logic
+- Roznamcha (roznamcha.py) — Wallet logic
