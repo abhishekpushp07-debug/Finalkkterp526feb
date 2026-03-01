@@ -26,7 +26,7 @@ const fmt = v => {
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 
 const fmtPlain = v => {
   if (v === null || v === undefined || v === 0) return '0';
