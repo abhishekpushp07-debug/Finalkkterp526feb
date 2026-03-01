@@ -11,8 +11,8 @@
 | Metric | Value |
 |--------|-------|
 | Total Questions | **300/300** |
-| PASS | **77** (25.7%) |
-| FAIL | **220** (73.3%) |
+| PASS | **101** (33.7%) — was 77, now 24 FAILs fixed |
+| FAIL | **196** (65.3%) — was 220, 24 fixed |
 | UNKNOWN | **0** (0%) |
 | NA | **3** (1.0%) |
 
