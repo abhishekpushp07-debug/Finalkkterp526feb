@@ -88,6 +88,7 @@ const SimpleReportsPage = () => {
   const [items, setItems] = useState([]);
   const [banks, setBanks] = useState([]);
   const [paymentTypes, setPaymentTypes] = useState([]);
+  const [dynPartyTypes, setDynPartyTypes] = useState([]);
 
   // Filters state
   const [filters, setFilters] = useState({
