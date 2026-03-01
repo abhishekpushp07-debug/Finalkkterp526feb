@@ -507,6 +507,11 @@ async def create_party(request: PartyRequest, user: dict = Depends(require_permi
     # FIX A006: Validate opening_balance_type
     if request.opening_balance_type not in ("cr", "dr"):
         raise HTTPException(400, "opening_balance_type must be 'cr' or 'dr'")
+    # FIX G018: Max length validation
+    if len(request.name) > 200:
+        raise HTTPException(400, "Party name too long (max 200 characters)")
+    if request.code and len(request.code) > 50:
+        raise HTTPException(400, "Party code too long (max 50 characters)")
     # FIX A007: Validate party_type against party_types collection
     if flag_enabled("FF_VALIDATE_PARTY_TYPE_V1"):
         valid_type = await db.party_types.find_one(
