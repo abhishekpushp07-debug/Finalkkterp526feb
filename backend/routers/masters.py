@@ -699,6 +699,10 @@ async def get_equipment(
 async def create_equipment(request: EquipmentRequest, user: dict = Depends(require_permission("master_item"))):
     """Create equipment"""
     from feature_flags import flag_enabled
+    # FIX C025: Validate equipment_type and owner_type
+    from validators import validate_enum_field, VALID_EQUIPMENT_TYPES, VALID_OWNER_TYPES
+    validate_enum_field(request.equipment_type, VALID_EQUIPMENT_TYPES, "equipment_type")
+    validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
     # FIX A023: Validate owner_party_id if provided
     if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.owner_party_id:
         party = await db.parties.find_one({"id": request.owner_party_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
@@ -737,6 +741,9 @@ async def create_equipment(request: EquipmentRequest, user: dict = Depends(requi
 @router.put("/equipment/{equipment_id}")
 async def update_equipment(equipment_id: str, request: EquipmentRequest, user: dict = Depends(require_permission("master_item"))):
     """Update equipment"""
+    from validators import validate_enum_field, VALID_EQUIPMENT_TYPES, VALID_OWNER_TYPES
+    validate_enum_field(request.equipment_type, VALID_EQUIPMENT_TYPES, "equipment_type")
+    validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
     result = await db.equipment.update_one(
         {"id": equipment_id, "company_id": user["company_id"]},
         {"$set": {
