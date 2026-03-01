@@ -502,7 +502,7 @@ async def toggle_party_status(party_id: str, user: dict = Depends(require_permis
         {"id": party_id},
         {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}}
     )
-    await create_audit_log(db, user, "party", "status_change", party_id, {"old_status": party.get("status"), "new_status": new_status})
+    await create_audit_log(user["company_id"], "party", party_id, "status_change", user["id"], user["name"], {"status": party.get("status")}, {"status": new_status})
     return {"message": f"Party status changed to {new_status}", "status": new_status}
 
 @api_router.get("/staff/salary-site/{party_id}")
