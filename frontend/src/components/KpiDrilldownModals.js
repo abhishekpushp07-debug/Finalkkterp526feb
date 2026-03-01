@@ -655,6 +655,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
 
   const siteGroups = (allSitesList)
     .filter(site => selSites.length === 0 || selSites.includes(site.id))
+    .filter(site => !search || site.name.toLowerCase().includes(search.toLowerCase()))
     .map(site => {
       const suppliers = (data?.suppliers || [])
         .filter(sup => {
