@@ -160,6 +160,13 @@ const PaymentFormPage = () => {
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="payment-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
               </Select></div>
+            <div className="space-y-2"><Label>Party Type *</Label>
+              <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '' })}>
+                <SelectTrigger data-testid="payment-party-type"><SelectValue placeholder="Select party type" /></SelectTrigger>
+                <SelectContent>
+                  {payPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
+                </SelectContent>
+              </Select></div>
             <div className="space-y-2"><Label>Party *</Label>
               <ServerSelect
                 endpoint="/api/masters/smart/parties"
