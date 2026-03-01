@@ -593,6 +593,11 @@ async def get_labour_categories(user: dict = Depends(get_current_user)):
 @router.post("/labour-categories")
 async def create_labour_category(request: LabourCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Create labour category"""
+    # FIX E015: Validate rates are non-negative
+    if request.daily_rate and request.daily_rate < 0:
+        raise HTTPException(400, "daily_rate cannot be negative")
+    if request.overtime_rate and request.overtime_rate < 0:
+        raise HTTPException(400, "overtime_rate cannot be negative")
     category = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
