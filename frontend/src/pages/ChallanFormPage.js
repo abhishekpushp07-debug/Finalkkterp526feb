@@ -323,29 +323,27 @@ const ChallanFormPage = () => {
               <Select 
                 value={formData.party_type} 
                 onValueChange={(value) => {
-                  setFormData({ ...formData, party_type: value, party_id: '' });
+                  setFormData({ ...formData, party_type: value, party_id: '', party_name: '' });
                 }}
               >
                 <SelectTrigger data-testid="party-type">
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="supplier">Supplier</SelectItem>
-                  <SelectItem value="subcontractor">Subcontractor</SelectItem>
-                  <SelectItem value="labour_contractor">Labour Contractor</SelectItem>
+                  {challanPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
               <Label>Supplier / Party *</Label>
-              <SmartSupplierSelector
+              <SmartPartySelector
                 value={formData.party_id}
                 initialLabel={formData.party_name}
                 onChange={(id) => setFormData({ ...formData, party_id: id, party_name: '' })}
-                onSupplierSelect={s => { handleSupplierSelect(s); setFormData(prev => ({ ...prev, party_name: s?.name ?? '' })); }}
-                siteId={selectedSite?.id}
-                placeholder="Search supplier..."
+                onPartySelect={s => { handleSupplierSelect(s); setFormData(prev => ({ ...prev, party_name: s?.name ?? '' })); }}
+                partyType={formData.party_type}
+                placeholder={`Search ${(formData.party_type || 'supplier').replace('_', ' ')}...`}
                 data-testid="party-select"
               />
               <p className="text-xs text-slate-400">Type to search, site-associated suppliers shown first</p>
