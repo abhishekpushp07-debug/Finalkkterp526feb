@@ -584,6 +584,8 @@ async def create_bank_account(request: BankAccountRequest, user: dict = Depends(
 async def update_bank_account(account_id: str, request: BankAccountRequest, user: dict = Depends(require_permission("master_bank"))):
     result = await db.bank_accounts.update_one({"id": account_id, "company_id": user["company_id"]}, {"$set": {"bank_name": request.bank_name, "account_name": request.account_name, "account_no": request.account_no, "ifsc_code": request.ifsc_code, "branch": request.branch, "opening_balance": request.opening_balance, "updated_at": datetime.now(timezone.utc).isoformat()}})
     if result.modified_count == 0: raise HTTPException(status_code=404, detail="Bank account not found")
+    # FIX I007: Audit trail for bank account updates
+    await create_audit_log(db, user, "bank_account", "update", account_id, {"bank_name": request.bank_name})
     return {"message": "Bank account updated"}
 
 # ═══ HEALTH CHECK ═══
