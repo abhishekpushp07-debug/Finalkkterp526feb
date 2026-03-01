@@ -579,6 +579,31 @@ async def create_labour_category(request: LabourCategoryRequest, user: dict = De
     await db.labour_categories.insert_one(category)
     return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
 
+# FIX B043: Missing PUT endpoint for labour_categories
+@router.put("/labour-categories/{category_id}")
+async def update_labour_category(category_id: str, request: LabourCategoryRequest, user: dict = Depends(require_permission("master_item"))):
+    """Update labour category"""
+    result = await db.labour_categories.update_one(
+        {"id": category_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name, "code": request.code,
+            "daily_rate": request.daily_rate, "overtime_rate": request.overtime_rate,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Labour category not found")
+    return {"message": "Category updated"}
+
+# FIX F006: Labour category lifecycle
+@router.patch("/labour-categories/{category_id}/status")
+async def toggle_labour_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
+    cat = await db.labour_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not cat: raise HTTPException(404, "Labour category not found")
+    new_status = "inactive" if cat.get("status") == "active" else "active"
+    await db.labour_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Labour category status changed to {new_status}", "status": new_status}
+
 # ==================== Equipment Routes ====================
 
 @router.get("/equipment")
