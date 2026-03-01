@@ -104,6 +104,34 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_p
     await db.party_types.insert_one(doc)
     doc.pop("_id", None)
     await create_audit_log(cid, "party_types", doc["id"], "create", user["id"], user["name"], after_data={"code": code, "label": req.label})
+
+    # FIX C003: Auto-create associated bill_type for custom party type
+    bill_type_code = f"{code}_bill"
+    existing_bt = await db.bill_types.find_one({"company_id": cid, "code": bill_type_code}, {"_id": 0})
+    if not existing_bt:
+        now = datetime.now(timezone.utc).isoformat()
+        await db.bill_types.insert_one({
+            "id": str(uuid.uuid4()), "company_id": cid,
+            "code": bill_type_code, "label": f"{req.label} Bill",
+            "party_type_code": code, "sort_order": next_order + 100,
+            "is_system": False, "is_active": True,
+            "created_at": now, "updated_at": now,
+        })
+
+    # FIX C004: Register in payment_types applicable_party_types
+    payment_type_code = f"{code}_payment"
+    existing_pt = await db.payment_types.find_one({"company_id": cid, "code": payment_type_code}, {"_id": 0})
+    if not existing_pt:
+        now = datetime.now(timezone.utc).isoformat()
+        await db.payment_types.insert_one({
+            "id": str(uuid.uuid4()), "company_id": cid,
+            "code": payment_type_code, "name": f"{req.label} Payment",
+            "description": f"Payment for {req.label} party type",
+            "applicable_party_types": [code],
+            "is_system": False, "is_active": True,
+            "created_at": now, "updated_at": now,
+        })
+
     return {"message": "Party type created", "party_type": doc}
 
 
