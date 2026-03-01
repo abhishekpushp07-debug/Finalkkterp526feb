@@ -530,18 +530,17 @@ async def get_vehicles(
     search: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Get vehicles"""
+    """Get vehicles. FIX H022: DB-level search instead of in-memory."""
     query = {"company_id": user["company_id"], "status": "active"}
     if vehicle_type:
         query["vehicle_type"] = vehicle_type
     if owner_type:
         query["owner_type"] = owner_type
-    
-    vehicles = await db.vehicles.find(query, {"_id": 0}).to_list(500)
-    
+    # FIX H022: DB-level search
     if search:
-        search_upper = search.upper()
-        vehicles = [v for v in vehicles if search_upper in v["vehicle_no"].upper()]
+        escaped = re.escape(search)
+        query["vehicle_no"] = {"$regex": escaped, "$options": "i"}
+    vehicles = await db.vehicles.find(query, {"_id": 0}).to_list(500)
     
     # Enrich with owner name
     _v_pids = {v.get("owner_party_id") for v in vehicles if v.get("owner_party_id")}
@@ -556,6 +555,10 @@ async def get_vehicles(
 async def create_vehicle(request: VehicleRequest, user: dict = Depends(require_permission("master_item"))):
     """Create vehicle"""
     from feature_flags import flag_enabled
+    # FIX C023, C024: Validate vehicle_type and owner_type
+    from validators import validate_enum_field, VALID_VEHICLE_TYPES, VALID_OWNER_TYPES
+    validate_enum_field(request.vehicle_type, VALID_VEHICLE_TYPES, "vehicle_type")
+    validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
     # FIX A022: Validate owner_party_id if provided
     if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.owner_party_id:
         party = await db.parties.find_one({"id": request.owner_party_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
@@ -580,6 +583,9 @@ async def create_vehicle(request: VehicleRequest, user: dict = Depends(require_p
 @router.put("/vehicles/{vehicle_id}")
 async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = Depends(require_permission("master_item"))):
     """Update vehicle"""
+    from validators import validate_enum_field, VALID_VEHICLE_TYPES, VALID_OWNER_TYPES
+    validate_enum_field(request.vehicle_type, VALID_VEHICLE_TYPES, "vehicle_type")
+    validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
     result = await db.vehicles.update_one(
         {"id": vehicle_id, "company_id": user["company_id"]},
         {"$set": {
