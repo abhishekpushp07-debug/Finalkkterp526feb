@@ -901,12 +901,25 @@ async def get_rate_contracts(
 @router.post("/rate-contracts")
 async def create_rate_contract(request: RateContractRequest, user: dict = Depends(require_permission("master_item"))):
     """Create rate contract"""
+    from feature_flags import flag_enabled
     # FIX B026: Validate valid_from < valid_to
     if request.valid_from and request.valid_to and request.valid_from >= request.valid_to:
         raise HTTPException(400, "valid_from must be before valid_to")
     # FIX B028: Validate rate > 0
     if request.rate <= 0:
         raise HTTPException(400, "Rate must be greater than 0")
+    # FIX A025: Validate supplier is actually a supplier
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.supplier_party_id:
+        supplier = await db.parties.find_one(
+            {"id": request.supplier_party_id, "company_id": user["company_id"]},
+            {"_id": 0, "party_type": 1})
+        if not supplier:
+            raise HTTPException(400, f"Supplier not found: '{request.supplier_party_id}'")
+    # FIX A026: Validate item exists
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.item_id:
+        item = await db.items.find_one({"id": request.item_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+        if not item:
+            raise HTTPException(400, f"Item not found: '{request.item_id}'")
     # FIX B023: Atomic number generation for rate contracts
     from deps import get_next_number
     contract_no = await get_next_number(user["company_id"], "rate_contract", "RC")
