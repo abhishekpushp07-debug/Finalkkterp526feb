@@ -428,6 +428,14 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             expected_amount = round(line.quantity * line.rate, 2)
             if abs(line.amount - expected_amount) > 0.50:
                 raise HTTPException(400, f"Line item {idx+1}: amount ({line.amount}) != qty*rate ({expected_amount})")
+    # FIX C009: Soft-check bill line item references against items master
+    bill_line_warnings = []
+    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.line_items:
+        for idx, line in enumerate(request.line_items):
+            if hasattr(line, 'item_id') and line.item_id:
+                item_exists = await db.items.find_one({"id": line.item_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
+                if not item_exists:
+                    bill_line_warnings.append(f"Line {idx+1}: item_id '{line.item_id}' not found in items master")
     # FIX E010-E015: Prevent negative values on financial fields
     if request.discount_amount < 0: raise HTTPException(400, "discount_amount cannot be negative")
     if request.transport_charge < 0: raise HTTPException(400, "transport_charge cannot be negative")
