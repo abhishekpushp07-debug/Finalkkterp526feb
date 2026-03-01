@@ -72,6 +72,8 @@ const PaymentFormPage = () => {
     finally { setLoadingData(false); }
   };
 
+  // FIX D020: Use dynamic payment type to party type mapping from hook
+  const { getPartyType: hookGetPartyType } = usePaymentTypes();
   const handleTypeChange = (type) => {
     if (type === '__new__') {
       setNewTypeDialogOpen(true);
@@ -79,7 +81,7 @@ const PaymentFormPage = () => {
     }
     const pt = paymentTypes.find(p => p.code === type);
     const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff' };
-    let targetPartyType = partyTypeMap[type] || (pt?.applicable_party_types?.[0]) || 'supplier';
+    let targetPartyType = partyTypeMap[type] || hookGetPartyType(type) || (pt?.applicable_party_types?.[0]) || 'supplier';
     setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '' });
   };
 
