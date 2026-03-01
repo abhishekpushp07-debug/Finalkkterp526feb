@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
+import { usePartyTypes } from '../hooks/useMasterTypes';
 import { 
   BarChart3, TrendingUp, TrendingDown, DollarSign, FileText, 
   CreditCard, Wallet, Landmark, CheckCircle, AlertCircle,
