@@ -117,7 +117,7 @@
 
 | module_slug | 300Q Created | PASS | FAIL | UNKNOWN | Completion | Approved |
 |-------------|-------------|------|------|---------|------------|----------|
-| `core_masters` | **300/300** | **137** | **160** | **0** | **100%** | 60 FAILs FIXED — 160 remaining (mostly P2 validations + frontend) |
+| `core_masters` | **300/300** | **142** | **155** | **0** | **100%** | 65 FAILs FIXED — 155 remaining (P2 validations + frontend refactors) |
 | `bills` | 0/300 | - | - | - | 0% | NO |
 | `payments` | 0/300 | - | - | - | 0% | NO |
 | `ledger` | 0/300 | - | - | - | 0% | NO |
