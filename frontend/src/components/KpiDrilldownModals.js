@@ -279,12 +279,20 @@ export const SupplierAggModal = ({ onClose, period }) => {
               <span style={{fontSize:16}}>🏭</span>
               <div>
                 <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Supplier Aggregate Report</p>
-                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #33 · {data?.period?.from} → {data?.period?.to} · {filtered.length} supplier{filtered.length!==1?'s':''}</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #33 · {filtered.length} supplier{filtered.length!==1?'s':''}</p>
               </div>
             </div>
-            <button onClick={onClose} data-testid="modal-close-btn" style={{width:28,height:28,borderRadius:8,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-              <X style={{width:14,height:14,color:'#fff'}}/>
+            <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <X style={{width:13,height:13,color:'#fff'}}/>
             </button>
+          </div>
+
+          {/* Date range row */}
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
+            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
+            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
           </div>
 
           {/* Search + Dropdowns row */}
