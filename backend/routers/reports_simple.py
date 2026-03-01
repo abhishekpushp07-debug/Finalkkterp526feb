@@ -2337,6 +2337,9 @@ async def partb_drilldown(
     rows = []
     meta = {"field": field, "site_name": site_name, "period": {"from": df, "to": dt}}
 
+    # FIX C001: Dynamic payable types
+    _payable_types = await get_payable_party_types(cid)
+
     if field == "bill_value":
         # ── SUPPLIER AGGREGATE VIEW ──────────────────────────────────────
         # Group by supplier: show total bill value per supplier + bill count + sites covered
