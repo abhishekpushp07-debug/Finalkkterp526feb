@@ -104,6 +104,7 @@ const SimpleReportsPage = () => {
     api.get('/api/items', { params: { limit: 200 } }).then(r => setItems(r.data?.data || r.data?.items || [])).catch(() => {});
     api.get('/api/bank-accounts').then(r => setBanks(r.data?.accounts || [])).catch(() => {});
     api.get('/api/payment-types').then(r => setPaymentTypes(r.data?.payment_types || [])).catch(() => {});
+    partyTypeAPI.list().then(r => setDynPartyTypes(r.data?.party_types || [])).catch(() => {});
   }, []);
 
   const loadReport = useCallback(async (rpt) => {
