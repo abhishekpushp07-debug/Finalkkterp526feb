@@ -695,7 +695,16 @@ const CompanyInsightsShell = ({ onClose }) => {
               kpis={groupKpis}
               isSummary={SUMMARY_GROUPS.has(groupName)}
               loading={loading}
-              onCardClick={kpi => setSelectedKpi(kpi)}
+              onCardClick={kpi => {
+                const dt = kpi.drilldown_type;
+                if (dt === 'supplier_aggregate' || dt === 'party_individual_aggregate' ||
+                    dt === 'concurrent_suppliers' || dt === 'concurrent_parties' ||
+                    dt === 'loan_aggregate' || dt === 'expense_aggregate') {
+                  setSpecialModal({ type: dt, kpi });
+                } else {
+                  setSelectedKpi(kpi);
+                }
+              }}
               tabOffset={TAB_METAL_OFFSET[activeTab] || 0}
             />
           );
