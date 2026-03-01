@@ -68,7 +68,7 @@ async def list_party_types(user: dict = Depends(get_current_user)):
 
 
 @router.post("")
-async def create_party_type(req: PartyTypeCreate, user: dict = Depends(get_current_user)):
+async def create_party_type(req: PartyTypeCreate, user: dict = Depends(require_permission("master_party"))):
     cid = user["company_id"]
     await ensure_defaults(cid)
 
@@ -108,7 +108,7 @@ async def create_party_type(req: PartyTypeCreate, user: dict = Depends(get_curre
 
 
 @router.put("/{type_id}")
-async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Depends(get_current_user)):
+async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Depends(require_permission("master_party"))):
     cid = user["company_id"]
     existing = await db.party_types.find_one({"company_id": cid, "id": type_id}, {"_id": 0})
     if not existing:
