@@ -441,7 +441,27 @@ export const SupplierAggModal = ({ onClose, period }) => {
                 );
               })()}
 
-              {/* Column header */}
+              {/* Export buttons */}
+              <ExportBar
+                onPDF={() => {
+                  const rows = [];
+                  filtered.forEach(sup => {
+                    sup.rows.forEach(r => rows.push([sup.supplier_name, r.site_name, fmtPlain(r.bill_total), fmtPlain(r.pay_total), fmtPlain(r.status), r.remarks]));
+                    rows.push([sup.supplier_name + ' SUBTOTAL', '', fmtPlain(sup.subtotal.bill_total), fmtPlain(sup.subtotal.pay_total), fmtPlain(sup.subtotal.status), sup.subtotal.remarks]);
+                  });
+                  exportPDF(rows, ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'], 'supplier_aggregate', 'Supplier Aggregate Report');
+                }}
+                onExcel={() => {
+                  const rows = [];
+                  filtered.forEach(sup => {
+                    sup.rows.forEach(r => rows.push([sup.supplier_name, r.site_name, r.bill_total, r.pay_total, r.status, r.remarks]));
+                    rows.push([sup.supplier_name + ' SUBTOTAL', '', sup.subtotal.bill_total, sup.subtotal.pay_total, sup.subtotal.status, sup.subtotal.remarks]);
+                  });
+                  exportExcel(rows, ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'], 'supplier_aggregate');
+                }}
+              />
+
+              {/* Column header - #33 */}
               <div style={{position:'sticky',top:0,zIndex:10,background:'#0f766e',borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
                 {['#','Supplier / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
                   <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
