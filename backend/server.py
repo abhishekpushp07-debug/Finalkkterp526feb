@@ -264,9 +264,9 @@ class PartyRequest(BaseModel):
     bank_account_no: Optional[str] = None
     bank_ifsc: Optional[str] = None
     opening_balance: float = 0.0
-    opening_balance_type: str = "cr"
-    assigned_site_id: Optional[str] = None  # For staff: site where salary expense posts
-    security_deposit_amount: float = 0.0    # S-KPI2: persisted only when FF_PARTY_SECURITY_DEPOSIT_V1 ON
+    opening_balance_type: str = "cr"  # FIX A006: validated at API level
+    assigned_site_id: Optional[str] = None
+    security_deposit_amount: float = 0.0
 
 class ItemRequest(BaseModel):
     name: str
@@ -283,6 +283,7 @@ class BankAccountRequest(BaseModel):
     ifsc_code: str
     branch: Optional[str] = None
     opening_balance: float = 0.0
+    opening_balance_date: Optional[str] = None  # FIX A018: Expose opening_balance_date in API
 
 
 # ═══ SERVICE INFO (TASK 1/3: Identify running service) ═══
