@@ -29,6 +29,21 @@ async def list_payment_types(include_inactive: bool = False, user: dict = Depend
     if not include_inactive:
         query["$or"] = [{"is_active": True}, {"is_active": {"$exists": False}}]
     types = await db.payment_types.find(query, {"_id": 0}).to_list(200)
+    # FIX B030: Auto-seed defaults if no payment types exist
+    if not types:
+        defaults = [
+            {"code": "supplier_payment", "name": "Supplier Payment", "applicable_party_types": ["supplier"], "is_system": True},
+            {"code": "subcontractor_payment", "name": "Subcontractor Payment", "applicable_party_types": ["subcontractor"], "is_system": True},
+            {"code": "labour_payment", "name": "Labour Payment", "applicable_party_types": ["labour_contractor"], "is_system": True},
+            {"code": "staff_salary", "name": "Salary", "applicable_party_types": ["staff"], "is_system": True},
+            {"code": "staff_advance", "name": "Advance", "applicable_party_types": ["staff"], "is_system": True},
+            {"code": "interest_payment", "name": "Interest Payment", "applicable_party_types": ["lender"], "is_system": True},
+            {"code": "loan_repayment", "name": "Loan Repayment", "applicable_party_types": ["lender"], "is_system": True},
+        ]
+        for d in defaults:
+            d.update({"id": str(uuid.uuid4()), "company_id": user["company_id"], "is_active": True, "description": "", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()})
+        await db.payment_types.insert_many(defaults)
+        types = [{k: v for k, v in d.items() if k != "_id"} for d in defaults]
     return {"payment_types": types}
 
 
