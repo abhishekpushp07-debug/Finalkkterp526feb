@@ -67,7 +67,7 @@ const BILL_TYPES = [
   { value:'office_expense',    label:'Office Expense'    },
   { value:'site_transfer_bill',label:'Site Transfer Bill'},
 ];
-const PARTY_TYPES = [
+const PARTY_TYPES_DEFAULT = [
   { value:'supplier',           label:'Supplier'          },
   { value:'subcontractor',      label:'Subcontractor'     },
   { value:'labour_contractor',  label:'Labour Contractor' },
