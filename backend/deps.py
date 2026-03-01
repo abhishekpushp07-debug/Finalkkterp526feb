@@ -286,6 +286,41 @@ async def get_party_type_codes(company_id: str, category: str = None) -> list:
 
 
 
+# FIX C001/D008: Convenience wrappers for common party type queries
+PAYABLE_TYPES_DEFAULT = ["supplier", "subcontractor", "labour_contractor"]
+LABOUR_TYPES_DEFAULT = ["labour_contractor", "subcontractor"]
+
+async def get_payable_party_types(company_id: str) -> list:
+    """Get party types that generate payable bills (suppliers, contractors, etc.)."""
+    from feature_flags import flag_enabled
+    if flag_enabled("FF_DYNAMIC_PARTY_TYPES_V1"):
+        all_codes = await get_party_type_codes(company_id)
+        # Exclude staff, lender, bank, government from payable types by default
+        non_payable = {"staff", "lender", "bank", "government"}
+        return [c for c in all_codes if c not in non_payable]
+    return PAYABLE_TYPES_DEFAULT
+
+async def get_labour_party_types(company_id: str) -> list:
+    """Get party types for labour/subcontractor reports."""
+    from feature_flags import flag_enabled
+    if flag_enabled("FF_DYNAMIC_PARTY_TYPES_V1"):
+        all_codes = await get_party_type_codes(company_id)
+        return [c for c in all_codes if "labour" in c or "subcontract" in c or "contractor" in c]
+    return LABOUR_TYPES_DEFAULT
+
+async def get_bill_type_for_party(company_id: str, party_type: str) -> str:
+    """Get the bill type code for a given party type."""
+    bt = await db.bill_types.find_one(
+        {"company_id": company_id, "party_type_code": party_type, "is_active": True},
+        {"_id": 0, "code": 1}
+    )
+    if bt:
+        return bt["code"]
+    # Fallback convention
+    return f"{party_type}_bill"
+
+
+
 async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0, wp_stage_id: str = None):
     """Update inventory_stock materialized view. If wp_stage_id provided, stock is tracked per stage."""
     # Build query — use item_id if available, fallback to item_name
