@@ -586,6 +586,7 @@ const CompanyInsightsShell = ({ onClose }) => {
   const [kpis, setKpis] = useState([]);
   const [period, setPeriod] = useState(null);
   const [selectedKpi, setSelectedKpi] = useState(null);
+  const [specialModal, setSpecialModal] = useState(null); // { type, kpi }
 
   useEffect(() => {
     const token = localStorage.getItem('token');
