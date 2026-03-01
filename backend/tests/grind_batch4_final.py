@@ -6,7 +6,7 @@ sites=2, parties=20(15sup+5staff), audit=38, checked_bills=1
 """
 import requests, json, sys
 
-API = "https://erp-kpi-drilldown.preview.emergentagent.com"
+API = "https://party-filter-fix.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

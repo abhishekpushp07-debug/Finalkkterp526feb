@@ -17,7 +17,7 @@ import time
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://erp-kpi-drilldown.preview.emergentagent.com"
+    BASE_URL = "https://party-filter-fix.preview.emergentagent.com"
 
 # Test credentials
 COMPANY_CODE = "5524"

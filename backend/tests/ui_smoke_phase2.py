@@ -16,7 +16,7 @@ import asyncio, sys, os, json
 from datetime import datetime, timezone
 from playwright.async_api import async_playwright
 
-BASE_URL = os.getenv("REACT_APP_BACKEND_URL", "https://erp-kpi-drilldown.preview.emergentagent.com")
+BASE_URL = os.getenv("REACT_APP_BACKEND_URL", "https://party-filter-fix.preview.emergentagent.com")
 PHONE    = "7004186276"
 CODE     = "5524"
 RESULTS  = []
