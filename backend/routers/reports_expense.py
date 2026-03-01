@@ -195,7 +195,7 @@ async def top_expenses(
     for b in await db.bills.find(bq, {"_id": 0}).sort("grand_total", -1).limit(limit).to_list(limit):
         items.append({"ref": b.get("bill_no"), "date": b.get("bill_date"), "source": "Supplier Bill", "party": pm.get(b.get("party_id"), {}).get("name", ""), "site": sm.get(b.get("site_id"), ""), "amount": b.get("grand_total", b.get("total_amount", 0))})
     # Non-supplier payments
-    pq = {"company_id": cid, "payment_type": {"$ne": "supplier_payment"}}
+    pq = {"company_id": cid, "party_type": {"$nin": payable_types}}
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
@@ -235,7 +235,7 @@ async def expense_by_party(
         by_party[pid]["bills"] += b.get("grand_total", b.get("total_amount", 0))
         by_party[pid]["total"] += b.get("grand_total", b.get("total_amount", 0))
     # Non-supplier payments
-    pq = {"company_id": cid, "payment_type": {"$ne": "supplier_payment"}}
+    pq = {"company_id": cid, "party_type": {"$nin": payable_types}}
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
@@ -267,7 +267,7 @@ async def expense_checking(
         amt = b.get("grand_total", b.get("total_amount", 0))
         if b.get("checked_status") == "checked": checked_bills += amt
         else: unchecked_bills += amt
-    pq = {"company_id": cid, "payment_type": {"$ne": "supplier_payment"}}
+    pq = {"company_id": cid, "party_type": {"$nin": payable_types}}
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
@@ -301,7 +301,7 @@ async def expense_daily(
     for b in await db.bills.find(bq, {"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}).to_list(10000):
         d = (b.get("bill_date") or "")[:10]
         if d: daily[d]["supplier_bills"] += b.get("grand_total", b.get("total_amount", 0)); daily[d]["total"] += b.get("grand_total", b.get("total_amount", 0))
-    pq = {"company_id": cid, "payment_type": {"$ne": "supplier_payment"}}
+    pq = {"company_id": cid, "party_type": {"$nin": payable_types}}
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
