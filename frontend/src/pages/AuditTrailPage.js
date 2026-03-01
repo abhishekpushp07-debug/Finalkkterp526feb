@@ -110,7 +110,7 @@ const AuditTrailPage = () => {
           <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
             <div style={{ minWidth: 180 }}>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Entity Type</label>
-              <MultiSelectDropdown options={ENTITY_TYPES} selected={filters.entity_type ? [filters.entity_type] : []} onChange={v => setFilters({ ...filters, entity_type: v.length === 1 ? v[0] : '' })} placeholder="All Types" allLabel="All Types" data-testid="filter-entity-type" />
+              <MultiSelectDropdown options={entityTypes.length ? entityTypes : ENTITY_TYPES_FALLBACK} selected={filters.entity_type ? [filters.entity_type] : []} onChange={v => setFilters({ ...filters, entity_type: v.length === 1 ? v[0] : '' })} placeholder="All Types" allLabel="All Types" data-testid="filter-entity-type" />
             </div>
             <div style={{ minWidth: 200 }}>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Employee</label>
