@@ -17,6 +17,8 @@ DEFAULT_TYPES = [
     {"code": "labour_contractor", "label": "Labour Contractor", "icon": "UserCog", "sort_order": 3},
     {"code": "staff", "label": "Staff", "icon": "Users", "sort_order": 4},
     {"code": "lender", "label": "Lender", "icon": "Landmark", "sort_order": 5},
+    {"code": "bank", "label": "Bank", "icon": "Building", "sort_order": 6},
+    {"code": "government", "label": "Government", "icon": "Shield", "sort_order": 7},
 ]
 
 

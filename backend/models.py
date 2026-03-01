@@ -20,7 +20,13 @@ class UserStatus(str, Enum):
     REJECTED = "rejected"
     SUSPENDED = "suspended"
 
+# DEPRECATED: PartyType, VoucherType, PaymentType Enums below are DEAD CODE.
+# Actual party/bill/payment types are stored in DB collections (party_types, payment_types).
+# These enums are NOT enforced at the API level. Kept temporarily for reference only.
+# FIX: A001, A002, A003 — To be removed after full migration to dynamic types.
+
 class PartyType(str, Enum):
+    """DEPRECATED — Use party_types collection instead."""
     STAFF = "staff"
     SUBCONTRACTOR = "subcontractor"
     LABOUR_CONTRACTOR = "labour_contractor"
@@ -43,6 +49,7 @@ class CheckedStatus(str, Enum):
     REJECTED = "rejected"
 
 class VoucherType(str, Enum):
+    """DEPRECATED — Use bill_types collection instead (to be created)."""
     SUPPLIER_BILL = "supplier_bill"
     SUBCONTRACTOR_BILL = "subcontractor_bill"
     LABOUR_BILL = "labour_bill"
@@ -51,6 +58,7 @@ class VoucherType(str, Enum):
     OFFICE_EXPENSE = "office_expense"
 
 class PaymentType(str, Enum):
+    """DEPRECATED — Use payment_types collection instead."""
     SUPPLIER_PAYMENT = "supplier_payment"
     SUBCONTRACTOR_PAYMENT = "subcontractor_payment"
     LABOUR_PAYMENT = "labour_payment"

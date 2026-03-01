@@ -390,7 +390,7 @@ async def get_parties(
     filters = {"company_id": user["company_id"]}
     if party_type: filters["party_type"] = party_type
     if status: filters["status"] = status
-    if search: filters["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+    if search: filters["name_lower"] = {"$regex": re.escape(search.lower().strip()), "$options": "i"}
 
     fh = make_filters_hash(filters)
     query = {**filters}
@@ -488,7 +488,7 @@ async def get_items(
 
     filters = {"company_id": user["company_id"]}
     if category: filters["category"] = category
-    if search: filters["name_lower"] = {"$regex": search.lower().strip(), "$options": "i"}
+    if search: filters["name_lower"] = {"$regex": re.escape(search.lower().strip()), "$options": "i"}
 
     fh = make_filters_hash(filters)
     query = {**filters}
