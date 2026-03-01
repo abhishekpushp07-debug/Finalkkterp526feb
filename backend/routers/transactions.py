@@ -493,6 +493,15 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
 
 @router.post("/payments")
 async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
+    # FIX E012: Validate payment amount > 0
+    if request.amount <= 0:
+        raise HTTPException(400, "Payment amount must be greater than 0")
+    # FIX D003, D054: Validate payment_type and party against masters (flag-gated)
+    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
+        pt_valid = await db.payment_types.find_one(
+            {"company_id": user["company_id"], "code": request.payment_type, "is_active": True}, {"_id": 0, "id": 1})
+        if not pt_valid:
+            raise HTTPException(400, f"Invalid payment_type: '{request.payment_type}'")
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
