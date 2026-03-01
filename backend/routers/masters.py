@@ -336,6 +336,14 @@ async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict =
         "created_by": user["id"],
         "created_at": datetime.now(timezone.utc).isoformat()
     }
+    # FIX E045: Auto-set primary if no primary exists for this item
+    if not request.is_primary:
+        existing_primary = await db.item_unit_mappings.find_one(
+            {"company_id": user["company_id"], "item_id": request.item_id, "is_primary": True, "status": "active"},
+            {"_id": 0, "id": 1}
+        )
+        if not existing_primary:
+            mapping["is_primary"] = True
     await db.item_unit_mappings.insert_one(mapping)
     return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
 
