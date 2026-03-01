@@ -24,9 +24,10 @@ class PaymentTypeRequest(BaseModel):
 @router.get("")
 async def list_payment_types(include_inactive: bool = False, user: dict = Depends(get_current_user)):
     # FIX B010, B027: Filter inactive payment types by default
+    # Backward compatible: treat missing is_active as True
     query = {"company_id": user["company_id"]}
     if not include_inactive:
-        query["is_active"] = True
+        query["$or"] = [{"is_active": True}, {"is_active": {"$exists": False}}]
     types = await db.payment_types.find(query, {"_id": 0}).to_list(200)
     return {"payment_types": types}
 
