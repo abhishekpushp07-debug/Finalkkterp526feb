@@ -356,7 +356,7 @@ export const formatDate = (dateStr) => {
 };
 
 export default {
-  authAPI, userAPI, designationAPI, projectAPI, siteAPI, partyAPI, partyTypeAPI, itemAPI, bankAPI,
+  authAPI, userAPI, designationAPI, projectAPI, siteAPI, partyAPI, partyTypeAPI, billTypeAPI, itemAPI, bankAPI,
   challanAPI, billAPI, paymentAPI, expenseAPI, receiptAPI, checkingAPI,
   loanAPI, advanceAPI, auditAPI, dashboardAPI, uploadAPI, ledgerAPI, reportsAPI, attachmentAPI,
   mastersAPI, inventoryAPI
