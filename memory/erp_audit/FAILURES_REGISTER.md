@@ -4,7 +4,7 @@
 
 ---
 
-## MODULE: CORE MASTERS (137 FAILs total — Top 20 Critical)
+## MODULE: CORE MASTERS (220 FAILs total — Top 20 Critical)
 
 ### FAIL-001 | core_masters | CM-B001 | P0 | masters.py uses SEPARATE DB connection
 - Root Cause: `masters.py:19-22` creates its own `AsyncIOMotorClient` with different default `db_name` (`construction_erp` vs `site_pe_db`). Also duplicates `get_current_user` without auth cache.
@@ -136,4 +136,4 @@
 
 ---
 
-**Register Status:** POPULATED for core_masters module. Top 15 critical failures documented with full fix specs.
+**Register Status:** POPULATED for core_masters module. 220 FAILs total. Top 15 critical failures documented with full fix specs. Remaining 205 FAILs have status/fix details in TESTBANK_300.md.
