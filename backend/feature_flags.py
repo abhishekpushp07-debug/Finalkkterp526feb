@@ -105,6 +105,16 @@ FLAG_REGISTRY: dict = {
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 
+    # ── Core Masters Audit Flags (Mar 2026) ────────────────────────────────
+    "FF_SERVER_VALIDATE_GRAND_TOTAL_V1":    ("DISABLED", "E001: Server-side bill grand_total recalculation + tolerance check. Rollback=disable flag.", "2026-03-01"),
+    "FF_BILL_TYPES_MASTER_V1":              ("DISABLED", "A015: bill_types collection + CRUD API + auto-seed. Rollback=disable flag.", "2026-03-01"),
+    "FF_VALIDATE_PARTY_TYPE_V1":            ("DISABLED", "A007: Validate party_type against party_types collection on create/update. Rollback=disable flag.", "2026-03-01"),
+    "FF_DYNAMIC_PARTY_TYPES_V1":            ("DISABLED", "C001: get_party_type_codes() helper replaces hardcoded type arrays. Rollback=disable flag.", "2026-03-01"),
+    "FF_VALIDATE_TXN_TYPES_V1":             ("DISABLED", "D001: Validate party_type/bill_type/payment_type on transaction create. Rollback=disable flag.", "2026-03-01"),
+    "FF_COMPLETE_LEDGER_V1":                ("DISABLED", "D016: Ledger includes salary/loans/advances entries. Rollback=disable flag.", "2026-03-01"),
+    "FF_MASTERS_SHARED_DB_V1":              ("ENABLED",  "B001: masters.py now uses shared deps.py DB + cached auth. Rollback=restore local client.", "2026-03-01"),
+    "FF_MASTERS_INDEXES_V1":                ("ENABLED",  "H001: Compound indexes on all master collections. Rollback=dropIndex.", "2026-03-01"),
+
     # ── Performance V2 flags (Feb 2026) — MASTER PROMPT Stage Gates ──
     "perf_v2_shell":               ("ENABLED",  "Stage 1: route-level lazy loading + skeleton shells", "2026-02-26"),
     "perf_v2_virtualize_tables":   ("ENABLED", "Stage 2: virtualized table/list rendering", "2026-02-26"),
