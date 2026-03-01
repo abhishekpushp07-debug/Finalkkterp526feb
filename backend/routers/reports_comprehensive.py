@@ -1393,7 +1393,9 @@ async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: 
     """Report 37: Supplier Analysis"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    suppliers = await db.parties.find({"company_id": cid, "party_type": "supplier"}, {"_id": 0}).to_list(1000)
+    # FIX C001: Dynamic party type lookup
+    _payable_types = await get_payable_party_types(cid)
+    suppliers = await db.parties.find({"company_id": cid, "party_type": {"$in": _payable_types}}, {"_id": 0}).to_list(1000)
     bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(10000)
     payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(10000)
 
