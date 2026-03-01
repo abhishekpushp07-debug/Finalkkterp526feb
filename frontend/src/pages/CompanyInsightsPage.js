@@ -211,16 +211,23 @@ const CARD_METAL = {
 // ══════════════════════════════════════════════════════════════════════════════
 
 // Tab 1: Revenue & Cost (groups: Revenue, Bills, Payments, Cost)
+// Tab 1: Revenue & Cost (groups: Revenue, Current Reports, Payments, Cost)
 // Tab 2: Profit & Dues (groups: Profit, Dues, Salary, Analysis)
-// Tab 3: Finance & Reports (groups: Finance, Income, Materials, Suppliers, Parties, Expense)
+// Tab 3: Finance & Reports (groups: Finance, Income, Materials, Loans)
 const TAB_GROUPS = {
-  revenue_cost:    ['Revenue', 'Bills', 'Payments', 'Cost'],
+  revenue_cost:    ['Revenue', 'Current Reports', 'Payments', 'Cost'],
   profit_dues:     ['Profit', 'Dues', 'Salary', 'Analysis'],
-  finance_reports: ['Finance', 'Income', 'Materials', 'Suppliers', 'Parties', 'Loans', 'Expense'],
+  finance_reports: ['Finance', 'Income', 'Materials', 'Loans'],
 };
 
 // Summary groups (first group in each tab gets metallic cards)
 const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance']);
+
+// Metal offset per tab for different color cycles
+const TAB_METAL_OFFSET = { revenue_cost: 0, profit_dues: 2, finance_reports: 4 };
+
+// Abstract card accent palette — rainbow per KPI
+const ABS_ACCENTS = ['#10B981','#0EA5E9','#6366F1','#F59E0B','#EF4444','#8B5CF6','#14B8A6','#F43F5E','#D946EF','#F97316','#3B82F6','#059669','#EC4899','#64748B'];
 
 const formatValue = (value, type) => {
   if (value === null || value === undefined) return '--';
