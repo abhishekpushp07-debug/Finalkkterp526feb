@@ -219,15 +219,20 @@ export const SupplierAggModal = ({ onClose, period }) => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [drill, setDrill] = useState(null);
-  const [selSuppliers, setSelSuppliers] = useState([]); // multi-supplier filter
-  const [selSites, setSelSites] = useState([]);           // multi-site filter
+  const [selSuppliers, setSelSuppliers] = useState([]);
+  const [selSites, setSelSites] = useState([]);
+  const [dateFrom, setDateFrom] = useState(period?.from || '');
+  const [dateTo, setDateTo] = useState(period?.to || '');
 
-  useEffect(() => {
+  const fetchData = useCallback((from, to) => {
+    setLoading(true);
     const a = authAxios();
-    const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
+    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
     a.get(`/api/simple-reports/company/supplier-aggregate${params}`)
       .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
-  }, [period]);
+  }, []);
+
+  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
 
   // Derive unique sites from data
   const allSites = [];
