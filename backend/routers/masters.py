@@ -430,6 +430,16 @@ async def update_item_supplier_mapping(mapping_id: str, request: ItemSupplierMap
         raise HTTPException(status_code=404, detail="Mapping not found")
     return {"message": "Mapping updated"}
 
+# FIX F025: Item-supplier mapping deactivation
+@router.patch("/item-supplier-mappings/{mapping_id}/status")
+async def toggle_item_supplier_mapping_status(mapping_id: str, user: dict = Depends(require_permission("master_item"))):
+    mapping = await db.item_supplier_mappings.find_one({"id": mapping_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not mapping:
+        raise HTTPException(404, "Item-supplier mapping not found")
+    new_status = "inactive" if mapping.get("status") == "active" else "active"
+    await db.item_supplier_mappings.update_one({"id": mapping_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Mapping status changed to {new_status}", "status": new_status}
+
 # ==================== Site-Party Mapping Routes ====================
 
 @router.get("/site-party-mappings")
