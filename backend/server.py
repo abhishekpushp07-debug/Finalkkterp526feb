@@ -679,16 +679,32 @@ async def get_bank_accounts(page: int = 1, limit: int = 100, user: dict = Depend
 
 @api_router.post("/bank-accounts")
 async def create_bank_account(request: BankAccountRequest, user: dict = Depends(require_permission("master_bank"))):
-    account = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bank_name": request.bank_name, "account_name": request.account_name, "account_no": request.account_no, "ifsc_code": request.ifsc_code, "branch": request.branch, "opening_balance": request.opening_balance, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    from feature_flags import flag_enabled
+    # FIX A036, A037: Format validation for account_no and IFSC
+    if flag_enabled("FF_VALIDATE_FORMAT_V1"):
+        from validators import validate_account_no, validate_ifsc
+        validate_account_no(request.account_no)
+        validate_ifsc(request.ifsc_code)
+    account = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bank_name": request.bank_name, "account_name": request.account_name, "account_no": request.account_no, "ifsc_code": request.ifsc_code, "branch": request.branch, "opening_balance": request.opening_balance, "opening_balance_date": request.opening_balance_date, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.bank_accounts.insert_one(account)
+    # FIX I007: Audit trail for bank account creation
+    await create_audit_log(user["company_id"], "bank_account", account["id"], "create", user["id"], user["name"], after_data=account)
     return {"message": "Bank account created", "account": serialize_doc(account)}
 
 @api_router.put("/bank-accounts/{account_id}")
 async def update_bank_account(account_id: str, request: BankAccountRequest, user: dict = Depends(require_permission("master_bank"))):
-    result = await db.bank_accounts.update_one({"id": account_id, "company_id": user["company_id"]}, {"$set": {"bank_name": request.bank_name, "account_name": request.account_name, "account_no": request.account_no, "ifsc_code": request.ifsc_code, "branch": request.branch, "opening_balance": request.opening_balance, "updated_at": datetime.now(timezone.utc).isoformat()}})
-    if result.modified_count == 0: raise HTTPException(status_code=404, detail="Bank account not found")
+    before = await db.bank_accounts.find_one({"id": account_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(status_code=404, detail="Bank account not found")
+    from feature_flags import flag_enabled
+    # FIX A036, A037: Format validation
+    if flag_enabled("FF_VALIDATE_FORMAT_V1"):
+        from validators import validate_account_no, validate_ifsc
+        validate_account_no(request.account_no)
+        validate_ifsc(request.ifsc_code)
+    update_data = {"bank_name": request.bank_name, "account_name": request.account_name, "account_no": request.account_no, "ifsc_code": request.ifsc_code, "branch": request.branch, "opening_balance": request.opening_balance, "opening_balance_date": request.opening_balance_date, "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.bank_accounts.update_one({"id": account_id}, {"$set": update_data})
     # FIX I007: Audit trail for bank account updates
-    await create_audit_log(db, user, "bank_account", "update", account_id, {"bank_name": request.bank_name})
+    await create_audit_log(user["company_id"], "bank_account", account_id, "update", user["id"], user["name"], before, {**before, **update_data})
     return {"message": "Bank account updated"}
 
 # ═══ HEALTH CHECK ═══
