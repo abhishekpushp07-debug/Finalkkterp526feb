@@ -2041,7 +2041,7 @@ async def company_detailed_analysis(
 
     # KPI #34 — Supplier Aggregate Report
     sup_count = await db.parties.count_documents({"company_id": cid, "party_type": "supplier", "status": "active"})
-    kpis.append({"no": n, "group": "Suppliers", "label": f"Supplier Aggregate Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
+    kpis.append({"no": n, "group": "Suppliers", "label": f"Concurrent Supplier Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
         "details": detail("Site-wise Bills vs Payments per supplier — click to view full report",
             "Bills + Payments modules (party_type = supplier)", "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
             [{"site": r["site_name"], "value": r["total_bill_value"]} for r in sorted(site_rows, key=lambda x: -x["total_bill_value"])],
@@ -2063,7 +2063,7 @@ async def company_detailed_analysis(
             [{"title": "Party Types Included", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)] + [{"label": "Staff (Salary)", "value": sal_staff_count}]}])}); n += 1
 
     # KPI #36 — Concurrent Supplier
-    kpis.append({"no": n, "group": "Suppliers", "label": "Concurrent Supplier Report (Site-wise)", "value": 0, "type": "number", "drilldown_type": "concurrent_suppliers",
+    kpis.append({"no": n, "group": "Suppliers", "label": "Concurrent Site Report (Site-wise)", "value": 0, "type": "number", "drilldown_type": "concurrent_suppliers",
         "details": detail("Select sites → See all suppliers active on those sites with bill/payment/status",
             "Bills + Payments modules (supplier party type)", "Site-filter driven supplier view. Select one/multiple/all sites to see which suppliers worked there and their outstanding status.",
             [{"site": r["site_name"], "value": r["total_bill_value"]} for r in sorted(site_rows, key=lambda x: -x["total_bill_value"])],
