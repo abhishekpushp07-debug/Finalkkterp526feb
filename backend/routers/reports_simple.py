@@ -2956,14 +2956,17 @@ async def concurrent_suppliers(
     else:
         sel_ids = list(active_ids)
 
+    # FIX C001: Dynamic payable types
+    _payable_types = await get_payable_party_types(cid)
+
     sup_parties = await db.parties.find(
-        {"company_id": cid, "party_type": "supplier", "status": "active"},
+        {"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"},
         {"_id": 0, "id": 1, "name": 1}).to_list(2000)
     sup_name_map = {s["id"]: s["name"] for s in sup_parties}
 
     bills_pipe = [
         {"$match": {
-            "company_id": cid, "party_type": "supplier",
+            "company_id": cid, "party_type": {"$in": _payable_types},
             "bill_type": {"$ne": "site_transfer_bill"},
             "bill_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": sel_ids},
         }},
@@ -2974,7 +2977,7 @@ async def concurrent_suppliers(
 
     pay_pipe = [
         {"$match": {
-            "company_id": cid, "party_type": "supplier",
+            "company_id": cid, "party_type": {"$in": _payable_types},
             "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": sel_ids},
         }},
         {"$group": {"_id": {"sup": "$party_id", "site": "$site_id"},
