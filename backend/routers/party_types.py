@@ -168,6 +168,8 @@ async def update_party_type(type_id: str, req: PartyTypeUpdate, user: dict = Dep
         updates["is_active"] = req.is_active
 
     await db.party_types.update_one({"company_id": cid, "id": type_id}, {"$set": {k: v for k, v in updates.items() if not k.startswith("_")}})
+    # FIX I009: Audit trail for party_type updates
+    await create_audit_log(cid, "party_types", type_id, "update", user["id"], user["name"], existing, {**existing, **updates})
     warning = updates.get("_deactivation_warning")
     resp = {"message": "Party type updated"}
     if warning:
