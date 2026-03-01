@@ -552,7 +552,20 @@ async def create_item(request: ItemRequest, user: dict = Depends(require_permiss
 async def update_item(item_id: str, request: ItemRequest, user: dict = Depends(require_permission("master_item"))):
     result = await db.items.update_one({"id": item_id, "company_id": user["company_id"]}, {"$set": {"name": request.name, "name_lower": request.name.lower().strip(), "code": request.code, "unit": request.unit, "hsn_code": request.hsn_code, "category": request.category, "description": request.description, "updated_at": datetime.now(timezone.utc).isoformat()}})
     if result.modified_count == 0: raise HTTPException(status_code=404, detail="Item not found")
+    # FIX I008: Audit trail for item updates
+    await create_audit_log(db, user, "item", "update", item_id, {"name": request.name})
     return {"message": "Item updated"}
+
+# FIX F004: Item deactivation endpoint
+@api_router.patch("/items/{item_id}/status")
+async def toggle_item_status(item_id: str, user: dict = Depends(require_permission("master_item"))):
+    item = await db.items.find_one({"id": item_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    new_status = "inactive" if item.get("status") == "active" else "active"
+    await db.items.update_one({"id": item_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(db, user, "item", "status_change", item_id, {"old_status": item.get("status"), "new_status": new_status})
+    return {"message": f"Item status changed to {new_status}", "status": new_status}
 
 # ═══ BANK ACCOUNT ROUTES ═══
 
