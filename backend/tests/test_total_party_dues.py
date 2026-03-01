@@ -22,8 +22,8 @@ class TestTotalPartyDues:
             "phone": "9000000001"
         })
         assert login_res.status_code == 200, f"Login failed: {login_res.text}"
-        self.token = login_res.json().get("access_token")
-        assert self.token, "No access token in login response"
+        self.token = login_res.json().get("token")
+        assert self.token, "No token in login response"
         self.headers = {"Authorization": f"Bearer {self.token}"}
 
     def test_total_party_dues_endpoint_returns_200(self):
