@@ -319,10 +319,10 @@ const InsightCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
         borderTop: '1.5px solid rgba(255,255,255,0.9)',
         borderLeft: '1px solid rgba(255,255,255,0.7)',
         borderRight: '1px solid rgba(255,255,255,0.3)',
-        borderBottom: `3px solid rgba(${t.shadow},0.25)`,
+        borderBottom: `3px solid rgba(${kpiShadow},0.25)`,
         boxShadow: hov
-          ? `0 6px 12px rgba(${t.shadow},0.18), 0 18px 40px rgba(${t.shadow},0.24)`
-          : `0 2px 4px rgba(${t.shadow},0.10), 0 8px 20px rgba(${t.shadow},0.14), 0 1px 0 rgba(255,255,255,0.9) inset`,
+          ? `0 6px 12px rgba(${kpiShadow},0.18), 0 18px 40px rgba(${kpiShadow},0.24)`
+          : `0 2px 4px rgba(${kpiShadow},0.10), 0 8px 20px rgba(${kpiShadow},0.14), 0 1px 0 rgba(255,255,255,0.9) inset`,
         transform: hov ? 'translateY(-3px)' : 'none',
         transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
         padding: 16, position: 'relative', overflow: 'hidden', cursor: 'pointer',
