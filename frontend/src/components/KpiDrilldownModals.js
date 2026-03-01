@@ -837,7 +837,8 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
             <div style={{display:'flex',alignItems:'center',gap:8}}>
               <span style={{fontSize:16}}>🏗️</span>
               <div>
-                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Site Report</p> · Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''}</p>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Site Report</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #35 · Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''}</p>
               </div>
             </div>
             <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
