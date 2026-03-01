@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { paymentAPI, formatCurrency, formatDate } from '../services/api';
+import { usePaymentTypes } from '../hooks/useMasterTypes';
 import { Plus, Filter, CreditCard, Edit, ChevronLeft, ChevronRight, Download, Calendar, X } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
