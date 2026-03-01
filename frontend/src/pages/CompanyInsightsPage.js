@@ -206,7 +206,7 @@ const CARD_METAL = {
 const TAB_GROUPS = {
   revenue_cost:    ['Revenue', 'Bills', 'Payments', 'Cost'],
   profit_dues:     ['Profit', 'Dues', 'Salary', 'Analysis'],
-  finance_reports: ['Finance', 'Income', 'Materials', 'Suppliers', 'Parties', 'Expense'],
+  finance_reports: ['Finance', 'Income', 'Materials', 'Suppliers', 'Parties', 'Loans', 'Expense'],
 };
 
 // Summary groups (first group in each tab gets metallic cards)
