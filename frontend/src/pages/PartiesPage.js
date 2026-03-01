@@ -479,6 +479,25 @@ const PartiesPage = () => {
             </div>
           </form>
       </ReportModal>
+
+      {/* New Party Type Modal */}
+      <ReportModal open={showNewTypeDialog} onClose={() => setShowNewTypeDialog(false)} title="New Party Type" palette={PALETTE[1]} size="sm" testId="new-type-modal">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Type Code *</Label>
+            <Input value={newTypeForm.code} onChange={e => setNewTypeForm({ ...newTypeForm, code: e.target.value })} placeholder="e.g. electrician, transporter" data-testid="new-type-code" />
+            <p className="text-xs text-slate-400">Lowercase, no spaces (auto-converted)</p>
+          </div>
+          <div className="space-y-2">
+            <Label>Display Label *</Label>
+            <Input value={newTypeForm.label} onChange={e => setNewTypeForm({ ...newTypeForm, label: e.target.value })} placeholder="e.g. Electrician, Transporter" data-testid="new-type-label" />
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button variant="outline" onClick={() => setShowNewTypeDialog(false)}>Cancel</Button>
+            <Button onClick={handleCreateType} className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="save-type-btn">Create Type</Button>
+          </div>
+        </div>
+      </ReportModal>
       </div>
     </div>
   );
