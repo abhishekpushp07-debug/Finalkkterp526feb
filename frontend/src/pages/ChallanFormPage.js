@@ -19,9 +19,10 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
-import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartItemSelector, SmartPartySelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { partyTypeAPI } from '../services/api';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
 
