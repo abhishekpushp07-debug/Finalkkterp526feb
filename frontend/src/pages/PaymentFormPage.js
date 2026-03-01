@@ -41,7 +41,7 @@ const PaymentFormPage = () => {
   });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadInitialData(); if (isEdit) loadPayment(); }, []);
+  useEffect(() => { loadInitialData(); if (isEdit) loadPayment(); partyTypeAPI.list().then(r => setPayPartyTypes(r.data?.party_types || [])).catch(() => {}); }, []);
 
   const loadInitialData = async () => {
     try {
