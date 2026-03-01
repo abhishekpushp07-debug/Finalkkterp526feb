@@ -1390,3 +1390,335 @@ export const LoanAggregateModal = ({ kpi, onClose }) => {
     </div>
   );
 };
+
+
+// ═══ TOTAL PARTY DUES MODAL (KPI #24) ════════════════════════════════════════
+
+export const TotalDuesModal = ({ onClose, period }) => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [drill, setDrill] = useState(null);
+  const [expanded, setExpanded] = useState({});    // party_id => bool
+  const [expandedTypes, setExpandedTypes] = useState({}); // party_type => bool
+  const [selTypes, setSelTypes] = useState([]);
+  const [selSites, setSelSites] = useState([]);
+  const [dateFrom, setDateFrom] = useState(period?.from || '');
+  const [dateTo, setDateTo] = useState(period?.to || '');
+
+  const fetchData = useCallback((from, to) => {
+    setLoading(true);
+    const a = authAxios();
+    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
+    a.get(`/api/simple-reports/company/total-party-dues${params}`)
+      .then(r => { setData(r.data); setExpandedTypes(Object.fromEntries((r.data?.party_types || []).map(pt => [pt.party_type, true]))); })
+      .catch(() => setData(null)).finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
+
+  // Derive unique sites & types from data
+  const allSites = data?.sites || [];
+  const allTypes = (data?.party_types || []).map(pt => ({ id: pt.party_type, name: pt.party_type.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) }));
+
+  // Filter logic
+  const filtered = (data?.party_types || [])
+    .filter(pt => selTypes.length === 0 || selTypes.includes(pt.party_type))
+    .map(pt => {
+      const filteredInds = pt.individuals
+        .filter(ind => !search || ind.party_name.toLowerCase().includes(search.toLowerCase()))
+        .map(ind => {
+          if (selSites.length === 0) return ind;
+          const fr = ind.rows.filter(r => selSites.includes(r.site_id));
+          if (fr.length === 0 && ind.rows.length > 0) return null;
+          const sub = { bill_total: fr.reduce((a, r) => a + r.bill_total, 0), pay_total: fr.reduce((a, r) => a + r.pay_total, 0) };
+          sub.status = sub.pay_total - sub.bill_total;
+          sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
+          return { ...ind, rows: fr, subtotal: sub };
+        })
+        .filter(Boolean);
+      if (filteredInds.length === 0 && (search || selSites.length > 0)) return null;
+      const typeSub = {
+        bill_total: filteredInds.reduce((a, i) => a + i.subtotal.bill_total, 0),
+        pay_total: filteredInds.reduce((a, i) => a + i.subtotal.pay_total, 0),
+      };
+      typeSub.status = typeSub.pay_total - typeSub.bill_total;
+      typeSub.remarks = typeSub.status < 0 ? 'DUE' : typeSub.status > 0 ? 'ADVANCE' : 'SETTLED';
+      return { ...pt, individuals: filteredInds, subtotal: typeSub };
+    })
+    .filter(Boolean);
+
+  const [typeDropOpen, setTypeDropOpen] = useState(false);
+  const [siteDropOpen, setSiteDropOpen] = useState(false);
+  const [typeShowCount, setTypeShowCount] = useState(8);
+  const [siteShowCount, setSiteShowCount] = useState(4);
+
+  const toggleType = id => setSelTypes(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const toggleSite = id => setSelSites(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+
+  const RTag = ({ r }) => { const m = { DUE:['#fef2f2','#dc2626','#fecaca'], ADVANCE:['#f0fdf4','#059669','#bbf7d0'], SETTLED:['#f8fafc','#64748b','#e2e8f0'] }; const [bg,txt,bdr] = m[r]||m.SETTLED; return <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:bg,color:txt,border:`1px solid ${bdr}`,letterSpacing:'0.06em'}}>{r}</span>; };
+
+  const typeLabel = selTypes.length === 0 ? 'All Types' : `${selTypes.length} Type${selTypes.length>1?'s':''}`;
+  const siteLabel = selSites.length === 0 ? 'All Sites' : `${selSites.length} Site${selSites.length>1?'s':''}`;
+  const typeDisplayName = t => t.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const TYPE_COLORS = { supplier:'#dc2626', subcontractor:'#ea580c', staff:'#2563eb', 'staff (salary)':'#7c3aed', lender:'#0891b2', labour_contractor:'#d97706' };
+  const getTypeColor = t => TYPE_COLORS[t] || '#6366f1';
+
+  // Build export data
+  const buildExportData = () => {
+    const d = [];
+    d.push({ type: 'colheader', values: ['Party Type / Party', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'] });
+    filtered.forEach(pt => {
+      d.push({ type: 'supplier_header', values: [typeDisplayName(pt.party_type), `${pt.individuals.length} parties`, '', '', '', ''] });
+      pt.individuals.forEach(ind => {
+        if (ind.rows.length > 0) {
+          ind.rows.forEach(r => d.push({ type: 'row', values: [`  ${ind.party_name}`, r.site_name, fmtPlain(r.bill_total), fmtPlain(r.pay_total), fmtPlain(r.status), r.remarks] }));
+        }
+        d.push({ type: 'subtotal', values: [`${ind.party_name} Subtotal`, '', fmtPlain(ind.subtotal.bill_total), fmtPlain(ind.subtotal.pay_total), fmtPlain(ind.subtotal.status), ind.subtotal.remarks] });
+      });
+    });
+    const gt_b = filtered.reduce((a, pt) => a + pt.subtotal.bill_total, 0);
+    const gt_p = filtered.reduce((a, pt) => a + pt.subtotal.pay_total, 0);
+    const gt_s = gt_p - gt_b;
+    d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
+    return d;
+  };
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
+      <style>{slideUpStyle}</style>
+      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+        {/* ── HEADER ── */}
+        <div style={{background:'linear-gradient(135deg,#7c2d12,#c2410c)',padding:'14px 18px 12px',flexShrink:0}}>
+          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:16}}>📊</span>
+              <div>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Total Party Dues — All Types</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #24 · {filtered.reduce((a,pt)=>a+pt.individuals.length,0)} parties across {filtered.length} types</p>
+              </div>
+            </div>
+            <button onClick={onClose} data-testid="dues-modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+              <X style={{width:13,height:13,color:'#fff'}}/>
+            </button>
+          </div>
+
+          {/* Date range */}
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
+            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
+            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+          </div>
+
+          {/* Search + Dropdowns */}
+          <div style={{display:'flex',gap:6,marginBottom:6}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}} data-testid="dues-search"/>
+              {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
+            </div>
+
+            {/* Party Type dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setTypeDropOpen(!typeDropOpen);setSiteDropOpen(false);}} data-testid="dues-type-filter" style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selTypes.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {typeLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {typeDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:200,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelTypes([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selTypes.length===0?'#fff7ed':'#fff'}}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selTypes.length===0?'#c2410c':'#cbd5e1'}`,background:selTypes.length===0?'#c2410c':'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                      {selTypes.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                    </div>
+                    <span style={{fontSize:11,fontWeight:700,color:'#c2410c'}}>All Types</span>
+                  </div>
+                  {allTypes.slice(0,typeShowCount).map(t=>{
+                    const sel=selTypes.includes(t.id);
+                    return(
+                      <div key={t.id} onClick={()=>toggleType(t.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#fff7ed':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#fef3c7'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#fff7ed':'#fff'}>
+                        <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?'#c2410c':'#cbd5e1'}`,background:sel?'#c2410c':'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                          {sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                        </div>
+                        <span style={{fontSize:10,fontWeight:600,color:'#374151'}}>{t.name}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Site dropdown */}
+            <div style={{position:'relative'}}>
+              <button onClick={()=>{setSiteDropOpen(!siteDropOpen);setTypeDropOpen(false);setSiteShowCount(4);}} data-testid="dues-site-filter" style={{fontSize:10,fontWeight:700,padding:'6px 10px',borderRadius:8,border:'1px solid rgba(255,255,255,0.25)',background:selSites.length>0?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.10)',color:'#fff',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
+                {siteLabel} <span style={{fontSize:8}}>▾</span>
+              </button>
+              {siteDropOpen&&(
+                <div style={{position:'absolute',top:'100%',right:0,marginTop:4,background:'#fff',borderRadius:10,boxShadow:'0 8px 24px rgba(0,0,0,0.18)',border:'1px solid #e2e8f0',zIndex:20,minWidth:180,maxHeight:220,overflowY:'auto'}}>
+                  <div onClick={()=>setSelSites([])} style={{padding:'8px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,borderBottom:'1px solid #f1f5f9',background:selSites.length===0?'#fff7ed':'#fff'}}>
+                    <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${selSites.length===0?'#c2410c':'#cbd5e1'}`,background:selSites.length===0?'#c2410c':'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                      {selSites.length===0&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                    </div>
+                    <span style={{fontSize:11,fontWeight:700,color:'#c2410c'}}>All Sites</span>
+                  </div>
+                  {allSites.slice(0,siteShowCount).map(s=>{
+                    const sel=selSites.includes(s.id);
+                    return(
+                      <div key={s.id} onClick={()=>toggleSite(s.id)} style={{padding:'7px 12px',cursor:'pointer',display:'flex',alignItems:'center',gap:8,background:sel?'#fff7ed':'#fff'}} onMouseEnter={e=>e.currentTarget.style.background='#fef3c7'} onMouseLeave={e=>e.currentTarget.style.background=sel?'#fff7ed':'#fff'}>
+                        <div style={{width:14,height:14,borderRadius:3,border:`2px solid ${sel?'#c2410c':'#cbd5e1'}`,background:sel?'#c2410c':'#fff',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                          {sel&&<span style={{color:'#fff',fontSize:10,lineHeight:1}}>✓</span>}
+                        </div>
+                        <span style={{fontSize:10,fontWeight:600,color:'#374151'}}>{s.name}</span>
+                      </div>
+                    );
+                  })}
+                  {allSites.length > siteShowCount && (
+                    <div onClick={()=>setSiteShowCount(c=>c+4)} style={{padding:'7px 12px',cursor:'pointer',textAlign:'center',borderTop:'1px solid #f1f5f9'}}>
+                      <span style={{fontSize:10,fontWeight:700,color:'#c2410c'}}>Load More ({allSites.length - siteShowCount} remaining)</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+          <div style={{width:32,height:3,borderRadius:2,background:'rgba(255,255,255,0.2)',margin:'4px auto 0'}}/>
+        </div>
+
+        {/* ── SCROLLABLE BODY ── */}
+        <div style={{flex:1,overflowY:'auto'}}>
+          {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:'#c2410c',animation:'spin 1s linear infinite'}}/></div>}
+          {!loading&&data&&(
+            <div style={{padding:'10px 14px'}}>
+              {/* Grand Total */}
+              {(()=>{
+                const gt_bill = filtered.reduce((a,pt) => a + pt.subtotal.bill_total, 0);
+                const gt_pay = filtered.reduce((a,pt) => a + pt.subtotal.pay_total, 0);
+                const gt_status = gt_pay - gt_bill;
+                const gt_remarks = gt_status < 0 ? 'DUE' : gt_status > 0 ? 'ADVANCE' : 'SETTLED';
+                return (
+                <div data-testid="dues-grand-total" style={{borderRadius:12,overflow:'hidden',border:'2px solid #c2410c',marginBottom:12}}>
+                  <div style={{background:'#c2410c',padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total — All Party Types</p></div>
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#fff7ed'}}>
+                    <p style={{fontSize:10,fontWeight:800,color:'#c2410c',margin:0}}>{filtered.length} Types · {filtered.reduce((a,pt)=>a+pt.individuals.length,0)} Parties</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(gt_bill)}</p>
+                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(gt_pay)}</p>
+                    <p style={{fontSize:12,fontWeight:900,color:gt_status<0?'#dc2626':gt_status>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(gt_status)}</p>
+                    <div style={{textAlign:'center'}}><RTag r={gt_remarks}/></div>
+                  </div>
+                </div>
+                );
+              })()}
+
+              <ExportBar
+                onPDF={() => exportPDF(buildExportData(), 'total_party_dues', 'Total Party Dues Report', `${dateFrom} to ${dateTo}`)}
+                onExcel={() => exportExcel(buildExportData(), 'total_party_dues')}
+              />
+
+              {/* Column header */}
+              <div style={{position:'sticky',top:0,zIndex:10,background:'#7c2d12',borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
+                {['#','Party Type / Party / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
+                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
+                ))}
+              </div>
+
+              {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No data found</p>}
+
+              {filtered.map(pt=>{
+                const typeColor = getTypeColor(pt.party_type);
+                const isTypeOpen = expandedTypes[pt.party_type] !== false;
+                return (
+                <div key={pt.party_type} style={{marginBottom:12}}>
+                  {/* Party Type Header */}
+                  <div style={{background:`linear-gradient(90deg,${typeColor}10,${typeColor}08)`,border:`2px solid ${typeColor}40`,borderRadius:10,padding:'8px 12px',display:'flex',alignItems:'center',gap:8,cursor:'pointer'}} onClick={()=>setExpandedTypes(p=>({...p,[pt.party_type]:!isTypeOpen}))}>
+                    <div style={{width:26,height:26,borderRadius:8,background:typeColor,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:900,color:'#fff',flexShrink:0}}>{typeDisplayName(pt.party_type).charAt(0)}</div>
+                    <div style={{flex:1}}>
+                      <p style={{fontSize:12,fontWeight:900,color:typeColor,margin:0}}>{typeDisplayName(pt.party_type)}</p>
+                      <p style={{fontSize:9,color:'#64748b',margin:'1px 0 0'}}>{pt.individuals.length} parties</p>
+                    </div>
+                    <div style={{display:'flex',alignItems:'center',gap:10}}>
+                      <div style={{textAlign:'right'}}>
+                        <p style={{fontSize:10,fontWeight:800,color:'#7c3aed',margin:0}}>{fmt(pt.subtotal.bill_total)}</p>
+                        <p style={{fontSize:8,color:'#94a3b8',margin:0}}>Billed</p>
+                      </div>
+                      <div style={{textAlign:'right'}}>
+                        <p style={{fontSize:10,fontWeight:800,color:'#0891b2',margin:0}}>{fmt(pt.subtotal.pay_total)}</p>
+                        <p style={{fontSize:8,color:'#94a3b8',margin:0}}>Paid</p>
+                      </div>
+                      <div style={{textAlign:'right'}}>
+                        <p style={{fontSize:10,fontWeight:800,color:pt.subtotal.status<0?'#dc2626':'#059669',margin:0}}>{fmt(pt.subtotal.status)}</p>
+                        <p style={{fontSize:8,color:'#94a3b8',margin:0}}>Net</p>
+                      </div>
+                      <RTag r={pt.subtotal.remarks}/>
+                      <span style={{fontSize:10,color:typeColor,fontWeight:700}}>{isTypeOpen ? '▲' : '▼'}</span>
+                    </div>
+                  </div>
+
+                  {/* Individual parties inside this type */}
+                  {isTypeOpen && pt.individuals.map(ind => {
+                    const isIndOpen = expanded[ind.party_id] === true;
+                    return (
+                    <div key={ind.party_id} style={{marginLeft:14,marginTop:4}}>
+                      {/* Individual header + subtotal */}
+                      <div style={{background:'linear-gradient(90deg,#fafafa,#f8fafc)',border:'1px solid #e2e8f0',borderRadius:isIndOpen?'8px 8px 0 0':'8px',padding:'6px 10px',display:'flex',alignItems:'center',gap:6}}>
+                        <div style={{width:20,height:20,borderRadius:5,background:`${typeColor}22`,border:`1px solid ${typeColor}44`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:9,fontWeight:800,color:typeColor,flexShrink:0}}>{ind.party_name.charAt(0).toUpperCase()}</div>
+                        <p style={{fontSize:10,fontWeight:700,color:'#374151',margin:0,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ind.party_name}</p>
+                        <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',width:80,textAlign:'right'}}>{fmt(ind.subtotal.bill_total)}</div>
+                        <div style={{fontSize:10,fontWeight:800,color:'#0891b2',width:80,textAlign:'right'}}>{fmt(ind.subtotal.pay_total)}</div>
+                        <div style={{fontSize:10,fontWeight:800,color:ind.subtotal.status<0?'#dc2626':ind.subtotal.status>0?'#059669':'#94a3b8',width:80,textAlign:'right'}}>{fmt(ind.subtotal.status)}</div>
+                        <RTag r={ind.subtotal.remarks}/>
+                        {ind.rows.length > 0 && (
+                          <button onClick={()=>setExpanded(p=>({...p,[ind.party_id]:!isIndOpen}))} style={{fontSize:8,fontWeight:700,padding:'2px 8px',borderRadius:10,border:`1px solid ${typeColor}`,background:isIndOpen?typeColor:'transparent',color:isIndOpen?'#fff':typeColor,cursor:'pointer'}}>
+                            {isIndOpen ? '▲' : `▼ ${ind.rows.length}`}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Site rows */}
+                      {isIndOpen && ind.rows.length > 0 && (
+                        <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden',marginLeft:10}}>
+                          {ind.rows.map((row,ri)=>(
+                            <div key={`${row.site_id}-${ri}`} onClick={()=>setDrill({partyName:ind.party_name,partyType:pt.party_type,...row})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'6px 8px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<ind.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#fff7ed'} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
+                              <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{row.sn||ri+1}</div>
+                              <div style={{padding:'0 4px'}}><p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p></div>
+                              <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(row.bill_total)}</div>
+                              <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(row.pay_total)}</div>
+                              <div style={{fontSize:10,fontWeight:800,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(row.status)}</div>
+                              <div style={{padding:'0 4px'}}><RTag r={row.remarks}/></div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    );
+                  })}
+                </div>
+                );
+              })}
+              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · All Party Types · Dynamic from Party Master</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {drill&&(
+        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
+          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
+            <div style={{padding:'12px 16px 10px',background:'linear-gradient(135deg,#fff7ed,#fed7aa)',borderBottom:'1px solid #fdba74',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+              <div><p style={{fontSize:11,fontWeight:800,color:'#c2410c',margin:'0 0 2px'}}>{drill.partyName}</p><p style={{fontSize:9,color:'#64748b',margin:0}}>{drill.site_name} · {typeDisplayName(drill.partyType)}</p></div>
+              <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:6,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
+            </div>
+            <div style={{overflowY:'auto',padding:14}}>
+              {[{l:'Party',v:drill.partyName,c:'#c2410c'},{l:'Type',v:typeDisplayName(drill.partyType),c:'#475569'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
+                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
+                  <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
+                </div>
+              ))}
+              <div style={{padding:'8px 10px',borderRadius:8,background:'#fff7ed',border:'1px solid #fed7aa',marginTop:4}}>
+                <p style={{fontSize:9,color:'#c2410c',fontWeight:700,margin:'0 0 3px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
+                <p style={{fontFamily:'monospace',fontSize:10,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
