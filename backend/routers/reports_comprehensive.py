@@ -1,40 +1,20 @@
 """
 Comprehensive Reports Router - 60 Reports across 5 Sections
 Each report queries real data from MongoDB collections.
+FIX: B003 — Uses shared deps.py DB connection + cached auth
 """
 from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import StreamingResponse
 from typing import Optional
 from datetime import datetime, timezone, timedelta
-from motor.motor_asyncio import AsyncIOMotorClient
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from collections import defaultdict
-import os, io
+import io
 
+from deps import db, get_current_user
 from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
-
-mongo_url = os.environ.get('MONGO_URL')
-db_name = os.environ.get('DB_NAME')
-client = AsyncIOMotorClient(mongo_url)
-db = client[db_name]
-
-security = HTTPBearer(auto_error=False)
-
-
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
-    if not credentials:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-    from auth import decode_access_token
-    payload = decode_access_token(credentials.credentials)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-    user = await db.users.find_one({"id": payload.get("user_id")}, {"_id": 0})
-    if not user or user.get("status") != "approved":
-        raise HTTPException(status_code=401, detail="User not found or not approved")
-    return user
 
 
 def parse_date(date_str: str):
