@@ -76,6 +76,12 @@ export const partyAPI = {
   updateParty: (id, data) => api.put(`${API}/parties/${id}`, data),
 };
 
+export const partyTypeAPI = {
+  list: () => api.get(`${API_BASE}/api/party-types`),
+  create: (data) => api.post(`${API_BASE}/api/party-types`, data),
+  update: (id, data) => api.put(`${API_BASE}/api/party-types/${id}`, data),
+};
+
 // Item API
 export const itemAPI = {
   getItems: (category, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/items`, { params: { category, search, limit, cursor, sort_by, sort_dir } }),
