@@ -93,7 +93,11 @@ const BillFormPage = () => {
     finally { setLoadingData(false); }
   };
 
+  // FIX D019: Use dynamic bill types from hook
+  const { billTypes: dynBillTypes } = useBillTypes();
   const getPartyTypeForBillType = (billType) => {
+    const dynMatch = dynBillTypes.find(bt => bt.code === billType);
+    if (dynMatch && dynMatch.party_type) return dynMatch.party_type;
     const map = { 
       supplier_bill: 'supplier', 
       subcontractor_bill: 'subcontractor', 
