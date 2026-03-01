@@ -236,6 +236,9 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     grand_total = request.grand_total if request.grand_total is not None and request.grand_total > 0 else total_amount
     challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": grand_total, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.challans.insert_one(challan)
+    resp = {"message": "Challan created", "id": challan["id"], "challan_no": challan_no}
+    if line_warnings:
+        resp["warnings"] = line_warnings
     # Update inventory: Challan = material received at site → increase stock
     for line in request.line_items:
         if line.item_name and line.quantity > 0:
