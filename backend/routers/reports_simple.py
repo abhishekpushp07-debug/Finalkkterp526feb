@@ -3319,8 +3319,11 @@ async def total_party_dues(
         if sel_sites:
             active_ids = [sid for sid in active_ids if sid in sel_sites]
 
-    # Get all party types from DB
-    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active"})
+    # Get all party types from party_types master collection
+    from routers.party_types import ensure_defaults
+    await ensure_defaults(cid)
+    pt_docs = await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)
+    all_pt = [p["code"] for p in pt_docs]
     if party_types:
         filter_pts = [pt.strip() for pt in party_types.split(",") if pt.strip()]
         all_pt = [pt for pt in all_pt if pt in filter_pts]
