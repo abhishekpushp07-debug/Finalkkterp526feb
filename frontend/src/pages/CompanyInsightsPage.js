@@ -385,135 +385,179 @@ const TABS = [
 ];
 
 // ══════════════════════════════════════════════════════════════════════════════
-// KPI DETAIL MODAL — Shows Part A details (formula, data_source, site_breakdown)
+// KPI DETAIL MODAL — Rich drilldown matching Company Report quality
 // ══════════════════════════════════════════════════════════════════════════════
 
-const sectionHeadingStyle = { fontSize: 9, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px' };
-const sectionBodyStyle = { fontSize: 13, color: '#475569', lineHeight: 1.55, margin: 0 };
+const fmtCurrency = (v) => {
+  if (v === null || v === undefined) return '--';
+  const n = Number(v);
+  const prefix = n < 0 ? '-' : '';
+  return `${prefix}₹${Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+};
+
+const ModalSection = ({ icon, title, accent, shadow, children }) => (
+  <div style={{ borderRadius: 14, overflow: 'hidden', border: `1px solid rgba(${shadow},0.14)`, marginBottom: 12 }}>
+    <div style={{ padding: '10px 16px', background: `rgba(${shadow},0.07)`, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <span style={{ fontSize: 14 }}>{icon}</span>
+      <p style={{ fontSize: 11, fontWeight: 800, color: accent, textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0 }}>{title}</p>
+    </div>
+    <div style={{ padding: '12px 16px', background: '#fff' }}>{children}</div>
+  </div>
+);
 
 const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
   if (!kpi) return null;
   const t = GROUP_THEMES[kpi.group] || DEFAULT_THEME;
-  const displayValue = formatValue(kpi.value, kpi.type);
-  const details = kpi.details || {};
-  const hasDrilldown = !!kpi.drilldown_type;
+  const d = kpi.details || {};
+  const isNeg = kpi.type === 'currency' && kpi.value < 0;
+  const valColor = isNeg ? '#dc2626' : t.accent;
+  const displayVal = kpi.type === 'currency' ? fmtCurrency(kpi.value)
+    : kpi.type === 'percent' ? `${Number(kpi.value).toFixed(1)}%`
+    : kpi.type === 'count' ? Number(kpi.value).toLocaleString('en-IN')
+    : String(kpi.value ?? '--');
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={v => { if (!v) onClose(); }}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay data-testid="kpi-modal-overlay" style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(15,23,42,0.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', animation: 'kpiModalFadeIn 0.18s ease-out' }} />
+        <DialogPrimitive.Overlay data-testid="kpi-modal-overlay" style={{
+          position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)',
+          backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
+        }} />
         <DialogPrimitive.Content data-testid="kpi-detail-modal" aria-describedby={undefined} style={{
-          position: 'fixed', left: '50%', top: '50%', zIndex: 101, transform: 'translate(-50%, -50%)',
-          width: 'min(480px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 48px)',
-          display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: 20,
-          boxShadow: `0 24px 80px rgba(${t.shadow},0.18), 0 8px 24px rgba(0,0,0,0.12)`,
-          border: `1px solid rgba(${t.shadow},0.12)`, animation: 'kpiModalSlideIn 0.22s cubic-bezier(.4,0,.2,1)', outline: 'none',
+          position: 'fixed', left: '50%', bottom: 0, zIndex: 10000,
+          transform: 'translateX(-50%)',
+          width: 'min(520px, 100vw)', maxHeight: '90vh',
+          background: '#f8fafc', borderRadius: '24px 24px 0 0',
+          overflow: 'hidden', display: 'flex', flexDirection: 'column',
+          boxShadow: '0 -8px 48px rgba(0,0,0,0.18)',
+          animation: 'kpiSlideUp 0.28s cubic-bezier(.4,0,.2,1)', outline: 'none',
         }}>
-          {/* HEADER */}
-          <div data-testid="kpi-modal-header" style={{ padding: '18px 20px 14px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 10, background: `rgba(${t.shadow},0.10)`, color: t.badge, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3.5" fill={t.accent} opacity="0.8" /></svg>
-                {t.cat}
-              </span>
-              <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8' }}>#{kpi.no}</span>
-              <span style={{ fontSize: 9, fontWeight: 700, color: '#cbd5e1' }}>{kpi.group}</span>
+          <style>{`@keyframes kpiSlideUp { from { transform: translateX(-50%) translateY(60px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }`}</style>
+
+          {/* ── COLORED HEADER ── */}
+          <div data-testid="kpi-modal-header" style={{
+            padding: '20px 20px 16px', background: t.bg,
+            borderBottom: `2px solid rgba(${t.shadow},0.12)`, flexShrink: 0,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+              <div style={{ flex: 1, paddingRight: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: t.accent, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{t.cat}</span>
+                  <span style={{ fontSize: 10, color: '#94a3b8', background: '#f1f5f9', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>#{kpi.no}</span>
+                </div>
+                <DialogPrimitive.Title style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 900, color: '#0f172a', lineHeight: 1.3 }}>{kpi.label}</DialogPrimitive.Title>
+                <p data-testid="kpi-modal-value" style={{ fontSize: 22, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
+              </div>
+              <DialogPrimitive.Close asChild>
+                <button data-testid="kpi-modal-close-x" style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round"/></svg>
+                </button>
+              </DialogPrimitive.Close>
             </div>
-            <DialogPrimitive.Close asChild>
-              <button data-testid="kpi-modal-close-x" style={{ width: 30, height: 30, borderRadius: 8, border: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              </button>
-            </DialogPrimitive.Close>
+            {/* Drag handle */}
+            <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.12)', margin: '12px auto 0' }} />
           </div>
 
-          {/* TITLE + VALUE */}
-          <div style={{ padding: '14px 20px 0', flexShrink: 0 }}>
-            <DialogPrimitive.Title style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.01em', lineHeight: 1.3 }}>{kpi.label}</DialogPrimitive.Title>
-            <div data-testid="kpi-modal-value" style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 22, fontWeight: 900, color: t.accent, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{displayValue}</span>
-            </div>
-          </div>
+          {/* ── SCROLLABLE BODY ── */}
+          <div data-testid="kpi-modal-body" style={{ overflowY: 'auto', flex: 1, padding: 16, minHeight: 0 }}>
 
-          {/* SCROLLABLE BODY */}
-          <div data-testid="kpi-modal-body" style={{ flex: 1, overflowY: 'auto', padding: '16px 20px 0', minHeight: 0 }}>
-            {/* FORMULA */}
-            {details.formula && (
-              <div style={{ marginBottom: 20 }}>
-                <p style={sectionHeadingStyle}>FORMULA</p>
-                <div style={{ background: '#f8fafc', borderRadius: 10, padding: '10px 14px', border: '1px solid #e2e8f0' }}>
-                  <code style={{ fontSize: 11, color: '#334155', fontFamily: '"SF Mono","Fira Code","Consolas",monospace', lineHeight: 1.6, wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>{details.formula}</code>
+            {/* What is this? */}
+            {d.note && (
+              <ModalSection icon="&#128161;" title="What is this?" accent={t.accent} shadow={t.shadow}>
+                <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.6, margin: 0 }}>{d.note}</p>
+              </ModalSection>
+            )}
+
+            {/* Formula */}
+            {d.formula && (
+              <ModalSection icon="&#129518;" title="Formula" accent={t.accent} shadow={t.shadow}>
+                <div style={{ fontFamily: '"SF Mono","Fira Code","Consolas",monospace', fontSize: 12, color: t.accent, background: `rgba(${t.shadow},0.06)`, padding: '10px 12px', borderRadius: 8, lineHeight: 1.7 }}>
+                  {d.formula}
                 </div>
-              </div>
+              </ModalSection>
             )}
 
-            {/* DATA SOURCE */}
-            {details.data_source && (
-              <div style={{ marginBottom: 20 }}>
-                <p style={sectionHeadingStyle}>DATA SOURCE</p>
-                <p style={{ ...sectionBodyStyle, fontWeight: 600 }}>{details.data_source}</p>
-              </div>
-            )}
-
-            {/* NOTE */}
-            {details.note && (
-              <div style={{ marginBottom: 20 }}>
-                <p style={sectionHeadingStyle}>NOTE</p>
-                <p style={sectionBodyStyle}>{details.note}</p>
-              </div>
-            )}
-
-            {/* SITE BREAKDOWN */}
-            {details.site_breakdown && details.site_breakdown.length > 0 && (
-              <div style={{ marginBottom: 20 }}>
-                <p style={sectionHeadingStyle}>SITE BREAKDOWN</p>
-                <div style={{ background: '#f8fafc', borderRadius: 10, padding: '10px 14px', border: '1px solid #e2e8f0' }}>
-                  {details.site_breakdown.map((sb, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: i < details.site_breakdown.length - 1 ? '1px solid #e2e8f0' : 'none' }}>
-                      <span style={{ fontSize: 11, color: '#475569', fontWeight: 600 }}>{sb.site}</span>
-                      <span style={{ fontSize: 11, color: '#0f172a', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{formatValue(sb.value, 'currency')}</span>
-                    </div>
-                  ))}
+            {/* Data Source */}
+            {d.data_source && (
+              <ModalSection icon="&#128451;" title="Data Source" accent={t.accent} shadow={t.shadow}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><ellipse cx="7" cy="4" rx="5" ry="2.5" stroke={t.accent} strokeWidth="1.2" fill="none"/><path d="M2 4v3c0 1.38 2.24 2.5 5 2.5s5-1.12 5-2.5V4" stroke={t.accent} strokeWidth="1.2" fill="none"/><path d="M2 7v3c0 1.38 2.24 2.5 5 2.5s5-1.12 5-2.5V7" stroke={t.accent} strokeWidth="1.2" fill="none"/></svg>
+                  <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>{d.data_source}</p>
                 </div>
-              </div>
+              </ModalSection>
             )}
 
-            {/* EXTRA SECTIONS */}
-            {details.extra_sections && details.extra_sections.map((es, idx) => (
-              <div key={idx} style={{ marginBottom: 20 }}>
-                <p style={sectionHeadingStyle}>{es.title}</p>
-                <div style={{ background: '#f8fafc', borderRadius: 10, padding: '10px 14px', border: '1px solid #e2e8f0' }}>
-                  {(es.rows || []).map((row, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: i < (es.rows || []).length - 1 ? '1px solid #e2e8f0' : 'none' }}>
-                      <span style={{ fontSize: 11, color: '#475569', fontWeight: 600 }}>{row.label}</span>
-                      <span style={{ fontSize: 11, color: '#0f172a', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{row.value !== '' && row.value !== 0 ? formatValue(row.value, 'currency') : ''}</span>
-                    </div>
-                  ))}
+            {/* Extra Sections (formula breakdown, etc.) */}
+            {(d.extra_sections || []).map((sec, si) => (
+              <ModalSection key={si} icon="&#128203;" title={sec.title} accent={t.accent} shadow={t.shadow}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  {(sec.rows || []).map((row, ri) => {
+                    const isTotal = row.label?.startsWith('=') || row.label?.includes('TOTAL') || row.label?.includes('PROFIT') || row.label?.includes('EXPENSE') || row.label?.includes('COST');
+                    const rVal = typeof row.value === 'number'
+                      ? (Math.abs(row.value) > 0.01 || row.value === 0 ? fmtCurrency(row.value) : String(row.value))
+                      : String(row.value ?? '');
+                    const rColor = typeof row.value === 'number'
+                      ? (row.value < 0 ? '#dc2626' : row.value > 0 ? '#059669' : '#94a3b8')
+                      : t.accent;
+                    return (
+                      <div key={ri} style={{
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                        padding: '8px 10px', borderRadius: 8,
+                        background: isTotal ? `rgba(${t.shadow},0.08)` : 'transparent',
+                        borderTop: isTotal ? `1px solid rgba(${t.shadow},0.15)` : 'none',
+                        marginTop: isTotal ? 6 : 0,
+                      }}>
+                        <p style={{ fontSize: 12, color: isTotal ? '#0f172a' : '#64748b', fontWeight: isTotal ? 800 : 500, margin: 0 }}>{row.label?.replace(/^= /, '')}</p>
+                        <p style={{ fontSize: 13, fontWeight: 800, color: isTotal ? t.accent : rColor, margin: 0, fontVariantNumeric: 'tabular-nums' }}>{rVal}</p>
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
+              </ModalSection>
             ))}
 
-            {/* DRILLDOWN */}
-            {hasDrilldown && (
-              <div style={{ marginBottom: 8 }}>
-                <p style={sectionHeadingStyle}>DRILLDOWN</p>
-                <div style={{ background: '#f8fafc', borderRadius: 10, padding: '10px 14px', border: '1px solid #e2e8f0' }}>
-                  <p style={{ fontSize: 11, fontWeight: 700, color: '#475569', margin: '0 0 2px' }}>Report: {kpi.drilldown_type}</p>
-                  <p style={{ fontSize: 10, color: '#94a3b8', margin: 0, fontStyle: 'italic' }}>Navigate to Company Report for full drilldown</p>
+            {/* Site Breakdown with progress bars */}
+            {(d.site_breakdown || []).length > 0 && (
+              <ModalSection icon="&#127959;" title="Site-wise Breakdown" accent={t.accent} shadow={t.shadow}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {d.site_breakdown.map((s, si) => {
+                    const total = d.site_breakdown.reduce((a, b) => a + Math.abs(b.value || 0), 0);
+                    const pct = total !== 0 ? Math.abs(Math.round(((s.value || 0) / total) * 100)) : 0;
+                    const sColor = (s.value || 0) < 0 ? '#dc2626' : t.accent;
+                    return (
+                      <div key={si}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                          <p style={{ fontSize: 12, fontWeight: 700, color: '#374151', margin: 0 }}>{s.site}</p>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>{pct}%</span>
+                            <p style={{ fontSize: 13, fontWeight: 900, color: sColor, margin: 0, fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(s.value || 0)}</p>
+                          </div>
+                        </div>
+                        <div style={{ height: 5, borderRadius: 3, background: '#f1f5f9', overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: `rgba(${t.shadow},0.5)`, transition: 'width 0.6s' }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {/* Grand Total */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: `rgba(${t.shadow},0.08)`, marginTop: 8, borderTop: `1px solid rgba(${t.shadow},0.15)` }}>
+                    <p style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Total</p>
+                    <p style={{ fontSize: 13, fontWeight: 900, color: t.accent, margin: 0, fontVariantNumeric: 'tabular-nums' }}>
+                      {fmtCurrency(d.site_breakdown.reduce((a, b) => a + (b.value || 0), 0))}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              </ModalSection>
             )}
-          </div>
 
-          {/* FOOTER */}
-          <div style={{ padding: '14px 20px 16px', borderTop: '1px solid #f1f5f9', flexShrink: 0 }}>
-            <DialogPrimitive.Close asChild>
-              <button data-testid="kpi-modal-close-btn" style={{
-                width: '100%', padding: '10px 0', borderRadius: 12,
-                background: `linear-gradient(135deg, ${t.accent}, ${t.accent}dd)`,
-                color: '#fff', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer',
-                boxShadow: `0 4px 12px rgba(${t.shadow},0.25)`,
-              }}>Close</button>
-            </DialogPrimitive.Close>
+            {/* Filters Applied */}
+            <ModalSection icon="&#128270;" title="Filters Applied" accent={t.accent} shadow={t.shadow}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {['All Active Sites', 'Current FY Period', 'Excl: Site-Transfer Bills'].map((tag, ti) => (
+                  <span key={ti} style={{ fontSize: 10, padding: '3px 9px', borderRadius: 20, background: `rgba(${t.shadow},0.10)`, color: t.accent, fontWeight: 700 }}>{tag}</span>
+                ))}
+              </div>
+            </ModalSection>
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
