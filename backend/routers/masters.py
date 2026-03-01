@@ -686,6 +686,23 @@ async def create_cost_center(request: CostCenterRequest, user: dict = Depends(re
     await db.cost_centers.insert_one(center)
     return {"message": "Cost center created", "cost_center": {k: v for k, v in center.items() if k != "_id"}}
 
+# FIX B045: Missing PUT endpoint for cost_centers
+@router.put("/cost-centers/{center_id}")
+async def update_cost_center(center_id: str, request: CostCenterRequest, user: dict = Depends(require_permission("master_site"))):
+    """Update cost center"""
+    result = await db.cost_centers.update_one(
+        {"id": center_id, "company_id": user["company_id"]},
+        {"$set": {
+            "name": request.name, "code": request.code,
+            "site_id": request.site_id, "parent_id": request.parent_id,
+            "budget": request.budget,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Cost center not found")
+    return {"message": "Cost center updated"}
+
 # ==================== HSN Code Routes ====================
 
 @router.get("/hsn-codes")
