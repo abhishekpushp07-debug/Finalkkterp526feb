@@ -22,6 +22,46 @@ const fmt = v => {
   return v < 0 ? `-₹${abs}` : `₹${abs}`;
 };
 
+// ═══ EXPORT UTILITIES ═══════════════════════════════════════════════════════
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+
+const fmtPlain = v => {
+  if (v === null || v === undefined || v === 0) return '0';
+  return Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+};
+
+const exportExcel = (rows, headers, filename) => {
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Report');
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
+};
+
+const exportPDF = (rows, headers, filename, title) => {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  doc.setFontSize(14);
+  doc.text(title, 14, 15);
+  doc.autoTable({ head: [headers], body: rows, startY: 22, styles: { fontSize: 8 }, headStyles: { fillColor: [15, 118, 110] } });
+  doc.save(`${filename}.pdf`);
+};
+
+const ExportBar = ({ onExcel, onPDF }) => (
+  <div style={{display:'flex',gap:6,marginBottom:8}}>
+    <button onClick={onPDF} style={{fontSize:9,fontWeight:700,padding:'4px 12px',borderRadius:6,border:'1px solid #dc2626',background:'#fef2f2',color:'#dc2626',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      PDF
+    </button>
+    <button onClick={onExcel} style={{fontSize:9,fontWeight:700,padding:'4px 12px',borderRadius:6,border:'1px solid #059669',background:'#f0fdf4',color:'#059669',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+      Excel
+    </button>
+  </div>
+);
+
 // ═══ HELPERS ═══════════════════════════════════════════════════════════════════
 
 const PARTY_TYPE_STYLES = {
