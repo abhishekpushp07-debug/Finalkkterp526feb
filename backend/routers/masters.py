@@ -256,6 +256,9 @@ async def get_item_unit_mappings(
 @router.post("/item-unit-mappings")
 async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict = Depends(require_permission("master_item"))):
     """Create item-unit mapping"""
+    # FIX E021, E022, E039: Validate conversion_factor > 0 (zero causes division errors)
+    if request.conversion_factor <= 0:
+        raise HTTPException(400, "conversion_factor must be greater than 0")
     # Check if mapping exists
     existing = await db.item_unit_mappings.find_one({
         "company_id": user["company_id"],
