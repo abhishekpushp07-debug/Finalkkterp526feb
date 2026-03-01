@@ -412,6 +412,8 @@ async def update_site(site_id: str, request: SiteRequest, user: dict = Depends(r
     if not before: raise HTTPException(status_code=404, detail="Site not found")
     update_data = {"project_id": request.project_id, "name": request.name, "code": request.code, "address": request.address, "is_office": request.is_office, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.sites.update_one({"id": site_id}, {"$set": update_data})
+    # FIX I004: Audit trail for site updates
+    await create_audit_log(user["company_id"], "site", site_id, "update", user["id"], user["name"], before, {**before, **update_data})
     return {"message": "Site updated"}
 
 # ═══ PARTY ROUTES ═══
