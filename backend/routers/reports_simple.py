@@ -1974,6 +1974,7 @@ async def company_detailed_analysis(
                 f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties.",
                 [])}); n += 1
     kpis.append({"no": n, "group": "Dues", "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency",
+        "drilldown_type": "total_party_dues",
         "details": detail("SUM of all party-type dues", "Bills + Payments modules",
             "Total outstanding dues across all party types — the company's total payable position.",
             [],
