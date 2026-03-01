@@ -44,6 +44,11 @@ const BillFormPage = () => {
   const [wpStages, setWpStages] = useState([]);
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total }
+  const [billPartyTypes, setBillPartyTypes] = useState([]);
+
+  useEffect(() => {
+    partyTypeAPI.list().then(r => setBillPartyTypes(r.data?.party_types || [])).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (isEdit) loadBill();
