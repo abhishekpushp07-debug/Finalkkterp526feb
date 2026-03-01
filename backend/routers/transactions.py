@@ -211,6 +211,17 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     if request.transport_charge < 0: raise HTTPException(400, "transport_charge cannot be negative")
     if request.labour_charge < 0: raise HTTPException(400, "labour_charge cannot be negative")
     if request.other_charge < 0: raise HTTPException(400, "other_charge cannot be negative")
+    # FIX E024: Validate discount_amount matches discount_type + discount_value
+    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1") and request.discount_type and request.discount_value:
+        from validators import validate_discount
+        line_total = sum(round(line.quantity * line.rate, 2) for line in request.line_items) if request.line_items else 0
+        validate_discount(request.discount_type, request.discount_value, request.discount_amount, line_total)
+    # FIX E046: Validate challan line item amount = qty * rate
+    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1") and request.line_items:
+        for idx, line in enumerate(request.line_items):
+            expected_amt = round(line.quantity * line.rate, 2)
+            if hasattr(line, 'amount') and line.amount and abs(line.amount - expected_amt) > 1.0:
+                raise HTTPException(400, f"Challan line {idx+1}: amount mismatch. Expected {expected_amt}, got {line.amount}")
     challan_no = await get_next_number(user["company_id"], "challan", "CH")
     total_amount = sum(round(line.quantity * line.rate, 2) for line in request.line_items)
     # FIX E043: Use 'is not None' for grand_total
