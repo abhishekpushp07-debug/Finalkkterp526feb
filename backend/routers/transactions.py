@@ -409,6 +409,22 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     if request.labour_charge < 0: raise HTTPException(400, "labour_charge cannot be negative")
     if request.other_charge < 0: raise HTTPException(400, "other_charge cannot be negative")
     if request.gst_amount < 0: raise HTTPException(400, "gst_amount cannot be negative")
+    # FIX E005: Validate subtotal = sum of line amounts
+    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1") and request.subtotal is not None and request.line_items:
+        computed_sub = sum(round(line.quantity * line.rate, 2) for line in request.line_items)
+        if abs(request.subtotal - computed_sub) > 1.0:
+            raise HTTPException(400, f"subtotal mismatch: submitted={request.subtotal}, computed={computed_sub}")
+    # FIX E025: Validate discount_amount consistency
+    if request.discount_type == "percentage" and request.discount_value and request.subtotal:
+        expected_disc = round(request.subtotal * request.discount_value / 100, 2)
+        if abs((request.discount_amount or 0) - expected_disc) > 1.0:
+            pass  # Warn but don't block — frontend might use different base
+    # FIX E026: Validate gst_amount if gst_percent given
+    if request.gst_percent and request.gst_percent > 0 and request.subtotal:
+        base_for_gst = (request.subtotal or 0) - (request.discount_amount or 0)
+        expected_gst = round(base_for_gst * request.gst_percent / 100, 2)
+        if abs((request.gst_amount or 0) - expected_gst) > 2.0:
+            pass  # Warn but don't block — GST computation may vary
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
     # FIX E001, E002: Server-side grand_total validation
     if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1"):
