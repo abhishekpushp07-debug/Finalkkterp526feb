@@ -91,6 +91,91 @@
 
 ---
 
+## LOANS / INTEREST
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| L01 | Loan Principal Outstanding | `loans_v2.principal_amount - SUM(loan_payments_v2.principal_component)` | `loans.py`, loan detail page | OK — backend computed |
+| L02 | Loan Interest Accrued | `interest_entries` collection (computed by interest engine: principal * rate * days / 365) | `loans.py`, `loan_interest_audit` | OK |
+| L03 | Loan Disbursement Total | `SUM(loan_disbursements_v2.amount)` per loan | `loans.py` | OK |
+| L04 | Loan Schedule | `loan_schedule_v2` (pre-computed EMI/interest/principal split) | `loans.py` | OK |
+| L05 | Lender Party Ledger | **MISSING** — ledger endpoint does NOT query loans_v2 / loan_payments_v2 | `transactions.py` (ledger section) | **MISSING** — lender ledger incomplete |
+
+---
+
+## ROZNAMCHA / WALLET
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| R01 | Wallet Balance | `roznamcha_wallets.balance` (materialized, updated on each entry) | `roznamcha.py`, `RoznamchaWalletsPage.js` | OK — single materialized source |
+| R02 | Wallet Daily Summary | Aggregation of `roznamcha_entries` by date | `roznamcha_reports.py` | OK |
+| R03 | Roznamcha Expense Total | `SUM(roznamcha_expenses.amount)` per wallet per period | `roznamcha_reports.py` | OK |
+
+---
+
+## BUDGET
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| BG01 | Monthly Budget Amount | `monthly_budgets.amount` per category per month | `budget.py`, `BudgetPage.js` | OK |
+| BG02 | Budget vs Actual Variance | `monthly_budgets.amount - SUM(actual_expenses)` | `budget.py` | **SPLIT** — actual expense computation may vary by report |
+| BG03 | Budget Category Hierarchy | `budget_categories` collection with `parent_id` | `budget.py` | OK |
+
+---
+
+## P2 (PROPERTY/LAND DEALS)
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| P2_01 | Deal Total Expense | `SUM(p2_expenses.amount)` per deal | `p2.py`, `p2_reports.py` | OK |
+| P2_02 | Deal Total Receipt | `SUM(p2_receipts.amount)` per deal | `p2.py`, `p2_reports.py` | OK |
+| P2_03 | Deal P&L | `P2_02 - P2_01` | `p2_reports.py` | OK — computed on read |
+
+---
+
+## FD / BG (FIXED DEPOSITS & BANK GUARANTEES)
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| FB01 | FD Maturity Amount | `fd_master.maturity_amount` or computed from principal + interest | `fd_bg.py`, `fd_bg_reports.py` | OK |
+| FB02 | FD Interest Earned | `SUM(fd_income.amount)` per FD | `fd_bg.py` | OK |
+| FB03 | BG Exposure | `bg_master.amount` per active BG | `fd_bg.py`, `fd_bg_reports.py` | OK |
+| FB04 | BG Charges Total | `SUM(bg_charges.amount)` per BG | `fd_bg.py` | OK |
+
+---
+
+## WORK PROGRAMME
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| WP01 | Stage Plan Qty (monthly) | `wp_stage_plan_monthly.quantity` | `work_programme.py`, WP matrix page | OK |
+| WP02 | Stage Achieved Qty (monthly) | `wp_stage_achieved_monthly.quantity` | `work_programme.py`, WP matrix page | OK |
+| WP03 | Material Plan Qty | `wp_stage_material_plan.quantity` per stage per item | `work_programme.py` | OK |
+| WP04 | Material Execution Qty | `wp_stage_material_exec.quantity` | `work_programme.py` | OK |
+| WP05 | BOQ Total Value | `SUM(wp_stage.quantity * wp_stage.rate)` per site | `work_programme.py`, `wp_reports.py` | OK — computed on read |
+| WP06 | Real Stock Status | `inventory_stock.quantity` vs `wp_stage_material_plan.quantity` | `real_stock_status.py` | OK — computed on read |
+
+---
+
+## OTHER INCOME / OTHER EXPENSES
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| OI01 | Other Income Total | `SUM(other_income.amount)` per period | `other_income.py`, `profit_engine.py` | OK |
+| OE01 | Other Expenses Total | `SUM(other_expenses.amount)` per period | `other_expenses.py`, `profit_engine.py` | OK |
+
+---
+
+## NUMBER SERIES / INFRA
+
+| # | computed_field | canonical_source | dependents | status |
+|---|---------------|-----------------|------------|--------|
+| N01 | Next Document Number | `number_series.current_number + 1` (per company, per type) | `deps.py:get_next_number()`, all transaction create endpoints | **SPLIT** — `find_one` then `update_one` is non-atomic. Race condition produces duplicate numbers. |
+| N02 | Report Snapshot | `report_snapshots_daily_v1` (idempotent daily snapshot) | `snapshot_engine.py`, `kpi.py` | OK |
+| N03 | Export Job Status | `export_jobs.status` | `async_export.py` | OK |
+
+---
+
 ## CROSS-MODULE CANONICAL GAPS (HIGH RISK)
 
 | # | Gap Description | Impact | Fix Priority |
