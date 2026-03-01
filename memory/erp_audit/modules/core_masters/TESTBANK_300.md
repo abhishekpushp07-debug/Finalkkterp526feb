@@ -400,18 +400,18 @@
 
 | Category | Total | PASS | FAIL | UNKNOWN | NA |
 |----------|-------|------|------|---------|-----|
-| A — Data Model & Constraints | 40 | 10 | 30 | 0 | 0 |
-| B — API Contracts & Idempotency | 45 | 27 | 18 | 0 | 0 |
+| A — Data Model & Constraints | 40 | 12 | 28 | 0 | 0 |
+| B — API Contracts & Idempotency | 45 | 37 | 8 | 0 | 0 |
 | C — Masters/Reference Integrity | 25 | 5 | 20 | 0 | 0 |
-| D — Cross-Module Integration | 60 | 8 | 52 | 0 | 0 |
-| E — Calculation Correctness | 50 | 11 | 39 | 0 | 0 |
-| F — State Machines | 25 | 11 | 13 | 0 | 1 |
+| D — Cross-Module Integration | 60 | 23 | 37 | 0 | 0 |
+| E — Calculation Correctness | 50 | 13 | 37 | 0 | 0 |
+| F — State Machines | 25 | 13 | 11 | 0 | 1 |
 | G — Security/Tenancy/RBAC | 20 | 8 | 10 | 0 | 2 |
-| H — Performance | 25 | 17 | 8 | 0 | 0 |
-| I — Observability | 10 | 4 | 6 | 0 | 0 |
-| **TOTAL** | **300** | **101** | **196** | **0** | **3** |
+| H — Performance | 25 | 18 | 7 | 0 | 0 |
+| I — Observability | 10 | 8 | 2 | 0 | 0 |
+| **TOTAL** | **300** | **137** | **160** | **0** | **3** |
 
-## PASS Rate: 33.7% | FAIL Rate: 65.3% | UNKNOWN Rate: 0.0% | NA Rate: 1.0%
+## PASS Rate: 45.7% | FAIL Rate: 53.3% | UNKNOWN Rate: 0.0% | NA Rate: 1.0%
 
 ## Top 15 Critical FAILs (Recommended Fix Order)
 
