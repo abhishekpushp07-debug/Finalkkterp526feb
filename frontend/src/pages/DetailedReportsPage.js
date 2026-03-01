@@ -365,7 +365,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Party Type</label>
               <MultiSelectDropdown
-                options={PARTY_TYPES} selected={filters.party_types||[]}
+                options={dynPartyTypes} selected={filters.party_types||[]}
                 onChange={v=>setF('party_types',v)}
                 placeholder="All Types" allLabel="All Types"
               />
