@@ -435,6 +435,12 @@
 **Fix Spec:** Add `max_length` to Pydantic models.
 **Flag:** N/A (validation) | **Rollback:** Remove constraints
 
+#### FAIL-GROUP-P2-24 | Missing format validation for financial identifiers (4 FAILs)
+**QIDs:** CM-A036, CM-A037, CM-A038, CM-A039
+**Root Cause:** Bank account number, IFSC code, GSTIN, PAN — no format validation. Any string accepted.
+**Fix Spec:** Add regex validation: IFSC (`^[A-Z]{4}0[A-Z0-9]{6}$`), GSTIN (15-char pattern), PAN (`^[A-Z]{5}[0-9]{4}[A-Z]$`), account number (digits only, 9-18 chars).
+**Flag:** N/A (validation) | **Rollback:** Remove regex checks | **Risk:** LOW
+
 #### FAIL-GROUP-P2-21 | Missing indexes on secondary collections (2 FAILs)
 **QIDs:** CM-H007, CM-H008
 **Root Cause:** units, item_categories, expense_categories, vehicles, equipment — no indexes.
