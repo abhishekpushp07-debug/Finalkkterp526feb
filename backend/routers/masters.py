@@ -550,6 +550,15 @@ async def update_vehicle(vehicle_id: str, request: VehicleRequest, user: dict = 
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return {"message": "Vehicle updated"}
 
+# FIX F005: Vehicle lifecycle management
+@router.patch("/vehicles/{vehicle_id}/status")
+async def toggle_vehicle_status(vehicle_id: str, user: dict = Depends(require_permission("master_item"))):
+    vehicle = await db.vehicles.find_one({"id": vehicle_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not vehicle: raise HTTPException(404, "Vehicle not found")
+    new_status = "inactive" if vehicle.get("status") == "active" else "active"
+    await db.vehicles.update_one({"id": vehicle_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    return {"message": f"Vehicle status changed to {new_status}", "status": new_status}
+
 # ==================== Labour Category Routes ====================
 
 @router.get("/labour-categories")
