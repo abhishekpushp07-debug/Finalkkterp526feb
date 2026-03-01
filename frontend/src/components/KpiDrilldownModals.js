@@ -805,7 +805,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                 return (
                   <div key={site.id} style={{marginBottom:10}}>
                     {/* Site header */}
-                    <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:isOpen?'8px 8px 0 0':'8px',padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
+                    <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:'8px 8px 0 0',padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
                       <div style={{width:24,height:24,borderRadius:6,background:COLOR,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:900,color:'#fff',flexShrink:0}}>{site.name.charAt(0)}</div>
                       <p style={{fontSize:12,fontWeight:800,color:COLOR,margin:0,flex:1}}>{site.name}</p>
                       <button onClick={()=>setExpanded(p=>({...p,[site.id]:!isOpen}))} style={{fontSize:9,fontWeight:700,padding:'3px 10px',borderRadius:14,border:`1px solid ${COLOR}`,background:isOpen?COLOR:'transparent',color:isOpen?'#fff':COLOR,cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
@@ -813,7 +813,17 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                       </button>
                     </div>
 
-                    {/* Suppliers list */}
+                    {/* Site subtotal — always visible */}
+                    <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',border:'1px solid #e2e8f0',borderTop:isOpen?'none':'1px solid #e2e8f0',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
+                      <div style={{fontSize:8,color:'#059669',padding:'0 4px'}}>∑</div>
+                      <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>{site.name} Total</p></div>
+                      <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.bill_total)}</div>
+                      <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.pay_total)}</div>
+                      <div style={{fontSize:10,fontWeight:800,color:site.subtotal.status<0?'#dc2626':site.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.status)}</div>
+                      <div style={{padding:'0 4px'}}><RTag r={site.subtotal.remarks}/></div>
+                    </div>
+
+                    {/* Suppliers list — only when expanded */}
                     {isOpen && (
                       <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
                         {site.suppliers.map((sup, si) => (
@@ -826,15 +836,6 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                             <div style={{padding:'0 4px'}}><RTag r={sup.remarks}/></div>
                           </div>
                         ))}
-                        {/* Site subtotal */}
-                        <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',borderTop:'2px solid #d1fae5'}}>
-                          <div style={{fontSize:8,color:'#059669',padding:'0 4px'}}>∑</div>
-                          <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>{site.name} Total</p></div>
-                          <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.bill_total)}</div>
-                          <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.pay_total)}</div>
-                          <div style={{fontSize:10,fontWeight:800,color:site.subtotal.status<0?'#dc2626':site.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.status)}</div>
-                          <div style={{padding:'0 4px'}}><RTag r={site.subtotal.remarks}/></div>
-                        </div>
                       </div>
                     )}
                   </div>
