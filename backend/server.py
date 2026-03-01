@@ -392,6 +392,12 @@ async def get_sites(project_id: Optional[str] = None, status: Optional[str] = No
 async def create_site(request: SiteRequest, user: dict = Depends(require_permission("master_site"))):
     project = await db.projects.find_one({"id": request.project_id, "company_id": user["company_id"]}, {"_id": 0})
     if not project: raise HTTPException(status_code=404, detail="Project not found")
+    from feature_flags import flag_enabled
+    # FIX A034: Validate unique site code per project
+    if flag_enabled("FF_VALIDATE_UNIQUENESS_V1") and request.code:
+        existing = await db.sites.find_one({"company_id": user["company_id"], "project_id": request.project_id, "code": request.code}, {"_id": 0, "id": 1})
+        if existing:
+            raise HTTPException(400, f"Duplicate site code '{request.code}' in this project.")
     site = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "project_id": request.project_id, "name": request.name, "code": request.code, "address": request.address, "is_office": request.is_office, "status": "active", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.sites.insert_one(site)
     # Auto-create "Unstaged" default stage for new site
