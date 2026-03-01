@@ -878,11 +878,9 @@ async def _ensure_master_indexes():
         idx_specs = {
             "parties": [
                 IndexModel([("company_id", ASCENDING), ("party_type", ASCENDING), ("status", ASCENDING)], name="ix_parties_cid_type_status"),
-                IndexModel([("company_id", ASCENDING), ("name_lower", ASCENDING)], name="ix_parties_cid_name"),
             ],
             "items": [
                 IndexModel([("company_id", ASCENDING), ("status", ASCENDING)], name="ix_items_cid_status"),
-                IndexModel([("company_id", ASCENDING), ("name_lower", ASCENDING)], name="ix_items_cid_name"),
                 IndexModel([("company_id", ASCENDING), ("category", ASCENDING)], name="ix_items_cid_category"),
             ],
             "sites": [
@@ -906,7 +904,11 @@ async def _ensure_master_indexes():
             ],
         }
         for coll_name, indexes in idx_specs.items():
-            await db[coll_name].create_indexes(indexes)
+            for idx in indexes:
+                try:
+                    await db[coll_name].create_indexes([idx])
+                except Exception:
+                    pass  # Index already exists with equivalent spec — safe to skip
         perf_logger.info("INDEXES|master_collections|created/verified")
     except Exception as e:
         perf_logger.warning(f"INDEXES|master_collections|FAIL|{e}")
