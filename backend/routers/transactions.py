@@ -376,6 +376,25 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         # FIX D054: Cross-validate party_type matches actual party
         if party.get("party_type") != request.party_type:
             raise HTTPException(400, f"Party type mismatch: party is '{party.get('party_type')}', request says '{request.party_type}'")
+    # FIX E004-E007: Server-side line item validation
+    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1") and request.line_items:
+        for idx, line in enumerate(request.line_items):
+            if not line.item_name or not line.item_name.strip():
+                raise HTTPException(400, f"Line item {idx+1}: item_name is required")
+            if line.quantity < 0:
+                raise HTTPException(400, f"Line item {idx+1}: quantity cannot be negative")
+            if line.rate < 0:
+                raise HTTPException(400, f"Line item {idx+1}: rate cannot be negative")
+            # FIX E024: Recompute line amount server-side
+            expected_amount = round(line.quantity * line.rate, 2)
+            if abs(line.amount - expected_amount) > 0.50:
+                raise HTTPException(400, f"Line item {idx+1}: amount ({line.amount}) != qty*rate ({expected_amount})")
+    # FIX E010-E015: Prevent negative values on financial fields
+    if request.discount_amount < 0: raise HTTPException(400, "discount_amount cannot be negative")
+    if request.transport_charge < 0: raise HTTPException(400, "transport_charge cannot be negative")
+    if request.labour_charge < 0: raise HTTPException(400, "labour_charge cannot be negative")
+    if request.other_charge < 0: raise HTTPException(400, "other_charge cannot be negative")
+    if request.gst_amount < 0: raise HTTPException(400, "gst_amount cannot be negative")
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
     # FIX E001, E002: Server-side grand_total validation
     if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1"):
