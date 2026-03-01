@@ -2,6 +2,14 @@ import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { PAGE_BG } from '../components/Theme.jsx';
+import {
+  SupplierAggModal,
+  PartyAggModal,
+  ConcurrentSupplierModal,
+  ConcurrentPartyModal,
+  LoanAggregateModal,
+  ExpenseAggregateModal,
+} from '../components/KpiDrilldownModals';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
