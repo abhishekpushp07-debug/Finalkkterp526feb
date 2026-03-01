@@ -4,7 +4,7 @@
 
 ---
 
-## MODULE: CORE MASTERS (220 FAILs — 33 P0, 79 P1, 107 P2, 1 P3)
+## MODULE: CORE MASTERS (196 FAILs remaining — 24 FIXED in Phase 1-9)
 
 ---
 
