@@ -8,7 +8,7 @@
 
 ### Request
 ```
-curl -s -D - "https://party-filter-fix.preview.emergentagent.com/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
+curl -s -D - "https://integrity-checkup.preview.emergentagent.com/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
 ```
 
 ### Response
@@ -40,7 +40,7 @@ x-service: erp-api
 
 ### Request
 ```
-curl -s -D - -H "Authorization: Bearer ${TOKEN_A}" "https://party-filter-fix.preview.emergentagent.com/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
+curl -s -D - -H "Authorization: Bearer ${TOKEN_A}" "https://integrity-checkup.preview.emergentagent.com/api/dashboard/company-report/summary_v1?from_date=2025-04-01&to_date=2026-02-28"
 ```
 
 ### Response
@@ -72,7 +72,7 @@ x-service: erp-api
 
 ### Request
 ```
-curl -s -D - -o /dev/null -H "Authorization: Bearer ${TOKEN_A}" "https://party-filter-fix.preview.emergentagent.com/api/dashboard/company-report/widget1_site_summary_v2?from_date=2025-04-01&to_date=2026-02-28"
+curl -s -D - -o /dev/null -H "Authorization: Bearer ${TOKEN_A}" "https://integrity-checkup.preview.emergentagent.com/api/dashboard/company-report/widget1_site_summary_v2?from_date=2025-04-01&to_date=2026-02-28"
 ```
 
 ### Response (headers only)
@@ -109,7 +109,7 @@ x-service: erp-api
 
 #### Request
 ```
-curl -s -H "Authorization: Bearer ${TOKEN_B}" "https://party-filter-fix.preview.emergentagent.com/api/dashboard/company-report/summary_v1?site_id=erp-kpi-insights&from_date=2025-04-01&to_date=2026-02-28"
+curl -s -H "Authorization: Bearer ${TOKEN_B}" "https://integrity-checkup.preview.emergentagent.com/api/dashboard/company-report/summary_v1?site_id=erp-kpi-insights&from_date=2025-04-01&to_date=2026-02-28"
 ```
 
 #### Response
@@ -124,7 +124,7 @@ Company B token could NOT access Company A site `f466c9a4-36bd-5f50-b8a5-2d52f20
 
 #### Request
 ```
-curl -s -H "Authorization: Bearer ${TOKEN_B}" "https://party-filter-fix.preview.emergentagent.com/api/dashboard/company-report/summary_v1?site_id=all&from_date=2025-04-01&to_date=2026-02-28"
+curl -s -H "Authorization: Bearer ${TOKEN_B}" "https://integrity-checkup.preview.emergentagent.com/api/dashboard/company-report/summary_v1?site_id=all&from_date=2025-04-01&to_date=2026-02-28"
 ```
 
 #### Response

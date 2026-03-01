@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://party-filter-fix.preview.emergentagent.com
-SWAGGER: https://party-filter-fix.preview.emergentagent.com/docs
-OPENAPI: https://party-filter-fix.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://integrity-checkup.preview.emergentagent.com
+SWAGGER: https://integrity-checkup.preview.emergentagent.com/docs
+OPENAPI: https://integrity-checkup.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
