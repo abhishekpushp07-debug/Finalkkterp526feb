@@ -1,0 +1,68 @@
+{
+  "summary": "KPI #24 'Total Party Dues' drilldown feature testing complete. All backend API tests passed (9/9). Frontend TotalDuesModal verified with all 8 components working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_total_party_dues.py",
+    "/app/test_reports/pytest/kpi24_total_party_dues.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/tests/test_total_party_dues.py"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "company_code": "0001",
+    "phone": "9000000001"
+  },
+  "seed_data_creation": "None required - used existing company data",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "KPI #24 Total Party Dues drilldown modal fully functional. Access via: Login -> Dashboard -> Company Insights card -> Status tab -> Total Dues (All Party Types) KPI card. Modal shows 5 party types: Lender, Staff, Subcontractor, Supplier, Staff (Salary). All filters (Party Type, Site, Search, Date Range) working. Grand total shows ₹1,89,209 Bill, ₹1,50,569 Paid, -₹38,640 DUE status across 525 parties.",
+  "features_verified": {
+    "backend": [
+      "GET /api/simple-reports/company/total-party-dues returns 200",
+      "Response contains party_types, grand_total, period, sites",
+      "All party types have correct structure with individuals and subtotals",
+      "Individuals have site-level bill/payment/status breakdown",
+      "Staff (Salary) party type included from salary_staff collection",
+      "Grand total calculation (status = pay_total - bill_total) correct",
+      "Date filter params work correctly",
+      "KPI #24 has drilldown_type='total_party_dues' in detailed-analysis",
+      "Sites list returned correctly"
+    ],
+    "frontend": [
+      "Company Insights loads at /?insights=1 or via dashboard card click",
+      "Status tab contains Total Dues KPI card",
+      "Clicking Total Dues KPI opens TotalDuesModal",
+      "Modal title 'Total Party Dues — All Types' displayed",
+      "Grand Total section shows bill/paid/status/remark",
+      "Party Type filter dropdown shows: All Types, Lender, Staff, Subcontractor, Supplier, Staff (Salary)",
+      "Site filter dropdown shows sites: SITE_A1 (Civil), SITE_A2 (Finishing), OFFICE",
+      "Search input functional",
+      "PDF and Excel export buttons visible",
+      "Close button (X) works",
+      "Collapsible party type sections working",
+      "Warm orange/brown theme (gradient #7c2d12 to #c2410c) applied"
+    ]
+  },
+  "test_data_summary": {
+    "party_types_count": 5,
+    "total_parties": 525,
+    "grand_total_bill": 189209,
+    "grand_total_paid": 150569,
+    "grand_total_status": -38640,
+    "status_remark": "DUE"
+  }
+}
