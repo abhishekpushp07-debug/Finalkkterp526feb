@@ -48,12 +48,14 @@ async def create_payment_type(request: PaymentTypeRequest, user: dict = Depends(
 
 @router.put("/{type_id}")
 async def update_payment_type(type_id: str, request: PaymentTypeRequest, user: dict = Depends(require_permission("master_item"))):
+    # FIX B028: Check if record exists before updating
+    existing = await db.payment_types.find_one({"id": type_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Payment type not found")
     result = await db.payment_types.update_one(
         {"id": type_id, "company_id": user["company_id"]},
         {"$set": {"name": request.name, "code": request.code, "description": request.description, "applicable_party_types": request.applicable_party_types, "is_active": request.is_active, "updated_at": datetime.now(timezone.utc).isoformat()}}
     )
-    if result.modified_count == 0:
-        raise HTTPException(status_code=404, detail="Payment type not found")
     return {"message": "Payment type updated"}
 
 
