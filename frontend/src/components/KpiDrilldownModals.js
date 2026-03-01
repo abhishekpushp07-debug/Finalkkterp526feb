@@ -376,7 +376,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
             <div style={{display:'flex',alignItems:'center',gap:8}}>
               <span style={{fontSize:16}}>🏭</span>
               <div>
-                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Supplier Aggregate Report</p>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Supplier Report</p>
                 <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #33 · {filtered.length} supplier{filtered.length!==1?'s':''}</p>
               </div>
             </div>
@@ -510,7 +510,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
                   const gt_p = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
                   d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportPDF(d, 'supplier_aggregate', 'Supplier Aggregate Report', `${dateFrom} to ${dateTo}`);
+                  exportPDF(d, 'concurrent_supplier_report', 'Concurrent Supplier Report', `${dateFrom} to ${dateTo}`);
                 }}
                 onExcel={() => {
                   const d = [];
@@ -837,8 +837,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
             <div style={{display:'flex',alignItems:'center',gap:8}}>
               <span style={{fontSize:16}}>🏗️</span>
               <div>
-                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Supplier Report</p>
-                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #35 · Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''}</p>
+                <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Site Report</p> · Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''}</p>
               </div>
             </div>
             <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
@@ -956,7 +955,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                   const gt_p = siteGroups.reduce((a,s) => a + s.subtotal.pay_total, 0);
                   const gt_s = gt_p - gt_b;
                   d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportPDF(d, 'concurrent_supplier', 'Concurrent Supplier Report', `${dateFrom} to ${dateTo}`);
+                  exportPDF(d, 'concurrent_site_report', 'Concurrent Site Report', `${dateFrom} to ${dateTo}`);
                 }}
                 onExcel={() => {
                   const d = [];
