@@ -519,12 +519,22 @@ async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(requir
 # ==================== Expense Category Routes ====================
 
 @router.get("/expense-categories")
-async def get_expense_categories(user: dict = Depends(get_current_user)):
-    """Get expense categories"""
+async def get_expense_categories(tree: bool = False, user: dict = Depends(get_current_user)):
+    """Get expense categories. FIX C016: Support hierarchy tree building."""
     categories = await db.expense_categories.find(
         {"company_id": user["company_id"], "status": "active"},
         {"_id": 0}
     ).to_list(500)
+    if tree:
+        cat_map = {c["id"]: {**c, "children": []} for c in categories}
+        roots = []
+        for c in categories:
+            pid = c.get("parent_id")
+            if pid and pid in cat_map:
+                cat_map[pid]["children"].append(cat_map[c["id"]])
+            else:
+                roots.append(cat_map[c["id"]])
+        return {"categories": roots, "flat_count": len(categories)}
     return {"categories": categories}
 
 @router.post("/expense-categories")
