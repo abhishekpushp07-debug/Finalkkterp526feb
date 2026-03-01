@@ -1020,6 +1020,9 @@ async def create_rate_contract(request: RateContractRequest, user: dict = Depend
     # FIX B028: Validate rate > 0
     if request.rate <= 0:
         raise HTTPException(400, "Rate must be greater than 0")
+    # FIX E032: Validate min_qty <= max_qty
+    if request.min_qty and request.max_qty and request.min_qty > request.max_qty:
+        raise HTTPException(400, "min_qty must be <= max_qty")
     # FIX A025: Validate supplier is actually a supplier
     if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.supplier_party_id:
         supplier = await db.parties.find_one(
