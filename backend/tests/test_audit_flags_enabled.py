@@ -8,7 +8,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://db-invariants-check.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://erp-corruption-fix.preview.emergentagent.com')
 
 @pytest.fixture(scope="module")
 def auth_token():

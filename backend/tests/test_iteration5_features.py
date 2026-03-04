@@ -14,7 +14,7 @@ import io
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://db-invariants-check.preview.emergentagent.com"
+    BASE_URL = "https://erp-corruption-fix.preview.emergentagent.com"
 
 # Test credentials from previous iterations
 TEST_CREDENTIALS = {

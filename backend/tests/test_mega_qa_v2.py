@@ -11,7 +11,7 @@ import json
 import os
 from collections import defaultdict, Counter
 
-BASE_URL = os.environ.get("TEST_BASE_URL", "https://db-invariants-check.preview.emergentagent.com")
+BASE_URL = os.environ.get("TEST_BASE_URL", "https://erp-corruption-fix.preview.emergentagent.com")
 API = f"{BASE_URL}/api"
 
 # ═══════════════════════════════════════

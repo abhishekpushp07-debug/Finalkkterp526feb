@@ -30,7 +30,7 @@ AUDIT START | sample=300
 }
 {
   collection: 'audit_logs',
-  total_docs: 1623,
+  total_docs: 1625,
   sample: 300,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,

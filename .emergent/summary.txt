@@ -1,81 +1,77 @@
 <analysis>**original_problem_statement:**
-The user wants a complete architectural audit and refactoring of their ERP application to world-best quality standards, following a strict user-defined plan (PLAN BEST — MASTER PROMPT). The process is to: 1. Read a module, 2. Create audit documents, 3. Get approval, 4. **Fix all identified issues for that module**, and then repeat for the next module.
+The user's goal is to build a world-best ERP application. The project started with refactoring the Core Masters module and optimizing frontend performance, both of which are complete. The next phase was to build a Zero Hallucination testing and seeding framework for MongoDB to ensure data integrity and tenant isolation at scale. This framework is now complete and has been successfully tested on a medium-scale dataset of 200,000 bills.
 
-The project is in the final fix phase for the first audited module, Core Masters. The user has requested that all feature flags for the new fixes be enabled by default.
+Just as the scaling tests were being planned, the user introduced a new, critical priority: to audit and fix a potential silent financial corruption bug class. This bug involves inconsistencies in financial calculations across different reporting modules, leading to silent data drift. The agent has just completed a static code audit to identify the root causes of this risk.
 
 **PRODUCT REQUIREMENTS:**
-- Systematically fix all remaining  items (currently 52) identified in the  for the Core Masters module.
-- All new fixes should be implemented with the feature flags already enabled in the  file, as per the user's request.
-- Ensure the unique business logic for the P2 (cash conversion) and Roznamcha (wallet) modules remains untouched.
-- Track all progress by updating the audit documents (, , ).
-- After all fixes for the Core Masters module are complete, seek user approval before starting the audit of the next module.
+- Implement a robust, deterministic testing and seeding framework for MongoDB (Completed).
+- Validate the framework and database performance on existing data (C1), a mini-seed (C2), and a medium-seed (C4 - 200k bills) (Completed).
+- Perform a profiler and index analysis (C3) to ensure no performance bottlenecks exist (Completed).
+- Identify and fix the silent financial corruption bug by implementing a canonical event ledger/function to unify financial calculations across all modules.
+- Create a Golden Diff Test to provide mathematical proof that the financial corruption bug is resolved.
+- Run a large-scale (1M+ bills) deterministic seed to prove performance at scale (Deferred).
+- Begin the audit of the Bills module.
 
-**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** respond in Hinglish. Example: Bhai, agla task start kar raha hoon.
+**User's preferred language**: The user primarily communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** continue to respond in Hinglish. (e.g., Bhai, agla task start kar raha hoon.).
 
 **what currently exists?**
-The audit for the Core Masters module is complete, and the project is in the final stage of the fix phase. Out of 220 initial  items, 168 have been resolved (159 , 9 marked ). This session's work included adding extensive backend validation, creating dynamic frontend hooks to remove hardcoded data, implementing missing lifecycle endpoints for masters, and adding audit trails.
-
-Following the user's instruction (Yaar mai feature flag ya coding nahi smjhta... Best kya hai mere erp ke liye world.best wo.kr do na), all feature flags for these fixes have been **ENABLED** in . The application is stable, and a comprehensive run of the  passed 100% after automatically fixing 4 critical frontend bugs related to React hooks and imports.
+The application is stable, with the Core Masters refactoring and frontend performance optimization completed in previous sessions. A comprehensive Zero Hallucination database testing and seeding framework is now fully implemented and validated. This framework includes scripts for tenant auditing, deterministic seeding using UUIDv5, and extensive data integrity invariant checks. The database has been successfully seeded with 200,000 deterministic records, and all 42 invariant checks are passing, with profiler analysis confirming zero slow queries or collection scans. The agent has also completed a static code audit to investigate the silent financial corruption risk and has identified evidence of inconsistent logic across several backend reporting files.
 
 **Last working item**:
-- **Last item agent was working:** The user gave the final go-ahead to fix the remaining issues (Fix remaining 52 FAILs...). The agent had just finished analyzing the list of these 52 remaining, more complex failures and was preparing to start implementing the fixes.
-- **Status:** IN PROGRESS
-- **Agent Testing Done:** Y (A full run of  was completed successfully. The report is at .)
-- **Which testing method agent to use?** Backend testing agent. For the remaining 52 complex fixes (computation, performance), implement them in logical batches. After each batch, perform targeted  tests. After all 52 fixes are complete, run a full regression test using the .
+- **Last item agent was working:** Conducting a static code audit to find evidence of the silent financial corruption bug. The agent analyzed multiple report files (, , ) and other related modules (, , etc.) for inconsistencies in the use of date fields, status filters, and special-case exclusions.
+- **Status:** IN PROGRESS (The audit is complete, and the agent was preparing to present the findings).
+- **Agent Testing Done:** N/A (This was a static analysis task).
+- **Which testing method agent to use?** N/A
 - **User Testing Done:** N
 
 **All Pending/In progress Issue list**:
-- **Issue 1: Fix Remaining 52 Core Masters Module Failures (P0)**
-  - **Description:** There are **52 remaining  items** in  for the Core Masters module. These are the most complex issues, focusing on deep computation logic (Category E), hardcoded backend references (C001), and performance (Category H). A full list is available in .
-  - **Attempted fixes:** 168 out of 220 total s have been resolved.
+- **Issue 1: Address Silent Financial Corruption Risk (P0)**
+  - **Description:** The user has identified a critical risk of silent financial data corruption where different modules (dashboards, ledgers, reports) might calculate the same metrics differently, leading to inconsistent financial data.
+  - **Attempted fixes:** The agent performed a comprehensive static code audit across , , , , and more. Evidence of the risk was found, such as different date fields (, ) and inconsistent status filters being used for aggregations.
   - **Next debug checklist:**
-    1.  Read  to get the exact list of 52 FAILs.
-    2.  Read  for full context on each failure.
-    3.  Group the failures by type (e.g., all  category, all  category) to create logical work batches.
-    4.  Prioritize and fix  (hardcoded backend references) as it's a critical architectural issue.
-    5.  Implement fixes for the remaining computation and performance issues.
-    6.  After implementing a batch, test the changes using  and verify backend logs.
-    7.  Once all 52 are fixed, run the  for a final, full regression test.
-    8.  Update  and  to mark all items as .
-  - **Why fix this issue and what will be achieved with the fix?** To complete the full world-best refactoring of the Core Masters module, making the application's foundation exceptionally robust and correct before moving to other modules.
+    1.  Present the detailed findings from the static audit to the user, providing specific examples of inconsistent logic from the code.
+    2.  Propose the user's recommended solution: creating a centralized canonical compute function to normalize all financial events before any aggregation is performed.
+    3.  Gain user approval to implement this canonical function.
+    4.  Implement the function, likely in a new shared file like .
+    5.  Refactor all identified reporting endpoints to use this single source of truth for financial calculations.
+    6.  Develop and run the Golden Diff Test as specified by the user to prove the bug is fixed.
+  - **Why fix this issue and what will be achieved with the fix?** This will eliminate a critical class of bugs that cause silent financial corruption, guaranteeing that all financial reports and dashboards are consistent and accurate, a cornerstone for a world-best ERP.
   - **Status:** IN PROGRESS
   - **Is recurring issue?** N
-  - **Should Test frontend/backend/both after fix?** Both.
+  - **Should Test frontend/backend/both after fix?** Backend (Logic and data validation). A new test script for the Golden Diff Test will be required.
   - **Blocked on other issue:** None.
 
 **In progress Task List**:
-- **Task 1: Complete Core Masters Module Refactoring (P0)**
-  - **Where to resume:** Begin implementing fixes for the 52  items listed in . Start with the highest impact items like .
-  - **What will be achieved with this?** A fully refactored and stabilized Core Masters module, with all 220 identified failures addressed and verified.
+- **Task 1: Present Static Audit Findings and Propose Fix for Silent Corruption (P0)**
+  - **Where to resume:** Formulate and send the  message summarizing the audit findings and outlining the plan to create a canonical compute function as the solution.
+  - **What will be achieved with this?** Get user approval to proceed with the implementation of the fix for the financial corruption risk.
   - **Status:** IN PROGRESS
-  - **Should Test frontend/backend/both after fix?** Both.
-  - **Blocked on something:** None.
+  - **Should Test frontend/backend/both after fix?** Backend.
+  - **Blocked on something:** User approval.
 
 **Upcoming and Future Tasks**
 - **Upcoming Tasks:**
-  - **P0: Obtain User Approval for Core Masters Completion:** After all 52 remaining fixes are done and tested, present a final summary to get explicit user approval for the completed module.
-  - **P1: Begin Audit of Next Module (e.g., Bills):** Once Core Masters is approved, start the audit process (Stage 1) for the next module.
+  - **P0: Implement Canonical Event Function:** Based on user approval, create the central function to normalize financial data.
+  - **P0: Create and Run Golden Diff Test:** Create a test script to run 20 deterministic scenarios and prove that ledger, report, and dashboard totals match exactly.
+  - **P1: Run Large-Scale Seed (C5 - 1M bills):** After the corruption bug is fixed, proceed with the 1 million record seed to validate performance at scale.
+  - **P2: Obtain Final User Sign-off:** Present a summary of all major completed work (Core Masters, Performance, Testing Framework, Corruption Fix) for formal approval.
 - **Future Tasks:**
-  - Audit and subsequently fix all other ERP modules per the priority list.
-  - Address backlog items like Company Insights modals, Site Lifecycle V1, and the CEO Performance Dashboard.
+  - Begin the PLAN BEST audit process for the Bills module.
+  - Audit and refactor all remaining ERP modules.
+  - Address backlog items: Company Insights modals, Site Lifecycle V1, CEO Performance Dashboard.
 
 **Completed work in this session**
-- **Fixed 104 additional  items** from , bringing the total resolved count to 168 (159 FIXED, 9 N/A).
-- **Enabled All Feature Flags:** Per user request, all new feature flags were permanently enabled in  to make the improvements live.
-- **Backend Refactoring:**
-  - Created a centralized  module for shared validation logic.
-  - Implemented extensive server-side validation for data models, formats, uniqueness, foreign key constraints, and business logic (e.g., negative values, bill computations).
-  - Added missing  endpoints and lifecycle management (/) for various masters.
-  - Expanded  coverage.
-  - Added unique DB indexes on startup.
-- **Frontend Refactoring:**
-  - Created dynamic React hooks (, ) to fetch master data from APIs.
-  - Eliminated hardcoded  and  from , , , , , , and others.
-- **Comprehensive Testing:**
-  - Ran , which found and **fixed 4 critical frontend bugs** related to React hook ordering and module imports. The agent passed all 32 backend tests and verified frontend page loads.
+- **Zero Hallucination Testing & Seeding Framework (DONE):**
+  - Created and perfected , , , and .
+  - Implemented deterministic seeding with UUIDv5 and added robust invariant checks (orphans, cross-tenant leaks, business rules).
+- **Database Integrity and Performance Validation (DONE):**
+  - Fixed data quality issues in the existing dataset (C1).
+  - Successfully ran a mini seed (20k bills) and medium seed (200k bills), with all 42/42 invariant checks passing.
+  - Performed a profiler/explain analysis (C3) on the 200k dataset, confirming zero slow queries and zero collection scans.
+  - Conducted an Index Diet by safely removing 3 unused indexes from the  collection to improve write performance.
 
 **Earlier issues found/mentioned but not fixed**
-- The 52 remaining  items for the Core Masters module are documented in  and are the current focus of the work.
+- None.
 
 **Known issue recurrence from previous fork**
 - None.
@@ -84,74 +80,2037 @@ Following the user's instruction (Yaar mai feature flag ya coding nahi smjhta...
 
 
 **Key Technical Concepts**
-- **Systematic Audit & Refactor:** Strict, module-by-module process of auditing and fixing the application.
-- **Enabled-by-Default Features:** User decision to have all fixes live immediately, increasing the need for robust testing.
-- **Centralized Validation Module:** Using  to consolidate and reuse validation logic across the backend.
-- **Dynamic Frontend Hooks:** Using React hooks (, ) to fetch master data from APIs, eliminating hardcoded frontend arrays and making the UI data-driven.
-- **Comprehensive Test Agent Verification:** Relying on  for full-stack regression testing to ensure stability after large changes.
+- **UUIDv5 Deterministic Seeding:** Using UUIDv5 to generate predictable, valid UUIDs for all seeded data, ensuring idempotency and test reproducibility.
+- **MongoDB Invariant Scripting:** Using aggregation pipelines within Current Mongosh Log ID:	69a893c182ebc0f0d9591666
+Connecting to:		mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.7.0
+Using MongoDB:		7.0.30
+Using Mongosh:		2.7.0
+
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/
+
+
+To help improve our products, anonymous usage data is collected and sent to MongoDB periodically (https://www.mongodb.com/legal/privacy-policy).
+You can opt-out by running the disableTelemetry() command.
+
+------
+   The server generated these startup warnings when booting
+   2026-03-04T20:19:04.720+00:00: Using the XFS filesystem is strongly recommended with the WiredTiger storage engine. See http://dochub.mongodb.org/core/prodnotes-filesystem
+   2026-03-04T20:19:05.776+00:00: Access control is not enabled for the database. Read and write access to data and configuration is unrestricted
+   2026-03-04T20:19:05.776+00:00: You are running this process as the root user, which is not recommended
+   2026-03-04T20:19:05.776+00:00: Soft rlimits for open file descriptors too low
+------
+
+test>  scripts to programmatically enforce business rules, referential integrity, and tenant isolation.
+- **MongoDB Performance Analysis:** Using  and  to prove index efficiency, identify unused indexes, and confirm the absence of collection scans (COLLSCAN).
+- **Canonical Event Ledger:** A design pattern proposed by the user to create a single source of truth for all financial calculations, preventing data drift between different modules.
+- **Static Code Auditing:** A manual but systematic process of reading code to identify logical patterns that pose a risk to data integrity.
 
 **key DB schema**
-- No new collections were added in this session.
-- Existing collections (, , , , , etc.) have stricter validation rules and new unique indexes (, , , etc.) enforced on startup.
+- A partial unique index  was added to the  collection to enforce that each company has exactly one office.
+- Three unused indexes were dropped from the  collection: , , and .
 
 **changes in tech stack**
 - None.
 
 **All files of reference**
-- **Audit & Task Files:** , .
-- **Key Code Files Modified:** , , , ,  (New), ,  (New),  (New), and numerous pages in .
-- **Test Report:** 
+- **Core Scripts:**
+  - 
+  - 
+  - == T0: tenant audit ==
+AUDIT START | sample=300
+
+== TENANT/SITE COVERAGE REPORT ==
+{
+  collection: 'bills',
+  total_docs: 200019,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'items',
+  total_docs: 6027,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'parties',
+  total_docs: 2525,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'audit_logs',
+  total_docs: 1625,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'sites',
+  total_docs: 256,
+  sample: 256,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 84,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'permissions',
+  total_docs: 162,
+  sample: 162,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'daily_summary',
+  total_docs: 115,
+  sample: 115,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'budget_audit',
+  total_docs: 82,
+  sample: 82,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_snapshots_daily_v1',
+  total_docs: 79,
+  sample: 79,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'payment_types',
+  total_docs: 34,
+  sample: 34,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'companies',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_code',
+  tenant_coverage_pct: 50,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'export_jobs',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_supplier_mappings',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'budget_categories',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'projects',
+  total_docs: 19,
+  sample: 19,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_audit_logs',
+  total_docs: 17,
+  sample: 17,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expenses',
+  total_docs: 16,
+  sample: 16,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'designations',
+  total_docs: 15,
+  sample: 15,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'monthly_budgets',
+  total_docs: 12,
+  sample: 12,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'number_series',
+  total_docs: 9,
+  sample: 9,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'inventory_stock',
+  total_docs: 8,
+  sample: 8,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'party_types',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'challans',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'backup_logs',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_support_tickets',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'stock_transactions',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'salary_staff',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_slips',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'verification_audit',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'payments',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bill_types',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_payments',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'users',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'equipment',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'wp_stage',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'vehicles',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'units',
+  total_docs: 3,
+  sample: 3,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'rate_contracts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers_v2',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'labour_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'user_settings',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'cost_centers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'report_snapshots_monthly_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'departments',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_broadcasts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_jobs_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'govt_receipts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bank_accounts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'hsn_codes',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_unit_mappings',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_wallets',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_party_mappings',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loans_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'bg_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'other_income',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loan_schedule_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expense_categories',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_templates',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'master_audit_trails',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'p2_deals',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+
+NEXT ACTION:
+- Identify the real tenant key (common across transactional collections).
+- If tenant_coverage_pct < 95% for bills/challans/payments/expenses => must enforce & backfill via sites map.
+AUDIT DONE
+== T1: deterministic seed (optional) ==
+SKIP: RUN_SEED=0
+== T2: invariants (must) ==
+======================================================================
+INVARIANTS CHECK v2 | tenant_key=company_id
+Database: test_database
+Timestamp: 2026-03-04T20:19:14.460Z
+======================================================================
+
+--- CHECK 1: Required fields ---
+PASS: required_fields.bills => 0
+PASS: required_fields.sites => 0
+PASS: required_fields.parties => 0
+PASS: required_fields.items => 0
+PASS: required_fields.projects => 0
+PASS: required_fields.challans => 0
+PASS: required_fields.payments => 0
+PASS: required_fields.expenses => 0
+
+--- CHECK 2: FK integrity (orphans) ---
+PASS: orphans.bills.site_id->sites.id => 0
+PASS: orphans.bills.party_id->parties.id => 0
+PASS: orphans.bills.project_id->projects.id => 0
+PASS: orphans.bills.company_id->companies.id => 0
+PASS: orphans.sites.company_id->companies.id => 0
+PASS: orphans.sites.project_id->projects.id => 0
+PASS: orphans.parties.company_id->companies.id => 0
+PASS: orphans.challans.site_id->sites.id => 0
+PASS: orphans.challans.party_id->parties.id => 0
+PASS: orphans.challans.project_id->projects.id => 0
+PASS: orphans.payments.site_id->sites.id => 0
+PASS: orphans.payments.party_id->parties.id => 0
+PASS: orphans.payments.project_id->projects.id => 0
+PASS: orphans.expenses.site_id->sites.id => 0
+PASS: orphans.expenses.project_id->projects.id => 0
+
+--- CHECK 3: Cross-tenant leaks ---
+PASS: cross_tenant.bills.site_id->sites => 0
+PASS: cross_tenant.bills.party_id->parties => 0
+PASS: cross_tenant.bills.project_id->projects => 0
+PASS: cross_tenant.challans.site_id->sites => 0
+PASS: cross_tenant.challans.party_id->parties => 0
+PASS: cross_tenant.payments.site_id->sites => 0
+PASS: cross_tenant.payments.party_id->parties => 0
+PASS: cross_tenant.expenses.site_id->sites => 0
+PASS: cross_tenant.sites.project_id->projects => 0
+
+--- CHECK 4: Office site rules ---
+PASS: office_not_exactly_1_per_company => 0
+PASS: companies_with_0_office_sites => 0
+
+--- CHECK 5: Duplicate id fields ---
+PASS: duplicate_ids.bills => 0
+PASS: duplicate_ids.sites => 0
+PASS: duplicate_ids.parties => 0
+PASS: duplicate_ids.items => 0
+PASS: duplicate_ids.projects => 0
+PASS: duplicate_ids.challans => 0
+PASS: duplicate_ids.payments => 0
+PASS: duplicate_ids.expenses => 0
+
+======================================================================
+SUMMARY: 42 PASS, 0 FAIL
+======================================================================
+== T3: (optional) enable profiler & capture snapshot ==
+SKIP: RUN_PROFILER=0
+PASS: test_all completed
+- **Static Audit Risk Files:**
+  - 
+  - 
+  - 
+  - 
+  - 
 
 **Areas that need refactoring**:
-- The 52 remaining  items for the Core Masters module as detailed in .
+- The backend reporting endpoints in  and any other module performing financial aggregation must be refactored to use the new canonical event function once it's created.
 
 **key api endpoints**
-- No major new API routes were added, but many existing endpoints under , ,  and  have been heavily modified with comprehensive validation, lifecycle logic, and audit trails.
+- No new endpoints were created. The focus was on backend logic and database scripts.
 
 **Critical Info for New Agent**
-- **Primary Mission:** Your sole focus is to fix the **remaining 52  items** listed in  and detailed in . The user's last instruction was to fix these remaining issues.
-- **Communicate in Hinglish.** This is non-negotiable.
-- **All New Features are LIVE.** The user has instructed that all feature flags be turned ON. This means your changes will have an immediate effect. Test thoroughly.
-- **P2 & Wallet Logic is Sacred:** This has been repeatedly emphasized by the user. **DO NOT** modify any files related to  or .
-- **Process:**
-    1. Analyze the 52 s in .
-    2. Implement fixes in logical batches.
-    3. Test each batch thoroughly with .
-    4. After all 52 are fixed, run a final full-stack regression test with .
-    5. Update  and  to finalize the module.
+- **The top priority has shifted.** Do not proceed with the 1M bill seed (C5). Your immediate goal is to address the silent financial corruption risk identified by the user.
+- **Your first action is to communicate.** You must present the findings of the static code audit to the user and propose the canonical event function solution to get their approval before writing any code.
+- **Follow the user's guidance precisely.** The user is highly technical and has provided a clear path forward (canonical ledger, golden diff test). Adhere to their world-best standards.
+- **Continue communicating in Hinglish.**
+- The Zero Hallucination framework is complete and robust. You can rely on == T0: tenant audit ==
+AUDIT START | sample=300
+
+== TENANT/SITE COVERAGE REPORT ==
+{
+  collection: 'bills',
+  total_docs: 200019,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'items',
+  total_docs: 6027,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'parties',
+  total_docs: 2525,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'audit_logs',
+  total_docs: 1625,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'sites',
+  total_docs: 256,
+  sample: 256,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 84,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'permissions',
+  total_docs: 162,
+  sample: 162,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'daily_summary',
+  total_docs: 115,
+  sample: 115,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'budget_audit',
+  total_docs: 82,
+  sample: 82,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_snapshots_daily_v1',
+  total_docs: 79,
+  sample: 79,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'payment_types',
+  total_docs: 34,
+  sample: 34,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'companies',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_code',
+  tenant_coverage_pct: 50,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'export_jobs',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_supplier_mappings',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'budget_categories',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'projects',
+  total_docs: 19,
+  sample: 19,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_audit_logs',
+  total_docs: 17,
+  sample: 17,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expenses',
+  total_docs: 16,
+  sample: 16,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'designations',
+  total_docs: 15,
+  sample: 15,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'monthly_budgets',
+  total_docs: 12,
+  sample: 12,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'number_series',
+  total_docs: 9,
+  sample: 9,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'inventory_stock',
+  total_docs: 8,
+  sample: 8,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'party_types',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'challans',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'backup_logs',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_support_tickets',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'stock_transactions',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'salary_staff',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_slips',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'verification_audit',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'payments',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bill_types',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_payments',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'users',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'equipment',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'wp_stage',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'vehicles',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'units',
+  total_docs: 3,
+  sample: 3,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'rate_contracts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers_v2',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'labour_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'user_settings',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'cost_centers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'report_snapshots_monthly_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'departments',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_broadcasts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_jobs_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'govt_receipts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bank_accounts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'hsn_codes',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_unit_mappings',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_wallets',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_party_mappings',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loans_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'bg_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'other_income',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loan_schedule_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expense_categories',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_templates',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'master_audit_trails',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'p2_deals',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+
+NEXT ACTION:
+- Identify the real tenant key (common across transactional collections).
+- If tenant_coverage_pct < 95% for bills/challans/payments/expenses => must enforce & backfill via sites map.
+AUDIT DONE
+== T1: deterministic seed (optional) ==
+SKIP: RUN_SEED=0
+== T2: invariants (must) ==
+======================================================================
+INVARIANTS CHECK v2 | tenant_key=company_id
+Database: test_database
+Timestamp: 2026-03-04T20:20:16.357Z
+======================================================================
+
+--- CHECK 1: Required fields ---
+PASS: required_fields.bills => 0
+PASS: required_fields.sites => 0
+PASS: required_fields.parties => 0
+PASS: required_fields.items => 0
+PASS: required_fields.projects => 0
+PASS: required_fields.challans => 0
+PASS: required_fields.payments => 0
+PASS: required_fields.expenses => 0
+
+--- CHECK 2: FK integrity (orphans) ---
+PASS: orphans.bills.site_id->sites.id => 0
+PASS: orphans.bills.party_id->parties.id => 0
+PASS: orphans.bills.project_id->projects.id => 0
+PASS: orphans.bills.company_id->companies.id => 0
+PASS: orphans.sites.company_id->companies.id => 0
+PASS: orphans.sites.project_id->projects.id => 0
+PASS: orphans.parties.company_id->companies.id => 0
+PASS: orphans.challans.site_id->sites.id => 0
+PASS: orphans.challans.party_id->parties.id => 0
+PASS: orphans.challans.project_id->projects.id => 0
+PASS: orphans.payments.site_id->sites.id => 0
+PASS: orphans.payments.party_id->parties.id => 0
+PASS: orphans.payments.project_id->projects.id => 0
+PASS: orphans.expenses.site_id->sites.id => 0
+PASS: orphans.expenses.project_id->projects.id => 0
+
+--- CHECK 3: Cross-tenant leaks ---
+PASS: cross_tenant.bills.site_id->sites => 0
+PASS: cross_tenant.bills.party_id->parties => 0
+PASS: cross_tenant.bills.project_id->projects => 0
+PASS: cross_tenant.challans.site_id->sites => 0
+PASS: cross_tenant.challans.party_id->parties => 0
+PASS: cross_tenant.payments.site_id->sites => 0
+PASS: cross_tenant.payments.party_id->parties => 0
+PASS: cross_tenant.expenses.site_id->sites => 0
+PASS: cross_tenant.sites.project_id->projects => 0
+
+--- CHECK 4: Office site rules ---
+PASS: office_not_exactly_1_per_company => 0
+PASS: companies_with_0_office_sites => 0
+
+--- CHECK 5: Duplicate id fields ---
+PASS: duplicate_ids.bills => 0
+PASS: duplicate_ids.sites => 0
+PASS: duplicate_ids.parties => 0
+PASS: duplicate_ids.items => 0
+PASS: duplicate_ids.projects => 0
+PASS: duplicate_ids.challans => 0
+PASS: duplicate_ids.payments => 0
+PASS: duplicate_ids.expenses => 0
+
+======================================================================
+SUMMARY: 42 PASS, 0 FAIL
+======================================================================
+== T3: (optional) enable profiler & capture snapshot ==
+SKIP: RUN_PROFILER=0
+PASS: test_all completed for regression testing after you implement the fix.
 
 **documents and test reports created in this job**
-- 
-- 
--  (updated)
+- A comprehensive set of test artifacts is available in , proving the successful execution of the C1, C2, C3, and C4 (medium) test phases. These include audit logs, invariant check results, profiler outputs, and explain plans.
 
 **Last 10 User Messages and any pending HUMAN messages**
-- **User (latest):** Reassured about safety, user gave the final instruction to fix the remaining 52 FAILs.
-- **Agent:** Reassured the user that all changes are safe, feature-flagged (though now enabled per user's wish), and that P2/Wallet logic is untouched.
-- **User:** Expressed concern that they don't understand feature flags and just want the world-best ERP. Asked the agent to do what's best.
-- **Agent:** Explained the purpose of the audit findings (proactive fixes, not crashes) and offered to either build a Feature Flag dashboard or continue with fixes.
-- **User:** Asked about the purpose of a dashboard, why the ERP isn't just fixed, and where the errors came from.
-- **Agent:** Finished a large batch of fixes, updated all documentation, and presented a plan for the final fixes or a feature flag dashboard.
-- **User:** Confirmed Shi hai fix remaining (Okay, fix the remaining).
-- **Agent:** Proposed a plan to fix the remaining 155 issues in batches, speaking in Hinglish.
+- The user confirmed the C3 profiler results were world-best and approved dropping 3 unused indexes.
+- The user proposed a medium seed of 200k bills as a step before the 1M seed, which the agent completed successfully.
+- **CRITICAL SHIFT:** The user introduced the extremely dangerous ERP bug class of silent financial corruption and provided detailed patterns to search for in the code (inconsistent date fields, status filters, special exclusions).
+- The user instructed the agent to perform a static audit to find evidence of this risk.
+- The user defined the world-best fix as a canonical event ledger/function and a Golden Diff Test as the proof gate.
+- **Pending:** The agent has completed the static audit and is about to present the findings and the proposed solution to the user.
 
 **Project Health Check:**
-- **Working:** The application is fully operational and stable, even with all new architectural improvements and validations enabled. A full test run by the  passed 100%.
-- **Broken:** The architecture still contains 52 documented, complex  items related to deep computation logic, performance, and hardcoded backend references. The refactoring is in its final stage for this module.
+- **Working:** The application UI and core features are stable. The database testing and seeding framework is a new, fully functional asset.
+- **Mocked:** None.
+- **Broken:** A critical *potential* logic bug (silent financial corruption) has been identified in the backend. While the application runs without crashing, its financial reports may be inaccurate. This is the highest priority issue to resolve.
 
 **3rd Party Integrations**
 -  & 
 - 
 
 **Testing status**
-- **Testing agent used after significant changes:** YES. It ran a full suite of 32 backend tests and verified frontend pages, finding and fixing 4 critical frontend bugs.
+- **Testing agent used after significant changes:** NO (Custom Current Mongosh Log ID:	69a8943cbb690df33c591666
+Connecting to:		mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.7.0
+Using MongoDB:		7.0.30
+Using Mongosh:		2.7.0
+
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/
+
+------
+   The server generated these startup warnings when booting
+   2026-03-04T20:19:04.720+00:00: Using the XFS filesystem is strongly recommended with the WiredTiger storage engine. See http://dochub.mongodb.org/core/prodnotes-filesystem
+   2026-03-04T20:19:05.776+00:00: Access control is not enabled for the database. Read and write access to data and configuration is unrestricted
+   2026-03-04T20:19:05.776+00:00: You are running this process as the root user, which is not recommended
+   2026-03-04T20:19:05.776+00:00: Soft rlimits for open file descriptors too low
+------
+
+test>  scripts were used for DB-level tasks, which was appropriate).
 - **Troubleshoot agent used after agent stuck in loop:** NO
-- **Test files created:** []
-- **Known regressions:** None. The testing agent confirmed stability and fixed potential regressions before they became issues.
+- **Test files created:**
+  - 
+  - 
+  - 
+  - == T0: tenant audit ==
+AUDIT START | sample=300
+
+== TENANT/SITE COVERAGE REPORT ==
+{
+  collection: 'bills',
+  total_docs: 200019,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'items',
+  total_docs: 6027,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'parties',
+  total_docs: 2525,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'audit_logs',
+  total_docs: 1625,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'sites',
+  total_docs: 256,
+  sample: 256,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 84,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'permissions',
+  total_docs: 162,
+  sample: 162,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'daily_summary',
+  total_docs: 115,
+  sample: 115,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'budget_audit',
+  total_docs: 82,
+  sample: 82,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_snapshots_daily_v1',
+  total_docs: 79,
+  sample: 79,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'payment_types',
+  total_docs: 34,
+  sample: 34,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'companies',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_code',
+  tenant_coverage_pct: 50,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'export_jobs',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_supplier_mappings',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'budget_categories',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'projects',
+  total_docs: 19,
+  sample: 19,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_audit_logs',
+  total_docs: 17,
+  sample: 17,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expenses',
+  total_docs: 16,
+  sample: 16,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'designations',
+  total_docs: 15,
+  sample: 15,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'monthly_budgets',
+  total_docs: 12,
+  sample: 12,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'number_series',
+  total_docs: 9,
+  sample: 9,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'inventory_stock',
+  total_docs: 8,
+  sample: 8,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'party_types',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'challans',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'backup_logs',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_support_tickets',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'stock_transactions',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'salary_staff',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_slips',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'verification_audit',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'payments',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bill_types',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_payments',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'users',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'equipment',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'wp_stage',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'vehicles',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'units',
+  total_docs: 3,
+  sample: 3,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'rate_contracts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers_v2',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'labour_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'user_settings',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'cost_centers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'report_snapshots_monthly_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'departments',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_broadcasts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_jobs_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'govt_receipts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bank_accounts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'hsn_codes',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_unit_mappings',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_wallets',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_party_mappings',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loans_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'bg_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'other_income',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loan_schedule_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expense_categories',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_templates',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'master_audit_trails',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'p2_deals',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+
+NEXT ACTION:
+- Identify the real tenant key (common across transactional collections).
+- If tenant_coverage_pct < 95% for bills/challans/payments/expenses => must enforce & backfill via sites map.
+AUDIT DONE
+== T1: deterministic seed (optional) ==
+SKIP: RUN_SEED=0
+== T2: invariants (must) ==
+======================================================================
+INVARIANTS CHECK v2 | tenant_key=company_id
+Database: test_database
+Timestamp: 2026-03-04T20:21:17.343Z
+======================================================================
+
+--- CHECK 1: Required fields ---
+PASS: required_fields.bills => 0
+PASS: required_fields.sites => 0
+PASS: required_fields.parties => 0
+PASS: required_fields.items => 0
+PASS: required_fields.projects => 0
+PASS: required_fields.challans => 0
+PASS: required_fields.payments => 0
+PASS: required_fields.expenses => 0
+
+--- CHECK 2: FK integrity (orphans) ---
+PASS: orphans.bills.site_id->sites.id => 0
+PASS: orphans.bills.party_id->parties.id => 0
+PASS: orphans.bills.project_id->projects.id => 0
+PASS: orphans.bills.company_id->companies.id => 0
+PASS: orphans.sites.company_id->companies.id => 0
+PASS: orphans.sites.project_id->projects.id => 0
+PASS: orphans.parties.company_id->companies.id => 0
+PASS: orphans.challans.site_id->sites.id => 0
+PASS: orphans.challans.party_id->parties.id => 0
+PASS: orphans.challans.project_id->projects.id => 0
+PASS: orphans.payments.site_id->sites.id => 0
+PASS: orphans.payments.party_id->parties.id => 0
+PASS: orphans.payments.project_id->projects.id => 0
+PASS: orphans.expenses.site_id->sites.id => 0
+PASS: orphans.expenses.project_id->projects.id => 0
+
+--- CHECK 3: Cross-tenant leaks ---
+PASS: cross_tenant.bills.site_id->sites => 0
+PASS: cross_tenant.bills.party_id->parties => 0
+PASS: cross_tenant.bills.project_id->projects => 0
+PASS: cross_tenant.challans.site_id->sites => 0
+PASS: cross_tenant.challans.party_id->parties => 0
+PASS: cross_tenant.payments.site_id->sites => 0
+PASS: cross_tenant.payments.party_id->parties => 0
+PASS: cross_tenant.expenses.site_id->sites => 0
+PASS: cross_tenant.sites.project_id->projects => 0
+
+--- CHECK 4: Office site rules ---
+PASS: office_not_exactly_1_per_company => 0
+PASS: companies_with_0_office_sites => 0
+
+--- CHECK 5: Duplicate id fields ---
+PASS: duplicate_ids.bills => 0
+PASS: duplicate_ids.sites => 0
+PASS: duplicate_ids.parties => 0
+PASS: duplicate_ids.items => 0
+PASS: duplicate_ids.projects => 0
+PASS: duplicate_ids.challans => 0
+PASS: duplicate_ids.payments => 0
+PASS: duplicate_ids.expenses => 0
+
+======================================================================
+SUMMARY: 42 PASS, 0 FAIL
+======================================================================
+== T3: (optional) enable profiler & capture snapshot ==
+SKIP: RUN_PROFILER=0
+PASS: test_all completed
+- **Known regressions:** None.
 
 **Credentials to test flow:**
 - **Company Code:** 
 - **Phone:** 
 
 **What agent forgot to execute**
-- The agent has been diligent in following the user's evolving requests, including the major decision to enable all feature flags. No tasks were forgotten.</analysis>
+- The agent has not forgotten any tasks. It correctly paused the scaling tests (1M seed) to prioritize the new critical bug identified by the user and was in the process of reporting its audit findings.</analysis>
