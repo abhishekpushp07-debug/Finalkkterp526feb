@@ -1,0 +1,41 @@
+name: Stage 9 Weekly Hygiene
+
+on:
+  schedule:
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "yarn"
+          cache-dependency-path: frontend/yarn.lock
+
+      - name: Run Stage-9
+        run: |
+          chmod +x scripts/stage9_weekly.sh
+          ./scripts/stage9_weekly.sh
+
+      - name: Create PR if yarn.lock changed
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore: weekly yarn.lock dedupe"
+          title: "chore: weekly yarn.lock dedupe"
+          body: |
+            INTENTION: Automated weekly Stage-9 hygiene.
+            - yarn install --frozen-lockfile
+            - yarn audit (high) report
+            - yarn-deduplicate yarn.lock + reinstall
+          branch: chore/stage9-weekly-dedupe
+          delete-branch: true
