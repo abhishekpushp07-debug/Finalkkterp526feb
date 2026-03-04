@@ -1,0 +1,143 @@
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      checked_status: 1,
+      bill_date: -1
+    },
+    name: 'bills_co_checkstatus_date',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      id: 1
+    },
+    name: 'bills_id_unique',
+    background: true,
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      bill_no: 1
+    },
+    name: 'bills_co_billno',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      site_id: 1,
+      bill_date: -1,
+      _id: -1
+    },
+    name: 'bills_co_site_date',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      party_id: 1,
+      bill_date: -1,
+      _id: -1
+    },
+    name: 'bills_co_party_date',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      bill_date: -1,
+      _id: -1
+    },
+    name: 'bills_co_date',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      bill_date: -1
+    },
+    name: 'bills_pending_fast',
+    background: true,
+    partialFilterExpression: {
+      checked_status: {
+        '$in': [
+          'unchecked',
+          'flagged'
+        ]
+      }
+    }
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      site_id: 1,
+      checked_status: 1,
+      bill_date: -1
+    },
+    name: 'bills_co_site_status_date',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      bill_date: 1,
+      site_id: 1
+    },
+    name: 'company_id_1_bill_date_1_site_id_1',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      checked_status: 1
+    },
+    name: 'company_id_1_checked_status_1',
+    background: true
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      site_id: 1,
+      bill_date: -1
+    },
+    name: 'ix_bills_tenant_site_date'
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      party_id: 1,
+      bill_date: -1
+    },
+    name: 'ix_bills_tenant_party_date'
+  },
+  {
+    v: 2,
+    key: {
+      company_id: 1,
+      status: 1,
+      bill_date: -1
+    },
+    name: 'ix_bills_tenant_status_date'
+  }
+]

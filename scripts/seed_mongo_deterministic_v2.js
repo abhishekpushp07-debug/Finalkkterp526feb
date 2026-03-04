@@ -13,12 +13,13 @@ const TENANT_KEY = (typeof process !== "undefined" && process.env && process.env
 const SEED_SCALE = (typeof process !== "undefined" && process.env && process.env.SEED_SCALE) ? process.env.SEED_SCALE : "mini";
 
 const SCALES = {
-  mini:  { tenants: 10, sitesPerTenant: 20, partiesPerTenant: 80, itemsPerTenant: 200, billsPerTenant: 2000, batchSize: 1000 },
-  large: { tenants: 50, sitesPerTenant: 20, partiesPerTenant: 300, itemsPerTenant: 500, billsPerTenant: 20000, batchSize: 1000 },
+  mini:   { tenants: 10, sitesPerTenant: 20, partiesPerTenant: 80,  itemsPerTenant: 200, billsPerTenant: 2000,  batchSize: 1000 },
+  medium: { tenants: 10, sitesPerTenant: 20, partiesPerTenant: 200, itemsPerTenant: 400, billsPerTenant: 20000, batchSize: 1000 },
+  large:  { tenants: 50, sitesPerTenant: 20, partiesPerTenant: 300, itemsPerTenant: 500, billsPerTenant: 20000, batchSize: 1000 },
 };
 
 if (!SCALES[SEED_SCALE]) {
-  print("FAIL: unknown SEED_SCALE=" + SEED_SCALE + ". Use mini|large");
+  print("FAIL: unknown SEED_SCALE=" + SEED_SCALE + ". Use mini|medium|large");
   quit(1);
 }
 

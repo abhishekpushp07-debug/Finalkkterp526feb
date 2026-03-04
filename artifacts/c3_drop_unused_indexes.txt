@@ -1,0 +1,4 @@
+Dropped: company_id_1_bill_date_1_site_id_1
+Dropped: bills_co_site_status_date
+Dropped: bills_pending_fast
+PASS: dropped 3 unused indexes

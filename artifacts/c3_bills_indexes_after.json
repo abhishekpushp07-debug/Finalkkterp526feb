@@ -1,0 +1,12 @@
+Bills indexes after drop: 11
+  _id_ => {"_id":1}
+  bills_co_checkstatus_date => {"company_id":1,"checked_status":1,"bill_date":-1}
+  bills_id_unique => {"id":1}
+  bills_co_billno => {"company_id":1,"bill_no":1}
+  bills_co_site_date => {"company_id":1,"site_id":1,"bill_date":-1,"_id":-1}
+  bills_co_party_date => {"company_id":1,"party_id":1,"bill_date":-1,"_id":-1}
+  bills_co_date => {"company_id":1,"bill_date":-1,"_id":-1}
+  company_id_1_checked_status_1 => {"company_id":1,"checked_status":1}
+  ix_bills_tenant_site_date => {"company_id":1,"site_id":1,"bill_date":-1}
+  ix_bills_tenant_party_date => {"company_id":1,"party_id":1,"bill_date":-1}
+  ix_bills_tenant_status_date => {"company_id":1,"status":1,"bill_date":-1}

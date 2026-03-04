@@ -1,7 +1,7 @@
 ======================================================================
 INVARIANTS CHECK v2 | tenant_key=company_id
 Database: test_database
-Timestamp: 2026-03-04T19:52:13.625Z
+Timestamp: 2026-03-04T20:10:54.380Z
 ======================================================================
 
 --- CHECK 1: Required fields ---

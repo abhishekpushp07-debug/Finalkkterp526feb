@@ -2,17 +2,17 @@ AUDIT START | sample=300
 
 == TENANT/SITE COVERAGE REPORT ==
 {
-  collection: 'items',
-  total_docs: 2027,
+  collection: 'bills',
+  total_docs: 200019,
   sample: 300,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
-  site_field_detected: '-',
-  site_coverage_pct: 0
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
 }
 {
-  collection: 'audit_logs',
-  total_docs: 1622,
+  collection: 'items',
+  total_docs: 6027,
   sample: 300,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
@@ -21,10 +21,28 @@ AUDIT START | sample=300
 }
 {
   collection: 'parties',
-  total_docs: 525,
+  total_docs: 2525,
   sample: 300,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'audit_logs',
+  total_docs: 1623,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'sites',
+  total_docs: 256,
+  sample: 256,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 84,
   site_field_detected: '-',
   site_coverage_pct: 0
 }
@@ -65,20 +83,20 @@ AUDIT START | sample=300
   site_coverage_pct: 100
 }
 {
-  collection: 'sites',
-  total_docs: 46,
-  sample: 46,
-  tenant_field_detected: 'company_id',
-  tenant_coverage_pct: 13,
-  site_field_detected: '-',
-  site_coverage_pct: 0
-}
-{
   collection: 'payment_types',
   total_docs: 34,
   sample: 34,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'companies',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_code',
+  tenant_coverage_pct: 50,
   site_field_detected: '-',
   site_coverage_pct: 0
 }
@@ -110,13 +128,13 @@ AUDIT START | sample=300
   site_coverage_pct: 100
 }
 {
-  collection: 'bills',
+  collection: 'projects',
   total_docs: 19,
   sample: 19,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
-  site_field_detected: 'site_id',
-  site_coverage_pct: 100
+  site_field_detected: '-',
+  site_coverage_pct: 0
 }
 {
   collection: 'ceo_audit_logs',
@@ -124,15 +142,6 @@ AUDIT START | sample=300
   sample: 17,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
-  site_field_detected: '-',
-  site_coverage_pct: 0
-}
-{
-  collection: 'companies',
-  total_docs: 16,
-  sample: 16,
-  tenant_field_detected: 'company_code',
-  tenant_coverage_pct: 81,
   site_field_detected: '-',
   site_coverage_pct: 0
 }
@@ -158,15 +167,6 @@ AUDIT START | sample=300
   collection: 'monthly_budgets',
   total_docs: 12,
   sample: 12,
-  tenant_field_detected: 'company_id',
-  tenant_coverage_pct: 100,
-  site_field_detected: '-',
-  site_coverage_pct: 0
-}
-{
-  collection: 'projects',
-  total_docs: 9,
-  sample: 9,
   tenant_field_detected: 'company_id',
   tenant_coverage_pct: 100,
   site_field_detected: '-',

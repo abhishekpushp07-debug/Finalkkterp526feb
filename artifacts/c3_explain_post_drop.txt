@@ -1,0 +1,6 @@
+Q1: bills(co+status) sort(date)                    | idx=ix_bills_tenant_status_date    | keys=   20 | ms=0 | COLLSCAN=NO
+Q2: bills(co+site) sort(date)                      | idx=ix_bills_tenant_site_date      | keys=   20 | ms=0 | COLLSCAN=NO
+Q3: bills(co+party) sort(date)                     | idx=ix_bills_tenant_party_date     | keys=   20 | ms=0 | COLLSCAN=NO
+Q4: sites(co+office)                               | idx=sites_co_office_name           | keys=    1 | ms=0 | COLLSCAN=NO
+Q5: parties(co+name)                               | idx=parties_co_namelower           | keys=   20 | ms=0 | COLLSCAN=NO
+Q6: bills(co) sort(date) LIMIT 50                  | idx=bills_co_date                  | keys=   50 | ms=1 | COLLSCAN=NO

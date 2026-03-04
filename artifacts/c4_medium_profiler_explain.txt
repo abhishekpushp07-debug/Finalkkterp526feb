@@ -1,0 +1,17 @@
+Slow queries (>=50ms) on 200k: 0
+ALL QUERIES UNDER 50ms!
+  0ms | EOF | test_database.bills
+  0ms | EOF | test_database.payments
+  0ms | EOF | test_database.companies
+  0ms | EOF | test_database.system_profile
+
+=== EXPLAIN PACK (200k dataset) ===
+Q1: bills(co+status) sort(date)                    | idx=ix_bills_tenant_status_date    | keys=    50 | docs=    50 | ms=1 | COLLSCAN=NO
+Q2: bills(co+site) sort(date)                      | idx=ix_bills_tenant_site_date      | keys=    50 | docs=    50 | ms=0 | COLLSCAN=NO
+Q3: bills(co+party) sort(date)                     | idx=ix_bills_tenant_party_date     | keys=    50 | docs=    50 | ms=0 | COLLSCAN=NO
+Q4: sites(co+office)                               | idx=sites_co_office_name           | keys=     1 | docs=     1 | ms=0 | COLLSCAN=NO
+Q5: parties(co+name)                               | idx=parties_co_namelower           | keys=    20 | docs=    20 | ms=0 | COLLSCAN=NO
+Q6: bills(co) sort(date) LIMIT 100                 | idx=bills_co_date                  | keys=   100 | docs=   100 | ms=1 | COLLSCAN=NO
+Q7: bills count per company                        | idx=bills_co_billno                | keys= 20000 | docs= 20000 | ms=15 | COLLSCAN=NO
+
+Profiler OFF
