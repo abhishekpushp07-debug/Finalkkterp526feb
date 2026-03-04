@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://core-masters-fix.preview.emergentagent.com
-SWAGGER: https://core-masters-fix.preview.emergentagent.com/docs
-OPENAPI: https://core-masters-fix.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://db-invariants-check.preview.emergentagent.com
+SWAGGER: https://db-invariants-check.preview.emergentagent.com/docs
+OPENAPI: https://db-invariants-check.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

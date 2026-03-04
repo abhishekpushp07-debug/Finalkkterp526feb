@@ -17,7 +17,7 @@ DB state after all seeding:
 """
 import requests, json, sys
 
-API = "https://core-masters-fix.preview.emergentagent.com"
+API = "https://db-invariants-check.preview.emergentagent.com"
 TOKEN = requests.post(f"{API}/api/auth/login", json={"company_code":"5524","phone":"7004186276"}).json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
 P=0; F=0; BUGS=[]

@@ -1,6 +1,6 @@
 # CS1 Smoke Test — Verbatim Proofs
 # Date: 2026-02-27
-# API: https://core-masters-fix.preview.emergentagent.com
+# API: https://db-invariants-check.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
 
 ========================================================================

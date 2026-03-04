@@ -16,7 +16,7 @@ import uuid
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://core-masters-fix.preview.emergentagent.com"
+    BASE_URL = "https://db-invariants-check.preview.emergentagent.com"
 
 
 class TestCoreAuth:

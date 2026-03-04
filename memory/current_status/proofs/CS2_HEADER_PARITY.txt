@@ -1,6 +1,6 @@
 # CS2 — Header Parity Proof: summary_v1 vs current_status_v1
 # Date: 2026-02-27
-# API: https://core-masters-fix.preview.emergentagent.com
+# API: https://db-invariants-check.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
 
 ========================================================================

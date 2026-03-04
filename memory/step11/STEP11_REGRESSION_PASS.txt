@@ -12,7 +12,7 @@ bash /app/memory/step11/tools/step11_regression.sh
 ```
 ══════════════════════════════════════════════════════
 STEP11 REGRESSION — 2026-02-27T14:35:55Z
-API: https://core-masters-fix.preview.emergentagent.com   Company: 0001
+API: https://db-invariants-check.preview.emergentagent.com   Company: 0001
 ══════════════════════════════════════════════════════
 
 ── A: summary_v1 ──
