@@ -1,0 +1,575 @@
+AUDIT START | sample=300
+
+== TENANT/SITE COVERAGE REPORT ==
+{
+  collection: 'items',
+  total_docs: 2027,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'audit_logs',
+  total_docs: 1622,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'parties',
+  total_docs: 525,
+  sample: 300,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'permissions',
+  total_docs: 162,
+  sample: 162,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'daily_summary',
+  total_docs: 115,
+  sample: 115,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'budget_audit',
+  total_docs: 82,
+  sample: 82,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_snapshots_daily_v1',
+  total_docs: 79,
+  sample: 79,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'sites',
+  total_docs: 46,
+  sample: 46,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 13,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'payment_types',
+  total_docs: 34,
+  sample: 34,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'export_jobs',
+  total_docs: 26,
+  sample: 26,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_supplier_mappings',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'budget_categories',
+  total_docs: 25,
+  sample: 25,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bills',
+  total_docs: 19,
+  sample: 19,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'ceo_audit_logs',
+  total_docs: 17,
+  sample: 17,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'companies',
+  total_docs: 16,
+  sample: 16,
+  tenant_field_detected: 'company_code',
+  tenant_coverage_pct: 81,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expenses',
+  total_docs: 16,
+  sample: 16,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'designations',
+  total_docs: 15,
+  sample: 15,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'monthly_budgets',
+  total_docs: 12,
+  sample: 12,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'projects',
+  total_docs: 9,
+  sample: 9,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'number_series',
+  total_docs: 9,
+  sample: 9,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'inventory_stock',
+  total_docs: 8,
+  sample: 8,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'party_types',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'challans',
+  total_docs: 7,
+  sample: 7,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'backup_logs',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_support_tickets',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'stock_transactions',
+  total_docs: 6,
+  sample: 6,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'salary_staff',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_slips',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'verification_audit',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'payments',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bill_types',
+  total_docs: 5,
+  sample: 5,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_payments',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'users',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'equipment',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'wp_stage',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'vehicles',
+  total_docs: 4,
+  sample: 4,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'units',
+  total_docs: 3,
+  sample: 3,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'rate_contracts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers_v2',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'labour_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'user_settings',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_categories',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'cost_centers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'report_snapshots_monthly_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'departments',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_transfers',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'ceo_broadcasts',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'report_jobs_v1',
+  total_docs: 2,
+  sample: 2,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'govt_receipts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: 'site_id',
+  site_coverage_pct: 100
+}
+{
+  collection: 'bank_accounts',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'hsn_codes',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'item_unit_mappings',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_wallets',
+  total_docs: 1,
+  sample: 1,
+  tenant_field_detected: 'company_id',
+  tenant_coverage_pct: 100,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'site_party_mappings',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loans_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'roznamcha_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'bg_expenses',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'other_income',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'loan_schedule_v2',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'expense_categories',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'salary_templates',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'master_audit_trails',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+{
+  collection: 'p2_deals',
+  total_docs: 0,
+  sample: 0,
+  tenant_field_detected: '-',
+  tenant_coverage_pct: 0,
+  site_field_detected: '-',
+  site_coverage_pct: 0
+}
+
+NEXT ACTION:
+- Identify the real tenant key (common across transactional collections).
+- If tenant_coverage_pct < 95% for bills/challans/payments/expenses => must enforce & backfill via sites map.
+AUDIT DONE
