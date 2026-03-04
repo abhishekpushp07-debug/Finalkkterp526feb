@@ -1,1 +1,28 @@
-SKIP: RUN_SEED=0
+C2 SEED START | scale=mini | tenant_key=company_id
+Database: test_database
+Expected: 10 tenants, 20000 bills
+PASS: companies + projects + sites (office included) upserted
+PASS: parties upserted
+PASS: items upserted
+PASS: bills upserted for tenant 1
+PASS: bills upserted for tenant 2
+PASS: bills upserted for tenant 3
+PASS: bills upserted for tenant 4
+PASS: bills upserted for tenant 5
+PASS: bills upserted for tenant 6
+PASS: bills upserted for tenant 7
+PASS: bills upserted for tenant 8
+PASS: bills upserted for tenant 9
+PASS: bills upserted for tenant 10
+PASS: all bills upserted
+== C2 SEED MANIFEST (PROOF) ==
+{
+  scale: 'mini',
+  companies: 26,
+  projects: 19,
+  sites: 256,
+  parties: 1325,
+  items: 4027,
+  bills: 20019
+}
+C2 SEED DONE

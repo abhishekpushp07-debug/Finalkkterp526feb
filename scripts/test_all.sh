@@ -12,13 +12,15 @@ mongosh --quiet "$MONGO_URI" --file scripts/tenant_audit_mongo.js 2>&1 | tee "$A
 
 echo "== T1: deterministic seed (optional) =="
 if [ "${RUN_SEED:-0}" = "1" ]; then
-  TENANT_KEY="${TENANT_KEY:-company_id}" mongosh --quiet "$MONGO_URI" --file scripts/seed_mongo_deterministic_v1.js 2>&1 | tee "$ART_DIR/seed.txt"
+  TENANT_KEY="${TENANT_KEY:-company_id}" SEED_SCALE="${SEED_SCALE:-mini}" \
+    mongosh --quiet "$MONGO_URI" --file scripts/seed_mongo_deterministic_v2.js 2>&1 | tee "$ART_DIR/seed.txt"
 else
   echo "SKIP: RUN_SEED=0" | tee "$ART_DIR/seed.txt"
 fi
 
 echo "== T2: invariants (must) =="
-TENANT_KEY="${TENANT_KEY:-company_id}" mongosh --quiet "$MONGO_URI" --file scripts/invariants_mongo_v1.js 2>&1 | tee "$ART_DIR/invariants.txt"
+TENANT_KEY="${TENANT_KEY:-company_id}" \
+  mongosh --quiet "$MONGO_URI" --file scripts/invariants_mongo_v1.js 2>&1 | tee "$ART_DIR/invariants.txt"
 
 echo "== T3: (optional) enable profiler & capture snapshot =="
 if [ "${RUN_PROFILER:-0}" = "1" ]; then
