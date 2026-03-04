@@ -102,6 +102,9 @@ FLAG_REGISTRY: dict = {
     # ── S10A Report Sections v1 (Feb 2026) ───────────────────────────────────
     "FF_REPORT_SECTIONS_V1":              ("DISABLED", "S10A KPI 31-45: monthly_trend, outstanding, expense_analysis, stock_overview endpoints. Rollback=disable flag.", "2026-02-28"),
 
+    # ── B2-B SSOT Canonicalization (Mar 2026) ─────────────────────────────────
+    "CANON_PAYABLES_V1":                   ("DISABLED", "B2-B: SSOT canonical payables wrapper for detailed-analysis. Runs parity shadow when SHADOW. Returns canonical when ENABLED. Rollback=disable flag.", "2026-03-04"),
+
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 
@@ -239,6 +242,14 @@ def flag_is_shadow(flag_name: str) -> bool:
     """Returns True if flag is in SHADOW mode (run both, log diff)."""
     entry = FLAG_REGISTRY.get(flag_name)
     return entry is not None and entry[0] == "SHADOW"
+
+
+def flag_state(flag_name: str) -> str:
+    """Return raw state string: DISABLED/SHADOW/CANARY/ENABLED."""
+    entry = FLAG_REGISTRY.get(flag_name)
+    if entry is None:
+        return "DISABLED"
+    return entry[0]
 
 
 def is_frozen(module_name: str) -> bool:

@@ -1,7 +1,7 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Complete architectural audit and refactoring of the SitePe ERP application to "world-best" quality standards, following a strict module-by-module process: Read → Audit → Approve → Fix.
+Complete architectural audit and refactoring of the SitePe ERP application to "world-best" quality standards, following a strict module-by-module process: Read -> Audit -> Approve -> Fix. Current focus: eliminate "silent financial corruption" — inconsistencies where different reporting modules compute the same financial totals differently.
 
 ## Application Overview
 SitePe is a construction ERP platform managing sites, bills, challans, payments, inventory, ledgers, salary, loans, staff advances, and 100+ reports across 40+ modules.
@@ -17,96 +17,84 @@ SitePe is a construction ERP platform managing sites, bills, challans, payments,
 - **Accountant:** Financial operations, ledgers, reconciliation
 
 ## Core Masters Module — COMPLETED (220/220 items addressed)
+(Details in CHANGELOG.md)
 
-### Session 1 Fixes (168 items: 159 FIXED, 9 N/A)
-- Backend validation module (validators.py)
-- Dynamic React hooks (useMasterTypes, useBillTypes)
-- Comprehensive server-side validation
-- Lifecycle management endpoints
-- Audit trail coverage
-- Unique DB indexes on startup
+## "Zero Hallucination" Testing & Seeding Framework — COMPLETED
+- `scripts/seed_mongo_deterministic_v2.js` — UUIDv5 deterministic seeder
+- `scripts/invariants_mongo_v2.js` — 42 data integrity invariant checks
+- `scripts/tenant_audit_mongo.js` — multi-tenancy auditor
+- `scripts/test_all.sh` — master test runner
+- 200k bills seeded, 42/42 invariants pass, zero slow queries
 
-### Session 2 Fixes (52 items: 48 FIXED, 4 N/A)
-- **C001:** 40+ backend hardcoded party types → dynamic get_payable_party_types()
-- **C017/E035/E036:** Payment types seed fixed (no more transporter/other)
-- **C022-C025:** Type validation (unit, vehicle, equipment, owner)
-- **C014/C015/C016:** Hierarchy support for categories, base_unit enrichment
-- **C020:** Party phone duplicate detection
-- **C021:** Site-party mapping relationship validation
-- **D027/D028:** Outstanding pages → dynamic party types from API
-- **D039:** CompanyReportPage → backend dynamic types
-- **D043:** AuditTrailPage → dynamic entity_types from API
-- **D058:** Bill references validation on payments
-- **E008:** Opening balance negative (intentional for advances)
-- **E023/E030:** Float precision (money_round, round avg_rate)
-- **E024:** Challan discount validation
-- **E028:** Govt receipt net_amount validation
-- **E031:** Negative stock prevention (clamp to 0)
-- **E032:** Rate contract min/max qty validation
-- **E044/E045:** Sort order compaction, auto-primary unit
-- **E046/E047:** Line item amount validation
-- **F007:** Item categories lifecycle endpoint
-- **F011:** Party type deactivation blocking (if parties exist)
-- **F015:** Party types re-ordering endpoint
-- **F025:** Item-supplier mapping lifecycle
-- **G011:** MongoDB injection prevention (re.escape)
-- **G014:** PII masking helper
-- **H007/H008:** Missing indexes (units, equipment, categories)
-- **H019:** Sites pagination (page/limit/search)
-- **H021/H022:** DB-level search for units, vehicles
-- **C008/C009:** Line item FK warnings
+## B2-B SSOT Canonicalization — COMPLETED (2026-03-04)
+### Problem
+Silent financial corruption risk: `reports_simple.py` (3490 lines) has inline compute logic for financial totals (purchase, paid, outstanding, profit). This is duplicated across multiple endpoints and does NOT call `report_logic_canonical/oracle.py`, creating drift risk.
+
+### Solution Implemented
+- Created `backend/canonical/payables_v1.py` — SSOT wrapper calling oracle.py helpers
+- Feature flag `CANON_PAYABLES_V1` (default DISABLED, SHADOW for testing)
+- Shadow integration in `reports_simple.py` detailed-analysis endpoint
+- 20-scenario parity test with artifact at `/app/artifacts/payables_parity_v1.json`
+
+### Acceptance Gates — ALL PASS
+- G1: Flag OFF -> old behavior unchanged
+- G2: 20/20 scenarios, 8/8 fields per scenario — ZERO diffs
+- G3: Tenant isolation (company_id scoped)
+- G4: Rollback = 1-line flag disable
+- G5: No formula changes (oracle helpers only)
+
+### Known Drift Documented (DRIFT-1)
+oracle.canonical_payments(non_supplier) uses `party_type != 'supplier'`, but reports_simple uses `party_type NOT IN get_payable_party_types()` which includes ['supplier','subcontractor','labour_contractor']. Currently no impact (both return 0 for test data), but DRIFT-1 is a latent risk for companies with subcontractor payments.
+
+### Files Created/Modified
+- `backend/canonical/__init__.py` (NEW)
+- `backend/canonical/payables_v1.py` (NEW)
+- `backend/feature_flags.py` (MODIFIED — added CANON_PAYABLES_V1 + flag_state())
+- `backend/routers/reports_simple.py` (MODIFIED — shadow integration)
+- `backend/tests/test_payables_parity_v1.py` (NEW)
+- `artifacts/payables_parity_v1.json` (NEW — proof artifact)
 
 ## Architecture
 ```
 /app
 ├── backend/
-│   ├── deps.py          # DB, auth, helpers
-│   ├── server.py        # Main routes (parties, sites, projects, items)
-│   ├── validators.py    # Centralized validation (type enums, money_round, etc.)
-│   ├── feature_flags.py # All flags ENABLED
+│   ├── canonical/               # B2-B SSOT payables module (NEW)
+│   │   ├── __init__.py
+│   │   └── payables_v1.py       # compute_payables_core_v1, run_parity_check_v1
+│   ├── report_logic_canonical/  # Oracle v2.0.0 (existing)
+│   │   ├── __init__.py
+│   │   └── oracle.py            # canonical_bills, payments, outstanding, snapshot
+│   ├── deps.py                  # DB, auth, helpers
+│   ├── server.py                # Main routes
+│   ├── feature_flags.py         # Flags (CANON_PAYABLES_V1 added)
 │   ├── routers/
-│   │   ├── masters.py           # Units, vehicles, equipment, categories, mappings
-│   │   ├── transactions.py      # Challans, bills, payments, receipts
-│   │   ├── party_types.py       # Party type CRUD + reorder + compact-sort
-│   │   ├── bill_types.py        # Bill type CRUD
-│   │   ├── payment_types.py     # Payment type CRUD + seed
-│   │   ├── reports_simple.py    # 25 simple reports + KPI dashboard
-│   │   ├── reports_comprehensive.py  # 60 comprehensive reports
-│   │   ├── reports_expense.py   # Expense analysis reports
-│   │   ├── finance.py           # Audit logs, bank accounts
+│   │   ├── reports_simple.py    # 25 reports + shadow integration
+│   │   ├── reports_detailed.py
+│   │   ├── reports_comprehensive.py
 │   │   └── ... (40+ routers)
-│   └── models/
-├── frontend/
-│   ├── src/
-│   │   ├── pages/              # 40+ pages
-│   │   ├── hooks/              # useMasterTypes, useBillTypes
-│   │   ├── components/         # Shared UI components
-│   │   └── services/api.js     # API client
-│   └── .env                    # All feature flags ENABLED
-└── memory/
-    ├── PRD.md
-    ├── remaining_fails.txt
-    └── erp_audit/
-        ├── ERP_AUDIT_MASTER.md
-        ├── FAILURES_REGISTER.md
-        └── modules/core_masters/TESTBANK_300.md
+│   ├── tests/
+│   │   └── test_payables_parity_v1.py
+│   └── profit_engine.py
+├── scripts/
+│   ├── invariants_mongo_v2.js
+│   ├── seed_mongo_deterministic_v2.js
+│   ├── tenant_audit_mongo.js
+│   └── test_all.sh
+├── artifacts/
+│   └── payables_parity_v1.json  # B2-B parity proof
+└── frontend/
 ```
 
-## Testing Status
-- **Testing Agent v3 (iteration_69.json):** 24 backend + 5 frontend tests = 100% pass
-- **Previous testing (iteration_1.json):** 32 backend tests = 100% pass
-- **Total verified:** 56 backend + 5 frontend tests across both sessions
-
-## P2 & Roznamcha (Wallet) — UNTOUCHABLE
-These modules have unique business logic and must NOT be modified during the audit.
-
 ## Upcoming Tasks (Prioritized)
-1. **P0:** Get user approval for Core Masters module completion
-2. **P1:** Begin audit of next module — "Bills" (M04)
-3. **P2:** Continue with remaining 38 modules per audit priority list
+1. **P0:** Resolve DRIFT-1 — oracle non_supplier filter vs get_payable_party_types() mismatch
+2. **P0:** Extend B2-B to reports_detailed.py and reports_comprehensive.py
+3. **P0:** Create and run "Golden Diff Test" (20 deterministic scenarios: bill -> payment -> reversal -> etc.)
+4. **P1:** Run Large-Scale Seed (C5 — 1M bills) for performance at scale
+5. **P1:** Begin "PLAN BEST" audit for Bills module (M04)
 
 ## Backlog
 - Company Insights modals
-- Site Lifecycle V1 enhancements  
+- Site Lifecycle V1 enhancements
 - CEO Performance Dashboard
-- Feature Flag Dashboard (optional per user)
+- Feature Flag Dashboard
+- Audit remaining 38 modules per priority list

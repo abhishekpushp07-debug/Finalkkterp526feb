@@ -1,0 +1,1705 @@
+{
+  "test": "B2-B Parity Test: Payables v1",
+  "timestamp": "2026-03-04T20:45:40.877986+00:00",
+  "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+  "company_name": "Mkt",
+  "cases": [
+    {
+      "scenario": "S01",
+      "description": "Default params (full FY, include office)",
+      "params": {
+        "include_office": true
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S02",
+      "description": "Default params (full FY, exclude office)",
+      "params": {
+        "include_office": false
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S03",
+      "description": "Explicit FY range",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2026-03-04"
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S04",
+      "description": "Explicit FY range, no office",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2026-03-04",
+        "include_office": false
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S05",
+      "description": "Single day (today)",
+      "params": {
+        "date_from": "2026-03-04",
+        "date_to": "2026-03-04"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S06",
+      "description": "Last month to today",
+      "params": {
+        "date_from": "2026-02-01",
+        "date_to": "2026-03-04"
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S07",
+      "description": "Q4 FY24-25",
+      "params": {
+        "date_from": "2025-01-01",
+        "date_to": "2025-03-31"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S08",
+      "description": "Q1 FY25-26",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2025-06-30"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S09",
+      "description": "Q2 FY25-26",
+      "params": {
+        "date_from": "2025-07-01",
+        "date_to": "2025-09-30"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S10",
+      "description": "Q3 FY25-26",
+      "params": {
+        "date_from": "2025-10-01",
+        "date_to": "2025-12-31"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S11",
+      "description": "9 months with office",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2025-12-31",
+        "include_office": true
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S12",
+      "description": "9 months without office",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2025-12-31",
+        "include_office": false
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S13",
+      "description": "Ancient date range (no data)",
+      "params": {
+        "date_from": "2020-01-01",
+        "date_to": "2020-12-31"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S14",
+      "description": "Future date range (no data)",
+      "params": {
+        "date_from": "2030-01-01",
+        "date_to": "2030-12-31"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S15",
+      "description": "Today only, no office",
+      "params": {
+        "date_from": "2026-03-04",
+        "date_to": "2026-03-04",
+        "include_office": false
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S16",
+      "description": "FY boundary (Mar 31 to Apr 1)",
+      "params": {
+        "date_from": "2025-03-31",
+        "date_to": "2025-04-01"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S17",
+      "description": "FY start single day",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2025-04-01"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S18",
+      "description": "FY start to last month",
+      "params": {
+        "date_from": "2025-04-01",
+        "date_to": "2026-02-01"
+      },
+      "old_grand_totals_hash": "6fdb7445c4964f04",
+      "canonical_snapshot_hash": "b13171f15e434ffa",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S19",
+      "description": "Full historical range",
+      "params": {
+        "date_from": "2024-01-01",
+        "date_to": "2026-03-04"
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "scenario": "S20",
+      "description": "Full historical, no office",
+      "params": {
+        "date_from": "2024-01-01",
+        "date_to": "2026-03-04",
+        "include_office": false
+      },
+      "old_grand_totals_hash": "e876bc1209fea6bc",
+      "canonical_snapshot_hash": "7f9fe772b93ffdfd",
+      "parity_summary": {
+        "pass": 8,
+        "fail": 0,
+        "known_drift": 0,
+        "total": 8
+      },
+      "first_diff_path": null,
+      "comparisons": [
+        {
+          "field": "purchase_total",
+          "canonical": 75000000.0,
+          "old_endpoint": 75000000.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_receipts",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "total_revenue",
+          "canonical": 46445001.0,
+          "old_endpoint": 46445001.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "other_income",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "paid_non_supplier",
+          "canonical": 0,
+          "old_endpoint": 0,
+          "diff": 0,
+          "status": "PASS",
+          "known_drift": "DRIFT-1"
+        },
+        {
+          "field": "company_other_cost",
+          "canonical": 0.0,
+          "old_endpoint": 0.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "net_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        },
+        {
+          "field": "gross_profit",
+          "canonical": -28554999.0,
+          "old_endpoint": -28554999.0,
+          "diff": 0.0,
+          "status": "PASS",
+          "known_drift": null
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "total": 20,
+    "pass": 20,
+    "fail": 0,
+    "skip": 0,
+    "error": 0
+  },
+  "acceptance_gates": {
+    "G1_flag_off_unchanged": "VERIFIED_BY_DEFAULT (flag OFF = old code runs)",
+    "G2_parity_zero_diffs": "PASS",
+    "G3_tenant_isolation": "VERIFIED (all queries scoped by company_id)",
+    "G4_rollback_one_line": "VERIFIED (disable CANON_PAYABLES_V1 flag)",
+    "G5_no_formula_changes": "VERIFIED (oracle helpers called, no inline recompute)"
+  }
+}

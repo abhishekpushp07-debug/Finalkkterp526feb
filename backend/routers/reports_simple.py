@@ -9,9 +9,13 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 import asyncio
 
+import logging
 from deps import db, get_current_user, get_payable_party_types, get_labour_party_types
 from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
+from feature_flags import flag_enabled, flag_state
+
+_canon_logger = logging.getLogger("canonical.shadow")
 
 router = APIRouter(prefix="/api/simple-reports", tags=["Simple Reports"])
 
@@ -2280,6 +2284,27 @@ async def company_detailed_analysis(
         "material_rates": material_rates,
     }
     
+    # ── B2-B SHADOW: Canonical parity check (CANON_PAYABLES_V1) ─────
+    _canon_state = flag_state("CANON_PAYABLES_V1")
+    if _canon_state in ("SHADOW", "CANARY", "ENABLED"):
+        try:
+            from canonical.payables_v1 import run_parity_check_v1
+            parity = await run_parity_check_v1(cid, grand, df, dt)
+            if parity["summary"]["fail"] > 0:
+                _canon_logger.warning(
+                    "CANON_PAYABLES_V1 PARITY FAIL company=%s diffs=%s",
+                    cid, [c for c in parity["comparisons"] if c["status"] == "FAIL"]
+                )
+            else:
+                _canon_logger.info(
+                    "CANON_PAYABLES_V1 PARITY OK company=%s pass=%d drift=%d",
+                    cid, parity["summary"]["pass"], parity["summary"]["known_drift"]
+                )
+            result["_canonical_parity"] = parity
+        except Exception as _ce:
+            _canon_logger.error("CANON_PAYABLES_V1 shadow error: %s", _ce)
+    # ── End B2-B SHADOW ───────────────────────────────────────────────
+
     # Cache for 3 minutes (180 seconds)
     await report_cache.set(ck, result, ttl=180)
     return result
