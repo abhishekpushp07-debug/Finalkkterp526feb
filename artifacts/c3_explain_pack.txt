@@ -1,0 +1,55 @@
+Q1: bills(company + status) sort(bill_date)
+  stage:        LIMIT
+  index:        ix_bills_tenant_status_date
+  totalKeys:    0
+  totalDocs:    0
+  nReturned:    0
+  execTimeMs:   0
+  COLLSCAN:     NO
+
+Q4: sites(company + is_office)
+  stage:        LIMIT
+  index:        sites_co_office_name
+  totalKeys:    1
+  totalDocs:    1
+  nReturned:    1
+  execTimeMs:   0
+  COLLSCAN:     NO
+
+Q5: parties(company + name regex)
+  stage:        LIMIT
+  index:        parties_co_namelower
+  totalKeys:    0
+  totalDocs:    0
+  nReturned:    0
+  execTimeMs:   0
+  COLLSCAN:     NO
+
+Using company with bills: 13b7d109-7713-5dc4-bb44-12eee63f3abe
+Q2: bills(company + site) sort(bill_date)
+  stage:        LIMIT
+  index:        ix_bills_tenant_site_date
+  totalKeys:    20
+  totalDocs:    20
+  nReturned:    20
+  execTimeMs:   0
+  COLLSCAN:     NO
+
+Q3: bills(company + party) sort(bill_date)
+  stage:        LIMIT
+  index:        ix_bills_tenant_party_date
+  totalKeys:    20
+  totalDocs:    20
+  nReturned:    20
+  execTimeMs:   0
+  COLLSCAN:     NO
+
+Q6: bills(company) sort(bill_date) LIMIT 50
+  stage:        LIMIT
+  index:        bills_co_date
+  totalKeys:    50
+  totalDocs:    50
+  nReturned:    50
+  execTimeMs:   1
+  COLLSCAN:     NO
+

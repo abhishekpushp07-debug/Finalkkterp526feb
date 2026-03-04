@@ -1,0 +1,2 @@
+PASS: profiler ON slowms=50
+Current profiling level: {"was":1,"slowms":50,"sampleRate":1,"ok":1}

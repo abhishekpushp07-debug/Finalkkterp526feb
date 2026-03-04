@@ -1,0 +1,7 @@
+Slow queries (>=50ms): 0
+NO SLOW QUERIES — all queries under 50ms!
+Total profiled queries: 4
+  0ms | command | test_database.bills | {"aggregate":"bills","pipeline":[{"$match":{}},{"$group":{"_id":1,"n":{"$sum":1}}}],"cursor":{},"lsid":{"id":"4243b72b-1
+  0ms | command | test_database.payments | {"aggregate":"payments","pipeline":[{"$match":{}},{"$group":{"_id":1,"n":{"$sum":1}}}],"cursor":{},"lsid":{"id":"4243b72
+  0ms | query | test_database.companies | {"find":"companies","filter":{"name":"Mkt"},"limit":1,"singleBatch":true,"lsid":{"id":"4243b72b-1f37-4177-ad6d-e6bb36936
+  0ms | query | test_database.system_profile | {"find":"system_profile","filter":{"ts":{"$gte":"2026-02-19T22:36:12.667Z"}},"projection":{"_id":0,"op":1,"ns":1},"lsid"

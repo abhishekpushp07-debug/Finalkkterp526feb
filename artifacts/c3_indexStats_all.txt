@@ -1,0 +1,81 @@
+
+=== BILLS INDEX STATS ===
+  bills_id_unique                          | ops= 20003 | key={"id":1}
+  bills_co_billno                          | ops=    29 | key={"company_id":1,"bill_no":1}
+  bills_co_date                            | ops=    19 | key={"company_id":1,"bill_date":-1,"_id":-1}
+  ix_bills_tenant_status_date              | ops=     5 | key={"company_id":1,"status":1,"bill_date":-1}
+  ix_bills_tenant_site_date                | ops=     5 | key={"company_id":1,"site_id":1,"bill_date":-1}
+  bills_co_site_date                       | ops=     4 | key={"company_id":1,"site_id":1,"bill_date":-1,"_id":-1}
+  bills_co_checkstatus_date                | ops=     4 | key={"company_id":1,"checked_status":1,"bill_date":-1}
+  bills_co_party_date                      | ops=     4 | key={"company_id":1,"party_id":1,"bill_date":-1,"_id":-1}
+  _id_                                     | ops=     1 | key={"_id":1}
+  company_id_1_checked_status_1            | ops=     1 | key={"company_id":1,"checked_status":1}
+  company_id_1_bill_date_1_site_id_1       | ops=     0 | key={"company_id":1,"bill_date":1,"site_id":1}
+  bills_co_site_status_date                | ops=     0 | key={"company_id":1,"site_id":1,"checked_status":1,"bill_date":-1}
+  bills_pending_fast                       | ops=     0 | key={"company_id":1,"bill_date":-1}
+  ix_bills_tenant_party_date               | ops=     0 | key={"company_id":1,"party_id":1,"bill_date":-1}
+
+=== SITES INDEX STATS ===
+  sites_id_idx                             | ops= 40581 | key={"id":1}
+  ix_sites_cid_project                     | ops=    31 | key={"company_id":1,"project_id":1}
+  sites_co_office_name                     | ops=     6 | key={"company_id":1,"is_office":1,"name":1}
+  _id_                                     | ops=     0 | key={"_id":1}
+  ux_one_office_per_company                | ops=     0 | key={"company_id":1,"is_office":1}
+  ix_sites_tenant_id                       | ops=     0 | key={"company_id":1,"id":1}
+
+=== PARTIES INDEX STATS ===
+  parties_id_unique                        | ops= 41060 | key={"id":1}
+  parties_co_namelower                     | ops=    15 | key={"company_id":1,"name_lower":1}
+  parties_co_type_name                     | ops=     3 | key={"company_id":1,"party_type":1,"name":1,"_id":1}
+  parties_co_type_namelower                | ops=     2 | key={"company_id":1,"party_type":1,"name_lower":1}
+  _id_                                     | ops=     1 | key={"_id":1}
+  ix_parties_cid_type_status               | ops=     0 | key={"company_id":1,"party_type":1,"status":1}
+  parties_co_active_type_name              | ops=     0 | key={"company_id":1,"is_active":1,"party_type":1,"name":1}
+  ix_parties_tenant_id                     | ops=     0 | key={"company_id":1,"id":1}
+
+=== ITEMS INDEX STATS ===
+  items_id_unique                          | ops=  2003 | key={"id":1}
+  items_co_name                            | ops=     6 | key={"company_id":1,"name":1}
+  _id_                                     | ops=     1 | key={"_id":1}
+  items_co_namelower                       | ops=     0 | key={"company_id":1,"name_lower":1}
+  ix_items_cid_status                      | ops=     0 | key={"company_id":1,"status":1}
+  ix_items_cid_category                    | ops=     0 | key={"company_id":1,"category":1}
+  ix_items_tenant_id                       | ops=     0 | key={"company_id":1,"id":1}
+  items_co_cat_name                        | ops=     0 | key={"company_id":1,"category_id":1,"name":1}
+
+=== PROJECTS INDEX STATS ===
+  _id_                                     | ops=     1 | key={"_id":1}
+  ix_projects_cid                          | ops=     0 | key={"company_id":1}
+  ix_projects_tenant_id                    | ops=     0 | key={"company_id":1,"id":1}
+
+=== CHALLANS INDEX STATS ===
+  challans_co_challano                     | ops=    15 | key={"company_id":1,"challan_no":1}
+  company_id_1_challan_date_1_site_id_1    | ops=     4 | key={"company_id":1,"challan_date":1,"site_id":1}
+  challans_id_unique                       | ops=     3 | key={"id":1}
+  challans_co_party_date                   | ops=     2 | key={"company_id":1,"party_id":1,"challan_date":-1}
+  challans_co_checkstatus_date             | ops=     2 | key={"company_id":1,"checked_status":1,"challan_date":-1}
+  challans_co_status_date                  | ops=     1 | key={"company_id":1,"status":1,"challan_date":-1}
+  _id_                                     | ops=     1 | key={"_id":1}
+  company_id_1_checked_status_1            | ops=     0 | key={"company_id":1,"checked_status":1}
+  challans_co_site_date                    | ops=     0 | key={"company_id":1,"site_id":1,"challan_date":-1,"_id":-1}
+  challans_pending_fast                    | ops=     0 | key={"company_id":1,"challan_date":-1}
+
+=== PAYMENTS INDEX STATS ===
+  payments_co_payno                        | ops=    17 | key={"company_id":1,"payment_no":1}
+  company_id_1_payment_date_1_site_id_1    | ops=     8 | key={"company_id":1,"payment_date":1,"site_id":1}
+  payments_co_site_date                    | ops=     4 | key={"company_id":1,"site_id":1,"payment_date":-1,"_id":-1}
+  payments_co_checkstatus_date             | ops=     4 | key={"company_id":1,"checked_status":1,"payment_date":-1}
+  payments_id_unique                       | ops=     3 | key={"id":1}
+  payments_co_party_date                   | ops=     2 | key={"company_id":1,"party_id":1,"payment_date":-1,"_id":-1}
+  company_id_1_checked_status_1            | ops=     1 | key={"company_id":1,"checked_status":1}
+  _id_                                     | ops=     1 | key={"_id":1}
+  payments_pending_fast                    | ops=     0 | key={"company_id":1,"payment_date":-1}
+
+=== EXPENSES INDEX STATS ===
+  company_id_1_expense_date_1_site_id_1    | ops=    12 | key={"company_id":1,"expense_date":1,"site_id":1}
+  company_id_1_checked_status_1            | ops=     4 | key={"company_id":1,"checked_status":1}
+  expenses_co_site_date                    | ops=     4 | key={"company_id":1,"site_id":1,"expense_date":-1,"_id":-1}
+  expenses_id_unique                       | ops=     3 | key={"id":1}
+  expenses_co_checkstatus_date             | ops=     2 | key={"company_id":1,"checked_status":1,"expense_date":-1}
+  _id_                                     | ops=     1 | key={"_id":1}
+  expenses_pending_fast                    | ops=     0 | key={"company_id":1,"expense_date":-1}
