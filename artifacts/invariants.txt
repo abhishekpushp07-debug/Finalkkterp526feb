@@ -1,10 +1,61 @@
-INVARIANTS START | tenant_key=company_id
-PASS: missing_required_fields.bills => 0
-FAIL: missing_required_fields.sites => 40
-PASS: missing_required_fields.parties => 0
-PASS: missing_required_fields.items => 0
+======================================================================
+INVARIANTS CHECK v2 | tenant_key=company_id
+Database: test_database
+Timestamp: 2026-03-04T19:42:23.980Z
+======================================================================
+
+--- CHECK 1: Required fields ---
+PASS: required_fields.bills => 0
+PASS: required_fields.sites => 0
+PASS: required_fields.parties => 0
+PASS: required_fields.items => 0
+PASS: required_fields.projects => 0
+PASS: required_fields.challans => 0
+PASS: required_fields.payments => 0
+PASS: required_fields.expenses => 0
+
+--- CHECK 2: FK integrity (orphans) ---
 PASS: orphans.bills.site_id->sites.id => 0
-FAIL: orphans.bills.party_id->parties.id => 4
-PASS: cross_tenant.bills_vs_sites => 0
-PASS: cross_tenant.bills_vs_parties => 0
-INVARIANTS DONE | fails=2
+PASS: orphans.bills.party_id->parties.id => 0
+PASS: orphans.bills.project_id->projects.id => 0
+PASS: orphans.bills.company_id->companies.id => 0
+PASS: orphans.sites.company_id->companies.id => 0
+PASS: orphans.sites.project_id->projects.id => 0
+PASS: orphans.parties.company_id->companies.id => 0
+PASS: orphans.challans.site_id->sites.id => 0
+PASS: orphans.challans.party_id->parties.id => 0
+PASS: orphans.challans.project_id->projects.id => 0
+PASS: orphans.payments.site_id->sites.id => 0
+PASS: orphans.payments.party_id->parties.id => 0
+PASS: orphans.payments.project_id->projects.id => 0
+PASS: orphans.expenses.site_id->sites.id => 0
+PASS: orphans.expenses.project_id->projects.id => 0
+
+--- CHECK 3: Cross-tenant leaks ---
+PASS: cross_tenant.bills.site_id->sites => 0
+PASS: cross_tenant.bills.party_id->parties => 0
+PASS: cross_tenant.bills.project_id->projects => 0
+PASS: cross_tenant.challans.site_id->sites => 0
+PASS: cross_tenant.challans.party_id->parties => 0
+PASS: cross_tenant.payments.site_id->sites => 0
+PASS: cross_tenant.payments.party_id->parties => 0
+PASS: cross_tenant.expenses.site_id->sites => 0
+PASS: cross_tenant.sites.project_id->projects => 0
+
+--- CHECK 4: Office site rules ---
+PASS: office_not_exactly_1_per_company => 0
+PASS: companies_with_0_office_sites => 0
+
+--- CHECK 5: Duplicate id fields ---
+PASS: duplicate_ids.bills => 0
+PASS: duplicate_ids.sites => 0
+PASS: duplicate_ids.parties => 0
+PASS: duplicate_ids.items => 0
+PASS: duplicate_ids.projects => 0
+PASS: duplicate_ids.challans => 0
+PASS: duplicate_ids.payments => 0
+PASS: duplicate_ids.expenses => 0
+
+======================================================================
+SUMMARY: 42 PASS, 0 FAIL
+======================================================================
