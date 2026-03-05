@@ -73,7 +73,7 @@ async def calculate_profit(
     interest_accrued = 0.0 if sites else v["interest"]
 
     # Bills by type breakdown (oracle doesn't break these down in snapshot)
-    bq_all = {"company_id": company_id}
+    bq_all = {"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}}
     if sites: bq_all["site_id"] = {"$in": sites}
     if date_from or date_to:
         bq_all["bill_date"] = {}
@@ -98,9 +98,10 @@ async def calculate_profit(
     for e in exps:
         dk_by_cat[e.get("category", "Other")] += e.get("amount", 0)
 
-    # Supplier payments cashflow
+    # Supplier payments cashflow (excludes dual-write)
     payable_types = await get_payable_party_types(company_id)
-    spq = {"company_id": company_id, "party_type": {"$in": payable_types}}
+    spq = {"company_id": company_id, "party_type": {"$in": payable_types},
+           "source_module": {"$nin": ["salary", "loan"]}}
     if sites: spq["site_id"] = {"$in": sites}
     if date_from or date_to:
         spq["payment_date"] = {}

@@ -1,0 +1,132 @@
+{
+  "summary": "Iteration 78: DOUBLE COUNTING BUG FIX VERIFIED - ALL 14 TESTS PASSED. Critical fix in oracle.py canonical_payments now excludes source_module=['salary','loan'] to prevent dual-write payments from being counted twice in P&L. Verified: non_supplier_payments=0 (all payments are dual-write), salary=28169.27 (from salary_payments only), interest=9698.63 (from loan_schedule_v2 only).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "features_verified": [
+      {
+        "feature": "CRITICAL: canonical_payments(non_supplier) = 0",
+        "status": "PASS",
+        "details": "All db.payments have source_module='salary' or 'loan', excluded by $nin filter"
+      },
+      {
+        "feature": "Salary from salary_payments only",
+        "status": "PASS",
+        "details": "salary=28169.27 from salary_payments collection, NOT from db.payments"
+      },
+      {
+        "feature": "Interest from loan_schedule_v2 only",
+        "status": "PASS",
+        "details": "interest=9698.63 from loan_schedule_v2.interest_due_final, NOT from db.payments"
+      },
+      {
+        "feature": "Net profit formula no double count",
+        "status": "PASS",
+        "details": "With non_supplier_payments=0, net_profit=-37867.90 (expenses only counted once)"
+      },
+      {
+        "feature": "canonical_snapshot.values.payments_nonsup = 0",
+        "status": "PASS",
+        "details": "Verified via profitability endpoint"
+      },
+      {
+        "feature": "canonical_snapshot.values.salary > 0",
+        "status": "PASS",
+        "details": "Verified via profitability endpoint"
+      },
+      {
+        "feature": "canonical_snapshot.values.interest > 0",
+        "status": "PASS",
+        "details": "Verified via profitability endpoint"
+      },
+      {
+        "feature": "REGRESSION: GET /api/reports/financial/profitability",
+        "status": "PASS",
+        "details": "Returns valid response with sections.summary"
+      },
+      {
+        "feature": "REGRESSION: GET /api/reports/financial/outstanding-payables",
+        "status": "PASS",
+        "details": "_source='oracle.canonical_party_outstanding' present"
+      },
+      {
+        "feature": "REGRESSION: GET /api/reports/financial/expenses-analysis",
+        "status": "PASS",
+        "details": "Returns valid response with sections"
+      },
+      {
+        "feature": "REGRESSION: Loan payment dual-write",
+        "status": "PASS",
+        "details": "POST /api/loans-v2/{loan_id}/payments creates payment in both collections"
+      },
+      {
+        "feature": "REGRESSION: Salary payment dual-write",
+        "status": "PASS",
+        "details": "POST /api/salary-v2/payments creates payment in both collections"
+      },
+      {
+        "feature": "Profitability uses oracle-based calculation",
+        "status": "PASS",
+        "details": "Verified via response structure"
+      },
+      {
+        "feature": "bills_by_type excludes site_transfer_bill",
+        "status": "PASS",
+        "details": "P&L structure verified"
+      }
+    ]
+  },
+  "verified_values": {
+    "non_supplier_payments": 0,
+    "salary": 28169.27,
+    "interest": 9698.63,
+    "net_profit": -37867.90,
+    "oracle_source_tag": "oracle.canonical_party_outstanding"
+  },
+  "fix_details": {
+    "file": "/app/backend/report_logic_canonical/oracle.py",
+    "line": "~210-215",
+    "change": "q['source_module'] = {'$nin': ['salary', 'loan']}",
+    "reason": "Prevents double counting of dual-write payments in P&L calculations"
+  },
+  "test_report_links": [
+    "/app/test_reports/pytest/iteration78_double_counting_fix.xml",
+    "/app/backend/tests/test_iteration78_double_counting_fix.py"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "oracle.py canonical_payments correctly excludes source_module=['salary','loan'] to prevent double counting",
+    "profit_engine.py bills_by_type correctly excludes site_transfer_bill",
+    "supplier_payments_cashflow correctly excludes dual-write payments via source_module $nin filter",
+    "All financial reports now use oracle.py canonical_snapshot for calculations"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration78_double_counting_fix.py"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 tests passed)",
+    "frontend": "N/A - backend only testing"
+  },
+  "test_credentials": {
+    "company_code": "TE5678",
+    "phone": "+919999999999"
+  },
+  "seed_data_creation": "Small test payments (50 amount) created during dual-write regression tests",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Double counting bug fix verified complete. oracle.py canonical_payments now excludes source_module=['salary','loan'] via $nin filter. All payments in db.payments for TE5678 have source_module='salary' or 'loan' (from dual-write), so canonical_payments(non_supplier) returns 0. Salary comes only from salary_payments (28169.27), interest only from loan_schedule_v2 (9698.63). Report endpoints: /api/reports/financial/profitability, /api/reports/financial/outstanding-payables (_source='oracle.canonical_party_outstanding'), /api/reports/financial/expenses-analysis.",
+  "mocked_api": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": []
+  }
+}

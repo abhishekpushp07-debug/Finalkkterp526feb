@@ -199,7 +199,11 @@ async def canonical_payments(
     site_ids: Optional[List[str]] = None,
     party_type_filter: Optional[str] = None,  # 'supplier' | 'non_supplier' | None=all
 ) -> Tuple[float, dict]:
-    """Payment totals by party type."""
+    """Payment totals by party type.
+    EXCLUDES source_module='salary' and source_module='loan' to prevent double counting.
+    Salary is already counted in canonical_salary (overhead).
+    Loan repayment cash is already reflected via canonical_interest (accrued).
+    """
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "payment_date", date_from, date_to)
@@ -207,6 +211,8 @@ async def canonical_payments(
         q["party_type"] = "supplier"
     elif party_type_filter == "non_supplier":
         q["party_type"] = {"$ne": "supplier"}
+    # Exclude dual-write payments (already counted in overhead/interest)
+    q["source_module"] = {"$nin": ["salary", "loan"]}
 
     docs = await db.payments.find(q, {"_id": 0, "amount": 1, "party_type": 1, "is_cash": 1}).to_list(10000)
     total   = sum(d.get("amount", 0) for d in docs)
@@ -218,8 +224,9 @@ async def canonical_payments(
 
     return round(total, 2), {
         "function": "canonical_payments",
-        "formula": f"SUM(payments.amount) WHERE party_type={party_type_filter or 'all'}",
+        "formula": f"SUM(payments.amount) WHERE party_type={party_type_filter or 'all'} AND source_module NOT IN (salary, loan)",
         "collection": "payments",
+        "exclusions": ["source_module=salary (counted in overhead)", "source_module=loan (counted in interest)"],
         "count": len(docs),
         "by_party_type": dict(by_type),
         "cash": cash_total, "bank": bank_total,
