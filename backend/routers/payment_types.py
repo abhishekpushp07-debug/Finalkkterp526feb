@@ -59,7 +59,12 @@ async def create_payment_type(request: PaymentTypeRequest, user: dict = Depends(
         "created_at": datetime.now(timezone.utc).isoformat(),
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
-    await db.payment_types.insert_one(pt)
+    try:
+        await db.payment_types.insert_one(pt)
+    except Exception as e:
+        if "duplicate" in str(e).lower() or "E11000" in str(e):
+            raise HTTPException(status_code=409, detail=f"Payment type with code '{request.code}' already exists")
+        raise
     return {"message": "Payment type created", "payment_type": serialize_doc(pt)}
 
 

@@ -201,7 +201,7 @@ async def run_snapshots(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Admin only")
     from snapshot_engine import run_snapshots_for_company
     from datetime import datetime as _dt, timezone as _tz, timedelta as _td
-    today = _dt.now(_tz(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+    today = _dt.now(_tz(_td(hours=5, minutes=30))).strftime("%Y-%m-%d")
     results = await run_snapshots_for_company(user["company_id"], today)
     return {"results": results, "date": today}
 
@@ -213,7 +213,7 @@ async def create_report_job(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Admin only")
     from report_jobs import create_job
     from datetime import datetime as _dt, timezone as _tz, timedelta as _td
-    today = _dt.now(_tz(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
+    today = _dt.now(_tz(_td(hours=5, minutes=30))).strftime("%Y-%m-%d")
     result = await create_job(user["company_id"], "snapshot_export",
                               {"date": today, "snap_type": "daily_financials"},
                               created_by=user["id"])

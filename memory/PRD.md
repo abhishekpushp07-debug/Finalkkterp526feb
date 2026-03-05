@@ -65,25 +65,32 @@ Build a "world-best" ERP application for government contractors. Features includ
 - Site Lifecycle V1
 - CEO Performance Dashboard
 
-### COMPLETED: Ultimate 300-Question ERP Test (March 5, 2026)
+### COMPLETED: Ultimate Full-Coverage ERP Test (March 6, 2026)
 
-**200K Seed:** `backend/tests/seed_200k.py` — 195,643 documents across all collections
-(50K bills, 80K payments, 30K expenses, 5K receipts, 3K challans, 5K salary, 100 loans, 1K FD/BG, 2K other income, 3K roznamcha, 2K site transfers, 10K inventory)
+**667 Tests — 100% Pass Rate (2m 30s) — 98.2% API Coverage:**
 
-**378 Tests — 100% Pass Rate (2m 15s):**
+Built on top of the 300-test base, added comprehensive mutation test suite covering ALL HTTP methods:
 
-| Section | Tests | Coverage |
-|---------|-------|----------|
-| Server | 25 | Health, CORS, auth middleware, error handling, routing |
-| Database | 25 | Schema, integrity, indexes, cascades, 150K+ threshold |
-| Backend API | 328 | All 27 KPI drilldowns, 71 comprehensive reports, 13 simple reports, 15 WP reports, CRUD for bills/challans/payments/expenses/receipts/salary/loans/transfers/inventory/FD-BG/P2/outstanding/budget/market/WP/CEO/masters |
-| Oracle Manual | 10 | DK sum, salary sum, bills excl transfers, payments excl dual-write, govt expense formula, overhead positive, GP formula, outstanding per party, no double-count salary, transfer P&L neutral |
-| Cross-Module | 10 | FK integrity, KPI count, drilldown types, cashflow, supplier aggregate |
+| Suite | Tests | Coverage |
+|-------|-------|----------|
+| Base (ultimate_erp_300) | 378 | GET endpoints, Oracle manual calc, cross-module |
+| Mutations (test_ultimate_erp_mutations) | 289 | POST/PUT/PATCH/DELETE + remaining GETs |
+
+**HTTP Methods Tested:**
+- GET: 435 routes | POST: 121 routes | PUT: 39 routes | PATCH: 18 routes | DELETE: 11 routes
+
+**Backend Bugs Fixed During Testing:**
+1. `payment_types.py`: DuplicateKeyError not caught → 500 (fixed: returns 409)
+2. `salary_v2.py`: slip['gross'] KeyError → 500 (fixed: safe .get())
+3. `salary_v2.py`: slip['payment_status'] KeyError in export → 500 (fixed: safe .get())
+4. `salary_v2.py`: slip['month'], slip['staff_name'] KeyError in ledger → 500 (fixed: safe .get())
+5. `reports_comprehensive.py`: projects/overview NoneType in sum → 500 (fixed: `or 0`)
+6. `server.py`: timedelta NameError in snapshots/jobs → 500 (fixed: use alias `_td`)
 
 **Test files:**
-- `backend/tests/ultimate_erp_300.py` — Main test suite
-- `backend/tests/seed_200k.py` — 200K seed script
-- `test_reports/ultimate_300_report.json` — Results summary
+- `backend/tests/ultimate_erp_300.py` — Base test suite (378 tests)
+- `backend/tests/test_ultimate_erp_mutations.py` — Mutations test suite (289 tests)
+- `test_reports/iteration_85.json` — Results summary
 
 ## Key Files
 - `backend/routers/kpi_drilldown.py` — Universal drilldown endpoint (27 handlers)

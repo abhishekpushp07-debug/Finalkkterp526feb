@@ -1032,9 +1032,9 @@ async def project_overview(user: dict = Depends(get_current_user)):
     return {
         "report_name": "Project Overview Dashboard",
         "sections": {
-            "summary": {"total_projects": len(projects), "active_sites": len(sites), "total_work_orders": sum(p.get("work_order_value", 0) for p in projects)},
+            "summary": {"total_projects": len(projects), "active_sites": len(sites), "total_work_orders": sum(p.get("work_order_value", 0) or 0 for p in projects)},
             "projects": proj_data,
-            "insights": [f"{len(projects)} projects across {len(sites)} active sites", f"Total WO value: ₹{sum(p.get('work_order_value', 0) for p in projects):,.0f}"]
+            "insights": [f"{len(projects)} projects across {len(sites)} active sites", f"Total WO value: ₹{sum(p.get('work_order_value', 0) or 0 for p in projects):,.0f}"]
         }
     }
 

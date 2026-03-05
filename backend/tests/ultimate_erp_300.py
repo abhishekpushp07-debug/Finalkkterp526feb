@@ -67,7 +67,7 @@ def sample_ids(db_client, company_id):
         ids[key] = doc["id"] if doc else None
     party = db_client.parties.find_one({"company_id": company_id, "party_type": "supplier"}, {"_id": 0, "id": 1})
     ids["party"] = party["id"] if party else None
-    site = db_client.sites.find_one({"company_id": company_id}, {"_id": 0, "id": 1})
+    site = db_client.sites.find_one({"company_id": company_id, "status": "active"}, {"_id": 0, "id": 1})
     ids["site"] = site["id"] if site else None
     item = db_client.items.find_one({"company_id": company_id}, {"_id": 0, "id": 1})
     ids["item"] = item["id"] if item else None

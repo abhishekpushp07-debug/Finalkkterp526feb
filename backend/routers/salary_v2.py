@@ -439,13 +439,13 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
         gross = round(sum(e.get("amount", 0) for e in req.earnings), 2)
         update["gross"] = gross
     else:
-        gross = slip["gross"]
+        gross = slip.get("gross", 0)
     if req.deductions is not None:
         update["deductions"] = req.deductions
         total_ded = round(sum(d.get("amount", 0) for d in req.deductions), 2)
         update["total_deductions"] = total_ded
     else:
-        total_ded = slip["total_deductions"]
+        total_ded = slip.get("total_deductions", 0)
     if req.earnings is not None or req.deductions is not None:
         net = round(gross - total_ded, 2)
         update["net_salary"] = net
@@ -562,7 +562,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
             "is_audit": req.payment_mode != "cash",
             "amount": req.amount,
             "reference_no": pay_no,
-            "remarks": f"Salary {slip['month']} - {slip['staff_name']}",
+            "remarks": f"Salary {slip.get('month', '')} - {slip.get('staff_name', '')}",
             "source_module": "salary",
             "source_salary_slip_id": req.slip_id,
             "source_salary_payment_id": payment["id"],
@@ -646,8 +646,8 @@ async def staff_salary_ledger(staff_id: str, date_from: Optional[str] = None, da
     for slip in slips:
         running_balance += slip.get("net_salary", 0)
         entries.append({
-            "date": f"{slip['month']}-28", "type": "salary_due", "month": slip["month"],
-            "description": f"Salary {slip['month']} (Gross: {slip['gross']}, Ded: {slip['total_deductions']})",
+            "date": f"{slip.get('month', '2026-01')}-28", "type": "salary_due", "month": slip.get("month", ""),
+            "description": f"Salary {slip['month']} (Gross: {slip.get('gross', 0)}, Ded: {slip.get('total_deductions', 0)})",
             "debit": slip.get("net_salary", 0), "credit": 0, "balance": round(running_balance, 2),
         })
         # Add payments for this slip
@@ -709,7 +709,7 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
         writer.writerow([
             s["month"], s["staff_name"], s.get("designation", ""),
             s.get("base_salary", 0), gross, s.get("total_deductions", 0),
-            net, paid, s.get("balance", 0), s["payment_status"],
+            net, paid, s.get("balance", 0), s.get("payment_status", "unpaid"),
         ])
     writer.writerow([])
     writer.writerow(["TOTALS", "", "", "", round(total_gross, 2), "", round(total_net, 2), round(total_paid, 2), round(total_net - total_paid, 2), ""])
