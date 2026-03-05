@@ -3,7 +3,7 @@
 # Use this to build a pixel-perfect mobile app
 
 ===============================================================================
-BASE URL: https://erp-kpi-verify.preview.emergentagent.com
+BASE URL: https://erp-hardening-phase.preview.emergentagent.com
 AUTH: POST /api/auth/login {"company_code":"3345","phone":"9876543210"}
 ALL CALLS NEED: Authorization: Bearer <token>
 OpenAPI: GET /api/openapi-spec (returns JSON with all 359 endpoints)

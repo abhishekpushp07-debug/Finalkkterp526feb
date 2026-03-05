@@ -310,23 +310,6 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
     return {"message": "Loan created", "loan": serialize_doc(loan), "schedules_generated": generated or 0}
 
 
-@router.get("/pnl-interest")
-async def pnl_interest(date_from: Optional[str] = None, date_to: Optional[str] = None,
-                       user: dict = Depends(get_current_user)):
-    """Total interest accrued (due) for P&L integration."""
-    cid = user["company_id"]
-    loan_ids = [l["id"] for l in await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}).to_list(500)]
-    q: dict = {"loan_id": {"$in": loan_ids}}
-    if date_from: q["period_end_date"] = {"$gte": date_from}
-    if date_to:   q.setdefault("period_end_date", {})["$lte"] = date_to
-    agg = await db.loan_schedule_v2.aggregate([
-        {"$match": q},
-        {"$group": {"_id": None, "accrued": {"$sum": "$interest_due_final"}, "paid": {"$sum": "$interest_paid"}}}
-    ]).to_list(1)
-    sm = agg[0] if agg else {}
-    return {"total_interest_accrued": round(sm.get("accrued", 0), 2), "total_interest_paid": round(sm.get("paid", 0), 2)}
-
-
 @router.get("/{loan_id}")
 async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
     loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})

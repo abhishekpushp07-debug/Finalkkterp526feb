@@ -228,14 +228,6 @@ async def list_report_jobs(user: dict = Depends(get_current_user)):
     jobs = await list_jobs(user["company_id"])
     return {"jobs": jobs}
 
-# ── WEB6P: Burst-test endpoint (simulates slow API for waterfall proof) ──
-import asyncio as _aio
-@api_router.get("/web6p/burst")
-async def web6p_burst(slot: int = 0, delay_ms: int = 400):
-    """Returns after delay_ms. Used to prove concurrency limiter works."""
-    await _aio.sleep(delay_ms / 1000.0)
-    return {"slot": slot, "delay_ms": delay_ms, "ts": time.time()}
-
 # ── Request Models ──
 
 class ProjectRequest(BaseModel):
@@ -813,62 +805,6 @@ async def get_feature_flags():
         "phase_tracker": "/app/memory/PHASE_TRACKER.md"
     }
 
-@api_router.get("/openapi-spec")
-async def get_openapi_spec():
-    """Serve OpenAPI spec under /api/ prefix for external access."""
-    return app.openapi()
-
-@api_router.get("/docs/app-guide")
-async def get_app_guide():
-    """Serve the complete app development guide as plain text."""
-    from fastapi.responses import PlainTextResponse
-    try:
-        with open("/app/memory/APP_DEVELOPMENT_GUIDE.md") as f:
-            return PlainTextResponse(f.read(), media_type="text/plain")
-    except Exception:
-        return PlainTextResponse("File not found", status_code=404)
-
-@api_router.get("/docs/api-reference")
-async def get_api_reference():
-    """Serve the complete API reference as plain text."""
-    from fastapi.responses import PlainTextResponse
-    try:
-        with open("/app/memory/COMPLETE_API_REFERENCE.md") as f:
-            return PlainTextResponse(f.read(), media_type="text/plain")
-    except Exception:
-        return PlainTextResponse("File not found", status_code=404)
-
-@api_router.get("/docs/wp-guide")
-async def get_wp_guide():
-    """Serve the Work Programme app development guide."""
-    from fastapi.responses import PlainTextResponse
-    try:
-        with open("/app/memory/WP_APP_GUIDE.md") as f:
-            return PlainTextResponse(f.read(), media_type="text/plain")
-    except Exception:
-        return PlainTextResponse("File not found", status_code=404)
-
-@api_router.get("/docs/wp-samples")
-async def get_wp_samples():
-    """Serve WP sample API responses as JSON."""
-    import json as _json
-    try:
-        with open("/app/memory/WP_SAMPLE_RESPONSES.json") as f:
-            return _json.load(f)
-    except Exception:
-        return {"error": "File not found"}
-
-
-@api_router.get("/docs/wp-readonly-reference")
-async def get_wp_readonly_reference():
-    """Serve the WP Read-Only Reference for app agents."""
-    from fastapi.responses import PlainTextResponse
-    try:
-        with open("/app/memory/WP_READONLY_REFERENCE.md") as f:
-            return PlainTextResponse(f.read(), media_type="text/plain")
-    except Exception:
-        return PlainTextResponse("File not found", status_code=404)
-
 
 # ── CONVENIENCE ALIASES (prevent 404 on common shorthand paths) ──
 from fastapi.responses import RedirectResponse
@@ -972,9 +908,6 @@ app.include_router(export_router)
 from routers.reports_detailed import router as reports_detailed_router
 app.include_router(reports_detailed_router)
 
-from routers.profit_settings import router as profit_settings_router
-app.include_router(profit_settings_router)
-
 from routers.outstanding import router as outstanding_router
 app.include_router(outstanding_router)
 
@@ -1038,14 +971,8 @@ app.include_router(support_router)
 from routers.seed import router as seed_router
 app.include_router(seed_router)
 
-from routers.async_export import router as async_export_router
-app.include_router(async_export_router)
-
 from routers.kpi import router as kpi_router
 app.include_router(kpi_router)
-
-from routers.company_report_v1 import router as company_report_v1_router
-app.include_router(company_report_v1_router)
 
 from routers.dashboard_widgets import router as dashboard_widgets_router
 app.include_router(dashboard_widgets_router)

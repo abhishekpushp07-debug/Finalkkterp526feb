@@ -7,7 +7,7 @@ import json
 import re
 import time
 
-API = "https://erp-kpi-verify.preview.emergentagent.com"
+API = "https://erp-hardening-phase.preview.emergentagent.com"
 
 # Login
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})

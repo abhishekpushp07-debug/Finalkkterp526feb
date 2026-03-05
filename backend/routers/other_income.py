@@ -19,8 +19,7 @@ def _now(): return datetime.now(timezone.utc).isoformat()
 INCOME_SOURCES = ["Service Income", "Rental Income", "Interest Income", "FD Interest", "Consultation", "Commission Received", "Dividend", "Scrap Sale", "Other"]
 
 
-@router.get("/sync-fd-interest")
-async def sync_fd_interest(user: dict = Depends(get_current_user)):
+async def sync_fd_interest(user: dict):
     """Auto-fetch FD interest and create entries in other_income. Idempotent."""
     cid = user["company_id"]
     fds = await db.fd_master.find({"company_id": cid}, {"_id": 0}).to_list(100)
@@ -118,10 +117,6 @@ class OtherIncomeUpdate(BaseModel):
     remarks: Optional[str] = None
 
 # ═══ CRUD ═══
-
-@router.get("/sources")
-async def get_sources(user: dict = Depends(get_current_user)):
-    return {"sources": INCOME_SOURCES}
 
 @router.get("/entries")
 async def list_entries(site_id: Optional[str] = None, income_source: Optional[str] = None,

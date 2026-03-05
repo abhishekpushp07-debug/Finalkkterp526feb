@@ -80,6 +80,15 @@ Build a "world-best" ERP application for government contractors. Features includ
 **Test File:** `backend/tests/test_oracle_deep.py`
 **Report:** `/app/test_reports/oracle_deep_verification.json`
 
+### COMPLETED: Orphan API Cleanup & Regression Verification (March 6, 2026)
+
+**29 orphan endpoints removed. Full regression: 775/776 PASS (99.87%)**
+- Removed 29 unused API endpoints identified in audit
+- Updated 9 test cases across 2 test files to account for removed endpoints
+- 1 pre-existing `_id` leak in audit-logs (unrelated to cleanup)
+- Zero regressions in active functionality
+- Report: `/app/test_reports/orphan_cleanup_regression.json`
+
 ### COMPLETED: Orphan API Audit (March 5, 2026)
 
 **624 routes analyzed:**
@@ -141,11 +150,14 @@ Build a "world-best" ERP application for government contractors. Features includ
 ## Prioritized Backlog
 
 ### P1 (Important)
+- Fix pre-existing audit-log `_id` leak in `after_data`
 - Bills Module Audit
 
 ### P2 (Nice to Have)
 - Site Lifecycle V1
 - CEO Performance Dashboard
+- Temporary verification scripts cleanup from root directory
+- Seeder data quality fix
 
 ### COMPLETED: Ultimate Full-Coverage ERP Test (March 6, 2026)
 

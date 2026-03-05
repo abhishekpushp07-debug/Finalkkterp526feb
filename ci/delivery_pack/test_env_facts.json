@@ -1,5 +1,5 @@
 {
-  "backend_base_url": "https://erp-kpi-verify.preview.emergentagent.com",
+  "backend_base_url": "https://erp-hardening-phase.preview.emergentagent.com",
   "test_company_code": "5524",
   "test_phone": "7004186276",
   "token_ok": true,

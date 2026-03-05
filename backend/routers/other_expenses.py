@@ -236,15 +236,3 @@ async def other_expenses_summary(
         "by_site": site_summary,
         "details": results,
     }
-
-
-@router.get("/types")
-async def expense_types(user: dict = Depends(get_current_user)):
-    return {"types": [
-        {"value": "daily_kharch", "label": "Daily Kharch"},
-        {"value": "loan_interest", "label": "Loan Interest"},
-        {"value": "salary", "label": "Salary Expense"},
-        {"value": "wallet_expense", "label": "Wallet / Roznamcha"},
-        {"value": "p2_commission", "label": "P2 Commission"},
-        {"value": "bg_charges", "label": "BG Charges"},
-    ]}

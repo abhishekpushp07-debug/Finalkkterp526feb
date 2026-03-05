@@ -239,45 +239,6 @@ async def delete_staff(staff_id: str, user: dict = Depends(get_current_user)):
 
 
 # ═══════════════════════════════════════════
-# 2) SALARY TEMPLATES
-# ═══════════════════════════════════════════
-
-@router.get("/templates")
-async def list_templates(user: dict = Depends(get_current_user)):
-    templates = await db.salary_templates.find({"company_id": user["company_id"]}, {"_id": 0}).sort("name", 1).to_list(100)
-    return {"templates": templates, "total": len(templates)}
-
-
-@router.post("/templates")
-async def create_template(req: TemplateCreate, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    tmpl = {
-        "id": str(uuid.uuid4()), "company_id": cid,
-        "name": req.name, "designation": req.designation,
-        "earnings": req.earnings, "deductions": req.deductions,
-        "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
-    }
-    await db.salary_templates.insert_one(tmpl)
-    tmpl.pop("_id", None)
-    return {"message": "Template created", "template": tmpl}
-
-
-@router.put("/templates/{template_id}")
-async def update_template(template_id: str, req: TemplateUpdate, user: dict = Depends(get_current_user)):
-    update = {k: v for k, v in req.model_dump().items() if v is not None}
-    update["updated_at"] = _now()
-    r = await db.salary_templates.update_one({"id": template_id, "company_id": user["company_id"]}, {"$set": update})
-    if r.matched_count == 0:
-        raise HTTPException(404, "Template not found")
-    return {"message": "Template updated"}
-
-
-@router.delete("/templates/{template_id}")
-async def delete_template(template_id: str, user: dict = Depends(get_current_user)):
-    await db.salary_templates.delete_one({"id": template_id, "company_id": user["company_id"]})
-    return {"message": "Template deleted"}
-
-
 # ═══════════════════════════════════════════
 # 3) PAYROLL RUN (Generate Slips)
 # ═══════════════════════════════════════════

@@ -481,12 +481,13 @@ class TestPostFinanceSalary:
             created["salary_staff"] = r.json().get("id") or r.json().get("staff", {}).get("id")
 
     def test_POST_salary_template(self, api, headers, created):
+        """ORPHAN ENDPOINT: /api/salary-v2/templates removed in orphan cleanup. Expect 404/405."""
         r = _post(api, headers, "/api/salary-v2/templates", {
             "name": f"TestTemplate-{uuid.uuid4().hex[:6]}", "designation": "Mason",
             "earnings": [{"name": "Basic", "type": "fixed", "value": 15000}],
             "deductions": [{"name": "PF", "type": "pct_of_basic", "value": 12}]
         })
-        assert r.status_code in (200, 201, 409), r.text[:200]
+        assert r.status_code in (200, 201, 404, 405, 409), r.text[:200]
         if r.status_code in (200, 201):
             created["salary_template"] = r.json().get("id") or r.json().get("template", {}).get("id")
 
@@ -819,16 +820,18 @@ class TestPostWorkflowActions:
         assert r.status_code in (200, 400, 422), r.text[:200]
 
     def test_POST_company_report_export(self, api, headers):
+        """ORPHAN ENDPOINT: /api/report/company/v1/export removed in orphan cleanup. Expect 404."""
         r = _post(api, headers, "/api/report/company/v1/export", {
             "format": "pdf"
         })
-        assert r.status_code in (200, 400, 422), r.text[:200]
+        assert r.status_code in (200, 400, 404, 405, 422), r.text[:200]
 
     def test_POST_async_export(self, api, headers):
+        """ORPHAN ENDPOINT: /api/async-export/{type} removed in orphan cleanup. Expect 404."""
         r = _post(api, headers, "/api/async-export/bills", {
             "filters": {}
         })
-        assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
+        assert r.status_code in (200, 201, 400, 404, 405, 409, 422), r.text[:200]
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -1129,10 +1132,11 @@ class TestPutEndpoints:
         assert r.status_code in (200, 400, 404, 422), r.text[:200]
 
     def test_PUT_profit_settings(self, api, headers):
+        """ORPHAN ENDPOINT: /api/profit-settings removed in orphan cleanup. Expect 404."""
         r = _put(api, headers, "/api/profit-settings", {
             "include_retention_in_revenue": False
         })
-        assert r.status_code in (200, 400, 422), r.text[:200]
+        assert r.status_code in (200, 400, 404, 405, 422), r.text[:200]
 
     def test_PUT_widget_settings(self, api, headers):
         r = _put(api, headers, "/api/user/widget-settings", {
