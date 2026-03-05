@@ -1,0 +1,96 @@
+{
+  "metrics": {
+    "M1_purchase_total": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M2_paid_non_supplier": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M3_net_receipts": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M4_other_income": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M5_total_revenue": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M6_company_other_cost": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M7_net_profit": {
+      "pass": 18,
+      "fail": 0,
+      "worst_pct": 0,
+      "worst_abs": 0,
+      "drifts": []
+    },
+    "M8_gross_profit": {
+      "pass": 15,
+      "fail": 3,
+      "worst_pct": 10.58,
+      "worst_abs": 1000.0,
+      "drifts": [
+        {
+          "company": "0001",
+          "window": "7d",
+          "office": true,
+          "diff": 1000.0
+        },
+        {
+          "company": "0001",
+          "window": "30d",
+          "office": true,
+          "diff": 1000.0
+        },
+        {
+          "company": "0001",
+          "window": "all",
+          "office": true,
+          "diff": 1000.0
+        }
+      ]
+    }
+  },
+  "tenants": {
+    "5524": {
+      "pass": 48,
+      "fail": 0,
+      "worst_abs": 0
+    },
+    "0001": {
+      "pass": 45,
+      "fail": 3,
+      "worst_abs": 1000.0
+    },
+    "0002": {
+      "pass": 48,
+      "fail": 0,
+      "worst_abs": 0
+    }
+  }
+}

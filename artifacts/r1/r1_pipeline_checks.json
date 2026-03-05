@@ -1,0 +1,62 @@
+[
+  {
+    "metric": "C_M1_purchase_total",
+    "oracle_value": 75000000.0,
+    "pipeline_value": 75000000.0,
+    "abs_diff": 0.0,
+    "pct_diff": 0.0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524"
+  },
+  {
+    "metric": "C_M2_paid_total",
+    "oracle_value": 500.0,
+    "pipeline_value": 500.0,
+    "abs_diff": 0.0,
+    "pct_diff": 0.0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524"
+  },
+  {
+    "metric": "C_M1_purchase_total",
+    "oracle_value": 97761.0,
+    "pipeline_value": 97761.0,
+    "abs_diff": 0.0,
+    "pct_diff": 0.0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001"
+  },
+  {
+    "metric": "C_M2_paid_total",
+    "oracle_value": 113656,
+    "pipeline_value": 113656,
+    "abs_diff": 0,
+    "pct_diff": 0.0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001"
+  },
+  {
+    "metric": "C_M1_purchase_total",
+    "oracle_value": 0,
+    "pipeline_value": 0,
+    "abs_diff": 0,
+    "pct_diff": 0.0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002"
+  },
+  {
+    "metric": "C_M2_paid_total",
+    "oracle_value": 0,
+    "pipeline_value": 0,
+    "abs_diff": 0,
+    "pct_diff": 0.0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002"
+  }
+]

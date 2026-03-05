@@ -1,0 +1,164 @@
+[
+  {
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "7d",
+    "include_office": true,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "1a2ea0ff8537aaf0",
+    "match": false
+  },
+  {
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "7d",
+    "include_office": false,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "51b9d05b7ccf0d26",
+    "match": false
+  },
+  {
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "30d",
+    "include_office": true,
+    "oracle_hash": "6957d22c8114c1c3",
+    "report_hash": "5aa71e49983ac00c",
+    "match": false
+  },
+  {
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "30d",
+    "include_office": false,
+    "oracle_hash": "6957d22c8114c1c3",
+    "report_hash": "0740d566588767ce",
+    "match": false
+  },
+  {
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "all",
+    "include_office": true,
+    "oracle_hash": "6957d22c8114c1c3",
+    "report_hash": "5aa71e49983ac00c",
+    "match": false
+  },
+  {
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "all",
+    "include_office": false,
+    "oracle_hash": "6957d22c8114c1c3",
+    "report_hash": "0740d566588767ce",
+    "match": false
+  },
+  {
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "7d",
+    "include_office": true,
+    "oracle_hash": "eed8aa5f987ac9b5",
+    "report_hash": "f600f63cbee32e9b",
+    "match": false
+  },
+  {
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "7d",
+    "include_office": false,
+    "oracle_hash": "3234406e59b4c8a7",
+    "report_hash": "f645950a3b981dfa",
+    "match": false
+  },
+  {
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "30d",
+    "include_office": true,
+    "oracle_hash": "a63a416143f1deba",
+    "report_hash": "78b2c8ccf58c7b45",
+    "match": false
+  },
+  {
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "30d",
+    "include_office": false,
+    "oracle_hash": "54093f1cbed4e125",
+    "report_hash": "08bc22f0da9d4b57",
+    "match": false
+  },
+  {
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "all",
+    "include_office": true,
+    "oracle_hash": "27f35ac9e2cecfbe",
+    "report_hash": "d4e07e35f6e0b4cc",
+    "match": false
+  },
+  {
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "all",
+    "include_office": false,
+    "oracle_hash": "8add956aaaeeed7d",
+    "report_hash": "14dcd3957df6e08d",
+    "match": false
+  },
+  {
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "7d",
+    "include_office": true,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "51b9d05b7ccf0d26",
+    "match": false
+  },
+  {
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "7d",
+    "include_office": false,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "696205ee834c9b87",
+    "match": false
+  },
+  {
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "30d",
+    "include_office": true,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "51b9d05b7ccf0d26",
+    "match": false
+  },
+  {
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "30d",
+    "include_office": false,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "696205ee834c9b87",
+    "match": false
+  },
+  {
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "all",
+    "include_office": true,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "51b9d05b7ccf0d26",
+    "match": false
+  },
+  {
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "all",
+    "include_office": false,
+    "oracle_hash": "90bc8e26bddcd0ee",
+    "report_hash": "696205ee834c9b87",
+    "match": false
+  }
+]

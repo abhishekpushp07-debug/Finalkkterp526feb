@@ -1,5 +1,5 @@
-Warmup completed at 2026-03-04 20:19:08
-Total time: 4162ms
+Warmup completed at 2026-03-05 06:35:43
+Total time: 4140ms
 erp-api: 20 passed, 0 failed
 app-api: 20 passed, 0 failed
 Readiness: /tmp/erp_api_ready

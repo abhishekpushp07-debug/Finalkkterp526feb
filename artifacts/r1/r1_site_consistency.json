@@ -1,0 +1,182 @@
+[
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "7d"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "7d"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 75000000.0,
+    "company_total": 75000000.0,
+    "diff": 0.0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "30d"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "30d"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 75000000.0,
+    "company_total": 75000000.0,
+    "diff": 0.0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "all"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "a1a09abb-d201-4014-923f-8fc901d209c7",
+    "code": "5524",
+    "window": "all"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 9277.0,
+    "company_total": 9277.0,
+    "diff": 0.0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "7d"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "7d"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 28733.0,
+    "company_total": 28733.0,
+    "diff": 0.0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "30d"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "30d"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 97761.0,
+    "company_total": 97761.0,
+    "diff": 0.0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "all"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "code": "0001",
+    "window": "all"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "7d"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "7d"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "30d"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "30d"
+  },
+  {
+    "check": "site_sum_purchase_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "all"
+  },
+  {
+    "check": "site_sum_nonsup_vs_company",
+    "site_sum": 0,
+    "company_total": 0,
+    "diff": 0,
+    "status": "PASS",
+    "company_id": "08d0403a-2ce8-4ec7-a52a-66f2e701dbeb",
+    "code": "0002",
+    "window": "all"
+  }
+]
