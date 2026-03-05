@@ -189,6 +189,13 @@ const UniversalDrilldownModal = ({ kpi, onClose, token, period }) => {
   const sourceKey = kpi?.drilldown_source_key || '';
   const typeIcon = TYPE_ICON[drilldownType] || '📊';
 
+  // ── Escape key handler ──
+  useEffect(() => {
+    const handleEsc = (e) => { if (e.key === 'Escape') { if (drill) setDrill(null); else onClose(); } };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [drill, onClose]);
+
   // ── Fetch ──
   const fetchData = useCallback(async (siteFilter) => {
     if (!drilldownType || !token) return;

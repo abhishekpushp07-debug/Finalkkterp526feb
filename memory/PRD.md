@@ -15,7 +15,8 @@ Build a "world-best" ERP application for government contractors. Features includ
 - **Backend**: FastAPI + MongoDB
 - **Frontend**: React + Shadcn UI
 - **Canonical Logic**: `oracle.py` — single source of truth for all financial formulas
-- **Reporting**: `reports_simple.py` (Insights dashboard, 40 KPIs), `dashboard_widgets.py` (Current Status)
+- **Reporting**: `reports_simple.py` (Insights dashboard, 41 KPIs), `dashboard_widgets.py` (Current Status)
+- **Universal Drilldown**: `kpi_drilldown.py` (backend) + `UniversalDrilldownModal.js` (frontend) — scalable system for deep-dive KPI analysis
 
 ## What's Been Implemented
 
@@ -36,18 +37,33 @@ Build a "world-best" ERP application for government contractors. Features includ
 - Oracle.py as canonical data source
 - Double-counting fix in oracle.py and reports
 
-### Phase 6: Business Rules Implementation (Current Session - March 5, 2026)
+### Phase 6: Business Rules Implementation (March 5, 2026)
 - **Rule 3 Implementation**: Added "Govt Expense" (TDS+GST+Other deductions) as a new component of Other Cost
-  - Per-site computation from govt_receipts
-  - Added to `other_expense_by_site` in reports_simple.py
-  - Added to dashboard_widgets.py (Current Status)
-  - Updated oracle.py: `canonical_govt_expense()` + `canonical_overhead()` includes it
 - **Revenue Base Change**: Profit now uses `Effective Revenue = Gross - Retention` (not Net)
-  - Avoids double-counting since govt deductions are now in expenses
-  - Mathematically identical profit values — only presentation changes
 - **D5 Cashflow Fix**: Added `source_module: {"$nin": ["salary", "loan"]}` to payments query
 - **Expense Aggregate Update**: Frontend modal shows Govt Expense as component #9
 - **Testing**: 16/16 tests passed (iteration_80)
+
+### Phase 7: Universal KPI Drilldown System (March 5, 2026)
+- **Backend**: `kpi_drilldown.py` — universal endpoint `GET /api/simple-reports/kpi-drilldown?type=...` with ~27 drilldown types
+  - Each type returns: config (title, gradient, search_placeholder), grand_totals, columns, groups, filters, period
+  - Unique gradients per KPI type (purple for salary, amber for profit, teal for payments, etc.)
+- **Frontend**: `UniversalDrilldownModal.js` — rich, themed modal with:
+  - Custom gradient headers per KPI type with KPI-specific icons
+  - Grand Total banner cards with currency/count formatting
+  - Date range filters (FROM/TO) with Apply functionality
+  - Search bar with real-time group filtering
+  - Site filter dropdown
+  - Export (PDF + Excel) in header
+  - Sticky column headers
+  - Expandable group accordion with numbered badges, colored left borders, status tags (DUE/ADVANCE/PROFIT/LOSS)
+  - Subtotals per group with prominent display
+  - Row-level drill panel (click row → sliding detail overlay)
+  - Reconciliation footer (dark, monospace summary)
+  - Escape key to close modal
+  - Hover effects and slide-up animation
+- **Legacy Modals Preserved**: SupplierAggModal, PartyAggModal, ConcurrentSupplierModal, ConcurrentPartyModal, LoanAggregateModal, ExpenseAggregateModal, TotalDuesModal — all still route correctly
+- **Testing**: Backend 19/19 (100%), Frontend 95% — iteration_82
 
 ## Prioritized Backlog
 
@@ -55,21 +71,28 @@ Build a "world-best" ERP application for government contractors. Features includ
 - None currently
 
 ### P1 (Important)
-- Deep modal drilldowns for all KPIs (Revenue, Cost, Profit, Dues, Finance groups) — following the theme of #36/#37/#38/#39 concurrent reports
 - Bills Module Audit
 
 ### P2 (Nice to Have)
 - Run Large-Scale Seed (C5 - 1M bills)
 - 300-question "ULTIMATE ERP TEST"
-- Company Insights modals
 - Site Lifecycle V1
 - CEO Performance Dashboard
 
 ## Key Technical Decisions
-- **Effective Revenue**: `Gross Receipt - Retention` used for profit calculations. Retention is a receivable, not a loss.
-- **Govt Expense in Other Cost**: TDS/GST/Other deductions treated as real expenses. This is a management accounting choice (not strict financial accounting), which is appropriate for a contractor's internal ERP.
-- **Dual-Write with Defensive Querying**: Payments from Loan/Salary modules are dual-written to db.payments with `source_module` tag, then excluded from general aggregations using `$nin` filters.
+- **Universal Drilldown Architecture**: One backend endpoint + one frontend modal serves ~27 KPI types. Each type's personality comes from unique config data (gradients, columns, grand totals, status tags) rather than separate code per KPI.
+- **Effective Revenue**: `Gross Receipt - Retention` used for profit calculations.
+- **Govt Expense in Other Cost**: TDS/GST/Other deductions treated as real expenses.
+- **Dual-Write with Defensive Querying**: Payments from Loan/Salary modules dual-written with `source_module` tag, excluded from general aggregations.
 
 ## Test Credentials
-- Company Code: TE5678
-- Phone: +919999999999
+- Golden Company: Code=0001, Phone=9000000001
+- Original Test: Code=TE5524, Phone=9999999001
+
+## Key Files
+- `backend/routers/kpi_drilldown.py` — Universal drilldown endpoint
+- `backend/routers/reports_simple.py` — Insights KPI definitions with drilldown_type assignments
+- `backend/services/oracle.py` — Canonical financial logic
+- `frontend/src/components/UniversalDrilldownModal.js` — Rich universal drilldown modal
+- `frontend/src/components/KpiDrilldownModals.js` — Legacy specialized modals
+- `frontend/src/pages/CompanyInsightsPage.js` — Insights page with modal routing
