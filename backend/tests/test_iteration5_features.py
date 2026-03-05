@@ -14,7 +14,7 @@ import io
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'http://localhost:8001').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://api-coverage-sprint.preview.emergentagent.com"
+    BASE_URL = "https://erp-kpi-verify.preview.emergentagent.com"
 
 # Test credentials from previous iterations
 TEST_CREDENTIALS = {

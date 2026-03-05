@@ -7,7 +7,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://api-coverage-sprint.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://erp-kpi-verify.preview.emergentagent.com')
 
 # Test credentials
 TEST_COMPANY_CODE = "0001"
