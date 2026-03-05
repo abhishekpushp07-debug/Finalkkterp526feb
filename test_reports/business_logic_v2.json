@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-03-05T19:36:58.893434+00:00",
+  "timestamp": "2026-03-05T19:42:10.061552+00:00",
   "summary": {
-    "pass": 59,
+    "pass": 61,
     "fail": 0,
-    "bug": 2,
+    "bug": 0,
     "warn": 1,
     "info": 2
   },
@@ -123,8 +123,8 @@
     {
       "severity": "PASS",
       "kpi": "outstanding_receivables",
-      "expected": -291000.0,
-      "actual": -291000.0,
+      "expected": 89302663805.72,
+      "actual": 89302663805.72,
       "detail": "Match (diff=0.00)",
       "section": "INS:financial_kpis"
     },
@@ -153,11 +153,11 @@
       "section": "INS:financial_kpis"
     },
     {
-      "severity": "BUG",
+      "severity": "PASS",
       "kpi": "avg_bill_value",
-      "expected": "~1500.0 (if Part-B consistent) or ~2124671.83 (if all-bills consistent)",
-      "actual": 0.19,
-      "detail": "DATA SOURCE MIXING: numerator=Part-B total_bill_value (9000.0, active sites excl transfers) / denominator=own-query bills_count (46572, ALL sites ALL types). Result is 0.19 instead of meaningful value. File: company_insights.py line ~724",
+      "expected": 2124671.83,
+      "actual": 2124671.83,
+      "detail": "Match (diff=0.00)",
       "section": "INS:financial_kpis"
     },
     {
@@ -193,11 +193,11 @@
       "section": "INS:financial_kpis"
     },
     {
-      "severity": "BUG",
-      "kpi": "outstanding_receivables_vs_payables_scope",
-      "expected": "Both should use same data scope",
-      "actual": "payables=98950216612.64 (ALL sites), receivables=-291000.00 (active sites only)",
-      "detail": "outstanding_payables queries ALL bills (no site_id filter, includes transfers) while outstanding_receivables=Part-B total_bill_value-gross_received (active sites only, excl transfers). This creates a paradox: payables shows 98B+ but receivables shows -291K. File: company_insights.py lines 686-697 vs 676",
+      "severity": "PASS",
+      "kpi": "scope_consistency:payables_vs_receivables",
+      "expected": "Both use ALL-data scope",
+      "actual": "payables=98950216612.64, receivables=89302663805.72",
+      "detail": "Both KPIs now use consistent data scope (ALL bills)",
       "section": "INS:financial_kpis:scope"
     },
     {

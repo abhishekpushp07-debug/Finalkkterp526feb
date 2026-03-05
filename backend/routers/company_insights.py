@@ -660,7 +660,7 @@ def _build_financial_summary(company_totals, partb_dbq):
 async def _build_financial_kpis(company_id, company_totals, from_date, to_date, partb_already_counted):
     """
     Build 10 financial KPIs. Reuses company_totals from shared Part-B call.
-    2 NEW queries: outstanding_payables (bills aggregate) + cash_in_hand (bank_accounts).
+    3 NEW queries: bills $facet (payables + receivables numerator) + receipts (receivables denominator) + cash_in_hand.
     """
     extra_dbq = 0
     src_partb = "compute_partb_site_table"
@@ -673,7 +673,6 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
     transfer_net = round(company_totals.get("transfer_net_effect", 0), 2)
     other_cost = round(company_totals.get("other_cost", 0), 2)
 
-    outstanding_receivables = round(total_bill_value - gross_received, 2)
     total_revenue = gross_received + income_from_source
 
     # collection_efficiency: % of billed amount actually received
@@ -681,25 +680,62 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
     # cost_ratio: expenditure as % of revenue
     cost_ratio = round((total_expense / total_revenue * 100), 2) if total_revenue > 0 else 0.0
 
-    # ── KPI: outstanding_payables (1 new query) ──────────────────────────
+    # ── KPI: outstanding_payables + receivables (2 queries) ───────────────
+    # FIX: Use $facet to get both all-bills totals AND non-transfer totals
+    # in a single query. This ensures avg_bill_value and outstanding_receivables
+    # use the same data scope as outstanding_payables and total_bills_count.
+    bills_total = 0
+    bills_count = 0
+    all_billed_excl_transfers = 0
     try:
         pipeline = [
             {"$match": {"company_id": company_id, "bill_date": {"$gte": from_date, "$lte": to_date}}},
-            {"$group": {"_id": None, "total_grand": {"$sum": "$grand_total"}, "total_paid": {"$sum": {"$ifNull": ["$paid_amount", 0]}}, "count": {"$sum": 1}}},
+            {"$facet": {
+                "all_bills": [
+                    {"$group": {"_id": None,
+                                "total_grand": {"$sum": "$grand_total"},
+                                "total_paid": {"$sum": {"$ifNull": ["$paid_amount", 0]}},
+                                "count": {"$sum": 1}}},
+                ],
+                "excl_transfers": [
+                    {"$match": {"bill_type": {"$ne": "site_transfer_bill"}}},
+                    {"$group": {"_id": None,
+                                "total_billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}},
+                ],
+            }},
         ]
         agg_result = await db.bills.aggregate(pipeline).to_list(1)
         extra_dbq += 1
         if agg_result:
-            bills_total = agg_result[0].get("total_grand", 0) or 0
-            bills_paid = agg_result[0].get("total_paid", 0) or 0
-            bills_count = agg_result[0].get("count", 0)
-            outstanding_payables = round(bills_total - bills_paid, 2)
+            all_data = agg_result[0].get("all_bills", [])
+            if all_data:
+                bills_total = all_data[0].get("total_grand", 0) or 0
+                bills_paid = all_data[0].get("total_paid", 0) or 0
+                bills_count = all_data[0].get("count", 0)
+                outstanding_payables = round(bills_total - bills_paid, 2)
+            else:
+                outstanding_payables = 0.0
+            excl_data = agg_result[0].get("excl_transfers", [])
+            if excl_data:
+                all_billed_excl_transfers = excl_data[0].get("total_billed", 0) or 0
         else:
             outstanding_payables = 0.0
-            bills_count = 0
     except Exception:
         outstanding_payables = None
-        bills_count = 0
+
+    # FIX BUG 2: outstanding_receivables — query ALL receipts (same scope as bills)
+    # Previously used Part-B gross_received (active sites only) which created
+    # a paradox with outstanding_payables (ALL sites).
+    try:
+        rec_agg = await db.govt_receipts.aggregate([
+            {"$match": {"company_id": company_id, "receipt_date": {"$gte": from_date, "$lte": to_date}}},
+            {"$group": {"_id": None, "total_gross": {"$sum": "$gross_amount"}}},
+        ]).to_list(1)
+        extra_dbq += 1
+        all_gross_received = rec_agg[0]["total_gross"] if rec_agg else 0
+    except Exception:
+        all_gross_received = 0
+    outstanding_receivables = round(all_billed_excl_transfers - all_gross_received, 2)
 
     # ── KPI: cash_in_hand (1 new query) ──────────────────────────────────
     try:
@@ -721,11 +757,14 @@ async def _build_financial_kpis(company_id, company_totals, from_date, to_date, 
         payments_count = 0
 
     # ── KPI: avg_bill_value (derived, 0 extra queries) ──────────────────
-    avg_bill = round(total_bill_value / bills_count, 2) if bills_count > 0 else 0.0
+    # FIX BUG 1: Use bills_total (from same query as bills_count) instead of
+    # Part-B total_bill_value. Previously mixed Part-B (active sites, excl transfers)
+    # with own-query count (ALL sites, ALL types) producing nonsensical results.
+    avg_bill = round(bills_total / bills_count, 2) if bills_count > 0 else 0.0
 
     kpis = [
         {"kpi_key": "outstanding_payables", "value": outstanding_payables, "unit": "INR", "meta": {"source": "bills_aggregate", "db_queries": 1}},
-        {"kpi_key": "outstanding_receivables", "value": outstanding_receivables, "unit": "INR", "meta": {"source": src_partb, "db_queries": 0}},
+        {"kpi_key": "outstanding_receivables", "value": outstanding_receivables, "unit": "INR", "meta": {"source": "bills_facet+receipts_aggregate", "db_queries": 0}},
         {"kpi_key": "cash_in_hand", "value": cash_in_hand, "unit": "INR", "meta": {"source": "bank_accounts", "db_queries": 1}},
         {"kpi_key": "total_bills_count", "value": bills_count, "unit": "count", "meta": {"source": "bills_aggregate", "db_queries": 0}},
         {"kpi_key": "total_payments_count", "value": payments_count, "unit": "count", "meta": {"source": "payments_count", "db_queries": 1}},

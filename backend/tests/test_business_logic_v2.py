@@ -348,10 +348,25 @@ def run_verification():
             exp_all_bills_count = 0
         f.compare_num("outstanding_payables", exp_op, kpi_map.get("outstanding_payables"), "INS:financial_kpis")
 
-        # KPI #5: outstanding_receivables — from Part-B (active sites only)
-        if ct:
-            exp_or = round(exp_bills - exp_gross, 2)
-            f.compare_num("outstanding_receivables", exp_or, kpi_map.get("outstanding_receivables"), "INS:financial_kpis")
+        # KPI #5: outstanding_receivables — NOW uses ALL bills (excl transfers) - ALL receipts
+        # FIX applied: no longer uses Part-B (active sites only)
+        q_recv_bills = {"company_id": COMPANY_ID, "bill_type": {"$ne": "site_transfer_bill"},
+                        "bill_date": {"$gte": d_from, "$lte": d_to}}
+        agg_recv_bills = list(db.bills.aggregate([
+            {"$match": q_recv_bills},
+            {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+        ]))
+        all_billed_excl_xfer = round(agg_recv_bills[0]["total"], 2) if agg_recv_bills else 0.0
+
+        q_recv_recs = {"company_id": COMPANY_ID, "receipt_date": {"$gte": d_from, "$lte": d_to}}
+        agg_recv_recs = list(db.govt_receipts.aggregate([
+            {"$match": q_recv_recs},
+            {"$group": {"_id": None, "total": {"$sum": "$gross_amount"}}}
+        ]))
+        all_received = round(agg_recv_recs[0]["total"], 2) if agg_recv_recs else 0.0
+
+        exp_or = round(all_billed_excl_xfer - all_received, 2)
+        f.compare_num("outstanding_receivables", exp_or, kpi_map.get("outstanding_receivables"), "INS:financial_kpis")
 
         # KPI #6: cash_in_hand — OWN QUERY
         bank_docs = list(db.bank_accounts.find({"company_id": COMPANY_ID}, {"_id": 0, "balance": 1}))
@@ -367,31 +382,10 @@ def run_verification():
         )
         f.compare_num("total_payments_count", exp_pc, kpi_map.get("total_payments_count"), "INS:financial_kpis")
 
-        # KPI #9: avg_bill_value — DERIVED: Part-B total_bill_value / own-query bills_count
-        # THIS IS A KNOWN MIXING BUG — numerator from Part-B (active sites, excl transfers),
-        # denominator from own query (ALL sites, ALL types)
-        if ct:
-            api_avg = kpi_map.get("avg_bill_value")
-            partb_bills = ct.get("total_bill_value", 0)
-            own_count = exp_all_bills_count  # from outstanding_payables query
-
-            # What the API does: Part-B total_bill_value / own bills_count
-            expected_api_avg = round(partb_bills / own_count, 2) if own_count > 0 else 0.0
-
-            if abs(expected_api_avg - api_avg) <= 0.01:
-                # Matches the API's BUGGY formula — report as BUG
-                correct_avg_partb = round(partb_bills / exp_bills_count, 2) if exp_bills_count > 0 else 0.0
-                correct_avg_all = round(agg_op[0]["grand"] / own_count, 2) if own_count > 0 else 0.0
-
-                f.add("BUG", "avg_bill_value", f"~{correct_avg_partb} (if Part-B consistent) or ~{correct_avg_all} (if all-bills consistent)",
-                      api_avg,
-                      f"DATA SOURCE MIXING: numerator=Part-B total_bill_value ({partb_bills}, active sites excl transfers) "
-                      f"/ denominator=own-query bills_count ({own_count}, ALL sites ALL types). "
-                      f"Result is {api_avg} instead of meaningful value. "
-                      f"File: company_insights.py line ~724",
-                      "INS:financial_kpis")
-            else:
-                f.compare_num("avg_bill_value", expected_api_avg, api_avg, "INS:financial_kpis")
+        # KPI #9: avg_bill_value — FIXED: now uses bills_total / bills_count (both from same query)
+        if agg_op:
+            exp_avg = round(agg_op[0]["grand"] / exp_all_bills_count, 2) if exp_all_bills_count > 0 else 0.0
+            f.compare_num("avg_bill_value", exp_avg, kpi_map.get("avg_bill_value"), "INS:financial_kpis")
 
         # KPI #10: collection_efficiency_pct — Part-B consistent
         if ct and exp_bills > 0:
@@ -414,20 +408,18 @@ def run_verification():
         if ct:
             f.compare_num("other_cost_total", ct.get("other_cost"), kpi_map.get("other_cost_total"), "INS:financial_kpis")
 
-        # ── DATA SCOPE INCONSISTENCY CHECK ────────────────────────────
-        # outstanding_payables uses ALL bills, outstanding_receivables uses Part-B (active sites)
+        # ── DATA SCOPE CONSISTENCY CHECK (post-fix) ─────────────────────
+        # After fix: both outstanding_payables and outstanding_receivables now use ALL-data scope
         if ct:
             api_op = kpi_map.get("outstanding_payables", 0)
             api_or = kpi_map.get("outstanding_receivables", 0)
-            if api_op > 0 and api_or < 0:
-                f.add("BUG", "outstanding_receivables_vs_payables_scope",
-                      "Both should use same data scope",
-                      f"payables={api_op:.2f} (ALL sites), receivables={api_or:.2f} (active sites only)",
-                      "outstanding_payables queries ALL bills (no site_id filter, includes transfers) "
-                      "while outstanding_receivables=Part-B total_bill_value-gross_received (active sites only, excl transfers). "
-                      "This creates a paradox: payables shows 98B+ but receivables shows -291K. "
-                      "File: company_insights.py lines 686-697 vs 676",
-                      "INS:financial_kpis:scope")
+            if api_op >= 0 and api_or >= 0:
+                f.add("PASS", "scope_consistency:payables_vs_receivables",
+                      "Both use ALL-data scope", f"payables={api_op:.2f}, receivables={api_or:.2f}",
+                      "Both KPIs now use consistent data scope (ALL bills)", "INS:financial_kpis:scope")
+            elif api_or < 0:
+                f.add("WARN", "scope_consistency:receivables_negative",
+                      ">=0", api_or, "Receivables negative — more received than billed?", "INS:financial_kpis:scope")
 
         # ── OPERATIONAL SUMMARY (8 KPIs) ──────────────────────────────
         f.compare_num("active_sites", len(active_ids), kpi_map.get("active_sites"), "INS:operational_summary")

@@ -56,6 +56,27 @@ Build a "world-best" ERP application for government contractors. Features includ
 
 **Testing:** Backend 100% (35/35), Frontend 100% — iteration_84
 
+### COMPLETED: Dashboard KPI Business Logic Verification & Bug Fix (March 5, 2026)
+
+**Verification Scope:** 64 checks across 5 sections — 61 PASS, 0 FAIL, 0 BUG, 1 WARN, 2 INFO
+
+| Section | Checks | Result |
+|---------|--------|--------|
+| Current Status (Part-B summary_v1) | 11 | 11/11 PASS |
+| Insights v1 (41 KPIs) | 37 | 37/37 PASS |
+| KPI Pack | 8 | 8/8 PASS |
+| Formula Consistency | 3 | 3/3 PASS |
+| Business Rules | 1 | 1/1 PASS |
+
+**2 Bugs Found & Fixed:**
+1. `avg_bill_value` — Data source mixing: Part-B numerator (active sites) / own-query denominator (ALL sites). Fixed to use consistent ALL-bills scope.
+2. `outstanding_receivables` vs `outstanding_payables` — Scope inconsistency: payables used ALL bills, receivables used Part-B (active sites only). Fixed: receivables now queries ALL bills (excl transfers) - ALL receipts.
+
+**Files Modified:** `backend/routers/company_insights.py` (lines 676-740)
+**Test files:** `backend/tests/test_business_logic_v2.py`, `backend/tests/test_business_logic.py`
+**Report:** `/app/test_reports/business_logic_v2.json`
+**Regression:** 287 passed, 0 failed (test_ultimate_erp_mutations.py)
+
 ## Prioritized Backlog
 
 ### P1 (Important)
