@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
 import { Toaster } from './components/ui/sonner';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import ScrollDebugBanner from './components/ScrollDebugBanner';
 
 // ── Auth pages — eager (always needed) ──────────────────────────────────
@@ -394,7 +395,19 @@ function AppRoutes() {
 }
 
 function App() {
+  useEffect(() => {
+    const onUnhandled = (e) => console.error('UNHANDLED_REJECTION', e.reason);
+    const onError = (e) => console.error('WINDOW_ERROR', e.error || e.message);
+    window.addEventListener('unhandledrejection', onUnhandled);
+    window.addEventListener('error', onError);
+    return () => {
+      window.removeEventListener('unhandledrejection', onUnhandled);
+      window.removeEventListener('error', onError);
+    };
+  }, []);
+
   return (
+    <ErrorBoundary>
     <BrowserRouter>
       <AuthProvider>
         <AppRoutes />
@@ -412,6 +425,7 @@ function App() {
         <ScrollDebugBanner />
       </AuthProvider>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

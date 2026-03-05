@@ -10,10 +10,73 @@ const rawAxios = axios.create();
 
 // Auth token interceptor
 rawAxios.interceptors.request.use((config) => {
+  // Skip auth header for refresh calls
+  if (config.url?.includes('/auth/refresh')) return config;
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
+// ── Single-flight token refresh (prevents infinite 401 loops) ────────────
+let _isRefreshing = false;
+let _refreshQueue = [];
+
+function _clearAuth() {
+  localStorage.removeItem('token');
+}
+
+rawAxios.interceptors.response.use(
+  (res) => res,
+  async (error) => {
+    const original = error.config;
+    if (!original) return Promise.reject(error);
+
+    const status = error.response?.status;
+    if (status !== 401) return Promise.reject(error);
+
+    // Already retried once → logout, stop loop
+    if (original.__retry) {
+      _clearAuth();
+      window.location.href = '/login';
+      return Promise.reject(error);
+    }
+    original.__retry = true;
+
+    // Queue concurrent 401s behind the single refresh flight
+    if (_isRefreshing) {
+      return new Promise((resolve, reject) => {
+        _refreshQueue.push((token) => {
+          if (!token) return reject(error);
+          original.headers.Authorization = `Bearer ${token}`;
+          resolve(rawAxios(original));
+        });
+      });
+    }
+
+    _isRefreshing = true;
+    try {
+      const res = await axios.post(`${API}/auth/refresh`, {}, {
+        timeout: 15000,
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
+      const newToken = res.data?.token;
+      if (!newToken) throw new Error('refresh: no token in response');
+      localStorage.setItem('token', newToken);
+      _refreshQueue.forEach((cb) => cb(newToken));
+      _refreshQueue = [];
+      original.headers.Authorization = `Bearer ${newToken}`;
+      return rawAxios(original);
+    } catch (e) {
+      _refreshQueue.forEach((cb) => cb(null));
+      _refreshQueue = [];
+      _clearAuth();
+      window.location.href = '/login';
+      return Promise.reject(e);
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+);
 
 // Managed wrapper — all calls go through concurrency limiter + dedupe
 // GET requests auto-tagged with 'page' cancel group for route-change abort

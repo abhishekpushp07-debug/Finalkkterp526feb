@@ -1049,6 +1049,23 @@ from routers.bill_types import router as bill_types_router
 app.include_router(bill_types_router)
 
 
+# ── Client error reporting (ErrorBoundary captures) ──
+@app.post("/api/client-errors")
+async def client_error_report(request: Request):
+    """Receives frontend crash reports from ErrorBoundary. Fire-and-forget logging."""
+    try:
+        body = await request.json()
+        perf_logger.warning(
+            "CLIENT_ERROR|%s|%s|%s",
+            body.get("route", "?"),
+            body.get("message", "?")[:200],
+            body.get("timestamp", ""),
+        )
+    except Exception:
+        pass
+    return {"ok": True}
+
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
