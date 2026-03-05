@@ -40,6 +40,7 @@ class StaffCreate(BaseModel):
     pf_enabled: bool = False
     esi_enabled: bool = False
     status: str = "active"
+    masters_party_id: Optional[str] = None  # Link to db.parties (party_type=staff)
 
 class StaffUpdate(BaseModel):
     name: Optional[str] = None
@@ -154,8 +155,43 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         total_pct = sum(a.get("allocation_pct", 0) for a in allocs)
         if abs(total_pct - 100) > 0.5:
             raise HTTPException(400, f"Site allocations must total 100%. Got {total_pct}%")
+
+    # ── MASTERS LINK: Ensure staff exists in db.parties (Single Source of Truth) ──
+    masters_party_id = req.masters_party_id
+    if masters_party_id:
+        # Validate provided party exists and is of type staff
+        existing = await db.parties.find_one(
+            {"id": masters_party_id, "company_id": cid, "status": "active"}, {"_id": 0})
+        if not existing:
+            raise HTTPException(400, "Provided masters_party_id not found in Masters")
+        if existing.get("party_type") != "staff":
+            raise HTTPException(400, f"Party is type '{existing.get('party_type')}', expected 'staff'")
+    else:
+        # Auto-create party in Masters with party_type=staff
+        # Check if same name+phone already exists
+        match_q = {"company_id": cid, "party_type": "staff", "status": "active"}
+        if req.phone:
+            match_q["phone"] = req.phone
+        else:
+            match_q["name"] = req.name
+        existing = await db.parties.find_one(match_q, {"_id": 0})
+        if existing:
+            masters_party_id = existing["id"]
+        else:
+            masters_party_id = str(uuid.uuid4())
+            party_doc = {
+                "id": masters_party_id, "company_id": cid,
+                "name": req.name, "name_lower": req.name.lower(),
+                "phone": req.phone or "",
+                "party_type": "staff", "status": "active",
+                "created_by": user["id"],
+                "created_at": _now(), "updated_at": _now(),
+            }
+            await db.parties.insert_one(party_doc)
+
     staff = {
         "id": str(uuid.uuid4()), "company_id": cid, "record_type": "staff_master",
+        "masters_party_id": masters_party_id,
         "name": req.name, "phone": req.phone, "designation": req.designation,
         "joining_date": req.joining_date, "salary_type": req.salary_type,
         "base_salary": req.base_salary,
@@ -167,7 +203,7 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
     }
     await db.salary_staff.insert_one(staff)
     staff.pop("_id", None)
-    await create_audit_log(cid, "salary_staff", staff["id"], "create", user["id"], user["name"], after_data={"name": req.name})
+    await create_audit_log(cid, "salary_staff", staff["id"], "create", user["id"], user["name"], after_data={"name": req.name, "masters_party_id": masters_party_id})
     return {"message": "Staff created", "staff": staff}
 
 
@@ -471,6 +507,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         raise HTTPException(409, f"Duplicate payment detected. Payment {recent_dup.get('pay_no')} for same amount was created <2 min ago.")
 
     pay_no = await get_next_number(cid, "salary_payment", "SPAY")
+    now_ts = _now()
     payment = {
         "id": str(uuid.uuid4()), "company_id": cid,
         "pay_no": pay_no, "slip_id": req.slip_id,
@@ -481,7 +518,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         "payment_mode": req.payment_mode,
         "bank_account_id": req.bank_account_id,
         "remarks": req.remarks,
-        "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+        "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
     }
     await db.salary_payments.insert_one(payment)
 
@@ -491,11 +528,52 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     new_status = "paid" if new_balance <= 0.01 else "partial"
     await db.salary_slips.update_one({"id": req.slip_id}, {"$set": {
         "paid_amount": new_paid, "balance": max(0, new_balance),
-        "payment_status": new_status, "updated_at": _now()
+        "payment_status": new_status, "updated_at": now_ts
     }})
 
+    # ── DUAL WRITE: Also create record in main payments collection ────────────
+    # This ensures salary payments show in Payment ledger, profit engine, reports
+    staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid}, {"_id": 0})
+    masters_party_id = staff.get("masters_party_id") if staff else None
+
+    # Determine primary site from slip's site_costs
+    primary_site_id = None
+    site_costs = slip.get("site_costs", [])
+    if site_costs:
+        primary_sc = max(site_costs, key=lambda x: x.get("allocation_pct", 0))
+        primary_site_id = primary_sc.get("site_id")
+    if not primary_site_id:
+        office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
+        primary_site_id = office["id"] if office else None
+
+    if primary_site_id and masters_party_id:
+        site_doc = await db.sites.find_one({"id": primary_site_id}, {"_id": 0})
+        main_pay_no = await get_next_number(cid, "payment", "PAY")
+        main_payment = {
+            "id": str(uuid.uuid4()), "company_id": cid,
+            "payment_no": main_pay_no, "payment_date": req.payment_date,
+            "payment_type": "staff_salary",
+            "site_id": primary_site_id,
+            "project_id": site_doc.get("project_id") if site_doc else None,
+            "party_id": masters_party_id,
+            "party_type": "staff",
+            "bank_account_id": req.bank_account_id,
+            "is_cash": req.payment_mode == "cash",
+            "is_audit": req.payment_mode != "cash",
+            "amount": req.amount,
+            "reference_no": pay_no,
+            "remarks": f"Salary {slip['month']} - {slip['staff_name']}",
+            "source_module": "salary",
+            "source_salary_slip_id": req.slip_id,
+            "source_salary_payment_id": payment["id"],
+            "checked_status": "unchecked",
+            "created_by": user["id"],
+            "created_at": now_ts, "updated_at": now_ts,
+        }
+        await db.payments.insert_one(main_payment)
+
     # Create expense entries for site costs
-    for sc in slip.get("site_costs", []):
+    for sc in site_costs:
         site_cost_share = round(req.amount * sc.get("allocation_pct", 0) / 100, 2)
         if site_cost_share > 0:
             expense_no = await get_next_number(cid, "expense", "EXP")
@@ -508,7 +586,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
                 "expense_date": req.payment_date,
                 "description": f"Salary {slip['month']} - {slip['staff_name']} ({sc.get('allocation_pct')}%)",
                 "salary_payment_id": payment["id"], "salary_slip_id": req.slip_id,
-                "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
+                "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
             })
 
     payment.pop("_id", None)
@@ -533,6 +611,21 @@ async def list_payments(month: Optional[str] = None, staff_id: Optional[str] = N
     total = await db.salary_payments.count_documents(q)
     payments = await db.salary_payments.find(q, {"_id": 0}).sort("payment_date", -1).skip((page - 1) * limit).limit(limit).to_list(limit)
     return {"payments": payments, "total": total, "page": page}
+
+
+@router.get("/pending-slips-by-party/{party_id}")
+async def get_pending_slips_by_party(party_id: str, user: dict = Depends(get_current_user)):
+    """Get unpaid/partial salary slips for a staff member (by masters_party_id) — used by Payment module."""
+    cid = user["company_id"]
+    staff = await db.salary_staff.find_one(
+        {"company_id": cid, "masters_party_id": party_id}, {"_id": 0, "id": 1, "name": 1})
+    if not staff:
+        return {"slips": []}
+    slips = await db.salary_slips.find(
+        {"company_id": cid, "staff_id": staff["id"], "payment_status": {"$in": ["unpaid", "partial"]}},
+        {"_id": 0, "id": 1, "month": 1, "net_salary": 1, "paid_amount": 1, "balance": 1, "staff_name": 1}
+    ).sort("month", -1).to_list(50)
+    return {"slips": slips, "staff_id": staff["id"], "staff_name": staff.get("name", "")}
 
 
 # ═══════════════════════════════════════════

@@ -142,6 +142,14 @@ async def signup_company(request: CompanySignupRequest):
         "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
     }
     await db.sites.insert_one(office_site)
+    # Seed cross-module payment types (loan_repayment, staff_salary)
+    now_ts = datetime.now(timezone.utc).isoformat()
+    for pt_code, pt_name in [("loan_repayment", "Loan Repayment"), ("staff_salary", "Staff Salary"),
+                              ("supplier", "Supplier Payment"), ("staff_advance", "Staff Advance")]:
+        await db.payment_types.insert_one({
+            "id": str(uuid.uuid4()), "company_id": company["id"],
+            "code": pt_code, "name": pt_name, "is_active": True, "created_at": now_ts
+        })
     token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
     return {"message": "Company created successfully", "company_code": code, "token": token, "user": {"id": user["id"], "name": user["name"], "phone": user["phone"], "is_owner": True}}
 

@@ -93,6 +93,9 @@ class PaymentRequest(BaseModel):
     reference_no: Optional[str] = None
     bill_references: List[str] = []
     remarks: Optional[str] = None
+    # Cross-module linking (same authority)
+    source_loan_id: Optional[str] = None          # Link payment to a loan
+    source_salary_slip_id: Optional[str] = None   # Link payment to a salary slip
 
 class ExpenseRequest(BaseModel):
     expense_date: str
@@ -640,8 +643,81 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
         from validators import validate_bill_references
         await validate_bill_references(user["company_id"], request.party_id, request.bill_references)
     payment_no = await get_next_number(user["company_id"], "payment", "PAY")
-    payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "is_audit": not request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    now_ts = datetime.now(timezone.utc).isoformat()
+    payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "is_audit": not request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "source_module": None, "source_loan_id": request.source_loan_id, "source_salary_slip_id": request.source_salary_slip_id, "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts}
     await db.payments.insert_one(payment)
+
+    # ── CROSS-MODULE LINK: Payment → Loan ─────────────────────────────────────
+    if request.source_loan_id:
+        loan = await db.loans_v2.find_one(
+            {"id": request.source_loan_id, "company_id": user["company_id"], "status": "active"}, {"_id": 0})
+        if loan:
+            payment["source_module"] = "loan"
+            await db.payments.update_one({"id": payment["id"]}, {"$set": {"source_module": "loan"}})
+            # Create loan_payments_v2 entry so loan schedule gets updated
+            from routers.loans import ensure_schedule, recompute_interest
+            alloc_int = request.amount  # Default: entire amount to interest
+            alloc_prin = 0.0
+            loan_pay = {
+                "id": str(uuid.uuid4()), "company_id": user["company_id"],
+                "loan_id": request.source_loan_id,
+                "date": request.payment_date, "amount_total": request.amount,
+                "allocation_interest": alloc_int, "allocation_principal": alloc_prin,
+                "bank_account_id": request.bank_account_id,
+                "remarks": f"Via Payment Module - {payment_no}",
+                "source_payment_id": payment["id"],
+                "created_by": user["id"], "created_at": now_ts,
+            }
+            await db.loan_payments_v2.insert_one(loan_pay)
+            # Update loan schedule: apply interest payment
+            if alloc_int > 0:
+                remaining = alloc_int
+                due_list = await db.loan_schedule_v2.find(
+                    {"loan_id": request.source_loan_id, "status": {"$in": ["DUE", "PARTIAL"]}},
+                    {"_id": 0, "id": 1, "interest_due_final": 1, "interest_paid": 1}
+                ).sort("period_start_date", 1).to_list(500)
+                for e in due_list:
+                    if remaining <= 0: break
+                    unpaid = e["interest_due_final"] - e.get("interest_paid", 0)
+                    applied = min(remaining, unpaid)
+                    new_paid = round(e.get("interest_paid", 0) + applied, 2)
+                    new_status = "PAID" if new_paid >= e["interest_due_final"] else "PARTIAL"
+                    await db.loan_schedule_v2.update_one({"id": e["id"]},
+                        {"$set": {"interest_paid": new_paid, "status": new_status}})
+                    remaining = round(remaining - applied, 2)
+
+    # ── CROSS-MODULE LINK: Payment → Salary Slip ─────────────────────────────
+    if request.source_salary_slip_id:
+        slip = await db.salary_slips.find_one(
+            {"id": request.source_salary_slip_id, "company_id": user["company_id"]}, {"_id": 0})
+        if slip:
+            payment["source_module"] = "salary"
+            await db.payments.update_one({"id": payment["id"]}, {"$set": {"source_module": "salary"}})
+            # Create salary_payments entry
+            from deps import get_next_number as _gnn
+            spay_no = await _gnn(user["company_id"], "salary_payment", "SPAY")
+            sal_pay = {
+                "id": str(uuid.uuid4()), "company_id": user["company_id"],
+                "pay_no": spay_no, "slip_id": request.source_salary_slip_id,
+                "staff_id": slip["staff_id"], "staff_name": slip.get("staff_name", ""),
+                "month": slip["month"], "amount": request.amount,
+                "payment_date": request.payment_date,
+                "payment_mode": "cash" if request.is_cash else "bank",
+                "bank_account_id": request.bank_account_id,
+                "remarks": f"Via Payment Module - {payment_no}",
+                "source_payment_id": payment["id"],
+                "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
+            }
+            await db.salary_payments.insert_one(sal_pay)
+            # Update slip balance
+            new_paid = round(slip.get("paid_amount", 0) + request.amount, 2)
+            new_balance = round(slip.get("net_salary", 0) - new_paid, 2)
+            new_slip_status = "paid" if new_balance <= 0.01 else "partial"
+            await db.salary_slips.update_one({"id": request.source_salary_slip_id}, {"$set": {
+                "paid_amount": new_paid, "balance": max(0, new_balance),
+                "payment_status": new_slip_status, "updated_at": now_ts
+            }})
+
     await create_audit_log(user["company_id"], "payment", payment["id"], "create", user["id"], user["name"], after_data=payment)
     await on_payment_create(user["company_id"], payment["site_id"], payment["payment_date"], payment.get("amount",0))
     return {"message": "Payment created", "payment": serialize_doc(payment)}

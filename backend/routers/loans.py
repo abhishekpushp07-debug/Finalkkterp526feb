@@ -197,12 +197,24 @@ async def _lender_display(loan: dict) -> str:
 @router.get("/lenders")
 async def get_lenders(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    banks   = await db.bank_accounts.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "account_number": 1}).to_list(200)
+    banks   = await db.bank_accounts.find({"company_id": cid}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1, "account_number": 1, "account_no": 1}).to_list(200)
     parties = await db.parties.find({"company_id": cid, "party_type": "lender", "status": "active"}, {"_id": 0, "id": 1, "name": 1, "phone": 1}).to_list(500)
     return {
-        "banks":   [{"id": b["id"], "name": b["name"], "account_number": b.get("account_number", ""), "lender_type": "BANK"} for b in banks],
+        "banks":   [{"id": b["id"], "name": b.get("bank_name") or b.get("name", "Bank"), "account_number": b.get("account_number") or b.get("account_no", ""), "lender_type": "BANK"} for b in banks],
         "parties": [{"id": p["id"], "name": p["name"], "phone": p.get("phone", ""), "lender_type": "PARTY"} for p in parties],
     }
+
+
+@router.get("/by-party/{party_id}")
+async def get_loans_by_party(party_id: str, user: dict = Depends(get_current_user)):
+    """Get active loans for a specific lender party — used by Payment module for cross-linking."""
+    cid = user["company_id"]
+    loans = await db.loans_v2.find(
+        {"company_id": cid, "status": "active",
+         "$or": [{"lender_party_id": party_id}, {"lender_bank_id": party_id}]},
+        {"_id": 0, "id": 1, "loan_name": 1, "loan_no": 1, "principal_amount": 1, "outstanding_amount": 1}
+    ).to_list(50)
+    return {"loans": loans}
 
 
 @router.get("")
@@ -420,16 +432,18 @@ async def get_disbursements(loan_id: str, user: dict = Depends(require_permissio
 
 @router.post("/{loan_id}/payments")
 async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_permission("loan_manage"))):
-    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
+    cid = user["company_id"]
+    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": cid}, {"_id": 0})
     if not loan: raise HTTPException(404, "Loan not found")
     alloc_int  = req.allocation_interest  if req.allocation_interest  is not None else req.amount_total
     alloc_prin = req.allocation_principal if req.allocation_principal is not None else 0.0
-    pay = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "loan_id": loan_id,
+    now_ts = datetime.now(timezone.utc).isoformat()
+    pay = {"id": str(uuid.uuid4()), "company_id": cid, "loan_id": loan_id,
            "date": req.date, "amount_total": req.amount_total,
            "allocation_interest": alloc_int, "allocation_principal": alloc_prin,
            "linked_schedule_id": req.linked_schedule_id, "bank_account_id": req.bank_account_id,
            "remarks": req.remarks, "created_by": user["id"],
-           "created_at": datetime.now(timezone.utc).isoformat()}
+           "created_at": now_ts}
     await db.loan_payments_v2.insert_one(pay)
     if alloc_int > 0:
         remaining = alloc_int
@@ -446,6 +460,39 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
             await db.loan_schedule_v2.update_one({"id": e["id"]},
                 {"$set": {"interest_paid": new_paid, "status": new_status}})
             remaining = round(remaining - applied, 2)
+
+    # ── DUAL WRITE: Also create record in main payments collection ────────────
+    # This ensures loan payments show in Payment ledger, profit engine, reports
+    lender_party_id = loan.get("lender_party_id") or loan.get("lender_bank_id")
+    site_id = loan.get("site_id")
+    if not site_id:
+        office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
+        site_id = office["id"] if office else None
+    if site_id and lender_party_id:
+        site = await db.sites.find_one({"id": site_id}, {"_id": 0})
+        payment_no = await get_next_number(cid, "payment", "PAY")
+        main_payment = {
+            "id": str(uuid.uuid4()), "company_id": cid,
+            "payment_no": payment_no, "payment_date": req.date,
+            "payment_type": "loan_repayment",
+            "site_id": site_id,
+            "project_id": site.get("project_id") if site else None,
+            "party_id": lender_party_id,
+            "party_type": loan.get("lender_type", "PARTY").lower(),
+            "bank_account_id": req.bank_account_id,
+            "is_cash": False, "is_audit": True,
+            "amount": req.amount_total,
+            "reference_no": loan.get("loan_no", ""),
+            "remarks": req.remarks or f"Loan Repayment - {loan.get('loan_name', '')}",
+            "source_module": "loan",
+            "source_loan_id": loan_id,
+            "source_loan_payment_id": pay["id"],
+            "checked_status": "unchecked",
+            "created_by": user["id"],
+            "created_at": now_ts, "updated_at": now_ts,
+        }
+        await db.payments.insert_one(main_payment)
+
     return {"message": "Payment recorded", "payment": serialize_doc(pay)}
 
 
