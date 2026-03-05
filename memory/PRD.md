@@ -89,11 +89,13 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - **reports_simple.py:** `_loan_interest` reference replaced with `canonical_interest`
 - **CRITICAL FIX: Dual-Write Double Counting Prevention**
   - `oracle.canonical_payments` now EXCLUDES `source_module=['salary','loan']` from P&L
+  - `dashboard_widgets.py` (Current Status): pay_match excludes dual-write — site + company level
+  - `reports_simple.py` (Insights): pay_q and spq exclude dual-write — all 40 KPIs clean
   - Salary counted ONLY via `canonical_salary` (salary_payments), NOT db.payments
   - Loan interest counted ONLY via `canonical_interest` (loan_schedule_v2), NOT db.payments
   - Dual-write payments remain VISIBLE in Payment ledger but DON'T contaminate P&L
   - `profit_engine.py`: `bills_by_type` excludes site_transfer_bill, `supplier_payments_cashflow` excludes dual-write
-- Testing: iteration_77 (S3 refactor: 15/15) + iteration_78 (double count fix: 14/14) — **all passed**
+- Testing: iteration_77 (S3 refactor: 15/15) + iteration_78 (oracle fix: 14/14) + iteration_79 (dashboard+insights fix: 15/15) — **all passed**
 
 ## Key Feature Flags
 | Flag | State | Purpose |
