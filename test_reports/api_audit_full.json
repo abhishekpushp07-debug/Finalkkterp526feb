@@ -1,0 +1,197 @@
+{
+  "total_tested": 435,
+  "results": {
+    "200": 362,
+    "307": 0,
+    "404": 15,
+    "422": 23,
+    "500": 15,
+    "401": 0,
+    "403": 20,
+    "other": 0
+  },
+  "errors_404": [
+    {
+      "method": "GET",
+      "path": "/api/async-export/download/{job_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Export job not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/async-export/status/{job_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Export job not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/expenses/{expense_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Expense not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fd-bg/bg/{bg_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"BG not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fd-bg/fd/{fd_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"FD not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/files/{company_id}/{filename}",
+      "status": 404,
+      "detail": "{\"detail\":\"File not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/loans/{loan_id}/interest-entries",
+      "status": 404,
+      "detail": "{\"detail\":\"Loan not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/report/company/v1/export/{job_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Job not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/report/company/v1/section/{section_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Unknown section: b9214d1f-ab67-4ed2-911b-e7ae9379d5f2\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/roznamcha/ledger/{wallet_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Wallet not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/roznamcha/wallets/{wallet_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Wallet not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/site-transfers/{transfer_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Transfer not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stock-count/sessions/{session_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Stock count session not found\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/support/tickets/{ticket_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Ticket not found or access denied\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/work-programme/stages/{stage_id}",
+      "status": 404,
+      "detail": "{\"detail\":\"Stage not found\"}"
+    }
+  ],
+  "errors_500": [
+    {
+      "method": "GET",
+      "path": "/api/inventory/reports/valuation",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ledgers/{party_id}/export/{fmt}",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/loans-v2/{loan_id}",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/loans-v2/{loan_id}/payments",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/loans-v2/{loan_id}/schedule",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/salary-v2/export/salary-register",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/salary-v2/ledger/{staff_id}",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/salary-v2/reports/components-breakdown",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/salary-v2/reports/payment-status",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/salary-v2/reports/salary-register",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/site-transfer-reports/by-destination",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/site-transfer-reports/by-source",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/site-transfer-reports/register",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/site-transfer-reports/warehouse-movement",
+      "status": 500,
+      "detail": "Internal Server Error"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stock-count/site-stock/{site_id}",
+      "status": 500,
+      "detail": "Internal Server Error"
+    }
+  ]
+}

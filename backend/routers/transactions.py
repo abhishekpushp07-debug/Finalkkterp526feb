@@ -1196,7 +1196,7 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
     import io
 
     # Reuse the ledger data
-    ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, user)
+    ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, include_links=False, user=user)
     party = ledger_data["party"]
     entries = ledger_data["entries"]
     summary = ledger_data["summary"]

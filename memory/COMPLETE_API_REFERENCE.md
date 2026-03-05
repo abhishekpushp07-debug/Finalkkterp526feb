@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://personality-kpis.preview.emergentagent.com
-SWAGGER: https://personality-kpis.preview.emergentagent.com/docs
-OPENAPI: https://personality-kpis.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://api-coverage-sprint.preview.emergentagent.com
+SWAGGER: https://api-coverage-sprint.preview.emergentagent.com/docs
+OPENAPI: https://api-coverage-sprint.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

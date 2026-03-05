@@ -1,6 +1,6 @@
 # CS2 — Normalized Parity Proof: summary_v1 vs current_status_v1
 # Date: 2026-02-27
-# API: https://personality-kpis.preview.emergentagent.com
+# API: https://api-coverage-sprint.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
 # Precondition: FF_DASH_SUMMARY_V1=ENABLED, FF_DASH_CURRENT_STATUS_V1=ENABLED
 

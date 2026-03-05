@@ -27,7 +27,24 @@ async def _get_transfers(cid, source_sites=None, dest_sites=None, items=None, st
     if statuses: q["status"] = {"$in": statuses}
     if date_from: q["transfer_date"] = {"$gte": date_from}
     if date_to: q.setdefault("transfer_date", {})["$lte"] = date_to
-    return await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(10000)
+    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(10000)
+    # Enrich with site names if missing
+    if transfers:
+        site_ids = set()
+        for t in transfers:
+            site_ids.add(t.get("source_site_id", ""))
+            site_ids.add(t.get("destination_site_id", ""))
+        site_ids.discard("")
+        site_map = {}
+        if site_ids:
+            async for s in db.sites.find({"id": {"$in": list(site_ids)}}, {"_id": 0, "id": 1, "name": 1}):
+                site_map[s["id"]] = s["name"]
+        for t in transfers:
+            if "source_site_name" not in t:
+                t["source_site_name"] = site_map.get(t.get("source_site_id", ""), "Unknown Site")
+            if "destination_site_name" not in t:
+                t["destination_site_name"] = site_map.get(t.get("destination_site_id", ""), "Unknown Site")
+    return transfers
 
 
 # 1. Transfer Summary
