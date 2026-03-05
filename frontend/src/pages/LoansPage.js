@@ -534,7 +534,10 @@ const LoanDetail = ({ loanId, onBack }) => {
               ) : payments.map((p, i) => (
                 <div key={p.id} className={`flex items-center justify-between px-4 py-3 border-b border-slate-100 ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">{p.date}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-semibold text-slate-800">{p.date}</p>
+                      {p.source_payment_id && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 border border-blue-200">via Payment Module</span>}
+                    </div>
                     <p className="text-xs text-slate-400">Int: {fmt(p.allocation_interest)} | Principal: {fmt(p.allocation_principal)}</p>
                     {p.remarks && <p className="text-xs text-slate-400">{p.remarks}</p>}
                   </div>

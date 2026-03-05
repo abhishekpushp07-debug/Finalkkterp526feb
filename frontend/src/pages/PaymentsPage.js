@@ -115,7 +115,13 @@ const PaymentsPage = () => {
     { key: 'payment_no', label: 'Payment No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.payment_no}</span> },
     { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-emerald-700">{formatCurrency(r.amount)}</span> },
     { key: 'payment_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.payment_date)}</span> },
-    { key: 'payment_type', label: 'Type', priority: 2, render: r => <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">{typeLabels[r.payment_type] || r.payment_type}</span> },
+    { key: 'payment_type', label: 'Type', priority: 2, render: r => (
+      <div className="flex flex-col gap-0.5">
+        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">{typeLabels[r.payment_type] || r.payment_type}</span>
+        {r.source_module === 'loan' && <span className="text-[9px] font-bold text-blue-600">Loan Linked</span>}
+        {r.source_module === 'salary' && <span className="text-[9px] font-bold text-amber-600">Salary Linked</span>}
+      </div>
+    ) },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'mode', label: 'Mode', priority: 3, render: r => <span className="text-xs text-slate-500">{r.is_cash ? 'Cash' : (r.bank_name || 'Bank')}</span> },

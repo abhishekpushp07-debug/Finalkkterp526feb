@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { paymentAPI, partyAPI, bankAPI, billAPI, partyTypeAPI } from '../services/api';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
-import { ArrowLeft, Save, Loader2, Banknote, Plus, Upload } from 'lucide-react';
+import { ArrowLeft, Save, Loader2, Banknote, Plus, Upload, Link2, Wallet } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -35,10 +35,15 @@ const PaymentFormPage = () => {
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null);
   const [payPartyTypes, setPayPartyTypes] = useState([]);
+  // Cross-module linking state
+  const [linkedLoans, setLinkedLoans] = useState([]);
+  const [linkedSlips, setLinkedSlips] = useState([]);
+  const [crossLinkLoading, setCrossLinkLoading] = useState(false);
   const [formData, setFormData] = useState({
     payment_date: new Date().toISOString().split('T')[0], payment_type: 'supplier_payment',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
-    is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: ''
+    is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '',
+    source_loan_id: '', source_salary_slip_id: ''
   });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,7 +85,7 @@ const PaymentFormPage = () => {
       return;
     }
     const pt = paymentTypes.find(p => p.code === type);
-    const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff' };
+    const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff', loan_repayment: 'lender' };
     let targetPartyType = partyTypeMap[type] || hookGetPartyType(type) || (pt?.applicable_party_types?.[0]) || 'supplier';
     setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '' });
   };
@@ -103,8 +108,25 @@ const PaymentFormPage = () => {
   };
 
   const handlePartyChange = async (partyId) => {
-    setFormData({ ...formData, party_id: partyId });
+    setFormData(prev => ({ ...prev, party_id: partyId, source_loan_id: '', source_salary_slip_id: '' }));
+    setLinkedLoans([]); setLinkedSlips([]);
     try { const r = await billAPI.getBills({ party_id: partyId, limit: 100 }); setPendingBills(r.data.bills || []); } catch {}
+
+    // Cross-module linking: fetch active loans / pending slips
+    if (!partyId) return;
+    const token = localStorage.getItem('token');
+    const headers = { Authorization: `Bearer ${token}` };
+    setCrossLinkLoading(true);
+    try {
+      if (formData.party_type === 'lender') {
+        const res = await axios.get(`${API}/api/loans-v2/by-party/${partyId}`, { headers });
+        setLinkedLoans(res.data.loans || []);
+      } else if (formData.party_type === 'staff') {
+        const res = await axios.get(`${API}/api/salary-v2/pending-slips-by-party/${partyId}`, { headers });
+        setLinkedSlips(res.data.slips || []);
+      }
+    } catch {}
+    finally { setCrossLinkLoading(false); }
   };
 
   const handleSubmit = async (e) => {
@@ -115,12 +137,17 @@ const PaymentFormPage = () => {
     if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
     setLoading(true);
     try {
+      const submitData = { ...formData,
+        source_loan_id: formData.source_loan_id || null,
+        source_salary_slip_id: formData.source_salary_slip_id || null
+      };
       let entityId = id;
-      if (isEdit) { await paymentAPI.updatePayment(id, formData); toast.success('Payment updated!'); }
+      if (isEdit) { await paymentAPI.updatePayment(id, submitData); toast.success('Payment updated!'); }
       else {
-        const res = await paymentAPI.createPayment(formData);
+        const res = await paymentAPI.createPayment(submitData);
         entityId = res.data?.payment?.id || res.data?.id;
-        toast.success('Payment created!');
+        const linkMsg = formData.source_loan_id ? ' (Linked to Loan)' : formData.source_salary_slip_id ? ' (Linked to Salary Slip)' : '';
+        toast.success(`Payment created!${linkMsg}`);
       }
 
       if (queuedFiles.length > 0 && entityId) {
@@ -222,6 +249,100 @@ const PaymentFormPage = () => {
 
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Amount</h2>
+
+          {/* Cross-Module Linking: Loan */}
+          {linkedLoans.length > 0 && (
+            <div className="mb-6 p-4 rounded-xl border-2 border-blue-200 bg-blue-50/50" data-testid="loan-link-section">
+              <div className="flex items-center gap-2 mb-3">
+                <Link2 className="w-5 h-5 text-blue-600" />
+                <p className="font-semibold text-blue-800">Link to Loan</p>
+                <span className="text-xs text-blue-500 ml-auto">{linkedLoans.length} active loan(s)</span>
+              </div>
+              <div className="space-y-2">
+                {linkedLoans.map(loan => {
+                  const isSelected = formData.source_loan_id === loan.id;
+                  return (
+                    <button key={loan.id} type="button" data-testid={`loan-link-${loan.id}`}
+                      className={`w-full text-left p-3 rounded-lg border-2 transition-all ${isSelected ? 'border-blue-500 bg-blue-100 shadow-sm' : 'border-slate-200 bg-white hover:border-blue-300'}`}
+                      onClick={() => {
+                        if (isSelected) {
+                          setFormData(prev => ({ ...prev, source_loan_id: '', amount: 0 }));
+                        } else {
+                          setFormData(prev => ({
+                            ...prev, source_loan_id: loan.id, source_salary_slip_id: '',
+                            payment_type: 'loan_repayment',
+                            amount: loan.outstanding_amount || prev.amount
+                          }));
+                        }
+                      }}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-medium text-slate-800">{loan.loan_name || loan.loan_no}</span>
+                          {loan.loan_no && <span className="text-xs text-slate-500 ml-2">{loan.loan_no}</span>}
+                        </div>
+                        <div className="text-right">
+                          {loan.outstanding_amount != null && <p className="font-bold text-blue-700">₹{Number(loan.outstanding_amount).toLocaleString('en-IN')}</p>}
+                          <p className="text-xs text-slate-500">Outstanding</p>
+                        </div>
+                      </div>
+                      {isSelected && <p className="text-xs text-blue-600 mt-1 font-medium">Payment will update loan schedule</p>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Cross-Module Linking: Salary Slip */}
+          {linkedSlips.length > 0 && (
+            <div className="mb-6 p-4 rounded-xl border-2 border-amber-200 bg-amber-50/50" data-testid="salary-link-section">
+              <div className="flex items-center gap-2 mb-3">
+                <Wallet className="w-5 h-5 text-amber-600" />
+                <p className="font-semibold text-amber-800">Link to Salary Slip</p>
+                <span className="text-xs text-amber-500 ml-auto">{linkedSlips.length} pending slip(s)</span>
+              </div>
+              <div className="space-y-2">
+                {linkedSlips.map(slip => {
+                  const isSelected = formData.source_salary_slip_id === slip.id;
+                  return (
+                    <button key={slip.id} type="button" data-testid={`slip-link-${slip.id}`}
+                      className={`w-full text-left p-3 rounded-lg border-2 transition-all ${isSelected ? 'border-amber-500 bg-amber-100 shadow-sm' : 'border-slate-200 bg-white hover:border-amber-300'}`}
+                      onClick={() => {
+                        if (isSelected) {
+                          setFormData(prev => ({ ...prev, source_salary_slip_id: '', amount: 0 }));
+                        } else {
+                          setFormData(prev => ({
+                            ...prev, source_salary_slip_id: slip.id, source_loan_id: '',
+                            payment_type: 'staff_salary',
+                            amount: slip.balance || prev.amount
+                          }));
+                        }
+                      }}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-medium text-slate-800">{slip.staff_name}</span>
+                          <span className="text-xs text-slate-500 ml-2">{slip.month}</span>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-amber-700">₹{Number(slip.balance).toLocaleString('en-IN')}</p>
+                          <p className="text-xs text-slate-500">Balance due</p>
+                        </div>
+                      </div>
+                      {isSelected && <p className="text-xs text-amber-600 mt-1 font-medium">Payment will update salary slip status</p>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {crossLinkLoading && (
+            <div className="mb-4 flex items-center gap-2 text-sm text-slate-500">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Checking linked loans / salary slips...
+            </div>
+          )}
+
           <div className="max-w-sm">
             <Label>Payment Amount *</Label>
             <div className="relative mt-2"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₹</span>
