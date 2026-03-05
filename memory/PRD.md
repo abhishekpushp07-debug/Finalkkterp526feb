@@ -10,11 +10,29 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 
 ## Company Code Format (6-char)
 - Format: `<2 letters><4 digits>` (e.g. KK5524)
-- Letters: First 2 letters from company name (uppercase, padded with X if needed)
-- Digits: Owner chooses 4 digits (0000-9999)
-- Example: "KKT Constructions" + "5524" → KK5524
 - Login: company_code (6-char) + phone number
-- Identity unique: (company_code + phone)
+
+## Core Architecture Principle: Masters = Single Source of Truth
+
+### Data Sourcing Rules
+- **Lender** = `db.parties` where `party_type = "lender"` (sourced from Masters)
+- **Staff** = `db.parties` where `party_type = "staff"` (auto-created when salary staff is added)
+- **Supplier** = `db.parties` where `party_type = "supplier"`
+
+### Cross-Module Payment Authority (DUAL WRITE)
+**Principle:** Payment from ANY module has 100% same authority.
+
+| Source Module | Creates in... | Also creates in... |
+|---|---|---|
+| Loan Module → `add_payment` | `loan_payments_v2` | `db.payments` (source_module=loan) |
+| Salary Module → `create_salary_payment` | `salary_payments` | `db.payments` (source_module=salary) |
+| Payment Module → `create_payment` with `source_loan_id` | `db.payments` | `loan_payments_v2` + updates schedule |
+| Payment Module → `create_payment` with `source_salary_slip_id` | `db.payments` | `salary_payments` + updates slip balance |
+
+### Salary Staff → Masters Link
+- `salary_staff.masters_party_id` → `db.parties.id` (party_type=staff)
+- Creating salary staff auto-creates Masters party if not exists
+- Deduplication: matches by phone or name before creating
 
 ## Completed Work
 
@@ -22,37 +40,38 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - 220/220 masters, Zero Hallucination framework, R1 Runtime Truth Test
 - B2-B SSOT, page loading fixes, audit/non-audit classification
 
-### DEPLOY-S0: Env Drift Immunity (2026-03-05) — FROZEN
+### DEPLOY-S0: Env Drift Immunity — FROZEN
 - Same-origin /api (78 files patched), build stamp, forbidden domain scan
 - /api/health contract, S0_STRICT_BACKEND_MATCH guard (ENABLED)
-- Production domains: sitepe.app, www.sitepe.app in ALLOW_MAP
 
-### S3: Financial Canonicalization (2026-03-05)
+### S3: Financial Canonicalization
 - profit_engine → oracle.py (ENABLED)
 - Pipeline drift fixes: 5 pipelines (ENABLED)
 - Legacy export canonical fix (ENABLED)
 
-### Production Hardening (2026-03-05)
+### Production Hardening
 - Auth refresh interceptor (single-flight, loop killer)
 - ErrorBoundary (app-wide crash protection)
 - /api/client-errors endpoint
 
-### 6-Character Company Code (2026-03-05)
-- Backend: _normalize_prefix(), _build_company_code(), _validate_company_code()
-- Backend: signup/company generates 6-char code, login validates 6-char format
-- Frontend: Login page — placeholder "e.g. KK5524", maxLength=6, auto-uppercase
-- Frontend: Login page — golden shining scrollers on BOTH sides
-- Frontend: Signup page — live preview shows generated code as user types
-
-### MongoDB Data Reset Script (2026-03-05)
-- backend/tools/reset_mongo_data.py — DRY RUN default, 3 safety guards
-- Preserves indexes/collections, only deletes documents
+### 6-Character Company Code
+- Backend + Frontend fully updated
 
 ### WP Page Bug Fixes (2026-03-05)
-- Fixed /work-programme/reports crash (null-ref on catalog.sections)
-- Fixed /work-programme/reports stray '})' text (removed orphaned JSX closing)
-- Verified /work-programme/materials/:siteId loads correctly (was reported broken but page code was functional)
-- Testing: iteration_74 — 100% pass
+- Fixed /work-programme/reports crash + stray '})' text
+- Verified /work-programme/materials/:siteId loads correctly
+
+### Masters-First Data Sourcing (2026-03-05) ✅ NEW
+- **Loan Dual Write:** Loan payments now write to BOTH `loan_payments_v2` AND `db.payments`
+- **Loan Reverse Link:** Payment module payments with `source_loan_id` auto-create `loan_payments_v2` entries and update loan schedule
+- **Loan Lookup API:** `GET /api/loans-v2/by-party/{party_id}` — active loans by party
+- **Salary Masters Link:** `POST /api/salary-v2/staff` auto-creates `db.parties` entry (party_type=staff), stores `masters_party_id`
+- **Salary Dual Write:** Salary payments now write to BOTH `salary_payments` AND `db.payments`
+- **Salary Reverse Link:** Payment module payments with `source_salary_slip_id` auto-create `salary_payments` and update slip balance/status
+- **Salary Lookup API:** `GET /api/salary-v2/pending-slips-by-party/{party_id}` — unpaid slips by party
+- **Payment Types Seeding:** Company signup auto-seeds `loan_repayment`, `staff_salary`, `supplier`, `staff_advance`
+- **Lenders Fix:** `/api/loans-v2/lenders` now handles both `bank_name` and `name` fields
+- Testing: iteration_75 — **10/10 tests passed (100%)**
 
 ## Key Feature Flags
 | Flag | State | Purpose |
@@ -60,20 +79,28 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 | S3_PROFIT_ENGINE_ORACLE_V1 | ENABLED | profit_engine → oracle.py |
 | S3_PIPELINE_EXCLUDE_TRANSFERS_V1 | ENABLED | Pipeline transfer exclusion |
 | S0_STRICT_BACKEND_MATCH | ENABLED | Frontend host match guard |
+| FF_VALIDATE_MASTER_FK_V1 | ENABLED | Payment type validation |
+
+## Key API Endpoints (Cross-Module)
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/loans-v2/by-party/{party_id}` | Active loans for a lender (Payment module uses this) |
+| `GET /api/salary-v2/pending-slips-by-party/{party_id}` | Unpaid salary slips for staff (Payment module uses this) |
+| `POST /api/payments` (with `source_loan_id`) | Create payment linked to loan |
+| `POST /api/payments` (with `source_salary_slip_id`) | Create payment linked to salary slip |
 
 ## Upcoming Tasks
-1. **P1:** Loan Module Business Rules — lender dropdown from Masters, canonical counterparty_id
-2. **P1:** Salary Module Business Rules — staff from Masters, Add Staff redirects to master
-3. **P1:** S3 Shadow Integration — refactor reports_comprehensive.py, report_pipelines.py, reports_legacy.py to oracle.py
-4. **P2:** Refactor profit_engine.py to consume oracle.py snapshot
-5. **P2:** Bills Module "PLAN BEST" audit
-6. **P2:** Large-Scale Seed Test (C5 - 1M bills)
-7. **P2:** ULTIMATE ERP TEST (300-question validation suite)
+1. **P1:** S3 Shadow Integration — refactor reports_comprehensive.py, report_pipelines.py, reports_legacy.py to oracle.py
+2. **P2:** Refactor profit_engine.py to consume oracle.py snapshot
+3. **P2:** Bills Module "PLAN BEST" audit
+4. **P2:** Large-Scale Seed Test (C5 - 1M bills)
+5. **P2:** ULTIMATE ERP TEST (300-question validation suite)
 
 ## Backlog
 - Employee registration endpoint + company selector
 - Company Insights modals, Site Lifecycle V1, CEO Dashboard
 - DNS: redirect www.sitepe.app → sitepe.app
+- Frontend UI for cross-module loan/salary linking in Payment module
 
 ## Test Credentials
 - Company code: TE5678, Phone: +919999999999 (no password needed)
