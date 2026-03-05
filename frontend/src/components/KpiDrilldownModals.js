@@ -230,6 +230,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
     {no:6, label:'Daily Kharch',             sub:'Daily expense entries · non-salary · all active sites',  value:eb.daily_kharch||0,        color:'#ea580c', shadow:'234,88,12',  bg:'linear-gradient(145deg,#fff7ed,#ffedd5)', icon:'📋'},
     {no:7, label:'Wallet / Roznamcha',       sub:'Roznamcha expense entries · all active sites',           value:eb.wallet||0,              color:'#0d9488', shadow:'13,148,136', bg:'linear-gradient(145deg,#f0fdfa,#ccfbf1)', icon:'👛'},
     {no:8, label:'Salary Expense',           sub:'Salary payments made · all staff · in period',           value:eb.salary||0,              color:'#059669', shadow:'5,150,105',  bg:'linear-gradient(145deg,#f0fdf4,#dcfce7)', icon:'👷'},
+    {no:9, label:'Govt Expense (TDS+GST+Other)', sub:`TDS: ${fmt(eb.govt_expense_tds||0)} · GST: ${fmt(eb.govt_expense_gst||0)} · Other: ${fmt(eb.govt_expense_other||0)} · Retention excluded`, value:eb.govt_expense||0, color:'#dc2626', shadow:'220,38,38', bg:'linear-gradient(145deg,#fef2f2,#fde8e8)', icon:'🏛️'},
   ];
 
   return (
@@ -248,9 +249,9 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
             <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
           </div>
           <div style={{background:'rgba(255,255,255,0.12)',borderRadius:14,padding:'14px 16px',border:'1px solid rgba(255,255,255,0.2)',marginBottom:10}}>
-            <p style={{fontSize:10,color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 4px'}}>1. Total Expense (Sum of 2 to 8)</p>
+            <p style={{fontSize:10,color:'rgba(255,255,255,0.6)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 4px'}}>1. Total Expense (Sum of 2 to 9)</p>
             <p style={{fontSize:26,fontWeight:900,color:'#fff',margin:0,letterSpacing:'-0.02em'}}>{fmt(total)}</p>
-            <p style={{fontSize:10,color:'rgba(255,255,255,0.4)',margin:'4px 0 0'}}>Bills + Payments + P2 + Interest + Kharch + Wallet + Salary</p>
+            <p style={{fontSize:10,color:'rgba(255,255,255,0.4)',margin:'4px 0 0'}}>Bills + Payments + P2 + Interest + Kharch + Wallet + Salary + Govt Expense</p>
           </div>
           <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'0 auto'}}/>
         </div>
@@ -278,7 +279,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
           <div style={{borderRadius:14,background:'#0f172a',padding:'14px 16px',border:'2px solid #1e293b'}}>
             <p style={{fontSize:9,color:'rgba(255,255,255,0.4)',textTransform:'uppercase',letterSpacing:'0.12em',margin:'0 0 6px'}}>Reconciliation Check</p>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-              <p style={{fontSize:11,color:'rgba(255,255,255,0.6)',margin:0,fontFamily:'monospace'}}>Sum(2→8) = {fmt(categories.reduce((s,c)=>s+c.value,0))}</p>
+              <p style={{fontSize:11,color:'rgba(255,255,255,0.6)',margin:0,fontFamily:'monospace'}}>Sum(2→9) = {fmt(categories.reduce((s,c)=>s+c.value,0))}</p>
               <span style={{fontSize:10,fontWeight:800,padding:'3px 10px',borderRadius:20,
                 background: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'rgba(5,150,105,0.2)':'rgba(220,38,38,0.2)',
                 color: Math.abs(categories.reduce((s,c)=>s+c.value,0)-total)<1?'#34d399':'#f87171'}}>

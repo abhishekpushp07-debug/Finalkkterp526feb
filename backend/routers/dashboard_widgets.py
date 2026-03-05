@@ -248,6 +248,10 @@ async def compute_partb_site_table(
             "_id": "$site_id",
             "gross_received": {"$sum": "$gross_amount"},
             "cheque_received": {"$sum": "$net_amount"},
+            "retention": {"$sum": "$retention_deduction"},
+            "tds": {"$sum": "$tds_deduction"},
+            "gst": {"$sum": "$gst_deduction"},
+            "other_ded": {"$sum": "$other_deduction"},
             "count": {"$sum": 1},
         }},
     ]).to_list(500)
@@ -295,7 +299,13 @@ async def compute_partb_site_table(
         s_roz = roz_by_site.get(sid, 0)
         s_p2 = p2_by_site.get(sid, {}).get("total", 0)
         s_bg = bg_by_site.get(sid, {}).get("total", 0)
-        s_other_cost = round(s_dk + s_sal + s_roz + s_p2 + s_bg, 2)
+        # Rule 3: Govt Expense (TDS+GST+Other) from receipts — NOT retention
+        s_govt_exp = round(
+            rec_by_site.get(sid, {}).get("tds", 0) +
+            rec_by_site.get(sid, {}).get("gst", 0) +
+            rec_by_site.get(sid, {}).get("other_ded", 0), 2
+        )
+        s_other_cost = round(s_dk + s_sal + s_roz + s_p2 + s_bg + s_govt_exp, 2)
         s_other_count = (
             dk_by_site.get(sid, {}).get("count", 0)
             + salary_count_by_site.get(sid, 0)
@@ -313,17 +323,20 @@ async def compute_partb_site_table(
 
         s_gross = round(rec_by_site.get(sid, {}).get("gross_received", 0), 2)
         s_cheque = round(rec_by_site.get(sid, {}).get("cheque_received", 0), 2)
+        s_retention = round(rec_by_site.get(sid, {}).get("retention", 0), 2)
         s_rec_count = rec_by_site.get(sid, {}).get("count", 0)
+        # Effective Revenue = Gross - Retention (Rule 2+3: avoids double-counting govt deductions)
+        s_effective_revenue = round(s_gross - s_retention, 2)
 
         s_income = round(oi_by_site.get(sid, {}).get("total", 0), 2)
 
         s_total_expense = round(s_bills + s_total_cost, 2)
 
-        # Data #9: status_value (both branches are mathematically equivalent)
+        # Data #9: status uses effective_revenue (Gross-Retention) since other_cost now includes govt deductions
         if s_transfer_net >= 0:
-            s_status = round((s_cheque + s_income + s_transfer_net) - s_total_expense, 2)
+            s_status = round((s_effective_revenue + s_income + s_transfer_net) - s_total_expense, 2)
         else:
-            s_status = round((s_cheque + s_income) - (s_total_expense + abs(s_transfer_net)), 2)
+            s_status = round((s_effective_revenue + s_income) - (s_total_expense + abs(s_transfer_net)), 2)
 
         row = {
             "site_id": sid,
@@ -332,6 +345,7 @@ async def compute_partb_site_table(
             "total_bill_value": s_bills,
             "non_supplier_cost": s_nsc,
             "other_cost": s_other_cost,
+            "govt_expense": s_govt_exp,
             "transfer_sent": s_sent,
             "transfer_received": s_recv,
             "transfer_net_effect": s_transfer_net,
@@ -339,6 +353,8 @@ async def compute_partb_site_table(
             "total_expense": s_total_expense,
             "gross_received": s_gross,
             "cheque_received": s_cheque,
+            "effective_revenue": s_effective_revenue,
+            "retention_money": s_retention,
             "income_from_source": s_income,
             "status_value": s_status,
             "counts": {

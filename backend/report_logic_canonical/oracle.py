@@ -11,7 +11,7 @@ RULES:
   - All functions accept: company_id, date_from, date_to, site_ids
 
 FORMULAS (match Company Report KPIs exactly):
-  revenue       = SUM(govt_receipts.net_amount) + SUM(other_income.total_amount)
+  revenue       = SUM(govt_receipts.gross_amount) − retention = effective_revenue
   bills         = SUM(bills.grand_total) WHERE bill_type != 'site_transfer_bill'
   transfers     = SUM(bills.grand_total) WHERE bill_type == 'site_transfer_bill'
   non_sup_pmts  = SUM(payments.amount)  WHERE party_type != 'supplier'
@@ -22,11 +22,19 @@ FORMULAS (match Company Report KPIs exactly):
   bg_charges    = SUM(bg_expenses.amount)
   roznamcha     = SUM(roznamcha_expenses.amount)
   p2_comm       = SUM(p2_deals.commission_amount)
-  overhead      = daily_kharch + salary + roznamcha + p2_comm + bg_charges
-  gross_profit  = net_receipts - bills - non_sup_pmts - overhead
-  net_profit    = total_revenue - bills - non_sup_pmts - overhead - interest
+  govt_expense  = TDS + GST + Other deductions from gross receipt (NOT retention)
+  overhead      = daily_kharch + salary + roznamcha + p2_comm + bg_charges + govt_expense
+  gross_profit  = effective_revenue - bills - non_sup_pmts - overhead
+  net_profit    = (effective_revenue + other_income) - bills - non_sup_pmts - overhead - interest
   outstanding   = SUM(bills.grand_total) - SUM(payments.amount) + opening_balance
                   WHERE bill_type != 'site_transfer_bill' per party
+
+BUSINESS RULES (User-defined):
+  Rule 1: Site transfers don't affect company profit, only site-level status
+  Rule 2: Profit always from effective revenue (Gross - Retention)
+  Rule 3: Govt deductions (TDS+GST+Other) are real expenses; Retention is receivable
+  Rule 5: Supplier payments not double-counted; overhead doesn't overlap with payments
+  Rule 6: Every entry attached to a site; no site = office
 """
 from typing import Optional, List, Tuple
 from collections import defaultdict
@@ -76,6 +84,7 @@ async def canonical_net_receipts(
     ret      = sum(d.get("retention_deduction", 0)for d in docs)
     other    = sum(d.get("other_deduction", 0)    for d in docs)
     net      = sum(d.get("net_amount", 0)         for d in docs)
+    effective_revenue = round(gross - ret, 2)
     return round(net, 2), {
         "function": "canonical_net_receipts",
         "formula": "SUM(govt_receipts.net_amount)",
@@ -83,6 +92,8 @@ async def canonical_net_receipts(
         "exclusions": [],
         "gross": gross, "tds": tds, "gst_tds": gst,
         "retention": ret, "other_deductions": other,
+        "effective_revenue": effective_revenue,
+        "govt_expense": round(tds + gst + other, 2),
         "count": len(docs),
     }
 
@@ -113,17 +124,18 @@ async def canonical_total_revenue(
     date_to: Optional[str] = None,
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
-    """Total revenue = net_receipts + other_income."""
-    net, d1 = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
+    """Total revenue = effective_revenue (Gross - Retention) + other_income."""
+    _, rev_d = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
+    eff_rev = rev_d["effective_revenue"]
     oi,  d2 = await canonical_other_income(company_id, date_from, date_to, site_ids)
-    total = round(net + oi, 2)
+    total = round(eff_rev + oi, 2)
     return total, {
         "function": "canonical_total_revenue",
-        "formula": "net_receipts + other_income",
-        "net_receipts": net,
+        "formula": "effective_revenue(Gross-Retention) + other_income",
+        "effective_revenue": eff_rev,
         "other_income": oi,
         "total": total,
-        "breakdown": {"net_receipts": d1, "other_income": d2},
+        "breakdown": {"other_income": d2},
     }
 
 
@@ -425,7 +437,37 @@ async def canonical_p2_commission(
 
 
 # ──────────────────────────────────────────────────────────────────
-# C10: Overhead
+# C10: Govt Expense (Rule 3: TDS + GST + Other deductions from Gross Receipt)
+# ──────────────────────────────────────────────────────────────────
+
+async def canonical_govt_expense(
+    company_id: str,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    site_ids: Optional[List[str]] = None,
+) -> Tuple[float, dict]:
+    """Govt deductions (TDS + GST + Other) as expense. Retention excluded (receivable)."""
+    q = {"company_id": company_id}
+    _sq(q, site_ids)
+    _dq(q, "receipt_date", date_from, date_to)
+    docs = await db.govt_receipts.find(q, {"_id": 0, "tds_deduction": 1,
+                                           "gst_deduction": 1, "other_deduction": 1}).to_list(10000)
+    tds   = sum(d.get("tds_deduction", 0) for d in docs)
+    gst   = sum(d.get("gst_deduction", 0) for d in docs)
+    other = sum(d.get("other_deduction", 0) for d in docs)
+    total = round(tds + gst + other, 2)
+    return total, {
+        "function": "canonical_govt_expense",
+        "formula": "SUM(tds_deduction + gst_deduction + other_deduction) from govt_receipts",
+        "collection": "govt_receipts",
+        "note": "Rule 3: TDS/GST/Other are permanent deductions (expense). Retention excluded (receivable).",
+        "tds": round(tds, 2), "gst": round(gst, 2), "other": round(other, 2),
+        "count": len(docs),
+    }
+
+
+# ──────────────────────────────────────────────────────────────────
+# C11: Overhead (now includes Govt Expense)
 # ──────────────────────────────────────────────────────────────────
 
 async def canonical_overhead(
@@ -434,23 +476,25 @@ async def canonical_overhead(
     date_to: Optional[str] = None,
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
-    """Total overhead = dk + salary + roznamcha + p2_commission + bg_charges."""
+    """Total overhead = dk + salary + roznamcha + p2_commission + bg_charges + govt_expense."""
     dk,    dk_d  = await canonical_daily_kharch(company_id, date_from, date_to, site_ids)
     sal,   sal_d = await canonical_salary(company_id, date_from, date_to)
     roz,   roz_d = await canonical_roznamcha(company_id, date_from, date_to, site_ids)
     p2,    p2_d  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
     bg,    bg_d  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
-    total = round(dk + sal + roz + p2 + bg, 2)
+    ge,    ge_d  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
+    total = round(dk + sal + roz + p2 + bg + ge, 2)
     return total, {
         "function": "canonical_overhead",
-        "formula": "dk + salary + roznamcha + p2_commission + bg_charges",
-        "breakdown": {"dk": dk, "salary": sal, "roznamcha": roz, "p2_commission": p2, "bg_charges": bg},
+        "formula": "dk + salary + roznamcha + p2_commission + bg_charges + govt_expense",
+        "breakdown": {"dk": dk, "salary": sal, "roznamcha": roz, "p2_commission": p2,
+                      "bg_charges": bg, "govt_expense": ge},
         "total": total,
     }
 
 
 # ──────────────────────────────────────────────────────────────────
-# C11 + C12: Gross Profit + Net Profit
+# C12 + C13: Gross Profit + Net Profit
 # ──────────────────────────────────────────────────────────────────
 
 async def canonical_gross_profit(
@@ -460,20 +504,20 @@ async def canonical_gross_profit(
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
     """
-    Gross Profit = net_receipts - bills - non_supplier_payments - overhead.
-    NOTE: Uses net_receipts (NOT total_revenue, which includes other_income).
-          other_income is only counted in net_profit.
+    Gross Profit = effective_revenue - bills - non_supplier_payments - overhead.
+    effective_revenue = Gross - Retention (Rule 2+3: govt deductions in overhead, not revenue).
     """
-    net_rev, _ = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
+    _, rev_d = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
+    eff_rev  = rev_d["effective_revenue"]
     bills,   _ = await canonical_bills(company_id, date_from, date_to, site_ids)
     nsup,    _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier")
     overhead,_ = await canonical_overhead(company_id, date_from, date_to, site_ids)
-    gp = round(net_rev - bills - nsup - overhead, 2)
+    gp = round(eff_rev - bills - nsup - overhead, 2)
     return gp, {
         "function": "canonical_gross_profit",
-        "formula": "net_receipts - bills - non_supplier_payments - overhead",
-        "note": "Uses net_receipts (NOT total_revenue). other_income excluded from gross_profit.",
-        "net_receipts": net_rev, "bills": bills,
+        "formula": "effective_revenue(Gross-Retention) - bills - non_supplier_payments - overhead(incl.govt_expense)",
+        "note": "Revenue = Gross - Retention. Govt deductions (TDS+GST+Other) are in overhead. Profit stays same.",
+        "effective_revenue": eff_rev, "bills": bills,
         "non_supplier_payments": nsup, "overhead": overhead,
     }
 
@@ -485,11 +529,13 @@ async def canonical_net_profit(
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
     """
-    Net Profit = total_revenue - bills - non_supplier_payments - overhead - interest.
-    NOTE: Uses total_revenue (net_receipts + other_income).
-    Interest is company-level (not site-level).
+    Net Profit = (effective_revenue + other_income) - bills - non_supplier_payments - overhead - interest.
+    effective_revenue = Gross - Retention.
     """
-    total_rev, _ = await canonical_total_revenue(company_id, date_from, date_to, site_ids)
+    _, rev_d = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
+    eff_rev  = rev_d["effective_revenue"]
+    oi,      _ = await canonical_other_income(company_id, date_from, date_to, site_ids)
+    total_rev  = round(eff_rev + oi, 2)
     bills,     _ = await canonical_bills(company_id, date_from, date_to, site_ids)
     nsup,      _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier")
     overhead,  _ = await canonical_overhead(company_id, date_from, date_to, site_ids)
@@ -497,9 +543,9 @@ async def canonical_net_profit(
     np = round(total_rev - bills - nsup - overhead - interest, 2)
     return np, {
         "function": "canonical_net_profit",
-        "formula": "total_revenue - bills - non_supplier_payments - overhead - interest",
-        "total_revenue": total_rev, "bills": bills,
-        "non_supplier_payments": nsup, "overhead": overhead, "interest": interest,
+        "formula": "(effective_revenue + other_income) - bills - non_supplier_payments - overhead(incl.govt_expense) - interest",
+        "effective_revenue": eff_rev, "other_income": oi, "total_revenue": total_rev,
+        "bills": bills, "non_supplier_payments": nsup, "overhead": overhead, "interest": interest,
     }
 
 
@@ -591,8 +637,9 @@ async def canonical_snapshot(
     Returns a dict with all values + definitions.
     """
     net_rev, d1   = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
+    eff_rev       = d1["effective_revenue"]
     oi,      d2   = await canonical_other_income(company_id, date_from, date_to, site_ids)
-    total_rev     = round(net_rev + oi, 2)
+    total_rev     = round(eff_rev + oi, 2)
     bills,   d3   = await canonical_bills(company_id, date_from, date_to, site_ids)
     xfer,    d4   = await canonical_transfer_bills(company_id, date_from, date_to, site_ids)
     all_pmts, d5  = await canonical_payments(company_id, date_from, date_to, site_ids)
@@ -604,10 +651,11 @@ async def canonical_snapshot(
     bg,      d11  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
     roz,     d12  = await canonical_roznamcha(company_id, date_from, date_to, site_ids)
     p2,      d13  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
-    overhead      = round(dk + sal + roz + p2 + bg, 2)
-    gross_profit  = round(net_rev - bills - nsup - overhead, 2)
+    ge,      d14  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
+    overhead      = round(dk + sal + roz + p2 + bg + ge, 2)
+    gross_profit  = round(eff_rev - bills - nsup - overhead, 2)
     net_profit    = round(total_rev - bills - nsup - overhead - interest, 2)
-    outstanding,d14 = await canonical_party_outstanding(company_id, date_from, date_to, site_ids)
+    outstanding,d15 = await canonical_party_outstanding(company_id, date_from, date_to, site_ids)
 
     return {
         "canonical_version":  CANONICAL_VERSION,
@@ -619,6 +667,7 @@ async def canonical_snapshot(
         },
         "values": {
             "net_receipts":     net_rev,
+            "effective_revenue": eff_rev,
             "other_income":     oi,
             "total_revenue":    total_rev,
             "bills_external":   bills,
@@ -632,6 +681,7 @@ async def canonical_snapshot(
             "bg_charges":       bg,
             "roznamcha":        roz,
             "p2_commission":    p2,
+            "govt_expense":     ge,
             "overhead":         overhead,
             "gross_profit":     gross_profit,
             "net_profit":       net_profit,
@@ -649,5 +699,6 @@ async def canonical_snapshot(
             "bg_charges":   d11,
             "roznamcha":    d12,
             "p2_commission":d13,
+            "govt_expense": d14,
         },
     }
