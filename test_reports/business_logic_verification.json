@@ -1,0 +1,544 @@
+{
+  "timestamp": "2026-03-05T19:32:24.954682+00:00",
+  "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+  "fy_range": {
+    "from": "2025-04-01",
+    "to": "2026-03-05"
+  },
+  "summary": {
+    "pass": 42,
+    "fail": 19,
+    "warn": 1,
+    "info": 4
+  },
+  "findings": [
+    {
+      "severity": "FAIL",
+      "kpi": "CS:total_bill_value",
+      "expected": "94090370148.72",
+      "actual": "9000.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=94090361148.72 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:non_supplier_cost",
+      "expected": "20003280.33",
+      "actual": "0.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=20003280.33 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:other_cost",
+      "expected": "1204012574.91",
+      "actual": "68800.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=1203943774.91 (99.99%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:total_cost",
+      "expected": "1224015855.24",
+      "actual": "68800.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=1223947055.24 (99.99%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:gross_received",
+      "expected": "4787706343.0",
+      "actual": "300000.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=4787406343.00 (99.99%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:cheque_received",
+      "expected": "4090211083.63",
+      "actual": "240000.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=4089971083.63 (99.99%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:income_from_source",
+      "expected": "94211933.28",
+      "actual": "2500.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=94209433.28 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:total_expense",
+      "expected": "95314386003.96",
+      "actual": "77800.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=95314308203.96 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "CS:status_value",
+      "expected": "-90609651895.17",
+      "actual": "209700.0",
+      "detail": "[CurrentStatus] MISMATCH: diff=90609861595.17 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "CS:active_sites",
+      "expected": "3",
+      "actual": "3",
+      "detail": "[CurrentStatus] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:total_revenue",
+      "expected": "4881918276.28",
+      "actual": "302500.0",
+      "detail": "[financial_summary] MISMATCH: diff=4881615776.28 (99.99%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:total_expenditure",
+      "expected": "95314386003.96",
+      "actual": "77800.0",
+      "detail": "[financial_summary] MISMATCH: diff=95314308203.96 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:net_position",
+      "expected": "-90609651895.17",
+      "actual": "209700.0",
+      "detail": "[financial_summary] MISMATCH: diff=90609861595.17 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:outstanding_payables",
+      "expected": "98950216612.64",
+      "actual": "98950216612.64",
+      "detail": "[financial_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:outstanding_receivables",
+      "expected": "89302663805.72",
+      "actual": "-291000.0",
+      "detail": "[financial_kpis] MISMATCH: diff=89302954805.72 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:cash_in_hand",
+      "expected": "0",
+      "actual": "0",
+      "detail": "[financial_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:total_bills_count",
+      "expected": "46572",
+      "actual": "46572",
+      "detail": "[financial_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:total_payments_count",
+      "expected": "74452",
+      "actual": "74452",
+      "detail": "[financial_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:avg_bill_value",
+      "expected": "2020320.58",
+      "actual": "0.19",
+      "detail": "[financial_kpis] MISMATCH: diff=2020320.39 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:collection_efficiency_pct",
+      "expected": "5.09",
+      "actual": "3333.33",
+      "detail": "[financial_kpis] MISMATCH: diff=3328.24 (65387.82%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:cost_ratio_pct",
+      "expected": "1952.4",
+      "actual": "25.72",
+      "detail": "[financial_kpis] MISMATCH: diff=1926.68 (98.68%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:transfer_net_effect",
+      "expected": "0.0",
+      "actual": "0.0",
+      "detail": "[financial_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:other_cost_total",
+      "expected": "1204012574.91",
+      "actual": "68800.0",
+      "detail": "[financial_kpis] MISMATCH: diff=1203943774.91 (99.99%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:active_sites",
+      "expected": "3",
+      "actual": "3",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:inactive_sites",
+      "expected": "10",
+      "actual": "10",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:total_parties",
+      "expected": "15",
+      "actual": "15",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:total_challans",
+      "expected": "2828",
+      "actual": "2828",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:pending_challans",
+      "expected": "2815",
+      "actual": "2815",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:unchecked_bills",
+      "expected": "50037",
+      "actual": "50037",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:unchecked_expenses",
+      "expected": "30026",
+      "actual": "30026",
+      "detail": "[operational_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "WARN",
+      "kpi": "INS:last_activity_days",
+      "expected": "0-365",
+      "actual": "-23",
+      "detail": "[operational_summary] Unusual value",
+      "verdict": "CHECK"
+    },
+    {
+      "severity": "INFO",
+      "kpi": "INS:avg_payment_days",
+      "expected": "N/A",
+      "actual": "None",
+      "detail": "[operational_kpis] No linked payments found",
+      "verdict": "SKIP"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:bills_per_month_avg",
+      "expected": "~4133.6",
+      "actual": "4133.6",
+      "detail": "[operational_kpis] Non-negative",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:payments_per_month_avg",
+      "expected": "6608.2",
+      "actual": "6608.2",
+      "detail": "[operational_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:expenses_per_month_avg",
+      "expected": "8459856745.91",
+      "actual": "6905.33",
+      "detail": "[operational_kpis] MISMATCH: diff=8459849840.58 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:top_party_outstanding",
+      "expected": ">=0",
+      "actual": "260234117.26",
+      "detail": "[operational_kpis] Non-negative",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:top_site_expenditure",
+      "expected": ">=0",
+      "actual": "31987022024.95",
+      "detail": "[operational_kpis] Non-negative",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:stock_items_count",
+      "expected": "2014",
+      "actual": "2014",
+      "detail": "[operational_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:low_stock_alerts",
+      "expected": ">=0",
+      "actual": "0",
+      "detail": "[operational_kpis] Non-negative",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:challan_conversion_rate",
+      "expected": "0.46",
+      "actual": "0.46",
+      "detail": "[operational_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:retention_money",
+      "expected": "0.0",
+      "actual": "0.0",
+      "detail": "[adhoc_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:bg_amount",
+      "expected": "1486248.28",
+      "actual": "1486248.28",
+      "detail": "[adhoc_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:advance_balance",
+      "expected": "0.0",
+      "actual": "0.0",
+      "detail": "[adhoc_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:security_deposit",
+      "expected": "0.0",
+      "actual": "0.0",
+      "detail": "[adhoc_summary] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:overdue_bills_count",
+      "expected": ">=0",
+      "actual": "24",
+      "detail": "[adhoc_summary] Non-negative",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:interest_accrued",
+      "expected": "0",
+      "actual": "0.0",
+      "detail": "[adhoc_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:overdue_amount",
+      "expected": ">=0",
+      "actual": "38000.0",
+      "detail": "[adhoc_kpis] Non-negative",
+      "verdict": "OK"
+    },
+    {
+      "severity": "FAIL",
+      "kpi": "INS:cash_burn_rate",
+      "expected": "8459856745.91",
+      "actual": "6905.33",
+      "detail": "[adhoc_kpis] MISMATCH: diff=8459849840.58 (100.00%)",
+      "verdict": "FAIL"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:highest_expense_category",
+      "expected": "Salary",
+      "actual": "Salary",
+      "detail": "[adhoc_kpis] Match",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:expense_category_count",
+      "expected": "17",
+      "actual": "17",
+      "detail": "[adhoc_kpis] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "INS:month_on_month_change",
+      "expected": "number",
+      "actual": "-83.71",
+      "detail": "[adhoc_kpis] Has value",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:bills.total_amount",
+      "expected": "98950216612.64",
+      "actual": "98950216612.64",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:bills.total",
+      "expected": "46572",
+      "actual": "46572",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:payments.total_amount",
+      "expected": "3733385016.03",
+      "actual": "3733385016.03",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:payments.total",
+      "expected": "74452",
+      "actual": "74452",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:expenses.total_amount",
+      "expected": "700308073.2",
+      "actual": "700308073.2",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:expenses.total",
+      "expected": "27933",
+      "actual": "27933",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:receipts.total_amount",
+      "expected": "4090211083.63",
+      "actual": "4090211083.63",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:challans.total",
+      "expected": "2828",
+      "actual": "2828",
+      "detail": "[kpi_pack] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "RULE1:transfers_neutral",
+      "expected": "0",
+      "actual": "0.0",
+      "detail": "Transfers don't affect company profit",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "RULE3:govt_expense_excl_retention",
+      "expected": "True",
+      "actual": "True",
+      "detail": "Govt expense=520311091.88 uses TDS+GST+Other only",
+      "verdict": "OK"
+    },
+    {
+      "severity": "INFO",
+      "kpi": "RULE5:dual_write_salary_payments",
+      "expected": "0",
+      "actual": "excluded",
+      "detail": "0 salary dual-write payments exist (correctly excluded from non_supplier_cost)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "INFO",
+      "kpi": "RULE5:dual_write_loan_payments",
+      "expected": "0",
+      "actual": "excluded",
+      "detail": "0 loan dual-write payments exist (correctly excluded)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "FORMULA:total_cost=nsc+oc",
+      "expected": "68800.0",
+      "actual": "68800.0",
+      "detail": "[consistency] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "FORMULA:total_expense=bills+total_cost",
+      "expected": "77800.0",
+      "actual": "77800.0",
+      "detail": "[consistency] Match (diff=0.00)",
+      "verdict": "OK"
+    },
+    {
+      "severity": "INFO",
+      "kpi": "FORMULA:net_position_approx",
+      "expected": "224700.0",
+      "actual": "209700.0",
+      "detail": "[consistency] net_position\u2248revenue-expenditure (transfer adjustment may differ)",
+      "verdict": "CHECK"
+    }
+  ]
+}

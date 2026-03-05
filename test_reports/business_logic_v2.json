@@ -1,0 +1,524 @@
+{
+  "timestamp": "2026-03-05T19:36:58.893434+00:00",
+  "summary": {
+    "pass": 59,
+    "fail": 0,
+    "bug": 2,
+    "warn": 1,
+    "info": 2
+  },
+  "findings": [
+    {
+      "severity": "PASS",
+      "kpi": "total_bill_value",
+      "expected": 9000.0,
+      "actual": 9000.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#1"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "non_supplier_cost",
+      "expected": 0.0,
+      "actual": 0.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#2"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "other_cost",
+      "expected": 68800.0,
+      "actual": 68800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#3"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_cost",
+      "expected": 68800.0,
+      "actual": 68800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#5"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "gross_received",
+      "expected": 300000.0,
+      "actual": 300000.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#6"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "cheque_received",
+      "expected": 240000.0,
+      "actual": 240000.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#7"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "income_from_source",
+      "expected": 2500.0,
+      "actual": 2500.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#8"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_expense",
+      "expected": 77800.0,
+      "actual": 77800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#9"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "status_value",
+      "expected": 209700.0,
+      "actual": 209700.0,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Data#10"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "active_sites",
+      "expected": 3,
+      "actual": 3,
+      "detail": "Match (diff=0.00)",
+      "section": "PartB-Meta"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_revenue",
+      "expected": 302500.0,
+      "actual": 302500.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_expenditure",
+      "expected": 77800.0,
+      "actual": 77800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "net_position",
+      "expected": 209700.0,
+      "actual": 209700.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "outstanding_payables",
+      "expected": 98950216612.64,
+      "actual": 98950216612.64,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "outstanding_receivables",
+      "expected": -291000.0,
+      "actual": -291000.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "cash_in_hand",
+      "expected": 0,
+      "actual": 0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_bills_count",
+      "expected": 46572,
+      "actual": 46572,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_payments_count",
+      "expected": 74452,
+      "actual": 74452,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "BUG",
+      "kpi": "avg_bill_value",
+      "expected": "~1500.0 (if Part-B consistent) or ~2124671.83 (if all-bills consistent)",
+      "actual": 0.19,
+      "detail": "DATA SOURCE MIXING: numerator=Part-B total_bill_value (9000.0, active sites excl transfers) / denominator=own-query bills_count (46572, ALL sites ALL types). Result is 0.19 instead of meaningful value. File: company_insights.py line ~724",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "collection_efficiency_pct",
+      "expected": 3333.33,
+      "actual": 3333.33,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "cost_ratio_pct",
+      "expected": 25.72,
+      "actual": 25.72,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "transfer_net_effect",
+      "expected": 0.0,
+      "actual": 0.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "other_cost_total",
+      "expected": 68800.0,
+      "actual": 68800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:financial_kpis"
+    },
+    {
+      "severity": "BUG",
+      "kpi": "outstanding_receivables_vs_payables_scope",
+      "expected": "Both should use same data scope",
+      "actual": "payables=98950216612.64 (ALL sites), receivables=-291000.00 (active sites only)",
+      "detail": "outstanding_payables queries ALL bills (no site_id filter, includes transfers) while outstanding_receivables=Part-B total_bill_value-gross_received (active sites only, excl transfers). This creates a paradox: payables shows 98B+ but receivables shows -291K. File: company_insights.py lines 686-697 vs 676",
+      "section": "INS:financial_kpis:scope"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "active_sites",
+      "expected": 3,
+      "actual": 3,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "inactive_sites",
+      "expected": 10,
+      "actual": 10,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_parties",
+      "expected": 15,
+      "actual": 15,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "total_challans",
+      "expected": 2828,
+      "actual": 2828,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "pending_challans",
+      "expected": 2815,
+      "actual": 2815,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "unchecked_bills",
+      "expected": 50037,
+      "actual": 50037,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "unchecked_expenses",
+      "expected": 30026,
+      "actual": 30026,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "WARN",
+      "kpi": "last_activity_days",
+      "expected": ">=0",
+      "actual": -23,
+      "detail": "Negative value (-23 days) means future-dated transactions exist in DB. Seeded data has dates beyond today.",
+      "section": "INS:operational_summary"
+    },
+    {
+      "severity": "INFO",
+      "kpi": "avg_payment_days",
+      "expected": "N/A",
+      "actual": null,
+      "detail": "No bill-linked payments found \u2014 expected if payment.bill_references is empty",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "bills_per_month_avg",
+      "expected": 4133.6,
+      "actual": 4133.6,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "payments_per_month_avg",
+      "expected": 6608.2,
+      "actual": 6608.2,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "expenses_per_month_avg",
+      "expected": 6905.33,
+      "actual": 6905.33,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "top_party_outstanding",
+      "expected": ">=0",
+      "actual": 260234117.26,
+      "detail": "Non-negative",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "top_site_expenditure",
+      "expected": ">=0",
+      "actual": 31987022024.95,
+      "detail": "Non-negative",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "stock_items_count",
+      "expected": 2014,
+      "actual": 2014,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "low_stock_alerts",
+      "expected": ">=0",
+      "actual": 0,
+      "detail": "Non-negative",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "challan_conversion_rate",
+      "expected": 0.46,
+      "actual": 0.46,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:operational_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "retention_money",
+      "expected": 0.0,
+      "actual": 0.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "bg_amount",
+      "expected": 1486248.28,
+      "actual": 1486248.28,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "advance_balance",
+      "expected": 0.0,
+      "actual": 0.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "security_deposit",
+      "expected": 0.0,
+      "actual": 0.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "overdue_bills_count",
+      "expected": ">=0",
+      "actual": 24,
+      "detail": "Non-negative",
+      "section": "INS:adhoc_summary"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "interest_accrued",
+      "expected": 0,
+      "actual": 0.0,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "overdue_amount",
+      "expected": ">=0",
+      "actual": 38000.0,
+      "detail": "Non-negative",
+      "section": "INS:adhoc_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "cash_burn_rate",
+      "expected": 6905.33,
+      "actual": 6905.33,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "expense_category_count",
+      "expected": 17,
+      "actual": 17,
+      "detail": "Match (diff=0.00)",
+      "section": "INS:adhoc_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "highest_expense_category",
+      "expected": "Salary",
+      "actual": "Salary",
+      "detail": "Match",
+      "section": "INS:adhoc_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "month_on_month_change",
+      "expected": "number",
+      "actual": -83.71,
+      "detail": "Has value",
+      "section": "INS:adhoc_kpis"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:bills.total_amount",
+      "expected": 98950216612.64,
+      "actual": 98950216612.64,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:bills.count",
+      "expected": 46572,
+      "actual": 46572,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:payments.total_amount",
+      "expected": 3733385016.03,
+      "actual": 3733385016.03,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:payments.count",
+      "expected": 74452,
+      "actual": 74452,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:expenses.total_amount",
+      "expected": 700308073.2,
+      "actual": 700308073.2,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:expenses.count",
+      "expected": 27933,
+      "actual": 27933,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:receipts.total_amount",
+      "expected": 4090211083.63,
+      "actual": 4090211083.63,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "KPI_PACK:challans.count",
+      "expected": 2828,
+      "actual": 2828,
+      "detail": "Match (diff=0.00)",
+      "section": "kpi_pack"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "FORMULA:total_cost=nsc+oc",
+      "expected": 68800.0,
+      "actual": 68800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "consistency"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "FORMULA:total_expense=bills+tc",
+      "expected": 77800.0,
+      "actual": 77800.0,
+      "detail": "Match (diff=0.00)",
+      "section": "consistency"
+    },
+    {
+      "severity": "PASS",
+      "kpi": "RULE:transfers_neutral",
+      "expected": 0,
+      "actual": 0.0,
+      "detail": "Net zero at company level",
+      "section": "business_rules"
+    },
+    {
+      "severity": "INFO",
+      "kpi": "DATA:scope_mismatch",
+      "expected": "Active site data: 6 bills, 4 payments",
+      "actual": "Total data: 50037 bills, 80022 payments",
+      "detail": "Only 0.0% of bills and 0.0% of payments belong to active sites. Part-B (Current Status) only shows active site data. Some Insights KPIs query ALL data (outstanding_payables, top_party, top_site, unchecked_bills). This is BY DESIGN but creates visible inconsistency in dashboard numbers.",
+      "section": "data_scope"
+    }
+  ]
+}
