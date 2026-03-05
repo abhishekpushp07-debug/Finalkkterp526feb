@@ -1062,6 +1062,9 @@ app.include_router(party_types_router)
 from routers.bill_types import router as bill_types_router
 app.include_router(bill_types_router)
 
+from routers.kpi_drilldown import router as kpi_drilldown_router
+app.include_router(kpi_drilldown_router)
+
 
 # ── Client error reporting (ErrorBoundary captures) ──
 @app.post("/api/client-errors")

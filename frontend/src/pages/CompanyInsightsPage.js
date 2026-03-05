@@ -11,6 +11,7 @@ import {
   ExpenseAggregateModal,
   TotalDuesModal,
 } from '../components/KpiDrilldownModals';
+import UniversalDrilldownModal from '../components/UniversalDrilldownModal';
 
 const API = '';
 
@@ -698,10 +699,13 @@ const CompanyInsightsShell = ({ onClose }) => {
               loading={loading}
               onCardClick={kpi => {
                 const dt = kpi.drilldown_type;
-                if (dt === 'supplier_aggregate' || dt === 'party_individual_aggregate' ||
-                    dt === 'concurrent_suppliers' || dt === 'concurrent_parties' ||
-                    dt === 'loan_aggregate' || dt === 'expense_aggregate' || dt === 'total_party_dues') {
+                const LEGACY_TYPES = ['supplier_aggregate', 'party_individual_aggregate',
+                  'concurrent_suppliers', 'concurrent_parties',
+                  'loan_aggregate', 'expense_aggregate', 'total_party_dues'];
+                if (LEGACY_TYPES.includes(dt)) {
                   setSpecialModal({ type: dt, kpi });
+                } else if (dt) {
+                  setSpecialModal({ type: 'universal', kpi });
                 } else {
                   setSelectedKpi(kpi);
                 }
@@ -748,6 +752,14 @@ const CompanyInsightsShell = ({ onClose }) => {
       )}
       {specialModal?.type === 'total_party_dues' && (
         <TotalDuesModal onClose={() => setSpecialModal(null)} period={period} />
+      )}
+      {specialModal?.type === 'universal' && (
+        <UniversalDrilldownModal
+          kpi={specialModal.kpi}
+          onClose={() => setSpecialModal(null)}
+          token={localStorage.getItem('token')}
+          period={period}
+        />
       )}
     </div>
   );
