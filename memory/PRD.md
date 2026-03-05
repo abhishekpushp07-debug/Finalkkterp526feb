@@ -1,127 +1,75 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Complete architectural audit and refactoring of SitePe ERP to "world-best" quality standards.
+Build a "world-best" ERP application for government contractors. Features include multi-module financial management (Bills, Payments, Salary, Loans, Expenses, Govt Receipts), site-level tracking, and comprehensive reporting dashboards.
 
-## Tech Stack
-- **Frontend:** React 18 + Shadcn/UI + Tailwind CSS + CRA (craco) — **same-origin /api**
-- **Backend:** FastAPI (Python 3.11) + MongoDB (Motor async)
-- **Serving:** static_server.mjs + env-inject.sh (SPA fallback + URL patching)
+## Core Business Rules (User-Defined, Immutable)
+1. **Site Transfers**: Don't affect company profit. Only affect site-level status (receiving = expense, sending = income).
+2. **Profit from Net Revenue**: Profit always calculated from Effective Revenue (Gross - Retention). Govt deductions (TDS+GST+Other) are now in Other Cost.
+3. **Govt Expense**: TDS + GST + Other deductions from Gross Receipt are permanent expenses ("Govt Expense"). Retention is a receivable (money will come back) — excluded from expenses.
+4. **Cascade Effect**: Adding Govt Expense to Other Cost cascades to overhead, Total Expense, and all Profit KPIs.
+5. **No Double-Counting**: Supplier payments NOT in overhead. Dual-write payments (salary/loan) excluded from general payment aggregations via `source_module` filter.
+6. **Every Entry on a Site**: Every bill, payment, expense must be attached to a site. No site = "office" as default.
 
-## Company Code Format (6-char)
-- Format: `<2 letters><4 digits>` (e.g. KK5524)
-- Login: company_code (6-char) + phone number
+## Architecture
+- **Backend**: FastAPI + MongoDB
+- **Frontend**: React + Shadcn UI
+- **Canonical Logic**: `oracle.py` — single source of truth for all financial formulas
+- **Reporting**: `reports_simple.py` (Insights dashboard, 40 KPIs), `dashboard_widgets.py` (Current Status)
 
-## Core Architecture Principle: Masters = Single Source of Truth
+## What's Been Implemented
 
-### Data Sourcing Rules
-- **Lender** = `db.parties` where `party_type = "lender"` (sourced from Masters)
-- **Staff** = `db.parties` where `party_type = "staff"` (auto-created when salary staff is added)
-- **Supplier** = `db.parties` where `party_type = "supplier"`
+### Phase 1-4: Core ERP (Previous Sessions)
+- Authentication, Company/Site/Party management
+- Bills, Payments, Expenses, Govt Receipts modules
+- Salary V2 with staff linked to Masters
+- Loans V2 with schedule and repayment
+- Site Transfers V2
+- FD/BG management
+- P2 Deals, Other Income
+- Material tracking
+- Work Programme
 
-### Cross-Module Payment Authority (DUAL WRITE)
-**Principle:** Payment from ANY module has 100% same authority.
+### Phase 5: Data Integrity & Unification (Previous Session)
+- Dual-write pattern: Loan/Salary payments → db.payments with `source_module` tag
+- Reverse-link: Main payments → linked back to loans/salary slips
+- Oracle.py as canonical data source
+- Double-counting fix in oracle.py and reports
 
-| Source Module | Creates in... | Also creates in... |
-|---|---|---|
-| Loan Module → `add_payment` | `loan_payments_v2` | `db.payments` (source_module=loan) |
-| Salary Module → `create_salary_payment` | `salary_payments` | `db.payments` (source_module=salary) |
-| Payment Module → `create_payment` with `source_loan_id` | `db.payments` | `loan_payments_v2` + updates schedule |
-| Payment Module → `create_payment` with `source_salary_slip_id` | `db.payments` | `salary_payments` + updates slip balance |
+### Phase 6: Business Rules Implementation (Current Session - March 5, 2026)
+- **Rule 3 Implementation**: Added "Govt Expense" (TDS+GST+Other deductions) as a new component of Other Cost
+  - Per-site computation from govt_receipts
+  - Added to `other_expense_by_site` in reports_simple.py
+  - Added to dashboard_widgets.py (Current Status)
+  - Updated oracle.py: `canonical_govt_expense()` + `canonical_overhead()` includes it
+- **Revenue Base Change**: Profit now uses `Effective Revenue = Gross - Retention` (not Net)
+  - Avoids double-counting since govt deductions are now in expenses
+  - Mathematically identical profit values — only presentation changes
+- **D5 Cashflow Fix**: Added `source_module: {"$nin": ["salary", "loan"]}` to payments query
+- **Expense Aggregate Update**: Frontend modal shows Govt Expense as component #9
+- **Testing**: 16/16 tests passed (iteration_80)
 
-### Salary Staff → Masters Link
-- `salary_staff.masters_party_id` → `db.parties.id` (party_type=staff)
-- Creating salary staff auto-creates Masters party if not exists
-- Deduplication: matches by phone or name before creating
+## Prioritized Backlog
 
-## Completed Work
+### P0 (Critical)
+- None currently
 
-### Core Foundation (Previous sessions)
-- 220/220 masters, Zero Hallucination framework, R1 Runtime Truth Test
-- B2-B SSOT, page loading fixes, audit/non-audit classification
+### P1 (Important)
+- Deep modal drilldowns for all KPIs (Revenue, Cost, Profit, Dues, Finance groups) — following the theme of #36/#37/#38/#39 concurrent reports
+- Bills Module Audit
 
-### DEPLOY-S0: Env Drift Immunity — FROZEN
-- Same-origin /api (78 files patched), build stamp, forbidden domain scan
-- /api/health contract, S0_STRICT_BACKEND_MATCH guard (ENABLED)
+### P2 (Nice to Have)
+- Run Large-Scale Seed (C5 - 1M bills)
+- 300-question "ULTIMATE ERP TEST"
+- Company Insights modals
+- Site Lifecycle V1
+- CEO Performance Dashboard
 
-### S3: Financial Canonicalization
-- profit_engine → oracle.py (ENABLED)
-- Pipeline drift fixes: 5 pipelines (ENABLED)
-- Legacy export canonical fix (ENABLED)
-
-### Production Hardening
-- Auth refresh interceptor (single-flight, loop killer)
-- ErrorBoundary (app-wide crash protection)
-- /api/client-errors endpoint
-
-### 6-Character Company Code
-- Backend + Frontend fully updated
-
-### WP Page Bug Fixes (2026-03-05)
-- Fixed /work-programme/reports crash + stray '})' text
-- Verified /work-programme/materials/:siteId loads correctly
-
-### Masters-First Data Sourcing (2026-03-05) ✅ NEW
-- **Loan Dual Write:** Loan payments now write to BOTH `loan_payments_v2` AND `db.payments`
-- **Loan Reverse Link:** Payment module payments with `source_loan_id` auto-create `loan_payments_v2` entries and update loan schedule
-- **Loan Lookup API:** `GET /api/loans-v2/by-party/{party_id}` — active loans by party
-- **Salary Masters Link:** `POST /api/salary-v2/staff` auto-creates `db.parties` entry (party_type=staff), stores `masters_party_id`
-- **Salary Dual Write:** Salary payments now write to BOTH `salary_payments` AND `db.payments`
-- **Salary Reverse Link:** Payment module payments with `source_salary_slip_id` auto-create `salary_payments` and update slip balance/status
-- **Salary Lookup API:** `GET /api/salary-v2/pending-slips-by-party/{party_id}` — unpaid slips by party
-- **Payment Types Seeding:** Company signup auto-seeds `loan_repayment`, `staff_salary`, `supplier`, `staff_advance`
-- **Lenders Fix:** `/api/loans-v2/lenders` now handles both `bank_name` and `name` fields
-- Testing: iteration_75 — **10/10 tests passed (100%)**
-
-### Cross-Module Linking UI (2026-03-05)
-- **Payment Form:** Selecting lender party auto-shows "Link to Loan" cards (blue) with active loans
-- **Payment Form:** Selecting staff party auto-shows "Link to Salary Slip" cards (amber) with pending slips
-- **Auto-fill:** Clicking a loan/slip card auto-fills amount and links payment
-- **Payments List:** Shows "Loan Linked" / "Salary Linked" source tags
-- **Loans Page:** Shows "via Payment Module" badge on cross-module payments
-- Testing: iteration_76 — **100% pass (frontend: 11/11, backend: 5/5)**
-
-### S3 Oracle Integration Refactoring (2026-03-05)
-- **profit_engine.py:** Rewritten oracle-only (466 → 226 lines). Legacy path, shadow compare, _loan_interest removed
-- **report_pipelines.py:** `pipeline_net_profit` and `pipeline_financial_summary` now use `canonical_snapshot`
-- **reports_comprehensive.py:** `outstanding_payables` uses `canonical_party_outstanding`, `expenses_analysis` uses `canonical_interest`
-- **reports_legacy.py:** `dues_summary` verified oracle-aligned (_source tag added)
-- **reports_simple.py:** `_loan_interest` reference replaced with `canonical_interest`
-- **CRITICAL FIX: Dual-Write Double Counting Prevention**
-  - `oracle.canonical_payments` now EXCLUDES `source_module=['salary','loan']` from P&L
-  - `dashboard_widgets.py` (Current Status): pay_match excludes dual-write — site + company level
-  - `reports_simple.py` (Insights): pay_q and spq exclude dual-write — all 40 KPIs clean
-  - Salary counted ONLY via `canonical_salary` (salary_payments), NOT db.payments
-  - Loan interest counted ONLY via `canonical_interest` (loan_schedule_v2), NOT db.payments
-  - Dual-write payments remain VISIBLE in Payment ledger but DON'T contaminate P&L
-  - `profit_engine.py`: `bills_by_type` excludes site_transfer_bill, `supplier_payments_cashflow` excludes dual-write
-- Testing: iteration_77 (S3 refactor: 15/15) + iteration_78 (oracle fix: 14/14) + iteration_79 (dashboard+insights fix: 15/15) — **all passed**
-
-## Key Feature Flags
-| Flag | State | Purpose |
-|------|-------|---------|
-| S3_PROFIT_ENGINE_ORACLE_V1 | ENABLED | profit_engine → oracle.py |
-| S3_PIPELINE_EXCLUDE_TRANSFERS_V1 | ENABLED | Pipeline transfer exclusion |
-| S0_STRICT_BACKEND_MATCH | ENABLED | Frontend host match guard |
-| FF_VALIDATE_MASTER_FK_V1 | ENABLED | Payment type validation |
-
-## Key API Endpoints (Cross-Module)
-| Endpoint | Purpose |
-|---|---|
-| `GET /api/loans-v2/by-party/{party_id}` | Active loans for a lender (Payment module uses this) |
-| `GET /api/salary-v2/pending-slips-by-party/{party_id}` | Unpaid salary slips for staff (Payment module uses this) |
-| `POST /api/payments` (with `source_loan_id`) | Create payment linked to loan |
-| `POST /api/payments` (with `source_salary_slip_id`) | Create payment linked to salary slip |
-
-## Upcoming Tasks
-1. **P2:** Bills Module "PLAN BEST" audit
-2. **P2:** Large-Scale Seed Test (C5 - 1M bills)
-3. **P2:** ULTIMATE ERP TEST (300-question validation suite)
-
-## Backlog
-- Employee registration endpoint + company selector
-- Company Insights modals, Site Lifecycle V1, CEO Dashboard
-- DNS: redirect www.sitepe.app → sitepe.app
+## Key Technical Decisions
+- **Effective Revenue**: `Gross Receipt - Retention` used for profit calculations. Retention is a receivable, not a loss.
+- **Govt Expense in Other Cost**: TDS/GST/Other deductions treated as real expenses. This is a management accounting choice (not strict financial accounting), which is appropriate for a contractor's internal ERP.
+- **Dual-Write with Defensive Querying**: Payments from Loan/Salary modules are dual-written to db.payments with `source_module` tag, then excluded from general aggregations using `$nin` filters.
 
 ## Test Credentials
-- Company code: TE5678, Phone: +919999999999 (no password needed)
+- Company Code: TE5678
+- Phone: +919999999999
