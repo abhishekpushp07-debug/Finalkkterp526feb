@@ -81,6 +81,14 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - **Loans Page:** Shows "via Payment Module" badge on cross-module payments
 - Testing: iteration_76 — **100% pass (frontend: 11/11, backend: 5/5)**
 
+### S3 Oracle Integration Refactoring (2026-03-05)
+- **profit_engine.py:** Rewritten oracle-only (466 → 226 lines). Legacy path, shadow compare, _loan_interest removed
+- **report_pipelines.py:** `pipeline_net_profit` and `pipeline_financial_summary` now use `canonical_snapshot`
+- **reports_comprehensive.py:** `outstanding_payables` uses `canonical_party_outstanding`, `expenses_analysis` uses `canonical_interest`
+- **reports_legacy.py:** `dues_summary` verified oracle-aligned (_source tag added)
+- **reports_simple.py:** `_loan_interest` reference replaced with `canonical_interest`
+- Testing: iteration_77 — **15/15 tests passed (100%)**
+
 ## Key Feature Flags
 | Flag | State | Purpose |
 |------|-------|---------|
@@ -98,11 +106,9 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 | `POST /api/payments` (with `source_salary_slip_id`) | Create payment linked to salary slip |
 
 ## Upcoming Tasks
-1. **P1:** S3 Shadow Integration — refactor reports_comprehensive.py, report_pipelines.py, reports_legacy.py to oracle.py
-2. **P2:** Refactor profit_engine.py to consume oracle.py snapshot
-3. **P2:** Bills Module "PLAN BEST" audit
-4. **P2:** Large-Scale Seed Test (C5 - 1M bills)
-5. **P2:** ULTIMATE ERP TEST (300-question validation suite)
+1. **P2:** Bills Module "PLAN BEST" audit
+2. **P2:** Large-Scale Seed Test (C5 - 1M bills)
+3. **P2:** ULTIMATE ERP TEST (300-question validation suite)
 
 ## Backlog
 - Employee registration endpoint + company selector
