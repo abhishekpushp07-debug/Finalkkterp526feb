@@ -1,0 +1,3122 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/",
+    "name": "root"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/backups",
+    "name": "list_backups"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/cleanup",
+    "name": "run_cleanup"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/restore",
+    "name": "restore_backup"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/restore-yesterday",
+    "name": "restore_yesterday"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/run",
+    "name": "run_backup_now"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/backups/wipe",
+    "name": "production_wipe"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/feature-flags",
+    "name": "get_feature_flags"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/jobs/create",
+    "name": "create_report_job"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/jobs/list",
+    "name": "list_report_jobs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/kpi-schema-backfill/run",
+    "name": "run_backfill"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/snapshots/run",
+    "name": "run_snapshots"
+  },
+  {
+    "method": "GET",
+    "path": "/api/admin/summary-health",
+    "name": "summary_health"
+  },
+  {
+    "method": "POST",
+    "path": "/api/admin/summary-rebuild",
+    "name": "trigger_rebuild"
+  },
+  {
+    "method": "GET",
+    "path": "/api/async-export/download/{job_id}",
+    "name": "download_export"
+  },
+  {
+    "method": "GET",
+    "path": "/api/async-export/status/{job_id}",
+    "name": "get_export_status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/async-export/{export_type}",
+    "name": "start_export"
+  },
+  {
+    "method": "GET",
+    "path": "/api/audit-logs",
+    "name": "get_audit_logs"
+  },
+  {
+    "method": "GET",
+    "path": "/api/audit-payment-report",
+    "name": "audit_payment_report"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "name": "login"
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/me",
+    "name": "get_me"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/refresh",
+    "name": "refresh_token"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/signup/company",
+    "name": "signup_company"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/signup/employee",
+    "name": "signup_employee"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bank-accounts",
+    "name": "get_bank_accounts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/bank-accounts",
+    "name": "create_bank_account"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/bank-accounts/{account_id}",
+    "name": "update_bank_account"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/bank-accounts/{account_id}/status",
+    "name": "toggle_bank_account_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bg",
+    "name": "bg_alias"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bill-types",
+    "name": "list_bill_types"
+  },
+  {
+    "method": "POST",
+    "path": "/api/bill-types",
+    "name": "create_bill_type"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/bill-types/{type_id}",
+    "name": "update_bill_type"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bills",
+    "name": "get_bills"
+  },
+  {
+    "method": "POST",
+    "path": "/api/bills",
+    "name": "create_bill"
+  },
+  {
+    "method": "GET",
+    "path": "/api/bills/{bill_id}",
+    "name": "get_bill"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/bills/{bill_id}",
+    "name": "update_bill"
+  },
+  {
+    "method": "GET",
+    "path": "/api/budget/categories",
+    "name": "list_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/budget/categories",
+    "name": "add_custom_category"
+  },
+  {
+    "method": "GET",
+    "path": "/api/budget/monthly",
+    "name": "get_monthly_budget"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/budget/monthly/{budget_id}",
+    "name": "update_monthly_budget"
+  },
+  {
+    "method": "POST",
+    "path": "/api/budget/recalculate",
+    "name": "recalculate_auto"
+  },
+  {
+    "method": "POST",
+    "path": "/api/cache/flush",
+    "name": "cache_flush"
+  },
+  {
+    "method": "GET",
+    "path": "/api/cache/stats",
+    "name": "cache_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/alerts",
+    "name": "ceo_alerts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/audit-log",
+    "name": "ceo_audit_log"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/broadcasts",
+    "name": "ceo_list_broadcasts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/broadcasts",
+    "name": "ceo_create_broadcast"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/broadcasts/inbox/{company_id}",
+    "name": "ceo_broadcast_inbox"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/ceo/broadcasts/{broadcast_id}",
+    "name": "ceo_delete_broadcast"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/companies",
+    "name": "ceo_companies"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/ceo/company/{company_id}",
+    "name": "ceo_update_company"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/activity",
+    "name": "ceo_company_activity"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/company/{company_id}/archive",
+    "name": "ceo_archive_company"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/audit-log",
+    "name": "ceo_company_audit_log"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/bills",
+    "name": "ceo_company_bills"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/challans",
+    "name": "ceo_company_challans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/company/{company_id}/delete",
+    "name": "ceo_delete_company"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/company/{company_id}/disable",
+    "name": "ceo_disable_company"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/company/{company_id}/enable",
+    "name": "ceo_enable_company"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/expenses",
+    "name": "ceo_company_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/export/bills",
+    "name": "ceo_export_bills"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/govt-receipts",
+    "name": "ceo_company_govt_receipts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/kpis",
+    "name": "ceo_company_kpis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/company/{company_id}/payments",
+    "name": "ceo_company_payments"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/company/{company_id}/revoke-sessions",
+    "name": "ceo_revoke_sessions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/overview",
+    "name": "ceo_overview"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/reports/feature-flags",
+    "name": "ceo_feature_flags"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/reports/shadow-metrics",
+    "name": "ceo_shadow_metrics"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/support/stats",
+    "name": "ceo_support_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/support/tickets",
+    "name": "ceo_list_all_tickets"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ceo/support/tickets/{ticket_id}",
+    "name": "ceo_get_ticket"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/ceo/support/tickets/{ticket_id}",
+    "name": "ceo_update_ticket"
+  },
+  {
+    "method": "POST",
+    "path": "/api/ceo/support/tickets/{ticket_id}/reply",
+    "name": "ceo_reply_to_ticket"
+  },
+  {
+    "method": "GET",
+    "path": "/api/challans",
+    "name": "get_challans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/challans",
+    "name": "create_challan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/challans/{challan_id}",
+    "name": "get_challan"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/challans/{challan_id}",
+    "name": "update_challan"
+  },
+  {
+    "method": "POST",
+    "path": "/api/challans/{challan_id}/approve",
+    "name": "approve_challan"
+  },
+  {
+    "method": "POST",
+    "path": "/api/challans/{challan_id}/convert-to-bill",
+    "name": "convert_challan_to_bill"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checking/audit",
+    "name": "get_verification_audit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/checking/pending",
+    "name": "get_pending_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checking/{module}/{entry_id}/open",
+    "name": "open_entry_for_review"
+  },
+  {
+    "method": "POST",
+    "path": "/api/checking/{module}/{entry_id}/verify",
+    "name": "verify_entry"
+  },
+  {
+    "method": "POST",
+    "path": "/api/client-errors",
+    "name": "client_error_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard",
+    "name": "dashboard_alias"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/analytics",
+    "name": "get_dashboard_analytics"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-insights/insights_registry_v1",
+    "name": "insights_registry_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-insights/insights_v1",
+    "name": "insights_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/current_status_contract_v1",
+    "name": "dashboard_current_status_contract_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/current_status_contract_v2",
+    "name": "dashboard_current_status_contract_v2"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/current_status_registry_v1",
+    "name": "dashboard_current_status_registry_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/current_status_v1",
+    "name": "dashboard_current_status_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/current_status_v2",
+    "name": "dashboard_current_status_v2"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/summary_v1",
+    "name": "dashboard_summary_v1"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/company-report/widget1_site_summary_v2",
+    "name": "widget1_site_summary_v2"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/recent-activity",
+    "name": "get_recent_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/stats",
+    "name": "get_dashboard_stats"
+  },
+  {
+    "method": "GET",
+    "path": "/api/designations",
+    "name": "get_designations"
+  },
+  {
+    "method": "POST",
+    "path": "/api/designations",
+    "name": "create_designation"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/designations/{designation_id}",
+    "name": "update_designation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/bills",
+    "name": "detailed_bills"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/catalog",
+    "name": "detailed_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/challans",
+    "name": "detailed_challans"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/fd-bg",
+    "name": "detailed_fd_bg"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/expense-categories",
+    "name": "expense_categories_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/income-sources",
+    "name": "income_source_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/items",
+    "name": "item_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/party-types",
+    "name": "party_type_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/roznamcha-categories",
+    "name": "roznamcha_categories"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/filter-options/staff",
+    "name": "staff_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/inventory-transactions",
+    "name": "detailed_inventory_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/loans",
+    "name": "detailed_loans"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/other-income",
+    "name": "detailed_other_income"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/p2-deals",
+    "name": "detailed_p2_deals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/payments",
+    "name": "detailed_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/receipts",
+    "name": "detailed_receipts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/roznamcha",
+    "name": "detailed_roznamcha"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/salary-payments",
+    "name": "detailed_salary_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/site-transfers",
+    "name": "detailed_site_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/detailed-reports/total-expense",
+    "name": "detailed_total_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/docs/api-reference",
+    "name": "get_api_reference"
+  },
+  {
+    "method": "GET",
+    "path": "/api/docs/app-guide",
+    "name": "get_app_guide"
+  },
+  {
+    "method": "GET",
+    "path": "/api/docs/wp-guide",
+    "name": "get_wp_guide"
+  },
+  {
+    "method": "GET",
+    "path": "/api/docs/wp-readonly-reference",
+    "name": "get_wp_readonly_reference"
+  },
+  {
+    "method": "GET",
+    "path": "/api/docs/wp-samples",
+    "name": "get_wp_samples"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/budget-vs-actual",
+    "name": "expense_budget"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/by-category",
+    "name": "expense_by_category"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/by-party",
+    "name": "expense_by_party"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/by-site",
+    "name": "expense_by_site"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/cash-vs-accrual",
+    "name": "expense_cash_vs_accrual"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/catalog",
+    "name": "expense_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/checking-status",
+    "name": "expense_checking"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/daily",
+    "name": "expense_daily"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/monthly-trend",
+    "name": "expense_monthly_trend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/summary",
+    "name": "expense_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expense-reports/top-expenses",
+    "name": "top_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expenses",
+    "name": "get_expenses"
+  },
+  {
+    "method": "POST",
+    "path": "/api/expenses",
+    "name": "create_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/expenses/{expense_id}",
+    "name": "get_expense"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/expenses/{expense_id}",
+    "name": "update_expense"
+  },
+  {
+    "method": "POST",
+    "path": "/api/export/report",
+    "name": "export_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd",
+    "name": "fd_alias"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/bg-charges",
+    "name": "bg_charges_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/bg-summary",
+    "name": "bg_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/catalog",
+    "name": "fd_bg_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-bg-linked",
+    "name": "fd_bg_linked"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-ledger",
+    "name": "fd_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-maturity",
+    "name": "fd_maturity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg-reports/fd-summary",
+    "name": "fd_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/bg",
+    "name": "list_bgs"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/bg",
+    "name": "create_bg"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/bg/{bg_id}",
+    "name": "get_bg"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/bg/{bg_id}/charges",
+    "name": "list_bg_charges"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/bg/{bg_id}/charges",
+    "name": "add_bg_charge"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/bg/{bg_id}/close",
+    "name": "close_bg"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/fd",
+    "name": "list_fds"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/fd",
+    "name": "create_fd"
+  },
+  {
+    "method": "GET",
+    "path": "/api/fd-bg/fd/{fd_id}",
+    "name": "get_fd"
+  },
+  {
+    "method": "POST",
+    "path": "/api/fd-bg/fd/{fd_id}/close",
+    "name": "close_fd"
+  },
+  {
+    "method": "GET",
+    "path": "/api/files/{company_id}/{filename}",
+    "name": "serve_file"
+  },
+  {
+    "method": "GET",
+    "path": "/api/govt-receipts",
+    "name": "get_govt_receipts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/govt-receipts",
+    "name": "create_govt_receipt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/govt-receipts/{receipt_id}",
+    "name": "get_govt_receipt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/health",
+    "name": "health_check"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/by-item",
+    "name": "stock_by_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/by-site",
+    "name": "stock_by_site"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/catalog",
+    "name": "inventory_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/consumption",
+    "name": "consumption_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/dead-stock",
+    "name": "dead_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/low-stock",
+    "name": "low_stock_alert"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/movement",
+    "name": "stock_movement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/rate-history",
+    "name": "rate_history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/supplier-purchase",
+    "name": "supplier_purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/transfers",
+    "name": "transfer_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory-reports/valuation",
+    "name": "stock_valuation"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/adjustment",
+    "name": "create_adjustment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/consumption",
+    "name": "create_consumption"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/dashboard",
+    "name": "inventory_dashboard"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/grn",
+    "name": "create_grn"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/items-company",
+    "name": "items_company"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/reports/movement",
+    "name": "inventory_movement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/reports/valuation",
+    "name": "inventory_valuation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/stock",
+    "name": "get_inventory_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/stock-ledger-multi",
+    "name": "get_stock_ledger_multi"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/inventory/stock/{stock_id}/reorder",
+    "name": "set_reorder_level"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/transactions",
+    "name": "get_stock_transactions"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/transfer",
+    "name": "create_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/inventory/transfer/{transfer_id}/approve",
+    "name": "approve_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inventory/transfers",
+    "name": "get_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/items",
+    "name": "get_items"
+  },
+  {
+    "method": "POST",
+    "path": "/api/items",
+    "name": "create_item"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/items/{item_id}",
+    "name": "update_item"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/items/{item_id}/status",
+    "name": "toggle_item_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/kpi/pack",
+    "name": "get_kpi_pack"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ledgers/{party_id}",
+    "name": "get_party_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/ledgers/{party_id}/export/{fmt}",
+    "name": "export_party_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/livez",
+    "name": "liveness_check"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans",
+    "name": "get_loans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans",
+    "name": "create_loan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2",
+    "name": "list_loans"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans-v2",
+    "name": "create_loan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/by-party/{party_id}",
+    "name": "get_loans_by_party"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/lenders",
+    "name": "get_lenders"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/pnl-interest",
+    "name": "pnl_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}",
+    "name": "get_loan"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/loans-v2/{loan_id}",
+    "name": "update_loan"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/audit",
+    "name": "get_audit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/disbursements",
+    "name": "get_disbursements"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans-v2/{loan_id}/disbursements",
+    "name": "add_disbursement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/payments",
+    "name": "get_payments"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans-v2/{loan_id}/payments",
+    "name": "add_payment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans-v2/{loan_id}/schedule",
+    "name": "get_schedule"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/loans-v2/{loan_id}/schedule/{schedule_id}",
+    "name": "override_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/loans/{loan_id}/interest-entries",
+    "name": "get_interest_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/loans/{loan_id}/interest-entries",
+    "name": "create_interest_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/market/item-rates",
+    "name": "get_item_rates"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/cost-centers",
+    "name": "get_cost_centers"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/cost-centers",
+    "name": "create_cost_center"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/cost-centers/{center_id}",
+    "name": "update_cost_center"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/departments",
+    "name": "get_departments"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/departments",
+    "name": "create_department"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/departments/{dept_id}",
+    "name": "update_department"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/equipment",
+    "name": "get_equipment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/equipment",
+    "name": "create_equipment"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/equipment/{equipment_id}",
+    "name": "update_equipment"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/equipment/{equipment_id}/status",
+    "name": "toggle_equipment_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/expense-categories",
+    "name": "get_expense_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/expense-categories",
+    "name": "create_expense_category"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/expense-categories/{category_id}",
+    "name": "update_expense_category"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/expense-categories/{category_id}/status",
+    "name": "toggle_expense_category_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/hsn-codes",
+    "name": "get_hsn_codes"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/hsn-codes",
+    "name": "create_hsn_code"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/item-categories",
+    "name": "get_item_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/item-categories",
+    "name": "create_item_category"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/item-categories/{category_id}",
+    "name": "update_item_category"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/item-categories/{category_id}/status",
+    "name": "toggle_item_category_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/item-supplier-mappings",
+    "name": "get_item_supplier_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/item-supplier-mappings",
+    "name": "create_item_supplier_mapping"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/item-supplier-mappings/{mapping_id}",
+    "name": "update_item_supplier_mapping"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/item-supplier-mappings/{mapping_id}/status",
+    "name": "toggle_item_supplier_mapping_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/item-unit-mappings",
+    "name": "get_item_unit_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/item-unit-mappings",
+    "name": "create_item_unit_mapping"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/masters/item-unit-mappings/{mapping_id}",
+    "name": "delete_item_unit_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/labour-categories",
+    "name": "get_labour_categories"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/labour-categories",
+    "name": "create_labour_category"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/labour-categories/{category_id}",
+    "name": "update_labour_category"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/labour-categories/{category_id}/status",
+    "name": "toggle_labour_category_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/rate-contracts",
+    "name": "get_rate_contracts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/rate-contracts",
+    "name": "create_rate_contract"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/rate-contracts/{contract_id}/status",
+    "name": "update_rate_contract_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/site-party-mappings",
+    "name": "get_site_party_mappings"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/site-party-mappings",
+    "name": "create_site_party_mapping"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/masters/site-party-mappings/{mapping_id}",
+    "name": "delete_site_party_mapping"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/expense-categories",
+    "name": "get_expense_categories_for_select"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/items",
+    "name": "smart_item_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/parties",
+    "name": "smart_party_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/rate",
+    "name": "get_smart_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/suppliers",
+    "name": "smart_supplier_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/suppliers-for-item/{item_id}",
+    "name": "get_suppliers_for_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/units-for-item/{item_id}",
+    "name": "get_units_for_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/smart/vehicles",
+    "name": "smart_vehicle_search"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/units",
+    "name": "get_units"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/units",
+    "name": "create_unit"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/masters/units/{unit_id}",
+    "name": "delete_unit"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/units/{unit_id}",
+    "name": "update_unit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/masters/vehicles",
+    "name": "get_vehicles"
+  },
+  {
+    "method": "POST",
+    "path": "/api/masters/vehicles",
+    "name": "create_vehicle"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/masters/vehicles/{vehicle_id}",
+    "name": "update_vehicle"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/masters/vehicles/{vehicle_id}/status",
+    "name": "toggle_vehicle_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/metrics",
+    "name": "metrics_dump"
+  },
+  {
+    "method": "GET",
+    "path": "/api/openapi-spec",
+    "name": "get_openapi_spec"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-expenses/summary",
+    "name": "other_expenses_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-expenses/types",
+    "name": "expense_types"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/entries",
+    "name": "list_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/other-income/entries",
+    "name": "create_entry"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/other-income/entries/{entry_id}",
+    "name": "delete_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/entries/{entry_id}",
+    "name": "get_entry"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/other-income/entries/{entry_id}",
+    "name": "update_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/all-source",
+    "name": "report_all_source"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/catalog",
+    "name": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/ledger",
+    "name": "report_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/reports/source-wise",
+    "name": "report_source_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/sources",
+    "name": "get_sources"
+  },
+  {
+    "method": "GET",
+    "path": "/api/other-income/sync-fd-interest",
+    "name": "sync_fd_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/outstanding/payables",
+    "name": "outstanding_payables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/outstanding/receivable-entries",
+    "name": "list_receivable_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/outstanding/receivable-entries",
+    "name": "create_receivable_entry"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/outstanding/receivable-entries/{entry_id}",
+    "name": "update_receivable_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/outstanding/receivables",
+    "name": "outstanding_receivables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/catalog",
+    "name": "p2_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/commission-cost",
+    "name": "commission_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/deal-summary",
+    "name": "deal_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/party-statement",
+    "name": "party_statement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/pending",
+    "name": "pending_deals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2-reports/receipts",
+    "name": "receipts_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/dashboard",
+    "name": "p2_dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/deals",
+    "name": "list_deals"
+  },
+  {
+    "method": "POST",
+    "path": "/api/p2/deals",
+    "name": "create_deal"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/deals/{deal_id}",
+    "name": "get_deal"
+  },
+  {
+    "method": "POST",
+    "path": "/api/p2/deals/{deal_id}/cancel",
+    "name": "cancel_deal"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/receipts",
+    "name": "list_receipts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/p2/receipts",
+    "name": "create_receipt"
+  },
+  {
+    "method": "GET",
+    "path": "/api/p2/supplier-summary",
+    "name": "p2_supplier_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/parties",
+    "name": "get_parties"
+  },
+  {
+    "method": "POST",
+    "path": "/api/parties",
+    "name": "create_party"
+  },
+  {
+    "method": "GET",
+    "path": "/api/parties/{party_id}",
+    "name": "get_party"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/parties/{party_id}",
+    "name": "update_party"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/parties/{party_id}/status",
+    "name": "toggle_party_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/party-types",
+    "name": "list_party_types"
+  },
+  {
+    "method": "POST",
+    "path": "/api/party-types",
+    "name": "create_party_type"
+  },
+  {
+    "method": "POST",
+    "path": "/api/party-types/compact-sort",
+    "name": "compact_sort_order"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/party-types/reorder",
+    "name": "reorder_party_types"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/party-types/{type_id}",
+    "name": "update_party_type"
+  },
+  {
+    "method": "GET",
+    "path": "/api/payment-types",
+    "name": "list_payment_types"
+  },
+  {
+    "method": "POST",
+    "path": "/api/payment-types",
+    "name": "create_payment_type"
+  },
+  {
+    "method": "POST",
+    "path": "/api/payment-types/seed",
+    "name": "seed_payment_types"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/payment-types/{type_id}",
+    "name": "update_payment_type"
+  },
+  {
+    "method": "GET",
+    "path": "/api/payments",
+    "name": "get_payments"
+  },
+  {
+    "method": "POST",
+    "path": "/api/payments",
+    "name": "create_payment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/payments/{payment_id}",
+    "name": "get_payment"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/payments/{payment_id}",
+    "name": "update_payment"
+  },
+  {
+    "method": "GET",
+    "path": "/api/permissions",
+    "name": "get_permissions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profit-settings",
+    "name": "get_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/profit-settings",
+    "name": "update_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profit-settings/reconciliation",
+    "name": "reconciliation_view"
+  },
+  {
+    "method": "GET",
+    "path": "/api/profit-settings/site-profit",
+    "name": "site_wise_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/projects",
+    "name": "get_projects"
+  },
+  {
+    "method": "POST",
+    "path": "/api/projects",
+    "name": "create_project"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/projects/{project_id}",
+    "name": "update_project"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/projects/{project_id}/status",
+    "name": "update_project_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/readyz",
+    "name": "readiness_check"
+  },
+  {
+    "method": "POST",
+    "path": "/api/report/company/v1/export",
+    "name": "create_export_job"
+  },
+  {
+    "method": "GET",
+    "path": "/api/report/company/v1/export/{job_id}",
+    "name": "get_export_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/report/company/v1/section/{section_id}",
+    "name": "company_report_section"
+  },
+  {
+    "method": "GET",
+    "path": "/api/report/company/v1/summary",
+    "name": "company_report_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/bank-book",
+    "name": "report_bank_book"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/bill-register",
+    "name": "report_bill_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/catalog",
+    "name": "get_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/challan-register",
+    "name": "report_challan_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/checking-summary",
+    "name": "report_checking_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/dues-summary",
+    "name": "report_dues_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/expense-register",
+    "name": "report_expense_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/export/excel",
+    "name": "export_report_excel"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/export/pdf",
+    "name": "export_report_pdf"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/export/{section}/{report_slug}",
+    "name": "export_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/bank-reconciliation",
+    "name": "bank_reconciliation"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/bills-analysis",
+    "name": "bills_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/budget-variance",
+    "name": "budget_variance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/cash-flow",
+    "name": "cash_flow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/expenses-analysis",
+    "name": "expenses_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/outstanding-payables",
+    "name": "outstanding_payables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/outstanding-receivables",
+    "name": "outstanding_receivables"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/payments-analysis",
+    "name": "payments_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/profitability",
+    "name": "profitability"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/receipts-analysis",
+    "name": "receipts_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/summary",
+    "name": "financial_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/financial/tax-summary",
+    "name": "tax_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/abc-analysis",
+    "name": "abc_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/consumption-analysis",
+    "name": "consumption_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/dead-stock",
+    "name": "dead_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/expiry-tracking",
+    "name": "expiry_tracking"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/grn-register",
+    "name": "grn_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/movement-summary",
+    "name": "movement_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/rate-variance",
+    "name": "rate_variance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/reorder-analysis",
+    "name": "reorder_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/site-wise-stock",
+    "name": "site_wise_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/stock-summary",
+    "name": "stock_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/supplier-wise-purchase",
+    "name": "supplier_purchase"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/inventory/transfer-register",
+    "name": "transfer_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/approval-workflow",
+    "name": "approval_workflow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/audit-trail",
+    "name": "audit_trail"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/challan-register",
+    "name": "challan_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/checking-status",
+    "name": "checking_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/compliance-checklist",
+    "name": "compliance_checklist"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/data-quality",
+    "name": "data_quality"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/document-aging",
+    "name": "document_aging"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/exception-report",
+    "name": "exception_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/kpi-dashboard",
+    "name": "kpi_dashboard"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/mismatch-report",
+    "name": "mismatch_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/summary-dashboard",
+    "name": "operations_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/operations/user-activity",
+    "name": "user_activity"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/compliance-status",
+    "name": "compliance_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/credit-analysis",
+    "name": "credit_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/inactive-parties",
+    "name": "inactive_parties"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/labour-contractor-analysis",
+    "name": "labour_contractor_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/ledger/{party_id}",
+    "name": "party_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/new-parties",
+    "name": "new_parties"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/outstanding-summary",
+    "name": "outstanding_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/payment-history",
+    "name": "payment_history"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/rate-comparison",
+    "name": "rate_comparison"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/subcontractor-analysis",
+    "name": "subcontractor_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/supplier-analysis",
+    "name": "supplier_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/parties/transaction-summary",
+    "name": "transaction_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/party-outstanding",
+    "name": "report_party_outstanding"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/payment-register",
+    "name": "report_payment_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/cost-analysis",
+    "name": "project_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/daily-progress",
+    "name": "daily_progress"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/equipment-utilization",
+    "name": "equipment_utilization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/labour-analysis",
+    "name": "labour_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/material-consumption-vs-budget",
+    "name": "material_vs_budget"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/monthly-review",
+    "name": "monthly_review"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/overview",
+    "name": "project_overview"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/progress-tracking",
+    "name": "progress_tracking"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/resource-utilization",
+    "name": "resource_utilization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/site-performance",
+    "name": "site_performance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/subcontractor-performance",
+    "name": "subcontractor_performance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/projects/weekly-summary",
+    "name": "weekly_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/reports/site-profit",
+    "name": "report_site_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/catalog",
+    "name": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/pending-expenses",
+    "name": "pending_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/site-expenses",
+    "name": "site_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/staff-expenses",
+    "name": "staff_expenses"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/transfers-summary",
+    "name": "transfers_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha-reports/wallet-balances",
+    "name": "wallet_balances"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/adjustment",
+    "name": "create_adjustment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/expense",
+    "name": "create_expense_debit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/expense-categories",
+    "name": "get_expense_categories"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/expenses",
+    "name": "list_expenses"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/expenses/{expense_id}/check",
+    "name": "check_expense"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/ledger/{wallet_id}",
+    "name": "get_ledger"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/transfer",
+    "name": "create_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/wallets",
+    "name": "list_wallets"
+  },
+  {
+    "method": "POST",
+    "path": "/api/roznamcha/wallets",
+    "name": "create_wallet"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roznamcha/wallets/{wallet_id}",
+    "name": "get_wallet"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/roznamcha/wallets/{wallet_id}",
+    "name": "update_wallet"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/roznamcha/wallets/{wallet_id}/toggle",
+    "name": "toggle_wallet"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary",
+    "name": "salary_alias"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/catalog",
+    "name": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/month-wise",
+    "name": "ctc_month_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/period-wise",
+    "name": "ctc_period_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ctc-reports/site-wise",
+    "name": "ctc_site_wise"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/dropdown/months",
+    "name": "months_dropdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/dropdown/staff",
+    "name": "staff_dropdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/export/salary-register",
+    "name": "export_salary_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/home-kpis",
+    "name": "salary_home_kpis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/ledger/{staff_id}",
+    "name": "staff_salary_ledger"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/payments",
+    "name": "list_payments"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/payments",
+    "name": "create_salary_payment"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/payroll/run",
+    "name": "run_payroll"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/pending-slips-by-party/{party_id}",
+    "name": "get_pending_slips_by_party"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/catalog",
+    "name": "reports_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/components-breakdown",
+    "name": "report_components_breakdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/designation-summary",
+    "name": "report_designation_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/payment-status",
+    "name": "report_payment_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/salary-register",
+    "name": "report_salary_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/site-cost-summary",
+    "name": "report_site_cost_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/staff-ledger-summary",
+    "name": "report_staff_ledger_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/reports/total-report",
+    "name": "report_total"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/slips",
+    "name": "list_slips"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/slips/{slip_id}",
+    "name": "get_slip"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/salary-v2/slips/{slip_id}",
+    "name": "update_slip"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/slips/{slip_id}/lock",
+    "name": "lock_slip"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/slips/{slip_id}/unlock",
+    "name": "unlock_slip"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/staff",
+    "name": "list_staff"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/staff",
+    "name": "create_staff"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/salary-v2/staff/{staff_id}",
+    "name": "delete_staff"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/staff/{staff_id}",
+    "name": "get_staff"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/salary-v2/staff/{staff_id}",
+    "name": "update_staff"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary-v2/templates",
+    "name": "list_templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary-v2/templates",
+    "name": "create_template"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/salary-v2/templates/{template_id}",
+    "name": "delete_template"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/salary-v2/templates/{template_id}",
+    "name": "update_template"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary/entries",
+    "name": "list_salary_entries"
+  },
+  {
+    "method": "POST",
+    "path": "/api/salary/entries",
+    "name": "create_salary_entry"
+  },
+  {
+    "method": "GET",
+    "path": "/api/salary/site-resolution/{staff_party_id}",
+    "name": "get_salary_site_resolution"
+  },
+  {
+    "method": "GET",
+    "path": "/api/saved-filters",
+    "name": "list_saved_filters"
+  },
+  {
+    "method": "POST",
+    "path": "/api/saved-filters",
+    "name": "create_saved_filter"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/saved-filters/{filter_id}",
+    "name": "delete_saved_filter"
+  },
+  {
+    "method": "GET",
+    "path": "/api/seed/golden-v1/report",
+    "name": "get_golden_report"
+  },
+  {
+    "method": "POST",
+    "path": "/api/seed/golden-v1/rollback",
+    "name": "rollback_golden_dataset"
+  },
+  {
+    "method": "POST",
+    "path": "/api/seed/golden-v1/run",
+    "name": "run_golden_dataset"
+  },
+  {
+    "method": "GET",
+    "path": "/api/service-info",
+    "name": "service_info"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/catalog",
+    "name": "simple_report_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/cashflow",
+    "name": "d5_cashflow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/concurrent-parties",
+    "name": "concurrent_parties"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/concurrent-suppliers",
+    "name": "concurrent_suppliers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/detailed-analysis",
+    "name": "company_detailed_analysis"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/gross-profit",
+    "name": "d2_gross_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/money-summary",
+    "name": "d1_company_money_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/net-profit",
+    "name": "d3_net_profit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/partb-drilldown",
+    "name": "partb_drilldown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/party-individual-aggregate",
+    "name": "party_individual_aggregate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/supplier-aggregate",
+    "name": "supplier_aggregate_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/total-party-dues",
+    "name": "total_party_dues"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/company/where-money-went",
+    "name": "d4_where_money_went"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/kpi-drilldown",
+    "name": "kpi_drilldown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/by-bank",
+    "name": "e2_by_bank"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/by-party-type",
+    "name": "e3_by_party_type"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/due-vs-paid",
+    "name": "e4_due_vs_paid"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/recent",
+    "name": "e5_recent_payments"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/payments/summary",
+    "name": "e1_payment_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/labour-subcontract",
+    "name": "c4_labour_subcontract"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/lender-interest",
+    "name": "c5_lender_interest"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/party-summary",
+    "name": "c1_party_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/staff-advance",
+    "name": "c3_staff_advance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/people/transactions",
+    "name": "c2_party_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/cost-split",
+    "name": "b2_site_cost_split"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/due-snapshot",
+    "name": "b4_site_due_snapshot"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/material-summary",
+    "name": "b3_site_material_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/money-snapshot",
+    "name": "b1_site_money_snapshot"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/sites/unchecked-control",
+    "name": "b5_site_unchecked_control"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/due-summary",
+    "name": "a1_supplier_due_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/item-spend",
+    "name": "a3_supplier_item_spend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/rate-compare",
+    "name": "a4_supplier_rate_compare"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/transactions",
+    "name": "a2_supplier_transactions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/simple-reports/suppliers/unchecked",
+    "name": "a5_supplier_unchecked"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/1-summary",
+    "name": "kpi_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/2-site-volume",
+    "name": "kpi_site_volume"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/3-item-register",
+    "name": "kpi_item_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/4-income",
+    "name": "kpi_income"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/5-cost",
+    "name": "kpi_cost"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/6-valuation-impact",
+    "name": "kpi_valuation_impact"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/7-ageing",
+    "name": "kpi_ageing"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/8-stock-utilization",
+    "name": "kpi_stock_utilization"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/catalog",
+    "name": "kpi_catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-kpi/filter-options",
+    "name": "filter_options"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/by-destination",
+    "name": "by_destination"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/by-item",
+    "name": "by_item"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/by-source",
+    "name": "by_source"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/catalog",
+    "name": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/delayed-receipts",
+    "name": "delayed_receipts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/exceptions",
+    "name": "transfer_exceptions"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/in-transit",
+    "name": "in_transit"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/register",
+    "name": "transfer_register"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/summary",
+    "name": "transfer_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/value-impact",
+    "name": "value_impact"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfer-reports/warehouse-movement",
+    "name": "warehouse_movement"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers",
+    "name": "list_transfers"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers",
+    "name": "create_site_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/cost-from-transfers",
+    "name": "cost_from_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/income-from-transfers",
+    "name": "income_from_transfers"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/transfer-summary",
+    "name": "transfer_accounting_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/accounting/valuation-report",
+    "name": "transfer_valuation_report"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/available-stock/{site_id}",
+    "name": "get_site_available_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/latest-purchase-rate/{item_id}",
+    "name": "get_latest_purchase_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/site-transfers/{transfer_id}",
+    "name": "get_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/approve",
+    "name": "approve_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/close",
+    "name": "close_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/dispatch",
+    "name": "dispatch_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/quick-complete",
+    "name": "quick_complete_transfer"
+  },
+  {
+    "method": "POST",
+    "path": "/api/site-transfers/{transfer_id}/receive",
+    "name": "receive_transfer"
+  },
+  {
+    "method": "GET",
+    "path": "/api/sites",
+    "name": "get_sites"
+  },
+  {
+    "method": "POST",
+    "path": "/api/sites",
+    "name": "create_site"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sites/{site_id}",
+    "name": "update_site"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/sites/{site_id}/lifecycle",
+    "name": "change_site_status"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sites/{site_id}/status",
+    "name": "toggle_site_status"
+  },
+  {
+    "method": "GET",
+    "path": "/api/staff-advances",
+    "name": "get_staff_advances"
+  },
+  {
+    "method": "POST",
+    "path": "/api/staff-advances",
+    "name": "create_staff_advance"
+  },
+  {
+    "method": "POST",
+    "path": "/api/staff-advances/{advance_id}/settle",
+    "name": "settle_advance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/staff/salary-site/{party_id}",
+    "name": "get_staff_salary_site"
+  },
+  {
+    "method": "GET",
+    "path": "/api/stock-count/sessions",
+    "name": "list_stock_counts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/stock-count/sessions",
+    "name": "create_stock_count"
+  },
+  {
+    "method": "GET",
+    "path": "/api/stock-count/sessions/{session_id}",
+    "name": "get_stock_count"
+  },
+  {
+    "method": "POST",
+    "path": "/api/stock-count/sessions/{session_id}/approve",
+    "name": "approve_stock_count"
+  },
+  {
+    "method": "GET",
+    "path": "/api/stock-count/site-stock/{site_id}",
+    "name": "get_site_stock_for_count"
+  },
+  {
+    "method": "GET",
+    "path": "/api/support/tickets",
+    "name": "list_my_tickets"
+  },
+  {
+    "method": "POST",
+    "path": "/api/support/tickets",
+    "name": "create_ticket"
+  },
+  {
+    "method": "GET",
+    "path": "/api/support/tickets/{ticket_id}",
+    "name": "get_my_ticket"
+  },
+  {
+    "method": "POST",
+    "path": "/api/support/tickets/{ticket_id}/reply",
+    "name": "reply_to_ticket"
+  },
+  {
+    "method": "POST",
+    "path": "/api/upload",
+    "name": "upload_file"
+  },
+  {
+    "method": "GET",
+    "path": "/api/user/widget-settings",
+    "name": "get_widget_settings"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/user/widget-settings",
+    "name": "update_widget_settings"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users",
+    "name": "get_users"
+  },
+  {
+    "method": "POST",
+    "path": "/api/users/approve",
+    "name": "approve_user"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/pending",
+    "name": "get_pending_users"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/users/{user_id}",
+    "name": "update_user"
+  },
+  {
+    "method": "POST",
+    "path": "/api/users/{user_id}/reject",
+    "name": "reject_user"
+  },
+  {
+    "method": "GET",
+    "path": "/api/web6p/burst",
+    "name": "web6p_burst"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/approvals",
+    "name": "list_approvals"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}",
+    "name": "check_stage_material"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/helpers/latest-rate",
+    "name": "helper_latest_rate"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/helpers/site-achieved-suggestion",
+    "name": "site_achieved_suggestion"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/materials/manual-executed",
+    "name": "manual_executed_entry"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/materials/recalc-executed",
+    "name": "recalc_executed_from_inventory"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/site-config",
+    "name": "get_site_config"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/work-programme/site-config",
+    "name": "save_site_config"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/site-stages-dropdown/{site_id}",
+    "name": "site_stages_dropdown"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/alerts",
+    "name": "get_alerts"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/apply-template/{template_id}",
+    "name": "apply_template"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/auto-progress",
+    "name": "auto_progress"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/cascade-check",
+    "name": "cascade_check"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/inventory-match",
+    "name": "inventory_match"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/progress-snapshot",
+    "name": "progress_snapshot"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/sites/{site_id}/run-alerts",
+    "name": "run_alerts"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/schedule-summary",
+    "name": "schedule_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/stages",
+    "name": "list_stages_by_path"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/sites/{site_id}/timeline-grid",
+    "name": "get_timeline_grid"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/stage-materials/quick-add",
+    "name": "quick_add_stage_material"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages",
+    "name": "list_stages"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/stages",
+    "name": "create_stage"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/work-programme/stages/{stage_id}",
+    "name": "delete_stage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}",
+    "name": "get_stage"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/work-programme/stages/{stage_id}",
+    "name": "update_stage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}/achieved-monthly",
+    "name": "get_achieved_monthly"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/work-programme/stages/{stage_id}/achieved-monthly",
+    "name": "save_achieved_monthly"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}/materials",
+    "name": "list_stage_materials"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/stages/{stage_id}/materials",
+    "name": "add_stage_material"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/work-programme/stages/{stage_id}/materials/{material_id}",
+    "name": "delete_stage_material"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/work-programme/stages/{stage_id}/materials/{material_id}",
+    "name": "update_stage_material"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/stages/{stage_id}/plan-monthly",
+    "name": "get_plan_monthly"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/work-programme/stages/{stage_id}/plan-monthly",
+    "name": "save_plan_monthly"
+  },
+  {
+    "method": "GET",
+    "path": "/api/work-programme/templates",
+    "name": "list_templates"
+  },
+  {
+    "method": "POST",
+    "path": "/api/work-programme/templates",
+    "name": "create_template"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/M1-target-vs-executed",
+    "name": "m1_target_vs_executed"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/M2-material-by-stage",
+    "name": "m2_material_by_stage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/M3-monthly-trend",
+    "name": "m3_monthly_trend"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/R1-stage-stock-summary",
+    "name": "r1_stage_stock_summary"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/R2-stage-material-inflow",
+    "name": "r2_stage_material_inflow"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/R3-stage-consumption-vs-target",
+    "name": "r3_stage_consumption_vs_target"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S1-stock-vs-planned",
+    "name": "s1_stock_vs_planned"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S2-upcoming-need",
+    "name": "s2_upcoming_need"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S3-availability-risk",
+    "name": "s3_availability_risk"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S4-movement-variance",
+    "name": "s4_movement_variance"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/S5-excess-stock",
+    "name": "s5_excess_stock"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/T1-planned-vs-achieved",
+    "name": "t1_planned_vs_achieved"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/T2-slippage",
+    "name": "t2_slippage"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/catalog",
+    "name": "catalog"
+  },
+  {
+    "method": "GET",
+    "path": "/api/wp-reports/real-stock-status",
+    "name": "real_stock_status"
+  },
+  {
+    "method": "POST",
+    "path": "/api/{module}/{entity_id}/attachments",
+    "name": "add_attachment"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/{module}/{entity_id}/attachments/{filename}",
+    "name": "remove_attachment"
+  },
+  {
+    "method": "GET",
+    "path": "/docs",
+    "name": "swagger_ui_html"
+  },
+  {
+    "method": "GET",
+    "path": "/docs/oauth2-redirect",
+    "name": "swagger_ui_redirect"
+  },
+  {
+    "method": "GET",
+    "path": "/openapi.json",
+    "name": "openapi"
+  },
+  {
+    "method": "GET",
+    "path": "/redoc",
+    "name": "redoc_html"
+  }
+]

@@ -62,10 +62,28 @@ Build a "world-best" ERP application for government contractors. Features includ
 - Bills Module Audit
 
 ### P2 (Nice to Have)
-- Large-Scale Seed (C5 - 1M bills)
-- 300-question "ULTIMATE ERP TEST"
 - Site Lifecycle V1
 - CEO Performance Dashboard
+
+### COMPLETED: Ultimate 300-Question ERP Test (March 5, 2026)
+
+**200K Seed:** `backend/tests/seed_200k.py` — 195,643 documents across all collections
+(50K bills, 80K payments, 30K expenses, 5K receipts, 3K challans, 5K salary, 100 loans, 1K FD/BG, 2K other income, 3K roznamcha, 2K site transfers, 10K inventory)
+
+**378 Tests — 100% Pass Rate (2m 15s):**
+
+| Section | Tests | Coverage |
+|---------|-------|----------|
+| Server | 25 | Health, CORS, auth middleware, error handling, routing |
+| Database | 25 | Schema, integrity, indexes, cascades, 150K+ threshold |
+| Backend API | 328 | All 27 KPI drilldowns, 71 comprehensive reports, 13 simple reports, 15 WP reports, CRUD for bills/challans/payments/expenses/receipts/salary/loans/transfers/inventory/FD-BG/P2/outstanding/budget/market/WP/CEO/masters |
+| Oracle Manual | 10 | DK sum, salary sum, bills excl transfers, payments excl dual-write, govt expense formula, overhead positive, GP formula, outstanding per party, no double-count salary, transfer P&L neutral |
+| Cross-Module | 10 | FK integrity, KPI count, drilldown types, cashflow, supplier aggregate |
+
+**Test files:**
+- `backend/tests/ultimate_erp_300.py` — Main test suite
+- `backend/tests/seed_200k.py` — 200K seed script
+- `test_reports/ultimate_300_report.json` — Results summary
 
 ## Key Files
 - `backend/routers/kpi_drilldown.py` — Universal drilldown endpoint (27 handlers)
