@@ -98,7 +98,7 @@ const WP_ReportsPage = () => {
         testId="wp-report-filter-panel"
       />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 }}>
-          {catalog.sections.map((sec, si) => {
+          {(catalog?.sections || []).map((sec, si) => {
             const pal = PALETTE[si % PALETTE.length];
             return (
               <FloatCard key={sec.id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>

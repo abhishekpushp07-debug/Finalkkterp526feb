@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://audit-payments.preview.emergentagent.com
-SWAGGER: https://audit-payments.preview.emergentagent.com/docs
-OPENAPI: https://audit-payments.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://masters-integrity.preview.emergentagent.com
+SWAGGER: https://masters-integrity.preview.emergentagent.com/docs
+OPENAPI: https://masters-integrity.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210
