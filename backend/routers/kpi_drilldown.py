@@ -65,8 +65,11 @@ async def kpi_drilldown(
 ):
     cid = user["company_id"]
 
-    df = _parse_date(date_from) or datetime(2000, 1, 1)
-    dt = _parse_date(date_to) or datetime(2099, 12, 31)
+    # Dates stored as strings ("YYYY-MM-DD") in DB, so pass string filters
+    df_dt = _parse_date(date_from)
+    dt_dt = _parse_date(date_to)
+    df = df_dt.strftime("%Y-%m-%d") if df_dt else "2000-01-01"
+    dt = dt_dt.strftime("%Y-%m-%d") if dt_dt else "2099-12-31"
     s_filter = [s.strip() for s in site_ids.split(",")] if site_ids else None
 
     sites = await _active_sites(cid)
@@ -78,7 +81,7 @@ async def kpi_drilldown(
         return {"error": f"Unknown drilldown type: {type}"}
 
     result = await handler(cid, df, dt, s_filter, site_map, site_list, party_type, source_key)
-    result["period"] = {"from": df.strftime("%Y-%m-%d"), "to": dt.strftime("%Y-%m-%d")}
+    result["period"] = {"from": df, "to": dt}
     result["filters"] = {"sites": site_list}
     return result
 

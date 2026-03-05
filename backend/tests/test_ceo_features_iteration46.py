@@ -7,7 +7,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://financial-deepdive.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://personality-kpis.preview.emergentagent.com')
 
 # CEO credentials
 CEO_PHONE = "9971803250"
