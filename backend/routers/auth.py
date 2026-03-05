@@ -4,13 +4,45 @@ from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
 from collections import defaultdict
-import uuid, random, time, logging
+import uuid, random, time, logging, re
 logger = logging.getLogger("erp")
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
 
 router = APIRouter(prefix="/api", tags=["Auth"])
+
+
+# ── Company Code Helpers (6-char: 2 letters + 4 digits) ──
+
+def _normalize_prefix(company_name):
+    """Extract first 2 letters from company name, uppercase. Pad with X if needed."""
+    letters = re.findall(r"[A-Za-z]", company_name or "")
+    if len(letters) >= 2:
+        return (letters[0] + letters[1]).upper()
+    if len(letters) == 1:
+        return (letters[0] + "X").upper()
+    return "XX"
+
+
+def _build_company_code(company_name, digits_4):
+    """Build 6-char code: 2-letter prefix + 4 digits. Returns '' if invalid."""
+    prefix = _normalize_prefix(company_name)
+    d = re.sub(r"\D", "", digits_4 or "")
+    if len(d) > 4:
+        d = d[-4:]
+    d = d.zfill(4)
+    if len(d) != 4:
+        return ""
+    return f"{prefix}{d}"
+
+
+def _validate_company_code(code):
+    """Validate 6-char company code (AA0000). Returns normalized code or ''."""
+    raw = (code or "").strip().upper().replace(" ", "")
+    if re.fullmatch(r"[A-Z]{2}\d{4}", raw):
+        return raw
+    return ""
 
 # ── Rate Limiter (in-memory, per-IP) ──
 _rate_limit_store = defaultdict(list)  # ip -> [timestamps]
@@ -38,15 +70,15 @@ class CompanySignupRequest(BaseModel):
     company_name: str
     phone: str
     owner_name: str
-    company_code: str  # Admin chooses their own 4-digit code
+    owner_digits_4: str  # Owner chooses 4 digits, system prefixes 2 letters from company name
 
 class EmployeeSignupRequest(BaseModel):
-    company_code: str
+    company_code: str  # 6-char like KK5524
     phone: str
     name: str
 
 class LoginRequest(BaseModel):
-    company_code: str
+    company_code: str  # 6-char like KK5524 (or CEO special code)
     phone: str
 
 class ApproveUserRequest(BaseModel):
@@ -64,13 +96,13 @@ class DesignationRequest(BaseModel):
 
 @router.post("/auth/signup/company")
 async def signup_company(request: CompanySignupRequest):
-    # Validate company_code format: exactly 4 digits
-    code = request.company_code.strip()
-    if not code.isdigit() or len(code) != 4:
-        raise HTTPException(status_code=400, detail="Company code must be exactly 4 digits (0000-9999)")
+    # Build 6-char company code: 2 letters from name + 4 digits from owner
+    code = _build_company_code(request.company_name, request.owner_digits_4)
+    if not code or not _validate_company_code(code):
+        raise HTTPException(status_code=400, detail="Invalid company name or 4-digit code. Code format: 2 letters + 4 digits (e.g. KK5524)")
     # Check uniqueness
     if await db.companies.find_one({"code": code}):
-        raise HTTPException(status_code=400, detail=f"Company code {code} is already taken. Please choose another.")
+        raise HTTPException(status_code=400, detail=f"Company code {code} is already taken. Please choose different digits.")
     existing = await db.users.find_one({"phone": request.phone})
     if existing:
         raise HTTPException(status_code=400, detail="Phone number already registered")
@@ -116,7 +148,10 @@ async def signup_company(request: CompanySignupRequest):
 
 @router.post("/auth/signup/employee")
 async def signup_employee(request: EmployeeSignupRequest):
-    company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
+    normalized = _validate_company_code(request.company_code)
+    if not normalized:
+        raise HTTPException(status_code=400, detail="Invalid company code. Must be 6 characters like KK5524")
+    company = await db.companies.find_one({"code": normalized}, {"_id": 0})
     if not company:
         raise HTTPException(status_code=404, detail="Invalid company code")
     existing = await db.users.find_one({"company_id": company["id"], "phone": request.phone})
@@ -162,8 +197,11 @@ async def login(request: LoginRequest, req: Request):
     client_ip = req.client.host if req.client else "unknown"
     _check_rate_limit(client_ip)
 
+    # Normalize company code (6-char: AA0000). CEO fast-lane uses raw code above.
+    login_code = _validate_company_code(request.company_code) or request.company_code.strip()
+
     try:
-        company = await db.companies.find_one({"code": request.company_code}, {"_id": 0})
+        company = await db.companies.find_one({"code": login_code}, {"_id": 0})
     except Exception as e:
         logger.error(f"DB error on login (companies): {type(e).__name__}: {e}")
         raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")

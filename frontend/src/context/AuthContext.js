@@ -47,12 +47,12 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [token]);
 
-  const signupCompany = async (companyName, phone, ownerName, companyCode) => {
+  const signupCompany = async (companyName, phone, ownerName, ownerDigits4) => {
     const response = await axios.post(`${API}/auth/signup/company`, {
       company_name: companyName,
       phone,
       owner_name: ownerName,
-      company_code: companyCode,
+      owner_digits_4: ownerDigits4,
     });
     const { token: newToken, user: userData } = response.data;
     localStorage.setItem('token', newToken);

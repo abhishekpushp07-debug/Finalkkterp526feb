@@ -136,17 +136,19 @@ const LoginPage = () => {
               }} />
               <Input
                 type="text"
-                placeholder="Enter code"
+                placeholder="e.g. KK5524"
                 value={formData.companyCode}
-                onChange={e => setFormData({ ...formData, companyCode: e.target.value })}
+                onChange={e => setFormData({ ...formData, companyCode: e.target.value.toUpperCase().slice(0, 6) })}
                 onFocus={() => setFocusedField('code')}
                 onBlur={() => setFocusedField(null)}
                 data-testid="login-company-code"
+                maxLength={6}
                 style={{
                   width: '100%', height: 52, paddingLeft: 46, fontSize: 16, fontWeight: 700, letterSpacing: '0.15em',
                   background: focusedField === 'code' ? '#fff' : '#f8fafc',
                   border: focusedField === 'code' ? '2px solid #0d9488' : '2px solid #e2e8f0',
                   borderRadius: 14, color: '#0f172a', outline: 'none', transition: 'all 0.2s',
+                  textTransform: 'uppercase',
                 }}
               />
             </div>
@@ -266,6 +268,28 @@ const LoginPage = () => {
       background: 'linear-gradient(150deg,#f0fdfa 0%,#fdf4ff 35%,#fff7ed 65%,#f0fdf9 100%)',
       position: 'relative', overflow: 'hidden',
     }}>
+
+      {/* ═══ GOLDEN SHINING SCROLLERS — BOTH SIDES ═══ */}
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, zIndex: 10, pointerEvents: 'none',
+        background: 'linear-gradient(180deg, transparent 0%, #d4a574 15%, #f5d4a1 30%, #ffecd2 50%, #f5d4a1 70%, #d4a574 85%, transparent 100%)',
+        boxShadow: '2px 0 20px rgba(212,165,116,0.5), 4px 0 40px rgba(245,212,161,0.3)',
+        animation: 'goldenPulse 3s ease-in-out infinite',
+      }}>
+        <div style={{ position: 'absolute', inset: 0,
+          background: 'linear-gradient(180deg, transparent, rgba(255,255,255,0.6) 30%, rgba(255,236,210,0.8) 50%, rgba(255,255,255,0.6) 70%, transparent)',
+          animation: 'goldenShimmer 2s ease-in-out infinite',
+        }}/>
+      </div>
+      <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 6, zIndex: 10, pointerEvents: 'none',
+        background: 'linear-gradient(180deg, transparent 0%, #d4a574 15%, #f5d4a1 30%, #ffecd2 50%, #f5d4a1 70%, #d4a574 85%, transparent 100%)',
+        boxShadow: '-2px 0 20px rgba(212,165,116,0.5), -4px 0 40px rgba(245,212,161,0.3)',
+        animation: 'goldenPulse 3s ease-in-out infinite 0.5s',
+      }}>
+        <div style={{ position: 'absolute', inset: 0,
+          background: 'linear-gradient(180deg, transparent, rgba(255,255,255,0.6) 30%, rgba(255,236,210,0.8) 50%, rgba(255,255,255,0.6) 70%, transparent)',
+          animation: 'goldenShimmer 2s ease-in-out infinite 1s',
+        }}/>
+      </div>
 
       {/* Jali Pattern */}
       <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style={{ position: 'absolute', inset: 0, opacity: 0.045 }}>
@@ -404,14 +428,14 @@ const LoginPage = () => {
               <div style={{ position: 'relative' }}>
                 <Building2 style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)',
                   width: 15, height: 15, color: focusedField === 'code' ? '#0d9488' : '#cbd5e1', transition: 'color 0.2s' }}/>
-                <Input type="text" placeholder="4-digit code"
+                <Input type="text" placeholder="e.g. KK5524"
                   value={formData.companyCode}
-                  onChange={e => setFormData({ ...formData, companyCode: e.target.value })}
+                  onChange={e => setFormData({ ...formData, companyCode: e.target.value.toUpperCase().slice(0, 6) })}
                   onFocus={() => setFocusedField('code')} onBlur={() => setFocusedField(null)}
-                  required maxLength={4} data-testid="login-company-code"
+                  required maxLength={6} data-testid="login-company-code"
                   style={{
                     width: '100%', height: 44, paddingLeft: 38, fontSize: 17, fontWeight: 700, letterSpacing: '0.25em',
-                    background: '#fff',
+                    background: '#fff', textTransform: 'uppercase',
                     border: focusedField === 'code' ? '1.5px solid #0d9488' : '1.5px solid #e2e8f0',
                     borderRadius: 11, color: '#0f172a', outline: 'none',
                     boxShadow: focusedField === 'code' ? '0 0 0 3px rgba(13,148,136,0.1)' : 'none',
@@ -530,6 +554,8 @@ const LoginPage = () => {
 
       <style>{`
         @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        @keyframes goldenPulse { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
+        @keyframes goldenShimmer { 0% { transform: translateY(100%); } 100% { transform: translateY(-100%); } }
         input::placeholder { color: #cbd5e1 !important; }
       `}</style>
     </div>

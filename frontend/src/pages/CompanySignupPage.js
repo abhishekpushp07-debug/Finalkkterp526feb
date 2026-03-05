@@ -14,8 +14,12 @@ const CompanySignupPage = () => {
   const [companyCode, setCompanyCode] = useState('');
   const [copied, setCopied] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
-  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '', companyCode: '' });
+  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '', ownerDigits4: '' });
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
+
+  // Live preview: 2 letters from company name + 4 digits
+  const prefix = (formData.companyName || '').replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase().padEnd(2, 'X');
+  const previewCode = formData.ownerDigits4.length > 0 ? `${prefix}${formData.ownerDigits4.padEnd(4, '_')}` : '';
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 900);
@@ -28,12 +32,12 @@ const CompanySignupPage = () => {
     if (!formData.companyName || !formData.ownerName || !formData.phone) {
       toast.error('Please fill all fields'); return;
     }
-    if (!formData.companyCode || formData.companyCode.length !== 4 || !/^\d{4}$/.test(formData.companyCode)) {
-      toast.error('Company code must be exactly 4 digits'); return;
+    if (!formData.ownerDigits4 || formData.ownerDigits4.length !== 4 || !/^\d{4}$/.test(formData.ownerDigits4)) {
+      toast.error('Please choose exactly 4 digits (0000-9999)'); return;
     }
     setLoading(true);
     try {
-      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName, formData.companyCode);
+      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName, formData.ownerDigits4);
       setCompanyCode(result.company_code);
       setSuccess(true);
       toast.success('Company created successfully!');
@@ -168,13 +172,13 @@ const CompanySignupPage = () => {
               </div>
             </div>
           ))}
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: '#92400e', display: 'block', marginBottom: 6 }}>Choose 4-Digit Code</label>
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 11, fontWeight: 700, color: '#92400e', display: 'block', marginBottom: 6 }}>Choose 4 Digits</label>
             <div style={{ position: 'relative' }}>
               <Hash style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)',
                 width: 18, height: 18, color: focusedField === 'code' ? '#f59e0b' : '#d4a574', transition: 'color 0.2s' }} />
-              <Input type="text" placeholder="e.g. 1234" value={formData.companyCode}
-                onChange={e => setFormData({ ...formData, companyCode: e.target.value.replace(/\D/g, '').slice(0, 4) })}
+              <Input type="text" placeholder="e.g. 5524" value={formData.ownerDigits4}
+                onChange={e => setFormData({ ...formData, ownerDigits4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                 onFocus={() => setFocusedField('code')} onBlur={() => setFocusedField(null)} maxLength={4}
                 style={{
                   width: '100%', height: 52, paddingLeft: 46, fontSize: 22, fontWeight: 800, letterSpacing: '0.3em', textAlign: 'center',
@@ -183,7 +187,13 @@ const CompanySignupPage = () => {
                   borderRadius: 14, color: '#78350f', outline: 'none', transition: 'all 0.2s',
                 }} />
             </div>
-            <p style={{ fontSize: 10, color: '#a3a3a3', marginTop: 6, textAlign: 'center' }}>Your team will use this code to join</p>
+            {previewCode && (
+              <div data-testid="code-preview" style={{ textAlign: 'center', marginTop: 10, padding: '8px 16px', borderRadius: 10,
+                background: 'linear-gradient(135deg, #fffbeb, #fef3c7)', border: '1px solid #fde68a' }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: '#92400e', letterSpacing: '0.1em' }}>YOUR CODE: </span>
+                <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '0.2em', color: '#d97706' }}>{previewCode}</span>
+              </div>
+            )}
           </div>
           <button type="button" onClick={handleSubmit} disabled={loading}
             style={{
@@ -214,10 +224,10 @@ const CompanySignupPage = () => {
   // ══════════════════════════════════════════════════════════════════════════
   const BG = 'linear-gradient(150deg,#f0fdfa 0%,#fdf4ff 35%,#fff7ed 65%,#f0fdf9 100%)';
   const fields = [
-    { id: 'companyName', icon: Building2, label: 'Company Name', placeholder: "e.g. Sharma Constructions", type: 'text', key: 'companyName', color: '#0d9488' },
+    { id: 'companyName', icon: Building2, label: 'Company Name', placeholder: "e.g. KKT Constructions", type: 'text', key: 'companyName', color: '#0d9488' },
     { id: 'ownerName', icon: User, label: 'Owner Name', placeholder: "Your full name", type: 'text', key: 'ownerName', color: '#7c3aed' },
     { id: 'phone', icon: Phone, label: 'Phone Number', placeholder: "Your phone number", type: 'tel', key: 'phone', color: '#ec4899' },
-    { id: 'code', icon: Hash, label: 'Choose 4-Digit Code', placeholder: "e.g. 1234", type: 'text', key: 'companyCode', color: '#f97316', maxLen: 4, hint: 'This code your team will use to join' },
+    { id: 'code', icon: Hash, label: 'Choose 4 Digits', placeholder: "e.g. 5524", type: 'text', key: 'ownerDigits4', color: '#f97316', maxLen: 4, isCode: true },
   ];
 
   return (
@@ -298,7 +308,7 @@ const CompanySignupPage = () => {
           <div style={{ background: 'rgba(255,255,255,0.75)', borderRadius: 22, padding: '28px 24px',
             border: '1.5px solid rgba(13,148,136,0.12)', backdropFilter: 'blur(20px)',
             boxShadow: '0 4px 6px rgba(0,0,0,0.03),0 20px 48px rgba(13,148,136,0.08)' }}>
-            {fields.map(({ id, icon: Icon, label, placeholder, type, key, color, maxLen, hint }) => (
+            {fields.map(({ id, icon: Icon, label, placeholder, type, key, color, maxLen, isCode }) => (
               <div key={id} style={{ marginBottom: 16 }}>
                 <Label style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', display: 'block', marginBottom: 7, color: `${color}99` }}>{label}</Label>
                 <div style={{ position: 'relative' }}>
@@ -307,14 +317,21 @@ const CompanySignupPage = () => {
                     onChange={e => setFormData({ ...formData, [key]: maxLen ? e.target.value.replace(/\D/g, '').slice(0, maxLen) : e.target.value })}
                     onFocus={() => setFocusedField(id)} onBlur={() => setFocusedField(null)} maxLength={maxLen}
                     style={{
-                      width: '100%', height: 44, paddingLeft: 38, fontSize: key === 'companyCode' ? 20 : 14,
-                      fontWeight: key === 'companyCode' ? 700 : 500, letterSpacing: key === 'companyCode' ? '0.3em' : 'normal',
+                      width: '100%', height: 44, paddingLeft: 38, fontSize: isCode ? 20 : 14,
+                      fontWeight: isCode ? 700 : 500, letterSpacing: isCode ? '0.3em' : 'normal',
                       background: '#fff', border: focusedField === id ? `1.5px solid ${color}` : '1.5px solid #e2e8f0',
                       borderRadius: 11, color: '#0f172a', outline: 'none',
                       boxShadow: focusedField === id ? `0 0 0 3px ${color}18` : 'none', transition: 'all 0.2s',
                     }}/>
                 </div>
-                {hint && <p style={{ fontSize: 9, color: '#94a3b8', margin: '5px 0 0', paddingLeft: 2 }}>{hint}</p>}
+                {isCode && previewCode && (
+                  <div data-testid="code-preview-desktop" style={{ textAlign: 'center', marginTop: 8, padding: '6px 12px', borderRadius: 8,
+                    background: 'linear-gradient(135deg, rgba(249,115,22,0.08), rgba(249,115,22,0.04))', border: '1px solid rgba(249,115,22,0.2)' }}>
+                    <span style={{ fontSize: 9, fontWeight: 700, color: '#9a3412', letterSpacing: '0.1em' }}>YOUR CODE: </span>
+                    <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: '0.2em',
+                      background: 'linear-gradient(135deg, #f97316, #ea580c)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{previewCode}</span>
+                  </div>
+                )}
               </div>
             ))}
             <button type="button" onClick={handleSubmit} disabled={loading}
