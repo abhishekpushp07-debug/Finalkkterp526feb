@@ -3,7 +3,7 @@ DEEP GRIND PHASES 10-18: Everything that was only "loads" before, now number-ver
 """
 import requests, json, sys
 
-API = "https://masters-integrity.preview.emergentagent.com"
+API = "https://dual-write-audit.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
