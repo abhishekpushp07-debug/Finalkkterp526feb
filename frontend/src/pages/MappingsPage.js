@@ -115,7 +115,7 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
           <MultiSelectDropdown options={suppliers.map(s => ({ value: s.id, label: s.name }))} selected={filterSupplier ? [filterSupplier] : []} onChange={v => setFilterSupplier(v.length === 1 ? v[0] : '')} placeholder="All Suppliers" allLabel="All Suppliers" data-testid="filter-supplier" />
         </div>
         {hasPermission('master_item') && (
-          <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-mapping-btn">
+          <Button onClick={openCreate} size="sm" className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-200" data-testid="new-mapping-btn">
             <Plus className="w-4 h-4 mr-1" />Add Mapping
           </Button>
         )}
@@ -195,8 +195,13 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editItem ? 'Edit Item-Supplier Mapping' : 'New Item-Supplier Mapping'}</DialogTitle>
+          <DialogHeader className="pb-4 border-b border-amber-100">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-200">
+                <Link2 className="w-4 h-4 text-white" />
+              </div>
+              <DialogTitle className="text-lg font-black tracking-tight">{editItem ? 'Edit Item-Supplier Mapping' : 'New Item-Supplier Mapping'}</DialogTitle>
+            </div>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -262,7 +267,7 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="save-mapping-btn">
+            <Button onClick={handleSave} disabled={saving} className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-lg shadow-amber-200" data-testid="save-mapping-btn">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
           </DialogFooter>
@@ -349,7 +354,7 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
           </SelectContent>
         </Select>
         {hasPermission('master_item') && (
-          <Button onClick={openCreate} size="sm" className="btn-glossy-primary">
+          <Button onClick={openCreate} size="sm" className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200">
             <Plus className="w-4 h-4 mr-1" />Add Unit Mapping
           </Button>
         )}
@@ -400,7 +405,14 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>Add Unit to Item</DialogTitle></DialogHeader>
+          <DialogHeader className="pb-4 border-b border-sky-100">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 flex items-center justify-center shadow-lg shadow-sky-200">
+                <Link2 className="w-4 h-4 text-white" />
+              </div>
+              <DialogTitle className="text-lg font-black tracking-tight">Add Unit to Item</DialogTitle>
+            </div>
+          </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Item *</Label>

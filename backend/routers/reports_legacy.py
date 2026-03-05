@@ -280,13 +280,13 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
         for i, h in enumerate(headers): worksheet.write(0, i, h, header_fmt)
         row = 1
         for p in parties:
-            bq = {"company_id": company_id, "party_id": p["id"]}; pq = {"company_id": company_id, "party_id": p["id"]}
+            bq = {"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}; pq = {"company_id": company_id, "party_id": p["id"]}
             if site_id: bq["site_id"] = site_id; pq["site_id"] = site_id
             b_list = await db.bills.find(bq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
             p_list = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(1000)
             billed = sum(x.get("grand_total", x.get("total_amount", 0)) for x in b_list); paid = sum(x.get("amount", 0) for x in p_list)
-            opening = p.get("opening_balance", 0)
-            if p.get("opening_balance_type") == "dr": opening = -opening
+            ob_type = p.get("opening_balance_type", "")
+            opening = p.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
             outstanding = opening + billed - paid
             if billed > 0 or paid > 0 or abs(outstanding) > 0:
                 worksheet.write(row, 0, p["name"], cell_fmt); worksheet.write(row, 1, p.get("party_type", "").replace("_", " ").title(), cell_fmt); worksheet.write(row, 2, billed, money_fmt); worksheet.write(row, 3, paid, money_fmt); worksheet.write(row, 4, outstanding, money_fmt); row += 1

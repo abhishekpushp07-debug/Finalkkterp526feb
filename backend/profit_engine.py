@@ -12,10 +12,18 @@ Rules aligned with Company Report KPIs:
 - BG        = bg_expenses
 - Roznamcha = roznamcha_expenses
 - P2 Comm   = p2_deals.commission_amount
+
+REFACTORED: Delegates to oracle.py canonical_snapshot when checked="all" (most common).
+Falls back to direct queries when checked filter is active.
+Gated by S3_PROFIT_ENGINE_ORACLE_V1 feature flag.
 """
+import logging
 from typing import Optional
 from collections import defaultdict
 from deps import db, get_payable_party_types
+from feature_flags import flag_enabled, flag_is_shadow, flag_state
+
+_logger = logging.getLogger("profit_engine.shadow")
 
 
 def _dq(q, field, date_from, date_to):
@@ -59,7 +67,7 @@ async def _salary_by_site(company_id, date_from=None, date_to=None):
 
 async def _loan_interest(company_id, date_from=None, date_to=None):
     """Accrued interest from sidebar Loans module (loan_schedule_v2)."""
-    loan_ids = [l["id"] for l in await db.loans_v2.find(
+    loan_ids = [loan["id"] for loan in await db.loans_v2.find(
         {"company_id": company_id, "status": "active"}, {"_id": 0, "id": 1}
     ).to_list(500)]
     if not loan_ids:
@@ -73,19 +81,126 @@ async def _loan_interest(company_id, date_from=None, date_to=None):
     return round(agg[0]["total"] if agg else 0, 2)
 
 
-async def calculate_profit(
-    company_id,
-    site_ids=None,
-    project_ids=None,
-    date_from=None,
-    date_to=None,
-    checked="all",
-    include_internal_transfers=False,
+async def _calculate_profit_via_oracle(company_id, site_ids, date_from, date_to):
+    """Use oracle.py canonical_snapshot as the base, then layer profit_engine extras."""
+    from report_logic_canonical.oracle import canonical_snapshot
+    snap = await canonical_snapshot(company_id, date_from, date_to, site_ids or None)
+    v = snap["values"]
+
+    # Oracle salary is company-level total — we also need site-distributed salary
+    sal_by_site_map, sal_company_level = await _salary_by_site(company_id, date_from, date_to)
+    if site_ids:
+        sal_for_sites = sum(sal_by_site_map.get(sid, 0) for sid in site_ids)
+    else:
+        sal_for_sites = sum(sal_by_site_map.values())
+    total_salary = sal_for_sites + sal_company_level
+
+    # Interest is company-level: 0 when filtering by site
+    interest_accrued = 0.0 if site_ids else v["interest"]
+
+    # Fetch bills_by_type and dk_by_category (oracle doesn't break these down)
+    bq_all = {"company_id": company_id}
+    if site_ids:
+        bq_all["site_id"] = {"$in": site_ids}
+    _dq(bq_all, "bill_date", date_from, date_to)
+    all_bills = await db.bills.find(
+        bq_all, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1}
+    ).to_list(10000)
+    bills_by_type = defaultdict(float)
+    for b in all_bills:
+        bills_by_type[b.get("bill_type", "other")] += b.get("grand_total", b.get("total_amount", 0))
+
+    eq = {"company_id": company_id, "expense_type": {"$ne": "salary"}}
+    if site_ids:
+        eq["site_id"] = {"$in": site_ids}
+    _dq(eq, "expense_date", date_from, date_to)
+    exps = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
+    dk_by_cat = defaultdict(float)
+    for e in exps:
+        dk_by_cat[e.get("category", "Other")] += e.get("amount", 0)
+
+    # Supplier payments cashflow
+    payable_types = await get_payable_party_types(company_id)
+    spq = {"company_id": company_id, "party_type": {"$in": payable_types}}
+    if site_ids:
+        spq["site_id"] = {"$in": site_ids}
+    _dq(spq, "payment_date", date_from, date_to)
+    sup_pmts = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
+    supplier_payments_cashflow = sum(p.get("amount", 0) for p in sup_pmts)
+
+    # Gross revenue (oracle gives net_receipts separately)
+    rq = {"company_id": company_id}
+    if site_ids:
+        rq["site_id"] = {"$in": site_ids}
+    _dq(rq, "receipt_date", date_from, date_to)
+    receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(10000)
+    gross_revenue = sum(r.get("gross_amount", 0) for r in receipts)
+
+    # Use oracle values for core financial metrics
+    net_revenue = v["net_receipts"]
+    other_income_total = v["other_income"]
+    total_revenue = v["total_revenue"]
+    supplier_bill_expense = v["bills_external"]
+    non_supplier_payments = v["payments_nonsup"]
+    daily_kharch_total = v["daily_kharch"]
+    roznamcha_total = v["roznamcha"]
+    p2_commission = v["p2_commission"]
+    bg_charges = v["bg_charges"]
+
+    other_expense = daily_kharch_total + total_salary + roznamcha_total + p2_commission + interest_accrued + bg_charges
+    overhead = daily_kharch_total + total_salary + roznamcha_total + p2_commission + bg_charges
+    total_expense = supplier_bill_expense + non_supplier_payments + other_expense
+
+    gross_profit = net_revenue - supplier_bill_expense - non_supplier_payments - overhead
+    net_profit = total_revenue - total_expense
+
+    return {
+        "revenue": {
+            "basis": "net",
+            "gross_receipts": gross_revenue,
+            "net_receipts": net_revenue,
+            "other_income": other_income_total,
+            "total": total_revenue,
+        },
+        "expenses": {
+            "supplier_bills": supplier_bill_expense,
+            "non_supplier_payments": non_supplier_payments,
+            "daily_kharch": daily_kharch_total,
+            "salary": total_salary,
+            "roznamcha": roznamcha_total,
+            "p2_commission": p2_commission,
+            "interest_accrued": interest_accrued,
+            "bg_charges": bg_charges,
+            "other_expense": other_expense,
+            "total": total_expense,
+        },
+        "cost_breakdown": {
+            "direct_cost": supplier_bill_expense,
+            "overhead": overhead,
+            "interest": interest_accrued,
+            "other_expense": other_expense,
+        },
+        "cashflow_only": {
+            "supplier_payments": supplier_payments_cashflow,
+        },
+        "profit": {
+            "gross_profit": gross_profit,
+            "gross_margin_pct": round(gross_profit * 100 / net_revenue, 1) if net_revenue else 0,
+            "net_profit": net_profit,
+            "net_margin_pct": round(net_profit * 100 / total_revenue, 1) if total_revenue else 0,
+        },
+        "bills_by_type": dict(bills_by_type),
+        "dk_by_category": dict(dk_by_cat),
+        "_source": "oracle",
+    }
+
+
+async def _calculate_profit_legacy(
+    company_id, site_ids, date_from, date_to, checked, include_internal_transfers
 ):
-    """Canonical profit calculation used by ALL reports."""
+    """Original direct-query profit calculation (pre-oracle)."""
     sites = site_ids or []
 
-    # ── REVENUE ──────────────────────────────────────────────────────────────
     rq = {"company_id": company_id}
     if sites:
         rq["site_id"] = {"$in": sites}
@@ -97,7 +212,7 @@ async def calculate_profit(
         rq, {"_id": 0, "gross_amount": 1, "net_amount": 1}
     ).to_list(10000)
     gross_revenue = sum(r.get("gross_amount", 0) for r in receipts)
-    net_revenue   = sum(r.get("net_amount",   0) for r in receipts)
+    net_revenue = sum(r.get("net_amount", 0) for r in receipts)
 
     oiq = {"company_id": company_id}
     if sites:
@@ -108,7 +223,6 @@ async def calculate_profit(
 
     total_revenue = net_revenue + other_income_total
 
-    # ── BILLS (excl. site_transfer_bill for P&L) ─────────────────────────────
     bq = {"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}}
     if sites:
         bq["site_id"] = {"$in": sites}
@@ -121,7 +235,6 @@ async def calculate_profit(
     supplier_bill_expense = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
 
     bills_by_type = defaultdict(float)
-    # ALL bill types for analysis
     bq_all = {"company_id": company_id}
     if sites:
         bq_all["site_id"] = {"$in": sites}
@@ -132,8 +245,6 @@ async def calculate_profit(
     for b in all_bills:
         bills_by_type[b.get("bill_type", "other")] += b.get("grand_total", b.get("total_amount", 0))
 
-    # ── NON-SUPPLIER PAYMENTS ─────────────────────────────────────────────────
-    # FIX D013: Dynamic party types instead of hardcoded "supplier"
     payable_types = await get_payable_party_types(company_id)
     pq = {"company_id": company_id, "party_type": {"$nin": payable_types}}
     if sites:
@@ -151,7 +262,6 @@ async def calculate_profit(
     sup_pmts = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
     supplier_payments_cashflow = sum(p.get("amount", 0) for p in sup_pmts)
 
-    # ── DAILY KHARCH (non-salary) ─────────────────────────────────────────────
     eq = {"company_id": company_id, "expense_type": {"$ne": "salary"}}
     if sites:
         eq["site_id"] = {"$in": sites}
@@ -162,7 +272,6 @@ async def calculate_profit(
     for e in exps:
         dk_by_cat[e.get("category", "Other")] += e.get("amount", 0)
 
-    # ── SALARY (Salary Module) ────────────────────────────────────────────────
     sal_by_site_map, sal_company_level = await _salary_by_site(company_id, date_from, date_to)
     if sites:
         sal_for_sites = sum(sal_by_site_map.get(sid, 0) for sid in sites)
@@ -170,7 +279,6 @@ async def calculate_profit(
         sal_for_sites = sum(sal_by_site_map.values())
     total_salary = sal_for_sites + sal_company_level
 
-    # ── ROZNAMCHA ─────────────────────────────────────────────────────────────
     rzq = {"company_id": company_id}
     if sites:
         rzq["site_id"] = {"$in": sites}
@@ -184,7 +292,6 @@ async def calculate_profit(
         roz_all_docs = [r for r in roz_all_docs if in_range(r)]
     roznamcha_total = sum(r.get("amount", 0) for r in roz_all_docs)
 
-    # ── P2 COMMISSION ─────────────────────────────────────────────────────────
     p2q = {"company_id": company_id}
     if sites:
         p2q["site_id"] = {"$in": sites}
@@ -192,17 +299,11 @@ async def calculate_profit(
     p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(10000)
     p2_commission = sum(d.get("commission_amount", 0) for d in p2_docs)
 
-    # ── LOAN INTEREST (accrual, loan_schedule_v2) ─────────────────────────────
-    # Interest is a COMPANY-LEVEL cost (not site-attributed).
-    # When calculating per-site P&L (site_ids provided), interest = 0.
-    # Interest is included only at company level (site_ids=None).
     if sites:
-        interest_accrued = 0.0   # not distributed to individual sites
+        interest_accrued = 0.0
     else:
         interest_accrued = await _loan_interest(company_id, date_from, date_to)
 
-    # ── BG CHARGES (site-tagged — from FD/BG module) ────────────────────────
-    # BG charges are site-tagged, date-filtered by expense_date
     bgq = {"company_id": company_id}
     if sites:
         bgq["site_id"] = {"$in": sites}
@@ -210,52 +311,110 @@ async def calculate_profit(
     bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
     bg_charges = sum(b.get("amount", 0) for b in bg_docs)
 
-    # ── TOTALS ────────────────────────────────────────────────────────────────
-    other_expense  = daily_kharch_total + total_salary + roznamcha_total + p2_commission + interest_accrued + bg_charges
-    overhead       = daily_kharch_total + total_salary + roznamcha_total + p2_commission + bg_charges
-    total_expense  = supplier_bill_expense + non_supplier_payments + other_expense
+    other_expense = daily_kharch_total + total_salary + roznamcha_total + p2_commission + interest_accrued + bg_charges
+    overhead = daily_kharch_total + total_salary + roznamcha_total + p2_commission + bg_charges
+    total_expense = supplier_bill_expense + non_supplier_payments + other_expense
 
-    gross_profit   = net_revenue - supplier_bill_expense - non_supplier_payments - overhead
-    net_profit     = total_revenue - total_expense
+    gross_profit = net_revenue - supplier_bill_expense - non_supplier_payments - overhead
+    net_profit = total_revenue - total_expense
 
     return {
         "revenue": {
-            "basis":          "net",
+            "basis": "net",
             "gross_receipts": gross_revenue,
-            "net_receipts":   net_revenue,
-            "other_income":   other_income_total,
-            "total":          total_revenue,
+            "net_receipts": net_revenue,
+            "other_income": other_income_total,
+            "total": total_revenue,
         },
         "expenses": {
-            "supplier_bills":        supplier_bill_expense,
+            "supplier_bills": supplier_bill_expense,
             "non_supplier_payments": non_supplier_payments,
-            "daily_kharch":          daily_kharch_total,
-            "salary":                total_salary,
-            "roznamcha":             roznamcha_total,
-            "p2_commission":         p2_commission,
-            "interest_accrued":      interest_accrued,
-            "bg_charges":            bg_charges,
-            "other_expense":         other_expense,
-            "total":                 total_expense,
+            "daily_kharch": daily_kharch_total,
+            "salary": total_salary,
+            "roznamcha": roznamcha_total,
+            "p2_commission": p2_commission,
+            "interest_accrued": interest_accrued,
+            "bg_charges": bg_charges,
+            "other_expense": other_expense,
+            "total": total_expense,
         },
         "cost_breakdown": {
-            "direct_cost":  supplier_bill_expense,
-            "overhead":     overhead,
-            "interest":     interest_accrued,
+            "direct_cost": supplier_bill_expense,
+            "overhead": overhead,
+            "interest": interest_accrued,
             "other_expense": other_expense,
         },
         "cashflow_only": {
             "supplier_payments": supplier_payments_cashflow,
         },
         "profit": {
-            "gross_profit":     gross_profit,
+            "gross_profit": gross_profit,
             "gross_margin_pct": round(gross_profit * 100 / net_revenue, 1) if net_revenue else 0,
-            "net_profit":       net_profit,
-            "net_margin_pct":   round(net_profit * 100 / total_revenue, 1) if total_revenue else 0,
+            "net_profit": net_profit,
+            "net_margin_pct": round(net_profit * 100 / total_revenue, 1) if total_revenue else 0,
         },
-        "bills_by_type":  dict(bills_by_type),
+        "bills_by_type": dict(bills_by_type),
         "dk_by_category": dict(dk_by_cat),
+        "_source": "legacy",
     }
+
+
+def _compare_results(legacy, oracle, company_id):
+    """Log differences between legacy and oracle results for shadow mode."""
+    diffs = []
+    for section in ("revenue", "expenses", "profit"):
+        if section not in legacy or section not in oracle:
+            continue
+        for key in legacy[section]:
+            old_val = legacy[section].get(key, 0)
+            new_val = oracle[section].get(key, 0)
+            if isinstance(old_val, (int, float)) and isinstance(new_val, (int, float)):
+                diff = abs(old_val - new_val)
+                if diff > 0.01:
+                    diffs.append(f"{section}.{key}: legacy={old_val} oracle={new_val} diff={diff}")
+    if diffs:
+        _logger.warning(f"[S3-SHADOW] company={company_id} diffs={len(diffs)}: {'; '.join(diffs[:10])}")
+    else:
+        _logger.info(f"[S3-SHADOW] company={company_id} PARITY OK")
+
+
+async def calculate_profit(
+    company_id,
+    site_ids=None,
+    project_ids=None,
+    date_from=None,
+    date_to=None,
+    checked="all",
+    include_internal_transfers=False,
+):
+    """Canonical profit calculation used by ALL reports.
+
+    When S3_PROFIT_ENGINE_ORACLE_V1 is ENABLED and checked='all',
+    delegates to oracle.py canonical_snapshot for core financial values.
+    When SHADOW: runs both, logs diffs, returns legacy.
+    When DISABLED or checked != 'all': uses legacy direct queries.
+    """
+    sites = site_ids or []
+    use_oracle = checked in ("all", "") and not include_internal_transfers
+    state = flag_state("S3_PROFIT_ENGINE_ORACLE_V1")
+
+    if use_oracle and state == "ENABLED":
+        return await _calculate_profit_via_oracle(company_id, sites, date_from, date_to)
+
+    if use_oracle and state == "SHADOW":
+        legacy_result = await _calculate_profit_legacy(
+            company_id, sites, date_from, date_to, checked, include_internal_transfers
+        )
+        try:
+            oracle_result = await _calculate_profit_via_oracle(company_id, sites, date_from, date_to)
+            _compare_results(legacy_result, oracle_result, company_id)
+        except Exception as e:
+            _logger.error(f"[S3-SHADOW] oracle failed company={company_id}: {e}")
+        return legacy_result
+
+    return await _calculate_profit_legacy(
+        company_id, sites, date_from, date_to, checked, include_internal_transfers
+    )
 
 
 async def calculate_profit_by_site(company_id, date_from=None, date_to=None, checked="all"):

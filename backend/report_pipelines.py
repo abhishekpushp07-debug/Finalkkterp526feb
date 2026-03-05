@@ -11,6 +11,14 @@ ZERO-RISK guarantee:
 import asyncio
 from typing import Optional
 from deps import db
+from feature_flags import flag_enabled
+
+
+def _bill_transfer_exclude():
+    """Returns extra filter to exclude site_transfer_bill when S3 flag is active."""
+    if flag_enabled("S3_PIPELINE_EXCLUDE_TRANSFERS_V1"):
+        return {"bill_type": {"$ne": "site_transfer_bill"}}
+    return {}
 
 
 async def _agg_one(collection: str, match: dict, group_fields: dict) -> dict:
@@ -48,7 +56,7 @@ async def pipeline_money_summary(
     With: 4 parallel $group aggregations
     Sort rule: table sorted by net desc (matches old Python sort)
     """
-    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date, _bill_transfer_exclude())
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
     rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
@@ -145,7 +153,7 @@ async def pipeline_due_summary(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace to_list(50k) bills + to_list(50k) payments with $group per party."""
-    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date",    site_filter, from_date, to_date, _bill_transfer_exclude())
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
 
     bills_by_party, pmts_by_party, parties = await asyncio.gather(
@@ -283,7 +291,7 @@ async def pipeline_supplier_due_summary(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace N+1 party loop with single $group aggregation."""
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude())
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
     if supplier_filter:
         bq["party_id"] = {"$in": supplier_filter}
@@ -354,7 +362,7 @@ async def pipeline_site_money_snapshot(
 ) -> dict:
     """Replace N site loops with 3 parallel $group aggregations."""
     rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude())
     pq = _build_match(cid, "payment_date", site_filter, from_date, to_date)
 
     rcpts_by_site, bills_by_site, pmts_by_site, sites = await asyncio.gather(
@@ -415,7 +423,7 @@ async def pipeline_site_cost_split(
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
     """Replace N site loops with $group by site + bill_type."""
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date)
+    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, _bill_transfer_exclude())
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date, {"expense_type": {"$ne": "salary"}})
 
     bills_agg, exps_agg, sites = await asyncio.gather(

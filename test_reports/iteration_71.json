@@ -1,0 +1,69 @@
+{
+  "summary": "Iteration 71: Testing profit_engine oracle refactoring (SHADOW mode), pipeline drift fixes, and frontend theming. All 14 backend tests passed. Frontend pages (Mappings, Projects/Sites, Masters) load correctly with themed styling.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "backend_tests_passed": 14,
+    "backend_tests_failed": 0,
+    "tests_validated": [
+      "GET /api/reports/financial/summary?period=fy returns valid financial data ✅",
+      "GET /api/reports/dues-summary returns parties with outstanding calculations ✅",
+      "GET /api/reports/site-profit returns per-site profit data (uses profit_engine) ✅",
+      "GET /api/reports/party-outstanding returns parties with total_payable ✅",
+      "GET /api/audit-payment-report returns audit entries ✅",
+      "profit_engine shadow mode returns valid data (legacy path) ✅",
+      "Feature flags endpoint returns flag states ✅",
+      "/settings/mappings page loads ✅",
+      "/settings/projects page loads ✅",
+      "/settings/masters page loads ✅",
+      "GET /api/masters/item-supplier-mappings returns mappings ✅",
+      "GET /api/masters/item-unit-mappings returns mappings ✅",
+      "GET /api/dashboard/stats returns summary data ✅",
+      "GET /api/kpi/pack returns KPI data ✅"
+    ],
+    "feature_flag_verification": {
+      "S3_PROFIT_ENGINE_ORACLE_V1": "SHADOW (correct - runs both legacy and oracle, logs diffs, returns legacy)",
+      "S3_PIPELINE_EXCLUDE_TRANSFERS_V1": "ENABLED (correct - excludes site_transfer_bill from bill aggregations)",
+      "S3_LEGACY_EXPORT_CANONICAL_V1": "ENABLED (correct - uses canonical logic for dues-summary Excel export)"
+    },
+    "frontend_ui_validated": [
+      "MappingsPage: Data Mappings page loads with Item-Supplier (Rates) and Item-Unit tabs ✅",
+      "MappingsPage: Item-Supplier tab shows table with items, suppliers, rates, preferred stars ✅",
+      "MappingsPage: Add Mapping dialog opens with themed header (amber gradient icon) ✅",
+      "MappingsPage: Add Unit Mapping dialog opens with themed header (sky gradient icon) ✅",
+      "ProjectsSitesPage: Projects & Sites page loads with 7 projects ✅",
+      "ProjectsSitesPage: Project cards show PALETTE gradient backgrounds ✅",
+      "ProjectsSitesPage: Site badges show status (Office, Inactive, Archived) ✅",
+      "MastersPage: Data Masters page loads with tabs for Units, Item Categories, etc. ✅"
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration71_features.py",
+    "/app/test_reports/pytest/iteration71_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/tests/test_iteration71_features.py"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "test_credentials": {
+    "company_code": "0001",
+    "phone": "9000000001",
+    "password": "admin123"
+  },
+  "seed_data_creation": "None - used existing data",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "profit_engine is in SHADOW mode (S3_PROFIT_ENGINE_ORACLE_V1) - runs both legacy and oracle paths, logs PARITY OK or diffs, returns legacy result. Pipeline exclusions (S3_PIPELINE_EXCLUDE_TRANSFERS_V1) are ENABLED - site_transfer_bill excluded from bill aggregations in report_pipelines.py. Frontend MappingsPage and ProjectsSitesPage have themed dialogs with gradient icons (amber for item-supplier, sky for item-unit). All report endpoints working correctly."
+}

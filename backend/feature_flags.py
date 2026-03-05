@@ -105,6 +105,13 @@ FLAG_REGISTRY: dict = {
     # ── B2-B SSOT Canonicalization (Mar 2026) ─────────────────────────────────
     "CANON_PAYABLES_V1":                   ("DISABLED", "B2-B: SSOT canonical payables wrapper for detailed-analysis. Runs parity shadow when SHADOW. Returns canonical when ENABLED. Rollback=disable flag.", "2026-03-04"),
 
+    # ── S3: profit_engine → oracle.py refactor (Mar 2026) ─────────────────────
+    "S3_PROFIT_ENGINE_ORACLE_V1":          ("SHADOW", "profit_engine: delegates to oracle.py canonical_snapshot when checked=all. SHADOW=log diff, DISABLED=old only, ENABLED=use oracle.", "2026-03-05"),
+
+    # ── S3: Pipeline drift fixes (Mar 2026) ────────────────────────────────────
+    "S3_PIPELINE_EXCLUDE_TRANSFERS_V1":    ("ENABLED",  "report_pipelines: exclude site_transfer_bill from all bill aggregations (money_summary, due_summary, supplier_due, site_snapshot).", "2026-03-05"),
+    "S3_LEGACY_EXPORT_CANONICAL_V1":       ("ENABLED",  "reports_legacy: dues-summary Excel export uses canonical logic (excl transfers + correct OB).", "2026-03-05"),
+
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 
