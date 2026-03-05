@@ -10,10 +10,12 @@
  */
 
 const ALLOW_MAP = {
-  // Production domains → allowed API hosts
-  // "sitepe.app": ["api.sitepe.app"],
-  // "www.sitepe.app": ["api.sitepe.app"],
-  // Preview → same-origin (no entry needed, caught by "/" check)
+  // Production: same-origin /api is primary (guard auto-passes for "/api").
+  // These entries are defense-in-depth IF someone re-introduces absolute URLs.
+  "sitepe.app": ["sitepe.app", "api.sitepe.app"],
+  "www.sitepe.app": ["www.sitepe.app", "sitepe.app", "api.sitepe.app"],
+  // Preview environments (Emergent platform)
+  // Dynamic preview domains use same-origin /api, so guard auto-passes.
 };
 
 function escapeHtml(s) {
