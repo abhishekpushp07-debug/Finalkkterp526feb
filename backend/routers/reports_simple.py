@@ -1032,10 +1032,10 @@ async def d4_where_money_went(
     if bg_total > 0:
         costs["BG Charges"]["amount"] += bg_total
 
-    # Loan Interest (accrued — company level)
+    # Loan Interest (accrued — company level, via oracle)
     if not s_filter:
-        from profit_engine import _loan_interest
-        interest = await _loan_interest(cid, date_from, date_to)
+        from report_logic_canonical.oracle import canonical_interest
+        interest, _ = await canonical_interest(cid, date_from, date_to)
         if interest > 0:
             costs["Loan Interest (Accrued)"]["amount"] += interest
 

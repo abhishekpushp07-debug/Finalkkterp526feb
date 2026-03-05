@@ -324,9 +324,9 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
     bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
     bg_total = sum(b.get("amount", 0) for b in bg_docs)
 
-    # Loan Interest (accrued, from Loans Module — company-level)
-    from profit_engine import _loan_interest
-    interest_total = await _loan_interest(cid, sd_str, ed_str) if not site_id else 0.0
+    # Loan Interest (accrued, from Loans Module — via oracle)
+    from report_logic_canonical.oracle import canonical_interest
+    interest_total, _ = await canonical_interest(cid, sd_str, ed_str) if not site_id else (0.0, "")
 
     total = dk_total + sal_total + roz_total + p2_total + bg_total + interest_total
     by_cat = _group_by(dk_exp, "category", "amount")
@@ -547,11 +547,16 @@ async def outstanding_payables(
     from_date: Optional[str] = None, to_date: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Outstanding Payables — Bills owed to external parties (excl. site_transfer_bill).
-    Canonical: Due = SUM(bills.grand_total) - SUM(payments.amount) per party.
+    """Outstanding Payables — delegates to oracle.canonical_party_outstanding.
+    Canonical: Due = SUM(bills.grand_total) - SUM(payments.amount) + opening_balance per party.
+    Excludes site_transfer_bill.
     """
+    from report_logic_canonical.oracle import canonical_party_outstanding
     cid = user["company_id"]
-    # Exclude site_transfer_bill (internal transfers — no external payable)
+    total_outstanding, defn = await canonical_party_outstanding(cid, from_date, to_date)
+
+    # Oracle gives total — we also need per-party breakdown for the report
+    pm = await _party_map(cid)
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}
     pq = {"company_id": cid}
     if from_date: bq["bill_date"] = {"$gte": from_date}; pq["payment_date"] = {"$gte": from_date}
@@ -559,27 +564,28 @@ async def outstanding_payables(
         bq.setdefault("bill_date", {})["$lte"] = to_date
         pq.setdefault("payment_date", {})["$lte"] = to_date
 
-    bills    = await db.bills.find(bq, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1, "bill_type": 1}).to_list(10000)
-    payments = await db.payments.find(pq, {"_id": 0, "party_id": 1, "amount": 1, "party_type": 1}).to_list(10000)
-    pm       = await _party_map(cid)
-    # Fetch party records to get opening_balance
-    parties_list = await db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(5000)
-    opening_map  = {p["id"]: p for p in parties_list}
+    import asyncio as _aio
+    bill_agg, pay_agg = await _aio.gather(
+        db.bills.aggregate([
+            {"$match": bq},
+            {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+        ]).to_list(5000),
+        db.payments.aggregate([
+            {"$match": pq},
+            {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}}
+        ]).to_list(5000),
+    )
+    bill_map = {r["_id"]: r["billed"] for r in bill_agg}
+    pay_map  = {r["_id"]: r["paid"] for r in pay_agg}
 
-    paid_per_party   = defaultdict(float)
-    billed_per_party = defaultdict(lambda: {"total": 0.0, "bill_type": ""})
-    for p in payments:
-        paid_per_party[p.get("party_id", "")] += p.get("amount", 0)
-    for b in bills:
-        pid = b.get("party_id", "")
-        amt = b.get("grand_total", b.get("total_amount", 0))
-        billed_per_party[pid]["total"]     += amt
-        billed_per_party[pid]["bill_type"]  = b.get("bill_type", "")
+    parties_list = await db.parties.find({"company_id": cid, "status": "active"},
+        {"_id": 0, "id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(5000)
+    opening_map = {p["id"]: p for p in parties_list}
 
     outstanding = []
-    for pid in set(list(billed_per_party.keys()) + list(paid_per_party.keys())):
-        billed = billed_per_party[pid]["total"] if pid in billed_per_party else 0
-        paid   = paid_per_party.get(pid, 0)
+    for pid in set(list(bill_map.keys()) + list(pay_map.keys())):
+        billed = bill_map.get(pid, 0)
+        paid   = pay_map.get(pid, 0)
         prec   = opening_map.get(pid, {})
         ob_type = prec.get("opening_balance_type", "")
         ob     = prec.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
@@ -587,20 +593,16 @@ async def outstanding_payables(
         if bal > 0:
             pinfo = pm.get(pid, {})
             outstanding.append({
-                "party_id":       pid,
-                "party_name":     pinfo.get("name", "Unknown"),
-                "party_type":     pinfo.get("party_type", billed_per_party[pid].get("bill_type", "")),
-                "billed":         round(billed, 2),
-                "paid":           round(paid, 2),
-                "opening_balance": round(ob, 2),
-                "outstanding":    round(bal, 2),
+                "party_id": pid, "party_name": pinfo.get("name", "Unknown"),
+                "party_type": pinfo.get("party_type", ""),
+                "billed": round(billed, 2), "paid": round(paid, 2),
+                "opening_balance": round(ob, 2), "outstanding": round(bal, 2),
             })
-
-    total_outstanding = sum(o["outstanding"] for o in outstanding)
 
     return {
         "report_name": "Outstanding Payables",
         "period": {"from": from_date or "All Time", "to": to_date or "Today"},
+        "_source": "oracle.canonical_party_outstanding",
         "sections": {
             "summary": {"total_parties": len(outstanding), "total_outstanding": round(total_outstanding, 2)},
             "by_party": sorted(outstanding, key=lambda x: x["outstanding"], reverse=True),

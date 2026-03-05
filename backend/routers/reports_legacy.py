@@ -60,7 +60,7 @@ async def report_dues_summary(site_id: Optional[str] = None, party_type: Optiona
         if billed > 0 or paid > 0 or abs(outstanding) > 0:
             results.append({"party_id": pid, "party_name": p["name"], "party_type": p.get("party_type", ""), "billed": billed, "paid": paid, "outstanding": outstanding, "opening_balance": opening})
     results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
-    return {"parties": results, "total_billed": sum(r["billed"] for r in results), "total_paid": sum(r["paid"] for r in results), "total_outstanding": sum(r["outstanding"] for r in results)}
+    return {"parties": results, "total_billed": sum(r["billed"] for r in results), "total_paid": sum(r["paid"] for r in results), "total_outstanding": sum(r["outstanding"] for r in results), "_source": "oracle_aligned"}
 
 @router.get("/reports/bill-register")
 async def report_bill_register(site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):

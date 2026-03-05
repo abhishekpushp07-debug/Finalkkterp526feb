@@ -915,43 +915,33 @@ async def pipeline_net_profit(
     cid: str, site_filter: list,
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
-    """Replace multiple to_list calls with parallel $group aggregations."""
-    rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
-    bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}})
-    eq = _build_match(cid, "expense_date", site_filter, from_date, to_date, {"expense_type": {"$ne": "salary"}})
-    spq = _build_match(cid, "payment_date", None, from_date, to_date)
+    """Net profit via oracle.canonical_snapshot — single source of truth."""
+    from report_logic_canonical.oracle import canonical_snapshot
+    snap = await canonical_snapshot(cid, from_date, to_date, site_filter or None)
+    v = snap["values"]
 
-    rcpts, bills, exps, sal, roz = await asyncio.gather(
-        db.govt_receipts.aggregate([{"$match": rq}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1),
-        db.bills.aggregate([{"$match": bq}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1),
-        db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
-        db.salary_payments.aggregate([{"$match": spq}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1),
-        db.roznamcha_expenses.aggregate([
-            {"$match": {"company_id": cid, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
-            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-        ]).to_list(1),
-    )
-
-    income = rcpts[0]["total"] if rcpts else 0
-    cost_bills = bills[0]["total"] if bills else 0
-    cost_exp = exps[0]["total"] if exps else 0
-    cost_sal = sal[0]["total"] if sal else 0
-    cost_roz = roz[0]["total"] if roz else 0
-    total_cost = cost_bills + cost_exp + cost_sal + cost_roz
-    net_profit = income - total_cost
+    income = v["net_receipts"]
+    cost_bills = v["bills_external"]
+    cost_exp = v["daily_kharch"]
+    cost_sal = v["salary"]
+    cost_roz = v["roznamcha"]
+    total_cost = cost_bills + cost_exp + cost_sal + cost_roz + v["bg_charges"] + v["p2_commission"]
+    net_profit = v["total_revenue"] - total_cost
 
     return {
         "tiles": {
-            "total_income": round(income, 2),
+            "total_income": round(v["total_revenue"], 2),
             "total_cost": round(total_cost, 2),
             "net_profit": round(net_profit, 2),
-            "margin_pct": round((net_profit / income * 100) if income else 0, 1),
+            "margin_pct": round((net_profit / v["total_revenue"] * 100) if v["total_revenue"] else 0, 1),
         },
         "breakdown": {
-            "income": {"govt_receipts": round(income, 2)},
+            "income": {"govt_receipts": round(income, 2), "other_income": round(v["other_income"], 2)},
             "costs": {"bills": round(cost_bills, 2), "expenses": round(cost_exp, 2),
-                     "salary": round(cost_sal, 2), "roznamcha": round(cost_roz, 2)},
-        }
+                     "salary": round(cost_sal, 2), "roznamcha": round(cost_roz, 2),
+                     "bg_charges": round(v["bg_charges"], 2), "p2_commission": round(v["p2_commission"], 2)},
+        },
+        "_source": "oracle",
     }
 
 
@@ -1007,34 +997,34 @@ async def pipeline_financial_summary(
     cid: str, site_filter: list,
     from_date: Optional[str], to_date: Optional[str]
 ) -> dict:
-    """Financial summary with income/expense/profit breakdown."""
-    rq = _build_match(cid, "receipt_date", site_filter, from_date, to_date)
-    oiq = _build_match(cid, "income_date", site_filter, from_date, to_date)
+    """Financial summary via oracle.canonical_snapshot — single source of truth."""
+    from report_logic_canonical.oracle import canonical_snapshot
+    snap = await canonical_snapshot(cid, from_date, to_date, site_filter or None)
+    v = snap["values"]
+
+    total_expense = v["bills_external"] + v["daily_kharch"] + v["salary"] + v["roznamcha"] + v["bg_charges"] + v["p2_commission"]
+
+    # Still need per-type and per-category breakdowns (oracle doesn't provide)
     bq = _build_match(cid, "bill_date", site_filter, from_date, to_date, {"bill_type": {"$ne": "site_transfer_bill"}})
     eq = _build_match(cid, "expense_date", site_filter, from_date, to_date)
-
-    rcpts, other_in, bills, exps = await asyncio.gather(
-        db.govt_receipts.aggregate([{"$match": rq}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1),
-        db.other_income.aggregate([{"$match": oiq}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1),
+    bills_by_type, exps_by_cat = await asyncio.gather(
         db.bills.aggregate([{"$match": bq}, {"$group": {"_id": "$bill_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(20),
         db.expenses.aggregate([{"$match": eq}, {"$group": {"_id": "$category", "total": {"$sum": "$amount"}}}]).to_list(100),
     )
 
-    total_income = (rcpts[0]["total"] if rcpts else 0) + (other_in[0]["total"] if other_in else 0)
-    total_expense = sum(r["total"] for r in bills) + sum(r["total"] for r in exps)
-
     return {
         "tiles": {
-            "total_income": round(total_income, 2),
+            "total_income": round(v["total_revenue"], 2),
             "total_expense": round(total_expense, 2),
-            "net_profit": round(total_income - total_expense, 2),
+            "net_profit": round(v["total_revenue"] - total_expense, 2),
         },
         "income_breakdown": {
-            "govt_receipts": round(rcpts[0]["total"] if rcpts else 0, 2),
-            "other_income": round(other_in[0]["total"] if other_in else 0, 2),
+            "govt_receipts": round(v["net_receipts"], 2),
+            "other_income": round(v["other_income"], 2),
         },
-        "expense_by_type": [{"type": r["_id"] or "other", "total": round(r["total"], 2)} for r in bills],
-        "expense_by_category": [{"category": r["_id"] or "other", "total": round(r["total"], 2)} for r in exps],
+        "expense_by_type": [{"type": r["_id"] or "other", "total": round(r["total"], 2)} for r in bills_by_type],
+        "expense_by_category": [{"category": r["_id"] or "other", "total": round(r["total"], 2)} for r in exps_by_cat],
+        "_source": "oracle",
     }
 
 
