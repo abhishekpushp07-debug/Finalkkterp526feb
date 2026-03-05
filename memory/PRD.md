@@ -56,6 +56,45 @@ Build a "world-best" ERP application for government contractors. Features includ
 
 **Testing:** Backend 100% (35/35), Frontend 100% — iteration_84
 
+### COMPLETED: Oracle.py Deep Verification + to_list(10000) Fix (March 5, 2026)
+
+**Oracle Deep Verifier: 86/86 PASS (100%)**
+
+| Phase | Checks | Result |
+|-------|--------|--------|
+| Phase 1: 14 Individual Functions | 28 | 28/28 PASS |
+| Phase 2: 7 Composite Formulas | 13 | 13/13 PASS |
+| Phase 3: Snapshot Consistency | 19 | 19/19 PASS |
+| Phase 4: Business Rules | 7 | 7/7 PASS |
+| Phase 5: Per-Site Verification | 7 | 7/7 PASS |
+| Phase 6: Oracle vs API Cross-Check | 6 | 6/6 PASS |
+| Phase 7: Edge Cases | 8 | 8/8 PASS |
+
+**Critical Bug Fixed: `.to_list(10000)` silent truncation**
+- Bills: was reading 10K/44K (77% data loss), now reads ALL via $group aggregate
+- Payments: was reading 10K/75K (86% data loss), now reads ALL
+- Expenses: was reading 10K/28K (60% data loss), now reads ALL
+- All 11 oracle functions converted from `.find().to_list()` to `aggregate($group)`
+
+**Files Modified:** `backend/report_logic_canonical/oracle.py` (all 11 functions)
+**Test File:** `backend/tests/test_oracle_deep.py`
+**Report:** `/app/test_reports/oracle_deep_verification.json`
+
+### COMPLETED: Orphan API Audit (March 5, 2026)
+
+**624 routes analyzed:**
+- Actively Used: 520 (83.3%) — direct frontend calls + catalog-driven reports + CRUD
+- System/Admin: 24 (3.8%) — FastAPI built-in, K8s health, admin ops
+- Catalog/Dynamic Reports: 57 (9.1%) — called via catalog endpoint patterns
+- Truly Orphan: 29 (4.6%) — safe to remove
+
+**29 truly orphan endpoints identified** (zero frontend references):
+- Legacy: web6p/burst, report/company/v1/*, openapi-spec, audit-payment-report
+- Unused modules: profit-settings (4), docs/* (5)
+- Unused utilities: salary-v2/templates, salary-v2/dropdown, roznamcha/adjustment, etc.
+
+**Reports:** `/app/test_reports/orphan_api_final.json`, `/app/test_reports/orphan_definitive.json`
+
 ### COMPLETED: Comprehensive Frontend Testing (March 5, 2026)
 
 **116 frontend tests executed — 100% PASS**

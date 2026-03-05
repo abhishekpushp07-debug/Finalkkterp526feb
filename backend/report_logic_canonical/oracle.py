@@ -75,15 +75,27 @@ async def canonical_net_receipts(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "receipt_date", date_from, date_to)
-    docs = await db.govt_receipts.find(q, {"_id": 0, "net_amount": 1, "gross_amount": 1,
-                                           "tds_deduction": 1, "gst_deduction": 1,
-                                           "retention_deduction": 1, "other_deduction": 1}).to_list(10000)
-    gross    = sum(d.get("gross_amount", 0)       for d in docs)
-    tds      = sum(d.get("tds_deduction", 0)      for d in docs)
-    gst      = sum(d.get("gst_deduction", 0)      for d in docs)
-    ret      = sum(d.get("retention_deduction", 0)for d in docs)
-    other    = sum(d.get("other_deduction", 0)    for d in docs)
-    net      = sum(d.get("net_amount", 0)         for d in docs)
+    agg_pipeline = [
+        {"$match": q},
+        {"$group": {
+            "_id": None,
+            "gross": {"$sum": {"$ifNull": ["$gross_amount", 0]}},
+            "tds": {"$sum": {"$ifNull": ["$tds_deduction", 0]}},
+            "gst": {"$sum": {"$ifNull": ["$gst_deduction", 0]}},
+            "ret": {"$sum": {"$ifNull": ["$retention_deduction", 0]}},
+            "other": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
+            "net": {"$sum": {"$ifNull": ["$net_amount", 0]}},
+            "count": {"$sum": 1},
+        }},
+    ]
+    agg = await db.govt_receipts.aggregate(agg_pipeline).to_list(1)
+    if agg:
+        r = agg[0]
+        gross, tds, gst, ret, other, net = r["gross"], r["tds"], r["gst"], r["ret"], r["other"], r["net"]
+        doc_count = r["count"]
+    else:
+        gross = tds = gst = ret = other = net = 0
+        doc_count = 0
     effective_revenue = round(gross - ret, 2)
     return round(net, 2), {
         "function": "canonical_net_receipts",
@@ -94,7 +106,7 @@ async def canonical_net_receipts(
         "retention": ret, "other_deductions": other,
         "effective_revenue": effective_revenue,
         "govt_expense": round(tds + gst + other, 2),
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -108,13 +120,17 @@ async def canonical_other_income(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "income_date", date_from, date_to)
-    docs = await db.other_income.find(q, {"_id": 0, "total_amount": 1}).to_list(10000)
-    total = sum(d.get("total_amount", 0) for d in docs)
+    agg = await db.other_income.aggregate([
+        {"$match": q},
+        {"$group": {"_id": None, "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    total = agg[0]["total"] if agg else 0
+    doc_count = agg[0]["count"] if agg else 0
     return round(total, 2), {
         "function": "canonical_other_income",
         "formula": "SUM(other_income.total_amount)",
         "collection": "other_income",
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -161,13 +177,19 @@ async def canonical_bills(
     if not include_transfers:
         q["bill_type"] = {"$ne": "site_transfer_bill"}
 
-    docs = await db.bills.find(q, {"_id": 0, "bill_type": 1, "grand_total": 1,
-                                   "total_amount": 1, "site_id": 1, "party_id": 1}).to_list(10000)
-    total = sum(d.get("grand_total", d.get("total_amount", 0)) for d in docs)
-
-    by_type: dict = defaultdict(float)
-    for d in docs:
-        by_type[d.get("bill_type", "other")] += d.get("grand_total", d.get("total_amount", 0))
+    # Use aggregate to avoid to_list(10000) truncation on large collections
+    agg_pipeline = [
+        {"$match": q},
+        {"$group": {
+            "_id": {"$ifNull": ["$bill_type", "other"]},
+            "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
+            "count": {"$sum": 1},
+        }},
+    ]
+    agg_result = await db.bills.aggregate(agg_pipeline).to_list(100)
+    total = sum(r["total"] for r in agg_result)
+    doc_count = sum(r["count"] for r in agg_result)
+    by_type = {r["_id"]: round(r["total"], 2) for r in agg_result}
 
     return round(total, 2), {
         "function": "canonical_bills",
@@ -175,8 +197,8 @@ async def canonical_bills(
         "collection": "bills",
         "amount_field": "grand_total (falls back to total_amount)",
         "exclusions": ["site_transfer_bill"] if not include_transfers else [],
-        "count": len(docs),
-        "by_type": dict(by_type),
+        "count": doc_count,
+        "by_type": by_type,
     }
 
 
@@ -190,13 +212,17 @@ async def canonical_transfer_bills(
     q = {"company_id": company_id, "bill_type": "site_transfer_bill"}
     _sq(q, site_ids)
     _dq(q, "bill_date", date_from, date_to)
-    docs = await db.bills.find(q, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(10000)
-    total = sum(d.get("grand_total", d.get("total_amount", 0)) for d in docs)
-    return round(total, 2), {
+    agg = await db.bills.aggregate([
+        {"$match": q},
+        {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    total = round(agg[0]["total"] if agg else 0, 2)
+    doc_count = agg[0]["count"] if agg else 0
+    return total, {
         "function": "canonical_transfer_bills",
         "formula": "SUM(bills.grand_total) WHERE bill_type == 'site_transfer_bill'",
         "note": "Internal transfers — excluded from P&L, shown separately",
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -226,22 +252,39 @@ async def canonical_payments(
     # Exclude dual-write payments (already counted in overhead/interest)
     q["source_module"] = {"$nin": ["salary", "loan"]}
 
-    docs = await db.payments.find(q, {"_id": 0, "amount": 1, "party_type": 1, "is_cash": 1}).to_list(10000)
-    total   = sum(d.get("amount", 0) for d in docs)
+    # Use aggregate to avoid to_list(10000) truncation on large collections
+    agg_pipeline = [
+        {"$match": q},
+        {"$group": {
+            "_id": {
+                "party_type": {"$ifNull": ["$party_type", "other"]},
+                "is_cash": {"$ifNull": ["$is_cash", False]},
+            },
+            "total": {"$sum": "$amount"},
+            "count": {"$sum": 1},
+        }},
+    ]
+    agg_result = await db.payments.aggregate(agg_pipeline).to_list(100)
+    total = sum(r["total"] for r in agg_result)
+    doc_count = sum(r["count"] for r in agg_result)
     by_type = defaultdict(float)
-    for d in docs:
-        by_type[d.get("party_type", "other")] += d.get("amount", 0)
-    cash_total = sum(d.get("amount", 0) for d in docs if d.get("is_cash"))
-    bank_total = sum(d.get("amount", 0) for d in docs if not d.get("is_cash"))
+    cash_total = 0.0
+    bank_total = 0.0
+    for r in agg_result:
+        by_type[r["_id"]["party_type"]] += r["total"]
+        if r["_id"]["is_cash"]:
+            cash_total += r["total"]
+        else:
+            bank_total += r["total"]
 
     return round(total, 2), {
         "function": "canonical_payments",
         "formula": f"SUM(payments.amount) WHERE party_type={party_type_filter or 'all'} AND source_module NOT IN (salary, loan)",
         "collection": "payments",
         "exclusions": ["source_module=salary (counted in overhead)", "source_module=loan (counted in interest)"],
-        "count": len(docs),
+        "count": doc_count,
         "by_party_type": dict(by_type),
-        "cash": cash_total, "bank": bank_total,
+        "cash": round(cash_total, 2), "bank": round(bank_total, 2),
     }
 
 
@@ -262,18 +305,26 @@ async def canonical_daily_kharch(
     q = {"company_id": company_id, "expense_type": {"$ne": "salary"}}
     _sq(q, site_ids)
     _dq(q, "expense_date", date_from, date_to)
-    docs = await db.expenses.find(q, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
-    total = sum(d.get("amount", 0) for d in docs)
-    by_cat = defaultdict(float)
-    for d in docs:
-        by_cat[d.get("category", "Other")] += d.get("amount", 0)
+    # Use aggregate to avoid to_list(10000) truncation on large collections
+    agg_pipeline = [
+        {"$match": q},
+        {"$group": {
+            "_id": {"$ifNull": ["$category", "Other"]},
+            "total": {"$sum": "$amount"},
+            "count": {"$sum": 1},
+        }},
+    ]
+    agg_result = await db.expenses.aggregate(agg_pipeline).to_list(500)
+    total = sum(r["total"] for r in agg_result)
+    doc_count = sum(r["count"] for r in agg_result)
+    by_cat = {r["_id"]: round(r["total"], 2) for r in agg_result}
     return round(total, 2), {
         "function": "canonical_daily_kharch",
         "formula": "SUM(expenses.amount) WHERE expense_type != 'salary'",
         "collection": "expenses",
         "exclusions": ["expense_type=salary (use salary_payments for salary)"],
-        "count": len(docs),
-        "by_category": dict(by_cat),
+        "count": doc_count,
+        "by_category": by_cat,
     }
 
 
@@ -294,14 +345,18 @@ async def canonical_salary(
     """
     q = {"company_id": company_id}
     _dq(q, "payment_date", date_from, date_to)
-    docs = await db.salary_payments.find(q, {"_id": 0, "amount": 1, "staff_id": 1}).to_list(10000)
-    total = sum(d.get("amount", 0) for d in docs)
-    return round(total, 2), {
+    agg = await db.salary_payments.aggregate([
+        {"$match": q},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    total = round(agg[0]["total"] if agg else 0, 2)
+    doc_count = agg[0]["count"] if agg else 0
+    return total, {
         "function": "canonical_salary",
         "formula": "SUM(salary_payments.amount)",
         "collection": "salary_payments",  # FROZEN MODULE — read-only
         "wrong_source_banned": "expenses WHERE expense_type='salary'",
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -371,14 +426,18 @@ async def canonical_bg_charges(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "expense_date", date_from, date_to)
-    docs = await db.bg_expenses.find(q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(10000)
-    total = sum(d.get("amount", 0) for d in docs)
-    return round(total, 2), {
+    agg = await db.bg_expenses.aggregate([
+        {"$match": q},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    total = round(agg[0]["total"] if agg else 0, 2)
+    doc_count = agg[0]["count"] if agg else 0
+    return total, {
         "function": "canonical_bg_charges",
         "formula": "SUM(bg_expenses.amount)",
         "collection": "bg_expenses",
         "note": "Site-tagged. Not company-level.",
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -395,20 +454,27 @@ async def canonical_roznamcha(
     """Wallet/Roznamcha expenses."""
     q = {"company_id": company_id}
     _sq(q, site_ids)
-    docs = await db.roznamcha_expenses.find(q, {"_id": 0, "amount": 1,
-                                                "entry_date": 1, "expense_date": 1}).to_list(10000)
+    # Roznamcha: use entry_date if available, else expense_date (same as original Python logic)
+    pipeline = [{"$match": q}]
     if date_from or date_to:
-        def _in_range(d):
-            ed = d.get("entry_date") or d.get("expense_date") or ""
-            return (not date_from or ed >= date_from) and (not date_to or ed <= date_to)
-        docs = [d for d in docs if _in_range(d)]
-    total = sum(d.get("amount", 0) for d in docs)
-    return round(total, 2), {
+        # Compute effective date: entry_date takes priority over expense_date
+        pipeline.append({"$addFields": {
+            "_eff_date": {"$ifNull": ["$entry_date", "$expense_date"]}
+        }})
+        date_cond = {}
+        if date_from: date_cond["$gte"] = date_from
+        if date_to:   date_cond["$lte"] = date_to
+        pipeline.append({"$match": {"_eff_date": date_cond}})
+    pipeline.append({"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}})
+    agg = await db.roznamcha_expenses.aggregate(pipeline).to_list(1)
+    total = round(agg[0]["total"] if agg else 0, 2)
+    doc_count = agg[0]["count"] if agg else 0
+    return total, {
         "function": "canonical_roznamcha",
         "formula": "SUM(roznamcha_expenses.amount)",
         "collection": "roznamcha_expenses",
-        "date_field": "entry_date or expense_date",
-        "count": len(docs),
+        "date_field": "entry_date (priority) or expense_date (fallback)",
+        "count": doc_count,
     }
 
 
@@ -426,13 +492,17 @@ async def canonical_p2_commission(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "deal_date", date_from, date_to)
-    docs = await db.p2_deals.find(q, {"_id": 0, "commission_amount": 1}).to_list(10000)
-    total = sum(d.get("commission_amount", 0) for d in docs)
-    return round(total, 2), {
+    agg = await db.p2_deals.aggregate([
+        {"$match": q},
+        {"$group": {"_id": None, "total": {"$sum": "$commission_amount"}, "count": {"$sum": 1}}},
+    ]).to_list(1)
+    total = round(agg[0]["total"] if agg else 0, 2)
+    doc_count = agg[0]["count"] if agg else 0
+    return total, {
         "function": "canonical_p2_commission",
         "formula": "SUM(p2_deals.commission_amount)",
         "collection": "p2_deals",  # FROZEN MODULE — read-only
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -450,11 +520,22 @@ async def canonical_govt_expense(
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "receipt_date", date_from, date_to)
-    docs = await db.govt_receipts.find(q, {"_id": 0, "tds_deduction": 1,
-                                           "gst_deduction": 1, "other_deduction": 1}).to_list(10000)
-    tds   = sum(d.get("tds_deduction", 0) for d in docs)
-    gst   = sum(d.get("gst_deduction", 0) for d in docs)
-    other = sum(d.get("other_deduction", 0) for d in docs)
+    agg = await db.govt_receipts.aggregate([
+        {"$match": q},
+        {"$group": {
+            "_id": None,
+            "tds": {"$sum": {"$ifNull": ["$tds_deduction", 0]}},
+            "gst": {"$sum": {"$ifNull": ["$gst_deduction", 0]}},
+            "other": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
+            "count": {"$sum": 1},
+        }},
+    ]).to_list(1)
+    if agg:
+        tds, gst, other = agg[0]["tds"], agg[0]["gst"], agg[0]["other"]
+        doc_count = agg[0]["count"]
+    else:
+        tds = gst = other = 0
+        doc_count = 0
     total = round(tds + gst + other, 2)
     return total, {
         "function": "canonical_govt_expense",
@@ -462,7 +543,7 @@ async def canonical_govt_expense(
         "collection": "govt_receipts",
         "note": "Rule 3: TDS/GST/Other are permanent deductions (expense). Retention excluded (receivable).",
         "tds": round(tds, 2), "gst": round(gst, 2), "other": round(other, 2),
-        "count": len(docs),
+        "count": doc_count,
     }
 
 
@@ -574,27 +655,28 @@ async def canonical_party_outstanding(
                                          "opening_balance": 1, "opening_balance_type": 1,
                                          "party_type": 1}).to_list(5000)
 
-    # Batch fetch all bills + payments
+    # Batch fetch bills by party using aggregate (avoids to_list truncation)
     bq: dict = {"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}}
     if site_ids: bq["site_id"] = {"$in": site_ids}
     if date_from or date_to: bq.setdefault("bill_date", {}); bq["bill_date"] = {}; \
         (date_from and bq["bill_date"].__setitem__("$gte", date_from)) or None; \
         (date_to   and bq["bill_date"].__setitem__("$lte", date_to))   or None
-    all_bills = await db.bills.find(bq, {"_id": 0, "party_id": 1,
-                                        "grand_total": 1, "total_amount": 1}).to_list(50000)
-    bills_by_party: dict = defaultdict(float)
-    for b in all_bills:
-        bills_by_party[b["party_id"]] += b.get("grand_total", b.get("total_amount", 0))
+    bills_agg = await db.bills.aggregate([
+        {"$match": bq},
+        {"$group": {"_id": "$party_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}},
+    ]).to_list(10000)
+    bills_by_party: dict = {r["_id"]: r["total"] for r in bills_agg}
 
     payq: dict = {"company_id": company_id}
     if site_ids: payq["site_id"] = {"$in": site_ids}
     if date_from or date_to: payq.setdefault("payment_date", {}); payq["payment_date"] = {}; \
         (date_from and payq["payment_date"].__setitem__("$gte", date_from)) or None; \
         (date_to   and payq["payment_date"].__setitem__("$lte", date_to))   or None
-    all_pmts = await db.payments.find(payq, {"_id": 0, "party_id": 1, "amount": 1}).to_list(50000)
-    pmts_by_party: dict = defaultdict(float)
-    for p in all_pmts:
-        pmts_by_party[p["party_id"]] += p.get("amount", 0)
+    pmts_agg = await db.payments.aggregate([
+        {"$match": payq},
+        {"$group": {"_id": "$party_id", "total": {"$sum": "$amount"}}},
+    ]).to_list(10000)
+    pmts_by_party: dict = {r["_id"]: r["total"] for r in pmts_agg}
 
     total_payable = 0.0
     party_details = []
