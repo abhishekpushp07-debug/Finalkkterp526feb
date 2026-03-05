@@ -1,0 +1,143 @@
+{
+  "summary": "Iteration 79: DOUBLE COUNTING FIX VERIFIED - ALL 15 TESTS PASSED. Fix in dashboard_widgets.py (line 104) and reports_simple.py (lines 1402, 1616) adds source_module $nin ['salary','loan'] to db.payments queries. Verified: non_supplier_cost=0 (all payments are dual-write), other_cost=28169.27 (salary), interest=9698.63, total_expense=37867.9 (no double count).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "features_verified": [
+      {
+        "feature": "CURRENT STATUS: summary_v1 non_supplier_cost=0",
+        "status": "PASS",
+        "details": "All payments have source_module='salary' or 'loan', correctly excluded by $nin filter"
+      },
+      {
+        "feature": "CURRENT STATUS: other_cost includes salary (~28169)",
+        "status": "PASS",
+        "details": "other_cost=28169.27 (from salary_payments via salary_staff allocations)"
+      },
+      {
+        "feature": "CURRENT STATUS: total_cost = non_supplier_cost + other_cost",
+        "status": "PASS",
+        "details": "total_cost=28169.27 = 0 + 28169.27 (no double counting)"
+      },
+      {
+        "feature": "CURRENT STATUS: Per-site non_supplier_cost=0",
+        "status": "PASS",
+        "details": "All 1 site (OFFICE) has non_supplier_cost=0"
+      },
+      {
+        "feature": "INSIGHTS: detailed-analysis returns KPIs",
+        "status": "PASS",
+        "details": "Returns 40 KPIs with grand_totals"
+      },
+      {
+        "feature": "INSIGHTS: KPI #40 Aggregate Expense no double count",
+        "status": "PASS",
+        "details": "KPI #40 value=37867.9 = bills(0) + non_supplier(0) + other_cost(37867.9). non_supplier_cost=0 in grand_totals"
+      },
+      {
+        "feature": "INSIGHTS: KPI #17 Net Profit no double count",
+        "status": "PASS",
+        "details": "KPI #17 value=-37867.9 = revenue(0) - expense(37867.9). Formula validated."
+      },
+      {
+        "feature": "INSIGHTS: Salary from salary_payments only",
+        "status": "PASS",
+        "details": "other_cost_site_only=28169.27 (salary allocated to sites)"
+      },
+      {
+        "feature": "INSIGHTS: Interest from loan_schedule_v2 only",
+        "status": "PASS",
+        "details": "total_interest_accrued=9698.63 (from loan_schedule_v2.interest_due_final)"
+      },
+      {
+        "feature": "REGRESSION: /api/reports/financial/profitability",
+        "status": "PASS",
+        "details": "Returns 200 with sections (oracle-based profit_engine)"
+      },
+      {
+        "feature": "REGRESSION: /api/reports/financial/outstanding-payables",
+        "status": "PASS",
+        "details": "Returns 200 with _source='oracle.canonical_party_outstanding'"
+      },
+      {
+        "feature": "REGRESSION: Loan endpoint still works",
+        "status": "PASS",
+        "details": "GET /api/loans-v2/{loan_id} returns 200"
+      },
+      {
+        "feature": "REGRESSION: Salary module still works",
+        "status": "PASS",
+        "details": "GET /api/salary-v2/staff returns 200"
+      },
+      {
+        "feature": "Verify all payments have source_module",
+        "status": "PASS",
+        "details": "Indirect verification via non_supplier_cost=0 (any missing source_module would be counted)"
+      },
+      {
+        "feature": "Site table aggregates match company totals",
+        "status": "PASS",
+        "details": "Site-level sums match company_totals values"
+      }
+    ]
+  },
+  "verified_values": {
+    "non_supplier_cost": 0,
+    "other_cost_site_only_salary": 28169.27,
+    "total_interest_accrued": 9698.63,
+    "other_cost_total": 37867.9,
+    "total_expense": 37867.9,
+    "net_profit": -37867.9,
+    "kpi_17_net_profit": -37867.9,
+    "kpi_40_aggregate_expense": 37867.9
+  },
+  "fix_details": {
+    "files_modified": [
+      {"file": "/app/backend/routers/dashboard_widgets.py", "line": 104, "change": "source_module: {$nin: ['salary', 'loan']} added to pay_match"},
+      {"file": "/app/backend/routers/reports_simple.py", "line": 1402, "change": "source_module: {$nin: ['salary', 'loan']} added to pay_q"},
+      {"file": "/app/backend/routers/reports_simple.py", "line": 1616, "change": "source_module: {$nin: ['salary', 'loan']} added to spq"}
+    ],
+    "oracle_py_already_fixed": "Line ~215 already has q['source_module'] = {'$nin': ['salary', 'loan']} from iteration 78",
+    "reason": "Prevents double counting: salary/loan payments are dual-write (exist in db.payments AND salary_payments/loan_payments_v2). Without filter, they'd be counted twice - once in Non-Supplier Cost and again in Other Cost (salary) or Interest."
+  },
+  "test_report_links": [
+    "/app/test_reports/pytest/iteration79_double_count_results.xml",
+    "/app/backend/tests/test_iteration79_double_count_dashboard_insights.py"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "dashboard_widgets.py compute_partb_site_table() correctly excludes dual-write payments via source_module $nin filter at line 104",
+    "reports_simple.py company_detailed_analysis() correctly excludes dual-write payments at lines 1402 and 1616",
+    "oracle.py canonical_payments already had this fix from iteration 78",
+    "All three files now have consistent source_module $nin ['salary','loan'] filters"
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration79_double_count_dashboard_insights.py"
+  ],
+  "success_rate": {
+    "backend": "100% (15/15 tests passed)",
+    "frontend": "N/A - backend only testing"
+  },
+  "test_credentials": {
+    "company_code": "TE5678",
+    "phone": "+919999999999"
+  },
+  "seed_data_creation": "None - used existing test data with 24 dual-write payments",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Double counting fix verified complete. dashboard_widgets.py and reports_simple.py now exclude source_module=['salary','loan'] from db.payments queries (same as oracle.py). This prevents dual-write payments from being counted twice. TE5678 has 24 payments all with source_module='salary' or 'loan', so non_supplier_cost=0. Salary (28169.27) comes from salary_payments only, interest (9698.63) from loan_schedule_v2 only. Key endpoints: /api/dashboard/company-report/summary_v1, /api/simple-reports/company/detailed-analysis, /api/reports/financial/profitability, /api/reports/financial/outstanding-payables.",
+  "mocked_api": {
+    "has_mocked_apis": false,
+    "mocked_apis_list": []
+  }
+}

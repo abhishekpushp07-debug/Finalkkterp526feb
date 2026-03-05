@@ -1397,7 +1397,9 @@ async def company_detailed_analysis(
     all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(50000)
 
     # ── 3. Dynamic Payments by party_type ──────────────────────────────
-    pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
+    pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt},
+             "source_module": {"$nin": ["salary", "loan"]}}
     if active_site_ids:
         pay_q["site_id"] = {"$in": active_site_ids}
     if party_type_filter:
@@ -1608,8 +1610,10 @@ async def company_detailed_analysis(
 
         # Payments — NON-SUPPLIER ONLY
         # Supplier payments settle supplier bills (already in Bill Value) — not double-counted
+        # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
         spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt},
-               "party_type": {"$nin": _payable_types}}
+               "party_type": {"$nin": _payable_types},
+               "source_module": {"$nin": ["salary", "loan"]}}
         site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(5000)
         s_payments = round(sum(p.get("amount", 0) for p in site_pays), 2)
 

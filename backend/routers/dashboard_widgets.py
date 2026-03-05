@@ -95,11 +95,13 @@ async def compute_partb_site_table(
 
     # ── Data #2: Non-supplier payments — bulk $group by site_id ──────────
     # FIX D015: Dynamic party types instead of hardcoded $ne "supplier"
+    # FIX D016: Exclude dual-write payments (salary/loan already in Other Cost/Interest)
     payable_types = await get_payable_party_types(company_id)
     pay_match = {
         "company_id": company_id,
         "party_type": {"$nin": payable_types},
         "payment_date": {"$gte": df, "$lte": dt},
+        "source_module": {"$nin": ["salary", "loan"]},
     }
     if active_site_ids:
         pay_match["site_id"] = {"$in": active_site_ids}
