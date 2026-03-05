@@ -169,7 +169,7 @@ const UnitsTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Unit" palette={PALETTE[4]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Unit" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Unit' : 'New Unit'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -276,7 +276,7 @@ const ItemCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Item Category" palette={PALETTE[3]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Item Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Category' : 'New Category'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Category name" data-testid="category-name" /></div>
@@ -378,7 +378,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Expense Category" palette={PALETTE[2]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Expense Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Expense Category' : 'New Expense Category'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -499,7 +499,7 @@ const VehiclesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Vehicle" palette={PALETTE[5]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Vehicle" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Vehicle' : 'New Vehicle'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label>Vehicle Number *</Label><Input value={form.vehicle_no} onChange={(e) => setForm({ ...form, vehicle_no: e.target.value.toUpperCase() })} placeholder="GJ01AB1234" /></div>
@@ -594,7 +594,7 @@ const LabourCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Labour Category" palette={PALETTE[0]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Labour Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New Labour Category</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -683,7 +683,7 @@ const EquipmentTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Equipment" palette={PALETTE[6]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Equipment" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New Equipment</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -783,7 +783,7 @@ const HSNCodesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="HSN Code" palette={PALETTE[1]} palette={PALETTE[0]} size="md" testId="masters-dialog">
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="HSN Code" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New HSN Code</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2"><Label>HSN Code *</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="2523" /></div>
