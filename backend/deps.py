@@ -232,6 +232,11 @@ async def get_next_number(company_id: str, series_type: str, prefix: str = "") -
 async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
                            action: str, user_id: str, user_name: str,
                            before_data: dict = None, after_data: dict = None):
+    # Strip MongoDB _id from snapshots to prevent ObjectId leaks
+    if before_data and "_id" in before_data:
+        before_data = {k: v for k, v in before_data.items() if k != "_id"}
+    if after_data and "_id" in after_data:
+        after_data = {k: v for k, v in after_data.items() if k != "_id"}
     changes = None
     if before_data and after_data:
         changes = {}

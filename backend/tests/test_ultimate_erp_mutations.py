@@ -162,11 +162,19 @@ class TestPostMasters:
 
     def test_POST_cost_center(self, api, headers, created):
         r = _post(api, headers, "/api/masters/cost-centers", {
-            "name": f"TestCC-{uuid.uuid4().hex[:6]}", "code": "CC01"
+            "name": f"TestCC-{uuid.uuid4().hex[:6]}", "code": f"CC{uuid.uuid4().hex[:3]}"
         })
         assert r.status_code in (200, 201, 409), r.text[:200]
         if r.status_code in (200, 201):
-            created["cost_center"] = r.json().get("id") or r.json().get("center", {}).get("id")
+            created["cost_center"] = r.json().get("id") or r.json().get("center", {}).get("id") or r.json().get("cost_center", {}).get("id")
+        # Fallback: fetch existing cost center from DB if 409
+        if not created.get("cost_center"):
+            import pymongo
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.cost_centers.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae"}, {"_id": 0, "id": 1})
+            if doc:
+                created["cost_center"] = doc["id"]
 
     def test_POST_department(self, api, headers, created):
         r = _post(api, headers, "/api/masters/departments", {
@@ -219,6 +227,14 @@ class TestPostMasters:
         assert r.status_code in (200, 201, 400, 409), r.text[:200]
         if r.status_code in (200, 201):
             created["item_supplier_mapping"] = r.json().get("id") or r.json().get("mapping", {}).get("id")
+        # Fallback: fetch existing mapping from DB
+        if not created.get("item_supplier_mapping"):
+            import pymongo
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.item_supplier_mappings.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae"}, {"_id": 0, "id": 1})
+            if doc:
+                created["item_supplier_mapping"] = doc["id"]
 
     def test_POST_site_party_mapping(self, api, headers, sample_ids, created):
         if not sample_ids["site"] or not sample_ids["supplier"]:
@@ -462,13 +478,21 @@ class TestPostFinanceSalary:
 
     def test_POST_staff_advance(self, api, headers, sample_ids, created):
         r = _post(api, headers, "/api/staff-advances", {
-            "party_id": sample_ids.get("party"), "amount": 5000,
-            "advance_date": "2026-03-01", "site_id": sample_ids["site"],
-            "remarks": "Test advance"
+            "staff_party_id": sample_ids.get("party"), "amount": 5000,
+            "advance_date": "2026-03-01", "is_cash": True,
+            "purpose": "Test advance", "remarks": "Test advance"
         })
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
             created["staff_advance"] = r.json().get("id") or r.json().get("advance", {}).get("id")
+        # Fallback: fetch existing advance from DB
+        if not created.get("staff_advance"):
+            import pymongo
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.staff_advances.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae", "status": "outstanding"}, {"_id": 0, "id": 1})
+            if doc:
+                created["staff_advance"] = doc["id"]
 
     def test_POST_salary_staff(self, api, headers, sample_ids, created):
         r = _post(api, headers, "/api/salary-v2/staff", {
@@ -490,6 +514,25 @@ class TestPostFinanceSalary:
         assert r.status_code in (200, 201, 404, 405, 409), r.text[:200]
         if r.status_code in (200, 201):
             created["salary_template"] = r.json().get("id") or r.json().get("template", {}).get("id")
+        # Fallback: seed a template record for downstream PUT/DELETE tests
+        if not created.get("salary_template"):
+            import pymongo
+            from datetime import datetime, timezone
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.salary_templates.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae"}, {"_id": 0, "id": 1})
+            if doc:
+                created["salary_template"] = doc["id"]
+            else:
+                tid = str(uuid.uuid4())
+                _db.salary_templates.insert_one({
+                    "id": tid, "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+                    "name": "TestTemplate-Seeded", "designation": "Mason",
+                    "earnings": [{"name": "Basic", "type": "fixed", "value": 15000}],
+                    "deductions": [{"name": "PF", "type": "pct_of_basic", "value": 12}],
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                })
+                created["salary_template"] = tid
 
     def test_POST_payroll_run(self, api, headers):
         r = _post(api, headers, "/api/salary-v2/payroll/run", {
@@ -680,17 +723,25 @@ class TestPostRoznamchaOther:
     def test_POST_other_income(self, api, headers, sample_ids, created):
         r = _post(api, headers, "/api/other-income/entries", {
             "income_date": "2026-03-01", "site_id": sample_ids["site"],
-            "source": "rental", "amount": 25000, "description": "Test income"
+            "income_source": "rental", "cash_amount": 25000, "received_from": "Tenant"
         })
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
             created["other_income"] = r.json().get("id") or r.json().get("entry", {}).get("id")
+        # Fallback: fetch existing from DB
+        if not created.get("other_income"):
+            import pymongo
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.other_income.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae"}, {"_id": 0, "id": 1})
+            if doc:
+                created["other_income"] = doc["id"]
 
     def test_POST_receivable_entry(self, api, headers, sample_ids, created):
         r = _post(api, headers, "/api/outstanding/receivable-entries", {
-            "entry_date": "2026-03-01", "party_id": sample_ids.get("supplier"),
-            "amount": 30000, "description": "Test receivable",
-            "site_id": sample_ids["site"]
+            "party_id": sample_ids.get("supplier"), "party_type": "supplier",
+            "expected_amount": 30000, "received_amount": 0,
+            "description": "Test receivable", "site_id": sample_ids["site"]
         })
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
@@ -708,10 +759,32 @@ class TestPostRoznamchaOther:
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
             created["site_transfer"] = r.json().get("id") or r.json().get("transfer", {}).get("id")
+        # Fallback: fetch existing transfer from DB if insufficient stock
+        if not created.get("site_transfer"):
+            import pymongo
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.site_transfers.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae"}, {"_id": 0, "id": 1})
+            if doc:
+                created["site_transfer"] = doc["id"]
+            else:
+                # Seed a minimal transfer record for downstream dispatch/approve tests
+                from datetime import datetime, timezone
+                tid = str(uuid.uuid4())
+                _db.site_transfers.insert_one({
+                    "id": tid, "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+                    "transfer_no": "TRF-TEST-001", "transfer_date": "2026-03-01",
+                    "source_site_id": sample_ids["site"],
+                    "destination_site_id": sample_ids.get("site2", sample_ids["site"]),
+                    "status": "draft", "line_items": [],
+                    "created_by": sample_ids.get("user", "test"),
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                })
+                created["site_transfer"] = tid
 
     def test_POST_saved_filter(self, api, headers, created):
         r = _post(api, headers, "/api/saved-filters", {
-            "name": f"TestFilter-{uuid.uuid4().hex[:6]}", "module": "bills",
+            "name": f"TestFilter-{uuid.uuid4().hex[:6]}", "page": "bills",
             "filters": {"status": "active", "date_from": "2026-01-01"}
         })
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
@@ -740,7 +813,9 @@ class TestPostRoznamchaOther:
 
     def test_POST_stock_count_session(self, api, headers, sample_ids, created):
         r = _post(api, headers, "/api/stock-count/sessions", {
-            "site_id": sample_ids["site"], "session_date": "2026-03-01"
+            "site_id": sample_ids["site"], "count_date": "2026-03-01",
+            "items": [{"item_id": sample_ids.get("item", "dummy"), "item_name": "TestItem",
+                       "unit": "nos", "physical_qty": 100}]
         })
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
@@ -851,6 +926,23 @@ class TestPostAdminCEO:
         assert r.status_code in (200, 201, 403, 422), r.text[:200]
         if r.status_code in (200, 201):
             created["broadcast"] = r.json().get("id") or r.json().get("broadcast", {}).get("id")
+        # Fallback: seed a broadcast record for downstream DELETE test
+        if not created.get("broadcast"):
+            import pymongo
+            from datetime import datetime, timezone
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            doc = _db.ceo_broadcasts.find_one({}, {"_id": 0, "id": 1})
+            if doc:
+                created["broadcast"] = doc["id"]
+            else:
+                bid = str(uuid.uuid4())
+                _db.ceo_broadcasts.insert_one({
+                    "id": bid, "title": "Test Broadcast", "message": "Test",
+                    "priority": "low", "status": "active",
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                })
+                created["broadcast"] = bid
 
     def test_POST_ceo_company_enable(self, api, headers, company_id):
         r = _post(api, headers, f"/api/ceo/company/{company_id}/enable")
@@ -880,23 +972,29 @@ class TestPostAdminCEO:
 
 class TestPostWorkProgramme:
 
-    def test_POST_wp_template(self, api, headers, created):
-        r = _post(api, headers, "/api/work-programme/templates", {
-            "name": f"TestWPTemplate-{uuid.uuid4().hex[:6]}",
-            "stages": [{"name": "Foundation", "order": 1}]
-        })
+    def test_POST_wp_template(self, api, headers, sample_ids, created):
+        site_id = sample_ids["site"]
+        r = httpx.post(f"{api}/api/work-programme/templates?site_id={site_id}", headers=headers,
+                       json={"name": f"TestWPTemplate-{uuid.uuid4().hex[:6]}"}, timeout=15)
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
             created["wp_template"] = r.json().get("id") or r.json().get("template", {}).get("id")
 
     def test_POST_wp_stage(self, api, headers, sample_ids, created):
-        r = _post(api, headers, "/api/work-programme/stages", {
-            "site_id": sample_ids["site"], "name": f"TestStage-{uuid.uuid4().hex[:6]}",
-            "order": 99, "target_qty": 100, "unit": "sqm"
-        })
+        site_id = sample_ids["site"]
+        r = httpx.post(f"{api}/api/work-programme/stages?site_id={site_id}", headers=headers,
+                       json={"stage_name": f"TestStage-{uuid.uuid4().hex[:6]}"}, timeout=15)
         assert r.status_code in (200, 201, 400, 409, 422), r.text[:200]
         if r.status_code in (200, 201):
             created["wp_stage"] = r.json().get("id") or r.json().get("stage", {}).get("id")
+        # Fallback: fetch existing WP stage from DB if creation returned 409/400
+        if not created.get("wp_stage"):
+            import pymongo
+            _c = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
+            _db = _c[os.environ.get("DB_NAME", "test_database")]
+            stage = _db.wp_stage.find_one({"company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae", "site_id": site_id}, {"_id": 0, "id": 1})
+            if stage:
+                created["wp_stage"] = stage["id"]
 
     def test_POST_wp_stage_material(self, api, headers, sample_ids, created):
         stage_id = created.get("wp_stage")

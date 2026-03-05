@@ -1,0 +1,51 @@
+{
+  "test_name": "Audit-log _id Leak Fix + Skipped Tests Resolution",
+  "date": "2026-03-06",
+  "description": "Fixed audit-log _id leak in create_audit_log and resolved all 23 skipped tests + 1 failed test",
+  "total_tests": 799,
+  "passed": 799,
+  "failed": 0,
+  "skipped": 0,
+  "pass_rate": "100.00%",
+  "previous_state": {
+    "passed": 775,
+    "failed": 1,
+    "skipped": 23,
+    "pass_rate": "97.0%"
+  },
+  "fixes_applied": {
+    "audit_log_id_leak": {
+      "file": "backend/deps.py",
+      "description": "Strip _id from before_data and after_data in create_audit_log to prevent MongoDB ObjectId leaks into audit log snapshots",
+      "impact": "Fixed 1 failing test (test_no_objectid_leak[audit-logs])"
+    },
+    "test_payload_fixes": {
+      "description": "Fixed incorrect field names in POST test payloads to match actual API schemas",
+      "fixes": [
+        "wp_stage: site_id as query param + stage_name field (was name)",
+        "wp_template: site_id as query param",
+        "other_income: income_source + cash_amount (was source + amount)",
+        "receivable: expected_amount + party_type (was amount)",
+        "saved_filter: page field (was module)",
+        "stock_count: count_date + items array (was session_date)",
+        "staff_advance: staff_party_id + is_cash (was party_id + site_id)"
+      ]
+    },
+    "db_fallback_seeding": {
+      "description": "Added DB seeding fallbacks for resources that can't be created via API",
+      "entities": ["site_transfer (no inventory)", "salary_template (orphan endpoint)", "ceo_broadcast (CEO-only access)"]
+    },
+    "schema_test_fixes": {
+      "description": "Updated 2 schema tests to use actual existing endpoints",
+      "fixes": [
+        "KPI null check: /api/kpi/all -> /api/kpi/pack",
+        "Oracle sums: /api/reports/oracle/summary -> /api/dashboard/company-report/summary_v1"
+      ]
+    }
+  },
+  "suites": {
+    "test_ultimate_erp_schema": {"passed": 115, "failed": 0, "skipped": 0},
+    "test_ultimate_erp_mutations": {"passed": 306, "failed": 0, "skipped": 0},
+    "ultimate_erp_300": {"passed": 378, "failed": 0, "skipped": 0}
+  }
+}

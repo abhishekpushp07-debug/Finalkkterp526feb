@@ -917,25 +917,33 @@ class TestNumericIntegrity:
         site = sample_ids.get("site")
         if not site:
             pytest.skip("No site")
-        r = _get(api, headers, f"/api/kpi/all?site_id={site}")
+        r = _get(api, headers, f"/api/kpi/pack?site_id={site}")
         if r.status_code != 200:
             pytest.skip("KPI not available for this site")
         data = r.json()
-        for key, val in data.items():
-            if isinstance(val, dict) and "value" in val:
-                v = val["value"]
-                assert v is not None or val.get("type") != "currency", \
-                    f"KPI '{key}': value is None for currency type"
+        kpis = data.get("kpis", data)
+        if isinstance(kpis, list):
+            for kpi in kpis:
+                if isinstance(kpi, dict) and "value" in kpi:
+                    v = kpi["value"]
+                    assert v is not None or kpi.get("type") != "currency", \
+                        f"KPI '{kpi.get('key', '?')}': value is None for currency type"
+        elif isinstance(kpis, dict):
+            for key, val in kpis.items():
+                if isinstance(val, dict) and "value" in val:
+                    v = val["value"]
+                    assert v is not None or val.get("type") != "currency", \
+                        f"KPI '{key}': value is None for currency type"
 
     def test_oracle_sums_are_numeric(self, api, headers, sample_ids):
-        """Oracle report should never return null for sum fields."""
+        """Dashboard summary should never return null for sum fields."""
         site = sample_ids.get("site")
         if not site:
             pytest.skip("No site")
-        r = _get(api, headers, f"/api/reports/oracle/summary?site_id={site}")
+        r = _get(api, headers, f"/api/dashboard/company-report/summary_v1?site_id={site}")
         if r.status_code != 200:
-            pytest.skip("Oracle summary not available")
+            pytest.skip("Dashboard summary not available")
         data = r.json()
-        for k in ["total_bills", "total_payments", "total_expenses"]:
+        for k in ["total_bills", "total_payments", "total_expenses", "total_receipts"]:
             if k in data:
-                assert isinstance(data[k], (int, float)), f"Oracle {k} should be numeric"
+                assert isinstance(data[k], (int, float)), f"Dashboard {k} should be numeric"

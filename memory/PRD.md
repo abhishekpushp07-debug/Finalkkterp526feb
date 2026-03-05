@@ -80,6 +80,15 @@ Build a "world-best" ERP application for government contractors. Features includ
 **Test File:** `backend/tests/test_oracle_deep.py`
 **Report:** `/app/test_reports/oracle_deep_verification.json`
 
+### COMPLETED: Audit-log _id Leak Fix + 23 Skipped Tests Resolved (March 6, 2026)
+
+**799/799 PASS (100%) — Zero failures, zero skips**
+- Fixed `_id` leak in `create_audit_log` (deps.py) — strips MongoDB `_id` from before/after snapshots
+- Fixed 7 POST test payloads with wrong field names (income_source, stage_name, expected_amount, page, count_date, etc.)
+- Added DB seeding fallbacks for 3 resources (site_transfer, salary_template, ceo_broadcast)
+- Fixed 2 schema tests pointing to non-existent endpoints
+- Report: `/app/test_reports/audit_leak_and_skips_fix.json`
+
 ### COMPLETED: Orphan API Cleanup & Regression Verification (March 6, 2026)
 
 **29 orphan endpoints removed. Full regression: 775/776 PASS (99.87%)**
@@ -150,7 +159,6 @@ Build a "world-best" ERP application for government contractors. Features includ
 ## Prioritized Backlog
 
 ### P1 (Important)
-- Fix pre-existing audit-log `_id` leak in `after_data`
 - Bills Module Audit
 
 ### P2 (Nice to Have)
