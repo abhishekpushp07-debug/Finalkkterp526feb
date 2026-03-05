@@ -1,0 +1,605 @@
+{
+  "timestamp": "2026-03-05T20:12:02.190621+00:00",
+  "summary": {
+    "pass": 103,
+    "fail": 11,
+    "warn": 5
+  },
+  "findings": [
+    {
+      "severity": "PASS",
+      "message": "sites.id present in all 34 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "sites.company_id present in all 34 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "sites.name present in all 34 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "sites.status present in all 34 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.id present in all 50039 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.company_id present in all 50039 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.bill_date present in all 50039 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.site_id present in all 50039 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.grand_total present in all 50039 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.id present in all 80050 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.company_id present in all 80050 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.payment_date present in all 80050 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.amount present in all 80050 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses.id present in all 30033 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses.company_id present in all 30033 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses.expense_date present in all 30033 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses.amount present in all 30033 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "challans.id present in all 3025 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "challans.company_id present in all 3025 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "challans.challan_date present in all 3025 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "challans.site_id present in all 3025 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.id present in all 5027 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.company_id present in all 5027 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.receipt_date present in all 5027 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.gross_amount present in all 5027 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.net_amount present in all 5027 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "parties.id present in all 21 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "parties.company_id present in all 21 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "parties.name present in all 21 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "items.id present in all 14 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "items.company_id present in all 14 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "items.name present in all 14 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_payments.id present in all 481 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_payments.company_id present in all 481 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_payments.amount present in all 481 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_payments.payment_date present in all 481 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_staff.id present in all 49 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_staff.company_id present in all 49 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_staff.name present in all 49 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "loans_v2.id present in all 116 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "loans_v2.company_id present in all 116 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bank_accounts.id present in all 14 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bank_accounts.company_id present in all 14 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bank_accounts.bank_name present in all 14 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "projects.id present in all 35 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "projects.company_id present in all 35 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "projects.name present in all 35 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "other_income.id present in all 2045 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "other_income.company_id present in all 2045 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "other_income.total_amount present in all 2045 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bg_expenses.id present in all 515 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bg_expenses.company_id present in all 515 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bg_expenses.amount present in all 515 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "p2_deals.id present in all 212 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "p2_deals.company_id present in all 212 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "roznamcha_wallets.id present in all 30 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "roznamcha_wallets.company_id present in all 30 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "site_transfers_v2.id present in all 2000 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "site_transfers_v2.company_id present in all 2000 docs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.grand_total no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.total_amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.subtotal no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.paid_amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.retention_amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses.amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_payments.amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.gross_amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.net_amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.tds_deduction no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.gst_deduction no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "other_income.total_amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bg_expenses.amount no negatives",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bank_accounts.balance no negatives",
+      "example": null
+    },
+    {
+      "severity": "FAIL",
+      "message": "bills.site_id \u2192 sites: 1000 orphans in 1000 sample",
+      "example": "{'id': '43b9193f-c0f0-5d6f-8d5f-7e33e8816053', 'site_id': '0219256e-66f9-50a5-b11d-21d0a4c1cb1c'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "bills.party_id \u2192 parties: 1000 orphans in 1000 sample",
+      "example": "{'id': 'b64a33f7-8b1c-5e75-a424-cec38376ab43', 'party_id': '1eb2d558-5beb-5922-b53d-e35846ece588'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "bills.project_id \u2192 projects: 31 orphans in 1000 sample",
+      "example": "{'id': 'aeee4e8d-9888-4bcc-a9de-96cd5889dff1', 'project_id': '8b97e869-1e9e-51a5-9a3a-e3bf6f6b0685'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "payments.site_id \u2192 sites: 999 orphans in 1000 sample",
+      "example": "{'id': '771cb735-c038-51f3-a656-9eedf7fa1a45', 'site_id': '0219256e-66f9-50a5-b11d-21d0a4c1cb1c'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "payments.party_id \u2192 parties: 1000 orphans in 1000 sample",
+      "example": "{'id': '3ec999b1-2c4b-5a42-a25b-554513cd0467', 'party_id': 'e8eb8e8a-9f72-591f-9ca7-e7dab9349626'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "expenses.site_id \u2192 sites: 1000 orphans in 1000 sample",
+      "example": "{'id': '7faa2e0b-c2d6-5b7d-8e75-41e08803aed6', 'site_id': '6e880703-5d87-5e57-9076-2ff0b7a6d15b'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "challans.site_id \u2192 sites: 999 orphans in 1000 sample",
+      "example": "{'id': '48689467-8b75-53f7-ae80-ef735e0a8a27', 'site_id': '0219256e-66f9-50a5-b11d-21d0a4c1cb1c'}"
+    },
+    {
+      "severity": "FAIL",
+      "message": "govt_receipts.site_id \u2192 sites: 1000 orphans in 1000 sample",
+      "example": "{'id': 'a19544d2-53a4-56bd-9f3b-01021bda57d8', 'site_id': '0219256e-66f9-50a5-b11d-21d0a4c1cb1c'}"
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_staff.company_id \u2192 companies: no orphans (1000 sample)",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "sites.company_id \u2192 companies: no orphans (1000 sample)",
+      "example": null
+    },
+    {
+      "severity": "FAIL",
+      "message": "sites.project_id \u2192 projects: 2 orphans in 1000 sample",
+      "example": "{'id': 'fa0f15f8-bcaf-4246-851f-a30fc585612b', 'project_id': '8b97e869-1e9e-51a5-9a3a-e3bf6f6b0685'}"
+    },
+    {
+      "severity": "PASS",
+      "message": "sites no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "challans no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "parties no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "items no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_payments no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "salary_staff no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bank_accounts no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "projects no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "loans_v2 no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "other_income no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bg_expenses no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "p2_deals no duplicate IDs",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.grand_total all number",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.amount all number",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "expenses.amount all number",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.gross_amount all number",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills.grand_total no zero values",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "payments.amount no zero values",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts.gross_amount no zero values",
+      "example": null
+    },
+    {
+      "severity": "WARN",
+      "message": "bills.bill_date has 3465 future-dated records (>2026-03-05)",
+      "example": "{'id': '8c5528f5-5023-5f95-bc5d-08735d49cd1c', 'bill_date': '2026-03-09'}"
+    },
+    {
+      "severity": "WARN",
+      "message": "payments.payment_date has 5570 future-dated records (>2026-03-05)",
+      "example": "{'id': 'f165a2bb-8ee9-5e78-ae11-da0adb32cbdb', 'payment_date': '2026-03-16'}"
+    },
+    {
+      "severity": "WARN",
+      "message": "expenses.expense_date has 2093 future-dated records (>2026-03-05)",
+      "example": "{'id': '1331e443-cf7e-58f4-a239-d9b10c14254c', 'expense_date': '2026-03-16'}"
+    },
+    {
+      "severity": "WARN",
+      "message": "govt_receipts.receipt_date has 319 future-dated records (>2026-03-05)",
+      "example": "{'id': 'f9b9ef45-accd-5214-9273-7e72f1c81828', 'receipt_date': '2026-03-27'}"
+    },
+    {
+      "severity": "WARN",
+      "message": "challans.challan_date has 196 future-dated records (>2026-03-05)",
+      "example": "{'id': '8b73a3a1-a2b6-5d65-8ca0-1cbb1bf09f97', 'challan_date': '2026-03-28'}"
+    },
+    {
+      "severity": "PASS",
+      "message": "bills: paid_amount <= grand_total for all bills",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "govt_receipts: net_amount <= gross_amount for all",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bills: discount_amount <= subtotal for all",
+      "example": null
+    },
+    {
+      "severity": "FAIL",
+      "message": "bills reference 3 non-existent site_ids",
+      "example": "['f466c9a4-36bd-5f50-b8a5-2d52f20cab57', '0219256e-66f9-50a5-b11d-21d0a4c1cb1c', '6e880703-5d87-5e57-9076-2ff0b7a6d15b']"
+    },
+    {
+      "severity": "FAIL",
+      "message": "salary mismatch: payments=9038998.4 vs expenses=75278882.54 (diff=732.8%)",
+      "example": null
+    },
+    {
+      "severity": "PASS",
+      "message": "bank_accounts: all balances non-negative",
+      "example": null
+    }
+  ]
+}
