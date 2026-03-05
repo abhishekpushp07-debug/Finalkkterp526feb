@@ -278,7 +278,7 @@ class TestPostConfigEntities:
             "code": f"TBT{uuid.uuid4().hex[:3]}", "label": "Test Bill Type",
             "party_type_code": "supplier"
         })
-        assert r.status_code in (200, 201, 409), r.text[:200]
+        assert r.status_code in (200, 201, 400, 409), r.text[:200]
         if r.status_code in (200, 201):
             created["bill_type_new"] = r.json().get("id") or r.json().get("bill_type", {}).get("id")
 

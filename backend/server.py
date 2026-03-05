@@ -992,6 +992,10 @@ app.include_router(bill_types_router)
 from routers.kpi_drilldown import router as kpi_drilldown_router
 app.include_router(kpi_drilldown_router)
 
+# ── CI Pipeline Router ──
+from routers.ci import router as ci_router
+app.include_router(ci_router)
+
 
 # ── Client error reporting (ErrorBoundary captures) ──
 @app.post("/api/client-errors")
@@ -1134,3 +1138,36 @@ async def _ensure_master_indexes():
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+    # Shutdown the CI scheduler
+    try:
+        from apscheduler.schedulers.asyncio import AsyncIOScheduler
+        if hasattr(app.state, "ci_scheduler"):
+            app.state.ci_scheduler.shutdown(wait=False)
+    except Exception:
+        pass
+
+
+# ── CI Nightly Regression Scheduler ──
+@app.on_event("startup")
+async def start_ci_scheduler():
+    """Start the APScheduler for nightly CI regression runs at 2:00 AM IST (20:30 UTC)."""
+    try:
+        from apscheduler.schedulers.asyncio import AsyncIOScheduler
+        from apscheduler.triggers.cron import CronTrigger
+        from routers.ci import _run_in_background
+
+        scheduler = AsyncIOScheduler()
+        scheduler.add_job(
+            _run_in_background,
+            CronTrigger(hour=20, minute=30),  # 2:00 AM IST = 20:30 UTC
+            args=["nightly_scheduler"],
+            id="nightly_regression",
+            name="Nightly Regression Suite",
+            replace_existing=True,
+            misfire_grace_time=3600,
+        )
+        scheduler.start()
+        app.state.ci_scheduler = scheduler
+        perf_logger.info("CI_SCHEDULER|started|nightly_at_0200_IST")
+    except Exception as e:
+        perf_logger.warning(f"CI_SCHEDULER|FAIL|{e}")

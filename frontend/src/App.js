@@ -112,6 +112,7 @@ const RealStockStatusPage    = React.lazy(() => import('./pages/RealStockStatusP
 const WP_ApprovalsPage       = React.lazy(() => import('./pages/WP_ApprovalsPage'));
 const WP_TemplatePage        = React.lazy(() => import('./pages/WP_TemplatePage'));
 const SeedCenterPage         = React.lazy(() => import('./pages/SeedCenterPage'));
+const CIDashboardPage        = React.lazy(() => import('./pages/CIDashboardPage'));
 
 // ── CEO Control Center pages ─────────────────────────────────────────────
 const CeoLayout          = React.lazy(() => import('./components/CeoLayout'));
@@ -375,6 +376,7 @@ function AppRoutes() {
         <Route path="settings/mappings" element={<PermissionGate permission="master_item"><MappingsPage /></PermissionGate>} />
         <Route path="settings/backups" element={<BackupPage />} />
         <Route path="settings/seed-center" element={<SeedCenterPage />} />
+        <Route path="settings/ci-pipeline" element={<CIDashboardPage />} />
         <Route path="work-programme" element={<WP_OverviewPage />} />
         <Route path="work-programme/matrix/:siteId" element={<WP_MatrixPage />} />
         <Route path="work-programme/stage/:stageId" element={<WP_StageDetailPage />} />

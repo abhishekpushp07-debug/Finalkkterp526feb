@@ -8,7 +8,7 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -229,6 +229,7 @@ const Layout = () => {
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null },
     { path: '/settings/seed-center', label: 'Seed Center', icon: Database, permission: null },
+    { path: '/settings/ci-pipeline', label: 'CI Pipeline', icon: Activity, permission: null },
   ];
 
   const wpNavItems = [

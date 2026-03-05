@@ -80,6 +80,15 @@ Build a "world-best" ERP application for government contractors. Features includ
 **Test File:** `backend/tests/test_oracle_deep.py`
 **Report:** `/app/test_reports/oracle_deep_verification.json`
 
+### COMPLETED: Automated Nightly CI Regression Pipeline (March 6, 2026)
+
+**Full CI pipeline with 799 tests, 100% pass, nightly scheduler, dashboard UI**
+- Backend: `ci/runner.py` runs all 3 pytest suites via subprocess, stores results in MongoDB `ci_runs` collection
+- Scheduler: APScheduler triggers nightly at 2:00 AM IST (20:30 UTC) automatically
+- API: `/api/ci/status`, `/api/ci/history`, `/api/ci/trigger`, `/api/ci/running`, `/api/ci/badge` (SVG)
+- Frontend: CI Dashboard page at `/settings/ci-pipeline` with status badges, suite breakdown, failure details, pass rate trend chart, run history table, manual trigger button
+- Files: `backend/ci/runner.py`, `backend/routers/ci.py`, `frontend/src/pages/CIDashboardPage.jsx`
+
 ### COMPLETED: Audit-log _id Leak Fix + 23 Skipped Tests Resolved (March 6, 2026)
 
 **799/799 PASS (100%) — Zero failures, zero skips**
