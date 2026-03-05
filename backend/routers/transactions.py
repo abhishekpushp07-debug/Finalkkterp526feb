@@ -1231,3 +1231,115 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
         return StreamingResponse(output, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{fname}"'})
     else:
         raise HTTPException(status_code=400, detail="Format must be 'excel' or 'pdf'")
+
+
+# ═══════════════════════════════════════════════════════════════════
+# AUDIT PAYMENT REPORT — includes regular audit payments + P2 deals
+# ═══════════════════════════════════════════════════════════════════
+
+@router.get("/audit-payment-report")
+async def audit_payment_report(
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    site_id: Optional[str] = None,
+    user: dict = Depends(require_permission("payment_view"))
+):
+    """
+    Audit Payment Report:
+    - Regular payments with is_audit=true (account payments)
+    - P2 deals (initial deals payments done via supplier account = audit)
+    Returns combined list sorted by date + summary totals.
+    """
+    cid = user["company_id"]
+
+    # 1. Fetch audit payments (is_audit=true OR is_cash=false for backward compat)
+    pq = {"company_id": cid, "$or": [{"is_audit": True}, {"is_cash": False, "is_audit": {"$exists": False}}]}
+    if date_from or date_to:
+        pq["payment_date"] = {}
+        if date_from: pq["payment_date"]["$gte"] = date_from
+        if date_to: pq["payment_date"]["$lte"] = date_to
+    if site_id:
+        pq["site_id"] = site_id
+
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(10000)
+
+    # Enrich with party/site names
+    party_ids = list(set(p.get("party_id") for p in payments if p.get("party_id")))
+    site_ids = list(set(p.get("site_id") for p in payments if p.get("site_id")))
+    parties_map = {}
+    sites_map = {}
+    if party_ids:
+        parties = await db.parties.find({"company_id": cid, "id": {"$in": party_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)
+        parties_map = {p["id"]: p["name"] for p in parties}
+    if site_ids:
+        sites = await db.sites.find({"company_id": cid, "id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+        sites_map = {s["id"]: s["name"] for s in sites}
+
+    audit_entries = []
+    for p in payments:
+        audit_entries.append({
+            "id": p["id"],
+            "source": "PAYMENT",
+            "date": p.get("payment_date", ""),
+            "party_name": parties_map.get(p.get("party_id"), p.get("party_id", "")),
+            "site_name": sites_map.get(p.get("site_id"), ""),
+            "amount": p.get("amount", 0),
+            "reference_no": p.get("payment_no", ""),
+            "payment_mode": "Cash" if p.get("is_cash") else "Account",
+            "remarks": p.get("remarks", ""),
+        })
+
+    # 2. Fetch P2 deals (GST bills purchased from suppliers = audit by definition)
+    p2q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
+    if date_from or date_to:
+        p2q["deal_date"] = {}
+        if date_from: p2q["deal_date"]["$gte"] = date_from
+        if date_to: p2q["deal_date"]["$lte"] = date_to
+    if site_id:
+        p2q["office_site_id"] = site_id
+
+    p2_deals = await db.p2_deals.find(p2q, {"_id": 0}).to_list(10000)
+
+    # Enrich P2 deal site names (office_site_id)
+    p2_site_ids = list(set(d.get("office_site_id") for d in p2_deals if d.get("office_site_id") and d.get("office_site_id") not in sites_map))
+    if p2_site_ids:
+        p2_sites = await db.sites.find({"company_id": cid, "id": {"$in": p2_site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+        for s in p2_sites:
+            sites_map[s["id"]] = s["name"]
+
+    for d in p2_deals:
+        # bill_amount = full GST bill amount sent to supplier (the audit-relevant figure)
+        bill_amount = d.get("bill_amount", 0)
+        if bill_amount > 0:
+            audit_entries.append({
+                "id": d.get("id", ""),
+                "source": "P2_DEAL",
+                "date": d.get("deal_date", ""),
+                "party_name": d.get("counterparty_name", ""),
+                "site_name": d.get("office_site_name", sites_map.get(d.get("office_site_id"), "")),
+                "amount": bill_amount,
+                "reference_no": d.get("deal_no", ""),
+                "payment_mode": "Account (P2 Deal)",
+                "remarks": f"P2 GST Bill - Commission: {d.get('commission_amount', 0)}, Net: {d.get('net_receivable_amount', 0)}",
+            })
+
+    # Sort by date
+    audit_entries.sort(key=lambda x: x.get("date", ""), reverse=True)
+
+    # Summary
+    payment_total = sum(e["amount"] for e in audit_entries if e["source"] == "PAYMENT")
+    p2_total = sum(e["amount"] for e in audit_entries if e["source"] == "P2_DEAL")
+
+    return {
+        "report_name": "Audit Payment Report",
+        "filters": {"date_from": date_from, "date_to": date_to, "site_id": site_id},
+        "entries": audit_entries,
+        "summary": {
+            "total_audit_payments": round(payment_total, 2),
+            "total_p2_deals": round(p2_total, 2),
+            "grand_total": round(payment_total + p2_total, 2),
+            "count": len(audit_entries),
+            "payment_count": sum(1 for e in audit_entries if e["source"] == "PAYMENT"),
+            "p2_deal_count": sum(1 for e in audit_entries if e["source"] == "P2_DEAL"),
+        },
+    }

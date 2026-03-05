@@ -23,7 +23,7 @@ import {
   DialogFooter,
 } from '../components/ui/dialog';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FloatCard, PALETTE, PAGE_BG, HEADER_CARD } from '../components/Theme.jsx';
 
 const ProjectsSitesPage = () => {
   const { hasPermission } = useAuth();
@@ -171,54 +171,57 @@ const ProjectsSitesPage = () => {
   }
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }}>
+      <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">Projects & Sites</h1>
-          <p className="text-slate-500 mt-1">Manage construction projects and their sites</p>
+      <FloatCard bg={HEADER_CARD.bg} accent={HEADER_CARD.accent} shadow={HEADER_CARD.shadow} style={{ padding: '20px 24px' }}>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-black text-slate-800 tracking-tight">Projects & Sites</h1>
+            <p className="text-sm text-slate-500 mt-1">{projects.length} Projects, {sites.length} Sites</p>
+          </div>
+          <div className="flex gap-2">
+            {hasPermission('master_project') && (
+              <Button onClick={() => { resetProjectForm(); setShowProjectDialog(true); }} className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200" data-testid="new-project-btn">
+                <Plus className="w-4 h-4 mr-2" />
+                New Project
+              </Button>
+            )}
+            {hasPermission('master_site') && (
+              <Button onClick={() => { resetSiteForm(); setShowSiteDialog(true); }} className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg shadow-teal-200" data-testid="new-site-btn">
+                <Plus className="w-4 h-4 mr-2" />
+                New Site
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex gap-2">
-          {hasPermission('master_project') && (
-            <Button onClick={() => { resetProjectForm(); setShowProjectDialog(true); }} className="btn-glossy-primary" data-testid="new-project-btn">
-              <Plus className="w-5 h-5 mr-2" />
-              New Project
-            </Button>
-          )}
-          {hasPermission('master_site') && (
-            <Button onClick={() => { resetSiteForm(); setShowSiteDialog(true); }} className="btn-glossy-secondary" data-testid="new-site-btn">
-              <Plus className="w-5 h-5 mr-2" />
-              New Site
-            </Button>
-          )}
-        </div>
-      </div>
+      </FloatCard>
 
       {/* Projects List */}
       {projects.length === 0 ? (
-        <div className="glass-card p-16 text-center">
+        <FloatCard style={{ padding: '48px', textAlign: 'center' }}>
           <FolderOpen className="w-16 h-16 mx-auto text-slate-300 mb-4" />
           <h2 className="text-xl font-bold text-slate-800 mb-2">No Projects Yet</h2>
           <p className="text-slate-500">Create your first project to get started.</p>
-        </div>
+        </FloatCard>
       ) : (
-        <div className="space-y-6">
-          {projects.map(project => (
-            <div key={project.id} className="glass-card p-6" data-testid={`project-${project.id}`}>
+        <div className="space-y-5">
+          {projects.map((project, idx) => (
+            <FloatCard key={project.id} bg={PALETTE[idx % PALETTE.length].bg} accent={PALETTE[idx % PALETTE.length].accent} shadow={PALETTE[idx % PALETTE.length].shadow} style={{ padding: 0 }} data-testid={`project-${project.id}`}>
+              <div className="p-5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center">
-                    <Building2 className="w-6 h-6 text-white" />
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${PALETTE[idx % PALETTE.length].accent}, rgba(${PALETTE[idx % PALETTE.length].shadow}, 0.7))` }}>
+                    <Building2 className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold text-slate-800">{project.name}</h2>
-                    <p className="text-sm text-slate-500">Code: {project.code}</p>
+                    <h2 className="text-lg font-black text-slate-800 tracking-tight">{project.name}</h2>
+                    <p className="text-xs text-slate-500 font-medium">Code: {project.code}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {project.work_order_value && (
-                    <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-sm font-medium">
+                    <span className="px-3 py-1 rounded-full text-sm font-bold" style={{ background: `rgba(${PALETTE[idx % PALETTE.length].shadow}, 0.1)`, color: PALETTE[idx % PALETTE.length].accent }}>
                       ₹{parseFloat(project.work_order_value).toLocaleString('en-IN')}
                     </span>
                   )}
@@ -273,7 +276,8 @@ const ProjectsSitesPage = () => {
                   })}
                 </div>
               </div>
-            </div>
+              </div>
+            </FloatCard>
           ))}
         </div>
       )}
@@ -281,8 +285,13 @@ const ProjectsSitesPage = () => {
       {/* Project Dialog */}
       <Dialog open={showProjectDialog} onOpenChange={setShowProjectDialog}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editProject ? 'Edit Project' : 'New Project'}</DialogTitle>
+          <DialogHeader className="pb-4 border-b border-sky-100">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 flex items-center justify-center shadow-lg shadow-sky-200">
+                <Building2 className="w-4 h-4 text-white" />
+              </div>
+              <DialogTitle className="text-lg font-black tracking-tight">{editProject ? 'Edit Project' : 'New Project'}</DialogTitle>
+            </div>
           </DialogHeader>
           <form onSubmit={handleProjectSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -337,8 +346,8 @@ const ProjectsSitesPage = () => {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setShowProjectDialog(false)}>Cancel</Button>
-              <Button type="submit" className="btn-glossy-primary" data-testid="save-project-btn">
-                {editProject ? 'Update' : 'Create'}
+              <Button type="submit" className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200" data-testid="save-project-btn">
+                {editProject ? 'Update Project' : 'Create Project'}
               </Button>
             </DialogFooter>
           </form>
@@ -348,8 +357,13 @@ const ProjectsSitesPage = () => {
       {/* Site Dialog */}
       <Dialog open={showSiteDialog} onOpenChange={setShowSiteDialog}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editSite ? 'Edit Site' : 'New Site'}</DialogTitle>
+          <DialogHeader className="pb-4 border-b border-teal-100">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-200">
+                <MapPin className="w-4 h-4 text-white" />
+              </div>
+              <DialogTitle className="text-lg font-black tracking-tight">{editSite ? 'Edit Site' : 'New Site'}</DialogTitle>
+            </div>
           </DialogHeader>
           <form onSubmit={handleSiteSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -464,7 +478,7 @@ const ProjectsSitesPage = () => {
               )}
               <div className="flex w-full gap-2 justify-end">
                 <Button type="button" variant="outline" onClick={() => setShowSiteDialog(false)}>Cancel</Button>
-                <Button type="submit" className="btn-glossy-secondary" data-testid="save-site-btn">
+                <Button type="submit" className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg shadow-teal-200" data-testid="save-site-btn">
                   {editSite ? 'Update' : 'Create'}
                 </Button>
               </div>

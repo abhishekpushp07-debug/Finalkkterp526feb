@@ -23,9 +23,9 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 
 ### Page Loading Fix (2026-03-05)
 - **Frontend build was MISSING** — `yarn build` regenerated it
-- **MastersPage crash** — `DialogHeader`/`DialogTitle` import missing → fixed
-- **Duplicate palette props** — 7 ReportModal instances had duplicate palette props → cleaned
-- **inventory_stock bug** — `update_stock()` empty item_id causing duplicate key error → fixed by testing agent
+- **MastersPage crash** — `DialogHeader`/`DialogTitle` import missing - fixed
+- **Duplicate palette props** — 7 ReportModal instances had duplicate palette props - cleaned
+- **inventory_stock bug** — `update_stock()` empty item_id causing duplicate key error - fixed by testing agent
 - ALL deep URLs now return 200: /settings/masters, /settings/projects, /settings/mappings, /challans/new, /bills/new, /payments/new, /dashboard
 
 ### Audit/Non-Audit Classification (2026-03-05)
@@ -37,6 +37,14 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - **Frontend**: Audit toggle UI on Challan/Bill forms, Audit status indicator on Payment form
 - **Testing**: 16/16 tests passed (backend + frontend)
 
+### Audit Payment Report with P2 Deals (2026-03-05)
+- **Endpoint:** `GET /api/audit-payment-report` — combines audit payments + P2 deal GST bills
+- **P2 Logic Fixed:** Uses `bill_amount` (full GST bill) instead of `commission_amount`
+- **Party Name:** Fixed to use `counterparty_name` from p2_deals schema
+- **Filtering:** Excludes CANCELLED p2_deals, uses `office_site_id` for site filtering
+- **Enrichment:** P2 deal site names enriched from sites collection
+- **Testing:** Verified via curl - 3 test cases (no filters, date filter, structure validation)
+
 ## Architecture
 ```
 /app
@@ -44,12 +52,10 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 │   ├── canonical/payables_v1.py     # B2-B SSOT
 │   ├── report_logic_canonical/oracle.py  # Canonical v2.0.0
 │   ├── feature_flags.py             # CANON_PAYABLES_V1
-│   ├── routers/transactions.py      # Challan/Bill/Payment CRUD + is_audit
+│   ├── routers/transactions.py      # Challan/Bill/Payment CRUD + audit-payment-report
+│   ├── routers/p2.py                # P2 deals module
 │   ├── deps.py                      # DB helpers (update_stock fixed)
 │   └── tests/
-│       ├── test_payables_parity_v1.py
-│       ├── r1_runtime_truth_test.py
-│       └── test_audit_toggle_iteration70.py
 ├── frontend/
 │   ├── src/pages/
 │   │   ├── ChallanFormPage.js       # Audit toggle + GST auto-set
@@ -63,12 +69,11 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 ```
 
 ## Upcoming Tasks
-1. **P0:** Theme/workflow alignment for New Project/New Site/Mapping dialogs
-2. **P0:** Audit Payment report (include P2 deals GST bill amounts)
-3. **P1:** S3 Shadow Integration (reports_comprehensive, report_pipelines, reports_legacy)
-4. **P1:** DRIFT-1 fix (oracle non_supplier filter)
-5. **P1:** profit_engine.py → oracle-backed
-6. **P2:** Golden Diff Test, 1M bills seed, ULTIMATE ERP TEST
+1. **P1:** Theme/workflow alignment for New Project/New Site/Mapping dialogs (verify workflow consistency)
+2. **P1:** S3 Shadow Integration (reports_comprehensive, report_pipelines, reports_legacy)
+3. **P1:** DRIFT-1 fix (oracle non_supplier filter)
+4. **P1:** profit_engine.py - oracle-backed
+5. **P2:** Golden Diff Test, 1M bills seed, ULTIMATE ERP TEST
 
 ## Backlog
 - Company Insights modals, Site Lifecycle V1, CEO Performance Dashboard

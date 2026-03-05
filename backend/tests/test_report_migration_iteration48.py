@@ -6,7 +6,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://erp-corruption-fix.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://audit-payments.preview.emergentagent.com').rstrip('/')
 
 CEO_PHONE = "9971803250"
 CEO_CODE = "5524"

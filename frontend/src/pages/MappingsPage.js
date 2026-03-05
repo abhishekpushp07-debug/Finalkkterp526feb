@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FloatCard, PALETTE, PAGE_BG, HEADER_CARD } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -446,7 +446,7 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+            <Button onClick={handleSave} disabled={saving} className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />Create</>}
             </Button>
           </DialogFooter>
@@ -463,18 +463,21 @@ const MappingsPage = () => {
   const [activeTab, setActiveTab] = useState('item-supplier');
 
   return (
-    <div className="space-y-6 animate-slide-in">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate('/settings/masters')}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800" data-testid="mappings-title">Data Mappings</h1>
-          <p className="text-slate-500 mt-1">Configure item-supplier and item-unit relationships</p>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }}>
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+      <FloatCard bg={HEADER_CARD.bg} accent={HEADER_CARD.accent} shadow={HEADER_CARD.shadow} style={{ padding: '20px 24px' }}>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={() => navigate('/settings/masters')}>
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-black text-slate-800 tracking-tight" data-testid="mappings-title">Data Mappings</h1>
+            <p className="text-sm text-slate-500 mt-1">Configure item-supplier and item-unit relationships</p>
+          </div>
         </div>
-      </div>
+      </FloatCard>
 
-      <div className="glass-card p-6">
+      <FloatCard style={{ padding: '24px' }}>
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="mb-6">
             <TabsTrigger value="item-supplier" className="flex items-center gap-2">
@@ -494,7 +497,8 @@ const MappingsPage = () => {
             <ItemUnitMappingsTab hasPermission={hasPermission} />
           </TabsContent>
         </Tabs>
-      </div>
+      </FloatCard>
+    </div>
     </div>
   );
 };
