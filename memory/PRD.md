@@ -50,7 +50,11 @@ Build a "world-best" ERP application for government contractors. Features includ
 - `DrilldownRegistry.js` — Maps 27 drilldown_type strings → dedicated modal components
 - Each modal features: unique gradient, icon, header, grand total banner, date/search/site filters, PDF+Excel export, expandable groups, status tags, row drill panel, reconciliation footer
 
-**Testing:** Backend 100% (6/6), Frontend 100% (12/12) — iteration_83
+**Bug Fix (March 5, 2026):** Date query mismatch — datetime objects vs string dates in MongoDB. Fixed to pass string dates ("YYYY-MM-DD") in all 27 drilldown handlers.
+
+**Cleanup:** Deleted obsolete `UniversalDrilldownModal.js`
+
+**Testing:** Backend 100% (35/35), Frontend 100% — iteration_84
 
 ## Prioritized Backlog
 
