@@ -1,6 +1,6 @@
 STAGE 7 — FINAL SCROLL REGRESSION PACK
 Timestamp: 2026-02-27T15:48:00Z
-Domain: https://dual-write-audit.preview.emergentagent.com
+Domain: https://financial-deepdive.preview.emergentagent.com
 Debug: ?debugScroll=1
 
 ═══ A) MOBILE 375x667 ═══
