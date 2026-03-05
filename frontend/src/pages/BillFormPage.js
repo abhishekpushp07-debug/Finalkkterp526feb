@@ -270,7 +270,7 @@ const BillFormPage = () => {
   if (loadingData) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }}>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="bill-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn">

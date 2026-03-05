@@ -293,7 +293,7 @@ const ChallanFormPage = () => {
   }
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }}>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }} data-testid="challan-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
       {/* Header */}
       <div className="flex items-center gap-4">

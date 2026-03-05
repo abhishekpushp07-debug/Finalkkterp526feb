@@ -166,7 +166,7 @@ const PaymentFormPage = () => {
   if (loadingData) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }} data-testid="payment-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/payments')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>

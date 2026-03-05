@@ -80,7 +80,7 @@ const DesignationsPage = () => {
   });
 
   return (
-    <div className="space-y-6 animate-slide-in">
+    <div className="space-y-6 animate-slide-in" data-testid="designations-page">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800" data-testid="designations-title">Designations</h1>

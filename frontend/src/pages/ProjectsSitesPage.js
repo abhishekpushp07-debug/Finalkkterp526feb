@@ -171,7 +171,7 @@ const ProjectsSitesPage = () => {
   }
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }}>
+    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="projects-sites-page">
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
       {/* Header */}
       <FloatCard bg={HEADER_CARD.bg} accent={HEADER_CARD.accent} shadow={HEADER_CARD.shadow} style={{ padding: '20px 24px' }}>
