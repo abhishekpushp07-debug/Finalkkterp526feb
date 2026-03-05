@@ -323,12 +323,12 @@ async def get_bill_type_for_party(company_id: str, party_type: str) -> str:
 
 async def update_stock(company_id: str, site_id: str, item_id: str, item_name: str, unit: str, qty_change: float, rate: float = 0, wp_stage_id: str = None):
     """Update inventory_stock materialized view. If wp_stage_id provided, stock is tracked per stage."""
-    # Build query — use item_id if available, fallback to item_name
-    query = {"company_id": company_id, "site_id": site_id}
-    if item_id:
-        query["item_id"] = item_id
-    else:
-        query["item_name"] = item_name
+    # FIX: When item_id is empty, use item_name as fallback identifier to avoid duplicate key issues
+    # The unique index is on (company_id, site_id, item_id) so we need to handle empty item_id consistently
+    effective_item_id = item_id if item_id else f"__name__{item_name}"
+    
+    # Build query — always use effective_item_id for consistent querying and indexing
+    query = {"company_id": company_id, "site_id": site_id, "item_id": effective_item_id}
     if wp_stage_id:
         query["wp_stage_id"] = wp_stage_id
 
@@ -356,7 +356,7 @@ async def update_stock(company_id: str, site_id: str, item_id: str, item_name: s
         safe_qty = max(0, qty_change)
         await db.inventory_stock.insert_one({
             "id": str(uuid.uuid4()), "company_id": company_id, "site_id": site_id,
-            "item_id": item_id, "item_name": item_name, "unit": unit,
+            "item_id": effective_item_id, "item_name": item_name, "unit": unit,
             "wp_stage_id": wp_stage_id,
             "quantity": round(safe_qty, 4), "avg_rate": round(rate, 2), "value": round(safe_qty * rate, 2),
             "min_stock": 0, "reorder_level": 0,

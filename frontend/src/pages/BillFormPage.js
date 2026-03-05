@@ -8,6 +8,7 @@ import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmit
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Switch } from '../components/ui/switch';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
@@ -40,6 +41,7 @@ const BillFormPage = () => {
     labour_charge: 0,
     other_charge: 0,
     gst_percent: 0,
+    is_audit: false,
     line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
   });
   const [wpStages, setWpStages] = useState([]);
@@ -75,6 +77,7 @@ const BillFormPage = () => {
         labour_charge: b.labour_charge ?? 0,
         other_charge: b.other_charge ?? 0,
         gst_percent: b.gst_percent ?? 0,
+        is_audit: b.is_audit ?? (b.gst_percent > 0 || b.gst_amount > 0),
         line_items: (b.line_items && b.line_items.length > 0) ? b.line_items.map(l => ({
           item_id: l.item_id ?? '',
           item_name: l.item_name ?? '',
@@ -226,7 +229,11 @@ const BillFormPage = () => {
   const gstAmt = (afterDiscount + charges) * (parseFloat(formData.gst_percent) || 0) / 100;
   const grandTotal = afterDiscount + charges + gstAmt + lineTax;
 
-  const updatePricing = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
+  const updatePricing = (field, value) => setFormData(prev => {
+    const next = { ...prev, [field]: value };
+    if (field === 'gst_percent') next.is_audit = (parseFloat(value) || 0) > 0;
+    return next;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -494,6 +501,21 @@ const BillFormPage = () => {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
               <div className="space-y-1"><Label className="text-xs">GST %</Label><Input type="number" className="h-8 text-xs" value={String(formData.gst_percent ?? '')} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="bill-gst-percent" /></div>
+              <div className="flex items-center gap-2 sm:col-span-2 pt-4">
+                <Switch
+                  id="bill-is-audit"
+                  checked={formData.is_audit}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_audit: checked }))}
+                  data-testid="bill-audit-toggle"
+                />
+                <Label htmlFor="bill-is-audit" className="text-xs cursor-pointer">
+                  {formData.is_audit ? (
+                    <span className="text-emerald-600 font-medium">Audit Bill</span>
+                  ) : (
+                    <span className="text-slate-500">Non-Audit Bill</span>
+                  )}
+                </Label>
+              </div>
             </div>
             <div className="text-right space-y-1 text-sm">
               <div className="flex justify-end gap-8"><span className="text-slate-500">Subtotal</span><span className="font-medium">₹{subtotal.toLocaleString('en-IN')}</span></div>

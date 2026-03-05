@@ -205,6 +205,10 @@ const PaymentFormPage = () => {
             <div className="flex items-center gap-3"><Banknote className={`w-5 h-5 ${formData.is_cash ? 'text-emerald-600' : 'text-slate-400'}`} /><div><p className="font-medium text-slate-800">Cash Payment</p><p className="text-sm text-slate-500">Mark if paying in cash</p></div></div>
             <Switch checked={formData.is_cash} onCheckedChange={(v) => setFormData({ ...formData, is_cash: v, bank_account_id: v ? '' : formData.bank_account_id })} data-testid="is-cash-switch" />
           </div>
+          <div className={`p-3 rounded-lg mb-4 flex items-center gap-2 text-sm ${formData.is_cash ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`} data-testid="payment-audit-status">
+            <span className="font-medium">{formData.is_cash ? 'Non-Audit Payment' : 'Audit Payment'}</span>
+            <span className="text-xs opacity-75">({formData.is_cash ? 'Cash = Non-Audit' : 'Account = Audit'})</span>
+          </div>
           {!formData.is_cash && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2"><Label>Bank Account *</Label>
