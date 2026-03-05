@@ -120,7 +120,6 @@ const WP_ReportsPage = () => {
             );
           })}
         </div>
-      )}
 
       {activeReport && (
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
