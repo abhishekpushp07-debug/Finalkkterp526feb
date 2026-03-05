@@ -5,7 +5,7 @@ import { Button } from './ui/button';
 import axios from '../services/managedAxios';
 import { cn } from '../lib/utils';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
+const API = `/api/masters`;
 
 /**
  * SmartItemSelector - Smart searchable dropdown for items

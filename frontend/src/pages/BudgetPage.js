@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

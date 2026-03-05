@@ -25,7 +25,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
+const API = `/api/masters`;
 
 const ChallanFormPage = () => {
   const navigate = useNavigate();
@@ -112,7 +112,7 @@ const ChallanFormPage = () => {
     const sid = formData.site_id;
     if (sid) {
       const tkn = localStorage.getItem('token');
-      fetch(`${process.env.REACT_APP_BACKEND_URL}/api/work-programme/site-stages-dropdown/${sid}`, {headers: {'Authorization': `Bearer ${tkn}`}})
+      fetch(`/api/work-programme/site-stages-dropdown/${sid}`, {headers: {'Authorization': `Bearer ${tkn}`}})
         .then(r => r.json()).then(d => setWpStages(d.stages || [])).catch(() => setWpStages([]));
     } else { setWpStages([]); }
   }, [formData.site_id]);

@@ -13,7 +13,7 @@ import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUn
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
+const API = `/api/masters`;
 
 const GRNFormPage = () => {
   const navigate = useNavigate();

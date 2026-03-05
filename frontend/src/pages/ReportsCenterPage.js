@@ -23,7 +23,7 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const COLORS = ['#0f766e', '#0369a1', '#7c3aed', '#c2410c', '#be185d', '#15803d', '#a16207', '#6d28d9'];
 
 const SECTION_ICONS = {

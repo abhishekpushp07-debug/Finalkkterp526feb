@@ -4,7 +4,7 @@ import { Paperclip, Upload, X, FileText, Image, File, Loader2 } from 'lucide-rea
 import { Button } from './ui/button';
 import { toast } from 'sonner';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = '';
 
 const getFileIcon = (name) => {
   const ext = (name || '').split('.').pop().toLowerCase();

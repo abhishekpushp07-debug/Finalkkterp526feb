@@ -15,7 +15,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');

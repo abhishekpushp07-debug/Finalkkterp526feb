@@ -112,6 +112,9 @@ FLAG_REGISTRY: dict = {
     "S3_PIPELINE_EXCLUDE_TRANSFERS_V1":    ("ENABLED",  "report_pipelines: exclude site_transfer_bill from all bill aggregations (money_summary, due_summary, supplier_due, site_snapshot).", "2026-03-05"),
     "S3_LEGACY_EXPORT_CANONICAL_V1":       ("ENABLED",  "reports_legacy: dues-summary Excel export uses canonical logic (excl transfers + correct OB).", "2026-03-05"),
 
+    # ── S0: Env Drift Immunity (Mar 2026) ─────────────────────────────────────
+    "S0_STRICT_BACKEND_MATCH":             ("DISABLED", "Frontend startup guard: validate /api/health host match. DISABLED=no check, ENABLED=block on mismatch.", "2026-03-05"),
+
     # ── Future flags (template) ──────────────────────────────────────────────
     # "REPORT_XYZ_CANONICAL_V2":             ("DISABLED", "Description", "YYYY-MM-DD"),
 

@@ -1,12 +1,12 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Complete architectural audit and refactoring of SitePe ERP to "world-best" quality standards. Current focus: production hardening + canonical financial SSOT.
+Complete architectural audit and refactoring of SitePe ERP to "world-best" quality standards. Env drift immunity achieved — stale URL bug class eliminated.
 
 ## Tech Stack
-- **Frontend:** React 18 + Shadcn/UI + Tailwind CSS + CRA (craco)
+- **Frontend:** React 18 + Shadcn/UI + Tailwind CSS + CRA (craco) — **same-origin /api**
 - **Backend:** FastAPI (Python 3.11) + MongoDB (Motor async)
-- **Serving:** static_server.mjs (SPA fallback on port 3000)
+- **Serving:** static_server.mjs (SPA fallback on port 3000) + env-inject.sh
 
 ## Completed Work
 
@@ -19,41 +19,35 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 
 ### R1 Runtime Financial Truth Test (2026-03-05)
 - 26 tenants, 144 comparisons, 141 PASS / 3 KNOWN_DRIFT / 0 FAIL
-- CACHE KEY BUG FIXED (include_office not in cache key)
 
-### Page Loading Fix (2026-03-05)
-- Frontend build was MISSING — yarn build regenerated it
-- MastersPage crash — DialogHeader/DialogTitle import missing - fixed
-- ALL deep URLs now return 200
-
-### Audit/Non-Audit Classification (2026-03-05)
-- Challan/Bill: is_audit field — default ON if GST% > 0
-- Payment: is_audit = !is_cash (ACCOUNT=audit, CASH=non-audit)
-- Testing: 16/16 tests passed
-
-### Audit Payment Report with P2 Deals (2026-03-05)
-- Endpoint: GET /api/audit-payment-report — audit payments + P2 deal GST bills
-
-### Theme/Workflow Alignment (2026-03-05)
-- MappingsPage dialogs: themed headers with gradient icons (amber/sky)
+### Page Loading + Audit/Non-Audit + Production Hardening (2026-03-05)
+- All P0 fixes, audit feature, ErrorBoundary, auth refresh interceptor
+- Testing: 16/16 + 14/14 + 14/14 all passed
 
 ### S3: profit_engine → oracle.py (2026-03-05) — ENABLED
-- profit_engine.py delegates to oracle.py canonical_snapshot
-- Flag: S3_PROFIT_ENGINE_ORACLE_V1 (ENABLED)
+- profit_engine delegates to oracle.py canonical_snapshot
+- Pipeline drift fixes: 5 pipelines + legacy export fixed
 
-### S3: Pipeline Drift Fixes (2026-03-05) — ENABLED
-- report_pipelines.py: 5 pipelines fixed with site_transfer_bill exclusion
-- reports_legacy.py: dues-summary Excel fixed with canonical logic
-- Flags: S3_PIPELINE_EXCLUDE_TRANSFERS_V1, S3_LEGACY_EXPORT_CANONICAL_V1
+### DEPLOY-S0: Env Drift Immunity (2026-03-05) ✅ FROZEN
+**Problem:** CRA bakes `REACT_APP_BACKEND_URL` at build time. Fork/domain change → 404s.
+**Solution:** 7-task guard rail pack eliminates this bug class:
 
-### Production Hardening (2026-03-05) ✅
-- **Auth Refresh Interceptor:** Single-flight token refresh in api.js rawAxios. __retry guard prevents infinite 401 loops. Auto-logout on refresh failure.
-- **ErrorBoundary:** App-wide React ErrorBoundary wraps entire app. Reports crashes to POST /api/client-errors backend endpoint.
-- **Global Error Handlers:** window.addEventListener for unhandledrejection + error events.
-- **Client Error Endpoint:** POST /api/client-errors logs frontend crashes server-side.
-- **SPA Fallback:** Already working via K8s ingress + catch-all route.
-- **CORS:** Already configured via CORSMiddleware.
-- Testing: 14/14 tests passed (iteration_72)
+| Task | Description | Status |
+|------|-------------|--------|
+| S0-T1 | Same-origin `/api` — removed absolute URLs from 78 source files | ✅ PASS |
+| S0-T2 | Build stamp (`build-info.json`) with commit/time/apiMode | ✅ PASS |
+| S0-T3 | Forbidden domain scan (`verify-build.mjs`) — fails build if stale domains found | ✅ PASS |
+| S0-T4 | Enhanced `/api/health` — returns envName, backendCommit, allowedFrontendHosts | ✅ PASS |
+| S0-T5 | Flag-gated startup guard (`S0_STRICT_BACKEND_MATCH`, DISABLED by default) | ✅ PASS |
+| S0-T6 | Release smoke test — login + 4 key routes, 5/5 PASS | ✅ PASS |
+| S0-T7 | Acceptance gates G1-G6 all PASS | ✅ FROZEN |
+
+**Guard Rails:**
+- `env-inject.sh` — startup script patches any stale URLs in build (defense-in-depth)
+- `scripts/verify-build.mjs` — CI gate scans for forbidden domains
+- `scripts/build-stamp.sh` — generates build-info.json
+- `/api/health` — health contract with env/commit/host verification
+- `S0_STRICT_BACKEND_MATCH` flag — when ENABLED, blocks UI on host mismatch
 
 ## Key Feature Flags
 | Flag | State | Purpose |
@@ -61,6 +55,33 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 | S3_PROFIT_ENGINE_ORACLE_V1 | ENABLED | profit_engine → oracle.py |
 | S3_PIPELINE_EXCLUDE_TRANSFERS_V1 | ENABLED | Pipeline transfer exclusion |
 | S3_LEGACY_EXPORT_CANONICAL_V1 | ENABLED | Legacy export canonical logic |
+| S0_STRICT_BACKEND_MATCH | DISABLED | Frontend host match guard (enable for prod) |
+
+## Architecture
+```
+/app
+├── backend/
+│   ├── server.py                      # Enhanced /api/health + /api/client-errors
+│   ├── feature_flags.py               # All flags including S0_*
+│   ├── profit_engine.py               # oracle.py delegate (ENABLED)
+│   ├── report_pipelines.py            # transfer exclusion (ENABLED)
+│   └── routers/
+├── frontend/
+│   ├── env-inject.sh                  # Startup URL patcher (defense-in-depth)
+│   ├── scripts/
+│   │   ├── build-stamp.sh             # Generates build-info.json
+│   │   ├── verify-build.mjs           # Forbidden domain CI gate
+│   │   └── static_server.mjs
+│   ├── public/
+│   │   ├── index.html                 # Loads env-config.js
+│   │   └── env-config.js              # Runtime config (written by env-inject)
+│   └── src/
+│       ├── services/
+│       │   ├── api.js                 # BACKEND_URL='' → same-origin /api
+│       │   └── runtimeConfig.js       # Runtime config reader (future-proof)
+│       └── components/
+│           └── ErrorBoundary.js       # App-wide crash protection
+```
 
 ## Upcoming Tasks
 1. **P2:** Bills Module "PLAN BEST" audit
@@ -72,3 +93,4 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - Site Lifecycle V1
 - CEO Performance Dashboard
 - Feature Flag Dashboard
+- Enable S0_STRICT_BACKEND_MATCH for production

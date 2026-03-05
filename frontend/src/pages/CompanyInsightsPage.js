@@ -12,7 +12,7 @@ import {
   TotalDuesModal,
 } from '../components/KpiDrilldownModals';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 
 // ══════════════════════════════════════════════════════════════════════════════
 // Company Insights — Real Part A KPIs from detailed-analysis endpoint

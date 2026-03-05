@@ -9,7 +9,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 
 const OutstandingPayablesPage = () => {
   const { sites } = useSite();

@@ -21,7 +21,7 @@ import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import PeriodDropdown from '../components/PeriodDropdown';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

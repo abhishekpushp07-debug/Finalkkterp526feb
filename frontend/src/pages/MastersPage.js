@@ -15,7 +15,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
+const API = `/api/masters`;
 
 // API helpers
 const mastersAPI = {

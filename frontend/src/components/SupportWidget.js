@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from '../services/managedAxios';
 import { MessageSquare, Send, X, ChevronUp, Loader2 } from 'lucide-react';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t=localStorage.getItem('token'); if(t) c.headers.Authorization=`Bearer ${t}`; return c; });
 

@@ -62,7 +62,7 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
   const [loading, setLoading] = useState(true);
   const [selectedImg, setSelectedImg] = useState(null);
 
-  const API = process.env.REACT_APP_BACKEND_URL;
+  const API = '';
 
   const fetchAttachments = useCallback(async () => {
     setLoading(true);

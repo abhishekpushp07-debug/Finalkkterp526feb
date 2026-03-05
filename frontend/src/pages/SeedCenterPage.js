@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { toast } from 'sonner';
 import { Play, RotateCcw, FileText, CheckCircle2, Loader2, Database, Users, Package, FileCheck, CreditCard, ArrowLeftRight, Receipt } from 'lucide-react';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 
 export default function SeedCenterPage() {
   const { token } = useAuth();

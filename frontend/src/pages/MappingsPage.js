@@ -21,7 +21,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE, PAGE_BG, HEADER_CARD } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const API = `/api`;
 const MASTERS_API = `${API}/masters`;
 
 // Item-Supplier Mappings Tab

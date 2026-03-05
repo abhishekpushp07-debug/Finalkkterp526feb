@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

@@ -18,7 +18,7 @@ const LazyDebugSpecPanel = _isDebug ? lazy(() => import('../components/debug/Deb
 const LazyBuildCoverageReport = { fn: null };
 if (_isDebug) { import('../utils/specCoverage').then(m => { LazyBuildCoverageReport.fn = m.buildCoverageReport; }).catch(() => {}); }
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -217,7 +217,7 @@ const useConcurrentData = (endpoint, period) => {
 
   const fetchData = useCallback((siteList) => {
     setLoading(true);
-    const a = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+    const a = axios.create({ baseURL: '' });
     a.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
     const siteParam = siteList.length > 0 ? siteList.join(',') : 'all';
     const params = `?site_ids=${siteParam}${period ? `&date_from=${period.from}&date_to=${period.to}` : ''}`;
@@ -720,7 +720,7 @@ const PartyAggModal = ({ onClose, period }) => {
   const [expanded, setExpanded] = useState({}); // { partyTypeKey: bool }
 
   useEffect(() => {
-    const a = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+    const a = axios.create({ baseURL: '' });
     a.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
     const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
     a.get(`/api/simple-reports/company/party-individual-aggregate${params}`)
@@ -1009,7 +1009,7 @@ const SupplierAggModal = ({ onClose, period }) => {
   const [drill, setDrill]     = useState(null); // { supplierName, siteName, row }
 
   useEffect(() => {
-    const api2 = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+    const api2 = axios.create({ baseURL: '' });
     api2.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
     const params = period ? `?date_from=${period.from}&date_to=${period.to}` : '';
     api2.get(`/api/simple-reports/company/supplier-aggregate${params}`)

@@ -4,7 +4,7 @@ import { Send, Trash2, Loader2, Megaphone, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { C } from '../components/CeoLayout';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t=localStorage.getItem('token'); if(t) c.headers.Authorization=`Bearer ${t}`; return c; });
 

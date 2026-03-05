@@ -1,6 +1,6 @@
 import React from 'react';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = '';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { managedRequest, createCancelGroup, cancelGroup, debounce, getQueueStats } from './requestManager';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = '';
 const API = `${BACKEND_URL}/api`;
 
 // ── Managed axios instance (TASK A: max 4 concurrent, queue, priority) ──

@@ -16,8 +16,8 @@ import { SmartItemSelector, SmartPartySelector, SmartUnitSelector } from '../com
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api/masters`;
-const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+const API = `/api/masters`;
+const api = axios.create({ baseURL: '' });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const BillFormPage = () => {

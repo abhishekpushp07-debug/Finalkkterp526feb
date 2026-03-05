@@ -27,7 +27,7 @@ const T = FF_THEME_LEDGERS_V1 ? {
   primary: '#0d9488', textPrimary: '#0f172a', textMuted: '#94a3b8',
 };
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

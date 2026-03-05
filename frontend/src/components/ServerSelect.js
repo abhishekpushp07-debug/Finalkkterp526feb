@@ -4,7 +4,7 @@ import { Search, X, ChevronDown, Check, Loader2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import axios from '../services/managedAxios';
 
-const API = process.env.REACT_APP_BACKEND_URL;
+const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

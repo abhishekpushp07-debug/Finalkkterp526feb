@@ -52,7 +52,7 @@ const SiteTransferDetailPage = () => {
     if (!window.confirm('Quick-Complete will dispatch, receive, create bill, and close this transfer in one step. Continue?')) return;
     setActing(true);
     try {
-      const res = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/site-transfers/${id}/quick-complete`, {}, {
+      const res = await axios.post(`/api/site-transfers/${id}/quick-complete`, {}, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });
       toast.success(res.data.message || 'Transfer completed!');

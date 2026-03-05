@@ -770,21 +770,35 @@ async def root():
 
 @api_router.get("/health")
 async def health_check():
+    # INTENTION: Provide stable health contract for env/commit verification and release smoke checks.
+    import subprocess
     try:
         await db.command("ping")
-        # Show masked MONGO_URL for diagnosis (hide credentials)
-        import os
         raw_url = os.environ.get('MONGO_URL', 'NOT_SET')
-        # Mask password in URL for safe display
-        import re
         safe_url = re.sub(r'://([^:]+):([^@]+)@', r'://\1:***@', raw_url)
-        return {"status": "healthy", "db": "connected", "mongo_host": safe_url[:60]}
+
+        commit = "unknown"
+        try:
+            commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd="/app", timeout=2).decode().strip()
+        except Exception:
+            pass
+
+        allowed_hosts_raw = os.environ.get("ALLOWED_FRONTEND_HOSTS", "")
+        allowed_hosts = [h.strip() for h in allowed_hosts_raw.split(",") if h.strip()]
+
+        return {
+            "status": "healthy",
+            "db": "connected",
+            "mongo_host": safe_url[:60],
+            "envName": os.environ.get("ENV_NAME", "preview"),
+            "backendCommit": commit,
+            "allowedFrontendHosts": allowed_hosts,
+            "apiBaseHint": "/api",
+        }
     except Exception as e:
-        import os, re
         raw_url = os.environ.get('MONGO_URL', 'NOT_SET')
         safe_url = re.sub(r'://([^:]+):([^@]+)@', r'://\1:***@', raw_url)
-        from fastapi import HTTPException as HE
-        raise HE(status_code=503, detail=f"DB unavailable: {type(e).__name__} | mongo_url_used: {safe_url[:60]}")
+        raise HTTPException(status_code=503, detail=f"DB unavailable: {type(e).__name__} | mongo_url_used: {safe_url[:60]}")
 
 
 @api_router.get("/admin/feature-flags")
