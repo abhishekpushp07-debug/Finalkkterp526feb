@@ -1,0 +1,731 @@
+{
+  "timestamp": "2026-03-05T20:19:03.907223+00:00",
+  "summary": {
+    "pass": 77,
+    "fail": 9,
+    "warn": 0,
+    "info": 4
+  },
+  "findings": [
+    {
+      "s": "PASS",
+      "n": "C1:net_receipts",
+      "e": 4090251083.63,
+      "a": 4090251083.63,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:effective_revenue",
+      "e": 4610569675.51,
+      "a": 4610569675.51,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:gross_amount",
+      "e": 4787756343.0,
+      "a": 4787756342.999988,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:tds_deduction",
+      "e": 67055076.21,
+      "a": 67055076.209999815,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:gst_deduction",
+      "e": 425052980.57,
+      "a": 425052980.5700007,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:retention",
+      "e": 177186667.49,
+      "a": 177186667.49000028,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:other_deduction",
+      "e": 28210535.1,
+      "a": 28210535.100000016,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1:govt_expense",
+      "e": 520318591.88,
+      "a": 520318591.88,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1b:other_income",
+      "e": 94213183.28,
+      "a": 94213183.28,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1c:total_revenue",
+      "e": 4704782858.79,
+      "a": 4704782858.79,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C1c:formula_check",
+      "e": 4704782858.79,
+      "a": 4704782858.79,
+      "sec": "phase1_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "FAIL",
+      "n": "C2:bills_total",
+      "e": 94090373648.72,
+      "a": 21087306347.33,
+      "sec": "phase1_individual",
+      "d": "diff=73003067301.39 (77.59%)"
+    },
+    {
+      "s": "FAIL",
+      "n": "C2:bills_count",
+      "e": 44284,
+      "a": 10000,
+      "sec": "phase1_individual",
+      "d": "diff=34284.00 (77.42%)"
+    },
+    {
+      "s": "PASS",
+      "n": "C2b:transfer_bills",
+      "e": 4859846463.92,
+      "a": 4859846463.92,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "FAIL",
+      "n": "C3a:payments_all",
+      "e": 3733387516.03,
+      "a": 504081802.41,
+      "sec": "phase1_individual",
+      "d": "diff=3229305713.62 (86.50%)"
+    },
+    {
+      "s": "PASS",
+      "n": "C3b:payments_nonsup",
+      "e": 20003280.33,
+      "a": 20003280.33,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "FAIL",
+      "n": "C3c:payments_supplier",
+      "e": 3713384235.7,
+      "a": 504051547.47,
+      "sec": "phase1_individual",
+      "d": "diff=3209332688.23 (86.43%)"
+    },
+    {
+      "s": "FAIL",
+      "n": "C3:additivity_all=nsup+sup",
+      "e": 524054827.8,
+      "a": 504081802.41,
+      "sec": "phase1_formula",
+      "d": "diff=19973025.39 (3.81%)"
+    },
+    {
+      "s": "FAIL",
+      "n": "C4:daily_kharch",
+      "e": 630321187.65,
+      "a": 250766472.77,
+      "sec": "phase1_individual",
+      "d": "diff=379554714.88 (60.22%)"
+    },
+    {
+      "s": "PASS",
+      "n": "C5:salary",
+      "e": 8326074.84,
+      "a": 8326074.84,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C6:interest",
+      "e": 5356584.62,
+      "a": 5356584.62,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C7:bg_charges",
+      "e": 1359422.02,
+      "a": 1359422.02,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C8:roznamcha",
+      "e": 28547979.62,
+      "a": 28547979.62,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C9:p2_commission",
+      "e": 14343266.9,
+      "a": 14343266.9,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "C10:govt_expense",
+      "e": 520318591.88,
+      "a": 520318591.88,
+      "sec": "phase1_individual",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead=dk+sal+roz+p2+bg+ge",
+      "e": 823661808.03,
+      "a": 823661808.03,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead_bd_dk",
+      "e": 250766472.77,
+      "a": 250766472.77,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead_bd_salary",
+      "e": 8326074.84,
+      "a": 8326074.84,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead_bd_roznamcha",
+      "e": 28547979.62,
+      "a": 28547979.62,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead_bd_p2",
+      "e": 14343266.9,
+      "a": 14343266.9,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead_bd_bg",
+      "e": 1359422.02,
+      "a": 1359422.02,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F1:overhead_bd_ge",
+      "e": 520318591.88,
+      "a": 520318591.88,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F2:gross_profit=effrev-bills-nsup-oh",
+      "e": -17320401760.18,
+      "a": -17320401760.18,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F2:gp_d_eff_rev",
+      "e": 4610569675.51,
+      "a": 4610569675.51,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F2:gp_d_bills",
+      "e": 21087306347.33,
+      "a": 21087306347.33,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F2:gp_d_nsup",
+      "e": 20003280.33,
+      "a": 20003280.33,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F2:gp_d_overhead",
+      "e": 823661808.03,
+      "a": 823661808.03,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F3:net_profit=(effrev+oi)-bills-nsup-oh-int",
+      "e": -17231545161.52,
+      "a": -17231545161.52,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F3:np_d_total_revenue",
+      "e": 4704782858.79,
+      "a": 4704782858.79,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F3:np_d_interest",
+      "e": 5356584.62,
+      "a": 5356584.62,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F4:net-gross=oi-interest",
+      "e": 88856598.66,
+      "a": 88856598.66,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F5:C1_ge==C10_ge",
+      "e": 520318591.88,
+      "a": 520318591.88,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "F6:net=gross-tds-gst-ret-oth",
+      "e": 4090251083.63,
+      "a": 4090251083.63,
+      "sec": "phase2_formula",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:net_receipts",
+      "e": 4090251083.63,
+      "a": 4090251083.63,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:effective_revenue",
+      "e": 4610569675.51,
+      "a": 4610569675.51,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:other_income",
+      "e": 94213183.28,
+      "a": 94213183.28,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:total_revenue",
+      "e": 4704782858.79,
+      "a": 4704782858.79,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:bills_external",
+      "e": 21087306347.33,
+      "a": 21087306347.33,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:bills_transfers",
+      "e": 4859846463.92,
+      "a": 4859846463.92,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:payments_total",
+      "e": 504081802.41,
+      "a": 504081802.41,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:payments_supplier",
+      "e": 504051547.47,
+      "a": 504051547.47,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:payments_nonsup",
+      "e": 20003280.33,
+      "a": 20003280.33,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:daily_kharch",
+      "e": 250766472.77,
+      "a": 250766472.77,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:salary",
+      "e": 8326074.84,
+      "a": 8326074.84,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:interest",
+      "e": 5356584.62,
+      "a": 5356584.62,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:bg_charges",
+      "e": 1359422.02,
+      "a": 1359422.02,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:roznamcha",
+      "e": 28547979.62,
+      "a": 28547979.62,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:p2_commission",
+      "e": 14343266.9,
+      "a": 14343266.9,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:govt_expense",
+      "e": 520318591.88,
+      "a": 520318591.88,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:overhead",
+      "e": 823661808.03,
+      "a": 823661808.03,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:gross_profit",
+      "e": -17320401760.18,
+      "a": -17320401760.18,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SNAP:net_profit",
+      "e": -17231545161.52,
+      "a": -17231545161.52,
+      "sec": "phase3_snapshot",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "FAIL",
+      "n": "R1:bills_incl_xfer=excl+xfer",
+      "e": 25947152811.25,
+      "a": 21136472658.64,
+      "sec": "phase4_rules",
+      "d": "diff=4810680152.61 (18.54%)"
+    },
+    {
+      "s": "PASS",
+      "n": "R2:eff_rev=gross-ret",
+      "e": 4610569675.51,
+      "a": 4610569675.51,
+      "sec": "phase4_rules",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "R3:ge=tds+gst+oth",
+      "e": 520318591.88,
+      "a": 520318591.88,
+      "sec": "phase4_rules",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "FAIL",
+      "n": "R5:payments_excl_salary_loan",
+      "e": 3733387516.03,
+      "a": 504081802.41,
+      "sec": "phase4_rules",
+      "d": "diff=3229305713.62 (86.50%)"
+    },
+    {
+      "s": "INFO",
+      "n": "R5:excluded_counts",
+      "e": "",
+      "a": "",
+      "sec": "phase4_rules",
+      "d": "salary_module=0, loan_module=0"
+    },
+    {
+      "s": "FAIL",
+      "n": "R6:dk=all_exp-salary_exp",
+      "e": 630321187.65,
+      "a": 250766472.77,
+      "sec": "phase4_rules",
+      "d": "diff=379554714.88 (60.22%)"
+    },
+    {
+      "s": "PASS",
+      "n": "SITE:net_receipts",
+      "e": 120000.0,
+      "a": 120000.0,
+      "sec": "phase5_site",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SITE:bills",
+      "e": 10500.0,
+      "a": 10500.0,
+      "sec": "phase5_site",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SITE:daily_kharch",
+      "e": 6000.0,
+      "a": 6000.0,
+      "sec": "phase5_site",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SITE:payments_nsup",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase5_site",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SITE:bg_charges",
+      "e": 17700.0,
+      "a": 17700.0,
+      "sec": "phase5_site",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "SITE:govt_expense",
+      "e": 22500.0,
+      "a": 22500.0,
+      "sec": "phase5_site",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "INFO",
+      "n": "SITE:salary",
+      "e": "",
+      "a": "",
+      "sec": "phase5_site",
+      "d": "Salary is company-level, no site filter applied"
+    },
+    {
+      "s": "PASS",
+      "n": "API_VS_ORACLE:total_bill_value",
+      "e": 12500.0,
+      "a": 12500.0,
+      "sec": "phase6_api_cross",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "API_VS_ORACLE:non_supplier_cost",
+      "e": 0,
+      "a": 0.0,
+      "sec": "phase6_api_cross",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "API_VS_ORACLE:gross_received",
+      "e": 350000.0,
+      "a": 350000.0,
+      "sec": "phase6_api_cross",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "API_VS_ORACLE:cheque_received",
+      "e": 280000.0,
+      "a": 280000.0,
+      "sec": "phase6_api_cross",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "API_VS_ORACLE:income_from_source",
+      "e": 3750.0,
+      "a": 3750.0,
+      "sec": "phase6_api_cross",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "INFO",
+      "n": "API_VS_ORACLE:other_cost_note",
+      "e": "",
+      "a": "",
+      "sec": "phase6_api_cross",
+      "d": "Part-B salary uses site_allocation from salary_staff. Oracle salary is company-level. At active-site level these MAY differ. DK, BG, Roz, P2, GE should match."
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:empty_range_bills",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:empty_range_payments",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:empty_range_overhead",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:empty_range_gross_profit",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:fake_site_bills",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:fake_site_receipts",
+      "e": 0.0,
+      "a": 0,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    },
+    {
+      "s": "INFO",
+      "n": "EDGE:party_outstanding",
+      "e": "",
+      "a": "",
+      "sec": "phase7_edge",
+      "d": "total=0.0, parties_with_due=0"
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:outstanding_non_negative",
+      "e": ">=0",
+      "a": 0.0,
+      "sec": "phase7_edge",
+      "d": ""
+    },
+    {
+      "s": "PASS",
+      "n": "EDGE:accounting_identity",
+      "e": -17231545161.52,
+      "a": -17231545161.52,
+      "sec": "phase7_edge",
+      "d": "diff=0.00"
+    }
+  ]
+}
