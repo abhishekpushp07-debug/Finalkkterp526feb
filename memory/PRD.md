@@ -1,87 +1,60 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Complete architectural audit and refactoring of SitePe ERP to "world-best" quality standards. Env drift immunity achieved — stale URL bug class eliminated.
+Complete architectural audit and refactoring of SitePe ERP to "world-best" quality standards.
 
 ## Tech Stack
 - **Frontend:** React 18 + Shadcn/UI + Tailwind CSS + CRA (craco) — **same-origin /api**
 - **Backend:** FastAPI (Python 3.11) + MongoDB (Motor async)
-- **Serving:** static_server.mjs (SPA fallback on port 3000) + env-inject.sh
+- **Serving:** static_server.mjs + env-inject.sh (SPA fallback + URL patching)
+
+## Company Code Format (6-char)
+- Format: `<2 letters><4 digits>` (e.g. KK5524)
+- Letters: First 2 letters from company name (uppercase, padded with X if needed)
+- Digits: Owner chooses 4 digits (0000-9999)
+- Example: "KKT Constructions" + "5524" → KK5524
+- Login: company_code (6-char) + phone number
+- Identity unique: (company_code + phone)
 
 ## Completed Work
 
-### Core Masters + Performance + Testing Framework (Previous)
-- 220/220 masters items, frontend perf optimization
-- "Zero Hallucination" seeding framework (42/42 invariants pass)
+### Core Foundation (Previous sessions)
+- 220/220 masters, Zero Hallucination framework, R1 Runtime Truth Test
+- B2-B SSOT, page loading fixes, audit/non-audit classification
 
-### B2-B SSOT Canonicalization (2026-03-04)
-- Canonical payables wrapper, 20/20 parity pass
+### DEPLOY-S0: Env Drift Immunity (2026-03-05) — FROZEN
+- Same-origin /api (78 files patched), build stamp, forbidden domain scan
+- /api/health contract, S0_STRICT_BACKEND_MATCH guard (ENABLED)
+- Production domains: sitepe.app, www.sitepe.app in ALLOW_MAP
 
-### R1 Runtime Financial Truth Test (2026-03-05)
-- 26 tenants, 144 comparisons, 141 PASS / 3 KNOWN_DRIFT / 0 FAIL
+### S3: Financial Canonicalization (2026-03-05)
+- profit_engine → oracle.py (ENABLED)
+- Pipeline drift fixes: 5 pipelines (ENABLED)
+- Legacy export canonical fix (ENABLED)
 
-### Page Loading + Audit/Non-Audit + Production Hardening (2026-03-05)
-- All P0 fixes, audit feature, ErrorBoundary, auth refresh interceptor
-- Testing: 16/16 + 14/14 + 14/14 all passed
+### Production Hardening (2026-03-05)
+- Auth refresh interceptor (single-flight, loop killer)
+- ErrorBoundary (app-wide crash protection)
+- /api/client-errors endpoint
 
-### S3: profit_engine → oracle.py (2026-03-05) — ENABLED
-- profit_engine delegates to oracle.py canonical_snapshot
-- Pipeline drift fixes: 5 pipelines + legacy export fixed
+### 6-Character Company Code (2026-03-05) ✅
+- Backend: _normalize_prefix(), _build_company_code(), _validate_company_code()
+- Backend: signup/company generates 6-char code, login validates 6-char format
+- Frontend: Login page — placeholder "e.g. KK5524", maxLength=6, auto-uppercase
+- Frontend: Login page — golden shining scrollers on BOTH sides (goldenPulse + goldenShimmer)
+- Frontend: Signup page — live preview shows generated code as user types
+- Testing: 14/14 tests passed (iteration_73)
 
-### DEPLOY-S0: Env Drift Immunity (2026-03-05) ✅ FROZEN
-**Problem:** CRA bakes `REACT_APP_BACKEND_URL` at build time. Fork/domain change → 404s.
-**Solution:** 7-task guard rail pack eliminates this bug class:
-
-| Task | Description | Status |
-|------|-------------|--------|
-| S0-T1 | Same-origin `/api` — removed absolute URLs from 78 source files | ✅ PASS |
-| S0-T2 | Build stamp (`build-info.json`) with commit/time/apiMode | ✅ PASS |
-| S0-T3 | Forbidden domain scan (`verify-build.mjs`) — fails build if stale domains found | ✅ PASS |
-| S0-T4 | Enhanced `/api/health` — returns envName, backendCommit, allowedFrontendHosts | ✅ PASS |
-| S0-T5 | Flag-gated startup guard (`S0_STRICT_BACKEND_MATCH`, DISABLED by default) | ✅ PASS |
-| S0-T6 | Release smoke test — login + 4 key routes, 5/5 PASS | ✅ PASS |
-| S0-T7 | Acceptance gates G1-G6 all PASS | ✅ FROZEN |
-
-**Guard Rails:**
-- `env-inject.sh` — startup script patches any stale URLs in build (defense-in-depth)
-- `scripts/verify-build.mjs` — CI gate scans for forbidden domains
-- `scripts/build-stamp.sh` — generates build-info.json
-- `/api/health` — health contract with env/commit/host verification
-- `S0_STRICT_BACKEND_MATCH` flag — when ENABLED, blocks UI on host mismatch
+### MongoDB Data Reset Script (2026-03-05) ✅
+- backend/tools/reset_mongo_data.py — DRY RUN default, 3 safety guards
+- Preserves indexes/collections, only deletes documents
 
 ## Key Feature Flags
 | Flag | State | Purpose |
 |------|-------|---------|
 | S3_PROFIT_ENGINE_ORACLE_V1 | ENABLED | profit_engine → oracle.py |
 | S3_PIPELINE_EXCLUDE_TRANSFERS_V1 | ENABLED | Pipeline transfer exclusion |
-| S3_LEGACY_EXPORT_CANONICAL_V1 | ENABLED | Legacy export canonical logic |
-| S0_STRICT_BACKEND_MATCH | DISABLED | Frontend host match guard (enable for prod) |
-
-## Architecture
-```
-/app
-├── backend/
-│   ├── server.py                      # Enhanced /api/health + /api/client-errors
-│   ├── feature_flags.py               # All flags including S0_*
-│   ├── profit_engine.py               # oracle.py delegate (ENABLED)
-│   ├── report_pipelines.py            # transfer exclusion (ENABLED)
-│   └── routers/
-├── frontend/
-│   ├── env-inject.sh                  # Startup URL patcher (defense-in-depth)
-│   ├── scripts/
-│   │   ├── build-stamp.sh             # Generates build-info.json
-│   │   ├── verify-build.mjs           # Forbidden domain CI gate
-│   │   └── static_server.mjs
-│   ├── public/
-│   │   ├── index.html                 # Loads env-config.js
-│   │   └── env-config.js              # Runtime config (written by env-inject)
-│   └── src/
-│       ├── services/
-│       │   ├── api.js                 # BACKEND_URL='' → same-origin /api
-│       │   └── runtimeConfig.js       # Runtime config reader (future-proof)
-│       └── components/
-│           └── ErrorBoundary.js       # App-wide crash protection
-```
+| S0_STRICT_BACKEND_MATCH | ENABLED | Frontend host match guard |
 
 ## Upcoming Tasks
 1. **P2:** Bills Module "PLAN BEST" audit
@@ -89,8 +62,6 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 3. **P2:** ULTIMATE ERP TEST (300-question validation suite)
 
 ## Backlog
-- Company Insights modals
-- Site Lifecycle V1
-- CEO Performance Dashboard
-- Feature Flag Dashboard
-- Enable S0_STRICT_BACKEND_MATCH for production
+- Employee registration endpoint + company selector
+- Company Insights modals, Site Lifecycle V1, CEO Dashboard
+- DNS: redirect www.sitepe.app → sitepe.app
