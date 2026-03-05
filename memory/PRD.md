@@ -73,6 +73,14 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - **Lenders Fix:** `/api/loans-v2/lenders` now handles both `bank_name` and `name` fields
 - Testing: iteration_75 — **10/10 tests passed (100%)**
 
+### Cross-Module Linking UI (2026-03-05)
+- **Payment Form:** Selecting lender party auto-shows "Link to Loan" cards (blue) with active loans
+- **Payment Form:** Selecting staff party auto-shows "Link to Salary Slip" cards (amber) with pending slips
+- **Auto-fill:** Clicking a loan/slip card auto-fills amount and links payment
+- **Payments List:** Shows "Loan Linked" / "Salary Linked" source tags
+- **Loans Page:** Shows "via Payment Module" badge on cross-module payments
+- Testing: iteration_76 — **100% pass (frontend: 11/11, backend: 5/5)**
+
 ## Key Feature Flags
 | Flag | State | Purpose |
 |------|-------|---------|
@@ -100,7 +108,6 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - Employee registration endpoint + company selector
 - Company Insights modals, Site Lifecycle V1, CEO Dashboard
 - DNS: redirect www.sitepe.app → sitepe.app
-- Frontend UI for cross-module loan/salary linking in Payment module
 
 ## Test Credentials
 - Company code: TE5678, Phone: +919999999999 (no password needed)
