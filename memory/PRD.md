@@ -87,7 +87,13 @@ Complete architectural audit and refactoring of SitePe ERP to "world-best" quali
 - **reports_comprehensive.py:** `outstanding_payables` uses `canonical_party_outstanding`, `expenses_analysis` uses `canonical_interest`
 - **reports_legacy.py:** `dues_summary` verified oracle-aligned (_source tag added)
 - **reports_simple.py:** `_loan_interest` reference replaced with `canonical_interest`
-- Testing: iteration_77 — **15/15 tests passed (100%)**
+- **CRITICAL FIX: Dual-Write Double Counting Prevention**
+  - `oracle.canonical_payments` now EXCLUDES `source_module=['salary','loan']` from P&L
+  - Salary counted ONLY via `canonical_salary` (salary_payments), NOT db.payments
+  - Loan interest counted ONLY via `canonical_interest` (loan_schedule_v2), NOT db.payments
+  - Dual-write payments remain VISIBLE in Payment ledger but DON'T contaminate P&L
+  - `profit_engine.py`: `bills_by_type` excludes site_transfer_bill, `supplier_payments_cashflow` excludes dual-write
+- Testing: iteration_77 (S3 refactor: 15/15) + iteration_78 (double count fix: 14/14) — **all passed**
 
 ## Key Feature Flags
 | Flag | State | Purpose |
