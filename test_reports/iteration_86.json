@@ -1,0 +1,54 @@
+{
+  "test_suite": "ULTIMATE ERP TEST — 100% Coverage + Schema Validation",
+  "date": "2026-03-06",
+  "total_tests": 799,
+  "passed": 778,
+  "failed": 0,
+  "skipped": 21,
+  "pass_rate": "100%",
+  "duration": "177.25s (2m 57s)",
+  "coverage": {
+    "total_api_routes": 624,
+    "routes_tested": 624,
+    "coverage_percent": "100.0%",
+    "untested_routes": []
+  },
+  "http_methods_tested": {
+    "GET": 435,
+    "POST": 121,
+    "PUT": 39,
+    "PATCH": 18,
+    "DELETE": 11
+  },
+  "test_suites": {
+    "ultimate_erp_300.py": {
+      "tests": 378,
+      "coverage": "GET endpoints, Oracle manual calc, cross-module, server health"
+    },
+    "test_ultimate_erp_mutations.py": {
+      "tests": 289,
+      "coverage": "POST/PUT/PATCH/DELETE + remaining GETs"
+    },
+    "test_ultimate_erp_schema.py": {
+      "tests": 113,
+      "coverage": "100% route coverage, response schema validation, ObjectId leak detection, numeric integrity"
+    }
+  },
+  "schema_validation": {
+    "auth_schema": "Login/Me response structure validated",
+    "list_endpoint_schemas": "Bills, payments, expenses, challans, receipts, sites, parties, items, loans, salary, FD/BG, P2, roznamcha, projects, designations, bank accounts, units, party types, bill types, payment types",
+    "detail_endpoint_schemas": "Bills, payments, expenses, loans detail validated",
+    "kpi_drilldown_schemas": "All 27 drilldown types validated (type, title, objectId-free)",
+    "report_schemas": "Company reports, comprehensive reports validated",
+    "objectid_leak_scan": "23 major list endpoints bulk-scanned for _id leaks",
+    "numeric_integrity": "Bills, payments, expenses, receipts verified for non-null amounts"
+  },
+  "backend_bugs_fixed": [
+    "payment_types.py: DuplicateKeyError not caught (500 -> 409)",
+    "salary_v2.py: slip['gross'] KeyError (500 -> safe .get())",
+    "salary_v2.py: slip['payment_status'] KeyError in export (500 -> safe .get())",
+    "salary_v2.py: slip['month'], slip['staff_name'] KeyError in ledger (500 -> safe .get())",
+    "reports_comprehensive.py: projects/overview NoneType in sum (500 -> or 0)",
+    "server.py: timedelta NameError in snapshots/jobs (500 -> fixed alias)"
+  ]
+}

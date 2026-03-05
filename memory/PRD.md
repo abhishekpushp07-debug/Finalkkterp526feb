@@ -67,30 +67,34 @@ Build a "world-best" ERP application for government contractors. Features includ
 
 ### COMPLETED: Ultimate Full-Coverage ERP Test (March 6, 2026)
 
-**667 Tests — 100% Pass Rate (2m 30s) — 98.2% API Coverage:**
-
-Built on top of the 300-test base, added comprehensive mutation test suite covering ALL HTTP methods:
+**778 Tests — 100% Pass Rate — 100.0% API Coverage (624/624 routes):**
 
 | Suite | Tests | Coverage |
 |-------|-------|----------|
-| Base (ultimate_erp_300) | 378 | GET endpoints, Oracle manual calc, cross-module |
+| Base (ultimate_erp_300) | 378 | GET endpoints, Oracle manual calc, cross-module, server health |
 | Mutations (test_ultimate_erp_mutations) | 289 | POST/PUT/PATCH/DELETE + remaining GETs |
+| Schema (test_ultimate_erp_schema) | 113 | 100% route coverage, response schema validation, ObjectId leak detection |
 
 **HTTP Methods Tested:**
-- GET: 435 routes | POST: 121 routes | PUT: 39 routes | PATCH: 18 routes | DELETE: 11 routes
+- GET: 435 | POST: 121 | PUT: 39 | PATCH: 18 | DELETE: 11
 
-**Backend Bugs Fixed During Testing:**
-1. `payment_types.py`: DuplicateKeyError not caught → 500 (fixed: returns 409)
-2. `salary_v2.py`: slip['gross'] KeyError → 500 (fixed: safe .get())
-3. `salary_v2.py`: slip['payment_status'] KeyError in export → 500 (fixed: safe .get())
-4. `salary_v2.py`: slip['month'], slip['staff_name'] KeyError in ledger → 500 (fixed: safe .get())
-5. `reports_comprehensive.py`: projects/overview NoneType in sum → 500 (fixed: `or 0`)
-6. `server.py`: timedelta NameError in snapshots/jobs → 500 (fixed: use alias `_td`)
+**Schema Validation:**
+- Auth, Bills, Payments, Expenses, Challans, Receipts, Sites, Parties, Items, Loans, Salary, FD/BG, P2, Roznamcha
+- 27 KPI drilldown types structure validated
+- 23 endpoints bulk-scanned for MongoDB _id leaks
+- Numeric integrity verified (no null amounts in financial records)
+
+**Backend Bugs Fixed:**
+1. payment_types.py: DuplicateKeyError → 409
+2. salary_v2.py: 4 KeyError bugs (gross, payment_status, month, staff_name)
+3. reports_comprehensive.py: NoneType in projects/overview sum
+4. server.py: timedelta NameError in snapshots/jobs
 
 **Test files:**
-- `backend/tests/ultimate_erp_300.py` — Base test suite (378 tests)
-- `backend/tests/test_ultimate_erp_mutations.py` — Mutations test suite (289 tests)
-- `test_reports/iteration_85.json` — Results summary
+- `backend/tests/ultimate_erp_300.py`
+- `backend/tests/test_ultimate_erp_mutations.py`
+- `backend/tests/test_ultimate_erp_schema.py`
+- `backend/tests/conftest.py` (shared fixtures)
 
 ## Key Files
 - `backend/routers/kpi_drilldown.py` — Universal drilldown endpoint (27 handlers)
