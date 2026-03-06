@@ -1,6 +1,5 @@
 """
-Report Cache — In-memory TTL cache with Redis-compatible interface.
-Uses in-memory dict when Redis unavailable; swaps to Redis seamlessly in production.
+Report Cache — In-memory TTL cache for report results.
 
 Usage:
     from cache import report_cache
@@ -21,23 +20,10 @@ Usage:
 import json
 import time
 import hashlib
-import os
 import logging
 from typing import Optional
 
 logger = logging.getLogger("erp.cache")
-
-# Try Redis, fall back to in-memory
-_redis_client = None
-try:
-    import redis
-    REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
-    _redis_client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=2)
-    _redis_client.ping()
-    logger.info("Redis cache connected")
-except Exception:
-    _redis_client = None
-    logger.info("Redis unavailable — using in-memory TTL cache")
 
 
 class InMemoryTTLCache:
@@ -100,50 +86,8 @@ class InMemoryTTLCache:
         self._store.clear()
 
 
-class RedisCacheWrapper:
-    """Redis-backed cache with same interface."""
-    
-    def __init__(self, client):
-        self._client = client
-        self._hits = 0
-        self._misses = 0
-    
-    async def get(self, key: str) -> Optional[dict]:
-        val = self._client.get(key)
-        if val:
-            self._hits += 1
-            return json.loads(val)
-        self._misses += 1
-        return None
-    
-    async def set(self, key: str, value: dict, ttl: int = 60):
-        self._client.setex(key, ttl, json.dumps(value, default=str))
-    
-    async def delete(self, key: str):
-        self._client.delete(key)
-    
-    async def invalidate_pattern(self, pattern: str):
-        keys = self._client.keys(pattern)
-        if keys:
-            self._client.delete(*keys)
-        return len(keys)
-    
-    async def stats(self) -> dict:
-        info = self._client.info("stats")
-        return {
-            "type": "redis",
-            "hits": self._hits,
-            "misses": self._misses,
-            "hit_rate": round(self._hits / max(self._hits + self._misses, 1) * 100, 1),
-            "redis_keys": self._client.dbsize(),
-        }
-    
-    async def flush(self):
-        self._client.flushdb()
-
-
 # Export singleton
-report_cache = RedisCacheWrapper(_redis_client) if _redis_client else InMemoryTTLCache(max_size=500)
+report_cache = InMemoryTTLCache(max_size=500)
 
 
 def cache_key(prefix: str, company_id: str, **params) -> str:
