@@ -255,5 +255,5 @@ async def get_kpi_pack(
         "_cached": False,
     }
 
-    await report_cache.set(ck, result, ttl=60)
+    await report_cache.set(ck, result, ttl=300)
     return result
