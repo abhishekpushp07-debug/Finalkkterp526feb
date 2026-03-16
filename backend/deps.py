@@ -9,6 +9,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os, uuid, logging, time
 
+logger = logging.getLogger("erp.deps")
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -33,12 +35,12 @@ client = AsyncIOMotorClient(
     maxPoolSize=_pool_max,
     minPoolSize=_pool_min,
     maxIdleTimeMS=30000,
-    serverSelectionTimeoutMS=10000,
-    connectTimeoutMS=10000,
-    socketTimeoutMS=30000,
-    # STEP 9C: Statement timeout guardrail — prevents runaway queries
-    # 15s max for any single DB operation; configurable via env
-    waitQueueTimeoutMS=int(os.environ.get("POOL_WAIT_TIMEOUT_MS", "5000")),
+    serverSelectionTimeoutMS=30000,
+    connectTimeoutMS=20000,
+    socketTimeoutMS=45000,
+    retryWrites=True,
+    retryReads=True,
+    waitQueueTimeoutMS=int(os.environ.get("POOL_WAIT_TIMEOUT_MS", "10000")),
 )
 db = client[db_name]
 
@@ -71,7 +73,9 @@ if _read_replica_url:
         maxPoolSize=6,
         minPoolSize=1,
         maxIdleTimeMS=30000,
-        serverSelectionTimeoutMS=5000,
+        serverSelectionTimeoutMS=30000,
+        connectTimeoutMS=20000,
+        retryReads=True,
         readPreference='secondaryPreferred',
     )
     db_read = _replica_client[db_name]

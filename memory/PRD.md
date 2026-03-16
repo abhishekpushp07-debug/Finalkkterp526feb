@@ -80,6 +80,15 @@ Build a "world-best" ERP application for government contractors. Features includ
 **Test File:** `backend/tests/test_oracle_deep.py`
 **Report:** `/app/test_reports/oracle_deep_verification.json`
 
+### COMPLETED: Production Deployment Fixes (March 16, 2026)
+
+**Fixed 2 critical production deployment blockers + cleaned dependencies**
+- **BackupScheduler asyncio fix** (`routers/backup.py`): Replaced thread+new_event_loop with `asyncio.create_task()` on main event loop. Fixes "Future attached to a different loop" crash.
+- **MongoDB Atlas timeout fix** (`deps.py`): Increased serverSelectionTimeout 10s→30s, connectTimeout 10s→20s, socketTimeout 30s→45s, waitQueueTimeout 5s→10s. Added retryWrites/retryReads for Atlas resilience.
+- **CI router fix** (`routers/ci.py`): Eliminated per-request MongoClient creation, now reuses shared `db` from deps.
+- **Cleaned ML/AI/Redis deps**: Removed 7 unused pip packages (google-generativeai, openai, litellm, huggingface-hub, tiktoken, tokenizers, numpy, pandas, redis). Refactored cache.py to pure in-memory.
+- **Logger fix** (`deps.py`): Added missing `logger` definition that would crash on read-replica init.
+
 ### COMPLETED: Automated Nightly CI Regression Pipeline (March 6, 2026)
 
 **Full CI pipeline with 799 tests, 100% pass, nightly scheduler, dashboard UI**

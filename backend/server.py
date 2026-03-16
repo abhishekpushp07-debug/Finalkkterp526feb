@@ -1171,3 +1171,15 @@ async def start_ci_scheduler():
         perf_logger.info("CI_SCHEDULER|started|nightly_at_0200_IST")
     except Exception as e:
         perf_logger.warning(f"CI_SCHEDULER|FAIL|{e}")
+
+
+# ── Backup Daily Scheduler ──
+@app.on_event("startup")
+async def start_backup_scheduler():
+    """Start the daily backup scheduler on the main event loop."""
+    try:
+        from routers.backup import _start_daily_scheduler
+        await _start_daily_scheduler()
+        perf_logger.info("BACKUP_SCHEDULER|started|daily_at_0200_UTC")
+    except Exception as e:
+        perf_logger.warning(f"BACKUP_SCHEDULER|FAIL|{e}")

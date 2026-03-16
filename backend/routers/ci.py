@@ -3,27 +3,16 @@ CI Pipeline API — Nightly Regression Dashboard
 Endpoints for viewing test results, history, triggering runs, and health badges.
 """
 import asyncio
-import os
-from datetime import datetime, timezone
-from typing import Optional
+import logging
 
 from fastapi import APIRouter, Depends, BackgroundTasks, Query
-from motor.motor_asyncio import AsyncIOMotorClient
 
-from deps import get_current_user
+from deps import get_current_user, db
 
 router = APIRouter(prefix="/api", tags=["CI Pipeline"])
 
-MONGO_URL = os.environ.get("MONGO_URL")
-DB_NAME = os.environ.get("DB_NAME", "test_database")
-
 _running_lock = asyncio.Lock()
 _is_running = False
-
-
-def _get_db():
-    client = AsyncIOMotorClient(MONGO_URL)
-    return client[DB_NAME]
 
 
 async def _run_in_background(triggered_by: str):
@@ -35,7 +24,6 @@ async def _run_in_background(triggered_by: str):
         loop = asyncio.get_event_loop()
         from ci.runner import run_regression
         report = await loop.run_in_executor(None, run_regression, triggered_by)
-        db = _get_db()
         # Don't use _id field to avoid ObjectId issues
         await db.ci_runs.insert_one(report)
         import logging
@@ -51,7 +39,6 @@ async def _run_in_background(triggered_by: str):
 @router.get("/ci/status")
 async def ci_status(user: dict = Depends(get_current_user)):
     """Get latest CI run status."""
-    db = _get_db()
     latest = await db.ci_runs.find_one(
         {}, {"_id": 0},
         sort=[("finished_at", -1)]
@@ -67,7 +54,6 @@ async def ci_history(
     user: dict = Depends(get_current_user)
 ):
     """Get historical CI run results for trend analysis."""
-    db = _get_db()
     cursor = db.ci_runs.find(
         {}, {"_id": 0, "id": 1, "status": 1, "triggered_by": 1,
              "started_at": 1, "finished_at": 1, "wall_time_s": 1,
@@ -81,7 +67,6 @@ async def ci_history(
 @router.get("/ci/run/{run_id}")
 async def ci_run_detail(run_id: str, user: dict = Depends(get_current_user)):
     """Get full details of a specific CI run."""
-    db = _get_db()
     run = await db.ci_runs.find_one({"id": run_id}, {"_id": 0})
     if not run:
         return {"error": "Run not found"}
@@ -108,7 +93,6 @@ async def ci_is_running(user: dict = Depends(get_current_user)):
 @router.get("/ci/badge")
 async def ci_badge():
     """Public SVG badge showing latest CI status (no auth required)."""
-    db = _get_db()
     latest = await db.ci_runs.find_one({}, {"_id": 0, "status": 1, "pass_rate": 1, "total_tests": 1}, sort=[("finished_at", -1)])
 
     if not latest:

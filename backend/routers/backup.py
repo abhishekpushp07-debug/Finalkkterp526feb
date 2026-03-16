@@ -18,7 +18,6 @@ import json
 import os
 import io
 import asyncio
-import threading
 
 from deps import db, get_current_user
 
@@ -564,8 +563,8 @@ async def production_wipe(req: WipeRequest, user: dict = Depends(get_current_use
     }
 
 # ═══ Daily Scheduler ═══
-def _start_daily_scheduler():
-    """Background thread that runs backup daily at 2 AM UTC."""
+async def _start_daily_scheduler():
+    """Start the daily backup scheduler as an asyncio task on the main event loop."""
     global _scheduler_running
     if _scheduler_running:
         return
@@ -586,14 +585,4 @@ def _start_daily_scheduler():
             except Exception as e:
                 print(f"[BackupScheduler] Error: {e}")
 
-    def _run():
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        loop.run_until_complete(_daily_loop())
-
-    thread = threading.Thread(target=_run, daemon=True, name="BackupScheduler")
-    thread.start()
-
-
-# Auto-start scheduler on import
-_start_daily_scheduler()
+    asyncio.create_task(_daily_loop())
