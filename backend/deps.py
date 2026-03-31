@@ -16,16 +16,16 @@ load_dotenv(ROOT_DIR / '.env', override=False)
 
 from auth import decode_access_token, DEFAULT_PERMISSIONS
 
-ROOT_DIR = Path(__file__).parent
-
 # ── SERVICE_ROLE — determines if this is erp-api or app-api ─────────────
 SERVICE_ROLE = os.environ.get("SERVICE_ROLE", "ERP_API")  # ERP_API | APP_API
 
 # ── MongoDB — pool sized per service role (TASK 5: Resource Isolation) ───
-mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
+mongo_url = os.environ.get('MONGO_URL')
 if not mongo_url:
     raise RuntimeError("MONGO_URL environment variable is required")
-db_name = os.environ.get('DB_NAME', 'site_pe_db')
+db_name = os.environ.get('DB_NAME')
+if not db_name:
+    raise RuntimeError("DB_NAME environment variable is required")
 
 _pool_max = 20 if SERVICE_ROLE == "ERP_API" else 8
 _pool_min = 5 if SERVICE_ROLE == "ERP_API" else 2
@@ -96,7 +96,6 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 # Security / logging
 security = HTTPBearer(auto_error=False)
-logger = logging.getLogger("erp")
 
 # ── Auth in-memory cache (Fix 4: eliminate 2 DB hits per API request) ──
 # JWT signature is verified locally; user doc cached with 5-min TTL.
