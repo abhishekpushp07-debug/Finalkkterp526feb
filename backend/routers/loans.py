@@ -118,8 +118,8 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
 
     existing = {e["period_start_date"] for e in
                 await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "period_start_date": 1}).to_list(None)}
-    disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(5000)
-    pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(5000)
+    disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
+    pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
     outstanding = _outstanding_fn(disbs, pays, principal)
 
     new_entries = []
@@ -166,14 +166,14 @@ async def recompute_interest(loan_id: str, cid: str):
     rate      = float(loan.get("interest_rate", 0))
     conv      = loan.get("day_count_convention", "ACTUAL/365")
     principal = float(loan.get("principal_amount", 0))
-    disbs     = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(5000)
-    pays      = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(5000)
+    disbs     = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
+    pays      = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
     outstanding = _outstanding_fn(disbs, pays, principal)
     open_entries = await db.loan_schedule_v2.find(
         {"loan_id": loan_id, "status": {"$in": ["DUE", "UPCOMING", "PARTIAL"]},
          "interest_due_override": None},
         {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}
-    ).to_list(5000)
+    ).to_list(None)
     for e in open_entries:
         ps = date.fromisoformat(e["period_start_date"])
         pe = date.fromisoformat(e["period_end_date"])
@@ -368,7 +368,7 @@ async def get_schedule(
         if date_from: q.setdefault("period_start_date", {})["$gte"] = date_from
         if date_to:   q.setdefault("period_end_date",   {})["$lte"] = date_to
     if status: q["status"] = status
-    entries = await db.loan_schedule_v2.find(q, {"_id": 0}).sort("period_start_date", 1).to_list(5000)
+    entries = await db.loan_schedule_v2.find(q, {"_id": 0}).sort("period_start_date", 1).to_list(None)
     total_due  = sum(e["interest_due_final"] for e in entries if e["status"] in ("DUE", "PARTIAL"))
     total_paid = sum(e.get("interest_paid", 0) for e in entries)
     return {"schedule": entries, "summary": {"total_due": round(total_due, 2), "total_paid": round(total_paid, 2), "count": len(entries)}}

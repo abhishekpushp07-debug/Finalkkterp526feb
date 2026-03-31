@@ -46,7 +46,7 @@ def apply_checked(query: dict, checked: Optional[str]):
 
 
 async def party_name_map(company_id):
-    parties = await db.parties.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000)
+    parties = await db.parties.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None)
     return {p["id"]: p for p in parties}
 
 
@@ -87,7 +87,7 @@ async def a1_supplier_due_summary(
     party_q = {"company_id": cid, "party_type": {"$in": payable_types}, "status": "active"}
     if suppliers:
         party_q["id"] = {"$in": suppliers}
-    all_parties = await db.parties.find(party_q, {"_id": 0}).to_list(5000)
+    all_parties = await db.parties.find(party_q, {"_id": 0}).to_list(None)
 
     results = []
     total_due = 0
@@ -110,8 +110,8 @@ async def a1_supplier_due_summary(
     if flag_enabled("A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2"):
         bulk_bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
 
-    all_bills = await db.bills.find(bulk_bill_q, {"_id": 0, "party_id": 1, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(50000)
-    all_payments = await db.payments.find(bulk_pay_q, {"_id": 0, "party_id": 1, "amount": 1, "payment_date": 1}).to_list(50000)
+    all_bills = await db.bills.find(bulk_bill_q, {"_id": 0, "party_id": 1, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(None)
+    all_payments = await db.payments.find(bulk_pay_q, {"_id": 0, "party_id": 1, "amount": 1, "payment_date": 1}).to_list(None)
 
     # Group by party_id
     from collections import defaultdict as _dd
@@ -304,7 +304,7 @@ async def a5_supplier_unchecked(
         # Flag: A5_UNCHECKED_EXCLUDE_TRANSFERS_V2
         if coll_name == "bills" and flag_enabled("A5_UNCHECKED_EXCLUDE_TRANSFERS_V2"):
             q["bill_type"] = {"$ne": "site_transfer_bill"}
-        docs = await db[coll_name].find(q, {"_id": 0}).to_list(5000)
+        docs = await db[coll_name].find(q, {"_id": 0}).to_list(None)
         for d in docs:
             rows.append({"date": d.get(date_field, ""), "site": sm.get(d.get("site_id"), ""), "supplier": pm.get(d.get("party_id"), {}).get("name", ""), "type": type_label, "amount": d.get("grand_total", d.get("total_amount", d.get("amount", 0))), "status": d.get("checked_status", "unchecked")})
 
@@ -547,7 +547,7 @@ async def c1_party_summary(
     pq = {"company_id": cid, "status": "active"}
     if p_filter: pq["id"] = {"$in": p_filter}
     if pt_filter: pq["party_type"] = {"$in": pt_filter}
-    parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
 
     total_bills = 0; total_paid = 0; total_due = 0; total_unc = 0
     rows = []
@@ -563,8 +563,8 @@ async def c1_party_summary(
         if flag_enabled("C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2"):
             bq["bill_type"] = {"$ne": "site_transfer_bill"}
 
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "bill_date": 1}).to_list(5000)
-        pays = await db.payments.find(paq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(5000)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "bill_date": 1}).to_list(None)
+        pays = await db.payments.find(paq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(None)
 
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
         paid = sum(x.get("amount", 0) for x in pays)
@@ -605,8 +605,8 @@ async def c2_party_transactions(
     apply_date_range(pq, "payment_date", date_from, date_to)
     apply_checked(bq, checked)
 
-    bills = await db.bills.find(bq, {"_id": 0}).to_list(5000)
-    payments = await db.payments.find(pq, {"_id": 0}).to_list(5000)
+    bills = await db.bills.find(bq, {"_id": 0}).to_list(None)
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
 
     rows = []
     for b in bills:
@@ -632,12 +632,12 @@ async def c3_staff_advance(
 
     aq = {"company_id": cid}
     if p_filter: aq["staff_party_id"] = {"$in": p_filter}
-    advances = await db.staff_advances.find(aq, {"_id": 0}).to_list(5000)
+    advances = await db.staff_advances.find(aq, {"_id": 0}).to_list(None)
 
     # Canonical salary source: salary_payments collection (Salary Module)
     spq = {"company_id": cid}
     if p_filter: spq["staff_id"] = {"$in": p_filter}
-    salary_payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(5000)
+    salary_payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(None)
 
     # Also fetch salary_staff to resolve staff_id → party_id mapping
     staff_docs = await db.salary_staff.find({"company_id": cid}, {"_id": 0, "id": 1, "party_id": 1, "site_allocations": 1}).to_list(1000)
@@ -686,7 +686,7 @@ async def c4_labour_subcontract(
     labour_types = await get_labour_party_types(cid)
     pq = {"company_id": cid, "party_type": {"$in": labour_types}, "status": "active"}
     if p_filter: pq["id"] = {"$in": p_filter}
-    parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
 
     rows = []
     from feature_flags import flag_enabled
@@ -700,8 +700,8 @@ async def c4_labour_subcontract(
         # Flag: C4_LABOUR_EXCLUDE_TRANSFERS_V2
         if flag_enabled("C4_LABOUR_EXCLUDE_TRANSFERS_V2"):
             bq["bill_type"] = {"$ne": "site_transfer_bill"}
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "site_id": 1, "bill_date": 1}).to_list(5000)
-        pays = await db.payments.find(paq, {"_id": 0, "amount": 1}).to_list(5000)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "site_id": 1, "bill_date": 1}).to_list(None)
+        pays = await db.payments.find(paq, {"_id": 0, "amount": 1}).to_list(None)
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
         paid = sum(x.get("amount", 0) for x in pays)
         ob = p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
@@ -1266,7 +1266,7 @@ async def e4_due_vs_paid(
     payable_types = await get_payable_party_types(cid)
     pq = {"company_id": cid, "party_type": {"$in": payable_types}, "status": "active"}
     if p_filter: pq["id"] = {"$in": p_filter}
-    parties = await db.parties.find(pq, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
 
     total_due = 0; total_paid = 0
     rows = []
@@ -1281,8 +1281,8 @@ async def e4_due_vs_paid(
         if flag_enabled("E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2"):
             bq["bill_type"] = {"$ne": "site_transfer_bill"}
 
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(5000)
-        pays = await db.payments.find(payq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(5000)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(None)
+        pays = await db.payments.find(payq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(None)
 
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
         paid_period = sum(x.get("amount", 0) for x in pays)
@@ -1371,7 +1371,7 @@ async def company_detailed_analysis(
         rec_q["site_id"] = {"$in": active_site_ids}
     all_receipts = await db.govt_receipts.find(rec_q, {"_id": 0,
         "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
-        "retention_deduction": 1, "other_deduction": 1, "net_amount": 1}).to_list(50000)
+        "retention_deduction": 1, "other_deduction": 1, "net_amount": 1}).to_list(None)
 
     gr_gross      = round(sum(r.get("gross_amount", 0)        for r in all_receipts), 2)
     gr_tds        = round(sum(r.get("tds_deduction", 0)       for r in all_receipts), 2)
@@ -1394,7 +1394,7 @@ async def company_detailed_analysis(
             allowed_bill_types.append(bt)
         if allowed_bill_types:
             bill_q["bill_type"] = {"$in": allowed_bill_types}
-    all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(50000)
+    all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None)
 
     # ── 3. Dynamic Payments by party_type ──────────────────────────────
     # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
@@ -1404,7 +1404,7 @@ async def company_detailed_analysis(
         pay_q["site_id"] = {"$in": active_site_ids}
     if party_type_filter:
         pay_q["party_type"] = {"$in": party_type_filter}
-    all_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(50000)
+    all_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None)
 
     payments_by_type: dict = defaultdict(float)
     for p in all_payments:
@@ -1462,7 +1462,7 @@ async def company_detailed_analysis(
     dk_q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
     if active_site_ids:
         dk_q["site_id"] = {"$in": active_site_ids}
-    dk_entries = await db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(50000)
+    dk_entries = await db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None)
     total_daily_kharch = round(sum(e.get("amount", 0) for e in dk_entries), 2)
 
     # ── 6. Roznamcha/Wallet expenses ──────────────────────────────────
@@ -1471,7 +1471,7 @@ async def company_detailed_analysis(
         roz_q["site_id"] = {"$in": active_site_ids}
     roz_entries = await db.roznamcha_expenses.find(
         roz_q, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}
-    ).to_list(50000)
+    ).to_list(None)
     total_wallet = round(sum(e.get("amount", 0) for e in roz_entries), 2)
 
     # ── 7. Salary paid ────────────────────────────────────────────────
@@ -1526,14 +1526,14 @@ async def company_detailed_analysis(
     p2_q = {"company_id": cid}
     if active_site_ids:
         p2_q["site_id"] = {"$in": active_site_ids}
-    p2_deals_all = await db.p2_deals.find(p2_q, {"_id": 0, "commission_amount": 1, "site_id": 1}).to_list(5000)
+    p2_deals_all = await db.p2_deals.find(p2_q, {"_id": 0, "commission_amount": 1, "site_id": 1}).to_list(None)
 
     # Site transfers for Part-B
     tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
     if active_site_ids:
         tr_q["$or"] = [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]
     all_transfers = await db.site_transfers_v2.find(tr_q, {"_id": 0,
-        "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(5000)
+        "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None)
     transfer_sent_by_site: dict = defaultdict(float)
     transfer_recv_by_site: dict = defaultdict(float)
     for t in all_transfers:
@@ -1592,7 +1592,7 @@ async def company_detailed_analysis(
         bg_q_site["site_id"] = {"$in": active_site_ids}
     bg_site_entries = await db.bg_expenses.find(
         bg_q_site, {"_id": 0, "amount": 1, "site_id": 1}
-    ).to_list(5000)
+    ).to_list(None)
     for e in bg_site_entries:
         other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
 
@@ -1618,7 +1618,7 @@ async def company_detailed_analysis(
         # Bills
         sbq = {"company_id": cid, "site_id": sid, "bill_date": {"$gte": df, "$lte": dt},
                "bill_type": {"$ne": "site_transfer_bill"}}
-        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(5000)
+        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(None)
         s_bills = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in site_bills), 2)
 
         # Payments — NON-SUPPLIER ONLY
@@ -1627,7 +1627,7 @@ async def company_detailed_analysis(
         spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt},
                "party_type": {"$nin": _payable_types},
                "source_module": {"$nin": ["salary", "loan"]}}
-        site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(5000)
+        site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
         s_payments = round(sum(p.get("amount", 0) for p in site_pays), 2)
 
         # Other Expense — from pre-computed dict (same definition as Other Expenses sidebar module)
@@ -1641,7 +1641,7 @@ async def company_detailed_analysis(
 
         # Receipts
         rq = {"company_id": cid, "site_id": sid, "receipt_date": {"$gte": df, "$lte": dt}}
-        site_recs = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1, "retention_deduction": 1}).to_list(5000)
+        site_recs = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1, "retention_deduction": 1}).to_list(None)
         s_gross_recv = round(sum(r.get("gross_amount", 0) for r in site_recs), 2)
         s_cheque     = round(sum(r.get("net_amount", 0)   for r in site_recs), 2)
         s_retention  = round(s_gross_recv - s_cheque, 2)
@@ -2287,7 +2287,7 @@ async def company_detailed_analysis(
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
     p2_deals_all_rec = await db.p2_deals.find(
-        {"company_id": cid}, {"_id": 0, "pending_amount": 1}).to_list(5000)
+        {"company_id": cid}, {"_id": 0, "pending_amount": 1}).to_list(None)
     p2_receivables = round(sum(d.get("pending_amount", 0) for d in p2_deals_all_rec), 2)
 
     grand = {
@@ -2421,7 +2421,7 @@ async def partb_drilldown(
              "bill_date": {"$gte": df, "$lte": dt}},
             {"_id": 0, "bill_no": 1, "bill_date": 1, "party_id": 1,
              "grand_total": 1, "total_amount": 1, "site_id": 1, "checked_status": 1}
-        ).sort("bill_date", -1).to_list(5000)
+        ).sort("bill_date", -1).to_list(None)
 
         site_map = {s["id"]: s["name"] for s in
                     await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
@@ -2478,7 +2478,7 @@ async def partb_drilldown(
              "party_type": {"$nin": _payable_types}},
             {"_id": 0, "payment_no": 1, "payment_date": 1, "party_id": 1, "amount": 1,
              "party_type": 1, "site_id": 1, "payment_mode": 1}
-        ).sort("payment_date", -1).to_list(5000)
+        ).sort("payment_date", -1).to_list(None)
         party_ids = {p["party_id"] for p in pays if p.get("party_id")}
         party_map2 = await get_party_names(party_ids)
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
@@ -2530,13 +2530,13 @@ async def partb_drilldown(
             {"company_id": cid, "site_id": {"$in": target_sites},
              "expense_date": {"$gte": df, "$lte": dt}},
             {"_id": 0, "amount": 1, "category": 1, "expense_type": 1, "site_id": 1, "description": 1}
-        ).to_list(5000)
+        ).to_list(None)
 
         # Wallet/Roznamcha — date-filtered
         roz = await db.roznamcha_expenses.find(
             {"company_id": cid, "site_id": {"$in": target_sites}},
             {"_id": 0, "expense_date": 1, "entry_date": 1, "amount": 1, "category": 1, "site_id": 1}
-        ).to_list(5000)
+        ).to_list(None)
         roz = [r for r in roz
                if df <= (r.get("entry_date") or r.get("expense_date") or "") <= dt]
 
@@ -2873,7 +2873,7 @@ async def party_individual_aggregate(
     all_parties = await db.parties.find(
         {"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}},
         {"_id": 0, "id": 1, "name": 1, "party_type": 1}
-    ).to_list(5000)
+    ).to_list(None)
     party_name_map = {p["id"]: p["name"]       for p in all_parties}
     party_type_map = {p["id"]: p["party_type"] for p in all_parties}
     non_sup_ids = [p["id"] for p in all_parties]
@@ -3045,7 +3045,7 @@ async def concurrent_suppliers(
         {"$group": {"_id": {"sup": "$party_id", "site": "$site_id"},
                     "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
     ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(50000)
+    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
 
     pay_pipe = [
         {"$match": {
@@ -3055,7 +3055,7 @@ async def concurrent_suppliers(
         {"$group": {"_id": {"sup": "$party_id", "site": "$site_id"},
                     "pay_total": {"$sum": "$amount"}}}
     ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(50000)
+    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
 
     merged: dict = defaultdict(lambda: defaultdict(lambda: {"bill": 0.0, "pay": 0.0}))
     for b in bills_agg:
@@ -3131,7 +3131,7 @@ async def concurrent_parties(
 
     all_parties = await db.parties.find(
         {"company_id": cid, "status": "active"},
-        {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000)
+        {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None)
     party_map = {p["id"]: p for p in all_parties}
 
     bills_pipe = [
@@ -3248,7 +3248,7 @@ async def supplier_aggregate_report(
             "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}
         }}
     ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(50000)
+    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
 
     # ── Payments aggregation by supplier + site ──
     pay_pipe = [
@@ -3263,7 +3263,7 @@ async def supplier_aggregate_report(
             "pay_total": {"$sum": "$amount"}
         }}
     ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(50000)
+    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
 
     # ── Merge into (sup_id, site_id) dict ──
     merged: dict = defaultdict(lambda: {"bill_total": 0.0, "pay_total": 0.0})
@@ -3432,7 +3432,7 @@ async def total_party_dues(
         pt_parties = await db.parties.find(
             {"company_id": cid, "party_type": pt, "status": "active"},
             {"_id": 0, "id": 1, "name": 1}
-        ).to_list(5000)
+        ).to_list(None)
         pt_ids = [p["id"] for p in pt_parties]
         name_map = {p["id"]: p["name"] for p in pt_parties}
 

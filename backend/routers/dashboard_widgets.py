@@ -174,7 +174,7 @@ async def compute_partb_site_table(
         roz_match["site_id"] = {"$in": active_site_ids}
     roz_entries = await db.roznamcha_expenses.find(
         roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}
-    ).to_list(50000)
+    ).to_list(None)
     db_queries += 1
     roz_by_site = defaultdict(float)
     roz_count_by_site = defaultdict(int)
@@ -222,7 +222,7 @@ async def compute_partb_site_table(
     all_transfers = await db.site_transfers_v2.find(
         tr_match,
         {"_id": 0, "source_site_id": 1, "destination_site_id": 1, "total_amount": 1},
-    ).to_list(5000)
+    ).to_list(None)
     db_queries += 1
     transfer_sent = defaultdict(float)
     transfer_recv = defaultdict(float)

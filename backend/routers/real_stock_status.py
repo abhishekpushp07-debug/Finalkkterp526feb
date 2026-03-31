@@ -36,7 +36,7 @@ async def real_stock_status(
     single_site = len(s_ids) == 1
 
     # Get all items
-    all_items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "unit": 1}).to_list(5000)
+    all_items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "unit": 1}).to_list(None)
     item_map = {i["id"]: i for i in all_items}
     item_name_map = {i["name"]: i for i in all_items}
 
@@ -75,7 +75,7 @@ async def real_stock_status(
         txn_q.setdefault("txn_date", {})["$lte"] = date_to
     if m_types:
         txn_q["txn_type"] = {"$in": m_types}
-    txns = await db.stock_transactions.find(txn_q, {"_id": 0}).to_list(50000)
+    txns = await db.stock_transactions.find(txn_q, {"_id": 0}).to_list(None)
 
     # Aggregate movements by item
     IN_TYPES = {"bill_receive", "grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
@@ -118,7 +118,7 @@ async def real_stock_status(
 
         # Sent FROM this site
         sent_q = {**tr_q, "source_site_id": selected_site_id}
-        sent_transfers = await db.site_transfers_v2.find(sent_q, {"_id": 0}).to_list(5000)
+        sent_transfers = await db.site_transfers_v2.find(sent_q, {"_id": 0}).to_list(None)
         for t in sent_transfers:
             dest_name = t.get("destination_site_name", site_map.get(t.get("destination_site_id", ""), "?"))
             for li in t.get("line_items", []):
@@ -134,7 +134,7 @@ async def real_stock_status(
 
         # Received TO this site
         recv_q = {**tr_q, "destination_site_id": selected_site_id}
-        recv_transfers = await db.site_transfers_v2.find(recv_q, {"_id": 0}).to_list(5000)
+        recv_transfers = await db.site_transfers_v2.find(recv_q, {"_id": 0}).to_list(None)
         for t in recv_transfers:
             src_name = t.get("source_site_name", site_map.get(t.get("source_site_id", ""), "?"))
             for li in t.get("line_items", []):

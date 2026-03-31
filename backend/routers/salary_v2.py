@@ -105,7 +105,7 @@ async def salary_home_kpis(site_id: Optional[str] = None, date_from: Optional[st
     slip_q = {"company_id": cid}
     if staff_ids:
         slip_q["staff_id"] = {"$in": staff_ids}
-    slips = await db.salary_slips.find(slip_q, {"_id": 0, "net_salary": 1, "paid_amount": 1, "month": 1}).to_list(50000)
+    slips = await db.salary_slips.find(slip_q, {"_id": 0, "net_salary": 1, "paid_amount": 1, "month": 1}).to_list(None)
     if date_from:
         slips = [s for s in slips if s.get("month", "") >= date_from[:7]]
     if date_to:
@@ -706,7 +706,7 @@ async def report_salary_register(month: Optional[str] = None, site_id: Optional[
         q["designation"] = designation
     if site_id:
         q["site_costs.site_id"] = site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(5000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(None)
     if search:
         slips = [s for s in slips if search.lower() in s.get("staff_name", "").lower()]
     data = []
@@ -737,7 +737,7 @@ async def report_site_cost_summary(month: Optional[str] = None, site_id: Optiona
     q = {"company_id": cid}
     if month:
         q["month"] = month
-    slips = await db.salary_slips.find(q, {"_id": 0}).to_list(5000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).to_list(None)
     site_costs = defaultdict(lambda: {"staff_count": 0, "total_cost": 0, "paid": 0})
     for s in slips:
         for sc in s.get("site_costs", []):
@@ -799,7 +799,7 @@ async def report_payment_status(month: Optional[str] = None, site_id: Optional[s
         q["payment_status"] = payment_status
     if site_id:
         q["site_costs.site_id"] = site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(5000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(None)
     data = [{"month": s["month"], "staff_name": s["staff_name"], "net_salary": s["net_salary"], "paid": s.get("paid_amount", 0), "balance": s.get("balance", 0), "status": s["payment_status"]} for s in slips]
     by_status = defaultdict(lambda: {"count": 0, "amount": 0})
     for s in slips:
@@ -826,7 +826,7 @@ async def report_components_breakdown(month: Optional[str] = None, site_id: Opti
         q["designation"] = designation
     if site_id:
         q["site_costs.site_id"] = site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).to_list(5000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).to_list(None)
     earnings_agg = defaultdict(float)
     deductions_agg = defaultdict(float)
     for s in slips:
@@ -853,7 +853,7 @@ async def report_designation_summary(month: Optional[str] = None, site_id: Optio
         q["month"] = month
     if site_id:
         q["site_costs.site_id"] = site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).to_list(5000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).to_list(None)
     by_desig = defaultdict(lambda: {"count": 0, "total_gross": 0, "total_net": 0, "total_paid": 0})
     for s in slips:
         d = s.get("designation", "Unassigned")
@@ -1009,6 +1009,6 @@ async def staff_dropdown(site_id: Optional[str] = None, user: dict = Depends(get
 
 @router.get("/dropdown/months")
 async def months_dropdown(user: dict = Depends(get_current_user)):
-    slips = await db.salary_slips.find({"company_id": user["company_id"]}, {"_id": 0, "month": 1}).to_list(50000)
+    slips = await db.salary_slips.find({"company_id": user["company_id"]}, {"_id": 0, "month": 1}).to_list(None)
     months = sorted(set(s["month"] for s in slips), reverse=True)
     return {"months": months}

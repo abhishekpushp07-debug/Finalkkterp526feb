@@ -70,7 +70,7 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
     _sc_stocks = await db.inventory_stock.find(
         {"company_id": user["company_id"], "site_id": request.site_id, "item_id": {"$in": _sc_item_ids}},
         {"_id": 0}
-    ).to_list(5000)
+    ).to_list(None)
     _sc_stock_map = {s["item_id"]: s for s in _sc_stocks}
 
     items = []
@@ -196,5 +196,5 @@ async def get_site_stock_for_count(site_id: str, user: dict = Depends(get_curren
     """Helper: get all stock items at a site for creating a count session"""
     stocks = await db.inventory_stock.find(
         {"company_id": user["company_id"], "site_id": site_id}, {"_id": 0}
-    ).to_list(5000)
+    ).to_list(None)
     return {"items": [{"item_id": s["item_id"], "item_name": s["item_name"], "unit": s["unit"], "system_qty": s.get("quantity", 0), "avg_rate": s.get("avg_rate", 0)} for s in stocks]}

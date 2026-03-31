@@ -294,7 +294,7 @@ const CeoSupportPage = () => {
   const st = stats.by_status || {};
   
   return (
-    <div style={{ fontFamily: "'Manrope','Inter',sans-serif", height: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column' }}>
+    <div data-testid="ceo-support-page" style={{ fontFamily: "'Manrope','Inter',sans-serif", height: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
       <div style={{ marginBottom: 16, flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>

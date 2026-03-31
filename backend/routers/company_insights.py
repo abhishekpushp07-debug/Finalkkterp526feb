@@ -929,7 +929,7 @@ async def _build_operational_kpis(company_id, company_totals, from_date, to_date
                 "bill_references": {"$exists": True, "$ne": []},
             },
             {"_id": 0, "payment_date": 1, "bill_references": 1}
-        ).to_list(5000)
+        ).to_list(None)
         extra_dbq += 1
 
         bill_ids = set()

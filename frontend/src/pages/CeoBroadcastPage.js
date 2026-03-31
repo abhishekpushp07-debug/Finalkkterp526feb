@@ -182,7 +182,7 @@ const CeoBroadcastPage = () => {
   };
 
   return (
-    <div style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1100 }}>
+    <div data-testid="ceo-broadcast-page" style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1100 }}>
       {/* Header */}
       <div style={{ marginBottom:20,display:'flex',alignItems:'center',gap:14 }}>
         <div style={{ width:40,height:40,borderRadius:11,background:'rgba(10,132,255,0.1)',

@@ -78,7 +78,7 @@ const CeoDashboardPage = () => {
   const ma = data?.module_adoption || {};
 
   return (
-    <div style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1280 }}>
+    <div data-testid="ceo-dashboard-page" style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1280 }}>
 
       {/* Header */}
       <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12,marginBottom:4 }}>

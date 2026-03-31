@@ -23,7 +23,7 @@ async def _get_slips(cid, site_id=None, staff_id=None, month=None, date_from=Non
         q["staff_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
     if site_id:
         q["site_costs.site_id"] = {"$in": [s.strip() for s in site_id.split(",") if s.strip()]} if "," in (site_id or "") else site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).sort("month", -1).to_list(50000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort("month", -1).to_list(None)
     # Date range filter on month
     if date_from:
         slips = [s for s in slips if s.get("month", "") >= date_from[:7]]

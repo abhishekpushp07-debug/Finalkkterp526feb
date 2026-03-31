@@ -292,7 +292,7 @@ async def get_item_unit_mappings(
     # Enrich with names (bulk prefetch)
     _iids = {m.get("item_id") for m in mappings if m.get("item_id")}
     _uids = {m.get("unit_id") for m in mappings if m.get("unit_id")}
-    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _iids else {}
+    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _iids else {}
     _um = {u["id"]: u for u in await db.units.find({"id": {"$in": list(_uids)}}, {"_id": 0, "id": 1, "name": 1, "symbol": 1}).to_list(500)} if _uids else {}
     for m in mappings:
         m["item_name"] = _im.get(m.get("item_id"))
@@ -378,8 +378,8 @@ async def get_item_supplier_mappings(
     # Enrich with names (bulk prefetch)
     _iids = {m.get("item_id") for m in mappings if m.get("item_id")}
     _pids = {m.get("supplier_party_id") for m in mappings if m.get("supplier_party_id")}
-    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _iids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _iids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
     for m in mappings:
         m["item_name"] = _im.get(m.get("item_id"))
         m["supplier_name"] = _pm.get(m.get("supplier_party_id"))
@@ -472,7 +472,7 @@ async def get_site_party_mappings(
     _sids = {m.get("site_id") for m in mappings if m.get("site_id")}
     _pids = {m.get("party_id") for m in mappings if m.get("party_id")}
     _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
     for m in mappings:
         m["site_name"] = _sm.get(m.get("site_id"))
         m["party_name"] = _pm.get(m.get("party_id"))
@@ -607,7 +607,7 @@ async def get_vehicles(
     
     # Enrich with owner name
     _v_pids = {v.get("owner_party_id") for v in vehicles if v.get("owner_party_id")}
-    _v_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_v_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _v_pids else {}
+    _v_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_v_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _v_pids else {}
     for v in vehicles:
         if v.get("owner_party_id"):
             v["owner_name"] = _v_pm.get(v["owner_party_id"])
@@ -1011,8 +1011,8 @@ async def get_rate_contracts(
     # Enrich with names (bulk prefetch)
     _rc_pids = {c.get("supplier_party_id") for c in contracts if c.get("supplier_party_id")}
     _rc_iids = {c.get("item_id") for c in contracts if c.get("item_id")}
-    _rc_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_rc_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _rc_pids else {}
-    _rc_im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_rc_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _rc_iids else {}
+    _rc_pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_rc_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _rc_pids else {}
+    _rc_im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_rc_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _rc_iids else {}
     for c in contracts:
         c["supplier_name"] = _rc_pm.get(c.get("supplier_party_id"))
         c["item_name"] = _rc_im.get(c.get("item_id"))
@@ -1417,7 +1417,7 @@ async def get_suppliers_for_item(
     
     suppliers = []
     _ms_ids = [m["supplier_party_id"] for m in mappings]
-    _ms_map = {p["id"]: p for p in await db.parties.find({"id": {"$in": _ms_ids}, "status": "active"}, {"_id": 0}).to_list(5000)} if _ms_ids else {}
+    _ms_map = {p["id"]: p for p in await db.parties.find({"id": {"$in": _ms_ids}, "status": "active"}, {"_id": 0}).to_list(None)} if _ms_ids else {}
     for m in mappings:
         supplier = _ms_map.get(m["supplier_party_id"])
         if supplier:

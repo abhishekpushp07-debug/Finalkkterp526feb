@@ -122,7 +122,7 @@ async def get_item_rates(
     party_map = {}
     site_map  = {}
     if all_party_ids:
-        parties = await db.parties.find({"id": {"$in": list(all_party_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)
+        parties = await db.parties.find({"id": {"$in": list(all_party_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
         party_map = {p["id"]: p["name"] for p in parties}
     if all_site_ids:
         sites = await db.sites.find({"id": {"$in": list(all_site_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)

@@ -39,7 +39,7 @@ async def other_expenses_summary(
         eq = {"company_id": cid, "site_id": {"$in": filter_sids},
               "expense_date": {"$gte": df, "$lte": dt},
               "expense_type": {"$ne": "salary"}}   # ← exclude salary to avoid double-count
-        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(50000)
+        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1}).to_list(None)
         by_site = defaultdict(float)
         by_cat  = defaultdict(float)
         total   = 0
@@ -71,7 +71,7 @@ async def other_expenses_summary(
                 sched_q["period_end_date"] = {"$gte": df}
             if dt:
                 sched_q.setdefault("period_end_date", {})["$lte"] = dt
-            schedules = await db.loan_schedule_v2.find(sched_q, {"_id": 0, "loan_id": 1, "interest_due_final": 1}).to_list(5000)
+            schedules = await db.loan_schedule_v2.find(sched_q, {"_id": 0, "loan_id": 1, "interest_due_final": 1}).to_list(None)
 
             # Build lender name map from loans_v2
             lender_map: dict = {}
@@ -154,7 +154,7 @@ async def other_expenses_summary(
         rq = {"company_id": cid}
         if s_ids:
             rq["site_id"] = {"$in": s_ids}
-        roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1, "entry_date": 1, "expense_date": 1}).to_list(50000)
+        roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
         # Filter by date if set (handle both entry_date and expense_date fields, and missing dates)
         if df or dt:
             filtered = []
@@ -178,7 +178,7 @@ async def other_expenses_summary(
     # 5. P2 COMMISSION
     if not type_filter or "p2_commission" in type_filter:
         p2q = {"company_id": cid, "status": "OPEN"}
-        deals = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1, "site_id": 1, "party_name": 1}).to_list(5000)
+        deals = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1, "site_id": 1, "party_name": 1}).to_list(None)
         if s_ids:
             deals = [d for d in deals if d.get("site_id") in s_ids]
         p2_total = sum(d.get("commission_amount", 0) for d in deals)
@@ -198,7 +198,7 @@ async def other_expenses_summary(
             bg_q["site_id"] = {"$in": s_ids}
         bg_expense_docs = await db.bg_expenses.find(
             bg_q, {"_id": 0, "amount": 1, "site_id": 1}
-        ).to_list(5000)
+        ).to_list(None)
         bg_total = sum(e.get("amount", 0) for e in bg_expense_docs)
         bg_by_site_data = defaultdict(float)
         for e in bg_expense_docs:

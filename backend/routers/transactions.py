@@ -164,7 +164,7 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     site_ids_set = {c.get("site_id") for c in challans if c.get("site_id")}
     party_ids_set = {c.get("party_id") for c in challans if c.get("party_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
     for challan in challans:
         challan["site_name"] = site_map.get(challan.get("site_id"))
         if challan.get("party_id"): challan["party_name"] = party_map.get(challan["party_id"])
@@ -385,7 +385,7 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
     party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
     for bill in bills:
         bill["site_name"] = site_map.get(bill.get("site_id"))
         bill["party_name"] = party_map.get(bill.get("party_id"))
@@ -593,7 +593,7 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
     bank_ids_set = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
     site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if party_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
     bank_map = {b["id"]: b.get("bank_name", b.get("name", "")) for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100)} if bank_ids_set else {}
     for payment in payments:
         payment["site_name"] = site_map.get(payment.get("site_id"))
@@ -892,7 +892,7 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
 
     async def _empty(): return []
     sm_task = db.sites.find({"id": {"$in": list(all_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _empty()
-    pm_task = db.parties.find({"id": {"$in": list(all_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000) if all_pids else _empty()
+    pm_task = db.parties.find({"id": {"$in": list(all_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if all_pids else _empty()
     um_task = db.users.find({"id": {"$in": list(all_uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_uids else _empty()
 
     sites_l, parties_l, users_l = await _asyncio.gather(sm_task, pm_task, um_task)
@@ -1114,7 +1114,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     # ── Fix A: include_links — expose entity_id + entity_type (FF_LEDGER_INCLUDE_LINKS, default DISABLED) ──
     _links_on = include_links and flag_enabled("FF_LEDGER_INCLUDE_LINKS")
 
-    bills = await db.bills.find(bill_query, {"_id": 0}).to_list(5000)
+    bills = await db.bills.find(bill_query, {"_id": 0}).to_list(None)
     for b in bills:
         sname = site_map.get(b.get("site_id"), "N/A")
         entry = {"date": b.get("bill_date", b.get("created_at", "")), "type": "bill", "ref_no": b.get("bill_no", ""), "description": f"{b.get('bill_type', 'bill').replace('_', ' ').title()} - {sname}", "remarks": b.get("remarks", ""), "debit": b.get("grand_total", b.get("total_amount", 0)), "credit": 0, "site_id": b.get("site_id"), "site_name": sname}
@@ -1123,7 +1123,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
             entry["entity_id"]   = b.get("id")
         entries.append(entry)
 
-    payments = await db.payments.find(payment_query, {"_id": 0}).to_list(5000)
+    payments = await db.payments.find(payment_query, {"_id": 0}).to_list(None)
     for p in payments:
         sname = site_map.get(p.get("site_id"), "N/A")
         entry = {"date": p.get("payment_date", p.get("created_at", "")), "type": "payment", "ref_no": p.get("payment_no", ""), "description": f"Payment {'(Cash)' if p.get('is_cash') else '(Bank)'} - {sname}", "remarks": p.get("remarks", ""), "debit": 0, "credit": p.get("amount", 0), "site_id": p.get("site_id"), "site_name": sname}
@@ -1138,7 +1138,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
         if from_date: sal_query["salary_date"] = {"$gte": from_date}
         if to_date: sal_query.setdefault("salary_date", {})["$lte"] = to_date
         if site_filter: sal_query["site_id"] = {"$in": site_filter}
-        salary_payments = await db.salary_payments.find(sal_query, {"_id": 0}).to_list(5000)
+        salary_payments = await db.salary_payments.find(sal_query, {"_id": 0}).to_list(None)
         for sp in salary_payments:
             sname = site_map.get(sp.get("site_id"), "N/A")
             entry = {"date": sp.get("salary_date", sp.get("created_at", "")), "type": "salary", "ref_no": sp.get("salary_no", ""), "description": f"Salary ({sp.get('month','')}/{sp.get('year','')}) - {sname}", "remarks": sp.get("remarks", ""), "debit": 0, "credit": sp.get("net_salary", sp.get("amount", 0)), "site_id": sp.get("site_id"), "site_name": sname}
@@ -1162,7 +1162,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
         if from_date: adv_query["payment_date"] = {"$gte": from_date}
         if to_date: adv_query.setdefault("payment_date", {})["$lte"] = to_date
         if site_filter: adv_query["site_id"] = {"$in": site_filter}
-        advances = await db.payments.find(adv_query, {"_id": 0}).to_list(5000)
+        advances = await db.payments.find(adv_query, {"_id": 0}).to_list(None)
         for adv in advances:
             sname = site_map.get(adv.get("site_id"), "N/A")
             entry = {"date": adv.get("payment_date", ""), "type": "advance", "ref_no": adv.get("payment_no", ""), "description": f"Staff Advance - {sname}", "remarks": adv.get("remarks", ""), "debit": adv.get("amount", 0), "credit": 0, "site_id": adv.get("site_id"), "site_name": sname}

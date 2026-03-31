@@ -64,7 +64,7 @@ async def create_site_transfer(request: SiteTransferRequest, user: dict = Depend
     # Bulk prefetch all stock at source site
     _all_stock = await db.inventory_stock.find(
         {"company_id": cid, "site_id": request.source_site_id}, {"_id": 0}
-    ).to_list(5000)
+    ).to_list(None)
     _stock_by_name = {s.get("item_name", ""): s for s in _all_stock}
     _stock_by_id = {s.get("item_id", ""): s for s in _all_stock if s.get("item_id")}
 
@@ -508,7 +508,7 @@ async def get_site_available_stock(site_id: str, user: dict = Depends(get_curren
     stocks = await db.inventory_stock.find(
         {"company_id": cid, "site_id": site_id, "quantity": {"$gt": 0}},
         {"_id": 0}
-    ).to_list(5000)
+    ).to_list(None)
     return {
         "site_id": site_id,
         "site_name": site["name"],
@@ -597,7 +597,7 @@ async def transfer_accounting_summary(date_from: Optional[str] = None, date_to: 
     q = {"company_id": cid}
     if date_from: q["entry_date"] = {"$gte": date_from}
     if date_to: q.setdefault("entry_date", {})["$lte"] = date_to
-    entries = await db.transfer_accounting.find(q, {"_id": 0}).to_list(5000)
+    entries = await db.transfer_accounting.find(q, {"_id": 0}).to_list(None)
 
     sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
     site_map = {s["id"]: s["name"] for s in sites}

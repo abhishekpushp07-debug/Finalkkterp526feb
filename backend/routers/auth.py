@@ -4,10 +4,10 @@ from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
 from collections import defaultdict
-import uuid, random, time, logging, re
+import uuid, random, time, logging, re, os
 logger = logging.getLogger("erp")
 
-from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, auth_cache_invalidate
 from auth import hash_password, verify_password, create_access_token, DEFAULT_PERMISSIONS, DEFAULT_DESIGNATIONS
 
 router = APIRouter(prefix="/api", tags=["Auth"])
@@ -95,7 +95,10 @@ class DesignationRequest(BaseModel):
 # ── Auth Routes ──
 
 @router.post("/auth/signup/company")
-async def signup_company(request: CompanySignupRequest):
+async def signup_company(request: CompanySignupRequest, req: Request):
+    # Rate limit signup to prevent abuse
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown").split(",")[0].strip()
+    _check_rate_limit(client_ip)
     # Build 6-char company code: 2 letters from name + 4 digits from owner
     code = _build_company_code(request.company_name, request.owner_digits_4)
     if not code or not _validate_company_code(code):
@@ -155,7 +158,10 @@ async def signup_company(request: CompanySignupRequest):
 
 
 @router.post("/auth/signup/employee")
-async def signup_employee(request: EmployeeSignupRequest):
+async def signup_employee(request: EmployeeSignupRequest, req: Request):
+    # Rate limit signup to prevent abuse
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown").split(",")[0].strip()
+    _check_rate_limit(client_ip)
     normalized = _validate_company_code(request.company_code)
     if not normalized:
         raise HTTPException(status_code=400, detail="Invalid company code. Must be 6 characters like KK5524")
@@ -178,10 +184,10 @@ async def signup_employee(request: EmployeeSignupRequest):
 @router.post("/auth/login")
 async def login(request: LoginRequest, req: Request):
     # ══ CEO FAST-LANE (additive — before existing logic) ══════════════════
-    # Only phone 9971803250 + code Pushp gets CEO role. Zero DB writes.
-    _CEO_PHONE = "9971803250"
-    _CEO_CODE  = "Pushp"
-    if request.phone == _CEO_PHONE and request.company_code == _CEO_CODE:
+    # CEO credentials from environment (not hardcoded in source)
+    _CEO_PHONE = os.environ.get("CEO_PHONE", "")
+    _CEO_CODE  = os.environ.get("CEO_CODE", "")
+    if _CEO_PHONE and _CEO_CODE and request.phone == _CEO_PHONE and request.company_code == _CEO_CODE:
         ceo_token = create_access_token({
             "user_id":    "ceo-sitepe-system",
             "company_id": "sitepe-platform",
@@ -201,8 +207,8 @@ async def login(request: LoginRequest, req: Request):
         }
     # ══════════════════════════════════════════════════════════════════════
 
-    # Rate limit check
-    client_ip = req.client.host if req.client else "unknown"
+    # Rate limit check (proxy-aware IP detection)
+    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown").split(",")[0].strip()
     _check_rate_limit(client_ip)
 
     # Normalize company code (6-char: AA0000). CEO fast-lane uses raw code above.
@@ -215,7 +221,7 @@ async def login(request: LoginRequest, req: Request):
         raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
 
     if not company:
-        raise HTTPException(status_code=401, detail="Invalid company code")
+        raise HTTPException(status_code=401, detail="Invalid credentials")
 
     try:
         user = await db.users.find_one({"company_id": company["id"], "phone": request.phone}, {"_id": 0})
@@ -224,7 +230,7 @@ async def login(request: LoginRequest, req: Request):
         raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
 
     if not user:
-        raise HTTPException(status_code=401, detail="Phone number not found in this company")
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     if user["status"] == "pending":
         raise HTTPException(status_code=403, detail="Your account is pending approval by admin")
     if user["status"] == "rejected":
@@ -410,6 +416,7 @@ async def reject_user(user_id: str, user: dict = Depends(require_permission("use
     result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": {"status": "rejected", "updated_at": datetime.now(timezone.utc).isoformat()}})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
+    auth_cache_invalidate(user_id)
     return {"message": "User rejected"}
 
 @router.put("/users/{user_id}")
@@ -424,6 +431,8 @@ async def update_user(user_id: str, designation_id: Optional[str] = None, assign
     result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": update_data})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
+    if status in ("suspended", "rejected"):
+        auth_cache_invalidate(user_id)
     return {"message": "User updated"}
 
 # ── Designations & Permissions ──

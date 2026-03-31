@@ -50,7 +50,7 @@ async def filter_options(user: dict = Depends(get_current_user)):
     """Get all available filter options for dropdowns."""
     cid = user["company_id"]
     sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)
+    items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
     return {
         "sites": [{"value": s["id"], "label": s["name"]} for s in sites],
         "items": [{"value": i["name"], "label": i["name"]} for i in items],
@@ -360,7 +360,7 @@ async def kpi_ageing(
         q["transfer_date"] = {"$gte": date_from}
     if date_to:
         q.setdefault("transfer_date", {})["$lte"] = date_to
-    pending = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", 1).to_list(5000)
+    pending = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", 1).to_list(None)
 
     now = datetime.now()
     buckets = {"0-3 days": 0, "4-7 days": 0, "8-14 days": 0, "15-30 days": 0, "30+ days": 0}

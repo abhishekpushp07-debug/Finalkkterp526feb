@@ -46,7 +46,7 @@ def get_date_range(period: str = None, from_date: str = None, to_date: str = Non
 # ── Lookup helpers ──────────────────────────────────────────────
 
 async def _party_map(company_id: str) -> dict:
-    parties = await db.parties.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000)
+    parties = await db.parties.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None)
     return {p["id"]: p for p in parties}
 
 
@@ -569,17 +569,17 @@ async def outstanding_payables(
         db.bills.aggregate([
             {"$match": bq},
             {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.payments.aggregate([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}}
-        ]).to_list(5000),
+        ]).to_list(None),
     )
     bill_map = {r["_id"]: r["billed"] for r in bill_agg}
     pay_map  = {r["_id"]: r["paid"] for r in pay_agg}
 
     parties_list = await db.parties.find({"company_id": cid, "status": "active"},
-        {"_id": 0, "id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(5000)
+        {"_id": 0, "id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(None)
     opening_map = {p["id"]: p for p in parties_list}
 
     outstanding = []
@@ -1522,7 +1522,7 @@ async def labour_contractor_analysis(period: str = "fy", from_date: str = None, 
 async def outstanding_summary(user: dict = Depends(get_current_user)):
     """Report 41: Outstanding Summary — canonical grand_total, excludes site_transfer_bill, includes opening_balance"""
     cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
     # Exclude internal site-to-site transfer bills (not external payables)
     bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
     payments = await db.payments.find({"company_id": cid}, {"_id": 0, "party_id": 1, "amount": 1}).to_list(None)
@@ -1583,7 +1583,7 @@ async def payment_history(party_id: str = None, period: str = "fy", from_date: s
 async def credit_analysis(user: dict = Depends(get_current_user)):
     """Report 43: Credit Analysis — canonical grand_total, opening_balance, excludes site_transfer_bill"""
     cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
     bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
     payments = await db.payments.find({"company_id": cid}, {"_id": 0, "party_id": 1, "amount": 1}).to_list(None)
 
@@ -1641,7 +1641,7 @@ async def inactive_parties(user: dict = Depends(get_current_user)):
     """Report 45: Inactive Parties"""
     cid = user["company_id"]
     cutoff = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()[:10]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
     bills = await db.bills.find({"company_id": cid, "bill_date": {"$gte": cutoff}}, {"_id": 0, "party_id": 1}).to_list(None)
     payments = await db.payments.find({"company_id": cid, "payment_date": {"$gte": cutoff}}, {"_id": 0, "party_id": 1}).to_list(None)
 
@@ -1696,7 +1696,7 @@ async def rate_comparison(item_name: str = None, user: dict = Depends(get_curren
 async def compliance_status(user: dict = Depends(get_current_user)):
     """Report 47: Party Compliance Status"""
     cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
 
     gst_registered = [p for p in parties if p.get("gstin")]
     no_gst = [p for p in parties if not p.get("gstin")]
@@ -1888,7 +1888,7 @@ async def user_activity(period: str = "month", from_date: str = None, to_date: s
 async def data_quality(user: dict = Depends(get_current_user)):
     """Report 54: Data Quality"""
     cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid}, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid}, {"_id": 0}).to_list(None)
     bills = await db.bills.find({"company_id": cid}, {"_id": 0, "party_id": 1, "bill_date": 1, "total_amount": 1}).to_list(None)
 
     no_gstin = len([p for p in parties if not p.get("gstin")])
@@ -1961,7 +1961,7 @@ async def exception_report(period: str = "month", from_date: str = None, to_date
 async def compliance_checklist(user: dict = Depends(get_current_user)):
     """Report 57: Compliance Checklist"""
     cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
     bills = await db.bills.find({"company_id": cid}, {"_id": 0, "tax_amount": 1}).to_list(None)
 
     gst_parties = len([p for p in parties if p.get("gstin")])

@@ -37,7 +37,7 @@ const CeoAlertsPage = () => {
   const counts  = alerts.reduce((acc,a) => { acc[a.severity]=(acc[a.severity]||0)+1; return acc; }, {});
 
   return (
-    <div style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:900 }}>
+    <div data-testid="ceo-alerts-page" style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:900 }}>
       {/* Header */}
       <div style={{ marginBottom:20,display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
         <div>

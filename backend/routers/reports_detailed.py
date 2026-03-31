@@ -378,7 +378,7 @@ async def detailed_roznamcha(
     q = {"company_id": cid}
     if pm(sites):      q["site_id"]  = {"$in": pm(sites)}
     if pm(categories): q["category"] = {"$in": pm(categories)}
-    all_docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(50000)
+    all_docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
     # Date filter on entry_date or expense_date
     if date_from or date_to:
         def dr(d):
@@ -704,7 +704,7 @@ async def detailed_fd_bg(
         if s_ids: q["site_id"] = {"$in": s_ids}
         date_q(q, "start_date", date_from, date_to)
         if keyword: q["$or"] = [{"fd_no": {"$regex": keyword, "$options": "i"}}, {"bank_name": {"$regex": keyword, "$options": "i"}}]
-        fds = await db.fd_master.find(q, {"_id": 0}).sort("start_date", -1).to_list(5000)
+        fds = await db.fd_master.find(q, {"_id": 0}).sort("start_date", -1).to_list(None)
         for d in fds:
             d["instrument_type"] = "FD"
             d["site_name"] = site_map.get(d.get("site_id",""), "—")
@@ -717,7 +717,7 @@ async def detailed_fd_bg(
         if s_ids: q["site_id"] = {"$in": s_ids}
         date_q(q, "issue_date", date_from, date_to)
         if keyword: q["$or"] = [{"bg_no": {"$regex": keyword, "$options": "i"}}, {"bank_name": {"$regex": keyword, "$options": "i"}}, {"beneficiary": {"$regex": keyword, "$options": "i"}}]
-        bgs = await db.bg_master.find(q, {"_id": 0}).sort("issue_date", -1).to_list(5000)
+        bgs = await db.bg_master.find(q, {"_id": 0}).sort("issue_date", -1).to_list(None)
         for d in bgs:
             d["instrument_type"] = "BG"
             d["site_name"] = site_map.get(d.get("site_id",""), "—")

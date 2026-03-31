@@ -202,8 +202,8 @@ async def schedule_summary(site_id: str, user: dict = Depends(get_current_user))
     cid = user["company_id"]
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
     stage_ids = [s["id"] for s in stages]
-    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     total = len(stages)
     stage_rows = []
     for s in stages:
@@ -315,8 +315,8 @@ async def get_timeline_grid(site_id: str, user: dict = Depends(get_current_user)
     total_months = config["total_months"] if config else 18
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
     stage_ids = [s["id"] for s in stages]
-    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     # Build lookup maps
     plan_map = {}
     for p in all_plans:
@@ -379,8 +379,8 @@ async def progress_snapshot(site_id: str, as_of_month: int = Query(None), user: 
     config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
     max_month = as_of_month or (config["total_months"] if config else 18)
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
-    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    all_plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    all_achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     rows = []
     for s in stages:
         planned_till = sum(p.get("planned_pct", 0) for p in all_plans if p["stage_id"] == s["id"] and p["month_no"] <= max_month)
@@ -407,10 +407,10 @@ async def progress_snapshot(site_id: str, as_of_month: int = Query(None), user: 
 @router.get("/stages/{stage_id}/materials")
 async def list_stage_materials(stage_id: str, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    plans = await db.wp_stage_material_plan.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(5000)
+    plans = await db.wp_stage_material_plan.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(None)
     # Bulk fetch executed
     item_ids = [p.get("item_id", p.get("item_name")) for p in plans]
-    execs = await db.wp_stage_material_exec.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(5000)
+    execs = await db.wp_stage_material_exec.find({"company_id": cid, "stage_id": stage_id}, {"_id": 0}).to_list(None)
     exec_map = {}
     for e in execs:
         k = e.get("item_id") or e.get("item_name")
@@ -496,7 +496,7 @@ async def recalc_executed_from_inventory(site_id: str, user: dict = Depends(get_
     txns = await db.stock_transactions.find(
         {"company_id": cid, "site_id": site_id, "txn_type": {"$in": ["consumption", "bill_receive", "grn_receive"]}},
         {"_id": 0}
-    ).to_list(50000)
+    ).to_list(None)
     # Aggregate by item
     item_usage = {}
     for txn in txns:
@@ -509,7 +509,7 @@ async def recalc_executed_from_inventory(site_id: str, user: dict = Depends(get_
             item_usage[k]["qty"] += abs(ti.get("quantity", 0))
             item_usage[k]["amt"] += abs(ti.get("quantity", 0)) * ti.get("rate", 0)
     # Get all material plans for this site to match stage+item
-    plans = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    plans = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     updated = 0
     for p in plans:
         k = p.get("item_id") or p.get("item_name")
@@ -554,7 +554,7 @@ async def site_achieved_suggestion(site_id: str, item_id: str, stage_id: Optiona
         q["txn_date"] = {"$gte": month_from}
     if month_to:
         q.setdefault("txn_date", {})["$lte"] = month_to + "-31"
-    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(50000)
+    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(None)
     total_qty = 0
     total_amt = 0
     for txn in txns:
@@ -633,8 +633,8 @@ async def helper_latest_rate(item_id: str, site_id: Optional[str] = None, user: 
 async def inventory_match(site_id: str, user: dict = Depends(get_current_user)):
     """Plan/Target vs ERP inventory: material-wise short/excess using item_id join."""
     cid = user["company_id"]
-    plans = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+    plans = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     # Build stock map by BOTH item_id and item_name for best match
     stock_by_id = {}
     stock_by_name = {}
@@ -692,7 +692,7 @@ async def create_template(req: TemplateCreate, site_id: str = Query(...), user: 
     stage_data = []
     for s in stages:
         plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "stage_id": s["id"]}, {"_id": 0}).to_list(100)
-        materials = await db.wp_stage_material_plan.find({"company_id": cid, "stage_id": s["id"]}, {"_id": 0}).to_list(5000)
+        materials = await db.wp_stage_material_plan.find({"company_id": cid, "stage_id": s["id"]}, {"_id": 0}).to_list(None)
         stage_data.append({"stage": s, "plans": plans, "materials": materials})
     template = {
         "id": str(uuid_mod.uuid4()), "company_id": cid, "name": req.name, "description": req.description,
@@ -776,8 +776,8 @@ async def cascade_check(site_id: str, user: dict = Depends(get_current_user)):
     """Check for cascading delays."""
     cid = user["company_id"]
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
-    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     delayed = 0
     cascaded = []
     for s in stages:
@@ -793,10 +793,10 @@ async def run_alerts(site_id: str, user: dict = Depends(get_current_user)):
     """Generate alerts for the site."""
     cid = user["company_id"]
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
-    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in stocks}
 
     alerts = []

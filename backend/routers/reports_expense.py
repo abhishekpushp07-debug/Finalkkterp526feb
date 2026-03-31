@@ -27,7 +27,7 @@ async def _site_map(cid):
 
 
 async def _party_map(cid):
-    parties = await db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None)
     return {p["id"]: p for p in parties}
 
 

@@ -389,7 +389,7 @@ async def p2_supplier_summary(
         }},
         {"$sort": {"total_pending": -1}}
     ]
-    results = await db.p2_deals.aggregate(pipeline).to_list(5000)
+    results = await db.p2_deals.aggregate(pipeline).to_list(None)
 
     grand = {"total_bill": 0, "total_commission": 0, "total_received": 0, "total_pending": 0, "suppliers": len(results)}
     for r in results:

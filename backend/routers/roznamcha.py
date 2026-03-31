@@ -159,7 +159,7 @@ async def _recalc_balance(wallet_id: str, company_id: str):
     if not w:
         return 0
     opening = w.get("opening_balance", 0)
-    entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": company_id}, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(50000)
+    entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": company_id}, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(None)
     total_credit = sum(e["amount"] for e in entries if e["entry_type"] == "CREDIT")
     total_debit = sum(e["amount"] for e in entries if e["entry_type"] == "DEBIT")
     balance = opening + total_credit - total_debit
@@ -420,7 +420,7 @@ async def get_ledger(wallet_id: str, date_from: Optional[str] = None, date_to: O
         pre_q = {"wallet_id": wallet_id, "company_id": cid, "entry_date": {"$lt": date_from}}
     else:
         pre_q = {"wallet_id": wallet_id, "company_id": cid, "entry_date": {"$lt": "1900-01-01"}}
-    pre_entries = await db.roznamcha_entries.find(pre_q, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(50000)
+    pre_entries = await db.roznamcha_entries.find(pre_q, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(None)
     running = opening + sum(e["amount"] if e["entry_type"] == "CREDIT" else -e["amount"] for e in pre_entries)
 
     # If paginated, also add entries before current page in current range
@@ -437,7 +437,7 @@ async def get_ledger(wallet_id: str, date_from: Optional[str] = None, date_to: O
         e["running_balance"] = running
 
     # Summary
-    all_entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": cid}, {"_id": 0, "entry_type": 1, "amount": 1, "is_expense": 1}).to_list(50000)
+    all_entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": cid}, {"_id": 0, "entry_type": 1, "amount": 1, "is_expense": 1}).to_list(None)
     total_credit = sum(e["amount"] for e in all_entries if e["entry_type"] == "CREDIT")
     total_debit = sum(e["amount"] for e in all_entries if e["entry_type"] == "DEBIT")
     total_expenses = sum(e["amount"] for e in all_entries if e.get("is_expense"))

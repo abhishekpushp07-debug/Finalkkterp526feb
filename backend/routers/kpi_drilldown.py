@@ -326,7 +326,7 @@ async def _drilldown_cost_salary(cid, df, dt, s_filter, site_map, site_list, *_a
 async def _drilldown_cost_p2(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     q = {"company_id": cid}
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.p2_deals.find(q, {"_id": 0}).to_list(5000)
+    docs = await db.p2_deals.find(q, {"_id": 0}).to_list(None)
     total_comm = sum(d.get("commission_amount", 0) for d in docs)
     groups = []
     for d in sorted(docs, key=lambda x: -x.get("commission_amount", 0)):
@@ -365,11 +365,11 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
     # P2
     p2q = {"company_id": cid}
     if s_filter: p2q["site_id"] = {"$in": s_filter}
-    p2_total = sum(d.get("commission_amount",0) for d in await db.p2_deals.find(p2q, {"_id":0,"commission_amount":1}).to_list(5000))
+    p2_total = sum(d.get("commission_amount",0) for d in await db.p2_deals.find(p2q, {"_id":0,"commission_amount":1}).to_list(None))
     # BG
     bgq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: bgq["site_id"] = {"$in": s_filter}
-    bg_total = sum(d.get("amount",0) for d in await db.bg_expenses.find(bgq, {"_id":0,"amount":1}).to_list(5000))
+    bg_total = sum(d.get("amount",0) for d in await db.bg_expenses.find(bgq, {"_id":0,"amount":1}).to_list(None))
     # Govt Expense
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: rq["site_id"] = {"$in": s_filter}
@@ -516,7 +516,7 @@ async def _drilldown_payment_by_type(cid, df, dt, s_filter, site_map, site_list,
     if s_filter: pq["site_id"] = {"$in": s_filter}
     docs = await db.payments.find(pq, {"_id": 0}).to_list(None)
 
-    parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(None)
     party_map = {p["id"]: p["name"] for p in parties}
 
     by_party = defaultdict(list)
@@ -548,7 +548,7 @@ async def _drilldown_payment_all(cid, df, dt, s_filter, site_map, site_list, *_a
 
 async def _drilldown_dues_by_type(cid, df, dt, s_filter, site_map, site_list, party_type, *_a, **_kw):
     pt = party_type or "supplier"
-    parties = await db.parties.find({"company_id": cid, "party_type": pt}, {"_id":0,"id":1,"name":1,"opening_balance":1}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid, "party_type": pt}, {"_id":0,"id":1,"name":1,"opening_balance":1}).to_list(None)
     party_ids = [p["id"] for p in parties]
     party_map = {p["id"]: p for p in parties}
 
@@ -647,7 +647,7 @@ async def _drilldown_finance_bg(cid, df, dt, s_filter, site_map, site_list, *_a,
 
 async def _drilldown_finance_interest(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     loans = await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id":0}).to_list(100)
-    parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(None)
     party_map = {p["id"]: p["name"] for p in parties}
     total_int = 0
     groups = []

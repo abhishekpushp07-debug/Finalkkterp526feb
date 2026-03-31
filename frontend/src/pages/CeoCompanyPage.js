@@ -293,7 +293,7 @@ const CeoCompanyPage = () => {
   ];
 
   return (
-    <div style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1000 }}>
+    <div data-testid="ceo-company-page" style={{ fontFamily:"'Manrope','Inter',sans-serif", maxWidth:1000 }}>
       {/* Back + Actions */}
       <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20,gap:10,flexWrap:'wrap' }}>
         <button onClick={() => navigate('/ceo/companies')}

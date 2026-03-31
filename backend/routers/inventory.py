@@ -50,7 +50,7 @@ async def inventory_dashboard(site_id: Optional[str] = None, user: dict = Depend
     query = {"company_id": user["company_id"]}
     if site_id:
         query["site_id"] = site_id
-    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(None)
     _all_sids = list({s.get("site_id") for s in stocks if s.get("site_id")})
     _site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": _all_sids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _all_sids else {}
     site_summary = {}
@@ -88,7 +88,7 @@ async def items_company(search: Optional[str] = None, site_ids: Optional[str] = 
             stock_records = await db.inventory_stock.find(
                 {"company_id": company_id, "site_id": {"$in": ids}},
                 {"_id": 0, "item_id": 1}
-            ).to_list(5000)
+            ).to_list(None)
             allowed_item_ids = list({r["item_id"] for r in stock_records if r.get("item_id")})
 
     query: dict = {"company_id": company_id}
@@ -105,7 +105,7 @@ async def items_with_stock(site_id: Optional[str] = None, search: Optional[str] 
     if site_id:
         ids = [s.strip() for s in site_id.split(",") if s.strip()]
         query["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
-    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(None)
     # Aggregate by item
     items_map = {}
     for s in stocks:
@@ -124,7 +124,7 @@ async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[s
     query = {"company_id": user["company_id"]}
     if site_id: query["site_id"] = site_id
     if item_id: query["item_id"] = item_id
-    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(None)
     _st_sids = {s.get("site_id") for s in stocks if s.get("site_id")}
     _st_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_st_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _st_sids else {}
     for s in stocks:
@@ -257,7 +257,7 @@ async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_dat
     if from_date: query["txn_date"] = {"$gte": from_date}
     if to_date: query.setdefault("txn_date", {})["$lte"] = to_date
     if txn_type: query["txn_type"] = txn_type
-    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(5000)
+    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(None)
     _txn_sids = {t.get("site_id") for t in txns if t.get("site_id")}
     _txn_sm = {s["id"]: s for s in await db.sites.find({"id": {"$in": list(_txn_sids)}}, {"_id": 0}).to_list(500)} if _txn_sids else {}
     
@@ -442,7 +442,7 @@ async def get_stock_transactions(site_id: Optional[str] = None, txn_type: Option
 async def inventory_valuation(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
     query = {"company_id": user["company_id"]}
     if site_id: query["site_id"] = site_id
-    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(5000)
+    stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(None)
     _val_sids = {s.get("site_id") for s in stocks if s.get("site_id")}
     _val_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_val_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _val_sids else {}
     for s in stocks:
@@ -468,7 +468,7 @@ async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[
     if to_date: date_filter["$lte"] = to_date
     if date_filter:
         query["$or"] = [{"txn_date": date_filter}, {"transaction_date": date_filter}]
-    txns = await db.stock_transactions.find(query, {"_id": 0}).limit(5000).to_list(5000)
+    txns = await db.stock_transactions.find(query, {"_id": 0}).limit(5000).to_list(None)
     inbound_types = {"grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
     outbound_types = {"consumption", "transfer_out", "adjustment_minus", "return_out"}
     summary = {"total_inbound": 0, "total_outbound": 0, "by_type": {}}

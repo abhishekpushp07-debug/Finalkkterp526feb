@@ -24,7 +24,7 @@ async def _site_map(cid):
 
 
 async def _party_map(cid):
-    parties = await db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1, "phone": 1}).to_list(5000)
+    parties = await db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1, "phone": 1}).to_list(None)
     return {p["id"]: p for p in parties}
 
 
@@ -65,7 +65,7 @@ async def outstanding_payables(
             "sites": {"$addToSet": "$site_id"},
             "oldest_date": {"$min": "$bill_date"},
         }}
-    ]).to_list(5000)
+    ]).to_list(None)
 
     billed = {b["_id"]: b for b in bill_agg if b["_id"]}
 
@@ -80,7 +80,7 @@ async def outstanding_payables(
     pay_agg = await db.payments.aggregate([
         {"$match": pay_match},
         {"$group": {"_id": "$party_id", "total_paid": {"$sum": "$amount"}}}
-    ]).to_list(5000)
+    ]).to_list(None)
 
     paid = {p["_id"]: p["total_paid"] for p in pay_agg if p["_id"]}
 
@@ -141,7 +141,7 @@ async def outstanding_payables(
             "oldest": {"$min": "$charge_date"},
         }},
         {"$match": {"unpaid_total": {"$gt": 0}}}
-    ]).to_list(5000)
+    ]).to_list(None)
 
     if not pt_filter or "bg_charge" in pt_filter:
         for bg in bg_agg:

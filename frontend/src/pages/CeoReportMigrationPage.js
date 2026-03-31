@@ -57,7 +57,7 @@ const ReportMigrationPage = () => {
   const byReport = shadowMetrics?.by_report || {};
 
   return (
-    <div style={{ fontFamily: "'Manrope','Inter',sans-serif" }}>
+    <div data-testid="ceo-report-migration-page" style={{ fontFamily: "'Manrope','Inter',sans-serif" }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>

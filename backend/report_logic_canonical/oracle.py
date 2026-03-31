@@ -653,7 +653,7 @@ async def canonical_party_outstanding(
         pq["party_type"] = {"$in": party_types}
     parties = await db.parties.find(pq, {"_id": 0, "id": 1, "name": 1,
                                          "opening_balance": 1, "opening_balance_type": 1,
-                                         "party_type": 1}).to_list(5000)
+                                         "party_type": 1}).to_list(None)
 
     # Batch fetch bills by party using aggregate (avoids to_list truncation)
     bq: dict = {"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}}
@@ -664,7 +664,7 @@ async def canonical_party_outstanding(
     bills_agg = await db.bills.aggregate([
         {"$match": bq},
         {"$group": {"_id": "$party_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}},
-    ]).to_list(10000)
+    ]).to_list(None)
     bills_by_party: dict = {r["_id"]: r["total"] for r in bills_agg}
 
     payq: dict = {"company_id": company_id}
@@ -675,7 +675,7 @@ async def canonical_party_outstanding(
     pmts_agg = await db.payments.aggregate([
         {"$match": payq},
         {"$group": {"_id": "$party_id", "total": {"$sum": "$amount"}}},
-    ]).to_list(10000)
+    ]).to_list(None)
     pmts_by_party: dict = {r["_id"]: r["total"] for r in pmts_agg}
 
     total_payable = 0.0

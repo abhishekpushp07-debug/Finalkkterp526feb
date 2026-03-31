@@ -14,11 +14,11 @@ def _safe_div(a, b): return round(a / b, 4) if b and b != 0 else 0
 
 async def _get_wp_data(cid, site_id):
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
-    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    executed = await db.wp_stage_material_exec.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
-    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(5000)
+    plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    executed = await db.wp_stage_material_exec.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
+    stocks = await db.inventory_stock.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     return {"stages": stages, "plans": plans, "achieved": achieved, "materials": materials, "executed": executed, "stocks": stocks}
 
 
@@ -176,7 +176,7 @@ async def s4_movement_variance(site_id: str, user: dict = Depends(get_current_us
             planned_cost += mat.get("target_amt", 0) * pct / 100
         monthly[m_no] = {"month": m_no, "planned_consumption": round(planned_cost, 2), "actual_consumption": 0}
     # Actual from stock_transactions by month
-    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "txn_date": 1, "items": 1}).to_list(50000)
+    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "txn_date": 1, "items": 1}).to_list(None)
     for txn in txns:
         date = txn.get("txn_date", "")
         try:
@@ -277,8 +277,8 @@ async def m1_target_vs_executed(site_id: str, stage_id: Optional[str] = None, us
     cid = user["company_id"]
     mq = {"company_id": cid, "site_id": site_id}
     if stage_id: mq["stage_id"] = stage_id
-    materials = await db.wp_stage_material_plan.find(mq, {"_id": 0}).to_list(50000)
-    executed = await db.wp_stage_material_exec.find(mq, {"_id": 0}).to_list(50000)
+    materials = await db.wp_stage_material_plan.find(mq, {"_id": 0}).to_list(None)
+    executed = await db.wp_stage_material_exec.find(mq, {"_id": 0}).to_list(None)
     exec_map = {}
     for e in executed:
         k = f"{e['stage_id']}_{e.get('item_id') or e.get('item_name')}"
@@ -303,7 +303,7 @@ async def m1_target_vs_executed(site_id: str, stage_id: Optional[str] = None, us
 async def m2_material_by_stage(site_id: str, item_name: Optional[str] = None, user: dict = Depends(get_current_user)):
     """M2: Material-wise consumption by stage (pivot)."""
     cid = user["company_id"]
-    executed = await db.wp_stage_material_exec.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    executed = await db.wp_stage_material_exec.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     stage_map = {s["id"]: s["stage_name"] for s in await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)}
     # Pivot: item → {stage: qty}
     pivot = {}
@@ -365,7 +365,7 @@ async def r1_stage_stock_summary(site_id: str, user: dict = Depends(get_current_
     """R1: Stage-wise Stock Summary (site+stage+item breakdown)."""
     cid = user["company_id"]
     # Get all stock transactions with stage tagging
-    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).to_list(500)
     stage_map = {s["id"]: s["stage_name"] for s in stages}
     stage_map["unassigned"] = "Unassigned"
@@ -420,11 +420,11 @@ async def r2_stage_material_inflow(site_id: str, stage_id: Optional[str] = None,
 async def r3_stage_consumption_vs_target(site_id: str, user: dict = Depends(get_current_user)):
     """R3: Stage-wise Consumption vs WP Target (joins WP target with stage-tagged achieved)."""
     cid = user["company_id"]
-    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    materials = await db.wp_stage_material_plan.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(500)
     stage_map = {s["id"]: s["stage_name"] for s in stages}
     # Get stage-tagged stock transactions
-    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(50000)
+    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     # Aggregate achieved by stage+item
     achieved = {}
     for txn in txns:
@@ -437,7 +437,7 @@ async def r3_stage_consumption_vs_target(site_id: str, user: dict = Depends(get_
             achieved[k]["amt"] += abs(ti.get("quantity", 0)) * ti.get("rate", 0)
     # Get site latest rates for amount variance
     rate_cache = {}
-    bills = await db.bills.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "line_items": 1, "bill_date": 1}).sort("bill_date", -1).to_list(5000)
+    bills = await db.bills.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "line_items": 1, "bill_date": 1}).sort("bill_date", -1).to_list(None)
     for b in bills:
         for li in b.get("line_items", []):
             iid = li.get("item_id") or li.get("item_name", "")

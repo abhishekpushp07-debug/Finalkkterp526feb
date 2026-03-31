@@ -162,12 +162,12 @@ async def pipeline_due_summary(
             {"$group": {"_id": "$party_id",
                         "total_billed": {"$sum": {"$ifNull":["$grand_total","$total_amount"]}},
                         "count": {"$sum": 1}}}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.payments.aggregate([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "total_paid": {"$sum": "$amount"}}}
-        ]).to_list(5000),
-        db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1,"party_type":1}).to_list(5000),
+        ]).to_list(None),
+        db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1,"party_type":1}).to_list(None),
     )
     party_map = {p["id"]: p for p in parties}
     pay_map   = {r["_id"]: r["total_paid"] for r in pmts_by_party}
@@ -308,15 +308,15 @@ async def pipeline_supplier_due_summary(
                 "oldest_date": {"$min": "$bill_date"},
                 "count": {"$sum": 1}
             }}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.payments.aggregate([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "last_payment": {"$max": "$payment_date"}}}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.parties.find(
             {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"},
             {"_id": 0, "id": 1, "name": 1, "party_type": 1, "opening_balance": 1, "opening_balance_type": 1}
-        ).to_list(5000),
+        ).to_list(None),
     )
 
     party_map = {p["id"]: p for p in parties}
@@ -606,12 +606,12 @@ async def pipeline_party_summary(
                               {"$ifNull": ["$grand_total", "$total_amount"]}, 0]}},
                 "last_bill": {"$max": "$bill_date"}
             }}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.payments.aggregate([
             {"$match": payq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "last_pmt": {"$max": "$payment_date"}}}
-        ]).to_list(5000),
-        db.parties.find(pq, {"_id": 0}).to_list(5000),
+        ]).to_list(None),
+        db.parties.find(pq, {"_id": 0}).to_list(None),
     )
 
     bills_map = {r["_id"]: r for r in bills_agg}
@@ -801,7 +801,7 @@ async def pipeline_payment_summary(
                 "unchecked": {"$sum": {"$cond": [{"$ne": ["$checked_status", "checked"]}, "$amount", 0]}}
             }}
         ]).to_list(1),
-        db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(5000),
+        db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None),
         db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
@@ -870,15 +870,15 @@ async def pipeline_due_vs_paid(
         db.bills.aggregate([
             {"$match": bq},
             {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.payments.aggregate([
             {"$match": pq},
             {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}, "last": {"$max": "$payment_date"}}}
-        ]).to_list(5000),
+        ]).to_list(None),
         db.parties.find(
             {"company_id": cid, "party_type": {"$in": ["supplier", "subcontractor", "labour_contractor"]}, "status": "active"},
             {"_id": 0, "id": 1, "name": 1, "opening_balance": 1, "opening_balance_type": 1}
-        ).to_list(5000),
+        ).to_list(None),
     )
 
     bills_map = {r["_id"]: r["billed"] for r in bills_agg}

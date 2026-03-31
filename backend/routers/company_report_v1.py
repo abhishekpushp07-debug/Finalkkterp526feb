@@ -323,7 +323,7 @@ async def _section_party_summary(cid: str, f: dict) -> tuple:
     top_bills, pay_agg, party_map = await asyncio.gather(
         db.bills.aggregate(bill_pipe).to_list(50),
         db.payments.aggregate(pay_pipe).to_list(1000),
-        db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(5000),
+        db.parties.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None),
     )
     pmap = {p["id"]: p for p in party_map}
     pay_map = {r["_id"]: r for r in pay_agg}

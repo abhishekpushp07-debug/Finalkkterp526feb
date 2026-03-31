@@ -35,7 +35,7 @@ async def fd_summary(site_ids: Optional[str] = None, bank_ids: Optional[str] = N
     if date_from: q["start_date"] = {"$gte": date_from}
     if date_to: q.setdefault("start_date", {})["$lte"] = date_to
 
-    fds = await db.fd_master.find(q, {"_id": 0}).to_list(5000)
+    fds = await db.fd_master.find(q, {"_id": 0}).to_list(None)
     active = [f for f in fds if f["status"] == "ACTIVE"]
     today = datetime.now().strftime("%Y-%m-%d")
     d30 = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
@@ -66,7 +66,7 @@ async def fd_maturity(site_ids: Optional[str] = None, date_from: Optional[str] =
     q = {"company_id": cid, "status": "ACTIVE"}
     sites = _parse(site_ids)
     if sites: q["site_id"] = {"$in": sites}
-    fds = await db.fd_master.find(q, {"_id": 0}).to_list(5000)
+    fds = await db.fd_master.find(q, {"_id": 0}).to_list(None)
 
     today = datetime.now()
     d7 = (today + timedelta(days=7)).strftime("%Y-%m-%d")
@@ -100,7 +100,7 @@ async def fd_ledger(site_ids: Optional[str] = None, date_from: Optional[str] = N
     if sites: q["site_id"] = {"$in": sites}
     if date_from: q["start_date"] = {"$gte": date_from}
     if date_to: q.setdefault("start_date", {})["$lte"] = date_to
-    fds = await db.fd_master.find(q, {"_id": 0}).to_list(5000)
+    fds = await db.fd_master.find(q, {"_id": 0}).to_list(None)
 
     created_total = sum(f.get("principal_amount", 0) for f in fds)
     closed_total = sum(f.get("amount_received", 0) for f in fds if f["status"] in ("CLOSED", "MATURED", "BROKEN"))
@@ -137,7 +137,7 @@ async def bg_summary(site_ids: Optional[str] = None, bank_ids: Optional[str] = N
     if status and status != "all": q["status"] = status
     if date_from: q["issue_date"] = {"$gte": date_from}
     if date_to: q.setdefault("issue_date", {})["$lte"] = date_to
-    bgs = await db.bg_master.find(q, {"_id": 0}).to_list(5000)
+    bgs = await db.bg_master.find(q, {"_id": 0}).to_list(None)
 
     active = [b for b in bgs if b["status"] == "ACTIVE"]
     total_charges = sum(b.get("total_charges", 0) for b in bgs)
@@ -161,7 +161,7 @@ async def bg_charges_register(site_ids: Optional[str] = None, date_from: Optiona
     if sites: q["site_id"] = {"$in": sites}
     if date_from: q["charge_date"] = {"$gte": date_from}
     if date_to: q.setdefault("charge_date", {})["$lte"] = date_to
-    charges = await db.bg_charges.find(q, {"_id": 0}).sort("charge_date", -1).to_list(5000)
+    charges = await db.bg_charges.find(q, {"_id": 0}).sort("charge_date", -1).to_list(None)
 
     commission = sum(c.get("amount", 0) for c in charges if c.get("charge_type") == "COMMISSION")
     gst = sum(c.get("gst_amount", 0) for c in charges)
@@ -182,7 +182,7 @@ async def fd_bg_linked(site_ids: Optional[str] = None, user: dict = Depends(get_
     q = {"company_id": cid, "linked_fd_id": {"$ne": None, "$exists": True}}
     sites = _parse(site_ids)
     if sites: q["site_id"] = {"$in": sites}
-    bgs = await db.bg_master.find(q, {"_id": 0}).to_list(5000)
+    bgs = await db.bg_master.find(q, {"_id": 0}).to_list(None)
 
     fd_ids = list(set(b.get("linked_fd_id") for b in bgs if b.get("linked_fd_id")))
     fds = {}

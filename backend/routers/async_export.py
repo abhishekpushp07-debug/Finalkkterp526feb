@@ -50,7 +50,7 @@ async def _run_items_export(job_id: str, company_id: str, user_id: str, user_nam
         total = await db.items.count_documents(q)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 20, "total_rows": total}})
 
-        items = await db.items.find(q, {"_id": 0}).sort([("name_lower", 1), ("id", 1)]).to_list(50000)
+        items = await db.items.find(q, {"_id": 0}).sort([("name_lower", 1), ("id", 1)]).to_list(None)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 60}})
 
         filepath = os.path.join(EXPORT_DIR, f"{job_id}.csv")
@@ -94,7 +94,7 @@ async def _run_parties_export(job_id: str, company_id: str, user_id: str, user_n
         total = await db.parties.count_documents(q)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 20, "total_rows": total}})
 
-        parties = await db.parties.find(q, {"_id": 0}).sort([("name_lower", 1), ("id", 1)]).to_list(50000)
+        parties = await db.parties.find(q, {"_id": 0}).sort([("name_lower", 1), ("id", 1)]).to_list(None)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 60}})
 
         filepath = os.path.join(EXPORT_DIR, f"{job_id}.csv")
@@ -137,7 +137,7 @@ async def _run_bills_export(job_id: str, company_id: str, user_id: str, user_nam
         total = await db.bills.count_documents(q)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 20, "total_rows": total}})
 
-        bills = await db.bills.find(q, {"_id": 0}).sort([("bill_date", -1), ("id", -1)]).to_list(50000)
+        bills = await db.bills.find(q, {"_id": 0}).sort([("bill_date", -1), ("id", -1)]).to_list(None)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 60}})
 
         # Lookup party names
@@ -192,7 +192,7 @@ async def _run_payments_export(job_id: str, company_id: str, user_id: str, user_
         total = await db.payments.count_documents(q)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 20, "total_rows": total}})
 
-        payments = await db.payments.find(q, {"_id": 0}).sort([("payment_date", -1), ("id", -1)]).to_list(50000)
+        payments = await db.payments.find(q, {"_id": 0}).sort([("payment_date", -1), ("id", -1)]).to_list(None)
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 60}})
 
         party_ids = list(set(p.get("party_id") for p in payments if p.get("party_id")))
@@ -258,13 +258,13 @@ async def _run_ledger_export(job_id: str, company_id: str, user_id: str, user_na
         bills = await db.bills.find(
             {"company_id": company_id, "party_id": party_id, "bill_type": {"$ne": "site_transfer_bill"}},
             {"_id": 0, "bill_no": 1, "bill_date": 1, "grand_total": 1, "site_id": 1}
-        ).sort([("bill_date", 1), ("id", 1)]).to_list(50000)
+        ).sort([("bill_date", 1), ("id", 1)]).to_list(None)
 
         # Get all payments for this party
         payments = await db.payments.find(
             {"company_id": company_id, "party_id": party_id},
             {"_id": 0, "payment_no": 1, "payment_date": 1, "amount": 1, "site_id": 1}
-        ).sort([("payment_date", 1), ("id", 1)]).to_list(50000)
+        ).sort([("payment_date", 1), ("id", 1)]).to_list(None)
 
         await db.export_jobs.update_one({"id": job_id}, {"$set": {"progress": 40, "total_rows": len(bills) + len(payments) + 1}})
 

@@ -69,11 +69,11 @@ async def report_bill_register(site_id: Optional[str] = None, party_type: Option
     if party_type: query["party_type"] = party_type
     if from_date: query["bill_date"] = {"$gte": from_date}
     if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-    bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(5000)
+    bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(None)
     _sids = {b.get("site_id") for b in bills if b.get("site_id")}
     _pids = {b.get("party_id") for b in bills if b.get("party_id")}
     _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
     for b in bills:
         b["site_name"] = _sm.get(b.get("site_id"))
         b["party_name"] = _pm.get(b.get("party_id"))
@@ -86,12 +86,12 @@ async def report_payment_register(site_id: Optional[str] = None, party_type: Opt
     if party_type: query["party_type"] = party_type
     if from_date: query["payment_date"] = {"$gte": from_date}
     if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
-    payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(5000)
+    payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(None)
     _sids = {p.get("site_id") for p in payments if p.get("site_id")}
     _pids = {p.get("party_id") for p in payments if p.get("party_id")}
     _bids = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
     _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
     _bm = {b["id"]: b.get("bank_name", b.get("name", "")) for b in await db.bank_accounts.find({"id": {"$in": list(_bids)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100)} if _bids else {}
     for p in payments:
         p["site_name"] = _sm.get(p.get("site_id"))
@@ -109,7 +109,7 @@ async def report_expense_register(site_id: Optional[str] = None, category: Optio
     if category: query["category"] = category
     if from_date: query["expense_date"] = {"$gte": from_date}
     if to_date: query.setdefault("expense_date", {})["$lte"] = to_date
-    expenses = await db.expenses.find(query, {"_id": 0}).sort("expense_date", -1).to_list(5000)
+    expenses = await db.expenses.find(query, {"_id": 0}).sort("expense_date", -1).to_list(None)
     _sids = {e.get("site_id") for e in expenses if e.get("site_id")}
     _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
     for e in expenses:
@@ -190,8 +190,8 @@ async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Opt
         rq = {"company_id": company_id, "bank_account_id": bank["id"]}
         if from_date: pq["payment_date"] = {"$gte": from_date}; rq["receipt_date"] = {"$gte": from_date}
         if to_date: pq.setdefault("payment_date", {})["$lte"] = to_date; rq.setdefault("receipt_date", {})["$lte"] = to_date
-        payments = await db.payments.find(pq, {"_id": 0}).to_list(5000)
-        receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(5000)
+        payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
+        receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(None)
         total_debit = sum(p.get("amount", 0) for p in payments)
         total_credit = sum(r.get("net_amount", 0) for r in receipts)
         results.append({"bank_id": bank["id"], "bank_name": bank.get("bank_name", bank.get("name", "")), "account_no": bank.get("account_no", bank.get("account_number", "")), "opening_balance": bank.get("opening_balance", 0), "total_debit": total_debit, "total_credit": total_credit, "closing_balance": bank.get("opening_balance", 0) + total_credit - total_debit, "transactions": len(payments) + len(receipts)})
@@ -215,11 +215,11 @@ async def report_challan_register(site_id: Optional[str] = None, from_date: Opti
     if site_id: query["site_id"] = site_id
     if from_date: query["challan_date"] = {"$gte": from_date}
     if to_date: query.setdefault("challan_date", {})["$lte"] = to_date
-    challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).to_list(5000)
+    challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).to_list(None)
     _sids = {c.get("site_id") for c in challans if c.get("site_id")}
     _pids = {c.get("party_id") for c in challans if c.get("party_id")}
     _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
     for c in challans:
         c["site_name"] = _sm.get(c.get("site_id"))
         if c.get("party_id"):
@@ -244,13 +244,13 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
         if party_type: query["party_type"] = party_type
         if from_date: query["bill_date"] = {"$gte": from_date}
         if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(5000)
+        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(None)
         headers = ["Bill No", "Date", "Type", "Site", "Party", "Amount", "Status"]
         for i, h in enumerate(headers): worksheet.write(0, i, h, header_fmt)
         _sids = {b.get("site_id") for b in bills if b.get("site_id")}
         _pids = {b.get("party_id") for b in bills if b.get("party_id")}
         _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
         for r, b in enumerate(bills, 1):
             site = _sm.get(b.get("site_id")); site = {"name": site} if site else None
             party = _pm.get(b.get("party_id")); party = {"name": party} if party else None
@@ -260,13 +260,13 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
         if party_type: query["party_type"] = party_type
         if from_date: query["payment_date"] = {"$gte": from_date}
         if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
-        payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(5000)
+        payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(None)
         headers = ["Payment No", "Date", "Type", "Site", "Party", "Mode", "Amount", "Status"]
         for i, h in enumerate(headers): worksheet.write(0, i, h, header_fmt)
         _sids = {p.get("site_id") for p in payments if p.get("site_id")}
         _pids = {p.get("party_id") for p in payments if p.get("party_id")}
         _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
         for r, p in enumerate(payments, 1):
             site = _sm.get(p.get("site_id")); site = {"name": site} if site else None
             party = _pm.get(p.get("party_id")); party = {"name": party} if party else None
@@ -317,12 +317,12 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         if party_type: query["party_type"] = party_type
         if from_date: query["bill_date"] = {"$gte": from_date}
         if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(5000)
+        bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(None)
         data = [["Bill No", "Date", "Type", "Site", "Party", "Amount", "Status"]]
         _sids = {b.get("site_id") for b in bills if b.get("site_id")}
         _pids = {b.get("party_id") for b in bills if b.get("party_id")}
         _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)} if _pids else {}
+        _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
         for b in bills:
             site = {"name": _sm.get(b.get("site_id"))}; party = {"name": _pm.get(b.get("party_id"))}
             # CANONICAL FIX: grand_total includes tax+freight+other charges (Flag: LEGACY_PDF_BILL_REGISTER_GRAND_TOTAL_V2)
