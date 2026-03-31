@@ -27,7 +27,7 @@ async def _get_transfers(cid, source_sites=None, dest_sites=None, items=None, st
     if statuses: q["status"] = {"$in": statuses}
     if date_from: q["transfer_date"] = {"$gte": date_from}
     if date_to: q.setdefault("transfer_date", {})["$lte"] = date_to
-    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(10000)
+    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(None)
     # Enrich with site names if missing
     if transfers:
         site_ids = set()

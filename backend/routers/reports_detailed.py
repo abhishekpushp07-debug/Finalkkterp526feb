@@ -257,7 +257,7 @@ async def detailed_total_expense(
         dkq = {"company_id": cid, "expense_type": {"$ne": "salary"}}
         if s_ids: dkq["site_id"] = {"$in": s_ids}
         date_q(dkq, "expense_date", date_from, date_to)
-        docs = await db.expenses.find(dkq, {"_id": 0}).to_list(10000)
+        docs = await db.expenses.find(dkq, {"_id": 0}).to_list(None)
         for d in docs:
             d["expense_module"] = "Daily Kharch"
             d["expense_date_display"] = d.get("expense_date","")
@@ -271,7 +271,7 @@ async def detailed_total_expense(
         sal_pmts2 = await db.salary_payments.find(
             sal_pmt_q2, {"_id": 0, "id": 1, "pay_no": 1, "staff_id": 1, "staff_name": 1,
                          "amount": 1, "payment_date": 1, "month": 1, "payment_mode": 1}
-        ).to_list(10000)
+        ).to_list(None)
         # Build staff site allocation map
         staff_ids2 = {p["staff_id"] for p in sal_pmts2 if p.get("staff_id")}
         staff_alloc2: dict = {}
@@ -298,7 +298,7 @@ async def detailed_total_expense(
     if "roznamcha" in e_types:
         rozq = {"company_id": cid}
         if s_ids: rozq["site_id"] = {"$in": s_ids}
-        docs = await db.roznamcha_expenses.find(rozq, {"_id": 0}).to_list(10000)
+        docs = await db.roznamcha_expenses.find(rozq, {"_id": 0}).to_list(None)
         for d in docs:
             ed = d.get("entry_date") or d.get("expense_date","")
             if date_from and ed < date_from: continue
@@ -313,7 +313,7 @@ async def detailed_total_expense(
         p2q = {"company_id": cid}
         if s_ids: p2q["site_id"] = {"$in": s_ids}
         date_q(p2q, "deal_date", date_from, date_to)
-        docs = await db.p2_deals.find(p2q, {"_id": 0}).to_list(10000)
+        docs = await db.p2_deals.find(p2q, {"_id": 0}).to_list(None)
         for d in docs:
             d["expense_module"] = "P2 Commission"
             d["amount"] = d.get("commission_amount", 0)
@@ -327,7 +327,7 @@ async def detailed_total_expense(
         if loan_ids:
             schq = {"loan_id": {"$in": loan_ids}}
             date_q(schq, "period_end_date", date_from, date_to)
-            docs = await db.loan_schedule_v2.find(schq, {"_id": 0}).to_list(10000)
+            docs = await db.loan_schedule_v2.find(schq, {"_id": 0}).to_list(None)
             for d in docs:
                 d["expense_module"] = "Loan Interest"
                 d["amount"] = d.get("interest_due_final", 0)
@@ -339,7 +339,7 @@ async def detailed_total_expense(
     if "bg_charges" in e_types:
         bgq = {"company_id": cid}
         date_q(bgq, "charge_date", date_from, date_to)
-        docs = await db.bg_expenses.find(bgq, {"_id": 0}).to_list(10000)
+        docs = await db.bg_expenses.find(bgq, {"_id": 0}).to_list(None)
         for d in docs:
             d["expense_module"] = "BG Charges"
             d["expense_date"] = d.get("charge_date","")

@@ -215,9 +215,9 @@ async def outstanding_receivables(
 
     # Fetch all in parallel
     async def _empty(): return []
-    govt_t = db.govt_receipts.find(gq, {"_id": 0}).to_list(10000) if (not type_filter or "government" in type_filter) else _empty()
-    recv_t = db.receivable_entries.find(req, {"_id": 0}).to_list(10000) if (not type_filter or any(t != "government" for t in type_filter)) else _empty()
-    p2_t = db.p2_deals.find(p2q, {"_id": 0}).to_list(10000) if (not type_filter or "p2" in type_filter or not type_filter) else _empty()
+    govt_t = db.govt_receipts.find(gq, {"_id": 0}).to_list(None) if (not type_filter or "government" in type_filter) else _empty()
+    recv_t = db.receivable_entries.find(req, {"_id": 0}).to_list(None) if (not type_filter or any(t != "government" for t in type_filter)) else _empty()
+    p2_t = db.p2_deals.find(p2q, {"_id": 0}).to_list(None) if (not type_filter or "p2" in type_filter or not type_filter) else _empty()
 
     sm, pm, receipts, recv_entries, p2_deals = await _aio.gather(sm_t, pm_t, govt_t, recv_t, p2_t)
     results = []

@@ -21,7 +21,7 @@ async def _salary_by_site(company_id, date_from=None, date_to=None):
         q["payment_date"] = {}
         if date_from: q["payment_date"]["$gte"] = date_from
         if date_to:   q["payment_date"]["$lte"] = date_to
-    pmts = await db.salary_payments.find(q, {"_id": 0, "amount": 1, "staff_id": 1}).to_list(10000)
+    pmts = await db.salary_payments.find(q, {"_id": 0, "amount": 1, "staff_id": 1}).to_list(None)
 
     staff_ids = {p["staff_id"] for p in pmts if p.get("staff_id")}
     alloc_map = {}
@@ -81,7 +81,7 @@ async def calculate_profit(
         if date_to:   bq_all["bill_date"]["$lte"] = date_to
     all_bills = await db.bills.find(
         bq_all, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1}
-    ).to_list(10000)
+    ).to_list(None)
     bills_by_type = defaultdict(float)
     for b in all_bills:
         bills_by_type[b.get("bill_type", "other")] += b.get("grand_total", b.get("total_amount", 0))
@@ -93,7 +93,7 @@ async def calculate_profit(
         eq["expense_date"] = {}
         if date_from: eq["expense_date"]["$gte"] = date_from
         if date_to:   eq["expense_date"]["$lte"] = date_to
-    exps = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
+    exps = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(None)
     dk_by_cat = defaultdict(float)
     for e in exps:
         dk_by_cat[e.get("category", "Other")] += e.get("amount", 0)
@@ -107,7 +107,7 @@ async def calculate_profit(
         spq["payment_date"] = {}
         if date_from: spq["payment_date"]["$gte"] = date_from
         if date_to:   spq["payment_date"]["$lte"] = date_to
-    sup_pmts = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
+    sup_pmts = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
     supplier_payments_cashflow = sum(p.get("amount", 0) for p in sup_pmts)
 
     # Gross revenue (oracle gives net_receipts; we also need gross for display)
@@ -117,7 +117,7 @@ async def calculate_profit(
         rq["receipt_date"] = {}
         if date_from: rq["receipt_date"]["$gte"] = date_from
         if date_to:   rq["receipt_date"]["$lte"] = date_to
-    receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(10000)
+    receipts = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1}).to_list(None)
     gross_revenue = sum(r.get("gross_amount", 0) for r in receipts)
 
     # Use oracle values for core financial metrics

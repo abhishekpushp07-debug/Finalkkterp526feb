@@ -42,7 +42,7 @@ async def real_stock_status(
 
     # ═══ STOCK DATA ═══
     stock_q = {"company_id": cid, "site_id": {"$in": filter_site_ids}}
-    stocks = await db.inventory_stock.find(stock_q, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(stock_q, {"_id": 0}).to_list(None)
 
     # Aggregate stock by item
     item_stock = defaultdict(lambda: {"total_qty": 0, "total_value": 0, "unit": "nos", "sites": {}})

@@ -24,7 +24,7 @@ async def _fetch_transfers(cid, source_site_id=None, dest_site_id=None, item_nam
         q["transfer_date"] = {"$gte": date_from}
     if date_to:
         q.setdefault("transfer_date", {})["$lte"] = date_to
-    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(10000)
+    transfers = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).to_list(None)
     if item_name:
         transfers = [t for t in transfers if any(li.get("item_name", "").lower() == item_name.lower() for li in t.get("line_items", []))]
     return transfers
@@ -40,7 +40,7 @@ async def _fetch_accounting(cid, entry_type=None, site_id=None, date_from=None, 
         q["entry_date"] = {"$gte": date_from}
     if date_to:
         q.setdefault("entry_date", {})["$lte"] = date_to
-    return await db.transfer_accounting.find(q, {"_id": 0}).sort("entry_date", -1).to_list(10000)
+    return await db.transfer_accounting.find(q, {"_id": 0}).sort("entry_date", -1).to_list(None)
 
 
 # ═══ FILTER OPTIONS ═══
@@ -439,7 +439,7 @@ async def kpi_stock_utilization(
     stocks = await db.inventory_stock.find(
         {"company_id": cid, "site_id": {"$in": site_ids}},
         {"_id": 0}
-    ).to_list(10000)
+    ).to_list(None)
     stock_map = defaultdict(lambda: defaultdict(float))
     for s in stocks:
         stock_map[s.get("site_id", "")][s.get("item_name", "")] += s.get("quantity", 0)

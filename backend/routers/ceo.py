@@ -833,7 +833,7 @@ async def ceo_export_bills(
         {"company_id": company_id, "bill_date": {"$gte": _from, "$lte": _to}},
         {"_id":0,"bill_no":1,"bill_date":1,"party_name":1,"site_name":1,
          "grand_total":1,"total_amount":1,"checked_status":1,"bill_type":1,"remarks":1}
-    ).sort("bill_date",-1).to_list(10000)
+    ).sort("bill_date",-1).to_list(None)
 
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=["bill_no","bill_date","party_name","site_name",

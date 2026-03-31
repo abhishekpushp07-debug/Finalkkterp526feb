@@ -185,8 +185,8 @@ async def a2_supplier_transactions(
     apply_date_range(pq, "payment_date", date_from, date_to)
     apply_checked(bq, checked)
 
-    bills = await db.bills.find(bq, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find(pq, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find(bq, {"_id": 0}).to_list(None)
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
 
     rows = []
     running_due = defaultdict(float)
@@ -223,8 +223,8 @@ async def a3_supplier_item_spend(
     if sites: bq["site_id"] = {"$in": sites}
     apply_date_range(bq, "bill_date", date_from, date_to)
 
-    bills = await db.bills.find(bq, {"_id": 0}).to_list(10000)
-    challans = await db.challans.find({**{k: v for k, v in bq.items() if k != "bill_date"}, **({} if not date_from and not date_to else {"challan_date": bq.get("bill_date", {})})}, {"_id": 0}).to_list(10000)
+    bills = await db.bills.find(bq, {"_id": 0}).to_list(None)
+    challans = await db.challans.find({**{k: v for k, v in bq.items() if k != "bill_date"}, **({} if not date_from and not date_to else {"challan_date": bq.get("bill_date", {})})}, {"_id": 0}).to_list(None)
 
     spend = defaultdict(lambda: {"qty": 0, "amount": 0, "rates": [], "sites": set()})
     for doc in bills + challans:
@@ -265,7 +265,7 @@ async def a4_supplier_rate_compare(
     cq = {"company_id": cid}
     if suppliers: cq["party_id"] = {"$in": suppliers}
     if sites: cq["site_id"] = {"$in": sites}
-    challans = await db.challans.find(cq, {"_id": 0}).to_list(10000)
+    challans = await db.challans.find(cq, {"_id": 0}).to_list(None)
 
     rows = []
     for c in challans:
@@ -349,14 +349,14 @@ async def b1_site_money_snapshot(
         apply_date_range(bq, "bill_date", date_from, date_to)
         apply_date_range(pq, "payment_date", date_from, date_to)
 
-        receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(10000)
+        receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(None)
         # CANONICAL FIX: exclude site_transfer_bill (internal, not external P&L)
         # Flag: B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2
         from feature_flags import flag_enabled
         if flag_enabled("B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2"):
             bq["bill_type"] = {"$ne": "site_transfer_bill"}
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(10000)
-        payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(10000)
+        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(None)
+        payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(None)
 
         received = sum(r.get("net_amount", 0) for r in receipts)
         billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
@@ -406,10 +406,10 @@ async def b2_site_cost_split(
         if sites_filter and site["id"] not in sites_filter: continue
         bq = {"company_id": cid, "site_id": site["id"]}
         apply_date_range(bq, "bill_date", date_from, date_to)
-        bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1, "transport_charge": 1, "labour_charge": 1, "other_charge": 1}).to_list(10000)
+        bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1, "transport_charge": 1, "labour_charge": 1, "other_charge": 1}).to_list(None)
         eq = {"company_id": cid, "site_id": site["id"], "expense_type": {"$ne": "salary"}}  # CANONICAL: exclude salary (salary_payments is canonical source)
         apply_date_range(eq, "expense_date", date_from, date_to)
-        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(10000)
+        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(None)
 
         mat = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "supplier_bill")
         lab = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "labour_bill")
@@ -450,7 +450,7 @@ async def b3_site_material_summary(
     sq = {"company_id": cid}
     if sites_filter: sq["site_id"] = {"$in": sites_filter}
     if items_filter: sq["item_id"] = {"$in": items_filter}
-    stocks = await db.inventory_stock.find(sq, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(sq, {"_id": 0}).to_list(None)
 
     total_in = 0; total_out = 0
     rows = []
@@ -483,8 +483,8 @@ async def b4_site_due_snapshot(
         bill_q = {"company_id": cid, "site_id": site["id"]}
         if flag_enabled("B4_SITE_DUE_EXCLUDE_TRANSFERS_V2"):
             bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
-        bills = await db.bills.find(bill_q, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(10000)
-        payments = await db.payments.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "amount": 1, "payment_type": 1}).to_list(10000)
+        bills = await db.bills.find(bill_q, {"_id": 0, "total_amount": 1, "grand_total": 1, "bill_type": 1}).to_list(None)
+        payments = await db.payments.find({"company_id": cid, "site_id": site["id"]}, {"_id": 0, "amount": 1, "payment_type": 1}).to_list(None)
 
         billed_by_type = defaultdict(float)
         for b in bills:
@@ -780,15 +780,15 @@ async def d1_company_money_summary(
     apply_date_range(rq, "receipt_date", date_from, date_to)
     apply_date_range(pq, "payment_date", date_from, date_to)
 
-    receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(10000)
-    payments = await db.payments.find(pq, {"_id": 0}).to_list(10000)
+    receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(None)
+    payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
     # CANONICAL FIX: exclude site_transfer_bill from total_due (internal, not external P&L)
     # Flag: D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2
     from feature_flags import flag_enabled
     bq_d1 = {"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}
     if flag_enabled("D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2"):
         bq_d1["bill_type"] = {"$ne": "site_transfer_bill"}
-    bills = await db.bills.find(bq_d1, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "site_id": 1}).to_list(10000)
+    bills = await db.bills.find(bq_d1, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "site_id": 1}).to_list(None)
     banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
 
     t_received = sum(r.get("net_amount", 0) for r in receipts)
@@ -960,7 +960,7 @@ async def d4_where_money_went(
     if s_filter: bq["site_id"] = {"$in": s_filter}
     apply_date_range(bq, "bill_date", date_from, date_to)
     bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1,
-                                      "total_amount": 1, "site_id": 1, "checked_status": 1}).to_list(10000)
+                                      "total_amount": 1, "site_id": 1, "checked_status": 1}).to_list(None)
     type_labels = {
         "supplier_bill":     "Material / Supplier",
         "labour_bill":       "Labour",
@@ -982,7 +982,7 @@ async def d4_where_money_went(
     if s_filter: eq["site_id"] = {"$in": s_filter}
     apply_date_range(eq, "expense_date", date_from, date_to)
     exps = await db.expenses.find(eq, {"_id": 0, "category": 1, "amount": 1,
-                                        "site_id": 1, "checked_status": 1}).to_list(10000)
+                                        "site_id": 1, "checked_status": 1}).to_list(None)
     for e in exps:
         label = e.get("category", "Daily Kharch")
         costs[label]["amount"] += e.get("amount", 0)
@@ -993,7 +993,7 @@ async def d4_where_money_went(
     # Salary — from Salary Module (salary_payments)
     spq: dict = {"company_id": cid}
     apply_date_range(spq, "payment_date", date_from, date_to)
-    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
+    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
     sal_total = sum(p.get("amount", 0) for p in sal_pmts)
     if sal_total > 0:
         costs["Salaries"]["amount"] += sal_total
@@ -1003,7 +1003,7 @@ async def d4_where_money_went(
     rzq: dict = {"company_id": cid}
     if s_filter: rzq["site_id"] = {"$in": s_filter}
     roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1,
-                                                        "entry_date": 1, "expense_date": 1, "site_id": 1}).to_list(10000)
+                                                        "entry_date": 1, "expense_date": 1, "site_id": 1}).to_list(None)
     if date_from or date_to:
         def _in(d):
             ed = d.get("entry_date") or d.get("expense_date") or ""
@@ -1018,7 +1018,7 @@ async def d4_where_money_went(
     p2q: dict = {"company_id": cid}
     if s_filter: p2q["site_id"] = {"$in": s_filter}
     apply_date_range(p2q, "deal_date", date_from, date_to)
-    p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(10000)
+    p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(None)
     p2_total = sum(d.get("commission_amount", 0) for d in p2_docs)
     if p2_total > 0:
         costs["P2 Commission"]["amount"] += p2_total
@@ -1027,7 +1027,7 @@ async def d4_where_money_went(
     bgq: dict = {"company_id": cid}
     if s_filter: bgq["site_id"] = {"$in": s_filter}
     apply_date_range(bgq, "expense_date", date_from, date_to)
-    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
+    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(None)
     bg_total = sum(b.get("amount", 0) for b in bg_docs)
     if bg_total > 0:
         costs["BG Charges"]["amount"] += bg_total
@@ -1075,35 +1075,35 @@ async def d5_cashflow(
     rq: dict = {"company_id": cid}
     if s_filter: rq["site_id"] = {"$in": s_filter}
     apply_date_range(rq, "receipt_date", date_from, date_to)
-    receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(10000)
+    receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(None)
 
     # Also include Other Income received
     oiq: dict = {"company_id": cid}
     if s_filter: oiq["site_id"] = {"$in": s_filter}
     apply_date_range(oiq, "income_date", date_from, date_to)
-    other_income_docs = await db.other_income.find(oiq, {"_id": 0, "total_amount": 1}).to_list(10000)
+    other_income_docs = await db.other_income.find(oiq, {"_id": 0, "total_amount": 1}).to_list(None)
 
     # Cash OUT — all payment types (exclude dual-write salary/loan to avoid double-count with sal_pmts)
     pq: dict = {"company_id": cid, "source_module": {"$nin": ["salary", "loan"]}}
     if s_filter: pq["site_id"] = {"$in": s_filter}
     apply_date_range(pq, "payment_date", date_from, date_to)
-    payments = await db.payments.find(pq, {"_id": 0, "amount": 1, "party_type": 1}).to_list(10000)
+    payments = await db.payments.find(pq, {"_id": 0, "amount": 1, "party_type": 1}).to_list(None)
 
     # Salary payments (Salary Module)
     spq: dict = {"company_id": cid}
     apply_date_range(spq, "payment_date", date_from, date_to)
-    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(10000)
+    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
 
     # Daily Kharch (non-salary expenses)
     eq: dict = {"company_id": cid, "expense_type": {"$ne": "salary"}}
     if s_filter: eq["site_id"] = {"$in": s_filter}
     apply_date_range(eq, "expense_date", date_from, date_to)
-    dk_exps = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(10000)
+    dk_exps = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(None)
 
     # Roznamcha / Wallet
     rzq: dict = {"company_id": cid}
     if s_filter: rzq["site_id"] = {"$in": s_filter}
-    roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(10000)
+    roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
     if date_from or date_to:
         def _in(d):
             ed = d.get("entry_date") or d.get("expense_date") or ""
@@ -1114,7 +1114,7 @@ async def d5_cashflow(
     bgq: dict = {"company_id": cid}
     if s_filter: bgq["site_id"] = {"$in": s_filter}
     apply_date_range(bgq, "expense_date", date_from, date_to)
-    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(10000)
+    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(None)
 
     # Totals
     money_in   = round(sum(r.get("net_amount", 0) for r in receipts), 2)
@@ -1168,7 +1168,7 @@ async def e1_payment_summary(
     apply_date_range(q, "payment_date", date_from, date_to)
     apply_checked(q, checked)
 
-    payments = await db.payments.find(q, {"_id": 0}).to_list(10000)
+    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
 
@@ -1202,7 +1202,7 @@ async def e2_by_bank(
         q = {"company_id": cid, "bank_account_id": bank["id"], "is_cash": False}
         apply_date_range(q, "payment_date", date_from, date_to)
         apply_checked(q, checked)
-        payments = await db.payments.find(q, {"_id": 0, "amount": 1, "payment_date": 1, "checked_status": 1}).to_list(10000)
+        payments = await db.payments.find(q, {"_id": 0, "amount": 1, "payment_date": 1, "checked_status": 1}).to_list(None)
         if payments:
             total_paid = sum(p.get("amount", 0) for p in payments)
             unc = len([p for p in payments if p.get("checked_status") != "checked"])
@@ -1224,7 +1224,7 @@ async def e3_by_party_type(
     apply_date_range(q, "payment_date", date_from, date_to)
     apply_checked(q, checked)
 
-    payments = await db.payments.find(q, {"_id": 0}).to_list(10000)
+    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
 
@@ -1476,7 +1476,7 @@ async def company_detailed_analysis(
 
     # ── 7. Salary paid ────────────────────────────────────────────────
     sal_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    sal_entries = await db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(10000)
+    sal_entries = await db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(None)
     total_salary = round(sum(s.get("amount", 0) for s in sal_entries), 2)
 
     # ── 8. Part-B per-site aggregation ───────────────────────────────
@@ -1492,7 +1492,7 @@ async def company_detailed_analysis(
     sal_pmt_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
     sal_pmts_all = await db.salary_payments.find(
         sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1}
-    ).to_list(10000)
+    ).to_list(None)
 
     # Build staff → site allocation map
     staff_ids_in_pmts = {p["staff_id"] for p in sal_pmts_all if p.get("staff_id")}
@@ -1548,7 +1548,7 @@ async def company_detailed_analysis(
     oi_q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}}
     if active_site_ids:
         oi_q["site_id"] = {"$in": active_site_ids}
-    oi_entries = await db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(10000)
+    oi_entries = await db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None)
     other_income_by_site: dict = defaultdict(float)
     other_income_by_source: dict = defaultdict(float)
     for e in oi_entries:
@@ -1823,7 +1823,7 @@ async def company_detailed_analysis(
     if active_site_ids:
         bill_q2["site_id"] = {"$in": active_site_ids}
     rate_bills = await db.bills.find(bill_q2, {"_id": 0,
-        "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(10000)
+        "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(None)
     for bill in sorted(rate_bills, key=lambda x: x.get("bill_date", ""), reverse=True):
         bdate = bill.get("bill_date", "")
         for li in bill.get("line_items", []):
@@ -2887,7 +2887,7 @@ async def party_individual_aggregate(
         {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
                     "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
     ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(100000)
+    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
 
     pay_pipe = [
         {"$match": {
@@ -2897,7 +2897,7 @@ async def party_individual_aggregate(
         {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
                     "pay_total": {"$sum": "$amount"}}}
     ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(100000)
+    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
 
     merged: dict = defaultdict(lambda: {"bill_total": 0.0, "pay_total": 0.0})
     for b in bills_agg:
@@ -2925,14 +2925,14 @@ async def party_individual_aggregate(
         {"$match": {"company_id": cid, "is_locked": True}},
         {"$group": {"_id": "$staff_id", "total_due": {"$sum": "$net_salary"}}}
     ]
-    slips_agg = await db.salary_slips.aggregate(slips_pipe).to_list(10000)
+    slips_agg = await db.salary_slips.aggregate(slips_pipe).to_list(None)
     sal_due_map = {s["_id"]: round(s["total_due"], 2) for s in slips_agg}
 
     sal_pay_pipe = [
         {"$match": {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}},
         {"$group": {"_id": "$staff_id", "total_paid": {"$sum": "$amount"}}}
     ]
-    sal_pay_agg = await db.salary_payments.aggregate(sal_pay_pipe).to_list(10000)
+    sal_pay_agg = await db.salary_payments.aggregate(sal_pay_pipe).to_list(None)
     sal_paid_map = {s["_id"]: round(s["total_paid"], 2) for s in sal_pay_agg}
 
     for sid_s in set(sal_due_map.keys()) | set(sal_paid_map.keys()):
@@ -3142,7 +3142,7 @@ async def concurrent_parties(
         {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
                     "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
     ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(100000)
+    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
 
     pay_pipe = [
         {"$match": {
@@ -3152,7 +3152,7 @@ async def concurrent_parties(
         {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
                     "pay_total": {"$sum": "$amount"}}}
     ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(100000)
+    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
 
     merged: dict = defaultdict(lambda: defaultdict(lambda: {"bill": 0.0, "pay": 0.0}))
     for b in bills_agg:
@@ -3447,7 +3447,7 @@ async def total_party_dues(
             {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
                         "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
         ]
-        bills_agg = await db.bills.aggregate(bills_pipe).to_list(100000)
+        bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
 
         # Payments per party per site
         pay_pipe = [
@@ -3456,7 +3456,7 @@ async def total_party_dues(
             {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
                         "pay_total": {"$sum": "$amount"}}}
         ]
-        pay_agg = await db.payments.aggregate(pay_pipe).to_list(100000)
+        pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
 
         # Merge bills + payments
         merged = {}

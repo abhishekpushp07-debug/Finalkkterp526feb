@@ -55,7 +55,7 @@ async def stock_valuation(
     apply_multi(q, "site_id", parse_multi(sites))
     apply_multi(q, "item_id", parse_multi(items))
 
-    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
     total_value = sum(s.get("value", s.get("quantity", 0) * s.get("avg_rate", 0)) for s in stocks)
 
@@ -79,7 +79,7 @@ async def stock_movement(
     apply_multi(q, "txn_type", parse_multi(txn_types))
     apply_date_range(q, "txn_date", date_from, date_to)
 
-    txns = await db.stock_transactions.find(q, {"_id": 0}).sort("txn_date", -1).to_list(10000)
+    txns = await db.stock_transactions.find(q, {"_id": 0}).sort("txn_date", -1).to_list(None)
     sm = await _site_map(cid)
 
     inbound_types = {"grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "return_in"}
@@ -108,7 +108,7 @@ async def low_stock_alert(
     q = {"company_id": cid}
     apply_multi(q, "site_id", parse_multi(sites))
 
-    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
 
     low = [s for s in stocks if s.get("quantity", 0) <= s.get("reorder_level", 0) and s.get("reorder_level", 0) > 0]
@@ -131,7 +131,7 @@ async def stock_by_item(
     q = {"company_id": cid}
     apply_multi(q, "site_id", parse_multi(sites))
 
-    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
 
     by_item = defaultdict(lambda: {"unit": "", "total_qty": 0, "total_value": 0, "sites": []})
@@ -158,7 +158,7 @@ async def stock_by_site(
     q = {"company_id": cid}
     apply_multi(q, "item_id", parse_multi(items))
 
-    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
 
     by_site = defaultdict(lambda: {"name": "", "items": 0, "total_qty": 0, "total_value": 0})
@@ -186,7 +186,7 @@ async def rate_history(
     apply_multi(q, "party_id", parse_multi(parties))
     apply_date_range(q, "challan_date", date_from, date_to)
 
-    challans = await db.challans.find(q, {"_id": 0}).to_list(10000)
+    challans = await db.challans.find(q, {"_id": 0}).to_list(None)
     pm = await _party_map(cid)
     item_filter = parse_multi(items)
 
@@ -221,7 +221,7 @@ async def supplier_purchase(
     apply_multi(q, "party_id", parse_multi(parties))
     apply_date_range(q, "challan_date", date_from, date_to)
 
-    challans = await db.challans.find(q, {"_id": 0}).to_list(10000)
+    challans = await db.challans.find(q, {"_id": 0}).to_list(None)
     pm = await _party_map(cid)
 
     by_supplier = defaultdict(lambda: {"name": "", "challans": 0, "amount": 0, "items": set()})
@@ -253,7 +253,7 @@ async def consumption_analysis(
     apply_multi(q, "site_id", parse_multi(sites))
     apply_date_range(q, "txn_date", date_from, date_to)
 
-    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(10000)
+    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
 
     by_item = defaultdict(lambda: {"total_qty": 0, "total_value": 0})
@@ -288,11 +288,11 @@ async def dead_stock(
     q = {"company_id": cid, "quantity": {"$gt": 0}}
     apply_multi(q, "site_id", parse_multi(sites))
 
-    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(10000)
+    stocks = await db.inventory_stock.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()[:10]
 
-    recent_txns = await db.stock_transactions.find({"company_id": cid, "txn_date": {"$gte": cutoff}}, {"_id": 0, "items": 1}).to_list(10000)
+    recent_txns = await db.stock_transactions.find({"company_id": cid, "txn_date": {"$gte": cutoff}}, {"_id": 0, "items": 1}).to_list(None)
     moved_items = set()
     for t in recent_txns:
         for item in t.get("items", []):
@@ -317,7 +317,7 @@ async def transfer_summary(
     q = {"company_id": cid}
     apply_date_range(q, "transfer_date", date_from, date_to)
 
-    transfers = await db.stock_transfers.find(q, {"_id": 0}).to_list(10000)
+    transfers = await db.stock_transfers.find(q, {"_id": 0}).to_list(None)
     sm = await _site_map(cid)
 
     completed = [t for t in transfers if t.get("status") == "completed"]

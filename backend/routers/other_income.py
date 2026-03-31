@@ -207,7 +207,7 @@ async def _get_filtered(cid, site_id=None, income_source=None, payment_mode=None
     if received_from: q["received_from"] = {"$regex": received_from, "$options": "i"}
     if min_amount: q["total_amount"] = {"$gte": min_amount}
     if max_amount: q.setdefault("total_amount", {})["$lte"] = max_amount
-    return await db.other_income.find(q, {"_id": 0}).sort("income_date", -1).to_list(10000)
+    return await db.other_income.find(q, {"_id": 0}).sort("income_date", -1).to_list(None)
 
 @router.get("/reports/source-wise")
 async def report_source_wise(site_id: Optional[str] = None, income_source: Optional[str] = None,

@@ -652,7 +652,7 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
         q["designation"] = designation
     if site_id:
         q["site_costs.site_id"] = site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(10000)
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(None)
 
     output = io.StringIO()
     writer = csv.writer(output)

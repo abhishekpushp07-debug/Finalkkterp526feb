@@ -64,7 +64,7 @@ async def _recalc_deal(deal_id: str, company_id: str):
     """Recalculate deal received/pending totals."""
     receipts = await db.p2_receipts.find(
         {"p2_deal_id": deal_id, "company_id": company_id}, {"_id": 0, "amount_received": 1}
-    ).to_list(10000)
+    ).to_list(None)
     received = sum(r.get("amount_received", 0) for r in receipts)
 
     deal = await db.p2_deals.find_one({"id": deal_id, "company_id": company_id}, {"_id": 0})
@@ -324,7 +324,7 @@ async def p2_dashboard(
     if date_to:
         q.setdefault("deal_date", {})["$lte"] = date_to
 
-    deals = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).to_list(10000)
+    deals = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).to_list(None)
 
     total_bill = sum(d.get("bill_amount", 0) for d in deals)
     total_commission = sum(d.get("commission_amount", 0) for d in deals)

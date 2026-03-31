@@ -131,9 +131,9 @@ async def expense_monthly_trend(
     if date_to:
         bq.setdefault("bill_date", {})["$lte"] = date_to; pq.setdefault("payment_date", {})["$lte"] = date_to; eq.setdefault("expense_date", {})["$lte"] = date_to
 
-    bills = await db.bills.find(bq, {"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}).to_list(10000)
-    payments = await db.payments.find(pq, {"_id": 0, "payment_date": 1, "amount": 1}).to_list(10000)
-    expenses = await db.expenses.find(eq, {"_id": 0, "expense_date": 1, "amount": 1}).to_list(10000)
+    bills = await db.bills.find(bq, {"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
+    payments = await db.payments.find(pq, {"_id": 0, "payment_date": 1, "amount": 1}).to_list(None)
+    expenses = await db.expenses.find(eq, {"_id": 0, "expense_date": 1, "amount": 1}).to_list(None)
 
     monthly = defaultdict(lambda: {"supplier_bills": 0, "payments": 0, "daily_kharch": 0, "total": 0})
     for b in bills:
@@ -228,7 +228,7 @@ async def expense_by_party(
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
-    for b in await db.bills.find(bq, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(10000):
+    for b in await db.bills.find(bq, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None):
         pid = b.get("party_id", "")
         by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
         by_party[pid]["type"] = "Supplier"
@@ -239,7 +239,7 @@ async def expense_by_party(
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
-    for p in await db.payments.find(pq, {"_id": 0, "party_id": 1, "amount": 1, "party_type": 1}).to_list(10000):
+    for p in await db.payments.find(pq, {"_id": 0, "party_id": 1, "amount": 1, "party_type": 1}).to_list(None):
         pid = p.get("party_id", "")
         by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
         by_party[pid]["type"] = (p.get("party_type") or "other").replace("_", " ").title()
@@ -263,7 +263,7 @@ async def expense_checking(
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
-    for b in await db.bills.find(bq, {"_id": 0, "grand_total": 1, "total_amount": 1, "checked_status": 1}).to_list(10000):
+    for b in await db.bills.find(bq, {"_id": 0, "grand_total": 1, "total_amount": 1, "checked_status": 1}).to_list(None):
         amt = b.get("grand_total", b.get("total_amount", 0))
         if b.get("checked_status") == "checked": checked_bills += amt
         else: unchecked_bills += amt
@@ -271,7 +271,7 @@ async def expense_checking(
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
-    for p in await db.payments.find(pq, {"_id": 0, "amount": 1, "checked_status": 1}).to_list(10000):
+    for p in await db.payments.find(pq, {"_id": 0, "amount": 1, "checked_status": 1}).to_list(None):
         if p.get("checked_status") == "checked": checked_pay += p.get("amount", 0)
         else: unchecked_pay += p.get("amount", 0)
     return {
@@ -298,21 +298,21 @@ async def expense_daily(
     if s: bq["site_id"] = {"$in": s}
     if date_from: bq["bill_date"] = {"$gte": date_from}
     if date_to: bq.setdefault("bill_date", {})["$lte"] = date_to
-    for b in await db.bills.find(bq, {"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}).to_list(10000):
+    for b in await db.bills.find(bq, {"_id": 0, "bill_date": 1, "grand_total": 1, "total_amount": 1}).to_list(None):
         d = (b.get("bill_date") or "")[:10]
         if d: daily[d]["supplier_bills"] += b.get("grand_total", b.get("total_amount", 0)); daily[d]["total"] += b.get("grand_total", b.get("total_amount", 0))
     pq = {"company_id": cid, "party_type": {"$nin": payable_types}}
     if s: pq["site_id"] = {"$in": s}
     if date_from: pq["payment_date"] = {"$gte": date_from}
     if date_to: pq.setdefault("payment_date", {})["$lte"] = date_to
-    for p in await db.payments.find(pq, {"_id": 0, "payment_date": 1, "amount": 1}).to_list(10000):
+    for p in await db.payments.find(pq, {"_id": 0, "payment_date": 1, "amount": 1}).to_list(None):
         d = (p.get("payment_date") or "")[:10]
         if d: daily[d]["payments"] += p.get("amount", 0); daily[d]["total"] += p.get("amount", 0)
     eq = {"company_id": cid}
     if s: eq["site_id"] = {"$in": s}
     if date_from: eq["expense_date"] = {"$gte": date_from}
     if date_to: eq.setdefault("expense_date", {})["$lte"] = date_to
-    for e in await db.expenses.find(eq, {"_id": 0, "expense_date": 1, "amount": 1}).to_list(10000):
+    for e in await db.expenses.find(eq, {"_id": 0, "expense_date": 1, "amount": 1}).to_list(None):
         d = (e.get("expense_date") or "")[:10]
         if d: daily[d]["daily_kharch"] += e.get("amount", 0); daily[d]["total"] += e.get("amount", 0)
     data = [{"date": k, **v} for k, v in sorted(daily.items(), reverse=True)]

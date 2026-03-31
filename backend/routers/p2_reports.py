@@ -23,7 +23,7 @@ async def _get_deals(cid, party_ids=None, status=None, date_from=None, date_to=N
     if status and status != "all": q["status"] = status
     if date_from: q["deal_date"] = {"$gte": date_from}
     if date_to: q.setdefault("deal_date", {})["$lte"] = date_to
-    return await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).to_list(10000)
+    return await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).to_list(None)
 
 
 @router.get("/deal-summary")
@@ -82,13 +82,13 @@ async def receipts_register(party_ids: Optional[str] = None, date_from: Optional
     q = {"company_id": cid}
     if date_from: q["receipt_date"] = {"$gte": date_from}
     if date_to: q.setdefault("receipt_date", {})["$lte"] = date_to
-    receipts = await db.p2_receipts.find(q, {"_id": 0}).sort("receipt_date", -1).to_list(10000)
+    receipts = await db.p2_receipts.find(q, {"_id": 0}).sort("receipt_date", -1).to_list(None)
 
     # Enrich with deal info
     deal_ids = list(set(r.get("p2_deal_id") for r in receipts))
     deals = {}
     if deal_ids:
-        dl = await db.p2_deals.find({"id": {"$in": deal_ids}}, {"_id": 0, "id": 1, "deal_no": 1, "counterparty_name": 1}).to_list(10000)
+        dl = await db.p2_deals.find({"id": {"$in": deal_ids}}, {"_id": 0, "id": 1, "deal_no": 1, "counterparty_name": 1}).to_list(None)
         deals = {d["id"]: d for d in dl}
 
     p_filter = _parse(party_ids)

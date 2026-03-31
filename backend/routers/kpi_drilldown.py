@@ -94,7 +94,7 @@ async def _revenue_base(cid, df, dt, s_filter, site_map, **_kw):
     """Fetch all govt receipts with full deduction breakdown."""
     q = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.govt_receipts.find(q, {"_id": 0}).to_list(10000)
+    docs = await db.govt_receipts.find(q, {"_id": 0}).to_list(None)
     return docs
 
 async def _drilldown_revenue_gross(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
@@ -249,7 +249,7 @@ async def _drilldown_revenue_deduction(cid, df, dt, s_filter, site_map, site_lis
 async def _drilldown_cost_dk(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.expenses.find(q, {"_id": 0}).to_list(10000)
+    docs = await db.expenses.find(q, {"_id": 0}).to_list(None)
     by_cat = defaultdict(list)
     for d in docs: by_cat[d.get("category", "Uncategorized")].append(d)
     total = sum(d.get("amount", 0) for d in docs)
@@ -270,7 +270,7 @@ async def _drilldown_cost_dk(cid, df, dt, s_filter, site_map, site_list, *_a, **
 async def _drilldown_cost_wallet(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     q = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(10000)
+    docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
     by_site = defaultdict(list)
     for d in docs: by_site[d.get("site_id", "")].append(d)
     total = sum(d.get("amount", 0) for d in docs)
@@ -291,8 +291,8 @@ async def _drilldown_cost_wallet(cid, df, dt, s_filter, site_map, site_list, *_a
 async def _drilldown_cost_salary(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     staff = await db.salary_staff.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
     spq = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(10000)
-    slips = await db.salary_slips.find({"company_id": cid}, {"_id": 0}).to_list(10000)
+    payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(None)
+    slips = await db.salary_slips.find({"company_id": cid}, {"_id": 0}).to_list(None)
 
     pay_by_staff = defaultdict(float)
     for p in payments: pay_by_staff[p.get("staff_id", "")] += p.get("amount", 0)
@@ -354,14 +354,14 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
     # DK
     dkq = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: dkq["site_id"] = {"$in": s_filter}
-    dk_total = sum(d.get("amount",0) for d in await db.expenses.find(dkq, {"_id":0,"amount":1}).to_list(10000))
+    dk_total = sum(d.get("amount",0) for d in await db.expenses.find(dkq, {"_id":0,"amount":1}).to_list(None))
     # Salary
     spq = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    sal_total = sum(d.get("amount",0) for d in await db.salary_payments.find(spq, {"_id":0,"amount":1}).to_list(10000))
+    sal_total = sum(d.get("amount",0) for d in await db.salary_payments.find(spq, {"_id":0,"amount":1}).to_list(None))
     # Wallet
     wq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: wq["site_id"] = {"$in": s_filter}
-    wal_total = sum(d.get("amount",0) for d in await db.roznamcha_expenses.find(wq, {"_id":0,"amount":1}).to_list(10000))
+    wal_total = sum(d.get("amount",0) for d in await db.roznamcha_expenses.find(wq, {"_id":0,"amount":1}).to_list(None))
     # P2
     p2q = {"company_id": cid}
     if s_filter: p2q["site_id"] = {"$in": s_filter}
@@ -373,14 +373,14 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
     # Govt Expense
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: rq["site_id"] = {"$in": s_filter}
-    recs = await db.govt_receipts.find(rq, {"_id":0,"tds_deduction":1,"gst_deduction":1,"other_deduction":1}).to_list(10000)
+    recs = await db.govt_receipts.find(rq, {"_id":0,"tds_deduction":1,"gst_deduction":1,"other_deduction":1}).to_list(None)
     ge_total = sum(d.get("tds_deduction",0)+d.get("gst_deduction",0)+d.get("other_deduction",0) for d in recs)
     # Interest
     loans = await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id":0,"id":1}).to_list(100)
     loan_ids = [l["id"] for l in loans]
     int_total = 0
     if loan_ids:
-        int_docs = await db.loan_schedule_v2.find({"loan_id": {"$in": loan_ids}}, {"_id":0,"interest_due_final":1}).to_list(10000)
+        int_docs = await db.loan_schedule_v2.find({"loan_id": {"$in": loan_ids}}, {"_id":0,"interest_due_final":1}).to_list(None)
         int_total = sum(d.get("interest_due_final",0) for d in int_docs)
 
     grand = round(dk_total + sal_total + wal_total + p2_total + bg_total + ge_total + int_total, 2)
@@ -406,11 +406,11 @@ async def _drilldown_cost_total_expense(cid, df, dt, s_filter, site_map, site_li
     # Bills
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    bills_total = sum(d.get("grand_total",0) for d in await db.bills.find(bq, {"_id":0,"grand_total":1}).to_list(10000))
+    bills_total = sum(d.get("grand_total",0) for d in await db.bills.find(bq, {"_id":0,"grand_total":1}).to_list(None))
     # Non-supplier payments
     pq = {"company_id": cid, "party_type": {"$ne": "supplier"}, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
     if s_filter: pq["site_id"] = {"$in": s_filter}
-    pays_total = sum(d.get("amount",0) for d in await db.payments.find(pq, {"_id":0,"amount":1}).to_list(10000))
+    pays_total = sum(d.get("amount",0) for d in await db.payments.find(pq, {"_id":0,"amount":1}).to_list(None))
     # Other Cost (reuse)
     oc_result = await _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list)
     oc_total = float(oc_result["grand_totals"][0]["value"])
@@ -436,13 +436,13 @@ async def _drilldown_profit_gross(cid, df, dt, s_filter, site_map, site_list, *_
     # Get per-site data from the detailed analysis data
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: rq["site_id"] = {"$in": s_filter}
-    all_recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"gross_amount":1,"retention_deduction":1,"net_amount":1}).to_list(10000)
+    all_recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"gross_amount":1,"retention_deduction":1,"net_amount":1}).to_list(None)
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    all_bills = await db.bills.find(bq, {"_id":0,"site_id":1,"grand_total":1}).to_list(10000)
+    all_bills = await db.bills.find(bq, {"_id":0,"site_id":1,"grand_total":1}).to_list(None)
     pq = {"company_id": cid, "party_type": {"$ne": "supplier"}, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
     if s_filter: pq["site_id"] = {"$in": s_filter}
-    all_pays = await db.payments.find(pq, {"_id":0,"site_id":1,"amount":1}).to_list(10000)
+    all_pays = await db.payments.find(pq, {"_id":0,"site_id":1,"amount":1}).to_list(None)
 
     sites = await _active_sites(cid)
     rev_by_site = defaultdict(float)
@@ -514,7 +514,7 @@ async def _drilldown_payment_by_type(cid, df, dt, s_filter, site_map, site_list,
     pq = {"company_id": cid, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
     if party_type: pq["party_type"] = party_type
     if s_filter: pq["site_id"] = {"$in": s_filter}
-    docs = await db.payments.find(pq, {"_id": 0}).to_list(10000)
+    docs = await db.payments.find(pq, {"_id": 0}).to_list(None)
 
     parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(5000)
     party_map = {p["id"]: p["name"] for p in parties}
@@ -555,12 +555,12 @@ async def _drilldown_dues_by_type(cid, df, dt, s_filter, site_map, site_list, pa
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "party_id": {"$in": party_ids}}
     _dq(bq, "bill_date", df, dt)
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    bills = await db.bills.find(bq, {"_id":0,"party_id":1,"grand_total":1,"site_id":1}).to_list(10000)
+    bills = await db.bills.find(bq, {"_id":0,"party_id":1,"grand_total":1,"site_id":1}).to_list(None)
 
     pq = {"company_id": cid, "party_id": {"$in": party_ids}}
     _dq(pq, "payment_date", df, dt)
     if s_filter: pq["site_id"] = {"$in": s_filter}
-    pays = await db.payments.find(pq, {"_id":0,"party_id":1,"amount":1,"site_id":1}).to_list(10000)
+    pays = await db.payments.find(pq, {"_id":0,"party_id":1,"amount":1,"site_id":1}).to_list(None)
 
     bill_by_party = defaultdict(float)
     for b in bills: bill_by_party[b.get("party_id","")] += b.get("grand_total",0)
@@ -684,10 +684,10 @@ async def _drilldown_analysis_bill_pct(cid, df, dt, s_filter, site_map, site_lis
     sites = await _active_sites(cid)
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: rq["site_id"] = {"$in": s_filter}
-    recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"net_amount":1}).to_list(10000)
+    recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"net_amount":1}).to_list(None)
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    bills = await db.bills.find(bq, {"_id":0,"site_id":1,"grand_total":1}).to_list(10000)
+    bills = await db.bills.find(bq, {"_id":0,"site_id":1,"grand_total":1}).to_list(None)
     rec_by_site = defaultdict(float)
     for r in recs: rec_by_site[r.get("site_id","")] += r.get("net_amount",0)
     bill_by_site = defaultdict(float)
@@ -718,7 +718,7 @@ async def _drilldown_income_total(cid, df, dt, s_filter, site_map, site_list, _p
     q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}}
     if s_filter: q["site_id"] = {"$in": s_filter}
     if source_key: q["source"] = source_key
-    docs = await db.other_income.find(q, {"_id": 0}).to_list(10000)
+    docs = await db.other_income.find(q, {"_id": 0}).to_list(None)
     by_source = defaultdict(list)
     for d in docs: by_source[d.get("source", "Other")].append(d)
     total = sum(d.get("total_amount", 0) for d in docs)
@@ -737,7 +737,7 @@ async def _drilldown_income_total(cid, df, dt, s_filter, site_map, site_list, _p
     }
 
 async def _drilldown_material_rates(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    docs = await db.material_rates.find({"company_id": cid}, {"_id": 0}).to_list(10000)
+    docs = await db.material_rates.find({"company_id": cid}, {"_id": 0}).to_list(None)
     total = len(docs)
     by_material = defaultdict(list)
     for d in docs: by_material[d.get("material_name", "Unknown")].append(d)

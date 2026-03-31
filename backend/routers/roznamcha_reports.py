@@ -64,7 +64,7 @@ async def transfers_summary(
     if date_to:
         q.setdefault("entry_date", {})["$lte"] = date_to
 
-    entries = await db.roznamcha_entries.find(q, {"_id": 0}).to_list(10000)
+    entries = await db.roznamcha_entries.find(q, {"_id": 0}).to_list(None)
 
     # Filter by staff/site wallet if needed
     s_filter = _parse(staff_ids)
@@ -125,7 +125,7 @@ async def site_expenses(
     if date_to:
         q.setdefault("expense_date", {})["$lte"] = date_to
 
-    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(10000)
+    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
 
     by_site = defaultdict(lambda: {"count": 0, "total": 0})
     by_category = defaultdict(lambda: {"count": 0, "total": 0})
@@ -180,7 +180,7 @@ async def staff_expenses(
     if date_to:
         q.setdefault("expense_date", {})["$lte"] = date_to
 
-    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(10000)
+    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
 
     by_staff = defaultdict(lambda: {"count": 0, "total": 0})
     total = 0
@@ -214,7 +214,7 @@ async def pending_expenses(
     if date_to:
         q.setdefault("expense_date", {})["$lte"] = date_to
 
-    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).sort("expense_date", -1).to_list(10000)
+    expenses = await db.roznamcha_expenses.find(q, {"_id": 0}).sort("expense_date", -1).to_list(None)
     total = sum(e.get("amount", 0) for e in expenses)
 
     data = [{

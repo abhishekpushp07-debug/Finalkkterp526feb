@@ -117,7 +117,7 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
         horizon = today + timedelta(days=400)
 
     existing = {e["period_start_date"] for e in
-                await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "period_start_date": 1}).to_list(10000)}
+                await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "period_start_date": 1}).to_list(None)}
     disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(5000)
     pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(5000)
     outstanding = _outstanding_fn(disbs, pays, principal)

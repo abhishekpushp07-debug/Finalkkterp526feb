@@ -104,7 +104,7 @@ async def other_expenses_summary(
         sal_pmt_q: dict = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
         sal_pmts = await db.salary_payments.find(
             sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1, "payment_date": 1}
-        ).to_list(10000)
+        ).to_list(None)
 
         # Build staff → site allocation map
         s_ids_in_pmts = {p["staff_id"] for p in sal_pmts if p.get("staff_id")}
