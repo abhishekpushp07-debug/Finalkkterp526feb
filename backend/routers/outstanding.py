@@ -101,7 +101,7 @@ async def outstanding_payables(
         if oldest:
             try:
                 od = datetime.strptime(oldest[:10], "%Y-%m-%d")
-                age_days = (datetime.now() - od).days
+                age_days = (datetime.now(timezone.utc) - od).days
             except Exception: pass
         results.append({
             "party_id": pid,
@@ -148,7 +148,7 @@ async def outstanding_payables(
             age = 0
             if bg.get("oldest"):
                 try:
-                    age = (datetime.now() - datetime.strptime(bg["oldest"][:10], "%Y-%m-%d")).days
+                    age = (datetime.now(timezone.utc) - datetime.strptime(bg["oldest"][:10], "%Y-%m-%d")).days
                 except Exception: pass
             results.append({
                 "party_id": f"bg_{bg['_id']}",
@@ -239,7 +239,7 @@ async def outstanding_receivables(
         if data["pending"] > 0:
             age = 0
             if data["oldest"]:
-                try: age = (datetime.now() - datetime.strptime(data["oldest"][:10], "%Y-%m-%d")).days
+                try: age = (datetime.now(timezone.utc) - datetime.strptime(data["oldest"][:10], "%Y-%m-%d")).days
                 except Exception: pass
             results.append({
                 "source": f"Govt - {sm.get(sid, 'Unknown')}",
@@ -262,7 +262,7 @@ async def outstanding_receivables(
         party_info = pm.get(e.get("party_id", ""), {})
         age = 0
         if e.get("due_date"):
-            try: age = (datetime.now() - datetime.strptime(e["due_date"][:10], "%Y-%m-%d")).days
+            try: age = (datetime.now(timezone.utc) - datetime.strptime(e["due_date"][:10], "%Y-%m-%d")).days
             except Exception: pass
         results.append({
             "source": party_info.get("name", e.get("description", "Unknown")),
@@ -283,7 +283,7 @@ async def outstanding_receivables(
             continue
         age = 0
         if d.get("deal_date"):
-            try: age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
+            try: age = (datetime.now(timezone.utc) - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
             except Exception: pass
         results.append({
             "source": d.get("counterparty_name", "Unknown"),

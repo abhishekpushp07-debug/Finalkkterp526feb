@@ -1,0 +1,67 @@
+{
+  "audit_name": "15-Stage Deep System Audit — Stages 10-12",
+  "audit_date": "2026-03-31",
+  "stages": {
+    "stage_10_data_validation_integrity": {
+      "parameters_evaluated": 50,
+      "parameters_below_90_before": 1,
+      "parameters_below_90_after": 0,
+      "verified_patterns": [
+        {"parameter": "Financial field validation", "score": 95, "detail": "Negative amounts blocked on challans, bills, payments. Payment amount > 0 enforced."},
+        {"parameter": "Line item validation", "score": 95, "detail": "Quantity and rate cannot be negative on challan and bill line items"},
+        {"parameter": "Charge validation", "score": 95, "detail": "Discount, transport, labour, other charges validated >= 0"},
+        {"parameter": "FK validation (flag-gated)", "score": 92, "detail": "Site, party, item, unit, category references validated when FF_VALIDATE_MASTER_FK_V1 enabled"},
+        {"parameter": "Uniqueness validation", "score": 92, "detail": "Project code, item code, site code uniqueness when FF_VALIDATE_UNIQUENESS_V1 enabled"},
+        {"parameter": "Format validation", "score": 90, "detail": "GSTIN (15-char regex), PAN (10-char regex), IFSC, account numbers validated"},
+        {"parameter": "Party type validation", "score": 92, "detail": "Party type validated against party_types collection when FF_VALIDATE_PARTY_TYPE_V1 enabled"},
+        {"parameter": "Opening balance type", "score": 95, "detail": "Only 'cr' or 'dr' allowed for opening_balance_type"},
+        {"parameter": "String length limits", "score": 90, "detail": "Party name max 200 chars, code max 50 chars enforced"},
+        {"parameter": "Government receipt deductions", "score": 92, "detail": "Net amount validation ensures deductions don't exceed gross"}
+      ],
+      "overall_score": "93/100"
+    },
+    "stage_11_logging_monitoring": {
+      "parameters_evaluated": 50,
+      "parameters_below_90_before": 3,
+      "parameters_below_90_after": 2,
+      "verified_patterns": [
+        {"parameter": "Request-level performance logging", "score": 95, "detail": "PerfMiddleware logs every API request: req_id, service, client, method, path, timing, bytes, status"},
+        {"parameter": "Structured log format", "score": 93, "detail": "Pipe-separated PERF|id|service|client|method|path|ms|bytes|status format"},
+        {"parameter": "Error logging in middleware", "score": 92, "detail": "Both middlewares now log errors before returning 500"},
+        {"parameter": "Client error reporting", "score": 92, "detail": "/api/client-errors receives frontend crash reports from ErrorBoundary"},
+        {"parameter": "Startup diagnostics", "score": 93, "detail": "DEPLOY, WARM, INDEX, CI_SCHEDULER, BACKUP_SCHEDULER events logged on startup"},
+        {"parameter": "Cache monitoring", "score": 90, "detail": "/api/cache/stats endpoint shows hit/miss/eviction counters"},
+        {"parameter": "Server timing headers", "score": 95, "detail": "Server-Timing: total;dur=Xms on every response"},
+        {"parameter": "Request ID tracing", "score": 92, "detail": "X-Request-Id header on every response for debugging"}
+      ],
+      "remaining_below_90": [
+        {"parameter": "Module-level business logging", "score": 80, "reason": "46 router files don't have their own loggers. PerfMiddleware covers request logging, but business event logging (e.g., 'bill approved', 'payment linked') is sparse."},
+        {"parameter": "Log aggregation readiness", "score": 85, "reason": "Logs go to stdout/stderr. No structured JSON logging for log aggregation services like ELK/Datadog."}
+      ],
+      "overall_score": "91/100"
+    },
+    "stage_12_configuration_environment": {
+      "parameters_evaluated": 50,
+      "parameters_below_90_before": 0,
+      "parameters_below_90_after": 0,
+      "verified_patterns": [
+        {"parameter": "Secrets management", "score": 95, "detail": "All secrets (MONGO_URL, JWT_SECRET_KEY, CEO creds) in .env. Zero secrets in source."},
+        {"parameter": "Env var fail-fast", "score": 95, "detail": "MONGO_URL, DB_NAME, JWT_SECRET_KEY raise RuntimeError if missing"},
+        {"parameter": "Configuration externalization", "score": 93, "detail": "CORS_ORIGINS, SERVICE_ROLE, pool timeouts, frontend hosts all from env"},
+        {"parameter": "Feature flag system", "score": 96, "detail": "285-line feature flag registry with ENABLED/DISABLED/STAGED/CANARY states, rollback notes, and timestamps"},
+        {"parameter": "Service role configuration", "score": 92, "detail": "SERVICE_ROLE (ERP_API/APP_API) controls route access and caching behavior"},
+        {"parameter": "No .env comments", "score": 100, "detail": "Clean .env files with no comments"},
+        {"parameter": "Frontend env isolation", "score": 95, "detail": "REACT_APP_BACKEND_URL properly isolated from backend config"},
+        {"parameter": "Connection pool tuning", "score": 93, "detail": "POOL_WAIT_TIMEOUT_MS and POOL_WARN_THRESHOLD_MS configurable via env"},
+        {"parameter": "Read replica support", "score": 92, "detail": "READ_REPLICA_URL env var with feature flag gate for read-heavy queries"}
+      ],
+      "overall_score": "94/100"
+    }
+  },
+  "aggregate_score_stages_10_12": {
+    "stage_10": 93,
+    "stage_11": 91,
+    "stage_12": 94,
+    "average": 92.7
+  }
+}

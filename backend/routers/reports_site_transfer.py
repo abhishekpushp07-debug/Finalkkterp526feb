@@ -70,7 +70,7 @@ async def in_transit(date_from: Optional[str] = None, date_to: Optional[str] = N
     data = []
     for t in transfers:
         age = 0
-        try: age = (datetime.now() - datetime.strptime(t.get("dispatched_at", t["transfer_date"])[:10], "%Y-%m-%d")).days
+        try: age = (datetime.now(timezone.utc) - datetime.strptime(t.get("dispatched_at", t["transfer_date"])[:10], "%Y-%m-%d")).days
         except Exception: pass
         data.append({"transfer_no": t["transfer_no"], "date": t["transfer_date"], "from": t["source_site_name"], "to": t["destination_site_name"], "value": t["total_amount"], "days_in_transit": age})
     return {"report_name": "Transfers In Transit", "tiles": {"in_transit": len(data), "total_value": sum(d["value"] for d in data)}, "data": sorted(data, key=lambda x: x["days_in_transit"], reverse=True)}
@@ -156,7 +156,7 @@ async def delayed_receipts(days_threshold: int = 3, user: dict = Depends(get_cur
     for t in transfers:
         try:
             dispatch_date = datetime.strptime((t.get("dispatched_at") or t["transfer_date"])[:10], "%Y-%m-%d")
-            age = (datetime.now() - dispatch_date).days
+            age = (datetime.now(timezone.utc) - dispatch_date).days
             if age >= days_threshold:
                 delayed.append({"transfer_no": t["transfer_no"], "date": t["transfer_date"], "from": t["source_site_name"], "to": t["destination_site_name"], "value": t["total_amount"], "days_pending": age})
         except Exception: pass

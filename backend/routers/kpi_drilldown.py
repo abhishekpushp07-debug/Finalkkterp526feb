@@ -27,7 +27,7 @@ router = APIRouter(prefix="/api/simple-reports", tags=["kpi-drilldown"])
 def _parse_date(s):
     if not s: return None
     try: return datetime.strptime(s, "%Y-%m-%d")
-    except: return None
+    except (ValueError, TypeError): return None
 
 def _dq(q, field, df, dt):
     if df or dt:
@@ -162,7 +162,7 @@ async def _drilldown_revenue_retention(cid, df, dt, s_filter, site_map, site_lis
             gross = d.get("gross_amount", 0)
             ret = d.get("retention_deduction", 0)
             pct = round(ret / gross * 100, 1) if gross else 0
-            days = (datetime.now() - d.get("receipt_date", datetime.now())).days if isinstance(d.get("receipt_date"), datetime) else 0
+            days = (datetime.now(timezone.utc) - d.get("receipt_date", datetime.now(timezone.utc))).days if isinstance(d.get("receipt_date"), datetime) else 0
             aging = "RECENT" if days < 90 else ("AGING" if days < 180 else "OVERDUE")
             rows.append({
                 "ra_bill": d.get("ra_bill_no", d.get("receipt_no", "-")),
@@ -350,38 +350,55 @@ async def _drilldown_cost_p2(cid, df, dt, s_filter, site_map, site_list, *_a, **
     }
 
 async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    """Component breakdown of Other Cost to Company."""
-    # DK
+    """Component breakdown of Other Cost to Company. Uses parallel aggregation for performance."""
+    import asyncio
+    # Build queries
     dkq = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: dkq["site_id"] = {"$in": s_filter}
-    dk_total = sum(d.get("amount",0) for d in await db.expenses.find(dkq, {"_id":0,"amount":1}).to_list(None))
-    # Salary
     spq = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    sal_total = sum(d.get("amount",0) for d in await db.salary_payments.find(spq, {"_id":0,"amount":1}).to_list(None))
-    # Wallet
     wq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: wq["site_id"] = {"$in": s_filter}
-    wal_total = sum(d.get("amount",0) for d in await db.roznamcha_expenses.find(wq, {"_id":0,"amount":1}).to_list(None))
-    # P2
     p2q = {"company_id": cid}
     if s_filter: p2q["site_id"] = {"$in": s_filter}
-    p2_total = sum(d.get("commission_amount",0) for d in await db.p2_deals.find(p2q, {"_id":0,"commission_amount":1}).to_list(None))
-    # BG
     bgq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: bgq["site_id"] = {"$in": s_filter}
-    bg_total = sum(d.get("amount",0) for d in await db.bg_expenses.find(bgq, {"_id":0,"amount":1}).to_list(None))
-    # Govt Expense
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if s_filter: rq["site_id"] = {"$in": s_filter}
-    recs = await db.govt_receipts.find(rq, {"_id":0,"tds_deduction":1,"gst_deduction":1,"other_deduction":1}).to_list(None)
-    ge_total = sum(d.get("tds_deduction",0)+d.get("gst_deduction",0)+d.get("other_deduction",0) for d in recs)
+
+    # Run ALL 6 aggregations in parallel instead of sequential
+    sum_pipe = lambda q, field: [{"$match": q}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": [f"${field}", 0]}}}}]
+    dk_agg, sal_agg, wal_agg, p2_agg, bg_agg, ge_agg = await asyncio.gather(
+        db.expenses.aggregate(sum_pipe(dkq, "amount")).to_list(1),
+        db.salary_payments.aggregate(sum_pipe(spq, "amount")).to_list(1),
+        db.roznamcha_expenses.aggregate(sum_pipe(wq, "amount")).to_list(1),
+        db.p2_deals.aggregate(sum_pipe(p2q, "commission_amount")).to_list(1),
+        db.bg_expenses.aggregate(sum_pipe(bgq, "amount")).to_list(1),
+        db.govt_receipts.aggregate([
+            {"$match": rq},
+            {"$group": {"_id": None, "total": {"$sum": {"$add": [
+                {"$ifNull": ["$tds_deduction", 0]},
+                {"$ifNull": ["$gst_deduction", 0]},
+                {"$ifNull": ["$other_deduction", 0]},
+            ]}}}}
+        ]).to_list(1),
+    )
+    dk_total = dk_agg[0]["total"] if dk_agg else 0
+    sal_total = sal_agg[0]["total"] if sal_agg else 0
+    wal_total = wal_agg[0]["total"] if wal_agg else 0
+    p2_total = p2_agg[0]["total"] if p2_agg else 0
+    bg_total = bg_agg[0]["total"] if bg_agg else 0
+    ge_total = ge_agg[0]["total"] if ge_agg else 0
+
     # Interest
     loans = await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id":0,"id":1}).to_list(100)
     loan_ids = [l["id"] for l in loans]
     int_total = 0
     if loan_ids:
-        int_docs = await db.loan_schedule_v2.find({"loan_id": {"$in": loan_ids}}, {"_id":0,"interest_due_final":1}).to_list(None)
-        int_total = sum(d.get("interest_due_final",0) for d in int_docs)
+        int_agg = await db.loan_schedule_v2.aggregate([
+            {"$match": {"loan_id": {"$in": loan_ids}}},
+            {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$interest_due_final", 0]}}}}
+        ]).to_list(1)
+        int_total = int_agg[0]["total"] if int_agg else 0
 
     grand = round(dk_total + sal_total + wal_total + p2_total + bg_total + ge_total + int_total, 2)
     components = [
@@ -402,17 +419,22 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
     }
 
 async def _drilldown_cost_total_expense(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    """3-tier expense breakdown: Bills + Non-Supplier Payments + Other Cost."""
-    # Bills
+    """3-tier expense breakdown: Bills + Non-Supplier Payments + Other Cost. Uses parallel aggregation."""
+    import asyncio
+    # Bills aggregation
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    bills_total = sum(d.get("grand_total",0) for d in await db.bills.find(bq, {"_id":0,"grand_total":1}).to_list(None))
-    # Non-supplier payments
+    # Non-supplier payments aggregation
     pq = {"company_id": cid, "party_type": {"$ne": "supplier"}, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
     if s_filter: pq["site_id"] = {"$in": s_filter}
-    pays_total = sum(d.get("amount",0) for d in await db.payments.find(pq, {"_id":0,"amount":1}).to_list(None))
-    # Other Cost (reuse)
-    oc_result = await _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list)
+
+    bills_agg, pays_agg, oc_result = await asyncio.gather(
+        db.bills.aggregate([{"$match": bq}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", 0]}}}}]).to_list(1),
+        db.payments.aggregate([{"$match": pq}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$amount", 0]}}}}]).to_list(1),
+        _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list),
+    )
+    bills_total = bills_agg[0]["total"] if bills_agg else 0
+    pays_total = pays_agg[0]["total"] if pays_agg else 0
     oc_total = float(oc_result["grand_totals"][0]["value"])
     grand = round(bills_total + pays_total + oc_total, 2)
     groups = [
@@ -603,7 +625,7 @@ async def _drilldown_finance_fd(cid, df, dt, s_filter, site_map, site_list, *_a,
     groups = []
     for d in sorted(docs, key=lambda x: -x.get("amount", 0)):
         mat = d.get("maturity_date")
-        days_left = (mat - datetime.now()).days if isinstance(mat, datetime) else 0
+        days_left = (mat - datetime.now(timezone.utc)).days if isinstance(mat, datetime) else 0
         aging = "SAFE" if days_left > 90 else ("MATURING" if days_left > 30 else "IMMINENT")
         sc = "settled" if days_left > 90 else ("advance" if days_left > 30 else "due")
         groups.append({
@@ -627,7 +649,7 @@ async def _drilldown_finance_bg(cid, df, dt, s_filter, site_map, site_list, *_a,
     groups = []
     for d in sorted(docs, key=lambda x: -x.get("amount", 0)):
         exp = d.get("expiry_date")
-        days_left = (exp - datetime.now()).days if isinstance(exp, datetime) else 0
+        days_left = (exp - datetime.now(timezone.utc)).days if isinstance(exp, datetime) else 0
         aging = "SAFE" if days_left > 90 else ("EXPIRING" if days_left > 30 else "CRITICAL")
         sc = "settled" if days_left > 90 else ("advance" if days_left > 30 else "due")
         groups.append({

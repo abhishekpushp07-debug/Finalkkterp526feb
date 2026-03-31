@@ -3,7 +3,7 @@ P2 Reports — 5 reports for commission deal tracking.
 """
 from fastapi import APIRouter, Depends
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from collections import defaultdict
 
 from deps import db, get_current_user
@@ -54,7 +54,7 @@ async def pending_deals(party_ids: Optional[str] = None, date_from: Optional[str
     oldest = 0
     for d in open_deals:
         try:
-            age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
+            age = (datetime.now(timezone.utc) - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
             oldest = max(oldest, age)
         except Exception:
             pass
@@ -62,7 +62,7 @@ async def pending_deals(party_ids: Optional[str] = None, date_from: Optional[str
     data = []
     for d in open_deals:
         try:
-            age = (datetime.now() - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
+            age = (datetime.now(timezone.utc) - datetime.strptime(d["deal_date"][:10], "%Y-%m-%d")).days
         except Exception:
             age = 0
         data.append({"party": d.get("counterparty_name", d.get("party_name", "")), "deal_date": d.get("deal_date", ""), "net_receivable": d.get("net_receivable_amount", 0), "received": d.get("received_total", 0), "pending": d.get("pending_amount", 0), "age_days": age})
@@ -118,7 +118,7 @@ async def commission_cost(party_ids: Optional[str] = None, date_from: Optional[s
     total_comm = sum(d.get("commission_amount", 0) for d in deals)
 
     # YTD
-    fy_start = f"{datetime.now().year}-04-01" if datetime.now().month >= 4 else f"{datetime.now().year - 1}-04-01"
+    fy_start = f"{datetime.now(timezone.utc).year}-04-01" if datetime.now(timezone.utc).month >= 4 else f"{datetime.now(timezone.utc).year - 1}-04-01"
     all_deals = await _get_deals(user["company_id"])
     ytd_deals = [d for d in all_deals if d.get("deal_date", "") >= fy_start]
     ytd_comm = sum(d.get("commission_amount", 0) for d in ytd_deals)

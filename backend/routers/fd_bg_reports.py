@@ -3,7 +3,7 @@ FD & BG Reports (6) + P2 Reports (5) = 11 new reports.
 """
 from fastapi import APIRouter, Depends
 from typing import Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from collections import defaultdict
 
 from deps import db, get_current_user
@@ -37,8 +37,8 @@ async def fd_summary(site_ids: Optional[str] = None, bank_ids: Optional[str] = N
 
     fds = await db.fd_master.find(q, {"_id": 0}).to_list(None)
     active = [f for f in fds if f["status"] == "ACTIVE"]
-    today = datetime.now().strftime("%Y-%m-%d")
-    d30 = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    d30 = (datetime.now(timezone.utc) + timedelta(days=30)).strftime("%Y-%m-%d")
     maturing_30 = [f for f in active if f.get("maturity_date", "9999") <= d30]
     closed_period = [f for f in fds if f["status"] in ("CLOSED", "MATURED", "BROKEN")]
 
@@ -68,7 +68,7 @@ async def fd_maturity(site_ids: Optional[str] = None, date_from: Optional[str] =
     if sites: q["site_id"] = {"$in": sites}
     fds = await db.fd_master.find(q, {"_id": 0}).to_list(None)
 
-    today = datetime.now()
+    today = datetime.now(timezone.utc)
     d7 = (today + timedelta(days=7)).strftime("%Y-%m-%d")
     d30 = (today + timedelta(days=30)).strftime("%Y-%m-%d")
     d90 = (today + timedelta(days=90)).strftime("%Y-%m-%d")

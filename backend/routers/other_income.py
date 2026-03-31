@@ -50,7 +50,7 @@ async def sync_fd_interest(user: dict):
         try:
             s_date = date.fromisoformat(start[:10])
             end_limit = date.fromisoformat(min(maturity[:10] if maturity else now_date, now_date))
-        except:
+        except (ValueError, TypeError):
             continue
 
         current = s_date

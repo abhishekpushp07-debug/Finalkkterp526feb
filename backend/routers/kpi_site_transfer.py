@@ -362,7 +362,7 @@ async def kpi_ageing(
         q.setdefault("transfer_date", {})["$lte"] = date_to
     pending = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", 1).to_list(None)
 
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     buckets = {"0-3 days": 0, "4-7 days": 0, "8-14 days": 0, "15-30 days": 0, "30+ days": 0}
     rows = []
     total_pending_value = 0

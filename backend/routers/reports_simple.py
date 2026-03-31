@@ -3400,7 +3400,7 @@ async def total_party_dues(
     user: dict = Depends(get_current_user),
 ):
     cid = user["company_id"]
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     fy_start = f"{now.year}-04-01" if now.month >= 4 else f"{now.year - 1}-04-01"
     df = date_from or fy_start
     dt = date_to or now.strftime("%Y-%m-%d")

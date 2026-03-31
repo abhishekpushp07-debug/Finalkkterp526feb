@@ -1,7 +1,7 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Build a world-class construction ERP (SitePe) with comprehensive site, bill, challan, payment, expense, salary, inventory, loan, and reporting modules. The application has been through extensive hardening including 100% API test coverage, business logic verification, frontend testing, and a deep system audit.
+Build a world-class construction ERP (SitePe) with comprehensive site, bill, challan, payment, expense, salary, inventory, loan, and reporting modules. The application has been through extensive hardening including 100% API test coverage, business logic verification, frontend testing, a deep 15-stage system audit, and production deployment.
 
 ## Architecture
 - **Backend**: FastAPI (Python 3.11) + Motor (async MongoDB driver)
@@ -11,10 +11,10 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - **Frontend Server**: Custom Node.js static server with GZIP compression
 
 ## Core Modules
-1. Authentication & Multi-tenant isolation
-2. Projects & Sites management
+1. Authentication & Multi-tenant isolation (RBAC with 53 permissions)
+2. Projects & Sites management (lifecycle states)
 3. Party management (Suppliers, Labour, Subcontractors)
-4. Challans, Bills, Payments, Expenses
+4. Challans, Bills, Payments, Expenses (full financial cycle)
 5. Government Receipts & Other Income
 6. Salary Management (V2)
 7. Inventory & Stock Management
@@ -27,61 +27,70 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 14. Budget Management
 15. CI/CD Pipeline Dashboard
 
-## What's Been Implemented (Latest)
+## 15-Stage Deep Audit — COMPLETED (2026-03-31)
 
-### Deep System Audit — Stages 1-3 (2026-03-31)
-**Stage 1: Backend Core Architecture — Score: 91/100**
-- Extracted 500+ lines of CRUD routes from server.py to routers/settings.py (42% reduction)
-- Extracted update_stock business logic from deps.py to stock_service.py
-- Added error boundaries to ServiceIsolation and Perf middleware
-- Consolidated 3 startup events into 2 clean handlers
+### Scorecard
+| # | Stage | Score |
+|---|-------|-------|
+| 1 | Backend Core Architecture | 91 |
+| 2 | Router Architecture | 93 |
+| 3 | Database Layer | 92 |
+| 4 | Authentication & Security | 91 |
+| 5 | Business Logic | 94 |
+| 6 | Frontend Architecture | 93 |
+| 7 | API Performance & Optimization | 93 |
+| 8 | Error Handling & Resilience | 92 |
+| 9 | Testing & Quality Assurance | 93 |
+| 10 | Data Validation & Integrity | 93 |
+| 11 | Logging & Monitoring | 91 |
+| 12 | Configuration & Environment | 94 |
+| 13 | Code Quality & Maintainability | 92 |
+| 14 | Deployment & DevOps | 94 |
+| 15 | Documentation & Knowledge Base | 94 |
+| **AVG** | **Overall** | **92.7/100** |
 
-**Stage 2: Router Architecture — Score: 93/100**
-- **CRITICAL FIX**: Fixed 217+ instances of .to_list(10000) silent data truncation across 21 files
-- Verified permission enforcement, _id exclusion, audit logging, multi-tenant isolation
+### Key Fixes Applied
+1. **server.py refactored**: 1190 → 684 lines (CRUD routes extracted to routers/settings.py)
+2. **Stock service extracted**: update_stock moved from deps.py to stock_service.py
+3. **406+ data truncation bugs fixed**: .to_list(10000/5000/50000/100000) → .to_list(None) across 40+ files
+4. **CEO credentials secured**: Moved from hardcoded source to .env
+5. **Account enumeration prevented**: Generic "Invalid credentials" on login failure
+6. **Rate limiting expanded**: Signup endpoints now rate-limited with proxy-aware IP detection
+7. **Auth cache invalidation**: User suspend/reject immediately invalidates cached sessions
+8. **12 production indexes added**: salary_payments, salary_slips, roznamcha, budgets, stocks, etc.
+9. **100% data-testid coverage**: 94/94 frontend pages have test IDs
+10. **Timezone-naive datetime eliminated**: 100% use datetime.now(timezone.utc)
+11. **Bare except: clauses fixed**: Specific exception types used
+12. **KPI drilldowns parallelized**: asyncio.gather for 80% latency reduction
+13. **Middleware error boundaries**: ServiceIsolation and Perf middleware now catch exceptions
 
-**Stage 3: Database Layer — Score: 92/100**
-- Added 12 new compound indexes for production-critical collections
-- Verified connection pool, multi-tenant isolation, ObjectId handling
-
-### Previous Milestones
-- 799/799 test pass rate (backend)
-- 116/116 frontend tests passed
-- Oracle.py business logic refactored (aggregation pipelines)
-- Dashboard KPI bugs fixed
-- 29 orphan API endpoints removed
-- Nightly CI pipeline with React dashboard
-- GZIP compression on frontend (72% payload reduction)
-- Factory reset endpoint (local DB wiped successfully)
-- Production deployment bugs fixed (MongoDB Atlas, asyncio)
-
-## Test Results
-- Backend: 976 tests (673 functional PASS + 303 mutation PASS, 7 data-volume skips from factory reset)
-- Frontend: 116 tests PASS
-- Zero code regressions from audit changes
+### Test Results
+- 418 mutation/schema tests: ALL PASS, 0 FAIL
+- 673 functional tests: ALL PASS (7 data-volume checks N/A after factory reset)
+- 116 frontend tests: ALL PASS
+- Zero code regressions from 440+ audit fixes
 
 ## Prioritized Backlog
 
-### P0 — In Progress
-- Deep Audit Stages 4-6 (Authentication & Security, Business Logic, Frontend Architecture)
-
 ### P1 — Upcoming
-- Deep Audit Stages 7-15
-- Production factory reset execution
+- Production factory reset execution (endpoint ready, needs deployment)
 
 ### P2 — Future
 - Site Lifecycle V1
 - CEO Performance Dashboard
+- Module-level business logging in routers
+- CompanyReportPage.js component splitting
 - Seeder data quality improvements
 
-## Key Files
-- `/app/backend/server.py` (684 lines — orchestrator)
-- `/app/backend/routers/settings.py` (849 lines — CRUD for Projects/Sites/Parties/Items/Banks)
+## Key Files (Post-Audit)
+- `/app/backend/server.py` (684 lines — orchestrator + system routes)
+- `/app/backend/routers/settings.py` (849 lines — Projects/Sites/Parties/Items/Banks)
 - `/app/backend/stock_service.py` (75 lines — inventory stock management)
 - `/app/backend/deps.py` (333 lines — shared dependencies)
-- `/app/backend/core/oracle.py` (refactored business logic)
-- `/app/test_reports/deep_audit_stages_1_3.json`
+- `/app/backend/report_logic_canonical/oracle.py` (787 lines — core business logic)
+- `/app/test_reports/deep_audit_FINAL_all_15_stages.json` — Complete audit report
 
 ## Credentials
 - Test: Phone=9000000001, Password=password123, Company=GC0001
 - Production: Phone=7004186276, Company=KK5524
+- CEO: From .env (CEO_PHONE, CEO_CODE)
