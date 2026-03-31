@@ -996,6 +996,10 @@ app.include_router(kpi_drilldown_router)
 from routers.ci import router as ci_router
 app.include_router(ci_router)
 
+# ── Admin Router (Factory Reset) ──
+from routers.admin import router as admin_router
+app.include_router(admin_router)
+
 
 # ── Client error reporting (ErrorBoundary captures) ──
 @app.post("/api/client-errors")
