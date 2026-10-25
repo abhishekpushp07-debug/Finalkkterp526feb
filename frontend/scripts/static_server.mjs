@@ -13,7 +13,10 @@ function getArg(name, fallback) {
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
 
-const PORT = Number(getArg("--port", process.env.PORT || "3000"));
+const PORT = Number(getArg("--port", process.env.PORT));
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error("An explicit valid PORT or --port is required");
+}
 const ROOT = path.resolve(getArg("--dir", "build"));
 const INDEX = path.join(ROOT, "index.html");
 

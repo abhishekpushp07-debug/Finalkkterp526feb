@@ -140,6 +140,16 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 4. **P1:** bank-write cache fence monitoring/recovery for abandoned pending markers, tenant-specific invalidation optimization, and bank-changing/multi-tenant load profiles remain unverified. Keep fail-safe live reads; never blindly reset active pending markers.
 5. **P2:** Site Lifecycle V1 / CEO Performance Dashboard remain backlog. Production actions require explicit instruction; this campaign is preview-only.
 
+### Requested deployment-readiness health check — 2026-10-25
+- User explicitly requested the deployment agent and readiness health check, NOT deployment. Final readiness scanner result **PASS**, findings empty. No publish, production change or data reset performed. This is technical startup/config readiness, not completion of the remaining ERP/capacity work above.
+- Reproduced real frontend failure: public `/` returned502, backend health200, supervised frontend FATAL because ignored `frontend/build` was absent and old env-inject tried writing a nonexistent build directory. Fixed repo-level startup bootstrap (`frontend/scripts/prepare-runtime.mjs`, `env-inject.sh`) to generate missing/incomplete production assets, validate public runtime URL, support environment-only config without `.env`, and avoid unnecessary rebuilds. Production-static/gzip serving and readonly supervisor configuration preserved. Static server now requires an explicit valid configured port.
+- Cleaned duplicate `.gitignore` entries WITHOUT exposing secrets. Actual `.env` files remain ignored; runtime environment supplies deployed values, local frontend `.env` remains an optional preview fallback. No credentials created/changed.
+- Testing iteration101 independently verified frontend/root/assets/SPA/login and11 startup contracts but correctly found `/api/readyz` stuck503. Root cause: readiness depended on an unwritten `/tmp/erp_api_ready` file.
+- Added `backend/readiness.py`: process-local startup state, bounded live Mongo ping, startup/index failure propagation, shutdown reset, no stale cross-worker file trust. Readiness and metrics share the check; HTTP503 remains on actual unavailable dependencies, not falsely bypassed.
+- **Testing agent iteration102:21/21 passed**, including strict public readyz200/ready:true, root/health/livez200, real login/read-only dashboard, runtime config/assets, plus controlled startup/DB-failure/timeout/recovery/shutdown regressions. Reports: `/app/test_reports/iteration_102.json`, `/app/test_reports/pytest/iteration102_deployment_readiness.xml`. Unit fault/build cases use MOCKED dependencies; real application integrations were not mocked.
+- Final deployment readiness agent rerun after fixes: **PASS / no reported blockers**. Do not interpret scanner's broad assurances as a security audit, a running production deployment, or2,000-user certification.
+- Remaining feature limitations unchanged: attachment storage503/config/E2E blocked, high-load gateway restriction, remaining date-scoped/actor proofs. Optional maintenance: move deprecated FastAPI startup hooks to lifespan and split remaining large server module. Suggested enhancement: run this startup/readiness smoke suite automatically as a release gate.
+
 ### P1 — Upcoming
 - Production factory reset execution (endpoint ready, needs deployment)
 

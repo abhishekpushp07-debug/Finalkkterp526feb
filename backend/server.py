@@ -27,6 +27,8 @@ from deps import (
 
 # Create the main app
 app = FastAPI(title="Site Pe API")
+from readiness import StartupReadiness
+app.state.readiness = StartupReadiness()
 
 # ── TASK 4: ERP-Only Endpoint Enforcement ────────────────────────────────
 # Paths that MUST NEVER be served by app-api
@@ -130,16 +132,11 @@ app.add_middleware(BankWriteFenceMiddleware)
 api_router = APIRouter(prefix="/api")
 
 # ── STEP 9: Readiness gate ──────────────────────────────────────────────
-READINESS_FILE = "/tmp/erp_api_ready"
-
 @api_router.get("/readyz")
 async def readiness_check():
-    """Readiness probe: returns 200 only after warmup completes."""
-    import os as _os
-    if _os.path.exists(READINESS_FILE):
-        return {"ready": True}
-    from fastapi.responses import JSONResponse
-    return JSONResponse(status_code=503, content={"ready": False, "reason": "warming_up"})
+    """Ready only after this worker initialized and the database responds."""
+    state = await app.state.readiness.check(db)
+    return JSONResponse(state, status_code=200 if state["ready"] else 503)
 
 @api_router.get("/livez")
 async def liveness_check():
@@ -193,7 +190,7 @@ async def metrics_dump():
             "hot_cache_v1", "pool_guard_v1", "release_gates_v1",
             "observability_v1", "warmup_v1", "readiness_v1"
         ] if k in flags},
-        "readiness": _os.path.exists(READINESS_FILE),
+        "readiness": (await app.state.readiness.check(db))["ready"],
         "pid": _os.getpid(),
         "uptime_s": int(time.time() - _BOOT_TS),
     }
@@ -537,6 +534,7 @@ async def server_warm():
     """Pre-warm the DB connection pool and compile common query patterns.
     Read-only, no side effects. Runs once on process start."""
     import time as _t
+    app.state.readiness.starting()
     # STEP 9E: Deploy marker
     perf_logger.info(f"DEPLOY|{SERVICE_ROLE}|{_t.strftime('%Y-%m-%dT%H:%M:%S')}|startup")
     t0 = _t.perf_counter()
@@ -551,10 +549,13 @@ async def server_warm():
             await db[coll].find({"company_id": "__warm__"}, {"_id": 0}).limit(1).to_list(1)
         # 4) FIX H001-H008: Ensure indexes on master collections (additive, idempotent)
         await _ensure_master_indexes()
+        app.state.readiness.complete()
         ms = (_t.perf_counter() - t0) * 1000
         perf_logger.info(f"WARM|server_warm|{ms:.0f}ms|pool+plans+indexes precompiled")
     except Exception as e:
+        app.state.readiness.failed()
         perf_logger.warning(f"WARM|server_warm|FAIL|{e}")
+        raise
 
 
 async def _ensure_master_indexes():
@@ -667,6 +668,7 @@ async def _ensure_master_indexes():
         await ensure_stock_index(db)
         for collection, cursor_indexes in transaction_index_specs().items():
             idx_specs.setdefault(collection, []).extend(cursor_indexes)
+        failed_indexes = []
         for coll_name, indexes in idx_specs.items():
             existing = await db[coll_name].index_information()
             for idx in indexes:
@@ -680,13 +682,18 @@ async def _ensure_master_indexes():
                 try:
                     await db[coll_name].create_indexes([idx])
                 except Exception as exc:
+                    failed_indexes.append(f"{coll_name}.{desired.get('name')}")
                     perf_logger.warning(f"INDEXES|{coll_name}|{desired.get('name')}|FAIL|{exc}")
+        if failed_indexes:
+            raise RuntimeError(f"Required indexes unavailable: {', '.join(failed_indexes)}")
         perf_logger.info("INDEXES|master_collections|created/verified")
     except Exception as e:
         perf_logger.warning(f"INDEXES|master_collections|FAIL|{e}")
+        raise
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
+    app.state.readiness.stopping()
     client.close()
     # Shutdown the CI scheduler
     try:
