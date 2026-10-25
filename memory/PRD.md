@@ -166,6 +166,12 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - Deployment dispatched once via deployer on2026-10-25; response queued/running, job/client-ref`0386b5e4-8ca9-41c2-9d34-4be9c1d3b26e`. Do NOT re-dispatch or poll/spin; await platform completion notification. No live-fix claim yet. After completion, testing_agent must verify actual Sitepe.app flows before finishing (user explicitly requires agent verification).
 - Live test plan: `/app/memory/LIVE_AUTH_VERIFICATION.md`. Preserve new LIVE credentials separately from preview in`test_credentials.md` and provide only genuinely verified live credentials. JO2026/LO2600 remain preview-only; code publishing does NOT create those accounts.
 
+### Re-requested deployment health check — 2026-10-25
+- User again explicitly requested deployment-agent readiness health check. Ran readiness scanner ONLY; result **PASS**, no remaining startup/config blockers reported. No new deployment dispatched and no app/credential changes applied in this check.
+- Scanner wording mentioned “auto-fixed” supervisor configuration, but its own resolution said no change needed. Independently read readonly supervisor file: existing static/bootstrap command is UNCHANGED and correct. Do not report a new configuration fix or substitute development-server startup.
+- Verified auth fixes remain supported by testing_agent iterations104/105. Previously authorized publication was queued; completion has not been confirmed in current conversation. Actual post-publication Sitepe.app signup/login tests remain REQUIRED before a live-fix claim. Static readiness PASS cannot establish production rollout or live account existence.
+- Remaining limitations unchanged: storage configuration/E2E blocked, JO/LO data preview-only,2,000-user certification and broader ERP journey checks incomplete. Optional improvement: make the existing readiness smoke suite a release gate.
+
 ### P1 — Upcoming
 - Production factory reset execution (endpoint ready, needs deployment)
 
