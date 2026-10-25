@@ -1,0 +1,22 @@
+{
+  "prepared_before_writes_utc": "2026-10-24T22:29:56.695183+00:00",
+  "phase": "A01-A15",
+  "expected": {
+    "bank_opening": 500000.0,
+    "phase_a": {
+      "suresh_due": 18380.0,
+      "farida_due": 76000.0,
+      "bank_closing": 440000.0,
+      "cement_qty": {
+        "A": 50.0,
+        "B": 15.0,
+        "total": 65.0
+      },
+      "cement_value": 26000.0,
+      "steel_qty": 1450.0,
+      "steel_value": 106000.0,
+      "sand_qty": 200.0,
+      "sand_value": 20000.0
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "summary": "Completed focused backend-only regression for atomic stock edits, 20-request bill burst, conflicting loan principal payments, and optional stage-identity probe on external REACT_APP_BACKEND_URL. Executed both setup+verify and verify-only runs with reusable pytest suite.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/connected_journeys/test_iteration95_atomic_regression.py",
+    "/app/test_reports/pytest/iteration95_atomic_regression.xml",
+    "/app/test_reports/pytest/iteration95_atomic_regression_verify_only.xml",
+    "/app/test_reports/atomic_regression/iteration95_manifest.json",
+    "/app/test_reports/atomic_regression/iteration95_expected_actual.json",
+    "/app/test_reports/atomic_regression/iteration95_burstmanifest.json"
+  ],
+  "action_items": [
+    "Main agent can rerun setup once when needed: ATOMIC95_ALLOW_SETUP=1 pytest -v /app/backend/tests/connected_journeys/test_iteration95_atomic_regression.py --tb=short --junitxml=/app/test_reports/pytest/iteration95_atomic_regression.xml",
+    "Main agent default regression rerun (no new posts): pytest -v /app/backend/tests/connected_journeys/test_iteration95_atomic_regression.py --tb=short --junitxml=/app/test_reports/pytest/iteration95_atomic_regression_verify_only.xml",
+    "Do not interpret 20-request burst as capacity certification; it is functional concurrency regression only."
+  ],
+  "critical_code_review_comments": [
+    "Atomic stock update pipeline and net-delta receipt edit behavior held under targeted regression scenarios.",
+    "Loan payment conflict guard correctly rejected second concurrent principal payment (200 + 400 observed) with principal repaid bounded to 75000 <= 100000.",
+    "Receipt-reconcile endpoint correctly returned 409 after downstream consumption exists, matching guarded contract for non-receipt-only histories."
+  ],
+  "updated_files": [
+    "/app/backend/tests/connected_journeys/test_iteration95_atomic_regression.py",
+    "/app/test_reports/iteration_95.json"
+  ],
+  "success_rate": {
+    "backend": "100% (5/5 passed in verify-only run; 5/5 passed in setup+verify run after test harness fix)",
+    "frontend": "not run (backend-only request)"
+  },
+  "seed_data_creation": "Created deterministic XX0000 records via API with ATOMIC-REG-2026 prefix: unit (ATU), supplier party, stock item, burst item, 2 stock-case bills, one consumption transaction, 20 burst bills, and loan ATOMIC-REG-2026-LOAN1 with one accepted + one rejected concurrent payment attempt. No direct DB mutation used.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/test_reports/atomic_regression/iteration95_manifest.json IDs for verify-only reruns. Burst remarks are fixed ATOMIC-REG-2026-BURST-01..20; suite is idempotent and avoids duplicate posting in default mode. Case2 expected value uses independent formula: round(110000 - 4000 - 100*(106000/1450), 2) + 800 = 99489.66. APIs NOT MOCKED.",
+  "rca of the issue": "Initial harness issue: item creation failed (400 Invalid unit 'nos') because XX0000 had no active units; fixed by creating/fetching valid unit through /api/masters/units in setup mode. No product defects reproduced in targeted regression after this harness correction."
+}

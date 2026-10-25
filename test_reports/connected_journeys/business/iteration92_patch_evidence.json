@@ -1,0 +1,144 @@
+{
+  "evidence": [
+    {
+      "scenario": "bill_edit_wrong_positive_grand_total",
+      "expected": {
+        "status": 400,
+        "should_reject": true
+      },
+      "actual": {
+        "status": 400,
+        "body": "{\"detail\":\"Grand total mismatch: expected 48380.00\"}"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "bill_create_taxed_wrong_grand_total",
+      "expected": {
+        "status": 400
+      },
+      "actual": {
+        "status": 400,
+        "body": "{\"detail\":\"Grand total mismatch: expected 1456.71\"}"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "bill_full_discount_grand_zero",
+      "expected": {
+        "grand_total": "0.00"
+      },
+      "actual": {
+        "grand_total": "0.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "challan_reject_negative_values",
+      "expected": {
+        "status_in": [
+          400,
+          422
+        ]
+      },
+      "actual": {
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"value_error\",\"loc\":[\"body\",\"line_items\",0],\"msg\":\"Value error, quantity must be a finite, non-negative number\",\"input\":{\"item_id\":\"b739a98d-4ccb-48f5-acc9-cb5249fdbdc6\",\"item_name\":\"OPC Cement 50kg\",\""
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "stock_sync_direct_bill_edit",
+      "expected": {
+        "expected_stock_delta": "40.000",
+        "expected_txn_qty": "100.000",
+        "expected_checked_status": "unchecked",
+        "expected_reapply_delta": "0.000"
+      },
+      "actual": {
+        "actual_stock_delta": "40.000",
+        "actual_txn_qty": "100.000",
+        "actual_checked_status": "unchecked",
+        "actual_reapply_delta": "0.000",
+        "bill_checked_status": "unchecked"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "inventory_ledger_by_actual_item_id",
+      "expected": {
+        "wrong_item_entries": 0
+      },
+      "actual": {
+        "wrong_item_entries": 0,
+        "total_entries": 5
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "suresh_anchor_reconciliation_contamination",
+      "expected": {
+        "original_story_due": "18380.00",
+        "probe_payments_sum": "300.00",
+        "stock_probe_bill": "3000.00",
+        "actual_ledger_due": "21080.00"
+      },
+      "actual": {
+        "original_story_due": "18380.00",
+        "probe_count": 3,
+        "probe_sum": "300.00",
+        "actual_ledger_due": "21080.00",
+        "probe_ids": [
+          "700f10bc-11db-4e5a-8bd3-234eec332bd6",
+          "5d83fc5f-e39f-407f-815a-9a5da1ebcf5c",
+          "59b873d0-637c-4446-95a0-35bccebcb6b3"
+        ],
+        "probe_bill_ids": [
+          "d6e14754-cc38-4479-84f7-bc0309a9a50e",
+          "0699c4c9-088e-4e8b-bb79-e2bd81b1fa86"
+        ]
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "uploads_credentials_and_input_guards",
+      "expected": {
+        "unsupported": 400,
+        "empty": 400,
+        "oversize": 413,
+        "valid_missing_credentials": 503
+      },
+      "actual": {
+        "unsupported": 400,
+        "empty": 400,
+        "oversize": 413,
+        "valid_missing_credentials": 503,
+        "valid_body": "{\"detail\":\"Document storage credentials are not configured\"}"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "upload_503_no_local_disk_write",
+      "expected": {
+        "local_file_count_unchanged": true
+      },
+      "actual": {
+        "before_count": 60,
+        "after_count": 60
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "files_unauth_and_cross_company_deny",
+      "expected": {
+        "unauth": "401/403",
+        "cross_company": 404
+      },
+      "actual": {
+        "unauth": 401,
+        "cross_company": 404
+      },
+      "status": "PASS"
+    }
+  ]
+}

@@ -366,7 +366,7 @@ async def main():
                     d = await r.json(content_type=None)
                     items = d.get(key, [])
                     return items[0].get("id", "") if items else ""
-            except: return ""
+            except Exception: return ""
 
         ids = {
             "site_id":         await get_first_id("/api/sites", "sites"),

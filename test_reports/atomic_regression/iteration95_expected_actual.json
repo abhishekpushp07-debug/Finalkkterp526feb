@@ -1,0 +1,124 @@
+{
+  "tag": "ATOMIC-REG-2026",
+  "allow_setup": false,
+  "counts": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "evidence": [
+    {
+      "scenario": "case1_direct_material_bill_atomic_edit_idempotent",
+      "expected": {
+        "bill2_qty": "450.00",
+        "bill2_amount": "36000.00",
+        "txn_qty": "450.00",
+        "txn_amount": "36000.00",
+        "reconcile_status_allowed": [
+          200,
+          409
+        ],
+        "stock_expected_options": [
+          {
+            "stock_qty": "1450.0000",
+            "stock_value": "106000.00",
+            "state": "pre-consumption"
+          },
+          {
+            "stock_qty": "1350.0000",
+            "stock_value": "98689.66",
+            "state": "post-consumption"
+          }
+        ]
+      },
+      "actual": {
+        "stock_qty": "1350.0000",
+        "stock_value": "98689.66",
+        "bill2_qty": "450.00",
+        "bill2_amount": "36000.00",
+        "txn_qty": "450.00",
+        "txn_amount": "36000.00",
+        "reconcile_status": 409,
+        "reconcile_body": {
+          "detail": "Automatic receipt-only repair is unavailable when issues/transfers/adjustments exist"
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "case2_consumption_then_receipt_edit_net_delta_only",
+      "expected": {
+        "qty": "1360.0000",
+        "value": "99489.66",
+        "bill2_qty": "460.00",
+        "bill2_amount": "36800.00",
+        "txn_qty": "460.00",
+        "txn_amount": "36800.00",
+        "unrelated_item_entries": 0,
+        "expected_before_from_source": "98689.66"
+      },
+      "actual": {
+        "qty": "1360.0000",
+        "value": "99489.66",
+        "bill2_qty": "460.00",
+        "bill2_amount": "36800.00",
+        "txn_qty": "460.00",
+        "txn_amount": "36800.00",
+        "unrelated_item_entries": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "case3_concurrent_20_bill_burst_atomic_counter_and_stock",
+      "expected": {
+        "total_bills": 20,
+        "distinct_bill_ids": 20,
+        "distinct_bill_numbers": 20,
+        "stock_qty": "200.0000",
+        "stock_value": "2000.00",
+        "receipt_rows": 20,
+        "receipt_coverage_equals_bills": true,
+        "test_label": "API functional burst (20 concurrent POST /api/bills)"
+      },
+      "actual": {
+        "total_bills": 20,
+        "distinct_bill_ids": 20,
+        "distinct_bill_numbers": 20,
+        "stock_qty": "200.0000",
+        "stock_value": "2000.00",
+        "receipt_rows": 20,
+        "receipt_coverage_equals_bills": true,
+        "test_label": "API functional burst (20 concurrent POST /api/bills)"
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "case4_simultaneous_loan_principal_payment_conflict",
+      "expected": {
+        "one_success_one_rejected_400_or_409": true,
+        "total_principal_repaid_lte": "100000.00"
+      },
+      "actual": {
+        "status_pair": [
+          200,
+          400
+        ],
+        "total_principal_repaid": "75000.00",
+        "payments_found": 1
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "case5_optional_stage_identity_probe",
+      "expected": {
+        "distinct_stage_ids": 1,
+        "non_empty": true
+      },
+      "actual": {
+        "distinct_stage_ids": 1,
+        "non_empty": true
+      },
+      "status": "PASS"
+    }
+  ]
+}

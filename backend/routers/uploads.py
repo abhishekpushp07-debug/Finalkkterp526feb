@@ -1,79 +1,109 @@
-"""File Upload router: Upload, Attachments, File Serve"""
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
-from pathlib import Path
+"""Private tenant-scoped documents: durable storage with MongoDB metadata."""
 from datetime import datetime, timezone
-import uuid, shutil
+from pathlib import Path
+import mimetypes
+import re
+import uuid
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
 
 from deps import db, get_current_user, UPLOAD_DIR
+from object_storage import get_object, put_object
+from transaction_queries import assert_site_access
 
 router = APIRouter(prefix="/api", tags=["Uploads"])
+MODULES = {"challans": "challan", "bills": "bill", "payments": "payment", "expenses": "expense"}
+EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt"}
+MAX_BYTES = 10 * 1024 * 1024
+
+
+async def entity_access(module, entity_id, user, *, write=False):
+    if module not in MODULES:
+        raise HTTPException(400, "Invalid attachment module")
+    prefix = MODULES[module]
+    permissions = user.get("permissions", [])
+    required = [f"{prefix}_create", f"{prefix}_edit"] if write else [f"{prefix}_view"]
+    if not (user.get("is_owner") or user.get("is_admin") or any(p in permissions for p in required)):
+        raise HTTPException(403, "Attachment access is not permitted")
+    entity = await db[module].find_one({"id": entity_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not entity:
+        raise HTTPException(404, "Entity not found")
+    assert_site_access(user, entity["site_id"])
+    return entity
+
+
+async def save_file(file, user, *, module=None, entity_id=None):
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in EXTENSIONS:
+        raise HTTPException(400, "Unsupported document type")
+    data = await file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, "Maximum attachment size is 10 MB")
+    if not data:
+        raise HTTPException(400, "Empty documents are not allowed")
+    filename = f"{uuid.uuid4()}{ext}"
+    content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    stored = await put_object(f"sitepe/uploads/{user['company_id']}/{filename}", data, content_type)
+    attachment = {"filename": filename, "original_name": Path(file.filename).name,
+                  "path": f"/uploads/{user['company_id']}/{filename}", "size": len(data),
+                  "uploaded_by": user["id"], "uploaded_at": datetime.now(timezone.utc).isoformat()}
+    # Insert a separate dictionary: Motor adds _id, which must not leak in responses.
+    await db.uploaded_files.insert_one({**attachment, "id": str(uuid.uuid4()), "company_id": user["company_id"],
+                                       "storage_path": stored["path"], "content_type": content_type,
+                                       "module": module, "entity_id": entity_id, "is_deleted": False})
+    return attachment
+
 
 @router.post("/upload")
 async def upload_file(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    company_folder = UPLOAD_DIR / user["company_id"]
-    company_folder.mkdir(exist_ok=True)
-    ext = Path(file.filename).suffix
-    filename = f"{uuid.uuid4()}{ext}"
-    file_path = company_folder / filename
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-    return {"filename": filename, "original_name": file.filename, "path": f"/uploads/{user['company_id']}/{filename}", "size": file_path.stat().st_size}
+    return await save_file(file, user)
+
 
 @router.post("/{module}/{entity_id}/attachments")
 async def add_attachment(module: str, entity_id: str, file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses}
-    collection = module_map.get(module)
-    if collection is None: raise HTTPException(status_code=400, detail="Invalid module for attachments")
-    entity = await collection.find_one({"id": entity_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not entity: raise HTTPException(status_code=404, detail="Entity not found")
-    company_folder = UPLOAD_DIR / user["company_id"]
-    company_folder.mkdir(exist_ok=True)
-    ext = Path(file.filename).suffix
-    filename = f"{uuid.uuid4()}{ext}"
-    file_path = company_folder / filename
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-    attachment = {"filename": filename, "original_name": file.filename, "path": f"/uploads/{user['company_id']}/{filename}", "size": file_path.stat().st_size, "uploaded_by": user["id"], "uploaded_at": datetime.now(timezone.utc).isoformat()}
-    await collection.update_one({"id": entity_id}, {"$push": {"attachments": attachment}})
+    await entity_access(module, entity_id, user, write=True)
+    attachment = await save_file(file, user, module=module, entity_id=entity_id)
+    await db[module].update_one({"id": entity_id, "company_id": user["company_id"]}, {"$push": {"attachments": attachment}})
     return {"message": "Attachment added", "attachment": attachment}
+
 
 @router.delete("/{module}/{entity_id}/attachments/{filename}")
 async def remove_attachment(module: str, entity_id: str, filename: str, user: dict = Depends(get_current_user)):
-    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses}
-    collection = module_map.get(module)
-    if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
-    await collection.update_one({"id": entity_id, "company_id": user["company_id"]}, {"$pull": {"attachments": {"filename": filename}}})
-    file_path = UPLOAD_DIR / user["company_id"] / filename
-    if file_path.exists(): file_path.unlink()
+    await entity_access(module, entity_id, user, write=True)
+    await db[module].update_one({"id": entity_id, "company_id": user["company_id"]}, {"$pull": {"attachments": {"filename": filename}}})
+    # Managed storage has no physical delete API; deny future reads via metadata.
+    await db.uploaded_files.update_one({"company_id": user["company_id"], "filename": filename,
+                                       "module": module, "entity_id": entity_id}, {"$set": {"is_deleted": True}})
     return {"message": "Attachment removed"}
 
+
 @router.get("/files/{company_id}/{filename}")
-async def serve_file(company_id: str, filename: str):
-    """Serve uploaded file. FF_FILES_AUTH_HARDEN adds proper Content-Type + Content-Disposition headers."""
-    from starlette.responses import FileResponse, JSONResponse
-    from feature_flags import flag_enabled
-
-    file_path = UPLOAD_DIR / company_id / filename
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="File not found")
-
-    if flag_enabled("FF_FILES_AUTH_HARDEN"):
-        # Determine Content-Type from extension
-        ext = file_path.suffix.lower()
-        mime_map = {
-            ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
-            ".gif": "image/gif",  ".webp": "image/webp",
-            ".pdf": "application/pdf",
-            ".doc": "application/msword",
-            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            ".xls": "application/vnd.ms-excel",
-            ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        }
-        content_type = mime_map.get(ext, "application/octet-stream")
-        is_image = ext in {".jpg", ".jpeg", ".png", ".gif", ".webp"}
-        disposition = "inline" if is_image else f'attachment; filename="{filename}"'
-        return FileResponse(file_path, media_type=content_type,
-                            headers={"Content-Disposition": disposition})
-
-    # Default: unchanged behavior (no auth required, no explicit headers)
-    return FileResponse(file_path)
+async def serve_file(company_id: str, filename: str, user: dict = Depends(get_current_user)):
+    if company_id != user["company_id"]:
+        raise HTTPException(404, "File not found")
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+", filename):
+        raise HTTPException(400, "Invalid filename")
+    record = await db.uploaded_files.find_one({"company_id": company_id, "filename": filename}, {"_id": 0})
+    if record:
+        if record.get("is_deleted"):
+            raise HTTPException(404, "File not found")
+        if record.get("entity_id"):
+            entity = await entity_access(record["module"], record["entity_id"], user)
+            if not any(isinstance(a, dict) and a.get("filename") == filename for a in entity.get("attachments", [])):
+                raise HTTPException(404, "Attachment removed")
+        elif record.get("uploaded_by") != user["id"] and not (user.get("is_owner") or user.get("is_admin")):
+            raise HTTPException(403, "File access is not permitted")
+        data = await get_object(record["storage_path"])
+        return Response(data, media_type=record["content_type"], headers={
+            "Content-Disposition": f'attachment; filename="{filename}"', "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store"})
+    # Read-only compatibility for legacy documents; never save new uploads here.
+    for module in MODULES:
+        entity = await db[module].find_one({"company_id": company_id, "attachments.filename": filename}, {"_id": 0, "id": 1})
+        if entity:
+            await entity_access(module, entity["id"], user)
+            path = UPLOAD_DIR / company_id / filename
+            if path.is_file():
+                return FileResponse(path, filename=filename, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"})
+    raise HTTPException(404, "File not found")

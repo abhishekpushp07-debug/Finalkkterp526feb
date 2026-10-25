@@ -1,0 +1,13 @@
+{
+  "started_at": "2026-10-24T23:50:44.720239+00:00",
+  "company_id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+  "budget_sec": 250,
+  "elapsed_sec": 250.1,
+  "counts": {
+    "bills": 877,
+    "payments": 492,
+    "govt_receipts": 292,
+    "expenses": 292,
+    "stock_transactions_company_total": 878
+  }
+}

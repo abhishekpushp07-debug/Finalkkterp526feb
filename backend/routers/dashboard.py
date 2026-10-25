@@ -1,13 +1,16 @@
 """Dashboard router: Stats, Recent Activity, Analytics - with optional filters"""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from typing import Optional
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
+import asyncio
+from datetime import date as Date
 
 from deps import db, get_current_user, require_not_ceo
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled
 from materialization import get_summary_range, rebuild_range
+from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api", tags=["Dashboard"])
 
@@ -36,17 +39,19 @@ async def get_dashboard_stats(
     cid = user["company_id"]
     fd = from_date or _date_1y_ago()
     td = to_date or _date_today()
-    sites = _parse_multi(site_ids)
+    try:
+        if Date.fromisoformat(fd) > Date.fromisoformat(td):
+            raise ValueError("reversed range")
+    except ValueError:
+        raise HTTPException(400, "Invalid dashboard date range")
+    sites = site_scope(user, site_ids or None).get("site_id", {}).get("$in", [])
 
     # ── FF_DASHBOARD_MATERIALIZED: use daily_summary (Safety Lock A) ──────
     if flag_enabled("FF_DASHBOARD_MATERIALIZED"):
         ck_m = cache_key("dash:stats:mat", cid, sites=sites, fd=fd, td=td)
-        cached_m = await report_cache.get(ck_m)
-        if cached_m:
-            return cached_m
-
-        totals, days_found = await get_summary_range(cid, fd, td, sites)
-        result_mat = {
+        async def compute_materialized():
+            totals, days_found = await get_summary_range(cid, fd, td, sites)
+            result_mat = {
             "challans": {"total": totals["challans"]["count"], "unchecked": totals["challans"]["unchecked"], "total_amount": totals["challans"]["total"]},
             "bills":    {"total": totals["bills"]["count"],    "unchecked": totals["bills"]["unchecked"],    "total_amount": totals["bills"]["total"]},
             "payments": {"total": totals["payments"]["count"], "unchecked": totals["payments"]["unchecked"], "total_amount": totals["payments"]["total"]},
@@ -57,26 +62,19 @@ async def get_dashboard_stats(
             "period": {"from": fd, "to": td},
             "_source": "materialized",
             "_summary_days": days_found,
-        }
+            }
 
         # Lock B: dual-run mode — compare materialized vs live (log diff only, don't fail)
         # Keep dual-run for 7 days after enabling flag, then disable by setting to DISABLED
-        if flag_enabled("FF_DASHBOARD_DUAL_RUN_CHECK"):
-            live_result = await _compute_live_stats(cid, fd, td, sites)
-            _check_drift(result_mat, live_result, cid, fd)
-
-        await report_cache.set(ck_m, result_mat, ttl=120)
-        return result_mat
+            if flag_enabled("FF_DASHBOARD_DUAL_RUN_CHECK"):
+                live_result = await _compute_live_stats(cid, fd, td, sites)
+                _check_drift(result_mat, live_result, cid, fd)
+            return result_mat
+        return await report_cache.get_or_compute(ck_m, cid, compute_materialized, ttl=120)
 
     # ── Default: live aggregation path (source of truth) ─────────────────
     ck = cache_key("dash:stats", cid, sites=sites, fd=fd, td=td)
-    cached = await report_cache.get(ck)
-    if cached:
-        return cached
-
-    result = await _compute_live_stats(cid, fd, td, sites)
-    await report_cache.set(ck, result, ttl=60)
-    return result
+    return await report_cache.get_or_compute(ck, cid, lambda: _compute_live_stats(cid, fd, td, sites), ttl=60)
 
 
 async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
@@ -87,39 +85,31 @@ async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
             q["site_id"] = {"$in": sites}
         return q
 
-    ch_q = _q("challan_date")
-    total_challans = await db.challans.count_documents(ch_q)
-    unchecked_challans = await db.challans.count_documents({**ch_q, "checked_status": "unchecked"})
-    ch_amt = await db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "total": {"$sum": "$grand_total"}}}]).to_list(1)
+    async def aggregate(collection, date_field, value):
+        rows = await db[collection].aggregate([{"$match": _q(date_field)}, {"$group": {
+            "_id": None, "count": {"$sum": 1}, "total": {"$sum": value},
+            "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status", ["unchecked", "flagged"]]}, 1, 0]}},
+        }}]).to_list(1)
+        return rows[0] if rows else {"count": 0, "total": 0, "unchecked": 0}
 
-    bl_q = _q("bill_date")
-    total_bills = await db.bills.count_documents(bl_q)
-    unchecked_bills = await db.bills.count_documents({**bl_q, "checked_status": "unchecked"})
-    bl_amt = await db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}]).to_list(1)
-
-    py_q = _q("payment_date")
-    total_payments = await db.payments.count_documents(py_q)
-    unchecked_payments = await db.payments.count_documents({**py_q, "checked_status": "unchecked"})
-    py_amt = await db.payments.aggregate([{"$match": py_q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-
-    ex_q = _q("expense_date")
-    total_expenses = await db.expenses.count_documents(ex_q)
-    unchecked_expenses = await db.expenses.count_documents({**ex_q, "checked_status": "unchecked"})
-    ex_amt = await db.expenses.aggregate([{"$match": ex_q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}}}]).to_list(1)
-
-    rc_q = _q("receipt_date")
-    rc_amt = await db.govt_receipts.aggregate([{"$match": rc_q}, {"$group": {"_id": None, "total": {"$sum": "$net_amount"}}}]).to_list(1)
+    challans, bills, payments, expenses, receipts = await asyncio.gather(
+        aggregate("challans", "challan_date", {"$ifNull": ["$grand_total", "$total_amount"]}),
+        aggregate("bills", "bill_date", {"$ifNull": ["$grand_total", "$total_amount"]}),
+        aggregate("payments", "payment_date", "$amount"),
+        aggregate("expenses", "expense_date", "$amount"),
+        aggregate("govt_receipts", "receipt_date", "$net_amount"),
+    )
 
     pending_users = await db.users.count_documents({"company_id": cid, "status": "pending"})
 
     return {
-        "challans": {"total": total_challans, "unchecked": unchecked_challans, "total_amount": ch_amt[0]["total"] if ch_amt else 0},
-        "bills":    {"total": total_bills,    "unchecked": unchecked_bills,    "total_amount": bl_amt[0]["total"] if bl_amt else 0},
-        "payments": {"total": total_payments, "unchecked": unchecked_payments, "total_amount": py_amt[0]["total"] if py_amt else 0},
-        "expenses": {"total": total_expenses, "unchecked": unchecked_expenses, "total_amount": ex_amt[0]["total"] if ex_amt else 0},
-        "receipts": {"total_amount": rc_amt[0]["total"] if rc_amt else 0},
+        "challans": {"total": challans["count"], "unchecked": challans["unchecked"], "total_amount": challans["total"]},
+        "bills":    {"total": bills["count"], "unchecked": bills["unchecked"], "total_amount": bills["total"]},
+        "payments": {"total": payments["count"], "unchecked": payments["unchecked"], "total_amount": payments["total"]},
+        "expenses": {"total": expenses["count"], "unchecked": expenses["unchecked"], "total_amount": expenses["total"]},
+        "receipts": {"total_amount": receipts["total"]},
         "pending_users": pending_users,
-        "total_unchecked": unchecked_challans + unchecked_bills + unchecked_payments + unchecked_expenses,
+        "total_unchecked": sum(row["unchecked"] for row in (challans, bills, payments, expenses)),
         "period": {"from": fd, "to": td},
     }
 

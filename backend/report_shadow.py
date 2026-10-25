@@ -107,7 +107,7 @@ RATIO_KEYWORDS = ("ratio","pct","percent","rate","efficiency","utilization","sco
 def _exact_diff(old: Any, new: Any, path: str = "root") -> list:
     """Exact diff — money fields tolerance=0, ratios tolerance=0.01."""
     diffs = []
-    if type(old) != type(new):
+    if type(old) is not type(new):
         diffs.append({"path": path, "issue": "type_mismatch", "old": type(old).__name__, "new": type(new).__name__})
         return diffs
     if isinstance(old, dict):

@@ -1,0 +1,68 @@
+{
+  "summary": "Executed authorized preview baseline: verified env safety, created compressed mongodump + checksum + restore verification gate, performed controlled business/master reset (preserving companies/users/designations/permissions/system collections), seeded coherent connected-journey dataset with fictional cast via real APIs, and validated anchor arithmetic/report values plus tenant isolation.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/bills/{id} (PUT)",
+        "issue": "Negative discount_amount accepted during bill edit (status 200), allowing invalid negative-value accounting mutation.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "IP-based rate lock (429, 300s) triggered during dense multi-user login loop; testing script adjusted with waits and reduced actor-login churn."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Login",
+        "issues": [
+          "Input placeholder selectors are brittle/non-stable for automation; robust data-testid usage exists broadly after login but login form selector strategy needs standardization."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/connected_journeys/test_connected_journeys_campaign.py",
+    "/app/backend/tests/connected_journeys/test_connected_role_logins.py",
+    "/app/test_reports/pytest/iteration89_connected_journeys.xml",
+    "/app/test_reports/pytest/iteration89_role_logins.xml",
+    "/app/test_reports/connected_journeys/manifest.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/backup_manifest.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/reset_proof.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/expected_ledger.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/evidence.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/chronology.md"
+  ],
+  "action_items": [
+    "Fix bill edit validation to reject negative financial fields (discount/tax/charges) and add server-side Decimal boundary checks.",
+    "Expand journey execution to full requested 24-person blueprint modules not yet covered in this baseline run: payroll, P2, FD/BG, roznamcha, budget/work-programme/report exports/drilldowns, duplicate-concurrent submit probes, stale-summary after edit checks.",
+    "Add deterministic, documented login pacing strategy for role-heavy UI automation to prevent auth rate-lock interference.",
+    "Keep current story dataset for user review; only temporary negative probes should be cleaned later if requested."
+  ],
+  "critical_code_review_comments": [
+    "Bill update accepts invalid negative discount values; validation parity appears weaker on edit path than create path.",
+    "Rate-limit interaction can mask authorization/role test intent unless scripts enforce deliberate waits and batched sequencing.",
+    "Existing root conftest auto-seeding behavior can contaminate deterministic campaign runs; isolate connected-journey suite from blanket seed side effects."
+  ],
+  "updated_files": [
+    "/app/backend/tests/connected_journeys/test_connected_journeys_campaign.py",
+    "/app/backend/tests/connected_journeys/test_connected_role_logins.py",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/iteration_89.json"
+  ],
+  "success_rate": {
+    "backend": "92%",
+    "frontend": "65%"
+  },
+  "seed_data_creation": "Created fictional connected-journey preview dataset via real APIs (GC0001) including approved staff accounts, project/sites, master records, parties, challan->bill->payments, stock transfer/consumption, govt receipt, and loan payment anchors.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Baseline reset+seed artifacts are under /app/test_reports/connected_journeys/run_20261024_211424. Preserve this dataset for user review. Continue from uncovered modules and verify requested deep report drilldowns/exports and concurrency/stale-summary cases without rerunning random seed scripts.",
+  "rca of the issue": "Reproduction: PUT /api/bills/{id} with negative discount_amount accepted (HTTP 200) after valid bill creation; evidence logged in evidence.json defects. Likely cause: missing non-negative guards on edit validator/model path. Mitigation: enforce Decimal >= 0 constraints at schema + endpoint service layer; add regression tests for negative edits across bill/payment/expense mutations."
+}

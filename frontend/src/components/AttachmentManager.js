@@ -3,8 +3,7 @@ import { attachmentAPI } from '../services/api';
 import { Paperclip, Upload, X, FileText, Image, File, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { toast } from 'sonner';
-
-const BACKEND_URL = '';
+import { downloadPrivateFile } from '../services/privateFiles';
 
 const getFileIcon = (name) => {
   const ext = (name || '').split('.').pop().toLowerCase();
@@ -68,14 +67,13 @@ const AttachmentManager = ({ module, entityId, attachments = [], onUpdate }) => 
         <div className="space-y-2">
           {attachments.map((att, i) => {
             const Icon = getFileIcon(att.original_name || att.filename);
-            const fileUrl = `${BACKEND_URL}/api/files/${att.path?.replace('/uploads/', '')}`;
             return (
               <div key={i} className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors" data-testid={`attachment-${i}`}>
                 <Icon className="w-5 h-5 text-sky-500 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-sky-600 hover:underline truncate block">
+                  <button type="button" onClick={() => downloadPrivateFile(att)} data-testid={`download-attachment-${att.filename}`} className="text-sm font-medium text-sky-600 hover:underline truncate block max-w-full text-left">
                     {att.original_name || att.filename}
-                  </a>
+                  </button>
                   <p className="text-xs text-slate-400">{formatSize(att.size)}</p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => handleRemove(att.filename)} className="text-red-400 hover:text-red-600" data-testid={`remove-attachment-${i}`}>

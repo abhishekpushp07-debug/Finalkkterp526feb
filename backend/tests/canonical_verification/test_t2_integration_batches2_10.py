@@ -63,7 +63,7 @@ async def api(session, method, url, headers, body=None):
         if body: kw["json"] = body
         async with fn(url, **kw) as r:
             try: d = await r.json(content_type=None)
-            except: d = {}
+            except Exception: d = {}
             return r.status, d
     except Exception as e:
         return 0, {"error": str(e)}

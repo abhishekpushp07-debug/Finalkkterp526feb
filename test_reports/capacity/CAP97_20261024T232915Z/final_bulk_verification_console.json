@@ -1,0 +1,128 @@
+{
+  "run_id": "CAP97_20261024T232915Z",
+  "started_at": "2026-10-25T00:35:59.719317+00:00",
+  "actions": {
+    "prepare": false,
+    "resume": false,
+    "verify": true
+  },
+  "verify": {
+    "verification": {
+      "run_id": "CAP97_20261024T232915Z",
+      "verified_at": "2026-10-25T00:36:03.526868+00:00",
+      "company": {
+        "id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+        "code": "LO2600",
+        "name": "Load Capacity Laboratory (SYNTHETIC TEMPORARY)"
+      },
+      "selected_bank_id": "071e6004-dc34-4206-abcc-66d638090819",
+      "counts": {
+        "bills": 600000,
+        "stock_transactions": 600000,
+        "payments": 400000,
+        "govt_receipts": 200000,
+        "expenses": 200000,
+        "total_core": 2000000
+      },
+      "target_counts": {
+        "bills": 600000,
+        "stock_transactions": 600000,
+        "payments": 400000,
+        "govt_receipts": 200000,
+        "expenses": 200000
+      },
+      "target_total_core": 2000000,
+      "exact_2m_reached": true,
+      "inventory_stock_aggregation": {
+        "rows": 3000,
+        "total_quantity": 6000000.0,
+        "total_value": 60000000.0
+      },
+      "api_validation": {
+        "bank_book": {
+          "status": 200,
+          "closing_balance": 6000000.0,
+          "expected_closing_balance": 6000000
+        },
+        "party_ledger": {
+          "status": 200,
+          "party_id": "00011b6a-c8ec-46d9-849e-4257182c0fbd",
+          "closing_balance": 20000.0,
+          "expected_closing_balance": 20000
+        },
+        "bills_list": {
+          "status": 200,
+          "returned_rows": 50,
+          "limit": 50,
+          "include_total": false
+        }
+      },
+      "fk_samples": {
+        "payments_billref_valid": 10,
+        "stocktxn_source_bill_valid": 10,
+        "sample_size_each": 10
+      },
+      "collection_stats": {
+        "bills": {
+          "count": 600043,
+          "size": 802678360,
+          "storageSize": 169472000,
+          "totalIndexSize": 144859136,
+          "nindexes": 11
+        },
+        "stock_transactions": {
+          "count": 600048,
+          "size": 541175057,
+          "storageSize": 184803328,
+          "totalIndexSize": 140128256,
+          "nindexes": 9
+        },
+        "payments": {
+          "count": 400040,
+          "size": 369923178,
+          "storageSize": 103481344,
+          "totalIndexSize": 94486528,
+          "nindexes": 12
+        },
+        "govt_receipts": {
+          "count": 200002,
+          "size": 184779382,
+          "storageSize": 32768000,
+          "totalIndexSize": 31903744,
+          "nindexes": 9
+        },
+        "expenses": {
+          "count": 200032,
+          "size": 143999661,
+          "storageSize": 30904320,
+          "totalIndexSize": 31584256,
+          "nindexes": 9
+        },
+        "inventory_stock": {
+          "count": 3019,
+          "size": 1577291,
+          "storageSize": 425984,
+          "totalIndexSize": 303104,
+          "nindexes": 3
+        }
+      },
+      "resource_progress": {
+        "max_mem_pct": 47.66,
+        "min_disk_free": 5814956032,
+        "last_resource": {
+          "ts": "2026-10-25T00:35:05.710201+00:00",
+          "cgroup_mem_used": 4089606144,
+          "cgroup_mem_limit": 8589934592,
+          "mem_pct": 47.61,
+          "disk_free": 5814956032,
+          "disk_total": 10464022528
+        },
+        "batches_committed": 2000,
+        "docs_committed": 2000000
+      }
+    },
+    "resolution_file": "/app/test_reports/capacity/CAP97_20261024T232915Z/iteration97_seed_resolution.json",
+    "summary_file": "/app/test_reports/capacity/CAP97_20261024T232915Z/bulk_seed_summary.json"
+  },
+  "finished_at": "2026-10-25T00:36:03.528855+00:00"
+}

@@ -1,0 +1,78 @@
+{
+  "summary": "Executed backend-only Clean Story Phase A with explicit setup CLI + verify-only pytest using external preview URL. Created new isolated journey tenant and collected source-linked evidence artifacts for A01-A15 checks.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/auth/signup/company",
+        "issue": "Requested code JC2026 could not be produced for company name 'Journey Construction'; runtime code created/reused as JO2026 due current code-generation logic (first two letters of full string, not phrase initials).",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "GET /api/inventory/stock",
+        "issue": "Steel valuation mismatch after A11->A12 correction: expected 106000, actual 109330 (delta +3330) while qty matched 1450. Indicates valuation/edit reversal logic defect.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/reports/bank-book",
+        "issue": "Bank closing 440000 could not be asserted from response shape; required numeric field unavailable in current payload (captured as NOT_AVAILABLE)."
+      },
+      {
+        "endpoint": "GET /api/reports/suppliers/due-summary",
+        "issue": "Returned 404 from current route used in A15 read checks; route/path mismatch exists vs expected simple report access."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/clean_story_phase_a/setup_phase_a.py",
+    "/app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py",
+    "/app/test_reports/pytest/iteration94_clean_story_phase_a.xml",
+    "/app/test_reports/clean_story/manifest.json",
+    "/app/test_reports/clean_story/expected_journal.json",
+    "/app/test_reports/clean_story/evidence.json",
+    "/app/test_reports/clean_story/coverage.json",
+    "/app/test_reports/clean_story/chronology.md"
+  ],
+  "action_items": [
+    "Fix company-code generation/contract so Journey Construction with owner_digits_4=2026 can produce JC2026 exactly (or align spec/API contract).",
+    "Fix inventory valuation edit path for steel receipt correction (A12) to remove original receipt value deterministically; current value overstates by 3330.",
+    "Expose/standardize bank-book closing numeric field to validate expected bank 440000 reliably.",
+    "Normalize supplier due-summary route contract (404 observed at /api/reports/suppliers/due-summary in this environment).",
+    "After fixes, rerun verify-only: pytest -v /app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py --tb=short --junitxml=/app/test_reports/pytest/iteration94_clean_story_phase_a.xml"
+  ],
+  "critical_code_review_comments": [
+    "auth._build_company_code currently uses first two letters from full company string; this conflicts with requested human-style initials (JC for Journey Construction).",
+    "Inventory valuation inconsistency reproduced with clean deterministic Phase A flow; mismatch aligns with known stock valuation defects around receipt edits/transfers.",
+    "Report contract inconsistency: supplier due simple route and bank-book response fields are not stable for automated verification assertions."
+  ],
+  "updated_files": [
+    "/app/backend/tests/clean_story_phase_a/__init__.py",
+    "/app/backend/tests/clean_story_phase_a/config.py",
+    "/app/backend/tests/clean_story_phase_a/helpers_api.py",
+    "/app/backend/tests/clean_story_phase_a/helpers_io.py",
+    "/app/backend/tests/clean_story_phase_a/setup_phase_a.py",
+    "/app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/clean_story/manifest.json",
+    "/app/test_reports/clean_story/expected_journal.json",
+    "/app/test_reports/clean_story/evidence.json",
+    "/app/test_reports/clean_story/coverage.json",
+    "/app/test_reports/clean_story/chronology.md",
+    "/app/test_reports/iteration_94.json"
+  ],
+  "success_rate": {
+    "backend": "89.5% evidence checkpoints pass (17/19); pytest suite pass 1/1 with captured FAIL statuses in evidence",
+    "frontend": "not run (backend-only request)"
+  },
+  "seed_data_creation": "Created isolated fictional journey dataset via API under runtime company code JO2026 with deterministic A01-A15 records and explicit tags CSA-A01..A14. No resets, no manual Mongo edits.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use existing /app/test_reports/clean_story/manifest.json IDs; do NOT create duplicate financial events. Setup command (only when missing data): PYTHONPATH=/app python -m backend.tests.clean_story_phase_a.setup_phase_a. Default verification-only command: pytest -v /app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py --tb=short --junitxml=/app/test_reports/pytest/iteration94_clean_story_phase_a.xml. External cast beyond Phase A is intentionally marked NOT EXECUTED.",
+  "rca of the issue": "RCA-1: company code mismatch is deterministic from auth._build_company_code implementation (extracts first two letters globally, yielding JO2026). RCA-2: steel valuation overstatement appears after direct-bill quantity correction and suggests reversal/value recompute defect in stock valuation pipeline. RCA-3: report contract gaps (bank-book numeric closing field and supplier due route path) prevent direct acceptance assertions for required checkpoints. APIs NOT MOCKED."
+}

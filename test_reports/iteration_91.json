@@ -1,0 +1,72 @@
+{
+  "summary": "Executed backend-only non-destructive connected journeys continuation with reusable modular script. Generated dated scenario evidence for remaining external participants, hand-authored expected journal, source IDs, chronology, and actor coverage outputs.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/ledgers/{suresh_party_id}",
+        "issue": "Anchor payable mismatch: expected due 18380.00 but API returned 18080.00 for Suresh ledger closing balance.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/bills/{id} (PUT)",
+        "issue": "Positive but incorrect bill grand_total edit accepted (HTTP 200), then persisted; reproduced and restored with valid edit.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/bills/{id} + /api/inventory/stock",
+        "issue": "After reducing direct bill quantity in Farida stock probe, aggregate steel stock stayed unchanged (potential stale stock/materialization update bug).",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/inventory/stock",
+        "issue": "Cement anchor quantity check returned siteA/siteB/company as 0/0/0 instead of expected 50/15/65 in this run context (requires source reconciliation)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/connected_journeys/test_connected_journeys_iteration91_business.py",
+    "/app/test_reports/pytest/iteration91_connected_business.xml",
+    "/app/test_reports/connected_journeys/business/expectedjournal.json",
+    "/app/test_reports/connected_journeys/business/actualevidence.json",
+    "/app/test_reports/connected_journeys/business/sources.json",
+    "/app/test_reports/connected_journeys/business/chronology.md",
+    "/app/test_reports/connected_journeys/business/coverage.json"
+  ],
+  "action_items": [
+    "Fix bill-edit validation path to reject mathematically inconsistent positive grand totals (not only non-negative checks).",
+    "Investigate inventory/stock update propagation after bill quantity correction; verify stock ledger and summary consistency.",
+    "Investigate Suresh ledger due drift (18380 expected anchor vs 18080 actual) and identify which transaction/allocation caused delta 300.",
+    "Re-run iteration91 modular suite after fixes; do not reset data; preserve CJ-STORY-2026-* records and source IDs for reconciliation."
+  ],
+  "critical_code_review_comments": [
+    "Business arithmetic integrity is still weak on bill edit: server accepts internally inconsistent positive totals.",
+    "Stock consistency appears vulnerable to stale state after transactional edits (bill quantity change not reflected in stock aggregate in probe).",
+    "Journey evidence now uses actor tokens and scenario IDs, but anchor drifts indicate ledger/source allocation semantics still need deterministic auditability."
+  ],
+  "updated_files": [
+    "/app/backend/tests/connected_journeys/test_connected_journeys_iteration91_business.py",
+    "/app/test_reports/connected_journeys/business/expectedjournal.json",
+    "/app/test_reports/connected_journeys/business/actualevidence.json",
+    "/app/test_reports/connected_journeys/business/sources.json",
+    "/app/test_reports/connected_journeys/business/chronology.md",
+    "/app/test_reports/connected_journeys/business/coverage.json",
+    "/app/test_reports/pytest/iteration91_connected_business.xml",
+    "/app/test_reports/iteration_91.json"
+  ],
+  "success_rate": {
+    "backend": "84% (16/19 evidence checks PASS; 3 critical FAIL, plus inventory anchor mismatch captured)",
+    "frontend": "not run (backend-only request)"
+  },
+  "seed_data_creation": "No reset/root bootstrap used. Additive API-only journey records created under deterministic tags CJ-STORY-2026-*.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use generated artifacts in /app/test_reports/connected_journeys/business/. Coverage marks external participants mostly COMPLETE; remaining blockers are Suresh payable drift and two reproduced core bug hypotheses (incorrect positive grand_total acceptance and stale stock after bill quantity correction). Concurrent double conversion probe completed with single source-linked bill. Keep non-destructive continuation.",
+  "rca of the issue": "RCA(1): bill edit path validates non-negative fields but does not enforce arithmetic consistency among line subtotal/charges/tax/grand_total. RCA(2): stock summary likely not recomputed or not tied to bill-edit delta path, causing stale aggregate after quantity correction. RCA(3): Suresh due drift suggests payment/bill-reference allocation or historical mutation changed anchor by 300; requires transaction-level reconciliation from party ledger entries and source docs."
+}

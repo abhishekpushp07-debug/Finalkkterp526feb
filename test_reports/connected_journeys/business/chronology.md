@@ -1,0 +1,14 @@
+# Iteration 91 Connected Journeys Chronology
+- ❌ anchor: Suresh due from API: Suresh due mismatch expected 18380.00, got 18080.00
+- ✅ Farida multi-rate + checker wait + correction
+- ✅ Karan unconverted challan
+- ✅ Harish fuel and Omar transport separate
+- ✅ Rakesh/Vikram/Asha/Salim bills-payments
+- ✅ Pooja/Deepak salary payroll Jan-Feb
+- ✅ Neel FD/BG charges
+- ✅ Priya P2 + Bhavesh scrap income
+- ✅ Lata loan + Ananya receipt anchors
+- ✅ Inventory anchor + Dev report read
+- ❌ Probe: positive incorrect bill grand total edit: Positive incorrect grand_total accepted on edit
+- ❌ Probe: stale stock ledger after quantity correction: Potential stale stock ledger: quantity unchanged after bill quantity correction
+- ✅ Probe: concurrent double conversion

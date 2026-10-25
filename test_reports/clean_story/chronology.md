@@ -1,0 +1,40 @@
+# Clean Story Phase A chronology
+
+Company requested=JO2026 runtime=JO2026
+- company_code_mismatch: 2026-10-24 | system | POST /api/auth/signup/company | None
+- company_code_mismatch: 2026-10-24 | system | POST /api/auth/signup/company | None
+- company_code_mismatch: 2026-10-24 | system | POST /api/auth/signup/company | None
+- company_code_mismatch: 2026-10-24 | system | POST /api/auth/signup/company | None
+- company_code_mismatch: 2026-10-24 | system | POST /api/auth/signup/company | None
+- A01_payment_advance: 2026-01-02 | Kavita | POST /api/payments | 14ea6e1a-278d-424c-8e09-2215a84a24fd
+- A02_cement_challan: 2026-01-03 | Ravi | POST /api/challans | f8edba65-8319-4ce5-8f7c-daabb59ee68b
+- A05_transfer: 2026-01-05 | Mohan | POST /api/site-transfers | 12265e69-b04d-4817-92e9-944039af45c1
+- A06_consume_A: None | Mohan | POST /api/inventory/consumption | b01f60e7-a42b-4c60-9744-230457c913e8
+- A07_consume_B: None | Nisha | POST /api/inventory/consumption | 05ece75c-6d4d-4ea5-8c6a-f1e1891e8347
+- A08_payment_20000: 2026-01-07 | Kavita | POST /api/payments | 8984b23d-35d0-4369-a74e-7a82faa275f4
+- A09_steel_challan: 2026-01-08 | Ravi | POST /api/challans | 0ed06775-75cd-4ef0-aada-7b9fcea27fc1
+- A11_steel_direct: 2026-01-09 | Meera | POST /api/bills | f047fc6d-191f-479c-be8e-157803f89f5f
+- A13_payment_30000: 2026-01-12 | Kavita | POST /api/payments | a5e84fc5-6e41-49d6-86f6-8ae11ef49a7f
+- A14_sand_unconverted: 2026-01-11 | Ravi | POST /api/challans | 8499d8a0-5f91-46b1-b90a-ce8331f43be3
+- B01: 2026-01-01 | Meera | POST /api/loans-v2 | 0b4e3589-3d5e-4cdc-9441-d6fd4ef5b5bf
+- B05_harish_diesel_bill: 2026-01-13 | Meera | POST /api/bills | 083acb60-8873-4cb4-abba-e8a37dd8b01e
+- B17_deepak_advance: 2026-01-10 | Kavita | POST /api/payments | 8e964856-e808-45cd-b94b-d5fb4cce3d70
+- B19_pooja_payment_1: 2026-01-31 | Kavita | POST /api/salary-v2/payments | 39b45e29-d26d-4a6c-8bcf-4162f88b32c2
+- B19_pooja_payment_2: 2026-02-10 | Kavita | POST /api/salary-v2/payments | ff45b6cb-258d-468b-b5c3-eb7ac673eb87
+- B20_deepak_salary_payment: 2026-01-31 | Kavita | POST /api/salary-v2/payments | bbfbea87-95f4-4256-987d-f5938cb5bdc2
+- B04_ananya_receipt: 2026-01-20 | Meera | POST /api/govt-receipts | e30c80ee-1332-4c89-8076-eb8ac6f34bfa
+- B06_harish_payment: 2026-01-14 | Kavita | POST /api/payments | 781086b5-0c49-49bb-a0ab-220980201a41
+- B06_diesel_consumption: 2026-10-24 | Nisha | POST /api/inventory/consumption | c5c76e4b-e43c-428d-85ec-c4ac68d3eaa0
+- B07_omar_service_bill: 2026-01-14 | Meera | POST /api/bills | 6c57671e-1be0-4a86-813a-d865c2c207ee
+- B08_omar_payment: 2026-01-15 | Kavita | POST /api/payments | 6e066565-a661-40b4-8746-ecab1d3a8408
+- B09_rakesh_service_bill: 2026-01-16 | Meera | POST /api/bills | be78697d-0401-4416-9012-1a099ba69acc
+- B10_rakesh_payment_1: 2026-01-20 | Kavita | POST /api/payments | 4fbdb524-331e-4133-9a6c-aa9f2074d36f
+- B10_rakesh_payment_2: 2026-02-20 | Kavita | POST /api/payments | 98585560-6fbb-442e-a74c-744e8eaa5012
+- B11_vikram_bill: 2026-01-17 | Meera | POST /api/bills | b945564f-ab7f-45ec-a994-f3f872d69394
+- B12_vikram_payment: 2026-01-25 | Kavita | POST /api/payments | 243d0f06-9406-47ca-9cb2-4a326947020d
+- B13_asha_bill: 2026-01-18 | Meera | POST /api/bills | f60310b4-451c-4c55-b230-6de3e706897b
+- B14_asha_payment: 2026-02-02 | Kavita | POST /api/payments | d82ae88c-4aa6-42bb-ab93-774644000835
+- B15_salim_labour_bill: 2026-01-19 | Meera | POST /api/bills | 0a331a36-6b3c-4d1c-8bdc-756896def248
+- B16_salim_payment: 2026-01-22 | Kavita | POST /api/payments | a12ce418-1288-418d-8a57-b8de845b0faf
+- B25_priya_settlement_payment: 2026-02-03 | Kavita | POST /api/payments | 5dd2870d-e74a-41d1-8fb9-97a3958caad5
+- B26_bhavesh_other_income: 2026-10-24 | Meera | POST /api/other-income/entries | 21413df5-f305-4ae0-ab36-a262511f4bcf

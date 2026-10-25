@@ -10,8 +10,9 @@ from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from financial_access import fd_bg_access
 
-router = APIRouter(prefix="/api/fd-bg", tags=["FD & BG"])
+router = APIRouter(prefix="/api/fd-bg", tags=["FD & BG"], dependencies=[Depends(fd_bg_access)])
 
 
 # ═══════════════════════════════════════

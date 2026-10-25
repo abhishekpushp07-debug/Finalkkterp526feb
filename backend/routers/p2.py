@@ -15,8 +15,9 @@ from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from financial_access import p2_access
 
-router = APIRouter(prefix="/api/p2", tags=["P2"])
+router = APIRouter(prefix="/api/p2", tags=["P2"], dependencies=[Depends(p2_access)])
 
 
 # ═══════════════════════════════════════

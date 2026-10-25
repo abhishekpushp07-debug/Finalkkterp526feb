@@ -1,0 +1,15 @@
+{
+  "status": "PARTIAL_UNVERIFIED_CAPACITY_RUN",
+  "run_id": "CAP97_20261024T232915Z",
+  "owner_company": "LO2600",
+  "verified_targeted_checks": ["JO reversal retry returned same ID", "reversal and original edit rejection", "read-only reversal rejection", "cross-company reversal rejection", "JO monthly bank balances"],
+  "synthetic_identities_prepared": 2000,
+  "auth_me_sample_reported": 50,
+  "million_document_target_reached": false,
+  "two_thousand_vu_measured": false,
+  "harness_defect": "Seeding used slow per-document HTTP requests instead of approved bounded MongoDB bulk synthetic fixture creation; some wrong payment type requests also rejected.",
+  "resource_guard_fix": "Main corrected host-memory-based guard to actual 8GiB cgroup usage before further workload.",
+  "next": "Build/resume bounded bulk synthetic fixture in LO2600 only, then independent live-API arithmetic and measured load stages.",
+  "production_touched": false,
+  "api_mocked": false
+}

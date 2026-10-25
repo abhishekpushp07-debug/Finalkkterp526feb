@@ -175,7 +175,7 @@ async def verify_all(api, token, bl, sup_id, party_id, site_id):
         async with aiohttp.ClientSession() as s:
             async with s.get(api + path, headers=h, timeout=aiohttp.ClientTimeout(total=15)) as r:
                 try: return await r.json(content_type=None)
-                except: return {}
+                except Exception: return {}
 
     # ═════════════════════════════════════════════════════════════════
     print("\n" + "="*60)

@@ -309,7 +309,7 @@ const LoginPage = () => {
         <div style={{ position: 'absolute', width: 700, height: 600, borderRadius: '50%',
           background: 'radial-gradient(circle,rgba(13,148,136,0.09) 0%,transparent 65%)', top: -200, left: -150 }}/>
         <div style={{ position: 'absolute', width: 500, height: 500, borderRadius: '50%',
-          background: 'radial-gradient(circle,rgba(124,58,237,0.07) 0%,transparent 65%)', top: -100, right: -100 }}/>
+          background: 'radial-gradient(circle,rgba(124,58,237,0.07) 0%,transparent 65%)', top: -100, right: 0, maxWidth: '100%' }}/>
         <div style={{ position: 'absolute', width: 400, height: 400, borderRadius: '50%',
           background: 'radial-gradient(circle,rgba(236,72,153,0.05) 0%,transparent 65%)', top: '30%', left: '35%' }}/>
       </div>

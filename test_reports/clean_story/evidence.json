@@ -1,0 +1,335 @@
+{
+  "summary": "Clean Story Phase A verify-only evidence",
+  "company": {
+    "preexisting_lookup": {
+      "found": false,
+      "company": {}
+    },
+    "identity": {
+      "requested_code": "JC2026",
+      "actual_code": "JO2026",
+      "owner_phone": "9000000201",
+      "code_match": false
+    },
+    "runtime": {
+      "id": "9743828b-698b-4b04-b835-d1aca77e9a74",
+      "name": "Journey Construction",
+      "code": "JO2026",
+      "phone": "9000000201",
+      "created_at": "2026-10-24T22:26:09.990329+00:00",
+      "updated_at": "2026-10-24T22:26:09.990340+00:00"
+    }
+  },
+  "rows": [
+    {
+      "sourceID": "abc74694-b968-424f-a086-279e5c46e3b3",
+      "date": "2026-01-01",
+      "actor": "Owner",
+      "endpoint": "GET /api/parties",
+      "expected": "9023df18-c48b-4acc-9c1d-d6ea4e5ca05a",
+      "actual": "9023df18-c48b-4acc-9c1d-d6ea4e5ca05a",
+      "delta": null,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "e3171495-093c-4637-ab7d-a799f4b9b054",
+      "date": "2026-01-31",
+      "actor": "Meera",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "a69bc9b0-0e95-4eca-bf30-1b143c757629",
+      "date": "2026-01-31",
+      "actor": "Iqbal",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "f614fec6-cd1a-479a-a7e0-4035e2d06306",
+      "date": "2026-01-31",
+      "actor": "Ravi",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "7067c683-a7e7-4a5a-9573-5968fdbb4dcf",
+      "date": "2026-01-31",
+      "actor": "Nisha",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "71633e75-94cd-4cf8-b346-9a0d707092b7",
+      "date": "2026-01-31",
+      "actor": "Mohan",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "3824c3c7-9db9-4302-81c4-d0a19e740fa6",
+      "date": "2026-01-31",
+      "actor": "Kavita",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "737b1129-0797-4369-b6f0-54031aa3b4bb",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/auth/me",
+      "expected": false,
+      "actual": false,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "c5a5b55f-af88-48ce-aa65-0f1ba8a22552",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/ledgers/c5a5b55f-af88-48ce-aa65-0f1ba8a22552",
+      "expected": 18380.0,
+      "actual": 18380.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "84b74cfd-f862-4c5a-934e-a47df64a0d7d",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/ledgers/84b74cfd-f862-4c5a-934e-a47df64a0d7d",
+      "expected": 76000.0,
+      "actual": 76000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "da1799b6-3acf-4578-b9c9-61de7138006f",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 50.0,
+      "actual": 50.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "da1799b6-3acf-4578-b9c9-61de7138006f",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 15.0,
+      "actual": 15.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "da1799b6-3acf-4578-b9c9-61de7138006f",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 65.0,
+      "actual": 65.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "da1799b6-3acf-4578-b9c9-61de7138006f",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 26000.0,
+      "actual": 26000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "19338fa2-5d9c-4d50-869a-8c374a38fbe8",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 1450.0,
+      "actual": 1450.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "19338fa2-5d9c-4d50-869a-8c374a38fbe8",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 106000.0,
+      "actual": 106000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "2d4f4742-4226-4d76-b070-58a6d6ca684f",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 200.0,
+      "actual": 200.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "2d4f4742-4226-4d76-b070-58a6d6ca684f",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/inventory/stock",
+      "expected": 20000.0,
+      "actual": 20000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "14ea6e1a-278d-424c-8e09-2215a84a24fd",
+      "date": "2026-01-02",
+      "actor": "Dev",
+      "endpoint": "GET /api/payments/14ea6e1a-278d-424c-8e09-2215a84a24fd",
+      "expected": 10000,
+      "actual": 10000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "8984b23d-35d0-4369-a74e-7a82faa275f4",
+      "date": "2026-01-07",
+      "actor": "Dev",
+      "endpoint": "GET /api/payments/8984b23d-35d0-4369-a74e-7a82faa275f4",
+      "expected": 20000,
+      "actual": 20000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "a5e84fc5-6e41-49d6-86f6-8ae11ef49a7f",
+      "date": "2026-01-12",
+      "actor": "Dev",
+      "endpoint": "GET /api/payments/a5e84fc5-6e41-49d6-86f6-8ae11ef49a7f",
+      "expected": 30000,
+      "actual": 30000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "Phase-A-only source journal (not full-month bank book)",
+      "expected": 440000.0,
+      "actual": 440000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:opening_balance",
+      "expected": 500000,
+      "actual": 500000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:total_debit",
+      "expected": 214400,
+      "actual": 214400.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:total_credit",
+      "expected": 280000,
+      "actual": 280000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:closing_balance",
+      "expected": 565600.0,
+      "actual": 565600.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:source_totals.payments.debit",
+      "expected": 163400,
+      "actual": 163400.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:source_totals.fd_master.debit",
+      "expected": 50000,
+      "actual": 50000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:source_totals.bg_charges.debit",
+      "expected": 1000,
+      "actual": 1000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:source_totals.loan_disbursements_v2.credit",
+      "expected": 100000,
+      "actual": 100000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    },
+    {
+      "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "date": "2026-01-31",
+      "actor": "Dev",
+      "endpoint": "GET /api/reports/bank-book:source_totals.govt_receipts.credit",
+      "expected": 180000,
+      "actual": 180000.0,
+      "delta": 0.0,
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "tag": "ATOMIC-REG-2026",
+  "masters": {
+    "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "supplier_id": "192a3f13-dd65-475f-865e-91ab16f861dd",
+    "stock_item_id": "b6dd36eb-8112-4e6c-850a-22da1b728dfd",
+    "stock_item_unit": "ATU"
+  },
+  "stock_case": {
+    "bill1_id": "628ecea7-3cdb-4f1f-9a42-54c1bcafc312",
+    "bill2_id": "b19f5c03-1476-40e3-9f9a-29af39d59f6f"
+  },
+  "burst_case": {
+    "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "item_id": "3491b448-0038-4ea6-8868-a33ed3a0cfc4",
+    "remarks": [
+      "ATOMIC-REG-2026-BURST-01",
+      "ATOMIC-REG-2026-BURST-02",
+      "ATOMIC-REG-2026-BURST-03",
+      "ATOMIC-REG-2026-BURST-04",
+      "ATOMIC-REG-2026-BURST-05",
+      "ATOMIC-REG-2026-BURST-06",
+      "ATOMIC-REG-2026-BURST-07",
+      "ATOMIC-REG-2026-BURST-08",
+      "ATOMIC-REG-2026-BURST-09",
+      "ATOMIC-REG-2026-BURST-10",
+      "ATOMIC-REG-2026-BURST-11",
+      "ATOMIC-REG-2026-BURST-12",
+      "ATOMIC-REG-2026-BURST-13",
+      "ATOMIC-REG-2026-BURST-14",
+      "ATOMIC-REG-2026-BURST-15",
+      "ATOMIC-REG-2026-BURST-16",
+      "ATOMIC-REG-2026-BURST-17",
+      "ATOMIC-REG-2026-BURST-18",
+      "ATOMIC-REG-2026-BURST-19",
+      "ATOMIC-REG-2026-BURST-20"
+    ],
+    "bill_ids": [
+      "055e660b-fc30-4026-87f2-09832f315ac6",
+      "0d5c3055-4b24-44ac-9025-45c75fd93124",
+      "0e0e6c45-b2cd-43a9-a8c6-84c691f8e78d",
+      "12fb9998-97d6-4d92-a397-26c3b87b1fea",
+      "1c920820-cb34-4f89-901b-2f02d0f2df38",
+      "25ffb1f3-26d9-4638-9d1a-840ec7183744",
+      "431341c4-f84b-46c2-863d-7f312f65af50",
+      "503b8485-170a-4bab-b90c-08fcaf13fa50",
+      "57ec9cad-e22b-4088-92d4-51248a256447",
+      "73dc491e-d1f3-4310-89c2-9b03089cb147",
+      "79325c43-c4ef-4142-a28c-a62943e09f7e",
+      "806d326a-02bc-4421-aabd-b08339a0e809",
+      "8bcb3919-0a17-42ef-896d-90c64736ca74",
+      "914a180b-68f8-465f-b84c-153357e17d97",
+      "9db80305-bd76-4c38-9fcb-b6fe6658757e",
+      "b8d8ba14-7a03-4fa7-8c14-dc6e0d6d2b16",
+      "c187e2c9-9fd2-4e36-b1f1-be99f4b0b86f",
+      "c6307bd1-6a46-4885-88a1-1820081b5581",
+      "ef6e9c71-867b-444b-a3a4-81c907f1014a",
+      "f2624648-be8a-46f6-a759-32260170abdf"
+    ]
+  },
+  "loan_case": {
+    "first_burst_results": [
+      {
+        "remark": "ATOMIC-REG-2026-LOAN1-PAY-A",
+        "status": 200,
+        "body": "{\"message\":\"Payment recorded\",\"payment\":{\"id\":\"3d6b2230-e32a-4777-8b5e-4c14df4ab1f5\",\"company_id\":\"014a960f-19ad-41ef-9348-f27d67d563a1\",\"loan_id\":\"c098f79a-f4f6-446f-9f54-85fc8d134966\",\"date\":\"2026-0",
+        "duration_ms": 91.45
+      },
+      {
+        "remark": "ATOMIC-REG-2026-LOAN1-PAY-B",
+        "status": 400,
+        "body": "{\"detail\":\"Principal repayment exceeds outstanding principal on this date\"}",
+        "duration_ms": 159.13
+      }
+    ],
+    "loan_id": "c098f79a-f4f6-446f-9f54-85fc8d134966",
+    "loan_name": "ATOMIC-REG-2026-LOAN1",
+    "payment_remarks": [
+      "ATOMIC-REG-2026-LOAN1-PAY-A",
+      "ATOMIC-REG-2026-LOAN1-PAY-B"
+    ]
+  }
+}

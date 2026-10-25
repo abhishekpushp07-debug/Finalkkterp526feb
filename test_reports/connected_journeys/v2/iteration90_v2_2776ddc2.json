@@ -1,0 +1,35 @@
+{
+  "suite": "connected_journeys_v2_non_destructive",
+  "timestamp": 1792877116.3307185,
+  "denominators": {
+    "planned_assertion_groups": 10,
+    "executed_groups": 10,
+    "blocked_groups": 0,
+    "unexecuted_groups": 0
+  },
+  "scope": {
+    "no_reset": true,
+    "no_seed_on_collection": true,
+    "primary_bill_id": "6186dd9b-ff86-49fb-9ad1-7f50569db718"
+  },
+  "actors": {
+    "owner_user_id": "b79a0679-dca7-40ca-a3f0-1ff2564c1b5b",
+    "staff_user_ids": {
+      "Meera": "2ec2245e-f9cc-43a3-8c20-c5d5a08297d6",
+      "Iqbal": "3f577c1c-f87e-4437-a5a2-472ead0752c4",
+      "Ravi": "a187fdce-bb17-4803-8830-715c43e24bba",
+      "Nisha": "146c7bc6-1b6e-4cf6-b296-9f0480ebf576",
+      "Mohan": "2e7e6856-6c6c-4dfe-8f93-40d407b7675d",
+      "Kavita": "6b851b3e-8109-428c-ba4e-566e8afd37bc",
+      "Dev": "0f5869fd-7a63-4aa8-80d1-711fb170f9f1"
+    }
+  },
+  "site_scope": {
+    "site_a_id": "14603a2b-a620-4700-a858-2c0bece7c668",
+    "site_b_id": "bffcc701-751e-450d-98af-238d9f50addd"
+  },
+  "created_records": {
+    "challan_a_id": null,
+    "challan_b_id": null
+  }
+}

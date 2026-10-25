@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "standard": "Hand-authored expected values before fetching actual outputs",
+    "currency": "INR",
+    "story": "Connected Journeys Iteration 91"
+  },
+  "anchors": {
+    "suresh_due": "18380.00",
+    "ananya_net_receipt": "180000.00",
+    "lata_principal_outstanding": "75000.00",
+    "inventory_cement": {
+      "site_a_qty": "50.000",
+      "site_b_qty": "15.000",
+      "company_qty": "65.000"
+    }
+  },
+  "external_scenarios": {
+    "CJ-STORY-2026-FARIDA": {
+      "delivery_1": {
+        "qty": "1000",
+        "rate": "70",
+        "amount": "70000"
+      },
+      "delivery_2": {
+        "qty": "500",
+        "rate": "80",
+        "amount": "40000"
+      },
+      "corrected_delivery_2": {
+        "qty": "450",
+        "rate": "80",
+        "amount": "36000"
+      }
+    },
+    "CJ-STORY-2026-KARAN": {
+      "unconverted_qty": "1200",
+      "rate": "3.5",
+      "amount": "4200"
+    },
+    "CJ-STORY-2026-HARISH": {
+      "fuel_expense": "12500"
+    },
+    "CJ-STORY-2026-OMAR": {
+      "transport_expense": "7200"
+    },
+    "CJ-STORY-2026-RAKESH": {
+      "jan_bill": "40000",
+      "feb_bill": "30000",
+      "payments": [
+        "30000",
+        "10000"
+      ],
+      "expected_due": "30000"
+    },
+    "CJ-STORY-2026-VIKRAM": {
+      "bill_total": "100000",
+      "retention": "10000",
+      "payment": "50000"
+    },
+    "CJ-STORY-2026-ASHA": {
+      "initial_bill": "28000",
+      "corrected_bill": "26500"
+    },
+    "CJ-STORY-2026-SALIM": {
+      "labour_bill": "22000",
+      "cash_payment": "15000"
+    },
+    "CJ-STORY-2026-POOJA": {
+      "jan_base": "50000",
+      "feb_base": "50000"
+    },
+    "CJ-STORY-2026-DEEPAK": {
+      "jan_base": "30000",
+      "feb_base": "30000"
+    },
+    "CJ-STORY-2026-NEEL": {
+      "fd_principal": "150000",
+      "bg_amount": "120000",
+      "bg_charge_total": "2950"
+    },
+    "CJ-STORY-2026-PRIYA": {
+      "deal_bill": "200000",
+      "commission": "6000",
+      "net": "194000",
+      "receipts": [
+        "100000",
+        "94000"
+      ]
+    },
+    "CJ-STORY-2026-BHAVESH": {
+      "scrap_income": "18500"
+    }
+  },
+  "regression_probes": {
+    "positive_incorrect_bill_grand_total_edit": {
+      "delta": "100.00"
+    },
+    "stale_stock_ledger_after_quantity_correction": {
+      "item": "Steel TMT"
+    },
+    "concurrent_double_conversion": {
+      "expected_bill_count_for_source": 1
+    }
+  }
+}

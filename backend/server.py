@@ -75,8 +75,8 @@ class ServiceIsolationMiddleware(BaseHTTPMiddleware):
                 if any(path.startswith(p) for p in ["/api/masters/", "/api/designations", "/api/feature-flags"]):
                     response.headers["Cache-Control"] = "private, max-age=60, stale-while-revalidate=300"
                     response.headers["Vary"] = "Authorization, Cookie, X-Client"
-                elif path in ("/api/kpi/pack", "/api/dashboard/stats"):
-                    response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
+                elif path in ("/api/kpi/pack", "/api/dashboard/stats", "/api/reports/bank-book"):
+                    response.headers["Cache-Control"] = "private, no-store"
                     response.headers["Vary"] = "Authorization, Cookie, X-Client"
                 elif path.startswith("/api/report/company/v1/"):
                     response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
@@ -122,6 +122,9 @@ class PerfMiddleware(BaseHTTPMiddleware):
         return response
 
 app.add_middleware(PerfMiddleware)
+
+from bank_read_cache import BankWriteFenceMiddleware
+app.add_middleware(BankWriteFenceMiddleware)
 
 # Settings router (Projects, Sites, Parties, Items, Banks)
 api_router = APIRouter(prefix="/api")
@@ -659,12 +662,25 @@ async def _ensure_master_indexes():
                 IndexModel([("company_id", ASCENDING), ("site_id", ASCENDING), ("txn_type", ASCENDING)], name="ix_stocktxn_cid_site_type"),
             ],
         }
+        from transaction_indexes import transaction_index_specs
+        from stock_service import ensure_stock_index
+        await ensure_stock_index(db)
+        for collection, cursor_indexes in transaction_index_specs().items():
+            idx_specs.setdefault(collection, []).extend(cursor_indexes)
         for coll_name, indexes in idx_specs.items():
+            existing = await db[coll_name].index_information()
             for idx in indexes:
+                desired = idx.document
+                equivalent = any(list(info["key"]) == list(desired["key"].items())
+                    and info.get("unique", False) == desired.get("unique", False)
+                    and info.get("partialFilterExpression") == desired.get("partialFilterExpression")
+                    for info in existing.values())
+                if equivalent:
+                    continue
                 try:
                     await db[coll_name].create_indexes([idx])
-                except Exception:
-                    pass  # Index already exists with equivalent spec — safe to skip
+                except Exception as exc:
+                    perf_logger.warning(f"INDEXES|{coll_name}|{desired.get('name')}|FAIL|{exc}")
         perf_logger.info("INDEXES|master_collections|created/verified")
     except Exception as e:
         perf_logger.warning(f"INDEXES|master_collections|FAIL|{e}")

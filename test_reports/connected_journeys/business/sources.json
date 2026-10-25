@@ -1,0 +1,50 @@
+{
+  "CJ-STORY-2026-FARIDA": {
+    "challan_1_id": "88b75f16-8bac-46c0-bb7e-120b2885fa7f",
+    "bill_1_id": "5e0bc156-bc16-4409-9c4c-38b1d8bca847",
+    "bill_2_id": "50156bfe-5a78-48ab-a00e-87bb09575565"
+  },
+  "CJ-STORY-2026-KARAN": {
+    "challan_id": "a7351c67-3ef1-40ab-81f0-b299326444fc"
+  },
+  "CJ-STORY-2026-HARISH": {
+    "expense_id": "1c92c4d9-131c-44d7-ac3b-c1565b543737"
+  },
+  "CJ-STORY-2026-OMAR": {
+    "expense_id": "da0310a2-638f-4ec9-a645-1a1b083966ed"
+  },
+  "CJ-STORY-2026-RAKESH": {
+    "bill_id": "8a0a0e90-a3cd-4b71-b45e-dff4fe74eb38"
+  },
+  "CJ-STORY-2026-VIKRAM": {
+    "bill_id": "37a230ab-063c-4d06-8b4c-240c7ea6b785"
+  },
+  "CJ-STORY-2026-ASHA": {
+    "bill_id": "3aa16b2a-b49d-4f20-a64c-35ead4cc4742"
+  },
+  "CJ-STORY-2026-SALIM": {
+    "bill_id": "608bb078-0fa9-47aa-b8dd-87b2af5acda4"
+  },
+  "CJ-STORY-2026-POOJA": {
+    "staff_id": "791d87c6-04e4-462e-a5f5-db8265ea9a74"
+  },
+  "CJ-STORY-2026-DEEPAK": {
+    "staff_id": "3ffd86b7-01c4-4870-8a1b-a113211f05ae"
+  },
+  "CJ-STORY-2026-NEEL": {
+    "fd_id": "e90523ff-af69-4dd8-8c2c-c8306695c98f",
+    "bg_id": "bcdb3e13-3f3a-4619-8db1-0357e959610c"
+  },
+  "CJ-STORY-2026-PRIYA": {
+    "deal_id": "71089f3b-84fd-4ef3-a9b7-5797926d024b"
+  },
+  "CJ-STORY-2026-BHAVESH": {
+    "entry_id": "078c0478-7ed7-46af-8782-78d3799b1972"
+  },
+  "metadata": {
+    "base_url": "https://erp-hardening-phase.preview.emergentagent.com",
+    "company_id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+    "site_a": "14603a2b-a620-4700-a858-2c0bece7c668",
+    "site_b": "bffcc701-751e-450d-98af-238d9f50addd"
+  }
+}

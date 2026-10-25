@@ -1,0 +1,35 @@
+{
+  "internal_actors": {
+    "owner": "COMPLETE",
+    "meera": "COMPLETE",
+    "iqbal": "COMPLETE",
+    "ravi": "COMPLETE",
+    "nisha": "COMPLETE",
+    "mohan": "COMPLETE",
+    "kavita": "COMPLETE",
+    "dev": "COMPLETE"
+  },
+  "external_actors": {
+    "suresh": "PARTIAL",
+    "farida": "COMPLETE",
+    "karan": "COMPLETE",
+    "harish": "COMPLETE",
+    "omar": "COMPLETE",
+    "rakesh": "COMPLETE",
+    "vikram": "COMPLETE",
+    "asha": "COMPLETE",
+    "salim": "COMPLETE",
+    "pooja": "COMPLETE",
+    "deepak": "COMPLETE",
+    "lata": "COMPLETE",
+    "neel": "COMPLETE",
+    "ananya": "COMPLETE",
+    "priya": "COMPLETE",
+    "bhavesh": "COMPLETE"
+  },
+  "regression_probes": {
+    "positive_incorrect_bill_grand_total_edit": "COMPLETE",
+    "stale_stock_ledger_after_quantity_correction": "COMPLETE",
+    "concurrent_doubleconversion": "COMPLETE"
+  }
+}

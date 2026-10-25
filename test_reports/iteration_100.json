@@ -1,0 +1,48 @@
+{
+  "summary": "Backend-only validation completed for capacity measurement v2 regression logic, Phase A verification checkpoint behavior, 1VU/30s smoke run, and monetary cache-control headers.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/dashboard/stats and /api/reports/bank-book",
+        "issue": "Public endpoint responses return Cache-Control='no-store, no-cache, must-revalidate' instead of required 'private, no-store'.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_capacity_measurement_v2_regression.py",
+    "/app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py",
+    "/app/test_reports/pytest/iteration100_measurement_v2_regression.xml",
+    "/app/test_reports/pytest/iteration100_phase_a_verify.xml",
+    "/app/test_reports/capacity/CAP97_20261024T232915Z/load_stage_measurement-v2-smoke-1vu_vu1_20261025T013754Z.json"
+  ],
+  "action_items": [
+    "Fix externally observed Cache-Control contract for monetary APIs so /api/dashboard/stats and /api/reports/bank-book emit private,no-store at public URL layer.",
+    "After header fix, rerun /app/backend/tests/test_capacity_measurement_v2_regression.py::test_monetary_endpoints_emit_private_no_store_cache_control.",
+    "Keep using 1VU smoke only while gateway restrictions remain; do not treat this run as capacity certification."
+  ],
+  "critical_code_review_comments": [
+    "capacity_load_driver.py v2 now prevents iteration99-style double counting by returning immediately on unexpected status (including 429 HTML) and by handling transport exceptions without JSON/missing-payload follow-on increments.",
+    "SLO fields are structurally aligned: result.slo.actual.zero_financial_mismatch mirrors pass.zero_financial_mismatch, and stage_completed is gated by stop_reason='completed' + elapsed + served users.",
+    "Monetary cache header mismatch appears at externally observed response layer even though server middleware sets private,no-store for these paths; likely overwritten upstream or by another response stage."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_capacity_measurement_v2_regression.py",
+    "/app/test_reports/iteration_100.json"
+  ],
+  "success_rate": {
+    "backend": "6/7 targeted checks passed (85.7%); only monetary cache-control contract check failed.",
+    "frontend": "N/A (backend-only scope)"
+  },
+  "seed_data_creation": "No new seed setup. Only normal permitted load-driver tagged cash writes path was available; this 1VU smoke run produced 0 new write ops.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "iteration100 added deterministic unit tests for measurement v2 transport/error counting, throughput basis, and write-journal mismatch failure behavior. 1VU/30s smoke label measurement-v2-smoke-1vu passed with significant_errors=false, no 429s, zero unexpected failures, and JO fingerprint unchanged. Phase A verify-only test now passes including preserved 440000 prefix checkpoint plus full-month 565600/source bridge rows. Remaining issue is public cache-control header contract mismatch.",
+  "rca of the issue": "Reproduction: run pytest test_monetary_endpoints_emit_private_no_store_cache_control against public REACT_APP_BACKEND_URL. Observed both endpoints return 'no-store, no-cache, must-revalidate'. Expected contract is 'private, no-store'. Backend server middleware includes private,no-store for these routes, so headers are likely being overwritten in downstream/upstream response handling before reaching public clients."
+}

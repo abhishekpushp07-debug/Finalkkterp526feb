@@ -1,0 +1,9 @@
+{
+  "scenario": "case3_20_request_functional_burst",
+  "api": "POST /api/bills",
+  "attempted_missing_remarks": [],
+  "request_results": [],
+  "max_inflight": 0,
+  "burst_duration_ms": 0.0,
+  "note": "Functional concurrency burst only; not capacity certification."
+}

@@ -106,7 +106,6 @@ async def a1_supplier_due_summary(
         bulk_bill_q["checked_status"] = checked.lower()
     # CANONICAL FIX: exclude site_transfer_bill (internal, not external payable)
     # Flag: A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2
-    from feature_flags import flag_enabled
     if flag_enabled("A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2"):
         bulk_bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
 
@@ -293,7 +292,6 @@ async def a5_supplier_unchecked(
     sm = await site_name_map(cid)
 
     rows = []
-    from feature_flags import flag_enabled
     for coll_name, date_field, type_label in [("challans", "challan_date", "Challan"), ("bills", "bill_date", "Bill"), ("payments", "payment_date", "Payment")]:
         q = {"company_id": cid, "checked_status": {"$ne": "checked"}}
         if suppliers: q["party_id"] = {"$in": suppliers}
@@ -352,7 +350,6 @@ async def b1_site_money_snapshot(
         receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(None)
         # CANONICAL FIX: exclude site_transfer_bill (internal, not external P&L)
         # Flag: B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2
-        from feature_flags import flag_enabled
         if flag_enabled("B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2"):
             bq["bill_type"] = {"$ne": "site_transfer_bill"}
         bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(None)
@@ -474,7 +471,6 @@ async def b4_site_due_snapshot(
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
 
     rows = []
-    from feature_flags import flag_enabled
     for site in all_sites:
         if sites_filter and site["id"] not in sites_filter: continue
         # CANONICAL FIX: exclude site_transfer_bill from due snapshot
@@ -551,7 +547,6 @@ async def c1_party_summary(
 
     total_bills = 0; total_paid = 0; total_due = 0; total_unc = 0
     rows = []
-    from feature_flags import flag_enabled
     for p in parties:
         bq = {"company_id": cid, "party_id": p["id"]}
         paq = {"company_id": cid, "party_id": p["id"]}
@@ -689,7 +684,6 @@ async def c4_labour_subcontract(
     parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
 
     rows = []
-    from feature_flags import flag_enabled
     for p in parties:
         bq = {"company_id": cid, "party_id": p["id"]}
         paq = {"company_id": cid, "party_id": p["id"]}
@@ -760,8 +754,6 @@ async def d1_company_money_summary(
     off/shadow → Python to_list (always safe). on → MongoDB $group pipeline.
     Shadow: runs new pipeline in background, compares, logs diff (never changes output).
     """
-    import asyncio
-    from feature_flags import flag_enabled
     from report_shadow import shadow_run_nonblocking, get_rpt_mode
     from report_pipelines import pipeline_money_summary
 
@@ -784,7 +776,6 @@ async def d1_company_money_summary(
     payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
     # CANONICAL FIX: exclude site_transfer_bill from total_due (internal, not external P&L)
     # Flag: D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2
-    from feature_flags import flag_enabled
     bq_d1 = {"company_id": cid, **({"site_id": {"$in": s_filter}} if s_filter else {})}
     if flag_enabled("D1_COMPANY_SUMMARY_EXCLUDE_TRANSFERS_V2"):
         bq_d1["bill_type"] = {"$ne": "site_transfer_bill"}
@@ -1270,7 +1261,6 @@ async def e4_due_vs_paid(
 
     total_due = 0; total_paid = 0
     rows = []
-    from feature_flags import flag_enabled
     for p in parties:
         bq = {"company_id": cid, "party_id": p["id"]}
         payq = {"company_id": cid, "party_id": p["id"]}

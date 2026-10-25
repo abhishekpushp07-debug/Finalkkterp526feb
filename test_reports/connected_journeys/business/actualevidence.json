@@ -1,0 +1,297 @@
+{
+  "evidence": [
+    {
+      "actor": "Suresh",
+      "scenario": "anchor_due_from_api",
+      "endpoint": "/api/ledgers/322fae9e-30b3-41de-a646-a4aaebf9b46e",
+      "source_id": "322fae9e-30b3-41de-a646-a4aaebf9b46e",
+      "expected": {
+        "closing_due": "18380.00"
+      },
+      "actual": {
+        "closing_due": "18080.00"
+      },
+      "status": "FAIL"
+    },
+    {
+      "actor": "Farida",
+      "scenario": "multi_rate_delivery_and_correction",
+      "endpoint": "/api/challans,/api/checking/*,/api/challans/{id}/convert-to-bill,/api/bills/{id}",
+      "source_id": "50156bfe-5a78-48ab-a00e-87bb09575565",
+      "expected": {
+        "bill1": "70000.00",
+        "bill2_corrected": "36000.00"
+      },
+      "actual": {
+        "bill1": "70000.00",
+        "bill2_corrected": "36000.00",
+        "checked_status": "unchecked"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Karan",
+      "scenario": "unconverted_challan_should_remain_accrued",
+      "endpoint": "/api/challans,/api/bills",
+      "source_id": "a7351c67-3ef1-40ab-81f0-b299326444fc",
+      "expected": {
+        "converted_bill_exists": false
+      },
+      "actual": {
+        "converted_bill_exists": false
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Harish",
+      "scenario": "separate_service_expense",
+      "endpoint": "/api/expenses",
+      "source_id": "1c92c4d9-131c-44d7-ac3b-c1565b543737",
+      "expected": {
+        "amount": "12500.00"
+      },
+      "actual": {
+        "amount": "12500.00",
+        "category": "Fuel"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Omar",
+      "scenario": "separate_service_expense",
+      "endpoint": "/api/expenses",
+      "source_id": "da0310a2-638f-4ec9-a645-1a1b083966ed",
+      "expected": {
+        "amount": "7200.00"
+      },
+      "actual": {
+        "amount": "7200.00",
+        "category": "Transport"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Rakesh",
+      "scenario": "bill_and_payment_journey",
+      "endpoint": "/api/bills,/api/payments,/api/ledgers/{party_id}",
+      "source_id": "8a0a0e90-a3cd-4b71-b45e-dff4fe74eb38",
+      "expected": {
+        "bill_amount": "40000.00"
+      },
+      "actual": {
+        "bill_amount": "40000.00",
+        "closing_balance": "10000.00",
+        "retention": "0.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Vikram",
+      "scenario": "bill_and_payment_journey",
+      "endpoint": "/api/bills,/api/payments,/api/ledgers/{party_id}",
+      "source_id": "37a230ab-063c-4d06-8b4c-240c7ea6b785",
+      "expected": {
+        "bill_amount": "100000.00"
+      },
+      "actual": {
+        "bill_amount": "100000.00",
+        "closing_balance": "50000.00",
+        "retention": "10000.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Asha",
+      "scenario": "bill_and_payment_journey",
+      "endpoint": "/api/bills,/api/payments,/api/ledgers/{party_id}",
+      "source_id": "3aa16b2a-b49d-4f20-a64c-35ead4cc4742",
+      "expected": {
+        "bill_amount": "26500.00"
+      },
+      "actual": {
+        "bill_amount": "26500.00",
+        "closing_balance": "26500.00",
+        "retention": "0.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Salim",
+      "scenario": "bill_and_payment_journey",
+      "endpoint": "/api/bills,/api/payments,/api/ledgers/{party_id}",
+      "source_id": "608bb078-0fa9-47aa-b8dd-87b2af5acda4",
+      "expected": {
+        "bill_amount": "22000.00"
+      },
+      "actual": {
+        "bill_amount": "22000.00",
+        "closing_balance": "7000.00",
+        "retention": "0.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Pooja/Deepak",
+      "scenario": "salary_staff_payroll_partial_final",
+      "endpoint": "/api/salary-v2/staff,/payroll/run,/payments,/ledger/{staff_id}",
+      "source_id": "d5a6b193-a641-4459-a5bb-75b6f5c82f56",
+      "expected": {
+        "months": [
+          "2026-01",
+          "2026-02"
+        ]
+      },
+      "actual": {
+        "pooja_outstanding": "49000.00",
+        "deepak_outstanding": "43800.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Neel",
+      "scenario": "fd_bg_lien_and_fees",
+      "endpoint": "/api/fd-bg/fd,/api/fd-bg/bg,/api/fd-bg/bg/{id}/charges",
+      "source_id": "bcdb3e13-3f3a-4619-8db1-0357e959610c",
+      "expected": {
+        "bg_total_charges": "2950.00",
+        "linked_fd": true
+      },
+      "actual": {
+        "bg_total_charges": "2950.00",
+        "linked_fd": true
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Priya",
+      "scenario": "p2_deal_receipts_margin",
+      "endpoint": "/api/p2/deals,/api/p2/receipts,/api/p2/deals/{id}",
+      "source_id": "71089f3b-84fd-4ef3-a9b7-5797926d024b",
+      "expected": {
+        "net": "194000.00",
+        "pending": "0.00"
+      },
+      "actual": {
+        "net": "194000.00",
+        "pending": "0.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Bhavesh",
+      "scenario": "other_income_scrap",
+      "endpoint": "/api/other-income/entries",
+      "source_id": "078c0478-7ed7-46af-8782-78d3799b1972",
+      "expected": {
+        "total_amount": "18500.00"
+      },
+      "actual": {
+        "total_amount": "18500.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Lata",
+      "scenario": "loan_principal_vs_interest_convention",
+      "endpoint": "/api/loans-v2/49f5b0c0-f143-433b-a6ff-267e63602065",
+      "source_id": "49f5b0c0-f143-433b-a6ff-267e63602065",
+      "expected": {
+        "principal_outstanding": "75000.00",
+        "interest_due_unpaid_present": true
+      },
+      "actual": {
+        "principal_outstanding": "75000.00",
+        "interest_due_unpaid": "4010.96"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Ananya",
+      "scenario": "gross_net_receipt_deductions",
+      "endpoint": "/api/govt-receipts",
+      "source_id": "a0567fc7-8e8b-432a-982b-981fb2393bb7",
+      "expected": {
+        "net": "180000.00"
+      },
+      "actual": {
+        "net": "180000.00",
+        "gross": "200000.00",
+        "tds": "4000.00",
+        "gst": "4000.00",
+        "retention": "10000.00",
+        "other": "2000.00"
+      },
+      "status": "PASS"
+    },
+    {
+      "actor": "Mohan/Dev",
+      "scenario": "inventory_cement_anchor_and_read_reports",
+      "endpoint": "/api/inventory/stock,/api/inventory/stock-ledger-multi",
+      "source_id": "0e88876d-460b-498f-a7b0-935c71b4647b",
+      "expected": {
+        "site_a_qty": "50.000",
+        "site_b_qty": "15.000",
+        "company_qty": "65.000"
+      },
+      "actual": {
+        "site_a_qty": "0.000",
+        "site_b_qty": "0.000",
+        "company_qty": "0.000"
+      },
+      "status": "FAIL"
+    },
+    {
+      "actor": "Meera",
+      "scenario": "probe_positive_incorrect_bill_grandtotal_edit",
+      "endpoint": "/api/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718",
+      "source_id": "6186dd9b-ff86-49fb-9ad1-7f50569db718",
+      "expected": {
+        "incorrect_positive_grand_total_should_reject": true
+      },
+      "actual": {
+        "attempt_status": 200,
+        "accepted": true,
+        "after_attempt_grand_total": "48480.00",
+        "restored_grand_total": "48380.00"
+      },
+      "status": "FAIL"
+    },
+    {
+      "actor": "Farida",
+      "scenario": "probe_stale_stock_ledger_after_quantity_correction",
+      "endpoint": "/api/bills/{id},/api/inventory/stock",
+      "source_id": "5cacb00e-1082-4eb7-af9b-884728172ab2",
+      "expected": {
+        "stock_should_change_after_qty_edit": true
+      },
+      "actual": {
+        "quantity_before": "450.000",
+        "quantity_after": "450.000",
+        "changed": false
+      },
+      "status": "FAIL"
+    },
+    {
+      "actor": "Karan",
+      "scenario": "probe_concurrent_double_conversion",
+      "endpoint": "/api/challans/aecc74c8-fdd6-4679-aee4-b5221ae9c9f8/convert-to-bill",
+      "source_id": "aecc74c8-fdd6-4679-aee4-b5221ae9c9f8",
+      "expected": {
+        "source_bill_count": 1
+      },
+      "actual": {
+        "source_bill_count": 1,
+        "http_statuses": [
+          400,
+          400
+        ]
+      },
+      "status": "PASS"
+    }
+  ],
+  "failures": [
+    "anchor: Suresh due from API: Suresh due mismatch expected 18380.00, got 18080.00",
+    "Probe: positive incorrect bill grand total edit: Positive incorrect grand_total accepted on edit",
+    "Probe: stale stock ledger after quantity correction: Potential stale stock ledger: quantity unchanged after bill quantity correction"
+  ]
+}

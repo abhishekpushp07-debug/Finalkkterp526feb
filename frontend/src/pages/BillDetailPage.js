@@ -10,7 +10,7 @@ import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { BillLineItems } from '../components/BillLineItems';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -47,13 +47,13 @@ const BillDetailPage = () => {
   const typeInfo = getTypeBadge(bill.bill_type);
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">
+    <div className="min-h-screen min-w-0" data-testid="bill-detail-page" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl min-w-0 mx-auto px-3 sm:px-4 py-6">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
           <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div>
-            <h1 className="text-2xl font-bold text-slate-800" data-testid="bill-no">{bill.bill_no}</h1>
+            <h1 className="text-2xl font-bold text-slate-800 break-all" data-testid="bill-no">{bill.bill_no}</h1>
             <div className="flex items-center gap-3 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeInfo.style}`}>{typeInfo.label}</span>
               <span className={bill.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{bill.checked_status}</span>
@@ -82,7 +82,7 @@ const BillDetailPage = () => {
             <Link2 className="w-5 h-5 text-sky-600" />
             <div>
               <p className="text-sm text-slate-500">Converted from Challan</p>
-              <button className="font-semibold text-sky-600 hover:underline" onClick={() => navigate(`/challans/${bill.source_challan_id}`)}>{bill.source_challan_no || bill.source_challan_id}</button>
+              <button data-testid="bill-source-challan" className="font-semibold text-sky-600 hover:underline break-all text-left" onClick={() => navigate(`/challans/${bill.source_challan_id}`)}>{bill.source_challan_no || bill.source_challan_id}</button>
             </div>
           </div>
         </div>
@@ -104,43 +104,24 @@ const BillDetailPage = () => {
       {/* Line Items */}
       <div className="glass-card overflow-hidden">
         <div className="p-4 border-b border-slate-100"><h2 className="text-lg font-semibold text-slate-800">Line Items</h2></div>
-        <div className="overflow-x-auto">
-          <table className="w-full table-glossy">
-            <thead><tr><th>#</th><th>Item</th><th>Unit</th><th className="text-right">Qty</th><th className="text-right">Rate</th><th className="text-right">Amount</th><th className="text-right">Tax %</th><th className="text-right">Tax</th><th className="text-right">Total</th></tr></thead>
-            <tbody>
-              {(bill.line_items || []).map((item, i) => (
-                <tr key={i}>
-                  <td className="text-slate-500">{i + 1}</td>
-                  <td className="font-medium text-slate-800">{item.item_name}</td>
-                  <td>{item.unit || '-'}</td>
-                  <td className="text-right">{item.quantity}</td>
-                  <td className="text-right">{formatCurrency(item.rate)}</td>
-                  <td className="text-right">{formatCurrency(item.amount)}</td>
-                  <td className="text-right">{item.tax_percent || 0}%</td>
-                  <td className="text-right">{formatCurrency(item.tax_amount || 0)}</td>
-                  <td className="text-right font-medium">{formatCurrency(item.total_amount || item.amount)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <BillLineItems items={bill.line_items || []} />
         <div className="p-4 bg-slate-50 border-t border-slate-100">
           <div className="flex justify-end">
-            <div className="w-72 space-y-1.5">
+            <div className="w-full sm:w-72 min-w-0 space-y-1.5">
               <div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><span className="font-medium">{formatCurrency(bill.subtotal || bill.total_amount)}</span></div>
               {bill.discount_amount > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Discount {bill.discount_type === 'percent' ? `(${bill.discount_value}%)` : '(Flat)'}</span><span className="font-medium text-red-600">-{formatCurrency(bill.discount_amount)}</span></div>}
               {bill.transport_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Transport/Freight</span><span className="font-medium">+{formatCurrency(bill.transport_charge)}</span></div>}
               {bill.labour_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Labour Charges</span><span className="font-medium">+{formatCurrency(bill.labour_charge)}</span></div>}
               {bill.other_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Other Charges</span><span className="font-medium">+{formatCurrency(bill.other_charge)}</span></div>}
               {(bill.gst_amount > 0 || bill.tax_amount > 0) && <div className="flex justify-between text-sm"><span className="text-slate-500">GST/Tax {bill.gst_percent ? `(${bill.gst_percent}%)` : ''}</span><span className="font-medium">+{formatCurrency(bill.gst_amount || bill.tax_amount)}</span></div>}
-              <div className="flex justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="bill-total">{formatCurrency(bill.grand_total || bill.total_amount)}</span></div>
+              <div className="flex flex-wrap gap-2 justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="bill-total">{formatCurrency(bill.grand_total ?? bill.total_amount)}</span></div>
             </div>
           </div>
         </div>
       </div>
 
       {bill.remarks && (
-        <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700">{bill.remarks}</p></div>
+        <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700 break-all" data-testid="bill-remarks">{bill.remarks}</p></div>
       )}
       <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
 

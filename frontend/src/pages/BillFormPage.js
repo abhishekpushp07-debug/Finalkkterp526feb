@@ -241,7 +241,7 @@ const BillFormPage = () => {
     if (!formData.party_id) { toast.error('Select a party'); return; }
     setLoading(true);
     try {
-      const payload = { ...formData, subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: grandTotal, grand_total: grandTotal };
+      const payload = { ...formData, subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
       else {

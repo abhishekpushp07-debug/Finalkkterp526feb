@@ -1,0 +1,53 @@
+{
+  "run_id": "CAP97_20261024T232915Z",
+  "started_at": "2026-10-25T00:01:56.896608+00:00",
+  "company": {
+    "id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+    "code": "LO2600",
+    "name": "Load Capacity Laboratory (SYNTHETIC TEMPORARY)"
+  },
+  "owner": {
+    "id": "6044f3e0-118f-4248-8234-8ad873ff9c67",
+    "phone": "9000999000",
+    "name": "Load Owner"
+  },
+  "selected_bank_id": "071e6004-dc34-4206-abcc-66d638090819",
+  "project_id": "c6de0973-9aa8-46ee-b557-5fb379a023dc",
+  "site_ids": [
+    "096517e5-e005-4614-9e5f-fd3b3e0c1032",
+    "18fc9e6a-0e64-40de-889f-5b152552ab2c",
+    "30fa240d-dc91-4ecd-811f-1b097fdc0908",
+    "3d620363-f345-4df7-b36c-c322e61f5a03",
+    "89590454-f5ce-4379-9e33-a104984ae725",
+    "a4322bec-3a81-4df8-b2da-ff7bfb65d6c9"
+  ],
+  "counts_before_cleanup": {
+    "bills": 1105,
+    "stock_transactions": 1105,
+    "payments": 719,
+    "govt_receipts": 368,
+    "expenses": 368,
+    "inventory_stock": 1105,
+    "daily_summaries": 0
+  },
+  "cleanup_deleted": {
+    "bills": 1105,
+    "stock_transactions": 1105,
+    "payments": 719,
+    "govt_receipts": 368,
+    "expenses": 368,
+    "inventory_stock": 1105,
+    "daily_summaries": 0
+  },
+  "counts_after_cleanup": {
+    "bills": 0,
+    "stock_transactions": 0,
+    "payments": 0,
+    "govt_receipts": 0,
+    "expenses": 0,
+    "inventory_stock": 0,
+    "daily_summaries": 0
+  },
+  "finished_at": "2026-10-25T00:01:56.996751+00:00",
+  "status": "prepared"
+}

@@ -58,9 +58,9 @@ async def api_get(session, url, headers):
     try:
         async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as r:
             try: await r.json(content_type=None)
-            except: pass
+            except Exception: pass
             return r.status
-    except: return 0
+    except Exception: return 0
 
 
 async def api_post_empty(session, url, headers):
@@ -68,21 +68,21 @@ async def api_post_empty(session, url, headers):
     try:
         async with session.post(url, json={}, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 
 async def api_put_empty(session, url, headers):
     try:
         async with session.put(url, json={}, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 
 async def api_delete(session, url, headers):
     try:
         async with session.delete(url, headers=headers, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 
 async def run(api, h, ids):
@@ -385,7 +385,7 @@ async def main():
                     d = await r.json(content_type=None)
                     items = d.get(key, [])
                     return items[0].get("id","") if items else ""
-            except: return ""
+            except Exception: return ""
         ids = {
             "site_id":    await gid("/api/sites",              "sites"),
             "party_id":   await gid("/api/parties",            "parties"),

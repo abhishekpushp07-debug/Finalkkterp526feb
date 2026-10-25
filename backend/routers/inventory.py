@@ -7,8 +7,15 @@ import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
 from routers.site_lifecycle import guard_site_active
+from transaction_queries import site_scope
+from inventory_reconciliation import ReceiptReconcileRequest, reconcile_receipts
 
 router = APIRouter(prefix="/api", tags=["Inventory"])
+
+
+@router.post("/inventory/reconcile-receipts")
+async def reconcile_receipt_stock(request: ReceiptReconcileRequest, user: dict = Depends(get_current_user)):
+    return await reconcile_receipts(request, user)
 
 # ── Request Models ──
 
@@ -121,8 +128,7 @@ async def items_with_stock(site_id: Optional[str] = None, search: Optional[str] 
 
 @router.get("/inventory/stock")
 async def get_inventory_stock(site_id: Optional[str] = None, item_id: Optional[str] = None, category: Optional[str] = None, low_stock_only: bool = False, user: dict = Depends(get_current_user)):
-    query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
+    query = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if item_id: query["item_id"] = item_id
     stocks = await db.inventory_stock.find(query, {"_id": 0}).to_list(None)
     _st_sids = {s.get("site_id") for s in stocks if s.get("site_id")}
@@ -160,16 +166,17 @@ async def get_stock_ledger_multi(
     # Build ledger query
     query: dict = {
         "company_id": cid,
-        "$or": [{"items.item_id": {"$in": ids_list}}, {"items.item_name": {"$in": all_names}}]
+        "$or": [{"items.item_id": {"$in": ids_list}},
+                {"items": {"$elemMatch": {"item_id": {"$in": ["", None]}, "item_name": {"$in": all_names}}}}],
+        **site_scope(user, site_id),
     }
-    if site_id:
-        sids = [s.strip() for s in site_id.split(",") if s.strip()]
-        query["site_id"] = {"$in": sids} if len(sids) > 1 else sids[0]
     if from_date: query["txn_date"] = {"$gte": from_date}
     if to_date:   query.setdefault("txn_date", {})["$lte"] = to_date
     if txn_type:  query["txn_type"] = txn_type
 
-    txns = await db.stock_transactions.find(query, {"_id": 0}).sort("txn_date", 1).to_list(20000)
+    txns = await db.stock_transactions.find(query, {"_id": 0}).sort([("txn_date", 1), ("id", 1)]).limit(20001).to_list(20001)
+    if len(txns) > 20000:
+        raise HTTPException(413, "Stock ledger exceeds 20,000 transactions. Select a narrower date/item range.")
 
     # Bulk-fetch site names
     site_ids_seen = {t.get("site_id") for t in txns if t.get("site_id")}
@@ -190,7 +197,7 @@ async def get_stock_ledger_multi(
             lnm  = line.get("item_name", "")
             # Match by id or name
             matched_id = lid if lid in ids_list else None
-            if not matched_id:
+            if not matched_id and not lid:
                 matched_id = next((i for i in ids_list if id_to_name.get(i) == lnm), None)
             if not matched_id:
                 continue
@@ -220,7 +227,7 @@ async def get_stock_ledger_multi(
 
     # Stock summary per item
     stock_agg = await db.inventory_stock.aggregate([
-        {"$match": {"company_id": cid, "$or": [{"item_id": {"$in": ids_list}}, {"item_name": {"$in": all_names}}]}},
+        {"$match": {"company_id": cid, "item_id": {"$in": ids_list}, **site_scope(user, site_id)}},
         {"$group": {"_id": {"$ifNull": ["$item_id", "$item_name"]}, "total_qty": {"$sum": "$quantity"}, "unit": {"$first": "$unit"}}}
     ]).to_list(500)
     stock_map = {s["_id"]: s for s in stock_agg}

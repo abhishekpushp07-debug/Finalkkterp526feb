@@ -1,0 +1,93 @@
+"""Bank balances from posted cash sources, without double-counting module mirrors."""
+import asyncio
+from collections import defaultdict
+
+from deps import db
+
+
+def exclude_mirrored(source_field):
+    return [{"$lookup": {"from": "payments", "let": {"source_id": "$id", "company": "$company_id", "main_id": "$source_payment_id"},
+        "pipeline": [{"$match": {"$expr": {"$and": [
+            {"$eq": ["$company_id", "$$company"]},
+            {"$or": [{"$eq": [f"${source_field}", "$$source_id"]}, {"$eq": ["$id", "$$main_id"]}]}]}}},
+            {"$limit": 1}, {"$project": {"_id": 0, "id": 1}}], "as": "_mirror"}},
+        {"$match": {"_mirror": {"$eq": []}}}]
+
+
+async def source_totals(collection, cid, banks, date_field, amount_field, direction,
+                        date_from, date_to, *, filters=None, stages=None):
+    query = {"company_id": cid, "is_deleted": {"$ne": True}, **(filters or {})}
+    if date_to:
+        query[date_field] = {"$lte": date_to}
+    pipeline = [{"$match": query}, *(stages or []),
+                {"$match": {"bank_account_id": {"$in": banks}}}]
+    prior = {"$lt": [f"${date_field}", date_from]} if date_from else False
+    value = {"$ifNull": [f"${amount_field}", 0]}
+    pipeline += [{"$group": {"_id": "$bank_account_id",
+        "before": {"$sum": {"$cond": [prior, value, 0]}},
+        "during": {"$sum": {"$cond": [prior, 0, value]}},
+        "count": {"$sum": {"$cond": [prior, 0, 1]}}}},
+        {"$project": {"_id": 0, "bank_id": "$_id", "before": 1, "during": 1, "count": 1}}]
+    results = await db[collection].aggregate(pipeline, maxTimeMS=30000).to_list(None)
+    return collection, direction, results
+
+
+async def bank_book(company_id, bank_account_id=None, date_from=None, date_to=None):
+    from bank_read_cache import cached_bank_book
+    return await cached_bank_book(
+        company_id, bank_account_id, date_from, date_to,
+        lambda: _compute_bank_book(company_id, bank_account_id, date_from, date_to),
+    )
+
+
+async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, date_to=None):
+    query = {"company_id": company_id, "status": "active"}
+    if bank_account_id:
+        query["id"] = bank_account_id
+    banks = await db.bank_accounts.find(query, {"_id": 0}).to_list(None)
+    ids = [bank["id"] for bank in banks]
+    if not ids:
+        return {"banks": [], "total_balance": 0}
+    # A BG charge belongs to its explicitly linked issuing FD bank unless an
+    # explicit bank_account_id is present on the charge itself.
+    bg_bank = [
+        {"$lookup": {"from": "bg_master", "localField": "bg_id", "foreignField": "id", "as": "_bg"}},
+        {"$unwind": "$_bg"}, {"$match": {"_bg.company_id": company_id}},
+        {"$set": {"bank_account_id": {"$ifNull": ["$bank_account_id", "$_bg.bank_account_id"]}}},
+    ]
+    specs = [
+        ("payments", "payment_date", "amount", "debit", {"is_cash": {"$ne": True}}, []),
+        ("govt_receipts", "receipt_date", "net_amount", "credit", {}, []),
+        ("loan_disbursements_v2", "date", "amount", "credit", {}, []),
+        ("fd_master", "start_date", "principal_amount", "debit", {}, []),
+        ("bg_charges", "charge_date", "total_amount", "debit", {}, bg_bank),
+        ("p2_receipts", "receipt_date", "amount_received", "credit", {"mode": {"$ne": "cash"}}, []),
+        ("other_income", "income_date", "bank_amount", "credit", {"auto_source": {"$ne": "fd_interest"}}, []),
+        ("expenses", "expense_date", "amount", "debit", {"is_cash": {"$ne": True}, "salary_payment_id": {"$exists": False}}, exclude_mirrored("source_expense_id")),
+        ("salary_payments", "payment_date", "amount", "debit", {"payment_mode": {"$ne": "cash"}}, exclude_mirrored("source_salary_payment_id")),
+        ("loan_payments_v2", "date", "amount_total", "debit", {}, exclude_mirrored("source_loan_payment_id")),
+    ]
+    grouped = await asyncio.gather(*[
+        source_totals(collection, company_id, ids, field, amount, direction, date_from, date_to,
+                      filters=filters, stages=stages)
+        for collection, field, amount, direction, filters, stages in specs])
+    totals = defaultdict(lambda: {"before_debit": 0, "before_credit": 0, "debit": 0, "credit": 0, "count": 0, "sources": {}})
+    for source, direction, rows in grouped:
+        for row in rows:
+            target = totals[row["bank_id"]]
+            target["before_" + direction] += row["before"]
+            target[direction] += row["during"]
+            target["count"] += row["count"]
+            target["sources"][source] = {direction: round(row["during"], 2), "transactions": row["count"]}
+    results = []
+    for bank in banks:
+        total = totals[bank["id"]]
+        opening = bank.get("opening_balance", 0) + total["before_credit"] - total["before_debit"]
+        closing = opening + total["credit"] - total["debit"]
+        results.append({"bank_id": bank["id"], "bank_name": bank.get("bank_name", bank.get("name", "")),
+                        "account_no": bank.get("account_no", bank.get("account_number", "")),
+                        "opening_balance": round(opening, 2), "total_debit": round(total["debit"], 2),
+                        "total_credit": round(total["credit"], 2), "closing_balance": round(closing, 2),
+                        "transactions": total["count"], "source_totals": total["sources"]})
+    return {"banks": results, "total_balance": round(sum(bank["closing_balance"] for bank in results), 2),
+            "basis": "posted_bank_cash", "excludes": ["unreceived_fd_interest", "bg_lien", "unsettled_commission_accrual"]}

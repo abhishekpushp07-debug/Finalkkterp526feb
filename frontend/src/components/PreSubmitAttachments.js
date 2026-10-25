@@ -191,7 +191,7 @@ const PreSubmitAttachments = ({ files = [], setFiles }) => {
 export const uploadQueuedFiles = async (module, entityId, files, onProgress) => {
   let success = 0;
   let failed = 0;
-  const API = '';
+  const API = process.env.REACT_APP_BACKEND_URL;
   const token = localStorage.getItem('token');
 
   for (let i = 0; i < files.length; i++) {

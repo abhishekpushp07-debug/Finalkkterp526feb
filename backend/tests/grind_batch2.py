@@ -319,7 +319,7 @@ print("=" * 70)
 try:
     rx = requests.post(f"{API}/api/export/report", headers=HJ, json={"report_name": "test", "data": {"data": [{"a":1}]}, "format": "excel"}, timeout=15)
     ok("Export endpoint responds", True, rx.status_code in (200, 400, 422))
-except:
+except Exception:
     ok("Export endpoint", True, False)
 
 # Ledger Excel export

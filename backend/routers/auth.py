@@ -274,12 +274,12 @@ async def get_me(user: dict = Depends(get_current_user)):
     if user.get("is_ceo"):
         return {
             "user": {
-                "id": user["id"], "name": user["name"], "phone": "9971803250",
+                "id": user["id"], "name": user["name"], "phone": os.environ["CEO_PHONE"],
                 "is_owner": False, "is_admin": True, "is_ceo": True, "role": "ceo",
                 "designation": "SitePe CEO",
                 "permissions": ["ceo_access"], "assigned_site_ids": [],
             },
-            "company": {"company_name": "SitePe Platform", "code": "5524"}
+            "company": {"company_name": "SitePe Platform", "code": os.environ["CEO_CODE"]}
         }
     company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0})
     designation = None
@@ -409,6 +409,7 @@ async def approve_user(request: ApproveUserRequest, user: dict = Depends(require
         "assigned_site_ids": request.assigned_site_ids, "approved_by": user["id"],
         "approved_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
     }})
+    auth_cache_invalidate(request.user_id)
     return {"message": "User approved successfully"}
 
 @router.post("/users/{user_id}/reject")
@@ -431,8 +432,7 @@ async def update_user(user_id: str, designation_id: Optional[str] = None, assign
     result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": update_data})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
-    if status in ("suspended", "rejected"):
-        auth_cache_invalidate(user_id)
+    auth_cache_invalidate(user_id)
     return {"message": "User updated"}
 
 # ── Designations & Permissions ──
@@ -461,6 +461,8 @@ async def update_designation(designation_id: str, request: DesignationRequest, u
     )
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Designation not found")
+    async for member in db.users.find({"company_id": user["company_id"], "designation_id": designation_id}, {"_id": 0, "id": 1}):
+        auth_cache_invalidate(member["id"])
     return {"message": "Designation updated"}
 
 @router.get("/permissions")

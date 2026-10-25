@@ -53,7 +53,7 @@ async def run(api, h, cid):
                             headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             http_delete = r.status
             try: body = await r.json(content_type=None)
-            except: body = await r.text(); body = {"text": body}
+            except Exception: body = await r.text(); body = {"text": body}
 
         # Get real count after delete
         after_count = await db.salary_templates.count_documents({"company_id": cid})
@@ -92,7 +92,7 @@ async def run(api, h, cid):
                          headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             http_legacy = r.status
             try: body_legacy = await r.json(content_type=None)
-            except: body_legacy = {"empty": True}
+            except Exception: body_legacy = {"empty": True}
 
         record("C2a: GET legacy fake-id returns 200",
                http_legacy == 200,
@@ -118,7 +118,7 @@ async def run(api, h, cid):
                              headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
                 http_real = r.status
                 try: body_real = await r.json(content_type=None)
-                except: body_real = {}
+                except Exception: body_real = {}
             # Real ID should return different response from fake ID
             bodies_differ = json.dumps(body_real) != json.dumps(body_legacy)
             record("C2c: Real staff_id response differs from fake-id response",
@@ -134,7 +134,7 @@ async def run(api, h, cid):
                          headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             http_cross = r.status
             try: body_cross = await r.json(content_type=None)
-            except: body_cross = {}
+            except Exception: body_cross = {}
         # Should be identical to other fake-id (200, empty/neutral)
         record("C2d: Cross-company fake-id gives same neutral response",
                http_cross == http_legacy,

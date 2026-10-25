@@ -1,0 +1,80 @@
+{
+  "summary": "Executed focused backend-only reproduction/regression suite for loan math and financial-module RBAC using isolated XX0000 tenant tag CJ-LOAN-MATH-2026. Suite is reusable at /app/backend/tests/connected_journeys/test_financial_logic_regression.py with evidence artifact and JUnit output.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "loans._period_end (QUARTERLY/HALF_YEARLY)",
+        "issue": "Calendar edge bug reproduced: Jan1 QUARTERLY returns 2026-04-30 (expected 2026-03-31); HALF_YEARLY logic also overshoots by one month by construction.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "loans._period_end (YEARLY leap path)",
+        "issue": "YEARLY from 2024-02-29 throws ValueError instead of boundary-safe end date 2025-02-28.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/loans-v2/{loan_id}/schedule + recompute_interest",
+        "issue": "Loan math mismatch reproduced for CJ-LOAN-MATH-2026: expected Jan/Fed/Mar interest 887.67/690.41/764.38 and unpaid 1942.46, actual 1019.18/920.55/1019.18 and unpaid 2958.91.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/loans-v2/{loan_id}/payments, /disbursements",
+        "issue": "Validation missing: negative/zero payments and disbursements, allocation mismatch, date-before-start, and principal overpayment all returned 200 and mutated data.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/loans-v2/{loan_id} (PUT)",
+        "issue": "Invalid update accepted (interest_rate=-5, interest_frequency=WEEKLY, tenure_months=-2) with HTTP 200.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/loans-v2/{loan_id}/payments, /disbursements, /audit and PATCH /schedule/{schedule_id}",
+        "issue": "Cross-tenant isolation broken: GC owner can read XX loan child collections (200 instead of 404) and can override XX schedule entry (200).",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/salary-v2/staff, /api/salary-v2/payroll/run, /api/fd-bg/fd, /api/p2/deals",
+        "issue": "Read-only user (GC0001/9000000108) is not blocked at permission layer; receives domain errors/200 (400/200/404/404) instead of required 403.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/connected_journeys/test_financial_logic_regression.py",
+    "/app/test_reports/pytest/iteration93_financial_logic.xml",
+    "/app/test_reports/connected_journeys/business/iteration93_financial_logic_evidence.json"
+  ],
+  "action_items": [
+    "Fix loans._period_end for QUARTERLY/HALF_YEARLY boundaries and leap-safe YEARLY behavior.",
+    "Fix loan interest recompute to use within-period balance movements (principal repayment date-sensitive accrual), not period-start-only balance.",
+    "Add strict validation for loan payments/disbursements/update payloads: positive amounts, date >= loan start, allocation sum integrity, principal overpayment guard, valid frequency/rate/tenure.",
+    "Add company_id filters on all child loan endpoints and schedule override query/update path.",
+    "Apply require_permission gates for salary-v2/fd-bg/p2 write endpoints so read-only users get 403 before FK/domain checks.",
+    "Rerun command after fixes: pytest -v /app/backend/tests/connected_journeys/test_financial_logic_regression.py --tb=short --junitxml=/app/test_reports/pytest/iteration93_financial_logic.xml"
+  ],
+  "critical_code_review_comments": [
+    "loans.py: child endpoints get_payments/get_disbursements/get_audit query only by loan_id (missing company_id), enabling cross-tenant data exposure.",
+    "loans.py: override_interest looks up schedule by id+loan_id only, then updates by id only; no tenant guard in lookup/update criteria.",
+    "salary_v2.py, fd_bg.py, p2.py: write endpoints mostly depend on get_current_user instead of require_permission(...), causing RBAC bypass to domain-layer responses.",
+    "loans.py: core validation is absent on create/update/payment/disbursement models, allowing invalid financial mutations."
+  ],
+  "updated_files": [
+    "/app/backend/tests/connected_journeys/test_financial_logic_regression.py",
+    "/app/test_reports/iteration_93.json"
+  ],
+  "success_rate": {
+    "backend": "12.5% (1 passed / 7 failed)",
+    "frontend": "not run (backend-only request)"
+  },
+  "seed_data_creation": "Created deterministic XX0000 records via API only: project/site/party-type-seed/lender party/bank account, loan CJ-LOAN-MATH-2026, and idempotent tagged payments. Negative validation probes also wrote unexpected records due bugs (captured in evidence).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use existing deterministic XX loan id from evidence and rerun suite directly. Do not touch GC0001 business data except cross-tenant probes. Current high-signal failures are period boundaries, leap crash, within-period interest accrual bug, missing loan validations, missing company filters in loan child endpoints, and missing RBAC permission gates in salary-v2/fd-bg/p2 writes.",
+  "rca of the issue": "RCA-1: _period_end uses start.month+3/+6 then end-of-that-month, giving 4/7-month windows; YEARLY uses same day next year -1 day and crashes on Feb29. RCA-2: recompute_interest computes interest with outstanding(ps) only, ignoring intra-period principal changes; this overstates Jan/March in reproduced case. RCA-3: loan child routes and override route omit tenant filters enabling cross-tenant reads/writes. RCA-4: financial write routes in salary_v2/fd_bg/p2 use get_current_user without require_permission, so read-only users hit business logic instead of 403 permission denial."
+}

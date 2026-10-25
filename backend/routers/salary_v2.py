@@ -17,8 +17,10 @@ from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from financial_access import salary_access
+from materialized_changes import on_source_change
 
-router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"])
+router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"], dependencies=[Depends(salary_access)])
 
 def _now():
     return datetime.now(timezone.utc).isoformat()
@@ -532,13 +534,14 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
             "created_at": now_ts, "updated_at": now_ts,
         }
         await db.payments.insert_one(main_payment)
+        await on_source_change(cid, "payments", None, main_payment)
 
     # Create expense entries for site costs
     for sc in site_costs:
         site_cost_share = round(req.amount * sc.get("allocation_pct", 0) / 100, 2)
         if site_cost_share > 0:
             expense_no = await get_next_number(cid, "expense", "EXP")
-            await db.expenses.insert_one({
+            expense_doc = {
                 "id": str(uuid.uuid4()), "company_id": cid,
                 "expense_no": expense_no,
                 "expense_type": "salary", "category": "Salaries",
@@ -548,7 +551,9 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
                 "description": f"Salary {slip['month']} - {slip['staff_name']} ({sc.get('allocation_pct')}%)",
                 "salary_payment_id": payment["id"], "salary_slip_id": req.slip_id,
                 "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
-            })
+            }
+            await db.expenses.insert_one(expense_doc)
+            await on_source_change(cid, "expenses", None, expense_doc)
 
     payment.pop("_id", None)
     await create_audit_log(cid, "salary_payment", payment["id"], "create", user["id"], user["name"],

@@ -8,15 +8,9 @@ import pymongo
 import os
 import uuid
 from datetime import datetime, timezone
+from dotenv import dotenv_values
 
-API_URL = ""
-try:
-    with open("/app/frontend/.env") as f:
-        for line in f:
-            if line.startswith("REACT_APP_BACKEND_URL="):
-                API_URL = line.split("=", 1)[1].strip().rstrip("/")
-except Exception:
-    API_URL = "http://localhost:8001"
+API_URL = dotenv_values("/app/frontend/.env")["REACT_APP_BACKEND_URL"].rstrip("/")
 
 TEST_COMPANY_ID = "d584ffa5-3c0f-5558-9f95-eda8944789ae"
 TEST_COMPANY_CODE = "GC0001"
@@ -24,8 +18,9 @@ TEST_PHONE = "9000000001"
 
 
 def _get_db():
-    client = pymongo.MongoClient(os.environ.get("MONGO_URL", "mongodb://localhost:27017"))
-    return client[os.environ.get("DB_NAME", "test_database")]
+    config = dotenv_values("/app/backend/.env")
+    client = pymongo.MongoClient(config["MONGO_URL"])
+    return client[config["DB_NAME"]]
 
 
 def _ensure_test_company():
@@ -80,5 +75,6 @@ def _ensure_test_company():
         })
 
 
-# Auto-run on import
-_ensure_test_company()
+# Legacy bootstrap is explicit: discovery must not mutate a real journey dataset.
+if os.environ.get("ALLOW_LEGACY_TEST_BOOTSTRAP") == "true":
+    _ensure_test_company()

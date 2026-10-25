@@ -1,0 +1,99 @@
+{
+  "evidence": [
+    {
+      "actor": "Meera/Iqbal/Ravi",
+      "scenario": "cement_anchor_purchase",
+      "endpoint": "/api/challans,/api/challans/{id}/convert-to-bill,/api/payments",
+      "id": "ac74e1a6-768e-4387-8b38-e485accbec98",
+      "expected": {
+        "due": "18380",
+        "stock_same_after_convert": "100.0"
+      },
+      "actual": {
+        "due": "18380.0",
+        "stock_after": "100.0"
+      },
+      "diff": {
+        "due": "0.0",
+        "stock_diff": "0.0"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "actor": "Mohan/Nisha",
+      "scenario": "transfer_and_consumption",
+      "endpoint": "/api/inventory/transfer,/api/inventory/consumption",
+      "expected": {
+        "site_a": "50",
+        "site_b": "15",
+        "total": "65"
+      },
+      "actual": {
+        "site_a": "50.0",
+        "site_b": "15",
+        "total": "65.0"
+      },
+      "diff": {
+        "site_a": "0.0",
+        "site_b": "0",
+        "total": "0.0"
+      },
+      "outcome": "FAIL"
+    },
+    {
+      "actor": "Ananya",
+      "scenario": "govt_receipt_net",
+      "endpoint": "/api/govt-receipts",
+      "id": "122b8bf0-8f65-4815-b0c5-96606b6a4deb",
+      "expected": {
+        "net": "180000"
+      },
+      "actual": {
+        "net": "180000.0"
+      },
+      "diff": {
+        "net": "0.0"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "actor": "Lata",
+      "scenario": "loan_principal_outstanding",
+      "endpoint": "/api/loans-v2",
+      "id": "9b52561d-b631-469c-9eaa-b907fe8e21de",
+      "expected": {
+        "principal_outstanding": "75000"
+      },
+      "actual": {
+        "principal_outstanding": "75000.0"
+      },
+      "diff": {
+        "principal_outstanding": "0.0"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "actor": "XX0000 owner",
+      "scenario": "cross_company_access_denial",
+      "endpoint": "/api/bills/{id}",
+      "expected": {
+        "status_in": [
+          403,
+          404
+        ]
+      },
+      "actual": {
+        "status": 404
+      },
+      "diff": {},
+      "outcome": "PASS"
+    }
+  ],
+  "defects": [
+    {
+      "endpoint": "/api/bills/ac74e1a6-768e-4387-8b38-e485accbec98",
+      "issue": "Negative discount accepted on edit",
+      "status": 200
+    }
+  ]
+}

@@ -181,21 +181,8 @@ async def report_party_outstanding(party_type: Optional[str] = None, user: dict 
 
 @router.get("/reports/bank-book")
 async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    company_id = user["company_id"]
-    banks = await db.bank_accounts.find({"company_id": company_id, "status": "active"}, {"_id": 0}).to_list(50)
-    results = []
-    for bank in banks:
-        if bank_account_id and bank["id"] != bank_account_id: continue
-        pq = {"company_id": company_id, "bank_account_id": bank["id"], "is_cash": False}
-        rq = {"company_id": company_id, "bank_account_id": bank["id"]}
-        if from_date: pq["payment_date"] = {"$gte": from_date}; rq["receipt_date"] = {"$gte": from_date}
-        if to_date: pq.setdefault("payment_date", {})["$lte"] = to_date; rq.setdefault("receipt_date", {})["$lte"] = to_date
-        payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
-        receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(None)
-        total_debit = sum(p.get("amount", 0) for p in payments)
-        total_credit = sum(r.get("net_amount", 0) for r in receipts)
-        results.append({"bank_id": bank["id"], "bank_name": bank.get("bank_name", bank.get("name", "")), "account_no": bank.get("account_no", bank.get("account_number", "")), "opening_balance": bank.get("opening_balance", 0), "total_debit": total_debit, "total_credit": total_credit, "closing_balance": bank.get("opening_balance", 0) + total_credit - total_debit, "transactions": len(payments) + len(receipts)})
-    return {"banks": results, "total_balance": sum(r["closing_balance"] for r in results)}
+    from bank_ledger import bank_book
+    return await bank_book(user["company_id"], bank_account_id, from_date, to_date)
 
 @router.get("/reports/checking-summary")
 async def report_checking_summary(user: dict = Depends(get_current_user)):

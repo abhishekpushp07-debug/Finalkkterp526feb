@@ -168,7 +168,7 @@ for ep in ops:
     try:
         r = requests.get(f"{API}{ep}", headers=H, timeout=15)
         ok(f"Op {ep.split('/')[-1]} loads", True, r.status_code == 200)
-    except:
+    except Exception:
         ok(f"Op {ep.split('/')[-1]}", True, False)
 
 # Management reports
@@ -183,7 +183,7 @@ for ep in mgmt:
     try:
         r = requests.get(f"{API}{ep}", headers=H, timeout=15)
         ok(f"Mgmt {ep.split('/')[-1]} loads", True, r.status_code == 200)
-    except:
+    except Exception:
         ok(f"Mgmt {ep.split('/')[-1]}", True, False)
 
 # ══════════════════════════════════════════════
@@ -334,7 +334,7 @@ for ep in roz_reports:
     try:
         r = requests.get(f"{API}{ep}", headers=H, timeout=15)
         ok(f"Roz {ep.split('/')[-1]} loads", True, r.status_code == 200)
-    except:
+    except Exception:
         ok(f"Roz {ep.split('/')[-1]}", True, False)
 
 # FD/BG reports
@@ -350,7 +350,7 @@ for ep in fdbg_reports:
     try:
         r = requests.get(f"{API}{ep}", headers=H, timeout=15)
         ok(f"FDBG {ep.split('/')[-1]} loads", True, r.status_code == 200)
-    except:
+    except Exception:
         ok(f"FDBG {ep.split('/')[-1]}", True, False)
 
 # ══════════════════════════════════════════════

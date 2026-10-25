@@ -16,7 +16,7 @@ Response schema:
 """
 from fastapi import APIRouter, Depends, Query, Request
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 from collections import defaultdict
 from deps import db, get_current_user
 

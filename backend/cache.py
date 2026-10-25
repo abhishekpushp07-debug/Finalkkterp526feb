@@ -21,6 +21,8 @@ import json
 import time
 import hashlib
 import logging
+import asyncio
+from weakref import WeakValueDictionary
 from typing import Optional
 
 logger = logging.getLogger("erp.cache")
@@ -34,6 +36,8 @@ class InMemoryTTLCache:
         self._max_size = max_size
         self._hits = 0
         self._misses = 0
+        self._locks = WeakValueDictionary()
+        self._revisions = {}
     
     async def get(self, key: str) -> Optional[dict]:
         if key in self._store:
@@ -61,6 +65,28 @@ class InMemoryTTLCache:
     
     async def delete(self, key: str):
         self._store.pop(key, None)
+
+    async def invalidate_company(self, company_id: str):
+        self._revisions[company_id] = self._revisions.get(company_id, 0) + 1
+        for key in list(self._store):
+            if f":{company_id}:" in key:
+                self._store.pop(key, None)
+
+    async def get_or_compute(self, key, company_id, compute, ttl=60):
+        value = await self.get(key)
+        if value is not None:
+            return value
+        lock = self._locks.setdefault(key, asyncio.Lock())
+        async with lock:
+            value = await self.get(key)
+            if value is not None:
+                return value
+            revision = self._revisions.get(company_id, 0)
+            value = await compute()
+            # A write during a cold calculation must not republish a stale cache.
+            if revision == self._revisions.get(company_id, 0):
+                await self.set(key, value, ttl)
+            return value
     
     async def invalidate_pattern(self, pattern: str):
         """Delete all keys matching pattern (supports * wildcard at end)."""

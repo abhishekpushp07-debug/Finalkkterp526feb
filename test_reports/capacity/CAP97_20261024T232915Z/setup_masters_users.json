@@ -1,0 +1,24 @@
+{
+  "started_at": "2026-10-24T23:36:10.503598+00:00",
+  "run_id": "CAP97_20261024T232915Z",
+  "company_id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+  "site_ids": [
+    "a4322bec-3a81-4df8-b2da-ff7bfb65d6c9",
+    "3d620363-f345-4df7-b36c-c322e61f5a03",
+    "30fa240d-dc91-4ecd-811f-1b097fdc0908",
+    "89590454-f5ce-4379-9e33-a104984ae725",
+    "18fc9e6a-0e64-40de-889f-5b152552ab2c",
+    "096517e5-e005-4614-9e5f-fd3b3e0c1032"
+  ],
+  "bank_id": "071e6004-dc34-4206-abcc-66d638090819",
+  "project_id": "8973ad21-d489-456e-9909-622516016877",
+  "created_parties": 0,
+  "created_items": 0,
+  "users_signed_new": 10,
+  "users_approved_changed": 10,
+  "approved_users_total": 10,
+  "auth_me_verified_sample": 0,
+  "unit_used": "nos",
+  "elapsed_sec": 261.78,
+  "stopped_by_budget": true
+}

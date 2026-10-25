@@ -41,33 +41,33 @@ async def api_get(s, url, h):
     try:
         async with s.get(url, headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             try: await r.json(content_type=None)
-            except: await r.read()
+            except Exception: await r.read()
             return r.status
-    except: return 0
+    except Exception: return 0
 
 async def api_post(s, url, h, body=None):
     try:
         async with s.post(url, json=body or {}, headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 async def api_put(s, url, h):
     try:
         async with s.put(url, json={}, headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 async def api_patch(s, url, h):
     try:
         async with s.patch(url, json={}, headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 async def api_delete(s, url, h):
     try:
         async with s.delete(url, headers=h, timeout=aiohttp.ClientTimeout(total=10)) as r:
             return r.status
-    except: return 0
+    except Exception: return 0
 
 
 async def run(api, h, ids):
@@ -368,7 +368,7 @@ async def main():
                     d = await r.json(content_type=None)
                     items = d.get(key, [])
                     return items[0].get("id","") if items else ""
-            except: return ""
+            except Exception: return ""
         ids = {
             "site_id":    await gid("/api/sites",                     "sites"),
             "item_id":    await gid("/api/items",                     "items"),

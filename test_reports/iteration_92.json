@@ -1,0 +1,74 @@
+{
+  "summary": "Executed targeted non-destructive iteration92 backend+frontend regression on new critical patches and repaired test infrastructure. Arithmetic validation and stock sync probes passed; Suresh reconciliation still fails against requested expected 18080; frontend mobile overflow persists on bill detail.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/ledgers/{party_id}",
+        "issue": "Requested reconciliation assertion failed: original story due=18380 and 3 probe payments sum=300 were confirmed, but actual ledger due is 21080 (not expected 18080). Fixture contamination/drift remains unresolved.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/files/{company_id}/{filename}",
+        "issue": "Cross-company deny probe was SKIPPED because no suitable uploaded_files metadata record was available for this company in current run."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Bill detail mobile line items",
+        "issue": "Horizontal overflow still present at mobile 390x844. Offenders detected: MAIN scroll container, content wrapper, and line-items TABLE.",
+        "selector": "main.lg:ml-72..., div.p-4.lg:p-6, table.w-full.table-glossy",
+        "priority": "HIGH"
+      },
+      {
+        "component": "BillDetailPage testability contract",
+        "issue": "Runtime page did not expose expected new mobile data-testid hooks (e.g., bill-detail-page, bill-lines-mobile), indicating stale/older UI path still rendering in this environment.",
+        "selector": "[data-testid='bill-detail-page'], [data-testid='bill-lines-mobile']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Bill detail (mobile)",
+        "issues": [
+          "Line-items rendered in table causing horizontal overflow on 390px width",
+          "Mobile-safe card layout from patch not effectively visible in served runtime"
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/connected_journeys/test_iteration92_patch_regression.py",
+    "/app/test_reports/pytest/iteration92_patch_regression.xml",
+    "/app/test_reports/connected_journeys/business/iteration92_patch_evidence.json"
+  ],
+  "action_items": [
+    "Investigate Suresh ledger drift to 21080 using transaction-level reconciliation from probe payment IDs and all post-anchor ledger entries.",
+    "Ensure latest BillDetailPage/BillLineItems mobile-card patch is actually served (build/runtime cache/version alignment), then re-verify zero horizontal offenders on 390x844.",
+    "Keep uploads in honest blocked state until EMERGENT_LLM_KEY is securely configured; do not claim successful upload E2E before credential setup.",
+    "Optionally seed one scoped attachment record for deterministic cross-company deny regression, then rerun file-access probe.",
+    "Rerun command (verification-only, no setup): pytest -v /app/backend/tests/connected_journeys/test_iteration92_patch_regression.py --tb=short --junitxml=/app/test_reports/pytest/iteration92_patch_regression.xml"
+  ],
+  "critical_code_review_comments": [
+    "backend/routers/inventory.py defines get_stock_ledger(...) without a route decorator; function is effectively dead/unreachable from API surface.",
+    "Iteration91 test harness defects were confirmed and bypassed by new file: no arbitrary items[0] fallback, exact remarks matching, explicit UNVERIFIED/PASS/FAIL statusing.",
+    "Legacy disk-read compatibility path still exists in uploads router; current run confirmed no local disk write on failed managed-storage upload, but legacy read path should remain tightly governed."
+  ],
+  "updated_files": [
+    "/app/backend/tests/connected_journeys/test_iteration92_patch_regression.py",
+    "/app/test_reports/iteration_92.json"
+  ],
+  "success_rate": {
+    "backend": "90% (9 passed / 1 failed / 1 skipped)",
+    "frontend": "70% (bill value checks passed, mobile overflow check failed)"
+  },
+  "seed_data_creation": "No destructive reset. Deterministic probe docs reused/verified; setup path is now gated by CJ92_ALLOW_SETUP (default OFF).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/backend/tests/connected_journeys/test_iteration92_patch_regression.py as repeatable regression. Default mode is verification-only (CJ92_ALLOW_SETUP=0). Current hard fail is Suresh reconciliation: expected 18080 but actual 21080, while probe_count=3 and probe_sum=300 are confirmed. Frontend runtime still shows table-based mobile bill line items with overflow offenders, despite patched source files containing mobile-card/testid updates.",
+  "rca of the issue": "RCA-1 (Business fixture contamination): Ledger anchor drift is not from arithmetic validator now; source indicates additional transactions beyond documented 3x100 probes are affecting Suresh closing balance. RCA-2 (UI patch/runtime mismatch): Served bill-detail view appears to be an older render path (table layout) so mobile overflow remains. RCA-3 (Storage integration): Managed storage intentionally returns 503 due missing EMERGENT_LLM_KEY; guards for empty/unsupported/oversize are working and no local write occurred during blocked upload."
+}

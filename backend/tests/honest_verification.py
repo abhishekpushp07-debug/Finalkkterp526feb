@@ -453,7 +453,7 @@ for cat_ep in ["/api/reports/catalog", "/api/simple-reports/catalog", "/api/deta
                 if ep:
                     prefix = cat_ep.rsplit("/catalog",1)[0]
                     report_eps.append((prefix + ep, rpt.get("name", ep)))
-    except: pass
+    except Exception: pass
 
 # Add known ones that might not be in catalogs
 extra = [

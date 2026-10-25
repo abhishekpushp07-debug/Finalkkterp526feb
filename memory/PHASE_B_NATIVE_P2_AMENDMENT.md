@@ -1,0 +1,9 @@
+# Specification correction, not a validation bypass
+
+The initial Phase B story assumed gross P2 cash collection (20000) followed by a separate commission payment (15000). Source inspection confirms the EXISTING P2 model is **net-settled**: gross20000 − withheldcommission15000 = **receivable/cash5000**. Its over-receipt guard correctly rejected20000. This is a planning/test-spec error, NOT an application defect. Preserve the guard; do not switch to owner/admin to bypass it or alter commission rates.
+
+Corrected story: record5000 actual bankreceipt; no separate15000cashpayment. The incorrectly posted B25manualpayment remains auditable and receives a dated signed contra entry through `/api/payments/{id}/reverse`. Original/reversal netzero, immutable, same sourceidentity; originalfailedB24request/evidence remain recorded. NativeP2gross/commission fields stay20000/15000. Bankclosing expected **528100 remains unchanged** because both cashflow descriptions have net+5000, but correct sourcejournal now has totalinflows287500 and totaloutflows259400.
+
+Other fixed PhaseB arithmetic is unchanged. Testcatalog's nonexistent top-level`reports` field was another test-contract error: actualschema is `sections[].reports`. Fix the test, not the functioning catalog.
+
+Real application defect: legacybank-book omitted actual loan drawdowns, FD deposits, BG charges, P2receipts and other-income receipts. New bank_ledger.py aggregates postedcash sources, deduplicates salary/loan mirroredpayments and computes periodopening from priormovements. FutureFDinterest and BGliens are notcash. Its scope still needs closed-FD/pettycash/multi-bank/periodboundary tests before any blanketclaim.

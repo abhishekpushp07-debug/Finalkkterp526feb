@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-24",
+  "historical_report": "iteration_92.json",
+  "targeted_regression": {"passed": 11, "failed": 0, "skipped": 0, "junit": "/app/test_reports/pytest/iteration92_verified.xml"},
+  "suresh_reconciliation": {"original_story_due": 18380, "explicit_stock_probe_bill": 3000, "three_probe_payments": 300, "actual_current_due": 21080, "clean_story_dataset": false},
+  "frontend": {"build": "passed", "desktop": "1920x800", "mobile": "390x844", "overflow_offenders": [], "actual_bill_total": 48380, "mobile_quantity": 100, "mobile_rate": 400, "mobile_base_amount": 40000},
+  "storage": {"input_and_auth_guards": "passed", "local_upload_writes": false, "real_object_round_trip": "BLOCKED: missing secure EMERGENT_LLM_KEY configuration", "mocked": false},
+  "remaining": ["clean complete 24-person linked scenario proof", "complete independent report/export/month-close arithmetic", "real durable file round trip", "millions-of-documents load measurement", "2000-user capacity measurement"],
+  "full_erp_certified": false,
+  "production_touched": false
+}

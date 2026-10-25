@@ -1,0 +1,29 @@
+{
+  "prepared_before_writes_utc": "2026-10-24T22:59:26.688688+00:00",
+  "phase": "B01-B26",
+  "expected": {
+    "bank_expected_closing": 528100.0,
+    "pooja_monthly_net": 49000.0,
+    "deepak_monthly_net": 29400.0,
+    "deepak_jan_net_after_advance": 26400.0,
+    "pooja_total_dues_feb_mar": 98000.0,
+    "deepak_total_dues": 65200.0,
+    "lata_principal_outstanding": 75000.0,
+    "lata_interest_paid": 400.0,
+    "lata_interest_due_total": 1942.46,
+    "diesel_end_qty": 0.0,
+    "phase_a_stock": {
+      "cement_qty": 65.0,
+      "cement_value": 26000.0,
+      "steel_qty": 1450.0,
+      "steel_value": 106000.0,
+      "sand_qty": 200.0,
+      "sand_value": 20000.0
+    }
+  },
+  "notes": {
+    "bank_formula": "opening500000 + inflows302500 - outflows274400 = 528100",
+    "salary": "Pooja net 49000/month; Deepak net 29400 with one-time Jan advance recovery 3000",
+    "inventory": "Service free-text bill lines must not create physical stock"
+  }
+}

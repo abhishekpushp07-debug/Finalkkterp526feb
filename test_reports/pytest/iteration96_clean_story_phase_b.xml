@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="76.897" timestamp="2026-10-24T23:00:48.545841+00:00" hostname="agent-env-61f77d3b-28a6-4d94-bce0-89b98b0c3df6"><testcase classname="tests.clean_story_phase_b.test_clean_story_phase_b_verify" name="test_clean_story_phase_b_verify_only" time="76.816"><failure message="Failed: [&#10;  &quot;B24 20k P2 receipt blocked by net-receivable rule (native behavior).&quot;,&#10;  &quot;Bank-book closing mismatch vs expected 528100 (known cross-module coverage gap likely).&quot;&#10;]">backend/tests/clean_story_phase_b/test_clean_story_phase_b_verify.py:211: in test_clean_story_phase_b_verify_only
+    pytest.fail(json.dumps(failures, indent=2))
+E   Failed: [
+E     "B24 20k P2 receipt blocked by net-receivable rule (native behavior).",
+E     "Bank-book closing mismatch vs expected 528100 (known cross-module coverage gap likely)."
+E   ]</failure></testcase></testsuite></testsuites>

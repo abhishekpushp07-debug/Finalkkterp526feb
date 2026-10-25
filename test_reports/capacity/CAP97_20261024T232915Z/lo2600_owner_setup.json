@@ -1,0 +1,12 @@
+{
+  "signup_status": 200,
+  "signup_body": "[REDACTED: contained token field; removed]",
+  "company_code_created": "LO2600",
+  "owner_login_status": 200,
+  "auth_me_status": 200,
+  "company_id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+  "company_code": "LO2600",
+  "owner_user_id": "6044f3e0-118f-4248-8234-8ad873ff9c67",
+  "owner_name": "Load Owner",
+  "owner_permissions_count": 54
+}

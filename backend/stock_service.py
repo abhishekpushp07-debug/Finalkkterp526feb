@@ -1,75 +1,61 @@
-"""
-Stock Service — Inventory stock materialized view management.
-Extracted from deps.py for clean separation of concerns.
-"""
+"""Atomic quantity/value movements for the inventory materialized view."""
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 import uuid
-import logging
 
-logger = logging.getLogger("erp.stock")
+from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 
 
-async def update_stock(
-    company_id: str,
-    site_id: str,
-    item_id: str,
-    item_name: str,
-    unit: str,
-    qty_change: float,
-    rate: float = 0,
-    wp_stage_id: str = None,
-):
-    """Update inventory_stock materialized view.
-    If wp_stage_id provided, stock is tracked per stage.
-    """
+def amount(value):
+    return float(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+async def ensure_stock_index(db):
+    keys = [("company_id", 1), ("site_id", 1), ("item_id", 1), ("wp_stage_id", 1)]
+    await db.inventory_stock.create_index(keys, name="stock_identity_stage", unique=True)
+    # Replace only the obsolete three-field uniqueness constraint; preserve data.
+    for name, info in (await db.inventory_stock.index_information()).items():
+        if info.get("unique") and list(info.get("key", [])) == keys[:3]:
+            await db.inventory_stock.drop_index(name)
+
+
+async def update_stock(company_id, site_id, item_id, item_name, unit, qty_change,
+                       rate=0, wp_stage_id=None, *, value_delta=None):
     from deps import db
 
-    effective_item_id = item_id if item_id else f"__name__{item_name}"
-
-    query = {"company_id": company_id, "site_id": site_id, "item_id": effective_item_id}
-    if wp_stage_id:
-        query["wp_stage_id"] = wp_stage_id
-
-    existing = await db.inventory_stock.find_one(query, {"_id": 0})
-    if existing:
-        new_qty = existing.get("quantity", 0) + qty_change
-        if new_qty < 0:
-            logger.warning(
-                "Negative stock prevented: item=%s, site=%s, qty would be %s",
-                item_id or item_name, site_id, new_qty,
-            )
-            new_qty = 0
-        if qty_change > 0 and rate > 0:
-            old_val = existing.get("quantity", 0) * existing.get("avg_rate", 0)
-            new_val = qty_change * rate
-            total_qty = existing.get("quantity", 0) + qty_change
-            avg_rate = round((old_val + new_val) / total_qty, 2) if total_qty > 0 else rate
-        else:
-            avg_rate = existing.get("avg_rate", 0)
-        await db.inventory_stock.update_one(
-            query,
-            {"$set": {
-                "quantity": round(new_qty, 4),
-                "avg_rate": avg_rate,
-                "value": round(new_qty * avg_rate, 2),
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-            }},
-        )
+    key = {"company_id": company_id, "site_id": site_id,
+           "item_id": item_id or f"__name__{item_name}", "wp_stage_id": wp_stage_id}
+    query = dict(key)
+    delta = round(qty_change, 4)
+    if delta < 0:
+        query["quantity"] = {"$gte": -delta}
+    if value_delta is not None and value_delta < 0:
+        query["value"] = {"$gte": -amount(value_delta)}
+    old_qty = {"$ifNull": ["$quantity", 0]}
+    old_value = {"$ifNull": ["$value", {"$multiply": [old_qty, {"$ifNull": ["$avg_rate", 0]}]}]}
+    new_qty = {"$round": [{"$add": [old_qty, delta]}, 4]}
+    if value_delta is not None:
+        change = amount(value_delta)
+    elif delta >= 0:
+        change = amount(Decimal(str(delta)) * Decimal(str(rate)))
     else:
-        safe_qty = max(0, qty_change)
-        await db.inventory_stock.insert_one({
-            "id": str(uuid.uuid4()),
-            "company_id": company_id,
-            "site_id": site_id,
-            "item_id": effective_item_id,
-            "item_name": item_name,
-            "unit": unit,
-            "wp_stage_id": wp_stage_id,
-            "quantity": round(safe_qty, 4),
-            "avg_rate": round(rate, 2),
-            "value": round(safe_qty * rate, 2),
-            "min_stock": 0,
-            "reorder_level": 0,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "updated_at": datetime.now(timezone.utc).isoformat(),
-        })
+        change = {"$cond": [{"$gt": [old_qty, 0]}, {"$multiply": [{"$divide": [old_value, old_qty]}, delta]}, 0]}
+    new_value = {"$cond": [{"$eq": [new_qty, 0]}, 0, {"$round": [{"$add": [old_value, change]}, 2]}]}
+    now = datetime.now(timezone.utc).isoformat()
+    pipeline = [{"$set": {
+        "id": {"$ifNull": ["$id", str(uuid.uuid4())]},
+        **{field: {"$literal": value} for field, value in key.items()},
+        "item_name": {"$literal": item_name}, "unit": {"$literal": unit},
+        "quantity": new_qty, "value": new_value, "updated_at": now,
+        "created_at": {"$ifNull": ["$created_at", now]},
+        "min_stock": {"$ifNull": ["$min_stock", 0]}, "reorder_level": {"$ifNull": ["$reorder_level", 0]},
+    }}, {"$set": {"avg_rate": {"$cond": [{"$gt": ["$quantity", 0]}, {"$round": [{"$divide": ["$value", "$quantity"]}, 8]}, 0]}}}]
+    upsert = delta >= 0 and (value_delta is None or value_delta >= 0)
+    try:
+        result = await db.inventory_stock.update_one(query, pipeline, upsert=upsert)
+    except DuplicateKeyError:
+        # Concurrent first receipt: the winner created the key; atomically add to it.
+        result = await db.inventory_stock.update_one(query, pipeline, upsert=False)
+    if result.matched_count == 0 and result.upserted_id is None:
+        raise HTTPException(409, "Insufficient stock quantity/value for this movement; review linked issues before editing")

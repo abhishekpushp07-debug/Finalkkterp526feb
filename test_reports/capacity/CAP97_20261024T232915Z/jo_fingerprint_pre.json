@@ -1,0 +1,65 @@
+{
+  "company_id": "9743828b-698b-4b04-b835-d1aca77e9a74",
+  "collection_counts": {
+    "companies": 0,
+    "users": 8,
+    "designations": 21,
+    "projects": 2,
+    "sites": 3,
+    "parties": 15,
+    "items": 4,
+    "bank_accounts": 1,
+    "bills": 10,
+    "payments": 18,
+    "stock_transactions": 10,
+    "govt_receipts": 1,
+    "expenses": 3
+  },
+  "financial_sums": {
+    "bills_total_amount": [
+      {
+        "_id": null,
+        "v": 222000.0
+      }
+    ],
+    "payments_amount": [
+      {
+        "_id": null,
+        "v": 208400.0
+      }
+    ],
+    "govt_receipts_net": [
+      {
+        "_id": null,
+        "v": 180000.0
+      }
+    ],
+    "expenses_amount": [
+      {
+        "_id": null,
+        "v": 69000.0
+      }
+    ]
+  },
+  "masters_signature": {
+    "parties": {
+      "count": 15,
+      "sha256": "e5278eb551208e227a8aa5433d1a3136bda80b94d02a0f8e711792e2873e517b"
+    },
+    "items": {
+      "count": 4,
+      "sha256": "ebdf45fbb87a0d370e0e95350209057905e95c61390dc279d4415fec78cf05eb"
+    },
+    "sites": {
+      "count": 3,
+      "sha256": "88b75c74cad2f6bfad91246cfe1bb5f735e7461f74f425fca1fa23011911f14a"
+    },
+    "banks": {
+      "count": 1,
+      "sha256": "29f07cf562c97b7ca8369380392c1d6173956d03456f86c851037ad824b61cb8"
+    }
+  },
+  "hashes": {
+    "overall_sha256": "45771e69732c23cbf9353503be72d89e69f8466d06a8a75c2a1dbad030d3f82f"
+  }
+}

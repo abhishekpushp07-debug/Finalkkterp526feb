@@ -1,0 +1,33 @@
+{
+  "anchor_cement": {
+    "qty": "100",
+    "rate": "400",
+    "material": "40000",
+    "freight": "1000",
+    "gst": "7380",
+    "gross": "48380",
+    "advance": "10000",
+    "payment": "20000",
+    "expected_due": "18380"
+  },
+  "anchor_inventory": {
+    "after_transfer_and_consumption": {
+      "site_a": "50",
+      "site_b": "15",
+      "company_total": "65"
+    }
+  },
+  "anchor_receipt": {
+    "gross": "200000",
+    "tds": "4000",
+    "gst_deduction": "4000",
+    "retention": "10000",
+    "other": "2000",
+    "expected_net": "180000"
+  },
+  "anchor_loan": {
+    "principal": "100000",
+    "principal_repaid": "25000",
+    "expected_outstanding": "75000"
+  }
+}

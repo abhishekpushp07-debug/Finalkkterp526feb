@@ -1,0 +1,30 @@
+{
+  "internal_actors": {
+    "Owner": "COMPLETE",
+    "Meera": "COMPLETE",
+    "Iqbal": "PARTIAL",
+    "Ravi": "PARTIAL",
+    "Nisha": "COMPLETE",
+    "Mohan": "PARTIAL",
+    "Kavita": "COMPLETE",
+    "Dev": "COMPLETE"
+  },
+  "external_actors": {
+    "Suresh": "CARRIED_FROM_PHASE_A",
+    "Farida": "CARRIED_FROM_PHASE_A",
+    "Karan": "CARRIED_FROM_PHASE_A",
+    "Harish": "COMPLETE",
+    "Omar": "COMPLETE",
+    "Rakesh": "COMPLETE",
+    "Vikram": "COMPLETE",
+    "Asha": "COMPLETE",
+    "Salim": "COMPLETE",
+    "Pooja": "COMPLETE",
+    "Deepak": "COMPLETE",
+    "Lata": "COMPLETE",
+    "Neel": "COMPLETE",
+    "Ananya": "COMPLETE",
+    "Priya": "PARTIAL",
+    "Bhavesh": "COMPLETE"
+  }
+}

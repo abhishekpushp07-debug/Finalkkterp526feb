@@ -1,0 +1,47 @@
+{
+  "summary": "Built and executed a non-destructive connected-journeys continuation suite focused on correcting iteration89 test defects: least-privilege reassignment, actor-authenticated actions, anchor bill restoration chronology, nonnegative mutation guards, transaction cursor/site-scope/auth-cache checks. Backend-only run completed against preview URL with real tokens and paced logins.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "Campaign scope vs execution",
+        "issue": "Full 24-cast end-to-end dated journal reconciliation (all requested modules/amount families) is still incomplete in this run; this suite covered a targeted non-destructive subset only."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/connected_journeys/test_connected_journeys_continuation_v2.py",
+    "/app/test_reports/pytest/iteration90_connected_journeys_v2.xml",
+    "/app/test_reports/connected_journeys/v2/iteration90_v2_e927ac0e.json"
+  ],
+  "action_items": [
+    "Continue remaining requested business-proof journeys not executed here: Farida/Karan/Harish/Omar/Rakesh/Vikram/Asha/Salim/Pooja/Deepak/Lata/Neel/Ananya/Priya/Bhavesh full dated expected-journal reconciliation against ledger/report endpoints.",
+    "Produce chronology + sources manifest with created_by evidence for all 24 cast members (this run validated role correction and selected transactions only).",
+    "Run outstanding potential-bug reproductions requested by user (stock ledger staleness after edit/convert, stale summaries, arbitrary positive grand_total acceptance, double-conversion concurrency/race paths) with preserved request/response evidence.",
+    "Run report export/drilldown parity checks for all mandated modules after above journeys are populated."
+  ],
+  "critical_code_review_comments": [
+    "Hardcoded value in auth route: /api/auth/me CEO path returns fixed phone string at runtime, violating strict env-driven credential expectations.",
+    "Permission mismatch risk: update expense endpoint uses require_permission('expense_create') instead of a dedicated edit permission, which can blur least-privilege boundaries.",
+    "Test bootstrap conftest still contains localhost/default fallbacks and optional DB mutation logic; although gated, this pattern can violate fail-fast env policy in acceptance campaigns if toggled accidentally."
+  ],
+  "updated_files": [
+    "/app/backend/tests/connected_journeys/test_connected_journeys_continuation_v2.py",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/iteration_90.json"
+  ],
+  "success_rate": {
+    "backend": "100% for this targeted suite (10/10 tests passed)",
+    "frontend": "not run (backend-only request)"
+  },
+  "seed_data_creation": "No destructive reset and no root seeding. Additive API-only records were created for scoped regression checks (expenses/challans and role-designation updates).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/backend/tests/connected_journeys/test_connected_journeys_continuation_v2.py as non-destructive baseline. Iteration90 validated role corrections, anchor bill restoration, negative edit rejection, cursor contract checks, site-scope enforcement, and auth cache invalidation using existing token. Continue remaining full-business journeys and deep reconciliations without resets.",
+  "rca of the issue": "Iteration89 defects were primarily testing-method issues (owner-bypass execution, inflated coverage claims, missing cast member, and unsafe reset behavior). This run corrected methodology by enforcing real actor tokens, least-privilege reassignments, paced single logins, and non-destructive continuation evidence; however complete 24-cast economic reconciliation remains pending and must be finished in subsequent runs."
+}

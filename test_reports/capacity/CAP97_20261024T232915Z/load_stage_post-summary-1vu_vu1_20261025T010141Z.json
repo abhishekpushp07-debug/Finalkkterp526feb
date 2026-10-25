@@ -1,0 +1,924 @@
+{
+  "run_id": "CAP97_20261024T232915Z",
+  "label": "post-summary-1vu",
+  "vu_configured": 1,
+  "duration_configured_s": 30,
+  "started_at": "2026-10-25T01:02:15.384793+00:00",
+  "base_url": "https://erp-hardening-phase.preview.emergentagent.com",
+  "mongo_guard_local": true,
+  "company": {
+    "id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+    "code": "LO2600",
+    "name": "Load Capacity Laboratory (SYNTHETIC TEMPORARY)"
+  },
+  "counts_2m_verified": {
+    "exact_2m_reached": true,
+    "total_core": 2000000,
+    "selected_bank_id": "071e6004-dc34-4206-abcc-66d638090819"
+  },
+  "workload_mix": {
+    "transaction_lists": "70% (bills/payments/expenses/receipts include_total=false)",
+    "bill_detail": "10%",
+    "dashboard_stats": "10%",
+    "bank_book": "5%",
+    "party_ledger": "4%",
+    "cash_expense_write": "1%"
+  },
+  "connector": {
+    "limit": 0,
+    "limit_per_host": 0,
+    "timeout_total_s": 25
+  },
+  "distinct_users_started": 1,
+  "distinct_users_successfully_served": 1,
+  "observed_users_pool_size": 2000,
+  "client_inflight": {
+    "peak": 1,
+    "current_end": 0,
+    "server_inflight": "unavailable_without server-side instrumentation"
+  },
+  "elapsed_s": 33.473,
+  "throughput_rps": 0.418,
+  "total_requests_observed": 14,
+  "unexpected_failures": 0,
+  "unexpected_failure_ratio": 0.0,
+  "statuses": {
+    "payments_list:200": 4,
+    "dashboard_stats:200": 1,
+    "bill_detail:200": 4,
+    "expenses_list:200": 1,
+    "bills_list:200": 3,
+    "bank_book:200": 1
+  },
+  "errors": {},
+  "route_metrics": {
+    "payments_list": {
+      "count": 4,
+      "p50_ms": 80.84,
+      "p95_ms": 376.58,
+      "p99_ms": 376.58,
+      "bytes": 200112,
+      "cold_p95_ms": 376.58,
+      "warm_p95_ms": 80.84
+    },
+    "dashboard_stats": {
+      "count": 1,
+      "p50_ms": 99.67,
+      "p95_ms": 99.67,
+      "p99_ms": 99.67,
+      "bytes": 447,
+      "cold_p95_ms": 99.67,
+      "warm_p95_ms": 0.0
+    },
+    "bill_detail": {
+      "count": 4,
+      "p50_ms": 80.75,
+      "p95_ms": 82.36,
+      "p99_ms": 82.36,
+      "bytes": 5359,
+      "cold_p95_ms": 82.36,
+      "warm_p95_ms": 80.75
+    },
+    "expenses_list": {
+      "count": 1,
+      "p50_ms": 76.62,
+      "p95_ms": 76.62,
+      "p99_ms": 76.62,
+      "bytes": 36433,
+      "cold_p95_ms": 76.62,
+      "warm_p95_ms": 0.0
+    },
+    "bills_list": {
+      "count": 3,
+      "p50_ms": 79.52,
+      "p95_ms": 79.76,
+      "p99_ms": 79.76,
+      "bytes": 159669,
+      "cold_p95_ms": 79.76,
+      "warm_p95_ms": 79.52
+    },
+    "bank_book": {
+      "count": 1,
+      "p50_ms": 1017.59,
+      "p95_ms": 1017.59,
+      "p99_ms": 1017.59,
+      "bytes": 508,
+      "cold_p95_ms": 1017.59,
+      "warm_p95_ms": 0.0
+    }
+  },
+  "response_parse_cost_included": true,
+  "resource_monitor": {
+    "interval_s": 1,
+    "samples": [
+      {
+        "ts": "2026-10-25T01:01:41.046266+00:00",
+        "memory_current": 2507153408,
+        "memory_max": 8589934592,
+        "memory_pct": 29.19,
+        "disk_free": 6117584896,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20181174,
+          "user_usec": 16464312,
+          "system_usec": 3716861,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1406,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:42.355962+00:00",
+        "memory_current": 2506350592,
+        "memory_max": 8589934592,
+        "memory_pct": 29.18,
+        "disk_free": 6117584896,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20243493,
+          "user_usec": 16513249,
+          "system_usec": 3730243,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1419,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:43.447845+00:00",
+        "memory_current": 2496962560,
+        "memory_max": 8589934592,
+        "memory_pct": 29.07,
+        "disk_free": 6117584896,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20280473,
+          "user_usec": 16542480,
+          "system_usec": 3737993,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1430,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:44.523808+00:00",
+        "memory_current": 2495082496,
+        "memory_max": 8589934592,
+        "memory_pct": 29.05,
+        "disk_free": 6117584896,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20304620,
+          "user_usec": 16556952,
+          "system_usec": 3747668,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1441,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:45.591468+00:00",
+        "memory_current": 2491375616,
+        "memory_max": 8589934592,
+        "memory_pct": 29.0,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20340714,
+          "user_usec": 16580443,
+          "system_usec": 3760271,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1451,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:46.678783+00:00",
+        "memory_current": 2480320512,
+        "memory_max": 8589934592,
+        "memory_pct": 28.87,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20372634,
+          "user_usec": 16602678,
+          "system_usec": 3769955,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1462,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:47.758283+00:00",
+        "memory_current": 2476077056,
+        "memory_max": 8589934592,
+        "memory_pct": 28.83,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20404224,
+          "user_usec": 16627777,
+          "system_usec": 3776447,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1473,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:48.835788+00:00",
+        "memory_current": 2472570880,
+        "memory_max": 8589934592,
+        "memory_pct": 28.78,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20428106,
+          "user_usec": 16644444,
+          "system_usec": 3783661,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1484,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:49.903717+00:00",
+        "memory_current": 2460164096,
+        "memory_max": 8589934592,
+        "memory_pct": 28.64,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20459648,
+          "user_usec": 16666825,
+          "system_usec": 3792823,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1494,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:50.985848+00:00",
+        "memory_current": 2452172800,
+        "memory_max": 8589934592,
+        "memory_pct": 28.55,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20485650,
+          "user_usec": 16689369,
+          "system_usec": 3796281,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1505,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:52.092102+00:00",
+        "memory_current": 2446651392,
+        "memory_max": 8589934592,
+        "memory_pct": 28.48,
+        "disk_free": 6117580800,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20518138,
+          "user_usec": 16705267,
+          "system_usec": 3812870,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1516,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:53.176359+00:00",
+        "memory_current": 2438492160,
+        "memory_max": 8589934592,
+        "memory_pct": 28.39,
+        "disk_free": 6117576704,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20559717,
+          "user_usec": 16737072,
+          "system_usec": 3822645,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1527,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:54.301762+00:00",
+        "memory_current": 2432057344,
+        "memory_max": 8589934592,
+        "memory_pct": 28.31,
+        "disk_free": 6117572608,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20593769,
+          "user_usec": 16761564,
+          "system_usec": 3832205,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1538,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:55.372867+00:00",
+        "memory_current": 2428063744,
+        "memory_max": 8589934592,
+        "memory_pct": 28.27,
+        "disk_free": 6117572608,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20619662,
+          "user_usec": 16779414,
+          "system_usec": 3840247,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1549,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:56.443023+00:00",
+        "memory_current": 2423402496,
+        "memory_max": 8589934592,
+        "memory_pct": 28.21,
+        "disk_free": 6117572608,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20662459,
+          "user_usec": 16808009,
+          "system_usec": 3854449,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1560,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:57.522555+00:00",
+        "memory_current": 2420850688,
+        "memory_max": 8589934592,
+        "memory_pct": 28.18,
+        "disk_free": 6117568512,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20690206,
+          "user_usec": 16828265,
+          "system_usec": 3861940,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1571,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:58.606811+00:00",
+        "memory_current": 2416820224,
+        "memory_max": 8589934592,
+        "memory_pct": 28.14,
+        "disk_free": 6117568512,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20726598,
+          "user_usec": 16858028,
+          "system_usec": 3868570,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1581,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:01:59.692836+00:00",
+        "memory_current": 2413961216,
+        "memory_max": 8589934592,
+        "memory_pct": 28.1,
+        "disk_free": 6117568512,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20751420,
+          "user_usec": 16878515,
+          "system_usec": 3872904,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1592,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:00.793693+00:00",
+        "memory_current": 2412625920,
+        "memory_max": 8589934592,
+        "memory_pct": 28.09,
+        "disk_free": 6117568512,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20786726,
+          "user_usec": 16906442,
+          "system_usec": 3880284,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1603,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:01.875521+00:00",
+        "memory_current": 2408382464,
+        "memory_max": 8589934592,
+        "memory_pct": 28.04,
+        "disk_free": 6117568512,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20829978,
+          "user_usec": 16939864,
+          "system_usec": 3890114,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1614,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:02.950083+00:00",
+        "memory_current": 2405068800,
+        "memory_max": 8589934592,
+        "memory_pct": 28.0,
+        "disk_free": 6117568512,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20863102,
+          "user_usec": 16958353,
+          "system_usec": 3904749,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1625,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:04.028761+00:00",
+        "memory_current": 2401878016,
+        "memory_max": 8589934592,
+        "memory_pct": 27.96,
+        "disk_free": 6117564416,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20895429,
+          "user_usec": 16982976,
+          "system_usec": 3912453,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1636,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:05.094715+00:00",
+        "memory_current": 2400677888,
+        "memory_max": 8589934592,
+        "memory_pct": 27.95,
+        "disk_free": 6117564416,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20931143,
+          "user_usec": 17017272,
+          "system_usec": 3913870,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1646,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:06.183799+00:00",
+        "memory_current": 2399866880,
+        "memory_max": 8589934592,
+        "memory_pct": 27.94,
+        "disk_free": 6117564416,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20956672,
+          "user_usec": 17038210,
+          "system_usec": 3918461,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1657,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:07.257789+00:00",
+        "memory_current": 2397466624,
+        "memory_max": 8589934592,
+        "memory_pct": 27.91,
+        "disk_free": 6117564416,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 20987260,
+          "user_usec": 17064341,
+          "system_usec": 3922919,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1668,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:08.354848+00:00",
+        "memory_current": 2392223744,
+        "memory_max": 8589934592,
+        "memory_pct": 27.85,
+        "disk_free": 6117564416,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 21019014,
+          "user_usec": 17088039,
+          "system_usec": 3930974,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1679,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:09.433798+00:00",
+        "memory_current": 2392223744,
+        "memory_max": 8589934592,
+        "memory_pct": 27.85,
+        "disk_free": 6117564416,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 21044698,
+          "user_usec": 17106036,
+          "system_usec": 3938661,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1690,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:10.506946+00:00",
+        "memory_current": 2394140672,
+        "memory_max": 8589934592,
+        "memory_pct": 27.87,
+        "disk_free": 6117560320,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 21552219,
+          "user_usec": 17595295,
+          "system_usec": 3956924,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1700,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      },
+      {
+        "ts": "2026-10-25T01:02:11.602587+00:00",
+        "memory_current": 2394279936,
+        "memory_max": 8589934592,
+        "memory_pct": 27.87,
+        "disk_free": 6117556224,
+        "disk_total": 10464022528,
+        "cpu_cgroup": {
+          "usage_usec": 21997430,
+          "user_usec": 18027317,
+          "system_usec": 3970113,
+          "nice_usec": 0,
+          "core_sched.force_idle_usec": 0,
+          "nr_periods": 1711,
+          "nr_throttled": 12,
+          "throttled_usec": 836262,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        }
+      }
+    ],
+    "max_memory_pct": 29.19,
+    "min_disk_free": 6117556224
+  },
+  "health_probe": {
+    "cadence_s": 5,
+    "samples_tail": [
+      {
+        "ts": "2026-10-25T01:01:41.354626+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:42.446720+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:43.523235+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:44.589932+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:45.677505+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:46.121829+00:00",
+        "status_5s": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:46.757955+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:47.834721+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:48.902462+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:49.984573+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:51.089908+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:51.208807+00:00",
+        "status_5s": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:52.175582+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:53.300643+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:54.371435+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:55.442062+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:56.291124+00:00",
+        "status_5s": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:56.521462+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:57.605726+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:58.691869+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:01:59.792227+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:00.874566+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:01.364037+00:00",
+        "status_5s": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:01.948756+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:03.028237+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:04.092576+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:05.183202+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:06.255293+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:06.436897+00:00",
+        "status_5s": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:07.354378+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:08.432447+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:09.504796+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:10.601231+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:11.506065+00:00",
+        "status_5s": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:11.672695+00:00",
+        "status": 200
+      }
+    ],
+    "consecutive_fail_abort_threshold": 2
+  },
+  "stop_reason": "completed",
+  "recovery_after_cancel": {
+    "checks": [
+      {
+        "ts": "2026-10-25T01:02:12.412498+00:00",
+        "status": 200
+      },
+      {
+        "ts": "2026-10-25T01:02:14.516518+00:00",
+        "status": 200
+      }
+    ],
+    "recovered": true
+  },
+  "writes": {
+    "successful_writes": 0,
+    "samples": []
+  },
+  "financial_invariants": {
+    "post_bank_book_status": 200,
+    "post_bank_closing_balance": 6000000.0,
+    "expected_bank_closing_balance": 6000000.0
+  },
+  "dashboard_check": {
+    "expected": {
+      "bills": 600000,
+      "payments": 400000,
+      "expenses": 200000,
+      "receipts": 200000
+    },
+    "observed": {
+      "bills": 600000,
+      "payments": 400000,
+      "expenses": 200005,
+      "receipts": 36000000.0,
+      "status": 200,
+      "source": "materialized"
+    },
+    "matches": {
+      "bills": true,
+      "payments": true,
+      "expenses": false
+    }
+  },
+  "validation_failures": [
+    {
+      "route": "dashboard_stats",
+      "status": 200,
+      "issue": "dashboard aggregate mismatch vs seeded baseline (+writes); inspect cache/materialization freshness",
+      "body": "{\"expected\": {\"bills\": 600000, \"payments\": 400000, \"expenses\": 200000, \"receipts\": 200000}, \"observed\": {\"bills\": 600000, \"payments\": 400000, \"expenses\": 200005, \"receipts\": 36000000.0, \"status\": 200, \"source\": \"material",
+      "at": "2026-10-25T01:02:15.384782+00:00"
+    }
+  ],
+  "slo": {
+    "proposed": {
+      "reads_p95_lt_ms": 2000,
+      "writes_p95_lt_ms": 3000,
+      "unexpected_failure_ratio_lt": 0.01,
+      "zero_financial_mismatch": true
+    },
+    "actual": {
+      "reads_p95_ms": 1017.59,
+      "writes_p95_ms": null,
+      "writes_samples": 0,
+      "unexpected_failure_ratio": 0.0,
+      "zero_financial_mismatch": true
+    },
+    "pass": {
+      "read_p95_lt_2000ms": true,
+      "write_p95_lt_3000ms": true,
+      "unexpected_failure_lt_1pct": true,
+      "zero_financial_mismatch": true
+    }
+  },
+  "resource_abort_vs_slo": {
+    "resource_abort": false,
+    "slo_failure": false
+  },
+  "significant_errors": true,
+  "finished_at": "2026-10-25T01:02:15.384826+00:00"
+}

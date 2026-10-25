@@ -1,0 +1,32 @@
+{
+  "run_id": "CAP97_20261024T232915Z",
+  "mode": "setup",
+  "started_at": "2026-10-24T23:42:15.412506+00:00",
+  "setup": {
+    "started_at": "2026-10-24T23:42:15.412522+00:00",
+    "method": "API masters + DB bulk users via create_access_token helper",
+    "company_id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+    "project_id": "8973ad21-d489-456e-9909-622516016877",
+    "site_ids": [
+      "a4322bec-3a81-4df8-b2da-ff7bfb65d6c9",
+      "3d620363-f345-4df7-b36c-c322e61f5a03",
+      "30fa240d-dc91-4ecd-811f-1b097fdc0908",
+      "89590454-f5ce-4379-9e33-a104984ae725",
+      "18fc9e6a-0e64-40de-889f-5b152552ab2c",
+      "096517e5-e005-4614-9e5f-fd3b3e0c1032"
+    ],
+    "bank_id": "071e6004-dc34-4206-abcc-66d638090819",
+    "parties_created_now": 1000,
+    "items_created_now": 1000,
+    "users_inserted": 1980,
+    "users_updated": 20,
+    "auth_me_sample_ok": 50,
+    "elapsed_sec": 177.88,
+    "counts": {
+      "parties": 1000,
+      "items": 1000,
+      "users": 2000
+    }
+  },
+  "finished_at": "2026-10-24T23:45:13.305984+00:00"
+}

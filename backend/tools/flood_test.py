@@ -72,7 +72,7 @@ def run_app_flood(token, duration_sec=10, concurrency=10):
                         capture_output=True, timeout=10
                     )
                     count[0] += 1
-                except:
+                except Exception:
                     pass
     
     threads = [threading.Thread(target=_worker, daemon=True) for _ in range(concurrency)]

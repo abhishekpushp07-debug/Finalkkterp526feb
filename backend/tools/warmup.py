@@ -92,7 +92,7 @@ def _wait_for_health(base_url, name, max_wait=30):
             )
             if "healthy" in r.stdout:
                 return True
-        except:
+        except Exception:
             pass
         time.sleep(1)
     log.error(f"{name} health check failed after {max_wait}s")

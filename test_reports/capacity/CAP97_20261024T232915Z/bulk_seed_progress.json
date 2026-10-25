@@ -1,0 +1,58 @@
+{
+  "run_id": "CAP97_20261024T232915Z",
+  "fixture_run_id": "CAP97_20261024T232915Z",
+  "company_id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+  "selected_bank_id": "071e6004-dc34-4206-abcc-66d638090819",
+  "targets": {
+    "bills": 600000,
+    "stock_transactions": 600000,
+    "payments": 400000,
+    "govt_receipts": 200000,
+    "expenses": 200000
+  },
+  "next_index": {
+    "bills": 600000,
+    "stock_transactions": 600000,
+    "payments": 400000,
+    "govt_receipts": 200000,
+    "expenses": 200000
+  },
+  "inserted": {
+    "bills": 547000,
+    "stock_transactions": 549000,
+    "payments": 352000,
+    "govt_receipts": 152000,
+    "expenses": 152000
+  },
+  "batches_committed": 2000,
+  "docs_committed": 2000000,
+  "max_mem_pct": 47.66,
+  "min_disk_free": 5814956032,
+  "last_resource": {
+    "ts": "2026-10-25T00:35:05.710201+00:00",
+    "cgroup_mem_used": 4089606144,
+    "cgroup_mem_limit": 8589934592,
+    "mem_pct": 47.61,
+    "disk_free": 5814956032,
+    "disk_total": 10464022528
+  },
+  "started_at": "2026-10-25T00:01:56.997066+00:00",
+  "updated_at": "2026-10-25T00:35:08.103150+00:00",
+  "status": "seeded_exact_2m",
+  "last_batch": {
+    "collection": "stock_transactions",
+    "start": 599000,
+    "end": 600000,
+    "upserted": 1000,
+    "matched_existing": 0,
+    "at": "2026-10-25T00:35:05.709955+00:00"
+  },
+  "stop_reason": "targets_reached",
+  "elapsed_sec_last_resume": 114.51,
+  "template_revision": 2,
+  "inventory_stock_rebuild": {
+    "rows": 3000,
+    "quantity": 6000000.0,
+    "value": 60000000.0
+  }
+}

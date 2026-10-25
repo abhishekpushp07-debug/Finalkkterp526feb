@@ -1,0 +1,191 @@
+{
+  "tag": "CJ-LOAN-MATH-2026",
+  "allow_setup": true,
+  "counts": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  },
+  "evidence": [
+    {
+      "scenario": "loan_math_fixed_expected_values",
+      "expected": {
+        "periods": [
+          [
+            "2026-01-01",
+            "2026-01-31"
+          ],
+          [
+            "2026-02-01",
+            "2026-02-28"
+          ],
+          [
+            "2026-03-01",
+            "2026-03-31"
+          ]
+        ],
+        "jan_interest": "887.67",
+        "feb_interest": "690.41",
+        "mar_interest": "764.38",
+        "jan_interest_paid": "400.00",
+        "jan_unpaid": "487.67",
+        "loan_interest_due_unpaid": "1942.46",
+        "idempotent_source_counts": {
+          "CJ-LOAN-MATH-2026-PRINCIPAL-2026-01-16": 1,
+          "CJ-LOAN-MATH-2026-INTEREST-2026-01-31": 1
+        }
+      },
+      "actual": {
+        "periods": [
+          [
+            "2026-01-01",
+            "2026-01-31"
+          ],
+          [
+            "2026-02-01",
+            "2026-02-28"
+          ],
+          [
+            "2026-03-01",
+            "2026-03-31"
+          ]
+        ],
+        "jan_interest": "887.67",
+        "feb_interest": "690.41",
+        "mar_interest": "764.38",
+        "jan_interest_paid": "400.00",
+        "jan_unpaid": "487.67",
+        "loan_interest_due_unpaid": "1942.46",
+        "idempotent_source_counts": {
+          "CJ-LOAN-MATH-2026-PRINCIPAL-2026-01-16": 1,
+          "CJ-LOAN-MATH-2026-INTEREST-2026-01-31": 1
+        },
+        "schedule_count": 3
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "loan_negative_zero_allocation_validation",
+      "expected": {
+        "status_expectations": {
+          "payment_negative": [
+            400,
+            422
+          ],
+          "payment_zero": [
+            400,
+            422
+          ],
+          "disb_negative": [
+            400,
+            422
+          ],
+          "disb_zero": [
+            400,
+            422
+          ],
+          "alloc_mismatch": [
+            400,
+            422
+          ],
+          "date_before_start": [
+            400,
+            422
+          ],
+          "principal_overpayment": [
+            400,
+            422
+          ]
+        },
+        "no_mutation": true
+      },
+      "actual": {
+        "status_actual": {
+          "payment_negative": 422,
+          "payment_zero": 422,
+          "disb_negative": 422,
+          "disb_zero": 422,
+          "alloc_mismatch": 422,
+          "date_before_start": 400,
+          "principal_overpayment": 400
+        },
+        "mutation": {
+          "payments_before": 2,
+          "payments_after": 2,
+          "disbursements_before": 0,
+          "disbursements_after": 0
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "loan_invalid_update_validation",
+      "expected": {
+        "status": [
+          400,
+          422
+        ]
+      },
+      "actual": {
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"interest_rate\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-5,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.12/v/greater_than_equal\"},{\"type\""
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "cross_tenant_child_read_and_override_isolation",
+      "expected": {
+        "all_read_status": 404,
+        "override_status": 404,
+        "unchanged": true
+      },
+      "actual": {
+        "read_probes": {
+          "/api/loans-v2/4b0d1cba-b9aa-4d1f-81e4-a370a7189814": {
+            "status": 404,
+            "body_snippet": "{\"detail\":\"Loan not found\"}"
+          },
+          "/api/loans-v2/4b0d1cba-b9aa-4d1f-81e4-a370a7189814/schedule": {
+            "status": 404,
+            "body_snippet": "{\"detail\":\"Loan not found\"}"
+          },
+          "/api/loans-v2/4b0d1cba-b9aa-4d1f-81e4-a370a7189814/payments": {
+            "status": 404,
+            "body_snippet": "{\"detail\":\"Loan not found\"}"
+          },
+          "/api/loans-v2/4b0d1cba-b9aa-4d1f-81e4-a370a7189814/disbursements": {
+            "status": 404,
+            "body_snippet": "{\"detail\":\"Loan not found\"}"
+          },
+          "/api/loans-v2/4b0d1cba-b9aa-4d1f-81e4-a370a7189814/audit": {
+            "status": 404,
+            "body_snippet": "{\"detail\":\"Loan not found\"}"
+          }
+        },
+        "override_status": 404,
+        "override_body": "{\"detail\":\"Loan not found\"}",
+        "schedule_unchanged": true
+      },
+      "status": "PASS"
+    },
+    {
+      "scenario": "readonly_rbac_financial_modules",
+      "expected": {
+        "salary_staff_post": 403,
+        "salary_payroll_post": 403,
+        "fd_post": 403,
+        "p2_deal_post": 403,
+        "contains_no_manage_permissions": true
+      },
+      "actual": {
+        "salary_staff_post": 403,
+        "salary_payroll_post": 403,
+        "fd_post": 403,
+        "p2_deal_post": 403,
+        "contains_no_manage_permissions": true,
+        "manage_like_permissions_found": []
+      },
+      "status": "PASS"
+    }
+  ]
+}

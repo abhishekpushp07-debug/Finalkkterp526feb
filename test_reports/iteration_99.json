@@ -1,0 +1,61 @@
+{
+  "summary": "Backend-only validation completed for bank read-cache/fence, middleware concurrency behavior, LO2600 dashboard source totals/site scopes, clean-story verify-only reruns, and required 100VU/30s load stage.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/dashboard/stats and multiple read routes under 100VU load",
+        "issue": "100VU stage hit repeated HTTP 429 HTML challenge responses near tail of run, triggering 5.38% unexpected failure ratio and resource_abort despite financial invariants staying correct.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/reports/bank-book (JO2026 clean story Phase A verify-only)",
+        "issue": "Expected bank closing 440000.0 vs actual 565600.0 in existing verify-only suite; discrepancy persists (no expectation repair performed).",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_bank_write_fence_middleware_unit.py",
+    "/app/backend/tests/test_bank_cache_fence_and_dashboard_lo2600.py",
+    "/app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py",
+    "/app/backend/tests/clean_story_phase_b/test_clean_story_phase_b_verify.py",
+    "/app/backend/tests/capacity_load_driver.py",
+    "/app/test_reports/pytest/iteration99_bank_fence_unit.xml",
+    "/app/test_reports/pytest/iteration99_bank_cache_dashboard.xml",
+    "/app/test_reports/pytest/iteration99_phase_a_verify.xml",
+    "/app/test_reports/pytest/iteration99_phase_b_verify.xml",
+    "/app/test_reports/pytest/iteration99_phase_b_verify_post_load.xml",
+    "/app/test_reports/capacity/CAP97_20261024T232915Z/load_stage_bank-cache-postfix-100vu_vu100_20261025T011836Z.json"
+  ],
+  "action_items": [
+    "Investigate/mitigate 429 challenge behavior at preview edge during 100VU run; backend route p95 is acceptable but stage fails reliability gate due non-JSON 429 responses.",
+    "Resolve JO2026 Phase A bank closing mismatch in verify-only baseline (or update canonical expectations only after validated business reconciliation).",
+    "Re-run 100VU stage with same label pattern only after 429 root-cause mitigation to confirm <1% unexpected failures.",
+    "Optional: add pre/post JO fingerprint artifact file around load stage in driver workflow for explicit one-shot evidence packaging."
+  ],
+  "critical_code_review_comments": [
+    "bank_read_cache.VERSION_ID is global ('bank-book') and not company-scoped; this is correctness-safe but causes cross-company cache invalidation coupling and avoidable cache churn under multi-tenant writes.",
+    "BankWriteFenceMiddleware 64KB bounded body replay path behaved correctly in tests, but any future endpoint needing body-based exemption beyond /api/expenses will require equivalent guarded replay logic to avoid stale invalidation assumptions.",
+    "Load-stage failures were not backend 5xx logic errors; failures were external 429 HTML challenge responses that broke JSON contract assumptions in the driver validations."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_bank_write_fence_middleware_unit.py",
+    "/app/backend/tests/test_bank_cache_fence_and_dashboard_lo2600.py",
+    "/app/test_reports/iteration_99.json"
+  ],
+  "success_rate": {
+    "backend": "Core correctness suites passed (bank fence/cache + dashboard/source + phase B verify); 100VU performance stage failed reliability gate due 429s; existing Phase A verify still failing bank-closing assertion.",
+    "frontend": "N/A (backend-only scope)"
+  },
+  "seed_data_creation": "Created isolated XX0000 probe data only: small payment/expense records with explicit T1 tags, reversals for cleanup semantics, and one additional XX site (if missing) for site-edit scope checks. No JO2026/LO2600 business edits performed outside required load-driver cash writes in LO2600.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "New regression tests added for middleware concurrency/body replay and real API bank/dashboard correctness. Phase B verify passes both pre and post load. Phase A verify still fails only bank-closing row. 100VU stage artifact indicates route latency improvements but reliability abort from clustered 429 HTML challenge responses near run tail.",
+  "rca of the issue": "Reproduction: run `python /app/backend/tests/capacity_load_driver.py --vu 100 --duration 30 --label bank-cache-postfix-100vu`. Outcome: many routes receive HTTP 429 with HTML challenge body near tail; driver records non-JSON + unexpected-status failures, causing 5.3797% unexpected failures and stage abort. Financial invariants remained intact (bank closing still 6000000, dashboard expected counts matched). Mitigation: reduce edge challenge/rate-limit interference for preview load tests or adapt trusted load path; then rerun identical stage for apples-to-apples validation."
+}

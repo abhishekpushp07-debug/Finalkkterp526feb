@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="77.668" timestamp="2026-10-25T01:15:14.145557+00:00" hostname="agent-env-61f77d3b-28a6-4d94-bce0-89b98b0c3df6"><testcase classname="tests.clean_story_phase_a.test_clean_story_phase_a_verify" name="test_clean_story_phase_a_verify_only" time="77.592"><failure message="AssertionError: [&#10;    {&#10;      &quot;sourceID&quot;: &quot;d6420cb3-25a5-4916-ac5c-e446f7666917&quot;,&#10;      &quot;date&quot;: &quot;2026-01-31&quot;,&#10;      &quot;actor&quot;: &quot;Dev&quot;,&#10;      &quot;endpoint&quot;: &quot;GET /api/reports/bank-book&quot;,&#10;      &quot;expected&quot;: 440000.0,&#10;      &quot;actual&quot;: 565600.0,&#10;      &quot;delta&quot;: 125600.0,&#10;      &quot;status&quot;: &quot;FAIL&quot;&#10;    }&#10;  ]&#10;assert not [{'actor': 'Dev', 'actual': 565600.0, 'date': '2026-01-31', 'delta': 125600.0, ...}]">backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py:131: in test_clean_story_phase_a_verify_only
+    assert not failures, json.dumps(failures, indent=2)
+E   AssertionError: [
+E       {
+E         "sourceID": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+E         "date": "2026-01-31",
+E         "actor": "Dev",
+E         "endpoint": "GET /api/reports/bank-book",
+E         "expected": 440000.0,
+E         "actual": 565600.0,
+E         "delta": 125600.0,
+E         "status": "FAIL"
+E       }
+E     ]
+E   assert not [{'actor': 'Dev', 'actual': 565600.0, 'date': '2026-01-31', 'delta': 125600.0, ...}]</failure></testcase></testsuite></testsuites>

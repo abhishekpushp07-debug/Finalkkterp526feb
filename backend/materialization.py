@@ -11,6 +11,7 @@ Safety rules:
 """
 from datetime import datetime, timezone, timedelta
 from typing import Optional
+import asyncio
 from deps import db
 import logging
 
@@ -59,6 +60,8 @@ async def _inc_summary(company_id: str, date: str, inc_fields: dict, site_id: Op
             },
             upsert=True,
         )
+        from cache import report_cache
+        await report_cache.invalidate_company(company_id)
     except Exception as e:
         logger.warning(f"daily_summary inc failed ({company_id} {date}): {e}")
 
@@ -68,13 +71,13 @@ async def _inc_summary(company_id: str, date: str, inc_fields: dict, site_id: Op
 async def on_bill_create(company_id: str, site_id: str, date: str, total: float, grand_total: float):
     await _inc_summary(company_id, _ist_date(date), {
         "kpis.bills.count": 1,
-        "kpis.bills.total": grand_total or total,
+        "kpis.bills.total": grand_total if grand_total is not None else total,
         "kpis.bills.unchecked": 1,
     }, site_id)
     # Also update company-wide (site_id=None)
     await _inc_summary(company_id, _ist_date(date), {
         "kpis.bills.count": 1,
-        "kpis.bills.total": grand_total or total,
+        "kpis.bills.total": grand_total if grand_total is not None else total,
         "kpis.bills.unchecked": 1,
     })
 
@@ -130,10 +133,8 @@ async def get_summary_range(company_id: str, from_date: str, to_date: str, site_
     Read daily_summary docs for date range, return summed KPIs.
     O(date_range_days) — typically 1–365 docs, all indexed.
     """
-    query = {"company_id": company_id, "site_id": None,  # company-wide summaries
+    query = {"company_id": company_id, "site_id": {"$in": site_ids} if site_ids else None,
              "date": {"$gte": from_date, "$lte": to_date}}
-
-    docs = await db.daily_summary.find(query, {"_id": 0}).sort("date", -1).to_list(1000)
 
     totals = {
         "bills":    {"count":0,"total":0.0,"unchecked":0},
@@ -143,14 +144,17 @@ async def get_summary_range(company_id: str, from_date: str, to_date: str, site_
         "receipts": {"count":0,"total":0.0},
     }
 
-    for doc in docs:
-        kpis = doc.get("kpis", {})
-        for module, fields in totals.items():
-            src = kpis.get(module, {})
-            for f in fields:
-                totals[module][f] = totals[module].get(f, 0) + src.get(f, 0)
-
-    return totals, len(docs)
+    group = {"_id": None, "dates": {"$addToSet": "$date"}}
+    for module, fields in totals.items():
+        for field in fields:
+            group[f"{module}_{field}"] = {"$sum": {"$ifNull": [f"$kpis.{module}.{field}", 0]}}
+    rows = await db.daily_summary.aggregate([{"$match": query}, {"$group": group}, {"$project": {"_id": 0}}]).to_list(1)
+    if not rows:
+        return totals, 0
+    for module, fields in totals.items():
+        for field in fields:
+            totals[module][field] = rows[0][f"{module}_{field}"]
+    return totals, len(rows[0]["dates"])
 
 
 # ── Backfill / nightly rebuild ────────────────────────────────────────────
@@ -161,52 +165,39 @@ async def rebuild_day(company_id: str, date: str):
     Called by nightly job and backfill script.
     NEVER touch reports — this is a pure write to daily_summary only.
     """
-    def _q(date_field: str):
-        return {"company_id": company_id, date_field: {"$gte": date, "$lte": date}}
+    specs = [("bills", "bill_date", {"$ifNull": ["$grand_total", "$total_amount"]}, "bills"),
+             ("challans", "challan_date", {"$ifNull": ["$grand_total", "$total_amount"]}, "challans"),
+             ("payments", "payment_date", "$amount", "payments"),
+             ("expenses", "expense_date", "$amount", "expenses"),
+             ("govt_receipts", "receipt_date", "$net_amount", "receipts")]
 
-    async def _agg(collection, date_field: str, amount_field: str):
-        pipeline = [
-            {"$match": _q(date_field)},
-            {"$group": {"_id": None,
-                        "count":     {"$sum": 1},
-                        "total":     {"$sum": f"${amount_field}"},
-                        "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status",["unchecked","flagged"]]}, 1, 0]}}}}
-        ]
-        r = await db[collection].aggregate(pipeline).to_list(1)
-        return r[0] if r else {"count":0,"total":0,"unchecked":0}
+    async def aggregate(collection, field, amount, key):
+        rows = await db[collection].aggregate([
+            {"$match": {"company_id": company_id, field: date}},
+            {"$group": {"_id": "$site_id", "count": {"$sum": 1}, "total": {"$sum": amount},
+                        "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status", ["unchecked", "flagged"]]}, 1, 0]}}}},
+        ]).to_list(None)
+        return key, rows
 
-    bills    = await _agg("bills",    "bill_date",    "grand_total")
-    challans = await _agg("challans", "challan_date", "grand_total")
-    payments = await _agg("payments", "payment_date", "amount")
-    expenses = await _agg("expenses", "expense_date", "amount")
-
-    rc_r = await db.govt_receipts.aggregate([
-        {"$match": _q("receipt_date")},
-        {"$group": {"_id": None, "count": {"$sum":1}, "total": {"$sum": "$net_amount"}}}
-    ]).to_list(1)
-    receipts = rc_r[0] if rc_r else {"count":0,"total":0}
-
-    doc_id = _summary_id(company_id, date, None)
-    await db.daily_summary.update_one(
-        {"_id": doc_id},
-        {"$set": {
-            "_id": doc_id,
-            "company_id": company_id,
-            "date": date,
-            "site_id": None,
-            "kpis": {
-                "bills":    {"count": bills["count"],    "total": bills["total"],    "unchecked": bills["unchecked"]},
-                "challans": {"count": challans["count"], "total": challans["total"], "unchecked": challans["unchecked"]},
-                "payments": {"count": payments["count"], "total": payments["total"], "unchecked": payments["unchecked"]},
-                "expenses": {"count": expenses["count"], "total": expenses["total"], "unchecked": expenses["unchecked"]},
-                "receipts": {"count": receipts["count"], "total": receipts["total"]},
-            },
-            "source": "nightly_rebuild",
-            "updated_at": datetime.now(timezone.utc).isoformat(),
-        }},
-        upsert=True,
-    )
-    return {"date": date, "bills": bills["count"], "payments": payments["count"]}
+    groups = await asyncio.gather(*(aggregate(*spec) for spec in specs))
+    sites = {None, *(await db.daily_summary.distinct("site_id", {"company_id": company_id, "date": date}))}
+    for _, rows in groups:
+        sites.update(row["_id"] for row in rows)
+    all_totals = None
+    for site in sites:
+        kpis = {}
+        for key, rows in groups:
+            selected = rows if site is None else [row for row in rows if row["_id"] == site]
+            kpis[key] = {metric: sum(row[metric] for row in selected) for metric in ("count", "total", "unchecked")}
+        await db.daily_summary.update_one({"_id": _summary_id(company_id, date, site)}, {"$set": {
+            "company_id": company_id, "date": date, "site_id": site, "kpis": kpis,
+            "source": "source_rebuild", "updated_at": datetime.now(timezone.utc).isoformat(),
+        }}, upsert=True)
+        if site is None:
+            all_totals = kpis
+    from cache import report_cache
+    await report_cache.invalidate_company(company_id)
+    return {"date": date, "bills": all_totals["bills"]["count"], "payments": all_totals["payments"]["count"]}
 
 
 async def rebuild_range(company_id: str, from_date: str, to_date: str):

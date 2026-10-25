@@ -1,97 +1,48 @@
 """Loan Module — Auto-schedule, daily accrual, editable interest with audit."""
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone, date, timedelta
-from calendar import monthrange
+from dateutil.relativedelta import relativedelta
 import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+from loan_models import LoanCreateReq, LoanUpdateReq, DisbReq, PayReq, OverrideReq
+from loan_calculations import period_end as _period_end, period_interest, outstanding_at, rounded
+from transaction_queries import assert_site_access
+from materialized_changes import on_source_change
 
 router = APIRouter(prefix="/api/loans-v2", tags=["Loans"])
 
 
+async def _loan_record(loan_id, user):
+    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not loan:
+        raise HTTPException(404, "Loan not found")
+    if loan.get("site_id"):
+        assert_site_access(user, loan["site_id"])
+    return loan
+
+
+async def _event_allowed(loan, event_date, bank_id):
+    if event_date < loan["start_date"]:
+        raise HTTPException(400, "Transaction date cannot precede loan start date")
+    if loan.get("status") != "active":
+        raise HTTPException(400, "Loan is not active")
+    if bank_id and not await db.bank_accounts.find_one({"id": bank_id, "company_id": loan["company_id"]}, {"_id": 0, "id": 1}):
+        raise HTTPException(400, "Bank account not found in this company")
+
+
 # ── Models ────────────────────────────────────────────────────────────────────
-
-class LoanCreateReq(BaseModel):
-    lender_type: str = "PARTY"           # BANK | PARTY
-    lender_bank_id: Optional[str] = None
-    lender_party_id: Optional[str] = None
-    loan_name: Optional[str] = None
-    start_date: str
-    principal_amount: float
-    interest_rate: float
-    interest_frequency: str = "MONTHLY"
-    repayment_type: str = "INTEREST_ONLY"
-    day_count_convention: str = "ACTUAL/365"
-    tenure_months: Optional[int] = None
-    site_id: Optional[str] = None
-    bank_account_id: Optional[str] = None
-    notes: Optional[str] = None
-
-class LoanUpdateReq(BaseModel):
-    interest_rate: Optional[float] = None
-    interest_frequency: Optional[str] = None
-    status: Optional[str] = None
-    tenure_months: Optional[int] = None
-    notes: Optional[str] = None
-
-class DisbReq(BaseModel):
-    date: str
-    amount: float
-    bank_account_id: Optional[str] = None
-    reference: Optional[str] = None
-    remarks: Optional[str] = None
-
-class PayReq(BaseModel):
-    date: str
-    amount_total: float
-    allocation_interest: Optional[float] = None
-    allocation_principal: Optional[float] = None
-    linked_schedule_id: Optional[str] = None
-    bank_account_id: Optional[str] = None
-    remarks: Optional[str] = None
-
-class OverrideReq(BaseModel):
-    interest_due_override: float
-    reason: str
-
 
 # ── Schedule helpers ──────────────────────────────────────────────────────────
 
-def _period_end(start: date, freq: str) -> date:
-    if freq == "MONTHLY":
-        m = start.month % 12 + 1
-        y = start.year + (1 if start.month == 12 else 0)
-        return date(y, m, 1) - timedelta(days=1)
-    elif freq == "QUARTERLY":
-        m = start.month + 3
-        y = start.year + (m - 1) // 12
-        m = ((m - 1) % 12) + 1
-        return date(y, m, monthrange(y, m)[1])
-    elif freq == "HALF_YEARLY":
-        m = start.month + 6
-        y = start.year + (m - 1) // 12
-        m = ((m - 1) % 12) + 1
-        return date(y, m, monthrange(y, m)[1])
-    elif freq == "YEARLY":
-        return date(start.year + 1, start.month, start.day) - timedelta(days=1)
-    return date(start.year, start.month, monthrange(start.year, start.month)[1])
-
-
 def _calc_interest(ps: date, pe: date, principal: float, rate: float, conv: str) -> float:
-    if principal <= 0:
-        return 0.0
-    base = 360.0 if "360" in conv else 365.0
-    days = (pe - ps).days + 1
-    return round(principal * (rate / 100) * days / base, 2)
+    return period_interest(ps, pe, principal, rate, conv)
 
 
 def _outstanding_fn(disbs, pays, principal):
     def fn(d: date) -> float:
-        disb_total = sum(float(x["amount"]) for x in disbs if date.fromisoformat(x["date"]) <= d)
-        repaid     = sum(float(x.get("allocation_principal") or 0) for x in pays if date.fromisoformat(x["date"]) <= d)
-        return max(0.0, (disb_total or principal) - repaid)
+        return float(outstanding_at(d, disbs, pays, principal))
     return fn
 
 
@@ -109,10 +60,7 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
     today    = date.today()
 
     if tenure:
-        horizon = start_dt
-        for _ in range(tenure):
-            horizon = _period_end(horizon, freq) + timedelta(days=1)
-        horizon = horizon - timedelta(days=1)
+        horizon = start_dt + relativedelta(months=tenure) - timedelta(days=1)
     else:
         horizon = today + timedelta(days=400)
 
@@ -120,7 +68,6 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
                 await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "period_start_date": 1}).to_list(None)}
     disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
     pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
-    outstanding = _outstanding_fn(disbs, pays, principal)
 
     new_entries = []
     ps = start_dt
@@ -131,8 +78,7 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
         ps_str = ps.isoformat()
         pe_str = pe.isoformat()
         if ps_str not in existing:
-            p_out    = outstanding(ps)
-            interest = _calc_interest(ps, pe, p_out, rate, conv)
+            interest = period_interest(ps, pe, principal, rate, conv, disbs, pays)
             new_entries.append({
                 "id": str(uuid.uuid4()), "company_id": cid, "loan_id": loan_id,
                 "period_start_date": ps_str, "period_end_date": pe_str,
@@ -168,7 +114,6 @@ async def recompute_interest(loan_id: str, cid: str):
     principal = float(loan.get("principal_amount", 0))
     disbs     = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
     pays      = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
-    outstanding = _outstanding_fn(disbs, pays, principal)
     open_entries = await db.loan_schedule_v2.find(
         {"loan_id": loan_id, "status": {"$in": ["DUE", "UPCOMING", "PARTIAL"]},
          "interest_due_override": None},
@@ -177,7 +122,7 @@ async def recompute_interest(loan_id: str, cid: str):
     for e in open_entries:
         ps = date.fromisoformat(e["period_start_date"])
         pe = date.fromisoformat(e["period_end_date"])
-        new_int = _calc_interest(ps, pe, outstanding(ps), rate, conv)
+        new_int = period_interest(ps, pe, principal, rate, conv, disbs, pays)
         await db.loan_schedule_v2.update_one(
             {"id": e["id"]},
             {"$set": {"interest_due_system": new_int, "interest_due_final": new_int}}
@@ -186,9 +131,9 @@ async def recompute_interest(loan_id: str, cid: str):
 
 async def _lender_display(loan: dict) -> str:
     if loan.get("lender_type") == "BANK":
-        b = await db.bank_accounts.find_one({"id": loan.get("lender_bank_id")}, {"_id": 0, "name": 1})
+        b = await db.bank_accounts.find_one({"id": loan.get("lender_bank_id"), "company_id": loan["company_id"]}, {"_id": 0, "name": 1})
         return b["name"] if b else "Unknown Bank"
-    p = await db.parties.find_one({"id": loan.get("lender_party_id")}, {"_id": 0, "name": 1})
+    p = await db.parties.find_one({"id": loan.get("lender_party_id"), "company_id": loan["company_id"]}, {"_id": 0, "name": 1})
     return p["name"] if p else loan.get("lender_name", "Unknown")
 
 
@@ -245,7 +190,7 @@ async def list_loans(
         {"$match": {"loan_id": {"$in": loan_ids}}},
         {"$group": {
             "_id": "$loan_id",
-            "total_due":  {"$sum": {"$cond": [{"$in": ["$status", ["DUE", "PARTIAL"]]}, "$interest_due_final", 0]}},
+            "total_due":  {"$sum": {"$cond": [{"$in": ["$status", ["DUE", "PARTIAL"]]}, {"$max": [0, {"$subtract": ["$interest_due_final", {"$ifNull": ["$interest_paid", 0]}]}]}, 0]}},
             "total_paid": {"$sum": "$interest_paid"},
             "next_due":   {"$min": {"$cond": [{"$and": [{"$in": ["$status", ["DUE", "UPCOMING"]]}, {"$gte": ["$due_date", today]}]}, "$due_date", None]}},
         }}
@@ -274,12 +219,18 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
     if req.lender_type == "PARTY" and not req.lender_party_id:
         raise HTTPException(400, "Select a lender party")
 
-    if req.lender_type == "BANK":
-        b = await db.bank_accounts.find_one({"id": req.lender_bank_id}, {"_id": 0, "name": 1})
-        lname = b["name"] if b else "Bank"
-    else:
-        p = await db.parties.find_one({"id": req.lender_party_id}, {"_id": 0, "name": 1})
-        lname = p["name"] if p else "Lender"
+    collection = db.bank_accounts if req.lender_type == "BANK" else db.parties
+    lender_id = req.lender_bank_id if req.lender_type == "BANK" else req.lender_party_id
+    lender = await collection.find_one({"id": lender_id, "company_id": cid}, {"_id": 0, "name": 1, "bank_name": 1})
+    if not lender:
+        raise HTTPException(400, "Lender not found in this company")
+    lname = lender.get("name") or lender.get("bank_name") or "Lender"
+    if req.site_id:
+        assert_site_access(user, req.site_id)
+        if not await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "id": 1}):
+            raise HTTPException(400, "Site not found in this company")
+    if req.bank_account_id and not await db.bank_accounts.find_one({"id": req.bank_account_id, "company_id": cid}, {"_id": 0, "id": 1}):
+        raise HTTPException(400, "Bank account not found in this company")
 
     loan_no   = await get_next_number(cid, "loan_v2", "LOAN")
     loan_name = req.loan_name or f"{lname} Loan — {req.start_date}"
@@ -312,15 +263,14 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
 
 @router.get("/{loan_id}")
 async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
-    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not loan: raise HTTPException(404, "Loan not found")
+    loan = await _loan_record(loan_id, user)
     loan["lender_display_name"] = await _lender_display(loan)
     await ensure_schedule(loan_id, user["company_id"])
     sched = await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1, "status": 1, "due_date": 1}).to_list(2000)
     disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "amount": 1}).to_list(1000)
     pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "allocation_principal": 1}).to_list(1000)
     total_disb    = sum(float(d["amount"]) for d in disbs) or loan["principal_amount"]
-    total_int_due = sum(s["interest_due_final"] for s in sched if s["status"] in ("DUE", "PARTIAL"))
+    total_int_due = sum(max(0, s["interest_due_final"] - s.get("interest_paid", 0)) for s in sched if s["status"] in ("DUE", "PARTIAL"))
     total_int_paid = sum(s.get("interest_paid", 0) for s in sched)
     total_repaid  = sum(float(p.get("allocation_principal") or 0) for p in pays)
     today_str     = date.today().isoformat()
@@ -337,12 +287,18 @@ async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_v
 
 @router.put("/{loan_id}")
 async def update_loan(loan_id: str, req: LoanUpdateReq, user: dict = Depends(require_permission("loan_manage"))):
-    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not loan: raise HTTPException(404, "Loan not found")
+    loan = await _loan_record(loan_id, user)
+    structural_change = any(getattr(req, field) is not None and getattr(req, field) != loan.get(field)
+                            for field in ("interest_frequency", "tenure_months"))
+    if structural_change and await db.loan_payments_v2.find_one({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1}):
+        raise HTTPException(400, "Cannot change schedule periods after payments; existing paid periods must remain auditable")
     upd = {k: v for k, v in req.dict().items() if v is not None}
     upd["updated_at"] = datetime.now(timezone.utc).isoformat()
     await db.loans_v2.update_one({"id": loan_id}, {"$set": upd})
-    if req.interest_rate:
+    if structural_change:
+        await db.loan_schedule_v2.delete_many({"loan_id": loan_id, "company_id": user["company_id"]})
+        await ensure_schedule(loan_id, user["company_id"])
+    if req.interest_rate is not None:
         await recompute_interest(loan_id, user["company_id"])
     return {"message": "Loan updated"}
 
@@ -356,10 +312,9 @@ async def get_schedule(
     date_to: Optional[str] = None,
     user: dict = Depends(require_permission("loan_view"))
 ):
-    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not loan: raise HTTPException(404, "Loan not found")
+    loan = await _loan_record(loan_id, user)
     await ensure_schedule(loan_id, user["company_id"])
-    q: dict = {"loan_id": loan_id}
+    q: dict = {"loan_id": loan_id, "company_id": user["company_id"]}
     today = date.today()
     if period == "1Y":   q["period_start_date"] = {"$gte": (today - timedelta(days=365)).isoformat()}
     elif period == "2Y": q["period_start_date"] = {"$gte": (today - timedelta(days=730)).isoformat()}
@@ -369,7 +324,7 @@ async def get_schedule(
         if date_to:   q.setdefault("period_end_date",   {})["$lte"] = date_to
     if status: q["status"] = status
     entries = await db.loan_schedule_v2.find(q, {"_id": 0}).sort("period_start_date", 1).to_list(None)
-    total_due  = sum(e["interest_due_final"] for e in entries if e["status"] in ("DUE", "PARTIAL"))
+    total_due  = sum(max(0, e["interest_due_final"] - e.get("interest_paid", 0)) for e in entries if e["status"] in ("DUE", "PARTIAL"))
     total_paid = sum(e.get("interest_paid", 0) for e in entries)
     return {"schedule": entries, "summary": {"total_due": round(total_due, 2), "total_paid": round(total_paid, 2), "count": len(entries)}}
 
@@ -377,10 +332,11 @@ async def get_schedule(
 @router.patch("/{loan_id}/schedule/{schedule_id}")
 async def override_interest(loan_id: str, schedule_id: str, req: OverrideReq,
                             user: dict = Depends(require_permission("loan_manage"))):
-    entry = await db.loan_schedule_v2.find_one({"id": schedule_id, "loan_id": loan_id}, {"_id": 0})
+    await _loan_record(loan_id, user)
+    entry = await db.loan_schedule_v2.find_one({"id": schedule_id, "loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not entry: raise HTTPException(404, "Schedule entry not found")
     old_val = entry["interest_due_final"]
-    await db.loan_schedule_v2.update_one({"id": schedule_id},
+    await db.loan_schedule_v2.update_one({"id": schedule_id, "company_id": user["company_id"]},
         {"$set": {"interest_due_override": req.interest_due_override, "interest_due_final": req.interest_due_override,
                   "updated_at": datetime.now(timezone.utc).isoformat()}})
     await db.loan_interest_audit.insert_one({
@@ -396,8 +352,8 @@ async def override_interest(loan_id: str, schedule_id: str, req: OverrideReq,
 
 @router.post("/{loan_id}/disbursements")
 async def add_disbursement(loan_id: str, req: DisbReq, user: dict = Depends(require_permission("loan_manage"))):
-    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not loan: raise HTTPException(404, "Loan not found")
+    loan = await _loan_record(loan_id, user)
+    await _event_allowed(loan, req.date, req.bank_account_id)
     d = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "loan_id": loan_id,
          "date": req.date, "amount": req.amount, "bank_account_id": req.bank_account_id,
          "reference": req.reference, "remarks": req.remarks, "created_by": user["id"],
@@ -409,17 +365,25 @@ async def add_disbursement(loan_id: str, req: DisbReq, user: dict = Depends(requ
 
 @router.get("/{loan_id}/disbursements")
 async def get_disbursements(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
-    entries = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0}).sort("date", 1).to_list(1000)
+    await _loan_record(loan_id, user)
+    entries = await db.loan_disbursements_v2.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0}).sort("date", 1).to_list(None)
     return {"disbursements": entries, "total": round(sum(e["amount"] for e in entries), 2)}
 
 
 @router.post("/{loan_id}/payments")
 async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_permission("loan_manage"))):
     cid = user["company_id"]
-    loan = await db.loans_v2.find_one({"id": loan_id, "company_id": cid}, {"_id": 0})
-    if not loan: raise HTTPException(404, "Loan not found")
+    loan = await _loan_record(loan_id, user)
+    await _event_allowed(loan, req.date, req.bank_account_id)
     alloc_int  = req.allocation_interest  if req.allocation_interest  is not None else req.amount_total
     alloc_prin = req.allocation_principal if req.allocation_principal is not None else 0.0
+    disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id, "company_id": cid}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
+    prior_pays = await db.loan_payments_v2.find({"loan_id": loan_id, "company_id": cid}, {"_id": 0, "date": 1, "allocation_principal": 1}).to_list(None)
+    available = outstanding_at(date.fromisoformat(req.date), disbs, prior_pays, loan["principal_amount"])
+    if rounded(alloc_prin) > available:
+        raise HTTPException(400, "Principal repayment exceeds outstanding principal on this date")
+    if req.linked_schedule_id and not await db.loan_schedule_v2.find_one({"id": req.linked_schedule_id, "loan_id": loan_id, "company_id": cid}, {"_id": 0, "id": 1}):
+        raise HTTPException(400, "Linked schedule not found for this loan")
     now_ts = datetime.now(timezone.utc).isoformat()
     pay = {"id": str(uuid.uuid4()), "company_id": cid, "loan_id": loan_id,
            "date": req.date, "amount_total": req.amount_total,
@@ -428,15 +392,16 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
            "remarks": req.remarks, "created_by": user["id"],
            "created_at": now_ts}
     await db.loan_payments_v2.insert_one(pay)
+    await recompute_interest(loan_id, cid)
     if alloc_int > 0:
         remaining = alloc_int
         due_list = await db.loan_schedule_v2.find(
-            {"loan_id": loan_id, "status": {"$in": ["DUE", "PARTIAL"]}},
+            {"loan_id": loan_id, "company_id": cid, "status": {"$in": ["DUE", "PARTIAL"]}},
             {"_id": 0, "id": 1, "interest_due_final": 1, "interest_paid": 1}
         ).sort("period_start_date", 1).to_list(500)
         for e in due_list:
             if remaining <= 0: break
-            unpaid  = e["interest_due_final"] - e.get("interest_paid", 0)
+            unpaid  = max(0, e["interest_due_final"] - e.get("interest_paid", 0))
             applied = min(remaining, unpaid)
             new_paid   = round(e.get("interest_paid", 0) + applied, 2)
             new_status = "PAID" if new_paid >= e["interest_due_final"] else "PARTIAL"
@@ -475,17 +440,22 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
             "created_at": now_ts, "updated_at": now_ts,
         }
         await db.payments.insert_one(main_payment)
+        await on_source_change(cid, "payments", None, main_payment)
 
+    balance = outstanding_at(date.max, disbs, [*prior_pays, pay], loan["principal_amount"])
+    await db.loans_v2.update_one({"id": loan_id, "company_id": cid}, {"$set": {"outstanding_amount": float(rounded(balance))}})
     return {"message": "Payment recorded", "payment": serialize_doc(pay)}
 
 
 @router.get("/{loan_id}/payments")
 async def get_payments(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
-    entries = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0}).sort("date", -1).to_list(1000)
+    await _loan_record(loan_id, user)
+    entries = await db.loan_payments_v2.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0}).sort("date", -1).to_list(None)
     return {"payments": entries, "total": round(sum(e["amount_total"] for e in entries), 2)}
 
 
 @router.get("/{loan_id}/audit")
 async def get_audit(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
-    entries = await db.loan_interest_audit.find({"loan_id": loan_id}, {"_id": 0}).sort("changed_at", -1).to_list(500)
+    await _loan_record(loan_id, user)
+    entries = await db.loan_interest_audit.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0}).sort("changed_at", -1).to_list(None)
     return {"audit": entries}

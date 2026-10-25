@@ -1,0 +1,50 @@
+{
+  "run_id": "CAP97_20261024T232915Z",
+  "updated_at": "2026-10-25T00:36:03.527359+00:00",
+  "mode": "bulk_fixture_seed_resolution",
+  "selected_bank_id": "071e6004-dc34-4206-abcc-66d638090819",
+  "actual_counts": {
+    "bills": 600000,
+    "stock_transactions": 600000,
+    "payments": 400000,
+    "govt_receipts": 200000,
+    "expenses": 200000,
+    "total_core": 2000000
+  },
+  "exact_2m_reached": true,
+  "api_results": {
+    "bank_book": {
+      "status": 200,
+      "closing_balance": 6000000.0,
+      "expected_closing_balance": 6000000
+    },
+    "party_ledger": {
+      "status": 200,
+      "party_id": "00011b6a-c8ec-46d9-849e-4257182c0fbd",
+      "closing_balance": 20000.0,
+      "expected_closing_balance": 20000
+    },
+    "bills_list": {
+      "status": 200,
+      "returned_rows": 50,
+      "limit": 50,
+      "include_total": false
+    }
+  },
+  "fk_samples": {
+    "payments_billref_valid": 10,
+    "stocktxn_source_bill_valid": 10,
+    "sample_size_each": 10
+  },
+  "hardware": {
+    "ts": "2026-10-25T00:36:03.527501+00:00",
+    "cgroup_mem_used": 4026994688,
+    "cgroup_mem_limit": 8589934592,
+    "mem_pct": 46.88,
+    "disk_free": 6119354368,
+    "disk_total": 10464022528
+  },
+  "progress_file": "/app/test_reports/capacity/CAP97_20261024T232915Z/bulk_seed_progress.json",
+  "summary_file": "/app/test_reports/capacity/CAP97_20261024T232915Z/bulk_seed_summary.json",
+  "verification_file": "/app/test_reports/capacity/CAP97_20261024T232915Z/bulk_seed_verification.json"
+}

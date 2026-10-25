@@ -1,11 +1,11 @@
 # SitePe ERP — Product Requirements Document
 
 ## Original Problem Statement
-Build a world-class construction ERP (SitePe) with comprehensive site, bill, challan, payment, expense, salary, inventory, loan, and reporting modules. The application has been through extensive hardening including 100% API test coverage, business logic verification, frontend testing, a deep 15-stage system audit, and production deployment.
+Build a world-class construction ERP (SitePe) with comprehensive site, bill, challan, payment, expense, salary, inventory, loan, and reporting modules. Historical sessions reported extensive audit/test coverage; these claims are NOT current proof of complete business journeys or production capacity. The user explicitly rejected surface/random-data testing and requested connected 12–24-person journeys plus measured millions-of-documents/2,000-user capacity. This campaign remains in progress.
 
 ## Architecture
 - **Backend**: FastAPI (Python 3.11) + Motor (async MongoDB driver)
-- **Frontend**: React 18 + Tailwind CSS + Shadcn/UI
+- **Frontend**: React 19 + Tailwind CSS + Shadcn/UI
 - **Database**: MongoDB (local + Atlas for production)
 - **Background Jobs**: APScheduler (Nightly CI, Daily Backups)
 - **Frontend Server**: Custom Node.js static server with GZIP compression
@@ -28,6 +28,8 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 15. CI/CD Pipeline Dashboard
 
 ## 15-Stage Deep Audit — COMPLETED (2026-03-31)
+
+**Historical report only. Do not treat scores/percentages below as current acceptance. Current campaign found missing runtime imports, incorrect edit validation, test fixture contamination, unbounded lists, local private uploads and mobile overflow. Replacing every to_list limit with None does not establish scalability.**
 
 ### Scorecard
 | # | Stage | Score |
@@ -72,6 +74,72 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 
 ## Prioritized Backlog
 
+### P0 — Active: connected-business verification and measured backend capacity
+- User approved reset of business data/masters across **all preview companies**, preserving company/user access and leaving production untouched.
+- Replace random seeds with 24 connected internal/external fictional people over two sites + office and three months. Detailed blueprint: `/app/memory/CONNECTED_JOURNEYS_PLAN.md`.
+- Backup verification before deletion; execute through real role-based APIs; compare independent expected journal against stored documents and reports. Preserve story data for user inspection.
+- Millions-of-documents and 2,000-concurrent-user target: isolated synthetic scale workload, ramp/stop gates and measured evidence. Not certified yet.
+- Initial inspection contradicted the empty-DB handoff. The approved preview reset and subsequent isolated JO2026 story/LO2600 capacity setup have since run. Do NOT reset again. Historical audit scores do not establish journey correctness or capacity.
+- Astra clarified as AI coding model, NOT database; MongoDB retained.
+
+### Current verified checkpoint — 2026-10-24
+- Verified Mongo backup/restore and preview business reset recorded by iteration89. Existing owners preserved. Earliest backup manifest: `test_reports/connected_journeys/run_20261024_210728/backup_manifest.json`. Historical agent repeated reset during debugging; its destructive pytest entry is now disabled. No further reset authorized/needed for routine tests.
+- 24-role blueprint and partial real dated scenario data created. Real limited-role tokens tested in iteration90 (10 targeted tests). **Complete 24-person/three-month reconciliation is NOT finished.** Initial agents' COMPLETE/percentage claims are not reliable; see qualification notes in `CONNECTED_JOURNEYS_PLAN.md` and `CONNECTED_JOURNEYS_CHECKPOINT.md`.
+- Corrected shared negative/nonfinite and paise-level invoice arithmetic validation for create/edit, including line taxes and zero totals; bill-edit audits; immediate auth-cache invalidation; scoped transaction access; stable BSON cursor pagination on five modules with optional counts and 13 supporting indexes.
+- Added `stock_receipts.py` synchronization of stock receipt source rows on direct-bill/challan edits; duplicate-name stock ledger filtering by real item IDs. Stock concurrency/valuation and multi-document atomicity still require full measured tests.
+- Private upload router now uses managed object storage + Mongo metadata, authenticated tenant/entity reads, limits/type guards and soft deletion. Frontend downloads use authenticated blobs. **Real uploads currently return 503: EMERGENT_LLM_KEY is not configured. No successful persistent upload test yet.** Legacy disk reads are authenticated; no new local upload writes.
+- Latest focused regression: **11/11 passed**, foreground command `pytest -v /app/backend/tests/connected_journeys/test_iteration92_patch_regression.py --tb=short --junitxml=/app/test_reports/pytest/iteration92_verified.xml`. Includes arithmetic rejection, zero total, actual stock deltas/ledger receipt sync, separately identified contamination and storage failure-mode guards. This is not 100% ERP coverage.
+- Latest frontend build succeeded. Actual ₹48,380 bill verified at 1920x800 and 390x844; mobile 100 bags/₹400/₹40,000 visible, no horizontal-overflow offenders. Static server serves build files, not source hot reload: run `yarn build` after frontend edits; no restart needed for those files.
+- Ruff E721/F821/F811/E722 passes across backend. Removed previously reported duplicate imports/bare catches and missing KPI timezone import. No production deployment or reset performed.
+
+### Immediate next actions (still P0)
+0. User said continue after secure card. Key is platform-managed/read-only and still absent at runtime; do NOT ask again for an uneditable key or hand-code it. Storage remains blocked; proceed with independent financial work. New clean review-company specification: `/app/memory/CLEAN_STORY_SPEC.md`, planned JC2026, avoiding further global wipes and isolating earlier diagnostic probes.
+1. Secure storage credential setup, then real authenticated upload → entity attachment → download equality → cross-tenant/site/role denial → delete verification. Missing credentials must remain explicitly blocked, not mocked.
+2. Curate story vs regression probes into distinct datasets; preserve backup/audit and original expected journal. Do not silently modify expected figures to make tests green. Current Suresh ledger is ₹21,080 = original ₹18,380 + explicitly identified ₹3,000 stock test bill − three ₹100 test payments; not a formula failure, but not a clean review dataset.
+3. Finish true actor-specific report/export/checkpoint assertions, salary/loan interest/FD-BG/P2/month openings/bank/cash/site-company reconciliation. Prior tests often asserted only record counts. Freeze source IDs (never first name match among duplicates), correct script idempotence, and keep setup separate from verification.
+4. Isolated 2,000,000 tagged business documents are now seeded; 10/50/100-VU stages have run. The 2,000-user target remains NOT REACHED; latest external 100-VU attempt hit gateway challenges. See the 2026-10-25 checkpoint below. Preview reports 2 CPU quota/8 GiB RAM with co-located generator; do not certify production from it.
+
+### Loan and financial authorization findings resolved — 2026-10-24
+- Iteration93 reproduced genuine quarterly/half-year schedule errors, leap-day crash, mid-period repayment interest errors, negative/invalid loan commands, cross-tenant loan children/override access, and read-only writes to salary/FD/P2.
+- Added `loan_calculations.py`, `loan_models.py`, `financial_access.py`; fixed value-date accrual, annual day conventions, month-tenure horizon, unpaid-interest subtraction, finance permission gates, loan input/FK validation and tenant checks. Existing paid-period frequency/tenure changes explicitly rejected to preserve history. Concurrency/retroactive paid-period recalculation still need further verification.
+- Exact post-fix API regression **8/8 passed**: `/app/test_reports/pytest/iteration93_postfix.xml`; test file `/app/backend/tests/connected_journeys/test_financial_logic_regression.py`. Old intentionally corrupted baseline loan retained, new deterministic POST-FIX loan under XX0000 proves SAME expected arithmetic. Setup now default OFF (`CJ93_ALLOW_SETUP=1` used only for explicit initial provision).
+
+### Clean story Phase A and atomic stock — 2026-10-24
+- Created isolated **JO2026** Journey Construction (automatic JO prefix; prior JC shorthand was a planning error, not authbug). Owner9000000201, seven limitedstaff9000000202..208. Credentialfile updated. OriginalGC/XX diagnosticdata notresetagain.
+- Real role-based A01–A15 sources: cementadvance/challan/check/conversion/transfer/consumption/settlement; multirate steelreceipts/correction/partialpayment; unconverted sand. Main corrected defective testroute/envelope parsing and ensuredactualDev reads, exactitemIDs, and hardfailonmismatch.
+- Found/fixed steel valuation overstatement3330: stocknowatomicquantity/valuepipeline, valuesnotreconstructedfromroundedavg, receipteditsapplyNETqtyandoriginalcostdelta. Audited `/api/inventory/reconcile-receipts` repairsreceipt-onlymaterializedvaluesfromsourceledger; refuseshistorywithissues/transfers. JOsteelreconciled106000withoutchangingsourcequantities/documents.
+- CurrentcleanPhaseA19numeric/roleevidencechecks pass, strictverifypytest1/1: `/app/test_reports/pytest/iteration94_verified.xml`. Suresh18380,Farida76000,bank440000(prefixcheckpoint),cement50A15B/value26000,steel1450/value106000,sand200/value20000.
+- Isolatedatomicregressioniteration95: stockneteditafterconsumption,20-billfunctionalburst(finalstock200/value2000,20uniquebills),two-loan-paymentprobe(one200one400). Report5/5passedbutoptionalstageprobeonlyfoundonestage, NOTtwo-stageisolationproof. Verify-onlyrerunoverwrotebursttimingmanifestwithzeros; originalthroughputmax-inflightmetricsarenotretained, so DO NOTclaimmeasuredcapacity.
+- Billfree-textservice lines nowdefault non-inventory, selectedmaterialID defaulttracks; optionaltrack_inventorypreserved. This newestserviceclassificationchange stillneedsPhaseBactualverification.
+- Phase B was frozen before execution in `/app/memory/CLEAN_STORY_PHASE_B.md` and subsequently executed (next section). Full 24-person/report coverage and capacity goals remain IN PROGRESS.
+
+### Phase B verified; next measured capacity — 2026-10-24
+- PhaseB sources nowcreated throughactualroles, sixJan/Feb/Mar salaryslips, Lataloan,services/contractorpayments,FD/BG,clientreceipt,P2,scrap. Servicebilllinesnoimaginarystock. Strictverify-onlysuitepassed afterfixes: `/app/test_reports/pytest/iteration96_verified.xml` (1pytestfunction withmultiplehardassertions; seeevidence.json foractualassertiondenominator).
+- Realbank-bookgapfixed in`bank_ledger.py`: SQL-styleMongoaggregationsforpostedcashacrosssources, skipduplicatemirroredsalary/loanpayments,excludeunreceivedFDinterest/BGlien,correctperiodopening. BGcashuses**bg_charges**, NOTprofitmirrorbg_expenses (diagnosedaftertwofailedmappingattempts).
+- Exactbankproof: Janopening500000,debit214400,credit280000,closing565600; Febopening565600,debit45000,credit7500,closing528100; Marchopening/closing528100. Poojasalarydues98000,Deepak65200,Lata75000principal/1942.46unpaidinterest; source-linkedstock/dues remaincorrect.
+- P2overreceiptblockwasNOTabug: modelwithholdscommission. Specamendment `/app/memory/PHASE_B_NATIVE_P2_AMENDMENT.md`: gross20000−withheld15000=actualreceipt5000. Wrongextrapayment15000wasreversedthroughnewauditedidempotentmanual-paymentreversalAPI; original+contra retainedimmutable,noharddelete. Bankexpectation528100unchanged. Originalfailedspecartifactsretained.
+- Reversalinitial500(missinghookimport)fixedusingrebuild_day+idempotentfinalization; existinginsertedcontra finalizedonretry, noduplicate. Newreversalpermissions/idempotency requireadditionalfocusedtests.
+- Capacity protocol subsequently executed through 100 VU, not 2,000; see newest checkpoint. Auth playbook for fixture provisioning was already obtained. Do NOT change MONGO_URL/DB_NAME/JWT keys or substitute owner-token load.
+
+### Dashboard correctness, bank-read performance and evidence hardening — 2026-10-25
+- Source-rebuilt LO2600 daily summaries cover exactly 2,000,000 tagged synthetic business documents. Corporate/site dashboard aggregation, zero-total handling, edit/date/site/checking deltas, native payment hooks, cache invalidation and bounded aggregate summary reads were repaired. Independent source/API checks passed in iteration99.
+- Added `bank_read_cache.py`: shared Mongo revision/pending fence around API writes, single-flight versioned bank reads, explicit cash-only expense exemption. Real isolated API create/update/reversal freshness and reversal idempotency passed. Unfinished writes conservatively disable caching; global revision is safe but couples tenants and needs operational monitoring. Direct maintenance writers must fence/flush. No production capacity guarantee.
+- Monetary responses are server-side cached only with invalidation; HTTP response `no-store` prevents browser/shared-cache reuse. The preview gateway returns `no-store,no-cache,must-revalidate`, which is safe under RFC9111; iteration100's literal `private` header assertion was corrected, NOT the cache safety requirement weakened.
+- Fixed Phase-A verifier's checkpoint scope: original three payments still total60,000 and yield the preserved440,000 A-only prefix. Full January includes B: opening500,000 +credits280,000 −debits214,400 =565,600, with explicit source-component assertions. March remains528,100. No JO money/source records changed to fit expectations.
+- Main verify-only Phase A+B+bank-fence run: **10 pytest tests passed**, `test_reports/pytest/iteration99_main_postfix.xml`. Evidence currently has **31 A / 81 B assertion rows** (includes source-presence/role checks, NOT112 independent financial journeys). Full actor/workflow coverage remains partial.
+- Latest focused bank-fence/measurement/header regressions: **17 passed**, `test_reports/pytest/iteration100_main_postfix_verified.xml`. Fault-path unit tests use MOCKED transport only; application APIs and live smoke are real, not mocked.
+- Capacity measurement v2 fixes: count each failed request once; separate transport failures from wrong-data evidence; successful-response timings include JSON validation; exclude recovery from throughput; halt on gateway challenge; require completed stage; verify persisted write IDs/unique operation tags; compare SHA256 source/master contents of JO before/after load. Retained all older artifacts with qualification, not rewritten.
+- Historical 50-VU baseline:705 requests, zero unexpected errors, original SLO passed. 100-VU baseline:989 requests/zero HTTP errors, but read/write p95 missed targets. Optimized 100-VU attempt:948 requests with **20 actual429 responses (2.11%)**, not51 failed requests. The old counter counted51 diagnostics (5.38%); do not repeat that as a request failure rate. HTML challenge was upstream; exact protection policy/threshold is unknown. No bypass attempted; no higher ramp run.
+- Latest corrected **1-VU/30s smoke**:14 requests, zero failures, read p95≈647ms, JO SHA256 fingerprints unchanged. Zero writes were sampled, so this is NOT write throughput or capacity proof. Artifact: `test_reports/capacity/CAP97_20261024T232915Z/load_stage_measurement-v2-smoke-1vu_vu1_20261025T013754Z.json`.
+- Full evidence/limitations: `/app/memory/CAPACITY_CHECKPOINT_2026-10-25.md`. Frontend login smoke renders; no UI redesign, production action, reset or new credentials in this checkpoint.
+
+### Immediate next actions — current priority
+1. **P0 / blocked:** obtain an explicitly authorized external load-test path/policy before resuming100→250→500→1000→2000. Do not bypass challenges, spoof identities/IPs, weaken SLOs or call a local/component test public-capacity certification. Preserve LO fixture for reproducible retests.
+2. **P0 / remaining business coverage:** complete Iqbal/Ravi/Mohan/Priya source/role/report assertions plus cash/petty cash, budget/work programme and profit matrix. A04/A10 converted-bill manifests show October bill dates although the planned story is January; confirm live date-scoped invoice/ledger behavior and repair the fixture through audited allowed operations if needed. Passing all-time dues/bank assertions does NOT close this date-scoped gap.
+3. **P1:** attachment upload/download/delete E2E still blocked by unavailable managed storage credential/configuration (503), not mocked. Do not re-request an uneditable managed key.
+4. **P1:** bank-write cache fence monitoring/recovery for abandoned pending markers, tenant-specific invalidation optimization, and bank-changing/multi-tenant load profiles remain unverified. Keep fail-safe live reads; never blindly reset active pending markers.
+5. **P2:** Site Lifecycle V1 / CEO Performance Dashboard remain backlog. Production actions require explicit instruction; this campaign is preview-only.
+
 ### P1 — Upcoming
 - Production factory reset execution (endpoint ready, needs deployment)
 
@@ -91,6 +159,6 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - `/app/test_reports/deep_audit_FINAL_all_15_stages.json` — Complete audit report
 
 ## Credentials
-- Test: Phone=9000000001, Password=password123, Company=GC0001
+- Preview: Phone=9000000001, Company=GC0001; phone/company-code authentication (no password). See `/app/memory/test_credentials.md`.
 - Production: Phone=7004186276, Company=KK5524
 - CEO: From .env (CEO_PHONE, CEO_CODE)

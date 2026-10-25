@@ -23,7 +23,7 @@ try:
         for line in f:
             if line.startswith("REACT_APP_BACKEND_URL="):
                 API_URL = line.split("=", 1)[1].strip().rstrip("/")
-except:
+except Exception:
     API_URL = "http://localhost:8001"
 
 MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017")

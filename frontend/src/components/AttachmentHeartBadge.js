@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Heart, X, Download, Loader2, FileText } from 'lucide-react';
+import { Heart, X, Loader2 } from 'lucide-react';
 import axios from '../services/managedAxios';
+import { PrivateAttachmentTile } from './PrivateAttachmentTile';
 
 /**
  * AttachmentHeartBadge — Blue heart icon with optional count badge.
@@ -62,7 +63,7 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
   const [loading, setLoading] = useState(true);
   const [selectedImg, setSelectedImg] = useState(null);
 
-  const API = '';
+  const API = process.env.REACT_APP_BACKEND_URL;
 
   const fetchAttachments = useCallback(async () => {
     setLoading(true);
@@ -75,7 +76,10 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });
       const entity = res.data?.[entityType] || res.data?.bill || res.data?.challan || res.data?.payment || res.data || {};
-      setFiles(entity.attachments || []);
+      setFiles((entity.attachments || []).map(file => {
+        const attachment = typeof file === 'string' ? { filename: file } : file;
+        return { ...attachment, path: attachment.path || `/uploads/${entity.company_id}/${attachment.filename}` };
+      }));
     } catch {
       setFiles([]);
     } finally {
@@ -85,8 +89,6 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
 
   useEffect(() => { fetchAttachments(); }, [fetchAttachments]);
 
-  const isImage = (name) => /\.(jpg|jpeg|png|gif|webp)$/i.test(name);
-  const getUrl = (filename) => `${API}/api/uploads/${entityId}/${filename}`;
 
   return (
     <div
@@ -130,28 +132,7 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-3">
-              {files.map((f, i) => {
-                const name = typeof f === 'string' ? f : (f.filename || f.name || '');
-                const url = getUrl(name);
-                return (
-                  <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-slate-50 border border-slate-100 cursor-pointer group hover:ring-2 hover:ring-blue-300 transition-all"
-                    onClick={() => isImage(name) ? setSelectedImg(url) : window.open(url, '_blank')}
-                    data-testid={`attachment-${i}`}
-                  >
-                    {isImage(name) ? (
-                      <img src={url} alt={name} className="w-full h-full object-cover" loading="lazy" />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-2">
-                        <FileText className="w-8 h-8 text-slate-300 mb-1" />
-                        <span className="text-xs text-slate-400 text-center truncate w-full">{name}</span>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center">
-                      <Download className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  </div>
-                );
-              })}
+              {files.map(file => <PrivateAttachmentTile key={file.filename} attachment={file} onPreview={setSelectedImg} />)}
             </div>
           )}
         </div>
@@ -160,12 +141,13 @@ const AttachmentViewer = ({ entityType, entityId, onClose }) => {
       {/* Full Image Overlay */}
       {selectedImg && (
         <div
+          data-testid={`attachment-image-preview-${entityId}`}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90"
           onClick={() => setSelectedImg(null)}
         >
           <img src={selectedImg} alt="Full" className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg" />
           <button className="absolute top-4 right-4 w-10 h-10 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/40"
-            onClick={() => setSelectedImg(null)}>
+            data-testid={`attachment-image-close-${entityId}`} onClick={() => setSelectedImg(null)}>
             <X className="w-5 h-5 text-white" />
           </button>
         </div>

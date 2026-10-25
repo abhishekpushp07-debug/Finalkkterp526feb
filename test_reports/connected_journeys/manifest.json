@@ -1,0 +1,11 @@
+{
+  "latest_run": "/app/test_reports/connected_journeys/run_20261024_211424",
+  "artifacts": [
+    "/app/test_reports/connected_journeys/run_20261024_211424/backup_manifest.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/reset_proof.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/expected_ledger.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/evidence.json",
+    "/app/test_reports/connected_journeys/run_20261024_211424/chronology.md"
+  ],
+  "timestamp": "20261024_211424"
+}
