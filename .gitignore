@@ -75,3 +75,4 @@ env/
 *.sqlite3
 *.dbbackups/server/ERP_BACKUP_production_2026-10-25_0200.tar.gz
 backups/local/ERP_BACKUP_production_2026-10-25_0200.tar.gz
+backups/server/ERP_BACKUP_production_2026-10-25_0200.tar.gz
