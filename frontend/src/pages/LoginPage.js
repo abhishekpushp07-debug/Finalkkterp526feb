@@ -4,11 +4,14 @@ import { useAuth } from '../context/AuthContext';
 import { Input } from '../components/ui/input';
 import { Building2, Phone, ArrowRight, Loader2, Sparkles, CheckCircle, Shield, BarChart3, Zap } from 'lucide-react';
 import { toast } from 'sonner';
+import { AuthError } from '../components/AuthError';
+import { authErrorMessage, companyCodeInput } from '../utils/authForm';
 
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({ companyCode: '', phone: '' });
   const [focusedField, setFocusedField] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
@@ -21,8 +24,10 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.companyCode || !formData.phone) {
-      toast.error('Please fill all fields');
+    if (loading) return;
+    setErrorMessage('');
+    if (!formData.companyCode.trim() || !formData.phone.trim()) {
+      setErrorMessage('Please enter company code and phone number');
       return;
     }
     setLoading(true);
@@ -32,7 +37,7 @@ const LoginPage = () => {
       const userData = result?.user || {};
       navigate(userData.is_ceo ? '/ceo' : '/dashboard');
     } catch (err) {
-      toast.error(err.response?.data?.detail || 'Login failed');
+      setErrorMessage(authErrorMessage(err, 'Login failed'));
     } finally { setLoading(false); }
   };
 
@@ -42,13 +47,13 @@ const LoginPage = () => {
   if (isMobile) {
     return (
       <div data-testid="login-page" style={{
-        height: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         flexDirection: 'column',
         fontFamily: "'Manrope', 'Inter', sans-serif",
         background: 'linear-gradient(165deg, #f0fdfa 0%, #ecfdf5 30%, #f0fdf4 60%, #faf5ff 100%)',
         position: 'relative',
-        overflow: 'hidden',
+        overflowX: 'hidden', overflowY: 'auto',
       }}>
         
         {/* Animated gradient orbs */}
@@ -56,7 +61,7 @@ const LoginPage = () => {
           <div style={{
             position: 'absolute', width: 300, height: 300, borderRadius: '50%',
             background: 'radial-gradient(circle, rgba(20,184,166,0.15) 0%, transparent 70%)',
-            top: -100, right: -80, animation: 'float 8s ease-in-out infinite',
+            top: -100, right: 0, animation: 'float 8s ease-in-out infinite',
           }} />
           <div style={{
             position: 'absolute', width: 250, height: 250, borderRadius: '50%',
@@ -103,7 +108,7 @@ const LoginPage = () => {
         </div>
 
         {/* Login Card */}
-        <div style={{
+        <form onSubmit={handleSubmit} data-testid="login-form" style={{
           width: '100%',
           maxWidth: 340,
           background: 'rgba(255,255,255,0.85)',
@@ -138,11 +143,11 @@ const LoginPage = () => {
                 type="text"
                 placeholder="e.g. KK5524"
                 value={formData.companyCode}
-                onChange={e => setFormData({ ...formData, companyCode: e.target.value.toUpperCase().slice(0, 6) })}
+                onChange={e => setFormData({ ...formData, companyCode: companyCodeInput(e.target.value) })}
+                onPaste={e => { e.preventDefault(); setFormData({ ...formData, companyCode: companyCodeInput(e.clipboardData.getData('text')) }); }}
                 onFocus={() => setFocusedField('code')}
                 onBlur={() => setFocusedField(null)}
                 data-testid="login-company-code"
-                maxLength={6}
                 style={{
                   width: '100%', height: 52, paddingLeft: 46, fontSize: 16, fontWeight: 700, letterSpacing: '0.15em',
                   background: focusedField === 'code' ? '#fff' : '#f8fafc',
@@ -182,7 +187,8 @@ const LoginPage = () => {
           </div>
 
           {/* Submit */}
-          <button type="button" onClick={handleSubmit} disabled={loading} data-testid="login-submit"
+          <AuthError message={errorMessage} testId="login-error" />
+          <button type="submit" disabled={loading} data-testid="login-submit"
             style={{
               width: '100%', height: 54, borderRadius: 14, border: 'none',
               background: loading ? 'rgba(13,148,136,0.5)' : 'linear-gradient(135deg, #0d9488 0%, #0891b2 100%)',
@@ -194,7 +200,7 @@ const LoginPage = () => {
             {loading ? <Loader2 style={{ width: 20, height: 20, animation: 'spin 1s linear infinite' }} />
               : <>Sign In <ArrowRight style={{ width: 18, height: 18 }} /></>}
           </button>
-        </div>
+        </form>
 
         {/* CTA Cards */}
         <div style={{
@@ -202,7 +208,7 @@ const LoginPage = () => {
           display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
           position: 'relative', zIndex: 1,
         }}>
-          <Link to="/signup/company" style={{ textDecoration: 'none' }}>
+          <Link data-testid="login-create-company" to="/signup/company" style={{ textDecoration: 'none' }}>
             <div style={{
               borderRadius: 18, padding: '18px 16px', textAlign: 'center',
               background: `
@@ -223,7 +229,7 @@ const LoginPage = () => {
               <p style={{ fontSize: 10, color: '#5a1a10', margin: 0, opacity: 0.7 }}>Start free today</p>
             </div>
           </Link>
-          <Link to="/signup/employee" style={{ textDecoration: 'none' }}>
+          <Link data-testid="login-join-team" to="/signup/employee" style={{ textDecoration: 'none' }}>
             <div style={{
               borderRadius: 18, padding: '18px 16px', textAlign: 'center',
               background: 'rgba(255,255,255,0.8)',
@@ -415,7 +421,7 @@ const LoginPage = () => {
           </div>
 
           {/* Login Card */}
-          <div style={{
+          <form onSubmit={handleSubmit} data-testid="login-form" style={{
             background: 'rgba(255,255,255,0.75)', borderRadius: 22, padding: '26px 24px',
             border: '1.5px solid rgba(13,148,136,0.12)',
             boxShadow: '0 4px 6px rgba(0,0,0,0.03),0 20px 48px rgba(13,148,136,0.08)',
@@ -430,9 +436,10 @@ const LoginPage = () => {
                   width: 15, height: 15, color: focusedField === 'code' ? '#0d9488' : '#cbd5e1', transition: 'color 0.2s' }}/>
                 <Input type="text" placeholder="e.g. KK5524"
                   value={formData.companyCode}
-                  onChange={e => setFormData({ ...formData, companyCode: e.target.value.toUpperCase().slice(0, 6) })}
+                  onChange={e => setFormData({ ...formData, companyCode: companyCodeInput(e.target.value) })}
+                  onPaste={e => { e.preventDefault(); setFormData({ ...formData, companyCode: companyCodeInput(e.clipboardData.getData('text')) }); }}
                   onFocus={() => setFocusedField('code')} onBlur={() => setFocusedField(null)}
-                  required maxLength={6} data-testid="login-company-code"
+                  required data-testid="login-company-code"
                   style={{
                     width: '100%', height: 44, paddingLeft: 38, fontSize: 17, fontWeight: 700, letterSpacing: '0.25em',
                     background: '#fff', textTransform: 'uppercase',
@@ -468,7 +475,8 @@ const LoginPage = () => {
             </div>
 
             {/* Sign In */}
-            <button type="button" onClick={handleSubmit} disabled={loading} data-testid="login-submit"
+            <AuthError message={errorMessage} testId="login-error" />
+            <button type="submit" disabled={loading} data-testid="login-submit"
               style={{
                 width: '100%', height: 48, borderRadius: 13, border: 'none',
                 background: loading ? 'rgba(13,148,136,0.5)' : 'linear-gradient(135deg,#0d9488 0%,#7c3aed 50%,#ec4899 100%)',
@@ -480,7 +488,7 @@ const LoginPage = () => {
               {loading ? <Loader2 style={{ width: 16, height: 16, animation: 'spin 1s linear infinite' }} />
                 : <>Sign In <ArrowRight style={{ width: 15, height: 15 }} /></>}
             </button>
-          </div>
+          </form>
 
           {/* CTA Cards */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
@@ -491,7 +499,7 @@ const LoginPage = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             {/* Create Company — Rose Gold Metallic */}
-            <Link to="/signup/company" style={{ textDecoration: 'none' }}>
+            <Link data-testid="login-create-company" to="/signup/company" style={{ textDecoration: 'none' }}>
               <div style={{
                 borderRadius: 16, padding: '16px 14px',
                 background: `
@@ -522,7 +530,7 @@ const LoginPage = () => {
             </Link>
 
             {/* Join Team */}
-            <Link to="/signup/employee" style={{ textDecoration: 'none' }}>
+            <Link data-testid="login-join-team" to="/signup/employee" style={{ textDecoration: 'none' }}>
               <div style={{
                 borderRadius: 16, padding: '16px 14px',
                 background: 'rgba(255,255,255,0.7)', border: '1.5px solid rgba(13,148,136,0.15)',

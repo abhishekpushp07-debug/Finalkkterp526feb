@@ -1,0 +1,172 @@
+async def run_test(page, output_dir, page_url):
+    page.on("console", lambda msg: print(f"CONSOLE: {msg.text}"))
+
+    try:
+        code_text = 'TE7134'
+        owner_phone = '93456713401'
+        employee_phone = '93456713402'
+
+        # Ensure logged out and start from login, then move to employee signup
+        await page.set_viewport_size({"width": 390, "height": 844})
+        await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
+        await page.click('[data-testid="login-join-team"]', force=True)
+        await page.wait_for_url('**/signup/employee**', timeout=15000)
+        await page.wait_for_selector('[data-testid="employee-signup-form"]', timeout=20000)
+        print('Employee signup mobile page loaded')
+
+        await page.fill('[data-testid="employee-signup-company-code"]', f'  {code_text.lower()}  ')
+        normalized = await page.input_value('[data-testid="employee-signup-company-code"]')
+        print(f'Normalized code value: {normalized}')
+
+        await page.fill('[data-testid="employee-signup-name"]', 'Emp 7134')
+        await page.fill('[data-testid="employee-signup-phone"]', employee_phone)
+        await page.click('[data-testid="employee-signup-submit"]', force=True)
+        await page.wait_for_selector('[data-testid="signup-success"]', timeout=25000)
+        await page.screenshot(path='/app/test_reports/artifacts_iter103/ui_full_part2/automation_output/20261025_165256_b9e33f68ca42/employee_pending_mobile.jpeg', type="jpeg", quality=40, full_page=False)
+        print('Pending approval success screen shown')
+
+        await page.click('[data-testid="employee-signup-back-to-login"]', force=True)
+        await page.wait_for_url('**/login**', timeout=15000)
+
+        # Pending login must 403/readable
+        await page.fill('[data-testid="login-company-code"]', code_text)
+        await page.fill('[data-testid="login-phone"]', employee_phone)
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_timeout(1200)
+        pending_msg = (await page.text_content('[data-testid="login-error"]')) if await page.is_visible('[data-testid="login-error"]') else ''
+        print(f'Pending login message: {pending_msg}')
+
+        # Owner login and approve employee via API
+        await page.fill('[data-testid="login-company-code"]', code_text)
+        await page.fill('[data-testid="login-phone"]', owner_phone)
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_url('**/dashboard**', timeout=25000)
+        print('Owner logged in')
+
+        approve_result = await page.evaluate("""async ({ employee_phone }) => {
+          const token = localStorage.getItem('token');
+          const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+          const dRes = await fetch('/api/designations', { headers });
+          const dBody = await dRes.json();
+          const nonAdmin = (dBody.designations || []).find(d => !d.is_admin);
+          if (!nonAdmin) return { ok: false, stage: 'designation_missing' };
+
+          const pRes = await fetch('/api/users/pending', { headers });
+          const pBody = await pRes.json();
+          const target = (pBody.users || []).find(u => u.phone === employee_phone);
+          if (!target) return { ok: false, stage: 'pending_user_missing', pendingCount: (pBody.users || []).length };
+
+          const aRes = await fetch('/api/users/approve', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ user_id: target.id, designation_id: nonAdmin.id, assigned_site_ids: [] })
+          });
+          const aBody = await aRes.json();
+          return { ok: aRes.status === 200, status: aRes.status, body: aBody, designation: nonAdmin.name };
+        }""", {"employee_phone": employee_phone})
+        print(f'Approve result: {approve_result}')
+
+        # Login employee after approval
+        await page.click('[data-testid="logout-btn"]', force=True)
+        await page.wait_for_url('**/login**', timeout=15000)
+        await page.fill('[data-testid="login-company-code"]', code_text)
+        await page.fill('[data-testid="login-phone"]', employee_phone)
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_url('**/dashboard**', timeout=25000)
+        print('Employee logged in after approval')
+
+        emp_me = await page.evaluate("""async () => {
+          const token = localStorage.getItem('token');
+          const r = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+          return { status: r.status, body: await r.json() };
+        }""")
+        print(f'Employee /auth/me: {emp_me}')
+
+        # Stale auth check using mocked 503
+        async def me_503(route):
+          await route.fulfill(status=503, content_type='application/json', body='{"detail":"temporary down"}')
+
+        await page.route('**/api/auth/me', me_503)
+        await page.reload(wait_until='domcontentloaded')
+        await page.wait_for_timeout(1500)
+        print(f'URL after 503 mocked /auth/me reload: {page.url}')
+        await page.unroute('**/api/auth/me', me_503)
+
+        # Jump login for error cases
+        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
+
+        await page.fill('[data-testid="login-company-code"]', code_text)
+        await page.fill('[data-testid="login-phone"]', '9000000999')
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_timeout(1000)
+        wrong_msg = (await page.text_content('[data-testid="login-error"]')) if await page.is_visible('[data-testid="login-error"]') else ''
+        print(f'Wrong credential message: {wrong_msg}')
+
+        async def login_422(route):
+          await route.fulfill(status=422, content_type='application/json', body='{"detail":[{"msg":"field required"},{"msg":"invalid phone"}]}')
+
+        await page.route('**/api/auth/login', login_422)
+        await page.fill('[data-testid="login-company-code"]', code_text)
+        await page.fill('[data-testid="login-phone"]', owner_phone)
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_timeout(1000)
+        msg_422 = (await page.text_content('[data-testid="login-error"]')) if await page.is_visible('[data-testid="login-error"]') else ''
+        print(f'422 detail-array rendered message: {msg_422}')
+        await page.unroute('**/api/auth/login', login_422)
+
+        async def login_503(route):
+          await route.fulfill(status=503, content_type='application/json', body='{"detail":"db down"}')
+
+        await page.route('**/api/auth/login', login_503)
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_timeout(900)
+        msg_503 = (await page.text_content('[data-testid="login-error"]')) if await page.is_visible('[data-testid="login-error"]') else ''
+        print(f'503 rendered message: {msg_503}')
+        await page.unroute('**/api/auth/login', login_503)
+
+        async def login_abort(route):
+          await route.abort()
+
+        await page.route('**/api/auth/login', login_abort)
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_timeout(900)
+        msg_network = (await page.text_content('[data-testid="login-error"]')) if await page.is_visible('[data-testid="login-error"]') else ''
+        print(f'Network error rendered message: {msg_network}')
+        await page.unroute('**/api/auth/login', login_abort)
+
+        # Invalid short code message in employee signup
+        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
+        await page.fill('[data-testid="employee-signup-company-code"]', 'AB12')
+        await page.fill('[data-testid="employee-signup-name"]', 'Short Code User')
+        await page.fill('[data-testid="employee-signup-phone"]', '93456713403')
+        await page.click('[data-testid="employee-signup-submit"]', force=True)
+        await page.wait_for_timeout(900)
+        short_msg = (await page.text_content('[data-testid="employee-signup-error"]')) if await page.is_visible('[data-testid="employee-signup-error"]') else ''
+        print(f'Invalid short code message: {short_msg}')
+
+        # Overflow checks on mobile
+        for path in ['/login', '/signup/company', '/signup/employee']:
+          await page.goto(f'https://erp-hardening-phase.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.wait_for_timeout(500)
+          overflow = await page.evaluate("""() => ({
+            body: document.body.scrollWidth > window.innerWidth,
+            html: document.documentElement.scrollWidth > window.innerWidth,
+            bodyW: document.body.scrollWidth,
+            htmlW: document.documentElement.scrollWidth,
+            innerW: window.innerWidth
+          })""")
+          print(f'Overflow {path}: {overflow}')
+
+        error_text = await page.evaluate("""() => {
+        const errorElements = Array.from(document.querySelectorAll('.error, [class*=\"error\"], [id*=\"error\"]'));
+        return errorElements.map(el => el.textContent).join(', ');
+        }""")
+        if error_text:
+            print(f"Found error message: {error_text}")
+        else:
+            print("No error messages found on the page")
+
+        print('Part2 flow complete')
+    except Exception as e:
+        print(f'Part2 flow failed: {str(e)}')

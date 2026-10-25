@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
 import { Toaster } from './components/ui/sonner';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { SessionRecovery } from './components/SessionRecovery';
 import ScrollDebugBanner from './components/ScrollDebugBanner';
 
 // ── Auth pages — eager (always needed) ──────────────────────────────────
@@ -163,7 +164,7 @@ const PageLoader = () => (
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, sessionError, token } = useAuth();
   
   // B5: Prefetch top routes after login (idle callback)
   useEffect(() => {
@@ -181,6 +182,8 @@ const ProtectedRoute = ({ children }) => {
     );
   }
   
+  if (sessionError && token) return <SessionRecovery />;
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
@@ -190,7 +193,7 @@ const ProtectedRoute = ({ children }) => {
 
 // Public Route (redirect if authenticated)
 const PublicRoute = ({ children }) => {
-  const { isAuthenticated, loading, user } = useAuth();
+  const { isAuthenticated, loading, user, sessionError, token } = useAuth();
   
   if (loading) {
     return (
@@ -200,6 +203,8 @@ const PublicRoute = ({ children }) => {
     );
   }
   
+  if (sessionError && token) return <SessionRecovery />;
+
   if (isAuthenticated) {
     // CEO users go straight to CEO dashboard, not normal app
     const isCeo = user?.is_ceo || (() => {

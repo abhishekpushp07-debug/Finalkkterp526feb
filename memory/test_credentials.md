@@ -56,3 +56,35 @@ Append actual new limited-role staff company codes/phones when signup succeeds. 
 
 - Load user phone pattern (synthetic only): `9002600XXXX` where `XXXX` is zero-padded index `0001..2000`.
 - These identities are isolated for capacity fixture data only and must not be reused for JO2026/GC0001/XX0000 flows.
+
+
+## Iteration 103 auth/signup regression identities (fictional preview)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| Owner IG | TE4676 | 9335430810 | owner | Company signup + login + /auth/me PASS |
+| Emp Pending | TE4676 | 9387753503 | non-admin employee | Employee signup pending PASS → approved via /api/users/approve → login + refresh + /auth/me PASS |
+
+
+## Iteration 103 UI auth journey identities (fictional preview)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| Owner 7134 | TE7134 | 93456713401 | owner | Company signup success-screen+copy+continue PASS; login/relogin PASS |
+| Emp Flow3 | TE7134 | 934567724422 | non-admin employee | Signup pending PASS; pending login 403 PASS; owner approval via /api/users/approve PASS; login+refresh+/auth/me PASS (designation: Accounts Manager) |
+
+
+## Auth regression reruns (fictional preview only)
+
+| Name | Company code | Phone | Role | Status |
+|---|---|---|---|---|
+| Owner OW | TE1475 | 9396144511 | owner | Created through preview signup API |
+| Emp Pending | TE1475 | 9376129975 | non-admin employee | Approved via official API |
+| Mobile Emp | TE1475 | 9394308105 | non-admin employee | Pending; created by iteration104 mobile UI test, confirmed through scoped read-only lookup |
+
+## Iteration 105 auth/signup verification identities (fictional preview)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| Iter105 Owner | IT5105 | 9348751676 | owner | Company signup UI success; continue to dashboard verified |
+| Iter105 Mobile Preview Emp | TE1475 | 9348749539 | non-admin employee | Join Team UI submit with spaced/lowercase code succeeded; login returns pending approval |

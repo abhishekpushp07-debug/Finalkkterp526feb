@@ -1,8 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from '../services/managedAxios';
+import axios from 'axios';
 
 const BACKEND_URL = '';
 const API = `${BACKEND_URL}/api`;
+// Auth requests must not be cancelled/deduplicated with page/report navigation.
+const authClient = axios.create();
 
 const AuthContext = createContext(null);
 
@@ -18,6 +20,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState(null);
+  const [authAttempt, setAuthAttempt] = useState(0);
   const [token, setToken] = useState(localStorage.getItem('token'));
 
   // Configure axios defaults
@@ -31,56 +35,72 @@ export const AuthProvider = ({ children }) => {
 
   // Check auth on mount
   useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
     const checkAuth = async () => {
+      setSessionError(null);
       if (token) {
+        setLoading(true);
         try {
-          const response = await axios.get(`${API}/auth/me`);
-          setUser(response.data.user);
-          setCompany(response.data.company);
+          const response = await authClient.get(`${API}/auth/me`, {
+            signal: controller.signal, headers: { Authorization: `Bearer ${token}` },
+          });
+          if (active && localStorage.getItem('token') === token) {
+            setUser(response.data.user);
+            setCompany(response.data.company);
+          }
         } catch (error) {
-          console.error('Auth check failed:', error);
-          logout();
+          // An aborted request/network outage is not proof of invalid credentials.
+          if (active && localStorage.getItem('token') === token) {
+            if ([401, 403].includes(error.response?.status)) logout();
+            else if (!axios.isCancel(error)) setSessionError('Your sign-in is saved, but the server could not verify it. Retry the connection to continue.');
+          }
         }
       }
-      setLoading(false);
+      if (active) setLoading(false);
     };
     checkAuth();
-  }, [token]);
+    return () => { active = false; controller.abort(); };
+  }, [token, authAttempt]);
+
+  const retrySession = () => { setLoading(true); setSessionError(null); setAuthAttempt(value => value + 1); };
+
+  const activateSession = (data) => {
+    if (!data?.token || !data?.user?.id) throw new Error('Invalid authentication response');
+    localStorage.setItem('token', data.token);
+    setSessionError(null);
+    setLoading(true);
+    setToken(data.token);
+    setUser(data.user);
+    setCompany(data.company || { code: data.company_code });
+  };
 
   const signupCompany = async (companyName, phone, ownerName, ownerDigits4) => {
-    const response = await axios.post(`${API}/auth/signup/company`, {
-      company_name: companyName,
-      phone,
-      owner_name: ownerName,
+    const response = await authClient.post(`${API}/auth/signup/company`, {
+      company_name: companyName.trim(),
+      phone: phone.trim(),
+      owner_name: ownerName.trim(),
       owner_digits_4: ownerDigits4,
     });
-    const { token: newToken, user: userData } = response.data;
-    localStorage.setItem('token', newToken);
-    setToken(newToken);
-    setUser(userData);
-    setCompany({ code: response.data.company_code });
+    // Keep the confirmation/code visible. Activate only on the explicit Continue.
     return response.data;
   };
 
   const signupEmployee = async (companyCode, phone, name) => {
-    const response = await axios.post(`${API}/auth/signup/employee`, {
-      company_code: companyCode,
-      phone,
-      name
+    const response = await authClient.post(`${API}/auth/signup/employee`, {
+      company_code: companyCode.replace(/\s/g, '').toUpperCase(),
+      phone: phone.trim(),
+      name: name.trim()
     });
     return response.data;
   };
 
   const login = async (companyCode, phone) => {
-    const response = await axios.post(`${API}/auth/login`, {
-      company_code: companyCode,
-      phone
+    const response = await authClient.post(`${API}/auth/login`, {
+      company_code: companyCode.replace(/\s/g, '').toUpperCase(),
+      phone: phone.trim()
     });
-    const { token: newToken, user: userData, company: companyData } = response.data;
-    localStorage.setItem('token', newToken);
-    setToken(newToken);
-    setUser(userData);
-    setCompany(companyData);
+    activateSession(response.data);
     return response.data;
   };
 
@@ -89,6 +109,8 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     setCompany(null);
+    setSessionError(null);
+    setLoading(false);
   };
 
   // Auto-refresh token every 20 hours (tokens expire in 24h)
@@ -97,13 +119,13 @@ export const AuthProvider = ({ children }) => {
     const REFRESH_INTERVAL = 20 * 60 * 60 * 1000; // 20 hours
     const timer = setInterval(async () => {
       try {
-        const res = await axios.post(`${API}/auth/refresh`);
+        const res = await authClient.post(`${API}/auth/refresh`, {}, { headers: { Authorization: `Bearer ${token}` } });
         const newToken = res.data.token;
+        if (localStorage.getItem('token') !== token) return;
         localStorage.setItem('token', newToken);
         setToken(newToken);
-      } catch {
-        // Refresh failed - token likely expired, logout
-        logout();
+      } catch (error) {
+        if (localStorage.getItem('token') === token && [401, 403].includes(error.response?.status)) logout();
       }
     }, REFRESH_INTERVAL);
     return () => clearInterval(timer);
@@ -126,14 +148,16 @@ export const AuthProvider = ({ children }) => {
     user,
     company,
     loading,
+    sessionError,
+    retrySession,
     token,
     signupCompany,
+    activateSession,
     signupEmployee,
     login,
     logout,
     hasPermission,
     canAccessSite,
-    token,
     isAuthenticated: !!user && !!token
   };
 

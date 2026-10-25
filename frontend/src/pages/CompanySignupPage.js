@@ -5,14 +5,18 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Building2, Phone, User, ArrowRight, ArrowLeft, Loader2, Copy, CheckCircle, Hash, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
+import { AuthError } from '../components/AuthError';
+import { authErrorMessage } from '../utils/authForm';
 
 const CompanySignupPage = () => {
   const navigate = useNavigate();
-  const { signupCompany } = useAuth();
+  const { signupCompany, activateSession } = useAuth();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [companyCode, setCompanyCode] = useState('');
   const [copied, setCopied] = useState(false);
+  const [registration, setRegistration] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
   const [focusedField, setFocusedField] = useState(null);
   const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '', ownerDigits4: '' });
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
@@ -29,29 +33,34 @@ const CompanySignupPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.companyName || !formData.ownerName || !formData.phone) {
-      toast.error('Please fill all fields'); return;
+    if (loading) return;
+    setErrorMessage('');
+    if (!formData.companyName.trim() || !formData.ownerName.trim() || !formData.phone.trim()) {
+      setErrorMessage('Please fill all fields'); return;
     }
     if (!formData.ownerDigits4 || formData.ownerDigits4.length !== 4 || !/^\d{4}$/.test(formData.ownerDigits4)) {
-      toast.error('Please choose exactly 4 digits (0000-9999)'); return;
+      setErrorMessage('Please choose exactly 4 digits (0000-9999)'); return;
     }
     setLoading(true);
     try {
       const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName, formData.ownerDigits4);
+      setRegistration(result);
       setCompanyCode(result.company_code);
       setSuccess(true);
       toast.success('Company created successfully!');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Signup failed');
+      setErrorMessage(authErrorMessage(error, 'Signup failed'));
     } finally { setLoading(false); }
   };
 
   const copyCode = () => {
-    navigator.clipboard.writeText(companyCode);
-    setCopied(true);
-    toast.success('Code copied!');
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard.writeText(companyCode).then(() => {
+      setCopied(true);
+      toast.success('Code copied!');
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => toast.error('Copy unavailable. Please save the displayed company code.'));
   };
+  const enterCompany = () => { activateSession(registration); navigate('/dashboard'); };
 
   // ══════════════════════════════════════════════════════════════════════════
   // SUCCESS STATE (Both Mobile & Desktop)
@@ -67,7 +76,7 @@ const CompanySignupPage = () => {
       }}>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(34,197,94,0.2) 0%, transparent 70%)', top: -100, right: -80 }} />
+            background: 'radial-gradient(circle, rgba(34,197,94,0.2) 0%, transparent 70%)', top: -100, right: 0 }} />
         </div>
         <div style={{
           width: 88, height: 88, borderRadius: 24, marginBottom: 24,
@@ -90,12 +99,12 @@ const CompanySignupPage = () => {
         }}>
           <p style={{ fontSize: 10, fontWeight: 800, color: '#22c55e', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 12 }}>Your Company Code</p>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
-            <span style={{ fontSize: 44, fontWeight: 900, letterSpacing: '0.2em',
+            <span data-testid="created-company-code" style={{ fontSize: 32, fontWeight: 900, letterSpacing: 0,
               background: 'linear-gradient(135deg, #22c55e, #10b981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               {companyCode}
             </span>
-            <button onClick={copyCode} style={{
-              width: 44, height: 44, borderRadius: 12, border: 'none',
+            <button data-testid="company-signup-copy-code" aria-label="Copy company code" title="Copy company code" onClick={copyCode} style={{
+              width: 44, height: 44, flexShrink: 0, borderRadius: 12, border: 'none',
               background: 'linear-gradient(135deg, #22c55e, #10b981)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 16px rgba(34,197,94,0.3)',
             }}>
@@ -104,7 +113,7 @@ const CompanySignupPage = () => {
           </div>
           <p style={{ fontSize: 11, color: '#94a3b8', marginTop: 12 }}>Share this code with your team</p>
         </div>
-        <button onClick={() => navigate('/login')} style={{
+        <button data-testid="company-signup-continue" onClick={enterCompany} style={{
           width: '100%', maxWidth: 320, height: 54, borderRadius: 14, border: 'none',
           background: 'linear-gradient(135deg, #0d9488 0%, #0891b2 100%)',
           color: '#fff', fontSize: 15, fontWeight: 800, cursor: 'pointer',
@@ -132,9 +141,9 @@ const CompanySignupPage = () => {
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%',
             background: 'radial-gradient(circle, rgba(251,191,36,0.2) 0%, transparent 70%)',
-            top: -100, right: -80, animation: 'float 8s ease-in-out infinite' }} />
+            top: -100, right: 0, animation: 'float 8s ease-in-out infinite' }} />
         </div>
-        <Link to="/login" style={{
+        <Link data-testid="company-signup-back-link" to="/login" style={{
           position: 'absolute', top: 20, left: 20, width: 40, height: 40, borderRadius: 12,
           background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(251,191,36,0.3)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', zIndex: 10,
@@ -146,7 +155,7 @@ const CompanySignupPage = () => {
           <h1 style={{ fontSize: 26, fontWeight: 900, color: '#78350f', margin: '0 0 6px' }}>Create Company</h1>
           <p style={{ fontSize: 12, color: '#92400e', margin: 0, opacity: 0.8 }}>Start your construction empire</p>
         </div>
-        <div style={{
+        <form onSubmit={handleSubmit} data-testid="company-signup-form" style={{
           width: '100%', maxWidth: 340, background: 'rgba(255,255,255,0.9)', borderRadius: 24, padding: '28px 24px',
           border: '1px solid rgba(251,191,36,0.3)', boxShadow: '0 8px 32px rgba(251,191,36,0.15)',
           backdropFilter: 'blur(20px)', position: 'relative', zIndex: 1,
@@ -160,7 +169,7 @@ const CompanySignupPage = () => {
               <div style={{ position: 'relative' }}>
                 <Icon style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)',
                   width: 18, height: 18, color: focusedField === key ? '#f59e0b' : '#d4a574', transition: 'color 0.2s' }} />
-                <Input type={type || 'text'} placeholder={placeholder} value={formData[key]}
+                <Input type={type || 'text'} placeholder={placeholder} value={formData[key]} data-testid={`company-signup-${key.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}`}
                   onChange={e => setFormData({ ...formData, [key]: e.target.value })}
                   onFocus={() => setFocusedField(key)} onBlur={() => setFocusedField(null)}
                   style={{
@@ -177,7 +186,7 @@ const CompanySignupPage = () => {
             <div style={{ position: 'relative' }}>
               <Hash style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)',
                 width: 18, height: 18, color: focusedField === 'code' ? '#f59e0b' : '#d4a574', transition: 'color 0.2s' }} />
-              <Input type="text" placeholder="e.g. 5524" value={formData.ownerDigits4}
+              <Input type="text" placeholder="e.g. 5524" value={formData.ownerDigits4} data-testid="company-signup-digits" inputMode="numeric"
                 onChange={e => setFormData({ ...formData, ownerDigits4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                 onFocus={() => setFocusedField('code')} onBlur={() => setFocusedField(null)} maxLength={4}
                 style={{
@@ -195,7 +204,8 @@ const CompanySignupPage = () => {
               </div>
             )}
           </div>
-          <button type="button" onClick={handleSubmit} disabled={loading}
+          <AuthError message={errorMessage} testId="company-signup-error" />
+          <button type="submit" disabled={loading} data-testid="company-signup-submit"
             style={{
               width: '100%', height: 54, borderRadius: 14, border: 'none',
               background: loading ? 'rgba(251,191,36,0.5)' : 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
@@ -206,9 +216,9 @@ const CompanySignupPage = () => {
             {loading ? <Loader2 style={{ width: 20, height: 20, animation: 'spin 1s linear infinite' }} />
               : <>Create Empire <Sparkles style={{ width: 18, height: 18 }} /></>}
           </button>
-        </div>
+        </form>
         <p style={{ fontSize: 12, color: '#92400e', marginTop: 20, textAlign: 'center', position: 'relative', zIndex: 1, opacity: 0.8 }}>
-          Already have a company? <Link to="/login" style={{ color: '#d97706', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
+          Already have a company? <Link data-testid="company-signup-login-link" to="/login" style={{ color: '#d97706', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
         </p>
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -245,12 +255,12 @@ const CompanySignupPage = () => {
         <div style={{ position: 'absolute', width: 600, height: 600, borderRadius: '50%',
           background: 'radial-gradient(circle,rgba(13,148,136,0.09) 0%,transparent 65%)', top: -200, left: -150 }}/>
         <div style={{ position: 'absolute', width: 500, height: 500, borderRadius: '50%',
-          background: 'radial-gradient(circle,rgba(124,58,237,0.07) 0%,transparent 65%)', top: -80, right: -100 }}/>
+          background: 'radial-gradient(circle,rgba(124,58,237,0.07) 0%,transparent 65%)', top: -80, right: 0 }}/>
       </div>
 
       {/* Left — Brand */}
       <div style={{ flex: '0 0 44%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '56px 52px', position: 'relative', zIndex: 1 }}>
-        <Link to="/login" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48 }}>
+        <Link data-testid="company-signup-brand-link" to="/login" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48 }}>
           <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#0d9488,#7c3aed,#ec4899)', padding: 3, boxShadow: '0 6px 20px rgba(13,148,136,0.3)' }}>
             <img src="/sitepe-logo.png" alt="SitePe" style={{ width: '100%', height: '100%', borderRadius: 9, display: 'block' }} />
           </div>
@@ -287,7 +297,7 @@ const CompanySignupPage = () => {
           </div>
         ))}
         <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 24 }}>
-          Already registered? <Link to="/login" style={{ background: 'linear-gradient(135deg,#0d9488,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700, textDecoration: 'none' }}>Sign In →</Link>
+          Already registered? <Link data-testid="company-signup-login-link" to="/login" style={{ background: 'linear-gradient(135deg,#0d9488,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontWeight: 700, textDecoration: 'none' }}>Sign In →</Link>
         </p>
       </div>
 
@@ -305,7 +315,7 @@ const CompanySignupPage = () => {
             <h2 style={{ fontSize: 24, fontWeight: 900, color: '#0f172a', margin: '0 0 5px', letterSpacing: '-0.02em' }}>Launch Your Company</h2>
             <p style={{ fontSize: 12, color: '#94a3b8', margin: 0 }}>Free forever for small teams</p>
           </div>
-          <div style={{ background: 'rgba(255,255,255,0.75)', borderRadius: 22, padding: '28px 24px',
+          <form onSubmit={handleSubmit} data-testid="company-signup-form" style={{ background: 'rgba(255,255,255,0.75)', borderRadius: 22, padding: '28px 24px',
             border: '1.5px solid rgba(13,148,136,0.12)', backdropFilter: 'blur(20px)',
             boxShadow: '0 4px 6px rgba(0,0,0,0.03),0 20px 48px rgba(13,148,136,0.08)' }}>
             {fields.map(({ id, icon: Icon, label, placeholder, type, key, color, maxLen, isCode }) => (
@@ -313,7 +323,7 @@ const CompanySignupPage = () => {
                 <Label style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', display: 'block', marginBottom: 7, color: `${color}99` }}>{label}</Label>
                 <div style={{ position: 'relative' }}>
                   <Icon style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, transition: 'color 0.2s', color: focusedField === id ? color : '#cbd5e1' }}/>
-                  <Input type={type} placeholder={placeholder} value={formData[key]}
+                  <Input type={type} placeholder={placeholder} value={formData[key]} data-testid={`company-signup-${key === 'ownerDigits4' ? 'digits' : key.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}`}
                     onChange={e => setFormData({ ...formData, [key]: maxLen ? e.target.value.replace(/\D/g, '').slice(0, maxLen) : e.target.value })}
                     onFocus={() => setFocusedField(id)} onBlur={() => setFocusedField(null)} maxLength={maxLen}
                     style={{
@@ -334,7 +344,8 @@ const CompanySignupPage = () => {
                 )}
               </div>
             ))}
-            <button type="button" onClick={handleSubmit} disabled={loading}
+            <AuthError message={errorMessage} testId="company-signup-error" />
+            <button type="submit" disabled={loading} data-testid="company-signup-submit"
               style={{
                 width: '100%', height: 48, borderRadius: 13, border: 'none', marginTop: 8,
                 background: loading ? 'rgba(13,148,136,0.5)' : 'linear-gradient(135deg,#0d9488 0%,#7c3aed 50%,#ec4899 100%)',
@@ -345,7 +356,7 @@ const CompanySignupPage = () => {
               {loading ? <Loader2 style={{ width: 16, height: 16, animation: 'spin 1s linear infinite' }} />
                 : <>Create Empire <Sparkles style={{ width: 14, height: 14 }} /></>}
             </button>
-          </div>
+          </form>
         </div>
       </div>
       <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}`}</style>

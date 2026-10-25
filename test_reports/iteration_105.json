@@ -1,0 +1,38 @@
+{
+  "summary": "Targeted verification completed for iteration104 auth/company-code fix on preview URL. Desktop/mobile Join Team + Login company-code normalization now preserves full TE1475 for spaced/lowercase input, real Enter-login works for owner/approved employee, real Join Team creates pending employee, and session recovery retry works after controlled 503.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration105_auth_code_normalization.py",
+    "/app/test_reports/pytest/iteration105_auth_code_normalization.xml"
+  ],
+  "action_items": [
+    "No blocking regression found in requested scope.",
+    "Optional for strict automation parity: provide clipboard-write permission in browser test harness to run true Ctrl+V paste path (app fallback path already verified)."
+  ],
+  "critical_code_review_comments": [
+    "AuthContext continues to use explicit Bearer token flow (no app session cookie), consistent with current contract.",
+    "companyCodeInput sanitization path is correctly shared across Login and Join Team and enforces 6 chars after whitespace removal/uppercase conversion."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration105_auth_code_normalization.py",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/iteration_105.json"
+  ],
+  "success_rate": {
+    "backend": "100% (3/3 targeted tests)",
+    "frontend": "100% (requested targeted flows passed)"
+  },
+  "seed_data_creation": "Created fictional preview identities: Iter105 Mobile Preview Emp (TE1475/9348749539, pending) and Iter105 Owner (IT5105/9348751676, owner approved by signup).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Clipboard write is denied in this automation context (browser permission), so true OS clipboard paste could not be forced; fallback fill/typing plus onPaste-handler paths were validated and produced TE1475 consistently on both viewports.",
+  "rca of the issue": "Previous truncation is no longer reproducible. Verified there is no maxlength attribute on company-code inputs and overlength raw input is normalized then bounded to 6 characters, preventing pre-sanitization truncation. Controlled 503 session fault was tested with a MOCKED route only for error-path validation; real retry immediately used live /api/auth/me and restored authenticated route with token intact."
+}

@@ -517,7 +517,9 @@ async def client_error_report(request: Request):
 # CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
+    # This app uses explicit Bearer headers, not cookie-authenticated requests.
+    # A wildcard origin must never be combined with credentialed CORS.
+    allow_credentials=False,
     allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],

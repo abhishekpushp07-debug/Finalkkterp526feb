@@ -1,0 +1,80 @@
+{
+  "summary": "Auth/signup deep verification completed on preview public URL with real company+employee journeys at 1920x800 and 390x844; major session-resilience bug found under /auth/me 503 reload.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "Application does not issue its own auth HttpOnly session cookie; token is returned in JSON/localStorage flow. Observed only intermittent Cloudflare __cf_bm cookie.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "Brute-force lockout after 5 failed attempts is not active in practice (6 invalid attempts returned [401,401,401,401,401,401])."
+      },
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "CORS response on POST includes Access-Control-Allow-Origin: * while Access-Control-Allow-Credentials: true; preflight returns explicit origin but actual response is inconsistent for credentialed browsers."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "AuthContext/ProtectedRoute",
+        "issue": "After mocking /api/auth/me = 503 and reloading while authenticated, app redirects to /login (valid session effectively dropped).",
+        "selector": "N/A (network-driven)",
+        "priority": "CRITICAL"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Employee auth hardening",
+        "issue": "Session restoration is not resilient to transient /auth/me outages on page reload; requirement says network/503/cancelled should not erase valid session.",
+        "affected_selectors": [
+          "[data-testid=\"login-form\"]"
+        ]
+      },
+      {
+        "flow": "Optional live read-only check",
+        "issue": "sitepe.app /signup/employee still shows old 4-digit UX placeholder and lacks expected data-testid attributes (not yet live-published fix).",
+        "affected_selectors": [
+          "[data-testid=\"employee-signup-company-code\"] (missing on live)"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration103_auth_signup_regression.py",
+    "/app/test_reports/pytest/iteration103_auth_signup_regression.xml"
+  ],
+  "action_items": [
+    "Fix AuthContext startup/session restoration path so transient /auth/me 5xx/network errors do not drop authenticated users on reload.",
+    "Align runtime lockout behavior with auth playbook expectation (lockout after 5 failed attempts) or update playbook/spec explicitly.",
+    "Normalize CORS headers for credentialed auth responses (avoid wildcard origin on actual POST response when credentials=true).",
+    "Decide and implement app-level HttpOnly auth cookie contract if required by security playbook.",
+    "Publish preview auth UI fixes to live sitepe.app and re-verify post-publish."
+  ],
+  "critical_code_review_comments": [
+    "frontend/src/context/AuthContext.js relies on user+token for isAuthenticated; on initial reload with token present but /auth/me transient failure, user stays null and route guard redirects to /login.",
+    "backend/server.py remains very large (>700 lines), increasing auth/cors/rate-limit regression risk and making focused RCA harder."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration103_auth_signup_regression.py",
+    "/app/memory/test_credentials.md",
+    "/app/scripts/fetch_latest_testverifier.py",
+    "/app/scripts/fetch_company_users.py",
+    "/app/scripts/check_lockout_statuses.py",
+    "/app/test_reports/iteration_103.json"
+  ],
+  "success_rate": {
+    "backend": "92% (11/12 pytest passed)",
+    "frontend": "~85% targeted auth flows passed; 1 critical resilience failure"
+  },
+  "seed_data_creation": "Created fictional preview identities via real signup/approval APIs only: TE4676 and TE7134 companies with labeled owner/employee records documented in memory/test_credentials.md.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use TE7134 owner(93456713401)/employee(934567724422) for quick verification. Core real flows (company signup->continue->dashboard, logout/login, employee pending->approve->login, /auth/me, /auth/refresh, bills/dashboard nav) passed. Reproduce critical bug by logging in, mocking /api/auth/me=503, reloading; app lands on /login.",
+  "rca of the issue": "Critical RCA: AuthContext checkAuth catches only 401/403 for explicit logout, but on reload with token present and /auth/me transient 503/network, user state remains null while loading flips false; ProtectedRoute/PublicRoute then treat session as unauthenticated and route to /login. Mitigation: preserve previous authenticated state during transient failures or mark token-backed 'unknown/loading' auth state until successful retry, and avoid hard unauth redirect on first transient failure."
+}
