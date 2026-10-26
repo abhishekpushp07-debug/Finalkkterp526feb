@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { 
   Plus, Edit, Search, X, Save, Loader2, Package, Scale, Truck, Users, 
   Folder, Receipt, Wrench, Building2, FileText, RefreshCw, Database
@@ -139,7 +140,7 @@ const UnitsTab = ({ hasPermission }) => {
             </SelectContent>
           </Select>
         </div>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.unit.create') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-unit-btn">
             <Plus className="w-4 h-4 mr-1" />Add Unit
           </Button>
@@ -160,8 +161,8 @@ const UnitsTab = ({ hasPermission }) => {
                   <p className="text-sm text-slate-600">{unit.name}</p>
                   <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-500 capitalize">{unit.unit_type}</span>
                 </div>
-                {hasPermission('master_item') && (
-                  <Button size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
+                {hasPermission('masters.unit.edit') && (
+                  <Button data-access-action="edit" data-testid={`edit-unit-${unit.id}`} aria-label="Edit unit" size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
                 )}
               </div>
             </div>
@@ -171,6 +172,7 @@ const UnitsTab = ({ hasPermission }) => {
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Unit" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Unit' : 'New Unit'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="units" recordId={editItem.id} testId="unit-edit-history" />}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Kilogram" data-testid="unit-name" /></div>
@@ -249,7 +251,7 @@ const ItemCategoriesTab = ({ hasPermission }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{categories.length} categories</p>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.item_category.create') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-item-category-btn">
             <Plus className="w-4 h-4 mr-1" />Add Category
           </Button>
@@ -263,7 +265,7 @@ const ItemCategoriesTab = ({ hasPermission }) => {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
           {categories.map(cat => (
-            <div key={cat.id} className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg border border-amber-200 p-3 hover:shadow-md transition-shadow cursor-pointer" onClick={() => openEdit(cat)} data-testid={`category-card-${cat.id}`}>
+            <div key={cat.id} className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg border border-amber-200 p-3 hover:shadow-md transition-shadow" onClick={() => hasPermission('masters.item_category.edit') && openEdit(cat)} data-testid={`category-card-${cat.id}`}>
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-amber-500" />
                 <div>
@@ -278,6 +280,7 @@ const ItemCategoriesTab = ({ hasPermission }) => {
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Item Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Category' : 'New Category'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="item_categories" recordId={editItem.id} testId="item-category-history" />}
           <div className="space-y-4">
             <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Category name" data-testid="category-name" /></div>
             <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="CEM" data-testid="category-code" /></div>
@@ -347,7 +350,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{categories.length} expense categories</p>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.expense_category.create') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-expense-category-btn">
             <Plus className="w-4 h-4 mr-1" />Add Category
           </Button>
@@ -370,7 +373,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
                     {cat.is_reimbursable && <span className="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs mr-1">Reimb.</span>}
                     {cat.requires_approval && <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-700 text-xs">Approval</span>}
                   </td>
-                  <td>{hasPermission('master_item') && <Button size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}</td>
+                  <td>{hasPermission('masters.expense_category.edit') && <Button data-access-action="edit" data-testid={`edit-expense-category-${cat.id}`} aria-label="Edit expense category" size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -380,6 +383,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Expense Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Expense Category' : 'New Expense Category'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="expense_categories" recordId={editItem.id} testId="expense-category-history" />}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Fuel & Diesel" /></div>
@@ -467,7 +471,7 @@ const VehiclesTab = ({ hasPermission }) => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search vehicles..." className="pl-10 w-48" />
         </div>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.vehicle.create') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-vehicle-btn">
             <Plus className="w-4 h-4 mr-1" />Add Vehicle
           </Button>
@@ -481,7 +485,7 @@ const VehiclesTab = ({ hasPermission }) => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map(v => (
-            <div key={v.id} className="bg-white rounded-lg border p-3 hover:shadow-md transition-shadow cursor-pointer" onClick={() => openEdit(v)}>
+            <div key={v.id} data-testid={`vehicle-card-${v.id}`} className="bg-white rounded-lg border p-3 hover:shadow-md transition-shadow" onClick={() => hasPermission('masters.vehicle.edit') && openEdit(v)}>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-100 to-blue-100 flex items-center justify-center">
                   <Truck className="w-5 h-5 text-sky-600" />
@@ -501,6 +505,7 @@ const VehiclesTab = ({ hasPermission }) => {
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Vehicle" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>{editItem ? 'Edit Vehicle' : 'New Vehicle'}</DialogTitle></DialogHeader>
+          {editItem && <GlobalHistoryButton module="vehicles" recordId={editItem.id} testId="vehicle-edit-history" />}
           <div className="space-y-4">
             <div className="space-y-2"><Label>Vehicle Number *</Label><Input value={form.vehicle_no} onChange={(e) => setForm({ ...form, vehicle_no: e.target.value.toUpperCase() })} placeholder="GJ01AB1234" /></div>
             <div className="grid grid-cols-2 gap-4">
@@ -567,7 +572,7 @@ const LabourCategoriesTab = ({ hasPermission }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{categories.length} labour categories</p>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.labour_category.create') && (
           <Button onClick={() => { setForm({ name: '', code: '', daily_rate: 0, overtime_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
             <Plus className="w-4 h-4 mr-1" />Add Category
           </Button>
@@ -650,7 +655,7 @@ const EquipmentTab = ({ hasPermission }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{equipment.length} equipment items</p>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.equipment.create') && (
           <Button onClick={() => { setForm({ name: '', code: '', equipment_type: 'heavy', owner_type: 'own', hourly_rate: 0, daily_rate: 0 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
             <Plus className="w-4 h-4 mr-1" />Add Equipment
           </Button>
@@ -757,7 +762,7 @@ const HSNCodesTab = ({ hasPermission }) => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search HSN..." className="pl-10 w-48" />
         </div>
-        {hasPermission('master_item') && (
+        {hasPermission('masters.hsn_code.create') && (
           <Button onClick={() => { setForm({ code: '', description: '', gst_rate: 18 }); setDialogOpen(true); }} size="sm" className="btn-glossy-primary">
             <Plus className="w-4 h-4 mr-1" />Add HSN Code
           </Button>
@@ -805,6 +810,9 @@ const HSNCodesTab = ({ hasPermission }) => {
 const MastersPage = () => {
   const { hasPermission } = useAuth();
   const [activeTab, setActiveTab] = useState('units');
+  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['expense-categories','expense_category','Expense Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
+  const allowedTabs = tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`));
+  const visibleTab = allowedTabs.some(([value]) => value === activeTab) ? activeTab : allowedTabs[0]?.[0];
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="masters-page">
@@ -826,24 +834,19 @@ const MastersPage = () => {
 
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '16px 20px' }}>
-            <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="mb-6 flex flex-wrap gap-1">
-                <TabsTrigger value="units" className="flex items-center gap-1"><Scale className="w-4 h-4" /><span className="hidden sm:inline">Units</span></TabsTrigger>
-                <TabsTrigger value="item-categories" className="flex items-center gap-1"><Folder className="w-4 h-4" /><span className="hidden sm:inline">Item Categories</span></TabsTrigger>
-                <TabsTrigger value="expense-categories" className="flex items-center gap-1"><Receipt className="w-4 h-4" /><span className="hidden sm:inline">Expense Categories</span></TabsTrigger>
-                <TabsTrigger value="vehicles" className="flex items-center gap-1"><Truck className="w-4 h-4" /><span className="hidden sm:inline">Vehicles</span></TabsTrigger>
-                <TabsTrigger value="labour" className="flex items-center gap-1"><Users className="w-4 h-4" /><span className="hidden sm:inline">Labour</span></TabsTrigger>
-                <TabsTrigger value="equipment" className="flex items-center gap-1"><Wrench className="w-4 h-4" /><span className="hidden sm:inline">Equipment</span></TabsTrigger>
-                <TabsTrigger value="hsn" className="flex items-center gap-1"><FileText className="w-4 h-4" /><span className="hidden sm:inline">HSN Codes</span></TabsTrigger>
+            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes' }[visibleTab]} testId="master-tab-history" /></div>
+            <Tabs value={visibleTab} onValueChange={setActiveTab}>
+              <TabsList className="mb-6 flex flex-wrap h-auto gap-1">
+                {allowedTabs.map(([value, feature, label, Icon]) => <TabsTrigger key={value} value={value} data-testid={`tab-${value}`} className="flex items-center gap-1"><Icon size={16} /><span>{label}</span></TabsTrigger>)}
               </TabsList>
 
-              <TabsContent value="units"><UnitsTab hasPermission={hasPermission} /></TabsContent>
-              <TabsContent value="item-categories"><ItemCategoriesTab hasPermission={hasPermission} /></TabsContent>
-              <TabsContent value="expense-categories"><ExpenseCategoriesTab hasPermission={hasPermission} /></TabsContent>
-              <TabsContent value="vehicles"><VehiclesTab hasPermission={hasPermission} /></TabsContent>
-              <TabsContent value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>
-              <TabsContent value="equipment"><EquipmentTab hasPermission={hasPermission} /></TabsContent>
-              <TabsContent value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.unit" value="units"><UnitsTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.item_category" value="item-categories"><ItemCategoriesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.expense_category" value="expense-categories"><ExpenseCategoriesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.vehicle" value="vehicles"><VehiclesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.labour_category" value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.equipment" value="equipment"><EquipmentTab hasPermission={hasPermission} /></TabsContent>
+              <TabsContent data-access-resource="masters.hsn_code" value="hsn"><HSNCodesTab hasPermission={hasPermission} /></TabsContent>
             </Tabs>
           </div>
         </FloatCard>

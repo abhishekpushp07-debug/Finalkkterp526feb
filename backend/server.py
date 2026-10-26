@@ -354,6 +354,10 @@ from routers.loans import router as loans_v2_router
 app.include_router(loans_v2_router)
 from routers.loan_lifecycle import router as loan_lifecycle_router
 app.include_router(loan_lifecycle_router)
+from routers.receipt_lifecycle import router as receipt_lifecycle_router
+app.include_router(receipt_lifecycle_router)
+from routers.vehicle_fuel import router as vehicle_fuel_router
+app.include_router(vehicle_fuel_router)
 
 from routers.budget import router as budget_router
 app.include_router(budget_router)
@@ -751,7 +755,32 @@ from routers.supplier_settlements import router as supplier_settlements_router
 
 app.include_router(business_commands_router)
 app.include_router(supplier_settlements_router)
+from routers.access_control import router as access_control_router
+from routers.global_audit import router as global_audit_router
+app.include_router(access_control_router)
+app.include_router(global_audit_router)
+from routers.source_reports import router as source_reports_router
+app.include_router(source_reports_router)
+from access_control.catalog import build_catalog, register_catalog
+from access_control.guard import install_access_guards
+build_catalog(app)
 install_command_routes(app, raw_db)
+install_access_guards(app)
+
+
+@app.on_event("startup")
+async def access_audit_indexes():
+    await register_catalog(raw_db)
+    from access_control.service import ensure_roles
+    async for company in raw_db.companies.find({}, {"_id": 0, "id": 1}):
+        await ensure_roles(raw_db, company["id"])
+    for collection, field in (("user_has_roles", "user_id"), ("user_has_direct_permissions", "user_id"), ("role_has_permissions", "role_id")):
+        await raw_db[collection].create_index([("company_id", 1), (field, 1)], unique=True, name="access_relation_identity")
+    await raw_db.roles.create_index([("company_id", 1), ("id", 1)], unique=True, name="access_role_identity")
+    await raw_db.roles.create_index([("company_id", 1), ("name_key", 1)], unique=True, partialFilterExpression={"name_key": {"$type": "string"}}, name="access_role_name")
+    for field in ("module_name", "record_id", "user_id"):
+        await raw_db.audit_logs.create_index([("company_id", 1), ("audit_version", 1), (field, 1), ("created_at", -1), ("id", -1)], name=f"global_audit_{field}")
+    await raw_db.audit_logs.create_index([("company_id", 1), ("audit_version", 1), ("created_at", -1), ("id", -1)], name="global_audit_cursor")
 
 
 @app.on_event("startup")
@@ -768,7 +797,7 @@ async def command_and_settlement_indexes():
 @app.middleware("http")
 async def business_request_metadata(request, call_next):
     context = {"path": request.url.path, "method": request.method,
-               "key": request.headers.get("Idempotency-Key")}
+               "key": request.headers.get("Idempotency-Key"), "request_id": str(__import__('uuid').uuid4()), "peer_ip": request.client.host if request.client else None}
     token = request_context.set(context)
     try:
         response = await call_next(request)

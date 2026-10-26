@@ -1,7 +1,7 @@
 """Inventory Management router: Dashboard, Stock, GRN, Consumption, Transfer, Adjustment, Reports"""
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-from typing import List, Optional
+from pydantic import BaseModel, Field
+from typing import List, Optional, Literal
 from datetime import datetime, timezone
 import uuid
 
@@ -39,6 +39,11 @@ class ConsumptionRequest(BaseModel):
     issued_to: Optional[str] = None
     work_description: Optional[str] = None
     remarks: Optional[str] = None
+    usage_type: Literal["material", "vehicle_fuel"] = "material"
+    vehicle_id: Optional[str] = None
+    reference: Optional[str] = Field(None, max_length=150)
+    meter_reading: Optional[float] = Field(None, ge=0, allow_inf_nan=False)
+    meter_unit: Literal["km", "hours"] = "km"
 
 class TransferRequest(BaseModel):
     transfer_date: str

@@ -1,0 +1,270 @@
+{
+  "campaign": "iteration127_receipt_residue_cleanup",
+  "base_url": "https://sitepe-ultimate.preview.emergentagent.com",
+  "requested_receipt_ids": [
+    "773e6d17-c7c4-43d8-a29c-8226c04bbfaf",
+    "5f0bc374-3ebd-4a78-aed0-c67cf88a1680",
+    "61feb593-77dd-4ed2-b995-be7b9341319a"
+  ],
+  "resolved_receipt_ids": {
+    "extra_124": [
+      "f69542e8-1c50-4cd4-ba69-193715e7996b",
+      "f22f4c2f-03ec-451b-b54f-ffeca1c5229e"
+    ],
+    "phaud125": "d7f641ba-6b88-4c08-8627-f2b97986afa9"
+  },
+  "records": [
+    {
+      "receipt_id": "f69542e8-1c50-4cd4-ba69-193715e7996b",
+      "action": "original_reversed",
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "e51bf6a4-20d9-4d8d-ba8b-8d616d78c62d",
+          "receipt_id": "f69542e8-1c50-4cd4-ba69-193715e7996b",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-04-26",
+          "reason": "Iteration127 corrective original reversal for accidental UI rehearsal receipt",
+          "reference": "PHAUD124-CORR-ORIG-REV-1",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:23:25.800863+00:00",
+          "kind": "receipt_reversal",
+          "component": null,
+          "amount": 0,
+          "cash_amount": -0.0,
+          "revenue_amount": -20.0,
+          "expense_amount": -0.0,
+          "bank_account_id": "",
+          "mirror_receipt_id": "4d222600-8cd5-468a-a26f-c87289ca0320"
+        }
+      }
+    },
+    {
+      "receipt_id": "f22f4c2f-03ec-451b-b54f-ffeca1c5229e",
+      "action": "original_reversed",
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "0e4b1492-ebf6-4eb2-9dd6-111386db9594",
+          "receipt_id": "f22f4c2f-03ec-451b-b54f-ffeca1c5229e",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-04-26",
+          "reason": "Iteration127 corrective original reversal for accidental UI rehearsal receipt",
+          "reference": "PHAUD124-CORR-ORIG-REV-2",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:23:57.257079+00:00",
+          "kind": "receipt_reversal",
+          "component": null,
+          "amount": 0,
+          "cash_amount": -0.0,
+          "revenue_amount": -20.0,
+          "expense_amount": -0.0,
+          "bank_account_id": "",
+          "mirror_receipt_id": "60633598-0f85-44f3-bdc1-217a7bbe46d6"
+        }
+      }
+    },
+    {
+      "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+      "action": "collection_reversed",
+      "source_event_id": "1b9932e9-30a5-4adb-8ffe-b4efc9343efd",
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "a7a4b855-ddb4-4ce3-a217-eb6f5e7e6df3",
+          "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-05-02",
+          "reason": "Iteration127 corrective reversal of UI rehearsal collection",
+          "reference": "PHAUD125-CORR-COLLECT-REV",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:23:57.551957+00:00",
+          "kind": "collection_reversal",
+          "component": "retention",
+          "amount": -10.0,
+          "cash_amount": -10.0,
+          "revenue_amount": -10.0,
+          "expense_amount": 0,
+          "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+          "reverses_event_id": "1b9932e9-30a5-4adb-8ffe-b4efc9343efd",
+          "mirror_receipt_id": "aa301e36-0306-4180-bc6e-2f0c118dcf2d"
+        }
+      }
+    },
+    {
+      "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+      "action": "original_reversed",
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "4793ec28-6d73-437d-9d23-4e1e6709c6ed",
+          "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-05-02",
+          "reason": "Iteration127 corrective original reversal after collection reversal",
+          "reference": "PHAUD125-CORR-ORIG-REV",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:24:28.944677+00:00",
+          "kind": "receipt_reversal",
+          "component": null,
+          "amount": 0,
+          "cash_amount": -90.0,
+          "revenue_amount": -90.0,
+          "expense_amount": -0.0,
+          "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+          "mirror_receipt_id": "388499ed-be06-4c43-94ff-a8c77d5d6176"
+        }
+      }
+    }
+  ],
+  "post_positions": {
+    "f69542e8-1c50-4cd4-ba69-193715e7996b": {
+      "receipt_id": "f69542e8-1c50-4cd4-ba69-193715e7996b",
+      "as_of": "2030-12-31",
+      "balances": {
+        "tds": 0.0,
+        "gst": 0.0,
+        "retention": 0.0,
+        "other": 0.0
+      },
+      "cash_received": 0.0,
+      "revenue_recognized": 0.0,
+      "expense_recognized": 0.0,
+      "status": "reversed",
+      "events": [
+        {
+          "id": "e51bf6a4-20d9-4d8d-ba8b-8d616d78c62d",
+          "receipt_id": "f69542e8-1c50-4cd4-ba69-193715e7996b",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-04-26",
+          "reason": "Iteration127 corrective original reversal for accidental UI rehearsal receipt",
+          "reference": "PHAUD124-CORR-ORIG-REV-1",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:23:25.800863+00:00",
+          "kind": "receipt_reversal",
+          "component": null,
+          "amount": 0,
+          "cash_amount": -0.0,
+          "revenue_amount": -20.0,
+          "expense_amount": -0.0,
+          "bank_account_id": "",
+          "mirror_receipt_id": "4d222600-8cd5-468a-a26f-c87289ca0320"
+        }
+      ]
+    },
+    "f22f4c2f-03ec-451b-b54f-ffeca1c5229e": {
+      "receipt_id": "f22f4c2f-03ec-451b-b54f-ffeca1c5229e",
+      "as_of": "2030-12-31",
+      "balances": {
+        "tds": 0.0,
+        "gst": 0.0,
+        "retention": 0.0,
+        "other": 0.0
+      },
+      "cash_received": 0.0,
+      "revenue_recognized": 0.0,
+      "expense_recognized": 0.0,
+      "status": "reversed",
+      "events": [
+        {
+          "id": "0e4b1492-ebf6-4eb2-9dd6-111386db9594",
+          "receipt_id": "f22f4c2f-03ec-451b-b54f-ffeca1c5229e",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-04-26",
+          "reason": "Iteration127 corrective original reversal for accidental UI rehearsal receipt",
+          "reference": "PHAUD124-CORR-ORIG-REV-2",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:23:57.257079+00:00",
+          "kind": "receipt_reversal",
+          "component": null,
+          "amount": 0,
+          "cash_amount": -0.0,
+          "revenue_amount": -20.0,
+          "expense_amount": -0.0,
+          "bank_account_id": "",
+          "mirror_receipt_id": "60633598-0f85-44f3-bdc1-217a7bbe46d6"
+        }
+      ]
+    },
+    "d7f641ba-6b88-4c08-8627-f2b97986afa9": {
+      "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+      "as_of": "2030-12-31",
+      "balances": {
+        "tds": 0.0,
+        "gst": 0.0,
+        "retention": 0.0,
+        "other": 0.0
+      },
+      "cash_received": 0.0,
+      "revenue_recognized": 0.0,
+      "expense_recognized": 0.0,
+      "status": "reversed",
+      "events": [
+        {
+          "id": "1b9932e9-30a5-4adb-8ffe-b4efc9343efd",
+          "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-05-02",
+          "reason": "Retention collected via mobile",
+          "reference": "PHAUD125-SETTLE-M1",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T13:16:58.539648+00:00",
+          "kind": "collection",
+          "component": "retention",
+          "amount": 10.0,
+          "cash_amount": 10.0,
+          "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+          "revenue_amount": 10.0,
+          "expense_amount": 0,
+          "mirror_receipt_id": "c517554d-5dc5-4c13-a01d-f1e5f684992b"
+        },
+        {
+          "id": "a7a4b855-ddb4-4ce3-a217-eb6f5e7e6df3",
+          "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-05-02",
+          "reason": "Iteration127 corrective reversal of UI rehearsal collection",
+          "reference": "PHAUD125-CORR-COLLECT-REV",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:23:57.551957+00:00",
+          "kind": "collection_reversal",
+          "component": "retention",
+          "amount": -10.0,
+          "cash_amount": -10.0,
+          "revenue_amount": -10.0,
+          "expense_amount": 0,
+          "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+          "reverses_event_id": "1b9932e9-30a5-4adb-8ffe-b4efc9343efd",
+          "mirror_receipt_id": "aa301e36-0306-4180-bc6e-2f0c118dcf2d"
+        },
+        {
+          "id": "4793ec28-6d73-437d-9d23-4e1e6709c6ed",
+          "receipt_id": "d7f641ba-6b88-4c08-8627-f2b97986afa9",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+          "date": "2029-05-02",
+          "reason": "Iteration127 corrective original reversal after collection reversal",
+          "reference": "PHAUD125-CORR-ORIG-REV",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-26T14:24:28.944677+00:00",
+          "kind": "receipt_reversal",
+          "component": null,
+          "amount": 0,
+          "cash_amount": -90.0,
+          "revenue_amount": -90.0,
+          "expense_amount": -0.0,
+          "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+          "mirror_receipt_id": "388499ed-be06-4c43-94ff-a8c77d5d6176"
+        }
+      ]
+    }
+  }
+}

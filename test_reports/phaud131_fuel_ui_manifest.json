@@ -1,0 +1,63 @@
+{
+  "campaign": "PHAUD131 fuel UI bugfix verification (frontend-only)",
+  "base_url": "https://sitepe-ultimate.preview.emergentagent.com",
+  "company_code": "XX0000",
+  "credentials_used": {
+    "company_code": "XX0000",
+    "phone": "1"
+  },
+  "source_ids": {
+    "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+    "item_id": "d1b98c72-4c41-4ac0-8511-c978248091b3",
+    "vehicle_id": "572bdec3-5d30-45cf-880b-2aab3aa29105",
+    "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1"
+  },
+  "target_flow": {
+    "issue_date": "2029-06-05",
+    "return_date": "2029-06-06",
+    "reference": "PHAUD130-FUEL-UI",
+    "quantity_litres": 1
+  },
+  "ui_attempts": [
+    {
+      "attempt": 1,
+      "result": "blocked",
+      "blocker": "Site option by id selector not available in Radix select option DOM",
+      "artifact": "/app/test_reports/artifacts_iter131_ui/final_20261026_152447.jpeg"
+    },
+    {
+      "attempt": 2,
+      "result": "blocked",
+      "blocker": "Strict selector ambiguity when clicking site label text",
+      "artifact": "/app/test_reports/artifacts_iter131_ui_retry1/final_20261026_152603.jpeg"
+    },
+    {
+      "attempt": 3,
+      "result": "blocked",
+      "blocker": "Item dropdown search text 'diesel' returned no items, so stable selector consume-item-0-option-d1b98c72-4c41-4ac0-8511-c978248091b3 never rendered",
+      "artifact": "/app/test_reports/artifacts_iter131_ui_retry2/final_20261026_152642.jpeg"
+    }
+  ],
+  "readonly_api_checks": {
+    "vehicle_options_contains_target": true,
+    "smart_items_diesel_count": 0,
+    "smart_items_phaud_contains_target_item": true,
+    "stock_item_site": {
+      "quantity": 5.0,
+      "value": 500.0,
+      "unit": "litre",
+      "avg_rate": 100.0
+    },
+    "vehicle_fuel_all_time_totals": {
+      "issued_litres": 6.0,
+      "returned_litres": 1.0,
+      "net_litres": 5.0,
+      "net_allocated_cost": 500.0
+    },
+    "bank_book_june_2029": {
+      "closing_balance": 9990.0
+    }
+  },
+  "acceptance_status": "blocked_before_issue_submit",
+  "note": "phaud130_ui_manifest.json preserved unchanged."
+}

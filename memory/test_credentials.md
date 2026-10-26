@@ -107,3 +107,10 @@ reliability as fully verified or import JO2026/LO2600 into production.
 - Reused existing XX0000 owner phone `1`, and actual JO2026 actors for read-only regression; no password required by current existing auth.
 - No permanent auth accounts/credentials created or changed. PHAUD staff records are business parties/payroll records, not login users.
 - A tester initially inserted temporary T117 fake-company user fixtures; tests now use in-memory actors only and no auth account provisioning. Do not seed those as real users or copy them into production.
+
+
+## Iteration 126 RBAC preview identity (fictional)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| RBAC126 Employee | XX0000 | 9000000126 | non-admin employee for RBAC zero-access verification | Signed up via `/api/auth/signup/employee` and approved via `/api/users/approve` with non-admin designation |

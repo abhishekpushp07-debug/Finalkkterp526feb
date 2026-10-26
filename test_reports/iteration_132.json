@@ -1,0 +1,47 @@
+{
+  "summary": "Frontend-only closed-loop fuel retest executed successfully for XX0000 using the requested PHAUD124 IDs. New UI flow now supports mid-name 'diesel' search in stock-native picker, issue 1L (2029-06-05) and return 1L (2029-06-06) were completed via UI, and register net remained 5.00L / ₹500.00.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Bank closing and purchase-cost invariance validation in same UI run",
+        "issue": "Could not validate bank=9990 and purchase cost=1000 from current Reports route because expected `report-tab-bank-book` controls were unavailable on the rendered Simple Reports surface in this environment.",
+        "affected_selectors": [
+          "[data-testid='report-tab-bank-book']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/phaud132_fuel_ui_manifest.json",
+    "/app/test_reports/artifacts_iter132_ui_desktop/automation_output/20261026_153857_eb0380e5b80a/console_20261026_153857.log",
+    "/app/test_reports/artifacts_iter132_ui_mobile/automation_output/20261026_153935_e1535e31b077/console_20261026_153935.log",
+    "/app/test_reports/artifacts_iter132_ui_ids/automation_output/20261026_154221_b07275100695/console_20261026_154221.log",
+    "/app/test_reports/artifacts_iter132_ui_bankcheck/automation_output/20261026_154028_f74df6e931ce/console_20261026_154028.log"
+  ],
+  "action_items": [
+    "If bank=9990 and purchase-cost=1000 must be proven in UI-only scope, expose deterministic bank-book/stock-value widgets (with data-testid) on the active reports path and rerun this exact loop verification.",
+    "No change requested for fuel issue/return picker flow; targeted loop passed with required IDs and stable test IDs."
+  ],
+  "critical_code_review_comments": [
+    "Reports route/testability drift: expected bank-book tab selector from ReportsPage is not reachable in current rendered reports surface, blocking deterministic financial UI verification for closing balance assertions."
+  ],
+  "updated_files": [
+    "/app/test_reports/phaud132_fuel_ui_manifest.json",
+    "/app/test_reports/iteration_132.json"
+  ],
+  "success_rate": {
+    "backend": "N/A (frontend-only scope)",
+    "frontend": "90% (fuel source->return->register loop PASS; bank/purchase invariance UI proof incomplete)"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Created/confirmed voucher reference PHAUD130-FUEL-UI now has source id d246dc6e-e9bb-417a-ac50-df99c865443f and return row id 9b2006be-db87-497b-89fc-bc85b0a59478. Register shows issued 7.00, returned 2.00, net 5.00, allocated value 500.00. Desktop and mobile screenshots for source/return/register are captured under artifacts_iter132_ui_desktop and artifacts_iter132_ui_mobile.",
+  "rca of the issue": "Prior blocker was fixed: item search now uses stock-native scoped endpoint and ServerSelect onSelect binds full record (unit/location). Reproduction in this run: search 'diesel' in consume-fuel-stock-0-search returned option consume-fuel-stock-0-option-*, unit auto-bound to litre, issue submit succeeded, and return submit succeeded from source page."
+}

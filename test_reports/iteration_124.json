@@ -1,0 +1,65 @@
+{
+  "summary": "Completed iteration124 backend + UI verification for PHAUD124 govt-receipt and vehicle-fuel slice. One-time WRITE_SETUP=1 created persistent /app/test_reports/phaud124_manifest.json, then readonly full bundle + new tests passed in one foreground pytest run. UI exposed blocking bank-dropdown mapping bug and review-popup timer/checkbox blocker, so required end-to-end UI review/settlement acceptance could not be completed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ReceiptFormPage bank selector",
+        "issue": "Bank dropdown shows only '-- None --' even when active banks exist; cannot select receiving bank by exact ID for net-cash receipts.",
+        "selector": "[data-testid='receipt-bank']",
+        "priority": "CRITICAL"
+      },
+      {
+        "component": "VerifyPopup in receipt detail",
+        "issue": "Review popup timer remained at ~29s and confirm checkbox never appeared in UI automation (3 attempts), blocking required review verification flow.",
+        "selector": "[data-testid='confirm-checkbox']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Create receipt with bank + verify original + mobile settlement",
+        "issue": "Could not complete UI acceptance: bank options unavailable; review popup never unlocked checkbox in automated runs, so mobile settlement acceptance could not proceed from a fully verified UI-reviewed receipt.",
+        "affected_selectors": [
+          "[data-testid='receipt-bank']",
+          "[data-testid='receipt-bank-option-9d866707-c163-4030-9a3b-cb78f03bbcc1']",
+          "[data-testid='confirm-checkbox']",
+          "[data-testid='approve-btn']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration124_receipt_vehicle_fuel_contracts.py",
+    "/app/test_reports/pytest/iteration124_setup_targeted.xml",
+    "/app/test_reports/pytest/iteration124_full_bundle.xml"
+  ],
+  "action_items": [
+    "Fix frontend bank payload mapping in receipt flows (UI expects bank_accounts while backend returns accounts) so exact-ID bank selection works.",
+    "Fix VerifyPopup countdown/checkbox unlock behavior so review can complete after 30 seconds and checkbox renders reliably.",
+    "After UI fixes, rerun real desktop create+review and mobile settlement normal-click acceptance for PHAUD124 without workaround receipts."
+  ],
+  "critical_code_review_comments": [
+    "Frontend integration mismatch: bankAPI.getBankAccounts() response shape is inconsistent with ReceiptFormPage/ReceiptAction readers (bank_accounts vs accounts), causing empty bank options despite valid backend data.",
+    "Backend contracts executed successfully: PHAUD124 receipt/fuel arithmetic, negative guards, idempotency, and rollback protections passed including explicit MOCKED fault-injection rollback checks.",
+    "Readonly full regression bundle from iteration123 plus iteration124 tests passed in one process (99 passed, 9 intentional skips)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration124_receipt_vehicle_fuel_contracts.py",
+    "/app/test_reports/phaud124_manifest.json",
+    "/app/test_reports/iteration_124.json"
+  ],
+  "success_rate": {
+    "backend": "100% (99 passed, 9 skipped, 0 failed in full readonly bundle)",
+    "frontend": "Partial - login/load/new-receipt navigation works; required review+settlement acceptance blocked by UI issues"
+  },
+  "seed_data_creation": "Created one persistent PHAUD124 combined journey in XX0000 via WRITE_SETUP=1 and saved immutable manifest at /app/test_reports/phaud124_manifest.json.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Do NOT overwrite /app/test_reports/phaud124_manifest.json. Run readonly mode (WRITE_SETUP=0). Backend is stable and passing. Frontend blockers to retest first: receipt bank dropdown options and VerifyPopup timer/confirm-checkbox unlock; then execute real desktop receipt create+review and at least one mobile settlement normal click.",
+  "rca of the issue": "RCA-1 (bank selector): backend /api/bank-accounts responds with `accounts`, but receipt UI components read `bank_accounts`, leaving empty options and blocking required bank-ID selection. RCA-2 (review popup): in automation runs, VerifyPopup remained in countdown state (~29s) and never rendered confirm checkbox; verification actions stayed disabled. This blocks official open/wait/checkbox review acceptance in UI. MOCKED rollback APIs are explicitly labeled and were tested only in isolated backend tests."
+}

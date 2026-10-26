@@ -67,4 +67,13 @@ def transaction_index_specs():
     ]
     for collection, date, amount in [("payments", "payment_date", "amount"), ("govt_receipts", "receipt_date", "net_amount"), ("expenses", "expense_date", "amount")]:
         specs[collection].append(IndexModel([("company_id", 1), ("bank_account_id", 1), (date, 1), (amount, 1), ("is_cash", 1), ("is_deleted", 1)], name=f"{collection}_bank_book_cover"))
+    specs.setdefault("govt_receipts", []).append(IndexModel([("company_id", 1), ("bank_account_id", 1), ("cheque_no", 1)], name="receipt_source_reference"))
+    specs["govt_receipt_events"] = [IndexModel([("company_id", 1), ("receipt_id", 1), ("date", 1), ("created_at", 1), ("id", 1)], name="receipt_event_timeline"),
+        IndexModel([("company_id", 1), ("reverses_event_id", 1)], name="receipt_one_event_reversal", unique=True, partialFilterExpression={"reverses_event_id": {"$type": "string"}})]
+    specs.setdefault("stock_transactions", []).extend([
+        IndexModel([("company_id", 1), ("usage_type", 1), ("vehicle_id", 1), ("txn_date", -1), ("_id", -1)], name="vehicle_fuel_history"),
+        IndexModel([("company_id", 1), ("vehicle_id", 1), ("fuel_reference", 1)], name="vehicle_fuel_voucher"),
+        IndexModel([("company_id", 1), ("site_id", 1), ("items.item_id", 1), ("txn_date", -1)], name="fuel_stock_dated_source"),
+    ])
+    specs.setdefault("inventory_stock", []).append(IndexModel([("company_id", 1), ("site_id", 1), ("unit", 1), ("item_name", 1), ("id", 1)], name="fuel_stock_picker_scope"))
     return specs

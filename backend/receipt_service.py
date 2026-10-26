@@ -1,0 +1,154 @@
+"""Append-only receipt deductions, cash settlements and dated contra sources."""
+from datetime import date, datetime, timezone
+from decimal import Decimal
+import uuid
+from fastapi import HTTPException
+
+from deps import db, get_next_number, create_audit_log
+from transaction_queries import assert_site_access
+from material_movements import valid_site
+from materialized_changes import on_source_change
+
+COMPONENTS = ("tds", "gst", "retention", "other")
+def money(value):
+    return Decimal(str(value)).quantize(Decimal("0.01"))
+
+
+async def active_bank(cid, bank_id, amount):
+    if not amount and not bank_id:
+        return
+    if not bank_id or not await db.bank_accounts.find_one({"company_id": cid, "id": bank_id, "status": "active"}, {"_id": 0, "id": 1}):
+        raise HTTPException(400, "Select an active company bank account")
+
+
+async def receipt_record(receipt_id, user):
+    source = await db.govt_receipts.find_one({"company_id": user["company_id"], "id": receipt_id}, {"_id": 0})
+    if not source:
+        raise HTTPException(404, "Receipt not found")
+    assert_site_access(user, source["site_id"])
+    if source.get("receipt_contract_version") != 2 or source.get("record_type") != "original":
+        raise HTTPException(409, "Use a version2 original receipt; historical classifications need reviewed reconciliation")
+    return source
+
+
+async def events_for(source):
+    rows = await db.govt_receipt_events.find({"company_id": source["company_id"], "receipt_id": source["id"]}, {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(1001).to_list(1001)
+    if len(rows) > 1000:
+        raise HTTPException(409, "Receipt history exceeds review batch; no partial position returned")
+    return rows
+
+
+def calculate_receipt(source, events, as_of):
+    active = source["receipt_date"] <= as_of
+    balances = {k: money(source[f"{k}_deduction"]) if active and (k == "retention" or source.get(f"{k}_treatment") == "recoverable") else Decimal(0) for k in COMPONENTS}
+    cash = money(source["net_amount"]) if active else Decimal(0)
+    revenue = money(source["recognized_revenue"]) if active else Decimal(0)
+    expense = money(source["deduction_expense"]) if active else Decimal(0)
+    included, cancelled = [], False
+    for e in events:
+        if e["date"] > as_of:
+            continue
+        included.append(e)
+        cash += money(e["cash_amount"])
+        revenue += money(e["revenue_amount"])
+        expense += money(e["expense_amount"])
+        if e.get("component"):
+            balances[e["component"]] -= money(e["amount"])
+        if e["kind"] == "receipt_reversal":
+            balances = {k: Decimal(0) for k in COMPONENTS}
+            cancelled = True
+        if any(v < 0 for v in balances.values()):
+            raise HTTPException(409, "Deduction source timeline is over-settled")
+    return {"receipt_id": source["id"], "as_of": as_of, "balances": {k: float(v) for k, v in balances.items()},
+        "cash_received": float(cash), "revenue_recognized": float(revenue), "expense_recognized": float(expense),
+        "status": "not_yet_effective" if not active else "reversed" if cancelled else "open" if any(balances.values()) else "settled", "events": included}
+
+
+async def create_receipt(req, user):
+    site = await valid_site(user, req.site_id)
+    await active_bank(user["company_id"], req.bank_account_id, req.net_amount)
+    reference = (req.cheque_no or "").strip()
+    if reference and await db.govt_receipts.find_one({"company_id": user["company_id"], "bank_account_id": req.bank_account_id,
+        "cheque_no": reference, "receipt_contract_version": 2, "record_type": "original"}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This bank reference already has a receipt")
+    now = datetime.now(timezone.utc).isoformat()
+    expense = sum(money(getattr(req, f"{k}_deduction")) for k in ("tds", "gst", "other") if getattr(req, f"{k}_treatment") == "expense")
+    doc = {**req.model_dump(), "id": str(uuid.uuid4()), "company_id": user["company_id"], "project_id": site.get("project_id"),
+        "receipt_no": await get_next_number(user["company_id"], "receipt", "REC"), "receipt_contract_version": 2, "record_type": "original", "revision": 1,
+        "cheque_no": reference, "recognized_revenue": float(money(req.gross_amount) - (money(req.retention_deduction) if req.retention_basis == "deferred" else 0)),
+        "deduction_expense": float(expense), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
+        "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
+    await db.govt_receipts.insert_one(dict(doc))
+    await create_audit_log(user["company_id"], "govt_receipt", doc["id"], "create", user["id"], user.get("name", ""), after_data=doc)
+    await on_source_change(user["company_id"], "govt_receipts", None, doc)
+    return {"message": "Receipt created with explicit deduction classifications", "receipt": doc}
+
+
+async def mutable_source(receipt_id, req, user):
+    source = await receipt_record(receipt_id, user)
+    if source.get("checked_status") != "checked":
+        raise HTTPException(409, "Verify the original receipt before settling or correcting it")
+    rows = await events_for(source)
+    if req.date < max([source["receipt_date"], *[e["date"] for e in rows]]):
+        raise HTTPException(409, "Use a date on or after the latest source event; settled history cannot be rewritten")
+    if any(e["kind"] == "receipt_reversal" for e in rows):
+        raise HTTPException(409, "Original receipt already reversed")
+    return source, rows
+
+
+async def post_event(source, req, user, **values):
+    cid, now = source["company_id"], datetime.now(timezone.utc).isoformat()
+    event = {"id": str(uuid.uuid4()), "receipt_id": source["id"], "company_id": cid, "site_id": source["site_id"],
+        "date": req.date, "reason": req.reason, "reference": req.reference, "created_by": user["id"], "created_at": now, **values}
+    mirror = {"id": str(uuid.uuid4()), "company_id": cid, "receipt_no": await get_next_number(cid, "receipt", "REC"),
+        "receipt_date": req.date, "site_id": source["site_id"], "project_id": source.get("project_id"), "ra_bill_no": source.get("ra_bill_no"),
+        "source_receipt_id": source["id"], "source_event_id": event["id"], "receipt_contract_version": 2, "record_type": event["kind"],
+        "gross_amount": 0, **{f"{k}_deduction": 0 for k in COMPONENTS}, "net_amount": event["cash_amount"],
+        "recognized_revenue": event["revenue_amount"], "deduction_expense": event["expense_amount"], "pending_amount": 0,
+        "bank_account_id": event.get("bank_account_id"), "cheque_no": req.reference, "payment_mode": "neft", "remarks": req.reason,
+        "checked_status": "unchecked", "attachments": [], "created_by": user["id"], "created_at": now, "updated_at": now}
+    if event["kind"] == "receipt_reversal":
+        for field in ("gross_amount", *[f"{k}_deduction" for k in COMPONENTS]):
+            mirror[field] = -source[field]
+    event["mirror_receipt_id"] = mirror["id"]
+    await db.govt_receipt_events.insert_one(dict(event))
+    await db.govt_receipts.insert_one(dict(mirror))
+    await db.govt_receipts.update_one({"company_id": cid, "id": source["id"]}, {"$inc": {"revision": 1}, "$set": {"updated_at": now}})
+    await on_source_change(cid, "govt_receipts", None, mirror)
+    await create_audit_log(cid, "govt_receipt", source["id"], event["kind"], user["id"], user.get("name", ""), after_data=event)
+    return {"message": "Source-linked receipt event recorded", "event": event}
+
+
+async def settle_receipt(receipt_id, req, user):
+    source, events = await mutable_source(receipt_id, req, user)
+    position = calculate_receipt(source, events, req.date)
+    if money(req.amount) > money(position["balances"][req.component]):
+        raise HTTPException(409, "Amount exceeds the selected recoverable deduction")
+    if any(e["reference"] == req.reference for e in events):
+        raise HTTPException(409, "This settlement reference is already recorded")
+    cash = req.amount if req.kind == "collection" else 0
+    await active_bank(user["company_id"], req.bank_account_id, cash)
+    deferred_retention = req.component == "retention" and source["retention_basis"] == "deferred"
+    return await post_event(source, req, user, kind=req.kind, component=req.component, amount=req.amount,
+        cash_amount=cash, bank_account_id=req.bank_account_id if cash else None,
+        revenue_amount=req.amount if req.kind == "collection" and deferred_retention else 0,
+        expense_amount=req.amount if req.kind == "writeoff" and not deferred_retention else 0)
+
+
+async def reverse_event(receipt_id, event_id, req, user):
+    source, events = await mutable_source(receipt_id, req, user)
+    original = next((e for e in events if e["id"] == event_id), None)
+    if not original or original["kind"] not in ("collection", "writeoff") or any(e.get("reverses_event_id") == event_id for e in events):
+        raise HTTPException(409, "Select an original settlement that has not already been reversed")
+    return await post_event(source, req, user, kind=f"{original['kind']}_reversal", component=original["component"], amount=-original["amount"],
+        cash_amount=-original["cash_amount"], revenue_amount=-original["revenue_amount"], expense_amount=-original["expense_amount"],
+        bank_account_id=original.get("bank_account_id"), reverses_event_id=event_id)
+
+
+async def reverse_receipt(receipt_id, req, user):
+    source, events = await mutable_source(receipt_id, req, user)
+    reversed_ids = {e.get("reverses_event_id") for e in events}
+    if any(e["kind"] in ("collection", "writeoff") and e["id"] not in reversed_ids for e in events):
+        raise HTTPException(409, "Reverse active settlements before reversing the original receipt")
+    return await post_event(source, req, user, kind="receipt_reversal", component=None, amount=0,
+        cash_amount=-source["net_amount"], revenue_amount=-source["recognized_revenue"], expense_amount=-source["deduction_expense"], bank_account_id=source.get("bank_account_id"))

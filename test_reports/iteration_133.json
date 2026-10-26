@@ -1,0 +1,57 @@
+{
+  "summary": "Executed targeted iteration133 verification for new source-based reports (loan-interest, bank-book, site-cost) using frozen PHAUD122/PHAUD124 manifests, plus required readonly regressions (122/124). Desktop and mobile UI flows passed with exact ID selection and CSV export checks.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "POST /api/inventory/consumption",
+        "issue": "Existing readonly regression test `test_iteration124_receipt_vehicle_fuel_contracts.py::test_07_fuel_negative_guards_no_phantom_writes` expects 400 but now returns 409 with detail 'Fuel issue precedes later stock movements; use a current dated issue to preserve carrying value'.",
+        "priority": "HIGH"
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Source report CSV export naming consistency",
+        "issue": "Site-cost export downloads as `site-cost.csv` from UI while backend response filename is `site-purchase-usage.csv`; metrics are correct, but filename contract differs between frontend and backend.",
+        "affected_selectors": [
+          "[data-testid='source-report-export']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration133_source_reports.py",
+    "/app/backend/tests/test_iteration124_receipt_vehicle_fuel_contracts.py",
+    "/app/backend/tests/test_iteration122_loan_contract_v2.py",
+    "/app/test_reports/pytest/iteration133_source_reports.xml",
+    "/app/test_reports/artifacts_iter133_ui_desktop/automation_output/20261026_155636_4c61626a83b7/console_20261026_155636.log",
+    "/app/test_reports/artifacts_iter133_ui_mobile/automation_output/20261026_155709_1470cd6af88e/console_20261026_155709.log"
+  ],
+  "action_items": [
+    "Review `test_iteration124_receipt_vehicle_fuel_contracts.py::test_07_fuel_negative_guards_no_phantom_writes` expectation (400) versus current API behavior (409 chronology guard) and decide intended contract.",
+    "If filename parity is required, align frontend site-cost export filename with backend content-disposition (`site-purchase-usage.csv`) or standardize both sides.",
+    "Retest iteration133 after the above adjustment(s)."
+  ],
+  "critical_code_review_comments": [
+    "Source report APIs are correctly readonly in this run (no loan revision/audit drift during GET checks).",
+    "ServerSelect race-path verification passed with exact ID selection after query change; no stale option click observed in tested path.",
+    "`/app/frontend/src/components/ServerSelect.js` remains dense and stateful; future regressions in request-version/search timing would benefit from smaller focused hooks/components."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration133_source_reports.py",
+    "/app/test_reports/iteration_133.json"
+  ],
+  "success_rate": {
+    "backend": "95.45% (21/22)",
+    "frontend": "100% for requested source-report flows in this iteration"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Iteration133 backend suite run: 122 + 124 + new 133 file with JUnit at /app/test_reports/pytest/iteration133_source_reports.xml. Only failure is existing iteration124 test_07 status-code expectation drift (400 vs 409). UI checks used exact manifest IDs: loan 64d9bedb-c850-49b0-82eb-62e608c06a57, bank 9d866707-c163-4030-9a3b-cb78f03bbcc1, site 6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a; desktop/mobile values matched expected invariants and no overflow was observed.",
+  "rca of the issue": "RCA for failing readonly regression: `test_07_fuel_negative_guards_no_phantom_writes` posts a backdated fuel issue in an evolved ledger timeline. API now prioritizes chronology/carrying-value guard and returns 409 before type-level validation branch that previously produced 400. Repro: run the specified pytest bundle and inspect failing assertion at /app/backend/tests/test_iteration124_receipt_vehicle_fuel_contracts.py:533. Mitigation: update expected status/branch assertion in regression test if 409 is the intended canonical guard, or restore prior validation precedence in API if 400 remains contractual."
+}

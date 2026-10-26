@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { BACKEND_URL } from '../services/backendUrl';
 const API = `${BACKEND_URL}/api`;
@@ -22,6 +22,22 @@ export const AuthProvider = ({ children }) => {
   const [sessionError, setSessionError] = useState(null);
   const [authAttempt, setAuthAttempt] = useState(0);
   const [token, setToken] = useState(localStorage.getItem('token'));
+  const accessRefresh = useRef(null);
+  const refreshAccess = useCallback(async () => {
+    if (!token) return;
+    if (accessRefresh.current) return accessRefresh.current;
+    const activeToken = token;
+    accessRefresh.current = authClient.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => { if (localStorage.getItem('token') === activeToken) { setUser(r.data.user); setCompany(r.data.company); } })
+      .finally(() => { accessRefresh.current = null; });
+    return accessRefresh.current;
+  }, [token]);
+  useEffect(() => {
+    const refresh = () => refreshAccess().catch(() => {});
+    window.addEventListener('focus', refresh);
+    window.addEventListener('access-permissions-changed', refresh);
+    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('access-permissions-changed', refresh); };
+  }, [refreshAccess]);
 
   // Configure axios defaults
   useEffect(() => {
@@ -132,8 +148,14 @@ export const AuthProvider = ({ children }) => {
 
   const hasPermission = (permission) => {
     if (!user) return false;
-    if (user.is_owner || user.is_admin) return true;
-    return user.permissions?.includes(permission);
+    if (user.is_owner || user.is_super_admin || (user.legacy_access && user.is_admin)) return true;
+    if (permission.startsWith('master_')) {
+      const feature = permission.slice(7);
+      if (user.permission_keys?.some(key => key.startsWith(`masters.${feature}.`))) return true;
+      if (feature === 'item' && user.permission_keys?.some(key => /^masters\.(unit|vehicle|equipment|item_category|expense_category|labour_category|hsn_code)\./.test(key))) return true;
+    }
+    if (permission === 'report_view' && user.permission_keys?.some(key => key.startsWith('reports.') && key.endsWith('.view'))) return true;
+    return user.permission_keys?.includes(permission) || user.permissions?.includes(permission);
   };
 
   const canAccessSite = (siteId) => {
@@ -156,6 +178,7 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     hasPermission,
+    refreshAccess,
     canAccessSite,
     isAuthenticated: !!user && !!token
   };

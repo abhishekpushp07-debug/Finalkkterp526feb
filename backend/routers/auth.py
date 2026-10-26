@@ -174,7 +174,7 @@ async def signup_employee(request: EmployeeSignupRequest, req: Request):
     user = {
         "id": str(uuid.uuid4()), "company_id": company["id"], "phone": request.phone,
         "password_hash": "", "name": request.name,
-        "designation_id": None, "assigned_site_ids": [], "status": "pending", "is_owner": False,
+        "designation_id": None, "assigned_site_ids": [], "status": "pending", "is_owner": False, "rbac_version": 2, "access_revision": 0,
         "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
     }
     await db.users.insert_one(user)
@@ -245,6 +245,9 @@ async def login(request: LoginRequest, req: Request):
             permissions = designation.get("permissions", [])
     if user.get("is_owner"):
         permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
+    from access_control.service import load_access
+    from deps import raw_db
+    access = await load_access(raw_db, user)
     token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
 
     # Audit: login event
@@ -262,7 +265,7 @@ async def login(request: LoginRequest, req: Request):
             "is_owner": user.get("is_owner", False),
             "is_admin": designation.get("is_admin", False) if designation else user.get("is_owner", False),
             "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
-            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", [])
+            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", []), **access
         },
         "company": {"id": company["id"], "name": company["name"], "code": company["code"]}
     }
@@ -290,7 +293,8 @@ async def get_me(user: dict = Depends(get_current_user)):
             "id": user["id"], "name": user["name"], "phone": user.get("phone",""),
             "is_owner": user.get("is_owner", False), "is_admin": user.get("is_admin", False),
             "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
-            "permissions": user.get("permissions", []), "assigned_site_ids": user.get("assigned_site_ids", [])
+            "permissions": user.get("permissions", []), "assigned_site_ids": user.get("assigned_site_ids", []),
+            **{k: user.get(k) for k in ("is_super_admin", "permission_keys", "roles", "role_ids", "direct_permission_keys", "legacy_access", "access_revision", "rbac_version")}
         },
         "company": serialize_doc(company) if company else None
     }
@@ -404,6 +408,11 @@ async def approve_user(request: ApproveUserRequest, user: dict = Depends(require
     designation = await db.designations.find_one({"id": request.designation_id, "company_id": user["company_id"]}, {"_id": 0})
     if not designation:
         raise HTTPException(status_code=404, detail="Designation not found")
+    from access_control.service import protect_user, require_super
+    require_super(user)
+    await protect_user(db, target, user)
+    if designation.get("name", "").lower() == "super admin" or designation.get("is_admin"):
+        raise HTTPException(409, "Approve without privileged designation; assign access explicitly in Access Control")
     await db.users.update_one({"id": request.user_id}, {"$set": {
         "status": "approved", "designation_id": request.designation_id,
         "assigned_site_ids": request.assigned_site_ids, "approved_by": user["id"],
@@ -414,6 +423,11 @@ async def approve_user(request: ApproveUserRequest, user: dict = Depends(require
 
 @router.post("/users/{user_id}/reject")
 async def reject_user(user_id: str, user: dict = Depends(require_permission("user_approve"))):
+    from access_control.service import protect_user, require_super
+    require_super(user)
+    target = await db.users.find_one({"id": user_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not target: raise HTTPException(404, "User not found")
+    await protect_user(db, target, user)
     result = await db.users.update_one({"id": user_id, "company_id": user["company_id"]}, {"$set": {"status": "rejected", "updated_at": datetime.now(timezone.utc).isoformat()}})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
@@ -422,6 +436,16 @@ async def reject_user(user_id: str, user: dict = Depends(require_permission("use
 
 @router.put("/users/{user_id}")
 async def update_user(user_id: str, designation_id: Optional[str] = None, assigned_site_ids: Optional[List[str]] = None, status: Optional[str] = None, user: dict = Depends(require_permission("user_manage"))):
+    from access_control.service import protect_user, require_super
+    require_super(user)
+    target = await db.users.find_one({"id": user_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not target: raise HTTPException(404, "User not found")
+    await protect_user(db, target, user)
+    if designation_id:
+        selected = await db.designations.find_one({"id": designation_id, "company_id": user["company_id"]}, {"_id": 0})
+        if not selected: raise HTTPException(400, "Designation is outside this company")
+        if selected.get("is_admin") or selected.get("name", "").lower() == "super admin":
+            raise HTTPException(409, "Assign privileged roles through Access Control")
     update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
     if designation_id:
         update_data["designation_id"] = designation_id
@@ -444,6 +468,10 @@ async def get_designations(user: dict = Depends(get_current_user)):
 
 @router.post("/designations")
 async def create_designation(request: DesignationRequest, user: dict = Depends(require_permission("designation_manage"))):
+    from access_control.service import require_super
+    require_super(user)
+    if request.is_admin or request.name.strip().lower() == "super admin":
+        raise HTTPException(409, "Protected roles are managed through Access Control")
     designation = {
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
         "name": request.name, "description": request.description,
@@ -455,6 +483,12 @@ async def create_designation(request: DesignationRequest, user: dict = Depends(r
 
 @router.put("/designations/{designation_id}")
 async def update_designation(designation_id: str, request: DesignationRequest, user: dict = Depends(require_permission("designation_manage"))):
+    from access_control.service import require_super
+    require_super(user)
+    existing = await db.designations.find_one({"id": designation_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not existing: raise HTTPException(404, "Designation not found")
+    if existing.get("name", "").lower() == "super admin" or request.is_admin or request.name.strip().lower() == "super admin":
+        raise HTTPException(409, "Super Admin designation cannot be changed; use explicit roles for access")
     result = await db.designations.update_one(
         {"id": designation_id, "company_id": user["company_id"]},
         {"$set": {"name": request.name, "description": request.description, "is_admin": request.is_admin, "permissions": request.permissions, "updated_at": datetime.now(timezone.utc).isoformat()}}

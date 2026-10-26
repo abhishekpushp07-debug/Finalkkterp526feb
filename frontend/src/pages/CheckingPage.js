@@ -129,7 +129,7 @@ const GenericDetail = ({ detail }) => (
 );
 
 // ── Verify Popup — instant header, skeleton loading for detail ────────────
-const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
+export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const navigate = useNavigate();
   const [detail, setDetail]           = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(true);
@@ -147,7 +147,7 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const amount  = entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
 
   // Edit routes
-  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit`, govt_receipts:`/receipts/${entry.id}/edit` };
+  const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit` };
   const editUrl = editRoutes[entry._module];
 
   // On mount: parallel — (1) call /open for timer, (2) fetch detail
@@ -157,7 +157,7 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
     // (1) /open — get remaining seconds, pass page_session_id
     checkingAPI.openEntry(entry._module, entry.id, { page_session_id: pageSessionId })
       .then(r => { if (mounted) setSecondsLeft(r.data?.remaining_seconds ?? 0); })
-      .catch(() => { if (mounted) setSecondsLeft(0); });
+      .catch(() => { if (mounted) { setSecondsLeft(null); toast.error('Review session could not start. Reopen the receipt to retry.'); } });
 
     // (2) detail fetch
     const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
@@ -173,19 +173,12 @@ const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
     return () => { mounted = false; clearInterval(timerRef.current); };
   }, []); // eslint-disable-line
 
-  // Start countdown ONLY once secondsLeft is known from /open
+  // Each tick owns its timeout; state updates must not cancel a one-shot interval.
   useEffect(() => {
-    if (secondsLeft === null || startedRef.current) return;
-    if (secondsLeft <= 0) return; // already done — no timer needed
-    startedRef.current = true;
-    timerRef.current = setInterval(() => {
-      setSecondsLeft(s => {
-        if (s === null || s <= 1) { clearInterval(timerRef.current); return 0; }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, [secondsLeft]); // eslint-disable-line
+    if (secondsLeft === null || secondsLeft <= 0) return;
+    const timer = setTimeout(() => setSecondsLeft(s => s === null ? null : Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [secondsLeft]);
 
   const handleAction = async (status) => {
     const sl = secondsLeft ?? 0;

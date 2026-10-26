@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
 import { Search, Loader2, Check, ChevronDown, X, Star } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -24,8 +24,11 @@ export const SmartItemSelector = ({
   initialLabel = '',   // Used when value is pre-set (edit mode) but item not in search results
   placeholder = "Search items...",
   disabled = false,
+  testId,
   className
 }) => {
+  const uniqueId = useId();
+  const tid = testId || `smart-item-${uniqueId.replaceAll(':', '')}`;
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [items, setItems] = useState([]);
@@ -106,6 +109,8 @@ export const SmartItemSelector = ({
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
       <div 
+        data-testid={tid} role="combobox" aria-expanded={open} aria-disabled={disabled} tabIndex={disabled ? -1 : 0}
+        onKeyDown={e => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(true); } }}
         className={cn(
           "flex items-center border rounded-md px-3 py-2 cursor-pointer",
           open ? "ring-2 ring-sky-500 border-sky-500" : "border-slate-200 hover:border-slate-300",
@@ -120,7 +125,7 @@ export const SmartItemSelector = ({
               {displayItem.code && <span className="ml-2 text-xs text-slate-500">({displayItem.code})</span>}
             </div>
             {!disabled && (
-              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
+              <Button type="button" data-testid={`${tid}-clear`} aria-label="Clear item" size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
                 <X className="w-4 h-4" />
               </Button>
             )}
@@ -139,6 +144,7 @@ export const SmartItemSelector = ({
           <div className="p-2 border-b">
             <Input
               ref={inputRef}
+              data-testid={`${tid}-search`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Type to search..."
@@ -159,6 +165,7 @@ export const SmartItemSelector = ({
               items.map(item => (
                 <div
                   key={item.id}
+                  data-testid={`${tid}-option-${item.id}`} role="option" aria-selected={value === item.id}
                   className={cn(
                     "px-3 py-2 cursor-pointer hover:bg-slate-50 border-b border-slate-50 last:border-0",
                     value === item.id && "bg-sky-50"
@@ -670,8 +677,11 @@ export const SmartUnitSelector = ({
   onChange, 
   itemId,
   disabled = false,
+  testId,
   className
 }) => {
+  const uniqueId = useId();
+  const tid = testId || `smart-unit-${uniqueId.replaceAll(':', '')}`;
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -713,11 +723,12 @@ export const SmartUnitSelector = ({
   }, [itemId]);
 
   if (loading) {
-    return <div className="h-10 flex items-center"><Loader2 className="w-4 h-4 animate-spin" /></div>;
+    return <div data-testid={`${tid}-loading`} className="h-10 flex items-center"><Loader2 className="w-4 h-4 animate-spin" /></div>;
   }
 
   return (
     <select
+      data-testid={tid}
       value={value || ''}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}

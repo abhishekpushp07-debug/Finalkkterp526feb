@@ -1,0 +1,42 @@
+{
+  "summary": "Completed final UI-only RBAC verification for XX0000 owner/employee at exact desktop and mobile viewports. Confirmed view-only employee can read Projects and Units data while create/edit controls are conditionally unmounted, not focusable, and cleanup restored zero access.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/screenshots/iteration129/automation_output/20261026_150535_195e0385a461/test_script.py",
+    "/app/test_reports/screenshots/iteration129/automation_output/20261026_150535_195e0385a461/console_20261026_150535.log"
+  ],
+  "screenshot_paths": [
+    "/app/test_reports/screenshots/iteration129/employee_projects_desktop_1920x800.jpeg",
+    "/app/test_reports/screenshots/iteration129/employee_masters_desktop_1920x800.jpeg",
+    "/app/test_reports/screenshots/iteration129/employee_projects_mobile_390x844.jpeg",
+    "/app/test_reports/screenshots/iteration129/employee_masters_mobile_390x844.jpeg"
+  ],
+  "action_items": [
+    "No functional UI defects found in requested scope.",
+    "Keep using visibility/focus assertions (not count-only) in future RBAC UI checks."
+  ],
+  "critical_code_review_comments": [
+    "Maintainability risk remains: /app/frontend/src/pages/MastersPage.js is 859 lines (>700 guideline), increasing RBAC regression surface."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_129.json"
+  ],
+  "success_rate": {
+    "backend": "N/A (frontend-only scope)",
+    "frontend": "100% (requested checks passed)"
+  },
+  "test_credentials": "Used documented existing credentials from /app/memory/test_credentials.md: owner XX0000/1 and employee XX0000/9000000126.",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Role RBAC128_UI_VIEW was assigned temporarily via API, employee verified on /settings/projects and /settings/masters, then restored to role_ids=[] and direct_permission_keys=[]. Same employee JWT returned 403 on GET /api/projects after restore. Overflow checks were false on both pages at 1920x800 and 390x844.",
+  "rca of the issue": "Prior iteration false-positive risk came from count() checks on hidden DOM nodes. This run validated with is_visible() and keyboard focus traversal; action controls and unrelated tabs were not rendered/focusable for view-only employee."
+}

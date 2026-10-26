@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import api from '../services/managedAxios';
@@ -12,19 +12,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { VehicleFuelFields } from '../components/VehicleFuelFields';
+import { ServerSelect } from '../components/ServerSelect';
 
 const ConsumptionFormPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
   const [positions, setPositions] = useState([]);
   const [stages, setStages] = useState([]);
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     consumption_date: new Date().toISOString().split('T')[0], 
     site_id: '', 
     issued_to: '', 
     work_description: '', 
     remarks: '',
+    usage_type: searchParams.get('usage') === 'vehicle_fuel' ? 'vehicle_fuel' : 'material',
+    vehicle_id: '', reference: '', meter_reading: null, meter_unit: 'km',
     items: [{ item_id: '', item_name: '', unit: '', quantity: 0, purpose: '' }]
   });
 
@@ -38,9 +44,21 @@ const ConsumptionFormPage = () => {
     return () => { active = false; };
   }, [form.site_id]);
 
+  useEffect(() => {
+    if (form.usage_type !== 'vehicle_fuel') return;
+    setForm(prev => ({ ...prev, items: prev.items.map(line => {
+      const available = positions.filter(p => p.item_id === line.item_id && p.quantity > 0);
+      if (!available.length || line.stock_position_id) return line;
+      const selected = available.find(p => (p.wp_stage_id || null) === (line.source_wp_stage_id || null)) || (available.length === 1 ? available[0] : null);
+      return { ...line, unit: selected?.unit || '', source_wp_stage_id: selected?.wp_stage_id || line.source_wp_stage_id || null };
+    }) }));
+  }, [positions, form.usage_type]);
+
   // Handle item selection with smart auto-fill
   const handleItemSelect = (index, item) => {
-    const lines = [...form.items];
+    setForm(prev => {
+    const lines = prev.items.map(line => ({ ...line }));
+    lines[index].unit = '';
     if (item) {
       lines[index].item_id = item.id;
       lines[index].item_name = item.name;
@@ -52,20 +70,24 @@ const ConsumptionFormPage = () => {
       }
       
       // Auto-select primary unit
-      if (item.valid_units?.length > 0) {
+      if (prev.usage_type !== 'vehicle_fuel' && !lines[index].unit && item.valid_units?.length > 0) {
         const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
-        lines[index].unit = primaryUnit.symbol;
+        lines[index].unit = primaryUnit.symbol || primaryUnit.unit_symbol || '';
       }
     } else {
       lines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, purpose: '' };
     }
-    setForm({ ...form, items: lines });
+    return { ...prev, items: lines };
+    });
   };
 
   const handleLineChange = (i, field, value) => {
-    const lines = [...form.items];
-    lines[i][field] = value;
-    setForm({ ...form, items: lines });
+    setForm(prev => {
+      const lines = prev.items.map(line => ({ ...line }));
+      lines[i][field] = value;
+      if (field === 'source_wp_stage_id') lines[i].unit = positions.find(p => p.item_id === lines[i].item_id && (p.wp_stage_id || null) === (value || null))?.unit || '';
+      return { ...prev, items: lines };
+    });
   };
 
   const addLine = () => setForm({ 
@@ -81,20 +103,22 @@ const ConsumptionFormPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!form.site_id) { toast.error('Select a site'); return; }
     if (!form.items.some(i => i.item_name && i.quantity > 0)) { toast.error('Add at least one item'); return; }
+    if (form.usage_type === 'vehicle_fuel' && form.items.some(i => Number(i.quantity) > 0 && !i.unit)) { setError('Select a stocked fuel item and its stock location; the actual stock unit is required.'); return; }
     setLoading(true);
     try { 
       const result = await inventoryAPI.createConsumption({ ...form, items: form.items.filter(item => Number(item.quantity) > 0) });
       toast.success('Consumption recorded! Stock deducted.'); 
       navigate(`/inventory/consumptions/${result.data.consumption.id}/return`);
     }
-    catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
+    catch (e) { setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Consumption could not be saved'); }
     finally { setLoading(false); }
   };
 
   return (
-    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+    <div className="min-w-0 min-h-screen" data-testid="consumption-form-page" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/inventory')}>
@@ -107,6 +131,8 @@ const ConsumptionFormPage = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {error && <p className="text-sm text-red-700" role="alert" data-testid="consumption-save-error">{error}</p>}
+        <VehicleFuelFields form={form} setForm={setForm} />
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Issue Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -124,7 +150,7 @@ const ConsumptionFormPage = () => {
 
             <div className="space-y-2">
               <Label>Site *</Label>
-              <Select value={form.site_id} onValueChange={(v) => setForm({ ...form, site_id: v })}>
+              <Select value={form.site_id} onValueChange={(v) => setForm(prev => ({ ...prev, site_id: v, items: [{ item_id: '', item_name: '', unit: '', quantity: 0, purpose: '' }] }))}>
                 <SelectTrigger data-testid="consume-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
               </Select>
@@ -165,24 +191,24 @@ const ConsumptionFormPage = () => {
                   {/* Item Selector */}
                   <div className="md:col-span-5 space-y-2">
                     <Label>Item *</Label>
-                    <SmartItemSelector
+                    {form.usage_type === 'vehicle_fuel' ? <ServerSelect endpoint="/api/inventory/fuel-stock-options" params={{ site_id: form.site_id }} responseKey="positions" labelKey="label" value={line.stock_position_id || ''} disabled={!form.site_id} testId={`consume-fuel-stock-${i}`} placeholder="Search stocked fuel…" onValueChange={value => { if (!value) handleItemSelect(i, null); }} onSelect={position => setForm(prev => ({ ...prev, items: prev.items.map((row, index) => index === i ? { ...row, stock_position_id: position.id, item_id: position.item_id, item_name: position.item_name, unit: position.unit, source_wp_stage_id: position.wp_stage_id || null, stock_location_label: position.location_label } : row) }))} /> : <SmartItemSelector testId={`consume-item-${i}`}
                       value={line.item_id}
                       onChange={(id) => handleLineChange(i, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       siteId={form.site_id}
                       placeholder="Search items..."
                       data-testid={`consume-item-${i}`}
-                    />
+                    />}
                   </div>
 
                   {/* Unit Selector */}
                   <div className="md:col-span-2 space-y-2">
                     <Label>Unit</Label>
-                    <SmartUnitSelector
+                    {form.usage_type === 'vehicle_fuel' ? <Input data-testid={`consume-unit-${i}`} value={line.unit || ''} readOnly aria-label="Fuel stock unit" placeholder="Select stocked fuel item" /> : <SmartUnitSelector testId={`consume-unit-${i}`}
                       value={line.unit}
                       onChange={(val) => handleLineChange(i, 'unit', val)}
                       itemId={line.item_id}
-                    />
+                    />}
                   </div>
 
                   {/* Quantity */}
@@ -210,10 +236,10 @@ const ConsumptionFormPage = () => {
                   {/* Delete */}
                   <div className="md:col-span-6 space-y-2">
                     <Label>Stock location / stage</Label>
-                    <select className="w-full rounded-md border border-slate-200 bg-white p-2 text-sm" data-testid={`consume-source-stage-${i}`} value={line.source_wp_stage_id || ''} onChange={e => handleLineChange(i, 'source_wp_stage_id', e.target.value || null)}>
+                    {form.usage_type === 'vehicle_fuel' ? <Input readOnly value={line.stock_location_label || ''} data-testid={`consume-source-stage-${i}`} aria-label="Fuel stock location" /> : <select className="w-full rounded-md border border-slate-200 bg-white p-2 text-sm" data-testid={`consume-source-stage-${i}`} value={line.source_wp_stage_id || ''} onChange={e => handleLineChange(i, 'source_wp_stage_id', e.target.value || null)}>
                       <option value="">Unassigned stock</option>
                       {positions.filter(p => p.item_id === line.item_id && p.wp_stage_id && p.quantity > 0).map(p => <option key={p.id} value={p.wp_stage_id}>{stages.find(s => s.id === p.wp_stage_id)?.stage_name || 'Stock stage'} · {p.quantity} {p.unit}</option>)}
-                    </select>
+                    </select>}
                   </div>
                   <div className="md:col-span-6 space-y-2">
                     <Label>Work-package cost attribution</Label>

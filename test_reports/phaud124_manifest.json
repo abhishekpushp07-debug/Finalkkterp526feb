@@ -1,0 +1,35 @@
+{
+  "story": "PHAUD124 combined journey",
+  "company_code": "XX0000",
+  "write_setup_initialized": true,
+  "ids": {
+    "project_id": "0c9b9fba-a321-4a4f-88d0-594185b19e8a",
+    "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+    "supplier_id": "45769b53-c376-42ce-bb09-b5faacd8bfbc",
+    "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+    "item_id": "d1b98c72-4c41-4ac0-8511-c978248091b3",
+    "vehicle_id": "572bdec3-5d30-45cf-880b-2aab3aa29105",
+    "receipt_id": "9600627c-57e8-4f7f-b300-6b82422f3e39",
+    "fuel_bill_id": "c1ab314f-e635-460c-a239-0fd1dfb8b62d",
+    "fuel_payment_id": "5bb936b8-0977-4ffc-9c9e-933d654dac12",
+    "fuel_issue_id": "c7a8c77b-fc05-4998-96ed-1de1c22e4d5e"
+  },
+  "expected": {
+    "receipt": {
+      "gross": 1000.0,
+      "tds_recoverable": 20.0,
+      "retention": 100.0,
+      "other_expense": 10.0,
+      "net": 870.0
+    },
+    "bank_before_fuel": 10990.0,
+    "fuel": {
+      "after_purchase_qty": 10.0,
+      "after_purchase_value": 1000.0,
+      "after_issue_qty": 4.0,
+      "after_issue_value": 400.0,
+      "after_return_qty": 5.0,
+      "after_return_value": 500.0
+    }
+  }
+}

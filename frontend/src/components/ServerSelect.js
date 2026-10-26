@@ -40,6 +40,7 @@ export const ServerSelect = ({
   subtitleKey,
   value,
   onValueChange,
+  onSelect,
   placeholder = 'Select...',
   disabled = false,
   testId = 'server-select',
@@ -56,6 +57,7 @@ export const ServerSelect = ({
   const inputRef = useRef(null);
   const debounceRef = useRef(null);
   const mountedRef = useRef(false);
+  const requestVersion = useRef(0);
 
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
   const triggerRef = useRef(null);
@@ -102,21 +104,24 @@ export const ServerSelect = ({
   }, [value, options]);
 
   const loadOptions = useCallback(async (searchStr) => {
+    const version = ++requestVersion.current;
     setLoading(true);
     try {
       const qp = { ...params, limit: 30 };
       if (searchStr) qp.search = searchStr;
       // eslint-disable-next-line react-hooks/exhaustive-deps
       const res = await api.get(endpoint, { params: qp });
+      if (version !== requestVersion.current) return [];
       // eslint-disable-next-line react-hooks/exhaustive-deps
       const items = res.data?.[responseKey] || [];
       items.forEach(item => labelsRef.current.set(item[valueKey], item[labelKey] || item[valueKey]));
       setOptions(items);
       return items;
     } catch {
+      if (version === requestVersion.current) setOptions([]);
       return [];
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endpoint, JSON.stringify(params), responseKey]);
@@ -137,7 +142,7 @@ export const ServerSelect = ({
   const handleSelect = (val) => {
     onValueChange(val);
     const found = options.find(o => o[valueKey] === val);
-    if (found) setSelectedLabel(found[labelKey]);
+    if (found) { setSelectedLabel(found[labelKey]); onSelect?.(found); }
     setOpen(false);
     setQuery('');
   };
@@ -208,7 +213,7 @@ export const ServerSelect = ({
                 className="w-full h-7 pl-7 pr-7 text-xs border border-input rounded-sm bg-background focus:outline-none focus:ring-1 focus:ring-ring"
                 placeholder="Search..."
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { requestVersion.current += 1; setOptions([]); setLoading(true); setQuery(e.target.value); }}
                 onKeyDown={(e) => e.stopPropagation()}
                 data-testid={`${testId}-search`}
               />

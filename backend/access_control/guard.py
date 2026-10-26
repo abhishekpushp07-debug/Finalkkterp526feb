@@ -1,0 +1,47 @@
+"""Install a guard on every API route before its dependencies execute."""
+from functools import wraps
+from fastapi import HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
+from fastapi.routing import APIRoute
+from starlette.routing import request_response
+from .catalog import build_catalog, POLICIES
+from business_commands.context import request_context
+
+
+def install_access_guards(app):
+    from deps import get_current_user
+    build_catalog(app)
+    for route in app.routes:
+        if not isinstance(route, APIRoute) or not route.path.startswith("/api"):
+            continue
+        handler = route.get_route_handler()
+
+        def wrap(original, path):
+            @wraps(original)
+            async def guarded(request):
+                policy = POLICIES[(request.method, path)]
+                context = request_context.get()
+                if context is not None:
+                    context["route_template"] = path
+                    context["peer_ip"] = request.client.host if request.client else None
+                if policy["kind"] in ("public", "platform"):
+                    return await original(request)
+                token = request.headers.get("authorization", "")
+                credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token[7:]) if token.lower().startswith("bearer ") else None
+                user = await get_current_user(credentials)
+                if policy["kind"] != "self":
+                    if user.get("is_ceo"):
+                        raise HTTPException(403, "Platform identity cannot access company resources")
+                    key = policy["permission"]
+                    if not user.get("is_super_admin") and key not in user.get("permission_keys", []):
+                        raise HTTPException(403, f"Permission denied: {key}")
+                    if path.startswith(("/api/access-control/", "/api/global-audit")) and not path.endswith("/record"):
+                        from .service import require_super
+                        require_super(user)
+                    if context is not None:
+                        context["authorized_permission"] = key
+                if context is not None:
+                    context["actor"] = {k: user.get(k) for k in ("id", "name", "company_id")}
+                return await original(request)
+            return guarded
+        route.app = request_response(wrap(handler, route.path))

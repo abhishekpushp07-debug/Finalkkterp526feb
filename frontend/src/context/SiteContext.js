@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import axios from '../services/managedAxios';
 
-const BACKEND_URL = '';
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const SiteContext = createContext(null);
@@ -16,7 +16,9 @@ export const useSite = () => {
 };
 
 export const SiteProvider = ({ children }) => {
-  const { isAuthenticated, canAccessSite } = useAuth();
+  const { isAuthenticated, canAccessSite, user } = useAuth();
+  const canSites = !!(user?.is_owner || user?.is_super_admin || user?.legacy_access || user?.permission_keys?.includes('masters.site.view'));
+  const canProjects = !!(user?.is_owner || user?.is_super_admin || user?.legacy_access || user?.permission_keys?.includes('masters.project.view'));
   const [sites, setSites] = useState([]);
   const [projects, setProjects] = useState([]);
   const [selectedSite, setSelectedSite] = useState(null);
@@ -29,8 +31,8 @@ export const SiteProvider = ({ children }) => {
         setLoading(true);
         try {
           const [sitesRes, projectsRes] = await Promise.all([
-            axios.get(`${API}/sites`),
-            axios.get(`${API}/projects`)
+            canSites ? axios.get(`${API}/sites`) : Promise.resolve({ data: { sites: [] } }),
+            canProjects ? axios.get(`${API}/projects`) : Promise.resolve({ data: { projects: [] } })
           ]);
           setSites(sitesRes.data.sites || []);
           setProjects(projectsRes.data.projects || []);
@@ -51,7 +53,7 @@ export const SiteProvider = ({ children }) => {
     };
     loadSites();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated]);
+  }, [isAuthenticated, canSites, canProjects]);
 
   const selectSite = (site) => {
     if (site && canAccessSite(site.id)) {

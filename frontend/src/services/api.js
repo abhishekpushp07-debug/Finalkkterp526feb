@@ -27,6 +27,7 @@ function _clearAuth() {
 rawAxios.interceptors.response.use(
   (res) => res,
   async (error) => {
+    if (error.response?.status === 403) window.dispatchEvent(new Event('access-permissions-changed'));
     const original = error.config;
     if (!original) return Promise.reject(error);
 
@@ -208,6 +209,12 @@ export const expenseAPI = {
 
 // Government Receipt API
 export const receiptAPI = {
+  getReceipt: (id) => api.get(`${API}/govt-receipts/${id}`),
+  summary: (params) => api.get(`${API}/govt-receipts-summary`, { params }),
+  position: (id, params) => api.get(`${API}/govt-receipts/${id}/position`, { params }),
+  settle: (id, data) => api.post(`${API}/govt-receipts/${id}/settlements`, data),
+  reverseEvent: (id, eventId, data) => api.post(`${API}/govt-receipts/${id}/events/${eventId}/reverse`, data),
+  reverse: (id, data) => api.post(`${API}/govt-receipts/${id}/reverse`, data),
   getReceipts: (params) => api.get(`${API}/govt-receipts`, { params }),
   createReceipt: (data) => api.post(`${API}/govt-receipts`, data),
 };

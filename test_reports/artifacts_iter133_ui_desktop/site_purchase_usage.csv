@@ -1,0 +1,2 @@
+site_name,from_date,to_date,purchase_cost,closing_stock_value,fuel_allocation,fuel_net_litres
+PHAUD124 Site,2029-04-01,2029-06-30,1000.0,500.0,500.0,5.0

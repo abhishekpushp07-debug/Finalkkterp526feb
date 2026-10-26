@@ -19,6 +19,7 @@ from ledger_periods import period_opening, validate_period
 from supplier_settlement import PaymentAllocation, resolve_allocations, guard_allocated_bill_edit, external_bill_query
 from material_movements import validate_stages
 from corrections import correction_reason, protect_invoiced_receipt, protect_linked_invoice, protect_used_receipt
+from receipt_models import GovtReceiptRequest, ReceiptResult
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
 
@@ -122,22 +123,6 @@ class ExpenseRequest(NonNegativeAmounts):
     bank_account_id: Optional[str] = None
     is_cash: bool = True
     amount: float = Field(gt=0, allow_inf_nan=False)
-    remarks: Optional[str] = None
-
-class GovtReceiptRequest(NonNegativeAmounts):
-    receipt_date: str
-    site_id: str
-    ra_bill_no: Optional[str] = None
-    expected_amount: Optional[float] = None
-    gross_amount: float
-    tds_deduction: float = 0.0
-    gst_deduction: float = 0.0
-    retention_deduction: float = 0.0
-    other_deduction: float = 0.0
-    net_amount: float
-    payment_mode: str = "cheque"
-    cheque_no: Optional[str] = None
-    bank_account_id: Optional[str] = None
     remarks: Optional[str] = None
 
 class OpenEntryRequest(BaseModel):
@@ -844,26 +829,26 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
         receipt["site_name"] = site_map.get(receipt.get("site_id"))
     return {"receipts": receipts, **meta}
 
-@router.post("/govt-receipts")
+@router.post("/govt-receipts", response_model=ReceiptResult)
 async def create_govt_receipt(request: GovtReceiptRequest, user: dict = Depends(require_permission("receipt_create"))):
-    assert_site_access(user, request.site_id)
-    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not site: raise HTTPException(status_code=404, detail="Site not found")
-    guard_site_active(site)
-    # FIX E028: Validate govt receipt net_amount = gross - all deductions
-    if flag_enabled("FF_SERVER_VALIDATE_GRAND_TOTAL_V1"):
-        from validators import validate_govt_receipt_net
-        validate_govt_receipt_net(
-            request.gross_amount, request.tds_deduction, request.gst_deduction,
-            request.retention_deduction, request.other_deduction, request.net_amount
-        )
-    receipt_no = await get_next_number(user["company_id"], "receipt", "REC")
-    expected = request.expected_amount if request.expected_amount is not None else request.gross_amount
-    receipt = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "receipt_no": receipt_no, "receipt_date": request.receipt_date, "site_id": request.site_id, "project_id": site["project_id"], "ra_bill_no": request.ra_bill_no, "expected_amount": expected, "gross_amount": request.gross_amount, "tds_deduction": request.tds_deduction, "gst_deduction": request.gst_deduction, "retention_deduction": request.retention_deduction, "other_deduction": request.other_deduction, "net_amount": request.net_amount, "pending_amount": expected - request.net_amount, "payment_mode": request.payment_mode, "cheque_no": request.cheque_no, "bank_account_id": request.bank_account_id, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
-    await db.govt_receipts.insert_one(receipt)
-    await create_audit_log(user["company_id"], "govt_receipt", receipt["id"], "create", user["id"], user["name"], after_data=receipt)
-    await on_receipt_create(user["company_id"], receipt["site_id"], receipt["receipt_date"], receipt.get("net_amount", receipt.get("amount",0)))
-    return {"message": "Receipt created", "receipt": serialize_doc(receipt)}
+    from receipt_service import create_receipt
+    return await create_receipt(request, user)
+
+
+@router.get("/govt-receipts-summary")
+async def receipt_summary(site_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(require_permission("receipt_view"))):
+    validate_period(from_date, to_date)
+    q = {"company_id": user["company_id"], **site_scope(user, site_id)}
+    if checked_status: q["checked_status"] = checked_status
+    if from_date: q["receipt_date"] = {"$gte": from_date}
+    if to_date: q.setdefault("receipt_date", {})["$lte"] = to_date
+    rows = await db.govt_receipts.aggregate([
+        {"$match": q}, {"$group": {"_id": None, "count": {"$sum": 1}, "gross": {"$sum": "$gross_amount"}, "cash": {"$sum": "$net_amount"},
+            "revenue": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
+            "expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}}}},
+        {"$project": {"_id": 0}},
+    ], maxTimeMS=10000).to_list(1)
+    return {"summary": rows[0] if rows else {"count": 0, "gross": 0, "cash": 0, "revenue": 0, "expense": 0}}
 
 
 @router.get("/govt-receipts/{receipt_id}")

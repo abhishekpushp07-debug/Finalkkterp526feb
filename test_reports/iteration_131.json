@@ -1,0 +1,60 @@
+{
+  "summary": "Frontend-only PHAUD131 fuel UI retest was attempted with XX0000/1 and exact PHAUD124 IDs, but the flow blocked before submit due item selector option not rendering for the expected by-id click path. Read-only API checks confirm baseline data remains unchanged (stock 5L/500, bank 9990, fuel net 5L/500 all-time).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ConsumptionFormPage / SmartItemSelector",
+        "issue": "Target item option `consume-item-0-option-d1b98c72-4c41-4ac0-8511-c978248091b3` did not render when searching 'diesel'; dropdown showed 'No items found'.",
+        "selector": "[data-testid='consume-item-0-search']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Vehicle fuel issue(1L) -> return(1L) -> vehicle fuel register verification",
+        "issue": "Unable to create new source issue via UI because item selection step was blocked in automation after selecting exact site and vehicle.",
+        "affected_selectors": [
+          "[data-testid='consume-site']",
+          "[data-testid='consume-vehicle-option-572bdec3-5d30-45cf-880b-2aab3aa29105']",
+          "[data-testid='consume-item-0-option-d1b98c72-4c41-4ac0-8511-c978248091b3']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/phaud131_readonly_checks.py",
+    "/app/test_reports/phaud131_fuel_ui_manifest.json",
+    "/app/test_reports/artifacts_iter131_ui/automation_output/20261026_152447_894a4a285984/console_20261026_152447.log",
+    "/app/test_reports/artifacts_iter131_ui_retry1/automation_output/20261026_152603_0d4d69d354ca/console_20261026_152603.log",
+    "/app/test_reports/artifacts_iter131_ui_retry2/automation_output/20261026_152642_419e104c9c5c/console_20261026_152642.log"
+  ],
+  "action_items": [
+    "Make SmartItemSelector deterministic for this flow: ensure the exact item id option can be surfaced with predictable query semantics, or pre-load selected site stock item list for vehicle-fuel mode.",
+    "After selector/data binding fix, rerun only the requested loop: issue 1L (2029-06-05, ref PHAUD130-FUEL-UI) then return 1L (2029-06-06, reason unused fuel return) and capture required desktop/mobile screenshots.",
+    "Verify UI register and read-only APIs post-fix: stock 5L/500, fuel net 5L/500, bank 9990, and no additional purchase expense posting."
+  ],
+  "critical_code_review_comments": [
+    "Smart selector behavior is query-sensitive: backend smart item search returned zero rows for 'diesel' despite existing item 'PHAUD124 Diesel'; this creates fragile UI automation and user discoverability risk.",
+    "`/app/frontend/src/components/SmartSelectors.js` is 763 lines (>700 guideline), increasing regression risk for search/select behavior and making focused fixes harder to validate."
+  ],
+  "updated_files": [
+    "/app/tests/phaud131_readonly_checks.py",
+    "/app/test_reports/phaud131_fuel_ui_manifest.json",
+    "/app/test_reports/iteration_131.json"
+  ],
+  "success_rate": {
+    "backend": "N/A (frontend-only scope)",
+    "frontend": "40% (login + site/vehicle selection + readonly validations passed; issue/return/register UI loop blocked)"
+  },
+  "test_credentials": "Used documented credentials from /app/memory/test_credentials.md: XX0000 / 1.",
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Do not overwrite /app/test_reports/phaud130_ui_manifest.json. Exact IDs are valid and discoverable via readonly APIs. `smart/items` search with 'diesel' returns empty while 'PHAUD' returns target item id, so item selection query path likely needs deterministic behavior for automation and users.",
+  "rca of the issue": "Repro: login XX0000/1 -> /inventory/consumption/new?usage=vehicle_fuel -> select site PHAUD124 Site and vehicle id 572bdec3-5d30-45cf-880b-2aab3aa29105 -> open item selector -> search 'diesel' -> dropdown shows 'No items found', so expected option id d1b98c72-4c41-4ac0-8511-c978248091b3 cannot be clicked and loop stops pre-submit. Read-only API confirms item exists (name PHAUD124 Diesel, unit litre) and stock/bank/fuel baseline remained unchanged."
+}

@@ -53,18 +53,21 @@ def command_handler(fn, raw_db):
     async def execute(**kwargs):
         if active_journal.get():
             return await fn(**kwargs)
-        user = kwargs.get("user")
         context = request_context.get()
+        user = kwargs.get("user") or (context or {}).get("resolved_user")
         if not user or not user.get("company_id") or not context:
             raise HTTPException(503, "Safe command context is unavailable")
         cid = user["company_id"]
+        context.setdefault("actor", {k: user.get(k) for k in ("id", "name", "company_id")})
         key = context.get("key") or str(uuid.uuid4())
         if len(key) > 128 or any(ord(c) < 33 or ord(c) > 126 for c in key):
             raise HTTPException(400, "Invalid Idempotency-Key")
         identity = f"{cid}:{user['id']}:{context['method']}:{context['path']}:{key}"
         command_id = hashlib.sha256(identity.encode()).hexdigest()
         context["command_id"] = command_id
-        payload = jsonable_encoder({k: v for k, v in kwargs.items() if k != "user"})
+        from starlette.requests import Request
+        from starlette.datastructures import UploadFile
+        payload = jsonable_encoder({k: v for k, v in kwargs.items() if k != "user" and not isinstance(v, (Request, UploadFile))})
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         journal = Journal(raw_db, command_id)
         prior = await journal.commands.find_one({"_id": command_id})
@@ -96,11 +99,15 @@ def command_handler(fn, raw_db):
             await raw_db.business_read_versions.update_one(
                 {"_id": cid}, {"$inc": {"revision": 1}}, upsert=True)
             result = await fn(**kwargs)
+            from global_audit.service import emit_journal_changes
+            await emit_journal_changes(journal, context)
             encoded = jsonable_encoder(result, custom_encoder={ObjectId: str})
             await journal.commands.update_one({"_id": command_id}, {"$set": {
                 "state": "succeeded", "result": encoded, "finished_at": now()}})
             context["command_state"] = "succeeded"
         except Exception as exc:
+            if not isinstance(exc, (HTTPException, PyMongoError)):
+                logger.exception("BUSINESS_COMMAND_ERROR command=%s operation=%s", command_id, context["path"])
             if isinstance(exc, PyMongoError) and not isinstance(exc, DuplicateKeyError):
                 # A lost database acknowledgement is NOT proof a write failed.
                 # Never compensate blindly, release the lock or announce success.
@@ -142,8 +149,10 @@ def command_handler(fn, raw_db):
 
 
 def install_command_routes(app, raw_db):
+    from access_control.catalog import POLICIES
     for route in app.routes:
-        if (isinstance(route, APIRoute) and not getattr(route, "business_journal_installed", False) and is_command_path(route.path)
+        eligible = isinstance(route, APIRoute) and any(POLICIES.get((m, route.path), {}).get("kind") == "business" and POLICIES[(m, route.path)]["action"] not in ("view", "export") for m in route.methods)
+        if (isinstance(route, APIRoute) and not getattr(route, "business_journal_installed", False) and (is_command_path(route.path) or eligible)
                 and set(route.methods) & {"POST", "PUT", "PATCH", "DELETE"}):
             route.dependant.call = command_handler(route.dependant.call, raw_db)
             route.business_journal_installed = True

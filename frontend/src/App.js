@@ -38,6 +38,11 @@ const ExpenseFormPage        = React.lazy(() => import('./pages/ExpenseFormPage'
 const ExpenseDetailPage      = React.lazy(() => import('./pages/ExpenseDetailPage'));
 const ReceiptsPage           = React.lazy(() => import('./pages/ReceiptsPage'));
 const ReceiptFormPage        = React.lazy(() => import('./pages/ReceiptFormPage'));
+const ReceiptDetailPage      = React.lazy(() => import('./pages/ReceiptDetailPage'));
+const AccessControlPage      = React.lazy(() => import('./pages/AccessControlPage'));
+const GlobalAuditPage        = React.lazy(() => import('./pages/GlobalAuditPage'));
+const SourceReportsPage      = React.lazy(() => import('./pages/SourceReportsPage'));
+const VehicleFuelPage        = React.lazy(() => import('./pages/VehicleFuelPage'));
 const CheckingPage           = React.lazy(() => import('./pages/CheckingPage'));
 const LedgersPage            = React.lazy(() => import('./pages/LedgersPage'));
 const ReportsPage            = React.lazy(() => import('./pages/ReportsPage'));
@@ -293,6 +298,8 @@ function AppRoutes() {
         {/* Receipts */}
         <Route path="receipts" element={<PermissionGate permission="receipt_view"><ReceiptsPage /></PermissionGate>} />
         <Route path="receipts/new" element={<PermissionGate permission="receipt_create"><ReceiptFormPage /></PermissionGate>} />
+        <Route path="receipts/:id" element={<PermissionGate permission="receipt_view"><ReceiptDetailPage /></PermissionGate>} />
+        <Route path="inventory/vehicle-fuel" element={<PermissionGate permission="challan_view"><VehicleFuelPage /></PermissionGate>} />
         
         {/* Checking */}
         <Route path="checking" element={<PermissionGate permission="checking_view"><CheckingPage /></PermissionGate>} />
@@ -309,6 +316,9 @@ function AppRoutes() {
         <Route path="reports/detailed" element={<PermissionGate permission="report_view"><DetailedReportsPage /></PermissionGate>} />
         <Route path="reports/site-transfers" element={<PermissionGate permission="report_view"><SiteTransferReportsPage /></PermissionGate>} />
         <Route path="reports/old" element={<PermissionGate permission="report_view"><ReportsPage /></PermissionGate>} />
+        <Route path="reports/loan-interest" element={<PermissionGate permission="reports.loan_interest.view"><SourceReportsPage kind="loan-interest" /></PermissionGate>} />
+        <Route path="reports/bank-book" element={<PermissionGate permission="reports.bank_book.view"><SourceReportsPage kind="bank-book" /></PermissionGate>} />
+        <Route path="reports/site-cost" element={<PermissionGate permission="reports.site_cost.view"><SourceReportsPage kind="site-cost" /></PermissionGate>} />
         
         {/* Site Transfers */}
         <Route path="site-transfers" element={<SiteTransfersPage />} />
@@ -354,8 +364,8 @@ function AppRoutes() {
         <Route path="market-rates" element={<MarketRatesPage />} />
         
         {/* Loans & Advances */}
-        <Route path="loans" element={<PermissionGate permission="loan_manage"><LoansPage /></PermissionGate>} />
-        <Route path="advances" element={<PermissionGate permission="advance_create"><StaffAdvancesPage /></PermissionGate>} />
+        <Route path="loans" element={<PermissionGate permission="loan_view"><LoansPage /></PermissionGate>} />
+        <Route path="advances" element={<PermissionGate permission="advance_view"><StaffAdvancesPage /></PermissionGate>} />
         <Route path="audit-trail" element={<PermissionGate permission="audit_view"><AuditTrailPage /></PermissionGate>} />
         
         {/* Inventory */}
@@ -372,6 +382,8 @@ function AppRoutes() {
         <Route path="inventory/stock-count" element={<StockCountPage />} />
         
         {/* Settings */}
+        <Route path="admin/access-control" element={<AccessControlPage />} />
+        <Route path="admin/audit-logs" element={<GlobalAuditPage />} />
         <Route path="settings/projects" element={<PermissionGate permission="master_project"><ProjectsSitesPage /></PermissionGate>} />
         <Route path="settings/sites" element={<PermissionGate permission="master_site"><ProjectsSitesPage /></PermissionGate>} />
         <Route path="settings/parties" element={<PermissionGate permission="master_party"><PartiesPage /></PermissionGate>} />

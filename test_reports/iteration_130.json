@@ -1,0 +1,58 @@
+{
+  "summary": "Frontend-only UI acceptance run completed for requested receipt+vehicle-fuel scope. Receipt closed correction loop passed via real UI; fuel roundtrip blocked at issue submit with HTTP 400 toast about litre stock-unit conversion.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ConsumptionFormPage (vehicle fuel flow)",
+        "issue": "Fuel issue submit fails (400). UI toast: 'Fuel issues require a stock item in litres; convert units explicitly before issue'. Unit selector remains unset/spinner-like state after selecting known fuel item.",
+        "selector": "[data-testid='submit-consumption']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Vehicle fuel issue 1L -> return 1L via source consumption return page",
+        "issue": "Cannot create source issue transaction from UI due unit/stock validation failure; therefore source-return-link and register roundtrip cannot be completed for new PHAUD130 voucher.",
+        "affected_selectors": [
+          "[data-testid='consume-fuel-reference']",
+          "[data-testid='submit-consumption']",
+          "text=Fuel issues require a stock item in litres; convert units explicitly before issue"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/phaud130_ui_manifest.json",
+    "/app/test_reports/artifacts_iter130_ui_retry1/automation_output/20261026_151157_507bfefebd07/console_20261026_151157.log",
+    "/app/test_reports/artifacts_iter130_fuel_retry3/automation_output/20261026_151513_ff85bae496b9/console_20261026_151513.log",
+    "/app/test_reports/artifacts_iter130_fuel_error_capture/automation_output/20261026_151646_d8cf2520a9b7/console_20261026_151646.log"
+  ],
+  "action_items": [
+    "Fix vehicle-fuel consumption unit binding so selected fuel item resolves/sets valid litre unit before submit (or provide deterministic selectable unit control).",
+    "Re-run only fuel loop: issue 1L dated 2029-06-05 with unique PHAUD130 voucher, return 1L dated 2029-06-06, then verify source-return link and register totals.",
+    "Optional UX hardening: expose explicit validation under unit field before submit to avoid generic 400-only feedback path."
+  ],
+  "critical_code_review_comments": [
+    "Testability gap: SmartItemSelector and SmartUnitSelector in consumption form do not expose stable data-testid hooks for the actual interactive trigger/input and unit dropdown, making deterministic UI automation brittle.",
+    "Receipt loop creates source-linked mirror records with same RA bill text; list-level checked_status on mirror rows can be confusing versus original position status."
+  ],
+  "updated_files": [
+    "/app/test_reports/phaud130_ui_manifest.json",
+    "/app/test_reports/iteration_130.json"
+  ],
+  "success_rate": {
+    "backend": "N/A (frontend-only scope)",
+    "frontend": "70% (receipt loop pass, fuel loop blocked)"
+  },
+  "test_credentials": "Used documented credentials from /app/memory/test_credentials.md: XX0000 / phone 1.",
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Receipt loop source IDs are frozen in /app/test_reports/phaud130_ui_manifest.json. Original receipt: b390550b-0315-4037-b6c3-8bce0bab26af reached reversed status as_of 2029-06-04 with cash/revenue/receivables all zero. Fuel loop blocked at POST /api/inventory/consumption (400) despite selecting existing vehicle and item; toast indicates litre-stock-unit conversion requirement. Bank report still shows PHAUD124 Bank closing_balance 9990; vehicle fuel totals remain baseline net_litres=5, net_allocated_cost=500.",
+  "rca of the issue": "Reproduction: Login XX0000 owner -> /inventory/consumption/new?usage=vehicle_fuel -> date 2029-06-05, site PHAUD124 Site, vehicle PHAUD124VH, item PHAUD124 Diesel, qty 1 -> Record Consumption. Backend returns 400 and UI toast: 'Fuel issues require a stock item in litres; convert units explicitly before issue'. DOM evidence shows unit control not deterministically bound/populated after item selection (unit field stays unresolved), so submission fails before source transaction creation. Mitigation: ensure item-to-unit mapping auto-populates litre or force required explicit unit selection with stable UI control and inline validation before API call."
+}

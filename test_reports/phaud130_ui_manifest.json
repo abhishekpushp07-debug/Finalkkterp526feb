@@ -1,0 +1,95 @@
+{
+  "campaign": "PHAUD130 UI acceptance (receipt + vehicle fuel)",
+  "base_url": "https://sitepe-ultimate.preview.emergentagent.com",
+  "company_code": "XX0000",
+  "source_ids_from_phaud124_manifest": {
+    "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+    "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+    "item_id": "d1b98c72-4c41-4ac0-8511-c978248091b3",
+    "vehicle_id": "572bdec3-5d30-45cf-880b-2aab3aa29105"
+  },
+  "receipt_loop": {
+    "status": "completed_via_ui",
+    "original_receipt_id": "b390550b-0315-4037-b6c3-8bce0bab26af",
+    "source_linked_records": {
+      "collection_receipt_id": "b5c1e563-e024-4fdf-b4a5-ed0de5fc2739",
+      "collection_reversal_receipt_id": "bd794e7c-3e33-4618-b8be-b1071613f9d8",
+      "original_reversal_receipt_id": "9e1a60a5-96ff-4c22-93d5-703a378e6da2"
+    },
+    "ui_actions": {
+      "create": {
+        "date": "2029-06-01",
+        "gross": 10,
+        "retention": 10,
+        "net": 0,
+        "retention_basis": "deferred",
+        "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+        "reference": "PHAUD130-REC-REF-01"
+      },
+      "review_verify": {
+        "wait_seconds": 31,
+        "checkbox_confirmed": true,
+        "status": "verified"
+      },
+      "settlement": {
+        "date": "2029-06-02",
+        "kind": "collection",
+        "component": "retention",
+        "amount": 10,
+        "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+        "reference": "PHAUD130-COLLECT-MOBILE"
+      },
+      "reverse_settlement": {
+        "date": "2029-06-03",
+        "reference": "PHAUD130-COLLECT-REV"
+      },
+      "reverse_original": {
+        "date": "2029-06-04",
+        "reference": "PHAUD130-ORIG-REV"
+      }
+    },
+    "as_of_2029_06_04": {
+      "status": "reversed",
+      "cash_received": 0,
+      "revenue_recognized": 0,
+      "balances": {
+        "tds": 0,
+        "gst": 0,
+        "retention": 0,
+        "other": 0
+      }
+    }
+  },
+  "fuel_loop": {
+    "status": "blocked",
+    "attempted_issue_date": "2029-06-05",
+    "attempted_return_date": "2029-06-06",
+    "attempted_reference_prefix": "PHAUD130-VOUCHER-*",
+    "ui_blocker": "Fuel issues require a stock item in litres; convert units explicitly before issue",
+    "http_status": 400,
+    "consumption_created": false,
+    "source_return_link_verified": false
+  },
+  "read_only_api_verification": {
+    "bank_book": {
+      "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+      "closing_balance": 9990
+    },
+    "vehicle_fuel_totals": {
+      "issued_litres": 6,
+      "returned_litres": 1,
+      "net_litres": 5,
+      "net_allocated_cost": 500
+    }
+  },
+  "evidence": {
+    "screenshots": [
+      "/app/test_reports/artifacts_iter130_ui_retry1/desktop_receipt_form_1920x800.jpeg",
+      "/app/test_reports/artifacts_iter130_ui_retry1/desktop_receipt_detail_created_1920x800.jpeg",
+      "/app/test_reports/artifacts_iter130_ui_retry1/mobile_receipt_settlement_dialog_390x844.jpeg",
+      "/app/test_reports/artifacts_iter130_ui_retry1/desktop_receipt_detail_final_1920x800.jpeg",
+      "/app/test_reports/artifacts_iter130_fuel_retry3/desktop_fuel_issue_form_1920x800.jpeg",
+      "/app/test_reports/artifacts_iter130_fuel_error_capture/automation_output/20261026_151646_d8cf2520a9b7/final_20261026_151646.jpeg"
+    ]
+  }
+}

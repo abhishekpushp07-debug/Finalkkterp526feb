@@ -58,3 +58,39 @@ NOT converted by the central `canonical_interest` change. Their projections
 must not be advertised as authoritative version2 source-to-effects totals.
 Whole ERP completeness, 2000-user capacity and private storage remain unproven/
 inactive as recorded in PRD; code inventory counts are not acceptance evidence.
+
+## Implementation contract refinement —124, awaiting tests
+Further source review found old explicitly documented business rules: deductions
+are expense and retention revenue deferred. Those defaults are preserved, not
+replaced by an assumed tax regime. New receipts permit explicit `recoverable`
+classification per TDS/GST/other component and explicit earned/deferred retention.
+Net=gross−deductions validated always. Planning expected−gross is NOT another
+receivable or revenue. Reference+active receiving bank required for actual cash.
+
+Confirmed tax utilisation cannot be faked without a statutory liability source.
+Therefore this slice implements source-linked actual bank refund/collection and
+approved writeoff, not standalone off-book tax utilisation. Revised closed story:
+gross1000, TDSrecoverable20, retention100, expense10, net870; retentionbank100
+and actual taxrefund20 => bank990, revenue1000, expense10, all receivables0.
+Deferred retention recognises100 only on collection; earned retention recognises
+no extra income. Writeoff of deferred retention eliminates the contingent amount,
+not a second expense. Original+settlement reversals are dated, source-linked and
+must unwind dependent settlements first. Root must pass existing review workflow.
+
+Every new receipt event has one cash/accounting mirror in govt_receipts so bank,
+dashboard, cash aggregations and canonical cost/revenue see it once. Event table
+is audit/receivable truth, NOT a second bank source. Roots now join save journal.
+Historical receipt records remain untouched and cannot enter new settlements
+without reviewed classification; reads clearly distinguish legacy and mirrors.
+
+Fuel is optional usage_type on existing stock consumption, not parallel expense
+or duplicate stock table. Requires active vehicle, explicit fuel voucher, litres,
+dated source-supported stock; optional km/hour reading checked against adjacent
+dated readings. Returns retain original vehicle/site/issue cost. Issues/returns
+cannot precede later stock movements because current carrying value is not a
+historical valuation replay engine. No invented mileage or depreciation model.
+Usage register totals are complete aggregates; row details cursor-paged.
+
+Both implementations need independent124 business-journey and UI acceptance
+before changing the status table above. Tests must use labelled closed journeys,
+explicit bank IDs, preserve frozen123 sources and verify no duplicate expense.

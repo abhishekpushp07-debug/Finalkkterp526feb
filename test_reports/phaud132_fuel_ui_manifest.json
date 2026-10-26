@@ -1,0 +1,81 @@
+{
+  "campaign": "PHAUD132 fuel UI closed-loop retest (frontend-only)",
+  "base_url": "https://sitepe-ultimate.preview.emergentagent.com",
+  "company_code": "XX0000",
+  "credentials_used": {
+    "company_code": "XX0000",
+    "phone": "1"
+  },
+  "source_ids": {
+    "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+    "item_id": "d1b98c72-4c41-4ac0-8511-c978248091b3",
+    "vehicle_id": "572bdec3-5d30-45cf-880b-2aab3aa29105",
+    "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1"
+  },
+  "voucher_reference": "PHAUD130-FUEL-UI",
+  "ui_created_records": {
+    "source_consumption_id": "d246dc6e-e9bb-417a-ac50-df99c865443f",
+    "source_row_id": "d246dc6e-e9bb-417a-ac50-df99c865443f",
+    "return_row_id": "9b2006be-db87-497b-89fc-bc85b0a59478",
+    "source_display_no": "STK00028/2026-27",
+    "return_display_no": "STK00052/2026-27"
+  },
+  "steps_and_results": [
+    {
+      "step": "Open /inventory/consumption/new?usage=vehicle_fuel and set source form",
+      "result": "PASS",
+      "evidence": {
+        "date": "2029-06-05",
+        "site": "PHAUD124 Site",
+        "vehicle": "PHAUD124VH",
+        "search_term": "diesel",
+        "selected_option_prefix": "consume-fuel-stock-0-option-*",
+        "unit_readonly": "litre",
+        "source_location_readonly": "Unassigned stock"
+      }
+    },
+    {
+      "step": "Submit issue 1L via UI",
+      "result": "PASS",
+      "evidence": {
+        "reference": "PHAUD130-FUEL-UI",
+        "source_cost": 100.0
+      }
+    },
+    {
+      "step": "Submit return 1L via source return page",
+      "result": "PASS",
+      "evidence": {
+        "return_date": "2029-06-06",
+        "reason": "Unused fuel return",
+        "return_value": 100.0
+      }
+    },
+    {
+      "step": "Verify vehicle fuel register totals",
+      "result": "PASS",
+      "evidence": {
+        "issued_litres": 7.0,
+        "returned_litres": 2.0,
+        "net_litres": 5.0,
+        "net_allocated_cost": 500.0
+      }
+    }
+  ],
+  "screenshots": {
+    "desktop_1920x800": {
+      "source": "/app/test_reports/artifacts_iter132_ui_desktop/desktop_source_form_1920x800.jpeg",
+      "return": "/app/test_reports/artifacts_iter132_ui_desktop/desktop_return_form_1920x800.jpeg",
+      "register": "/app/test_reports/artifacts_iter132_ui_desktop/desktop_register_1920x800.jpeg"
+    },
+    "mobile_390x844": {
+      "source_return": "/app/test_reports/artifacts_iter132_ui_mobile/mobile_source_return_page_390x844.jpeg",
+      "register": "/app/test_reports/artifacts_iter132_ui_mobile/mobile_register_390x844.jpeg"
+    }
+  },
+  "notes": [
+    "All writes in this loop were done through UI actions only.",
+    "Fuel net overall confirmed at 5L and ₹500 on register after issue+return.",
+    "Targeted bank-closing and purchase-cost verification could not be completed from current Reports UI route in this run."
+  ]
+}

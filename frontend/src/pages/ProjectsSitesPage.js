@@ -23,10 +23,11 @@ import {
   DialogFooter,
 } from '../components/ui/dialog';
 import { toast } from 'sonner';
+import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { FloatCard, PALETTE, PAGE_BG, HEADER_CARD } from '../components/Theme.jsx';
 
 const ProjectsSitesPage = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const { refreshSites } = useSite();
   const [projects, setProjects] = useState([]);
   const [sites, setSites] = useState([]);
@@ -46,14 +47,14 @@ const ProjectsSitesPage = () => {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [user?.permission_keys?.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     setLoading(true);
     try {
       const [projectsRes, sitesRes] = await Promise.all([
-        projectAPI.getProjects(),
-        siteAPI.getSites({ include_inactive: true, include_archived: true })
+        hasPermission('masters.project.view') ? projectAPI.getProjects() : Promise.resolve({ data: { projects: [] } }),
+        hasPermission('masters.site.view') ? siteAPI.getSites({ include_inactive: true, include_archived: true }) : Promise.resolve({ data: { sites: [] } })
       ]);
       setProjects(projectsRes.data.projects || []);
       setSites(sitesRes.data.sites || []);
@@ -181,14 +182,14 @@ const ProjectsSitesPage = () => {
             <p className="text-sm text-slate-500 mt-1">{projects.length} Projects, {sites.length} Sites</p>
           </div>
           <div className="flex gap-2">
-            {hasPermission('master_project') && (
-              <Button onClick={() => { resetProjectForm(); setShowProjectDialog(true); }} className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200" data-testid="new-project-btn">
+            {hasPermission('masters.project.create') && (
+              <Button data-access-resource="masters.project" data-access-action="create" onClick={() => { resetProjectForm(); setShowProjectDialog(true); }} className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200" data-testid="new-project-btn">
                 <Plus className="w-4 h-4 mr-2" />
                 New Project
               </Button>
             )}
-            {hasPermission('master_site') && (
-              <Button onClick={() => { resetSiteForm(); setShowSiteDialog(true); }} className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg shadow-teal-200" data-testid="new-site-btn">
+            {hasPermission('masters.site.create') && (
+              <Button data-access-resource="masters.site" data-access-action="create" onClick={() => { resetSiteForm(); setShowSiteDialog(true); }} className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white shadow-lg shadow-teal-200" data-testid="new-site-btn">
                 <Plus className="w-4 h-4 mr-2" />
                 New Site
               </Button>
@@ -225,8 +226,8 @@ const ProjectsSitesPage = () => {
                       ₹{parseFloat(project.work_order_value).toLocaleString('en-IN')}
                     </span>
                   )}
-                  {hasPermission('master_project') && (
-                    <Button size="sm" variant="ghost" onClick={() => openEditProject(project)} data-testid={`edit-project-${project.id}`}>
+                  {hasPermission('masters.project.edit') && (
+                    <Button data-access-resource="masters.project" data-access-action="edit" size="sm" variant="ghost" onClick={() => openEditProject(project)} data-testid={`edit-project-${project.id}`}>
                       <Edit className="w-4 h-4" />
                     </Button>
                   )}
@@ -266,8 +267,8 @@ const ProjectsSitesPage = () => {
                           </span>
                         )}
                       </div>
-                      {hasPermission('master_site') && (
-                        <Button size="sm" variant="ghost" onClick={() => openEditSite(site)} data-testid={`edit-site-${site.id}`}>
+                      {hasPermission('masters.site.edit') && (
+                        <Button data-access-resource="masters.site" data-access-action="edit" size="sm" variant="ghost" onClick={() => openEditSite(site)} data-testid={`edit-site-${site.id}`}>
                           <Edit className="w-3 h-3" />
                         </Button>
                       )}
@@ -284,7 +285,8 @@ const ProjectsSitesPage = () => {
 
       {/* Project Dialog */}
       <Dialog open={showProjectDialog} onOpenChange={setShowProjectDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" data-access-resource="masters.project">
+          {editProject && <GlobalHistoryButton module="projects" recordId={editProject.id} testId="project-edit-history" />}
           <DialogHeader className="pb-4 border-b border-sky-100">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 flex items-center justify-center shadow-lg shadow-sky-200">
@@ -356,7 +358,8 @@ const ProjectsSitesPage = () => {
 
       {/* Site Dialog */}
       <Dialog open={showSiteDialog} onOpenChange={setShowSiteDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" data-access-resource="masters.site">
+          {editSite && <GlobalHistoryButton module="sites" recordId={editSite.id} testId="site-edit-history" />}
           <DialogHeader className="pb-4 border-b border-teal-100">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-200">

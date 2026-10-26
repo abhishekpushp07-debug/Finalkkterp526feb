@@ -16,6 +16,10 @@ rawAxios.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+rawAxios.interceptors.response.use(r => r, error => {
+  if (error.response?.status === 403) window.dispatchEvent(new Event('access-permissions-changed'));
+  return Promise.reject(error);
+});
 
 // Auto-attach page cancel group for GET requests (route-change cancellation)
 function _autoTag(config) {

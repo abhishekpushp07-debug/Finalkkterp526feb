@@ -1,6 +1,7 @@
 import React, { useState, lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { CommandStatusBanner } from './CommandStatusBanner';
+import { AccessBoundary } from './access/AccessBoundary';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { createCancelGroup, cancelGroup } from '../services/requestManager';
@@ -219,6 +220,8 @@ const Layout = () => {
   ];
 
   const settingsItems = [
+    { path: '/admin/access-control', label: 'Access Control', icon: Shield, permission: 'admin.access_control.view' },
+    { path: '/admin/audit-logs', label: 'Global History', icon: History, permission: 'admin.audit.view' },
     { path: '/settings/projects', label: 'Projects', icon: Building2, permission: 'master_project' },
     { path: '/settings/sites', label: 'Sites', icon: MapPin, permission: 'master_site' },
     { path: '/settings/parties', label: 'Parties', icon: Users, permission: 'master_party' },
@@ -527,7 +530,7 @@ const Layout = () => {
         data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6">
           <CommandStatusBanner />
-          <Outlet />
+          <AccessBoundary><Outlet /></AccessBoundary>
         </div>
       </main>
       

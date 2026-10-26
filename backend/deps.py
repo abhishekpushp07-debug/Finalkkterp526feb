@@ -99,30 +99,9 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 # Security / logging
 security = HTTPBearer(auto_error=False)
 
-# ── Auth in-memory cache (Fix 4: eliminate 2 DB hits per API request) ──
-# JWT signature is verified locally; user doc cached with 5-min TTL.
-# 95%+ DB reduction for any user with an active session.
-_USER_CACHE: dict = {}   # {user_id: (user_dict, expires_at_epoch)}
-_USER_CACHE_TTL = 300    # 5 minutes — balances freshness vs DB load
-
-def _auth_cache_get(user_id: str):
-    entry = _USER_CACHE.get(user_id)
-    if entry and time.time() < entry[1]:
-        return entry[0]
-    return None
-
-def _auth_cache_set(user_id: str, data: dict):
-    _USER_CACHE[user_id] = (data, time.time() + _USER_CACHE_TTL)
-    # LRU-style prune: evict expired entries when cache grows > 500 users
-    if len(_USER_CACHE) > 500:
-        now = time.time()
-        expired = [k for k, v in _USER_CACHE.items() if now > v[1]]
-        for k in expired:
-            _USER_CACHE.pop(k, None)
-
 def auth_cache_invalidate(user_id: str):
-    """Call this when user is updated/approved/rejected."""
-    _USER_CACHE.pop(user_id, None)
+    """Compatibility hook: authorization has no cross-request cache to evict."""
+    return None
 
 
 async def require_ceo(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
@@ -174,31 +153,21 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         }
         return ceo_user
 
-    # ── Cache hit: skip 2 DB queries (users + designations) ────────────
-    cached = _auth_cache_get(user_id)
-    if cached:
-        from business_commands.service import guard_company_access
-        await guard_company_access(raw_db, cached)
-        return cached
-
-    # ── Cache miss: DB lookup (cold or post-TTL) ────────────────────────
-    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    # Authorization is fresh per request; reuse only within this same request.
+    from business_commands.context import request_context
+    context = request_context.get()
+    if context and context.get("resolved_user", {}).get("id") == user_id:
+        return context["resolved_user"]
+    user = await db.users.find_one({"id": user_id, "company_id": payload.get("company_id")}, {"_id": 0, "password_hash": 0})
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     if user.get("status") != "approved":
         raise HTTPException(status_code=403, detail="User not approved")
-    permissions = []
-    if user.get("designation_id"):
-        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
-        if designation:
-            permissions = designation.get("permissions", [])
-            user["is_admin"] = designation.get("is_admin", False)
-    if user.get("is_owner"):
-        user["is_admin"] = True
-        permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
-    user["permissions"] = permissions
-
-    _auth_cache_set(user_id, user)
+    from access_control.service import load_access
+    user.update(await load_access(raw_db, user))
+    if context is not None:
+        context["resolved_user"] = user
+        context["actor"] = {k: user.get(k) for k in ("id", "name", "company_id")}
     from business_commands.service import guard_company_access
     await guard_company_access(raw_db, user)
     return user
@@ -206,11 +175,15 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 def require_permission(permission: str):
     async def check(user: dict = Depends(get_current_user)):
+        from business_commands.context import request_context
+        if (request_context.get() or {}).get("authorized_permission") and not user.get("legacy_access", True):
+            return user
         if user.get("is_admin") or user.get("is_owner"):
             return user
         if permission not in user.get("permissions", []):
             raise HTTPException(status_code=403, detail=f"Permission denied: {permission}")
         return user
+    check.permission_code = permission
     return check
 
 
@@ -249,8 +222,9 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
                            action: str, user_id: str, user_name: str,
                            before_data: dict = None, after_data: dict = None):
     # Strip MongoDB _id from snapshots to prevent ObjectId leaks
-    before_data = serialize_doc(before_data)
-    after_data = serialize_doc(after_data)
+    from global_audit.service import clean
+    before_data = clean(serialize_doc(before_data))
+    after_data = clean(serialize_doc(after_data))
     changes = None
     if before_data and after_data:
         changes = {}

@@ -1,0 +1,38 @@
+{
+  "summary": "Targeted independent retest for iteration 134 completed: backend fuel negative-guard precedence check passed, optional readonly source-reports suite (9 checks) passed, and UI /reports/site-cost export contract verified for XX0000 owner with exact PHAUD124 site and date range.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration124_receipt_vehicle_fuel_contracts.py::test_07_fuel_negative_guards_no_phantom_writes",
+    "/app/backend/tests/test_iteration133_source_reports.py",
+    "/app/test_reports/pytest/iteration134_targeted_fuel.xml",
+    "/app/test_reports/pytest/iteration134_targeted_source_reports.xml",
+    "/app/test_reports/pytest/iteration134_full_regression.xml"
+  ],
+  "action_items": [
+    "No fixes required for the two scoped iteration-134 retest items.",
+    "Keep existing export filename behavior (Content-Disposition-driven) unchanged for source reports."
+  ],
+  "critical_code_review_comments": [
+    "No new critical code-review issue found in scoped files for this retest."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_134.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "None. No new transactions, users, or role changes were created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Scoped rerun only. Verified test_07 precedence/guard behavior via pytest and verified optional test_iteration133_source_reports full file (9/9 pass). UI verified at /reports/site-cost with XX0000/1, site_id=6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a, dates 2029-04-01..2029-06-30: totals purchase=1000, closing_stock=500, fuel_allocation=500 and export header filename=site-purchase-usage.csv.",
+  "rca of the issue": "Fuel negative guard path now evaluates unit validation before chronology conflict for wrong unit payloads, returning 400 first and preventing phantom writes. Source report export filename is correctly read from backend Content-Disposition and used in UI download flow."
+}

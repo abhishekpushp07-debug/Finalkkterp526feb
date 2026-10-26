@@ -85,6 +85,7 @@ const InventoryDashboardPage = () => {
         <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
           <QuickAction title="Receive (GRN)" icon={ArrowDownToLine} color="hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200" onClick={() => navigate('/inventory/grn/new')} testId="action-grn" />
           <QuickAction title="Issue / Consume" icon={ArrowUpFromLine} color="hover:bg-red-50 hover:text-red-700 hover:border-red-200" onClick={() => navigate('/inventory/consumption/new')} testId="action-consume" />
+          <QuickAction title="Vehicle fuel" icon={ArrowUpFromLine} color="hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200" onClick={() => navigate('/inventory/vehicle-fuel')} testId="action-vehicle-fuel" />
           <QuickAction title="Transfer" icon={ArrowLeftRight} color="hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200" onClick={() => navigate('/inventory/transfer/new')} testId="action-transfer" />
           <QuickAction title="Adjustment" icon={ClipboardCheck} color="hover:bg-yellow-50 hover:text-yellow-700 hover:border-yellow-200" onClick={() => navigate('/inventory/adjustment/new')} testId="action-adjust" />
           <QuickAction title="Physical Count" icon={ClipboardCheck} color="hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200" onClick={() => navigate('/inventory/stock-count')} testId="action-stock-count" />

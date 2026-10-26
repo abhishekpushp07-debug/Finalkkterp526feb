@@ -22,11 +22,12 @@ const ReceiptFormPage = () => {
     receipt_date: new Date().toISOString().split('T')[0],
     site_id: '', ra_bill_no: '', gross_amount: 0,
     tds_deduction: 0, gst_deduction: 0, retention_deduction: 0, other_deduction: 0,
-    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''
+    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '',
+    tds_treatment: 'expense', gst_treatment: 'expense', other_treatment: 'expense', retention_basis: 'deferred'
   });
 
   useEffect(() => {
-    bankAPI.getBankAccounts().then(r => setBanks(r.data.bank_accounts || [])).catch(() => {});
+    bankAPI.getBankAccounts().then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => toast.error('Bank accounts could not be loaded'));
   }, []);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ const ReceiptFormPage = () => {
     const gst = parseFloat(formData.gst_deduction) || 0;
     const retention = parseFloat(formData.retention_deduction) || 0;
     const other = parseFloat(formData.other_deduction) || 0;
-    setFormData(prev => ({ ...prev, net_amount: gross - tds - gst - retention - other }));
+    setFormData(prev => ({ ...prev, net_amount: Math.round((gross - tds - gst - retention - other) * 100) / 100 }));
   }, [formData.gross_amount, formData.tds_deduction, formData.gst_deduction, formData.retention_deduction, formData.other_deduction]);
 
   const handleSubmit = async (e) => {
@@ -45,18 +46,18 @@ const ReceiptFormPage = () => {
 
     setLoading(true);
     try {
-      await receiptAPI.createReceipt(formData);
+      const response = await receiptAPI.createReceipt(formData);
       toast.success('Receipt created successfully!');
-      navigate('/receipts');
+      navigate(`/receipts/${response.data.receipt.id}`);
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Failed to create receipt');
+      toast.error(typeof error.response?.data?.detail === 'string' ? error.response.data.detail : 'Check the amounts, receiving bank and bank reference.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#d1fae5 50%,#f8fafc 100%)' }} data-testid="receipt-form-page">
+    <div className="min-w-0 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#d1fae5 50%,#f8fafc 100%)' }} data-testid="receipt-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/receipts')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
@@ -116,6 +117,7 @@ const ReceiptFormPage = () => {
             </div>
           </div>
           <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">{['tds', 'gst', 'other'].map(key => <label className="text-sm space-y-1" key={key}>{key.toUpperCase()} classification<select className="w-full min-w-0 rounded border bg-white p-2" data-testid={`receipt-${key}-treatment`} value={formData[`${key}_treatment`]} onChange={e => setFormData(p => ({ ...p, [`${key}_treatment`]: e.target.value }))}><option value="expense">Permanent deduction / expense</option><option value="recoverable">Recoverable deduction / tax credit</option></select></label>)}<label className="text-sm space-y-1">Retention revenue basis<select className="w-full min-w-0 rounded border bg-white p-2" data-testid="receipt-retention-basis" value={formData.retention_basis} onChange={e => setFormData(p => ({ ...p, retention_basis: e.target.value }))}><option value="deferred">Recognise when retention is collected</option><option value="earned">Already earned in this certified gross</option></select></label></div>
             <div className="flex justify-between items-center">
               <span className="text-lg font-semibold text-slate-700">Net Amount</span>
               <span className="text-2xl font-bold text-emerald-700" data-testid="receipt-net">₹{(formData.net_amount || 0).toLocaleString('en-IN')}</span>
@@ -146,7 +148,7 @@ const ReceiptFormPage = () => {
                 <SelectTrigger data-testid="receipt-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">-- None --</SelectItem>
-                  {banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}
+                  {banks.map(b => <SelectItem data-testid={`receipt-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {(b.account_no || b.account_number || '').slice(-4)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -159,7 +161,7 @@ const ReceiptFormPage = () => {
         </div>
 
         <div className="flex items-center justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/receipts')}>Cancel</Button>
+          <Button data-testid="receipt-create-cancel" type="button" variant="outline" onClick={() => navigate('/receipts')}>Cancel</Button>
           <Button type="submit" className="btn-glossy-primary" disabled={loading} data-testid="submit-receipt-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />Create Receipt</>}
           </Button>

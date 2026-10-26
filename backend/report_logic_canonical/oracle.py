@@ -85,6 +85,8 @@ async def canonical_net_receipts(
             "ret": {"$sum": {"$ifNull": ["$retention_deduction", 0]}},
             "other": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
             "net": {"$sum": {"$ifNull": ["$net_amount", 0]}},
+            "recognized": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
+            "classified_expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
             "count": {"$sum": 1},
         }},
     ]
@@ -96,7 +98,7 @@ async def canonical_net_receipts(
     else:
         gross = tds = gst = ret = other = net = 0
         doc_count = 0
-    effective_revenue = round(gross - ret, 2)
+    effective_revenue = round(agg[0]["recognized"] if agg else 0, 2)
     return round(net, 2), {
         "function": "canonical_net_receipts",
         "formula": "SUM(govt_receipts.net_amount)",
@@ -105,7 +107,8 @@ async def canonical_net_receipts(
         "gross": gross, "tds": tds, "gst_tds": gst,
         "retention": ret, "other_deductions": other,
         "effective_revenue": effective_revenue,
-        "govt_expense": round(tds + gst + other, 2),
+        "govt_expense": round(agg[0]["classified_expense"] if agg else 0, 2),
+        "recognition_basis": "V2 explicit source recognition plus dated settlements; legacy gross minus retention preserved",
         "count": doc_count,
     }
 
@@ -471,7 +474,7 @@ async def canonical_govt_expense(
     date_to: Optional[str] = None,
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
-    """Govt deductions (TDS + GST + Other) as expense. Retention excluded (receivable)."""
+    """Explicit source-classified expense; preserve the previous basis for legacy rows."""
     q = {"company_id": company_id}
     _sq(q, site_ids)
     _dq(q, "receipt_date", date_from, date_to)
@@ -482,6 +485,7 @@ async def canonical_govt_expense(
             "tds": {"$sum": {"$ifNull": ["$tds_deduction", 0]}},
             "gst": {"$sum": {"$ifNull": ["$gst_deduction", 0]}},
             "other": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
+            "classified": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
             "count": {"$sum": 1},
         }},
     ]).to_list(1)
@@ -491,12 +495,12 @@ async def canonical_govt_expense(
     else:
         tds = gst = other = 0
         doc_count = 0
-    total = round(tds + gst + other, 2)
+    total = round(agg[0]["classified"] if agg else 0, 2)
     return total, {
         "function": "canonical_govt_expense",
-        "formula": "SUM(tds_deduction + gst_deduction + other_deduction) from govt_receipts",
+        "formula": "SUM(explicit deduction_expense); legacy fallback TDS+GST+Other",
         "collection": "govt_receipts",
-        "note": "Rule 3: TDS/GST/Other are permanent deductions (expense). Retention excluded (receivable).",
+        "note": "V2 recoverable deductions are not expense; legacy classification preserved. Raw deduction amounts below are not expense subtotals.",
         "tds": round(tds, 2), "gst": round(gst, 2), "other": round(other, 2),
         "count": doc_count,
     }
@@ -575,7 +579,7 @@ async def canonical_net_profit(
     bills,     _ = await canonical_bills(company_id, date_from, date_to, site_ids)
     nsup,      _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier", cost_only=True)
     overhead,  _ = await canonical_overhead(company_id, date_from, date_to, site_ids)
-    interest,  _ = await canonical_interest(company_id, date_from, date_to)
+    interest,  _ = await canonical_interest(company_id, date_from, date_to, site_ids)
     np = round(total_rev - bills - nsup - overhead - interest, 2)
     return np, {
         "function": "canonical_net_profit",

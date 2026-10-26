@@ -41,9 +41,11 @@ async def bank_book(company_id, bank_account_id=None, date_from=None, date_to=No
 
 
 async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, date_to=None):
-    query = {"company_id": company_id, "status": "active"}
+    query = {"company_id": company_id}
     if bank_account_id:
         query["id"] = bank_account_id
+    else:
+        query["status"] = "active"
     banks = await db.bank_accounts.find(query, {"_id": 0}).to_list(None)
     ids = [bank["id"] for bank in banks]
     if not ids:

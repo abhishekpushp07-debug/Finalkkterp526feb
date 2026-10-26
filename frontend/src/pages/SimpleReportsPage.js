@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Link } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, partyTypeAPI } from '../services/api';
 import {
@@ -18,6 +19,11 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 
 const API = '';
 const api = axios.create({ baseURL: API });
+
+const SourceReportLinks = () => {
+  const { hasPermission } = useAuth();
+  return <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5" data-testid="source-report-links">{[['loan-interest','loan_interest','Earned loan interest'],['bank-book','bank_book','Company bank book'],['site-cost','site_cost','Purchase & fuel allocation']].filter(([,key]) => hasPermission(`reports.${key}.view`)).map(([path, key, title]) => <Link key={key} data-testid={`open-source-report-${path}`} to={`/reports/${path}`} className="flex items-center justify-between gap-3 border-y p-4 text-sm font-semibold text-teal-800 hover:bg-teal-50 transition-colors">{title}<ChevronRight size={16} /></Link>)}</div>;
+};
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const ICONS = { suppliers: Truck, sites: Building2, people: Users, company: TrendingUp, payments: CreditCard };
@@ -423,10 +429,11 @@ const SimpleReportsPage = () => {
   }
 
   // ── Home ──
-  if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: '#0d9488', animation: 'spin 1s linear infinite' }} /></div>;
+  if (!catalog) return <div><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
 
   return (
     <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
+      <SourceReportLinks />
       {/* Header */}
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
         <div style={{ padding: '20px' }}>
