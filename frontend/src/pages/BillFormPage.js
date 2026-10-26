@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { billAPI, partyTypeAPI } from '../services/api';
+import { billAPI, partyTypeAPI, formatCurrency } from '../services/api';
 import { useBillTypes } from '../hooks/useMasterTypes';
 import { ArrowLeft, Plus, Trash2, Save, Loader2, Star, Upload } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
@@ -17,7 +17,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = `/api/masters`;
-const api = axios.create({ baseURL: '' });
+const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const BillFormPage = () => {
@@ -42,6 +42,8 @@ const BillFormPage = () => {
     transport_charge: 0,
     labour_charge: 0,
     other_charge: 0,
+    retention_amount: 0,
+    withholding_amount: 0,
     gst_percent: 0,
     is_audit: false,
     line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
@@ -79,6 +81,8 @@ const BillFormPage = () => {
         transport_charge: adjustmentOf ? 0 : b.transport_charge ?? 0,
         labour_charge: adjustmentOf ? 0 : b.labour_charge ?? 0,
         other_charge: adjustmentOf ? 0 : b.other_charge ?? 0,
+        retention_amount: adjustmentOf ? 0 : b.retention_amount ?? 0,
+        withholding_amount: adjustmentOf ? 0 : b.withholding_amount ?? 0,
         gst_percent: b.gst_percent ?? 0,
         is_audit: b.is_audit ?? (b.gst_percent > 0 || b.gst_amount > 0),
         line_items: (b.line_items && b.line_items.length > 0) ? b.line_items.map(l => ({
@@ -274,7 +278,7 @@ const BillFormPage = () => {
   if (loadingData) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="bill-form-page">
+    <div className="min-w-0 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="bill-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn">
@@ -526,6 +530,11 @@ const BillFormPage = () => {
                 </Label>
               </div>
             </div>
+            {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t py-4" data-testid="bill-liability-fields">
+              <div className="space-y-1"><Label htmlFor="bill-retention-amount">Retention held</Label><Input id="bill-retention-amount" data-testid="bill-retention-amount" type="number" min="0" step="0.01" value={formData.retention_amount} onChange={e => setFormData(p => ({ ...p, retention_amount: Number(e.target.value) || 0 }))} /></div>
+              <div className="space-y-1"><Label htmlFor="bill-withholding-amount">Tax withheld</Label><Input id="bill-withholding-amount" data-testid="bill-withholding-amount" type="number" min="0" step="0.01" value={formData.withholding_amount} onChange={e => setFormData(p => ({ ...p, withholding_amount: Number(e.target.value) || 0 }))} /></div>
+              <p data-testid="bill-initial-payable" className="sm:col-span-2 text-sm font-semibold">Initial payable: {formatCurrency(grandTotal - Number(formData.retention_amount || 0) - Number(formData.withholding_amount || 0))}</p>
+            </div>}
             <div className="text-right space-y-1 text-sm">
               <div className="flex justify-end gap-8"><span className="text-slate-500">Subtotal</span><span className="font-medium">₹{subtotal.toLocaleString('en-IN')}</span></div>
               {lineTax > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">Line Tax</span><span>+₹{lineTax.toLocaleString('en-IN')}</span></div>}
@@ -559,7 +568,7 @@ const BillFormPage = () => {
         )}
 
         <div className="flex items-center justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/bills')}>Cancel</Button>
+          <Button data-testid="cancel-bill-button" type="button" variant="outline" onClick={() => navigate('/bills')}>Cancel</Button>
           <Button type="submit" className="btn-glossy-secondary" disabled={loading} data-testid="submit-bill-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Bill' : 'Create Bill'}</>}
           </Button>

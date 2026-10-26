@@ -4,6 +4,16 @@ from pymongo import IndexModel
 
 def transaction_index_specs():
     specs = {}
+    specs["bill_retention_events"] = [
+        IndexModel([("company_id", 1), ("bill_id", 1), ("effective_date", 1), ("id", 1)], name="bill_retention_effective_date"),
+        IndexModel([("company_id", 1), ("reverses_event_id", 1)], name="bill_retention_one_contra", unique=True,
+            partialFilterExpression={"event_type": "release_reversal"}),
+    ]
+    specs["bill_withholding_remittances"] = [
+        IndexModel([("company_id", 1), ("bill_id", 1), ("remittance_date", 1)], name="bill_withheld_due"),
+        IndexModel([("company_id", 1), ("bank_account_id", 1), ("remittance_date", 1), ("amount", 1)], name="bill_withheld_bank_cash"),
+        IndexModel([("company_id", 1), ("bank_account_id", 1), ("reference", 1)], name="bill_withheld_bank_reference", unique=True),
+    ]
     for collection, field in {"bills": "bill_date", "challans": "challan_date",
                               "payments": "payment_date", "expenses": "expense_date",
                               "govt_receipts": "receipt_date"}.items():

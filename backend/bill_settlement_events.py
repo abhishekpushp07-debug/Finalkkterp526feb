@@ -1,0 +1,101 @@
+"""Append-only release/contra and withholding cash events, with scoped source validation."""
+from datetime import datetime, timezone
+import uuid
+
+from fastapi import HTTPException
+from pydantic import BaseModel, Field, field_validator
+
+from deps import db, create_audit_log
+from bill_settlement_core import get_invoice, positions, allocation_timeline, retention_timeline
+from ledger_periods import validate_period
+from payment_sources import payment_bank
+from supplier_settlement import money
+
+
+class SettlementEvent(BaseModel):
+    effective_date: str
+    amount: float = Field(gt=0, allow_inf_nan=False)
+    reason: str = Field(min_length=5, max_length=500)
+
+    @field_validator("amount")
+    @classmethod
+    def precise(cls, value):
+        if money(value) != value:
+            raise ValueError("Use at most two decimal places")
+        return value
+
+    @field_validator("effective_date")
+    @classmethod
+    def dated(cls, value):
+        validate_period(None, value)
+        return value
+
+
+class RemittanceEvent(SettlementEvent):
+    bank_account_id: str = Field(min_length=1)
+    reference: str = Field(min_length=3, max_length=150)
+
+
+async def reset_check(user, before, event, action):
+    update = {"checked_status": "unchecked", "updated_by": user["id"], "updated_at": event["created_at"],
+        "correction_reason": event["reason"], "revision": before.get("revision", 1) + 1}
+    await db.bills.update_one({"company_id": user["company_id"], "id": before["id"]},
+        {"$set": update, "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}})
+    await create_audit_log(user["company_id"], "bill", before["id"], action, user["id"], user["name"],
+        before_data=before, after_data={**update, "source_event_id": event["id"], "effective_date": event.get("effective_date", event.get("remittance_date")), "amount": event["amount"]})
+
+
+async def record_release(user, bill_id, request, reversal_id=None):
+    bill = await get_invoice(user, bill_id)
+    if bill.get("settlement_contract_version") != 2:
+        raise HTTPException(409, "Review and save the legacy invoice with its retention/withholding before releasing it")
+    validate_period(bill["bill_date"], request.effective_date)
+    position = (await positions(user["company_id"], [bill]))[bill_id]
+    amount = request.amount
+    if reversal_id:
+        source = await db.bill_retention_events.find_one({"company_id": user["company_id"], "bill_id": bill_id, "id": reversal_id, "amount": {"$gt": 0}}, {"_id": 0})
+        if not source:
+            raise HTTPException(404, "Original retention release not found")
+        if await db.bill_retention_events.find_one({"company_id": user["company_id"], "reverses_event_id": reversal_id}, {"_id": 0, "id": 1}):
+            raise HTTPException(409, "Release already reversed")
+        if amount != source["amount"]:
+            raise HTTPException(409, "Reverse the original release amount; partial corrections need a new release afterwards")
+        validate_period(source["effective_date"], request.effective_date)
+        amount = -amount
+    else:
+        if bill.get("checked_status") != "checked":
+            raise HTTPException(409, "Check the invoice before authorising retention release")
+        if amount > position["retention_held"]:
+            raise HTTPException(409, "Release exceeds the retained balance")
+    await retention_timeline(user, bill, request.effective_date, amount)
+    await allocation_timeline(user, [bill_id], [{"bill_id": bill_id, "date": request.effective_date, "delta": amount}])
+    row = {**request.model_dump(), "id": str(uuid.uuid4()), "company_id": user["company_id"],
+        "bill_id": bill_id, "bill_no": bill["bill_no"], "site_id": bill["site_id"], "party_id": bill["party_id"],
+        "amount": amount, "event_type": "release_reversal" if reversal_id else "release",
+        "reverses_event_id": reversal_id, "checked_status": "unchecked", "created_by": user["id"],
+        "created_at": datetime.now(timezone.utc).isoformat()}
+    await db.bill_retention_events.insert_one(dict(row))
+    await reset_check(user, bill, row, row["event_type"])
+    return {"message": "Retention updated; invoice requires rechecking", "event": row}
+
+
+async def record_remittance(user, bill_id, request):
+    bill = await get_invoice(user, bill_id)
+    validate_period(bill["bill_date"], request.effective_date)
+    bank_id = await payment_bank(user, False, request.bank_account_id)
+    position = (await positions(user["company_id"], [bill]))[bill_id]
+    if request.amount > position["withholding_due"]:
+        raise HTTPException(409, "Remittance exceeds this invoice's withheld amount")
+    if bill.get("checked_status") != "checked":
+        raise HTTPException(409, "Check the invoice before remitting its withholding")
+    if await db.bill_withholding_remittances.find_one({"company_id": user["company_id"],
+        "bank_account_id": bank_id, "reference": request.reference.strip()}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This bank remittance reference already exists")
+    row = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_id": bill_id,
+        "bill_no": bill["bill_no"], "site_id": bill["site_id"], "party_id": bill["party_id"],
+        "remittance_date": request.effective_date, "amount": request.amount, "bank_account_id": bank_id,
+        "reference": request.reference.strip(), "reason": request.reason, "checked_status": "unchecked",
+        "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
+    await db.bill_withholding_remittances.insert_one(dict(row))
+    await reset_check(user, bill, row, "withholding_remittance")
+    return {"message": "Withholding remitted once; invoice requires rechecking", "remittance": row}

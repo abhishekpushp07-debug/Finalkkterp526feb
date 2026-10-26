@@ -62,6 +62,7 @@ async def outstanding_payables(
         {"$group": {
             "_id": "$party_id",
             "total_billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
+            "withheld": {"$sum": {"$ifNull": ["$withholding_amount", 0]}},
             "sites": {"$addToSet": "$site_id"},
             "oldest_date": {"$min": "$bill_date"},
         }}
@@ -91,7 +92,7 @@ async def outstanding_payables(
         b_data = billed.get(pid, {})
         b = b_data.get("total_billed", 0)
         p = paid.get(pid, 0)
-        pending = b - p
+        pending = round(b - b_data.get("withheld", 0) - p, 2)
         if pending <= 0: continue
         party_info = pm.get(pid, {})
         ptype = party_info.get("party_type", "unknown")
@@ -111,6 +112,7 @@ async def outstanding_payables(
             "sites": ", ".join(sm.get(s, s[:8]) for s in b_data.get("sites", [])),
             "total_billed": b,
             "total_paid": p,
+            "withheld": b_data.get("withheld", 0),
             "pending": pending,
             "oldest_pending_days": age_days,
         })

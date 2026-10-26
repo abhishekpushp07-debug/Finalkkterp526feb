@@ -90,6 +90,7 @@ class BillRequest(NonNegativeAmounts):
     grand_total: float = 0.0
     due_date: Optional[str] = None
     retention_amount: float = 0.0
+    withholding_amount: float = 0.0
     remarks: Optional[str] = None
     is_audit: Optional[bool] = None  # B2: audit/non-audit. Default: True if GST entered
 
@@ -524,8 +525,8 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         is_audit = (request.gst_percent > 0 or request.gst_amount > 0)
     bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": grand_total, "due_date": due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "is_audit": is_audit, "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
-    if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1"):
-        bill["retention_amount"] = max(0.0, request.retention_amount)
+    from bill_settlement_core import invoice_fields
+    bill.update(invoice_fields(request))
     bill["document_type"] = "purchase_adjustment" if adjustment_parent else "external_purchase"
     bill["physical_receipt_date"] = request.bill_date
     bill["adjustment_of_bill_id"] = request.adjustment_of_bill_id
@@ -566,6 +567,9 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     before = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Bill not found")
+    for field in ("retention_amount", "withholding_amount"):
+        if field not in request.model_fields_set:
+            setattr(request, field, before.get(field, 0))
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
@@ -589,8 +593,8 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
         due_date = request.bill_date
     update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total if request.grand_total is not None else request.total_amount, "due_date": due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
-    if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1"):
-        update_data["retention_amount"] = max(0.0, request.retention_amount)
+    from bill_settlement_core import invoice_fields
+    update_data.update(invoice_fields(request))
     # Net correction only: do not undo already-consumed stock or reverse at average cost.
     update_data["correction_reason"] = reason
     if not before.get("source_challan_id"):
@@ -702,6 +706,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
         raise HTTPException(409, "Linked loan/salary payments cannot also settle supplier invoices")
     payment["allocations"] = await resolve_allocations(user, payment, request.allocations, request.bill_references)
     payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
+    if request.party_type in ("supplier", "labour", "labour_contractor", "subcontractor"):
+        payment["cost_basis"] = "liability_settlement"
     await db.payments.insert_one(payment)
 
     await create_audit_log(user["company_id"], "payment", payment["id"], "create", user["id"], user["name"], after_data=payment)
@@ -1113,6 +1119,10 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     if party.get("party_type") == "staff":
         from staff_financials import staff_party_ledger
         return await staff_party_ledger(user, party, from_date, to_date, site_ids)
+
+    if party.get("party_type") in ("supplier", "labour", "labour_contractor", "subcontractor"):
+        from trade_ledger import trade_ledger
+        return await trade_ledger(user, party, from_date, to_date, site_ids)
 
     validate_period(from_date, to_date)
     scope = site_scope(user, site_ids or None)

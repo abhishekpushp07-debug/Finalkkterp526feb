@@ -236,6 +236,7 @@ async def canonical_payments(
     date_to: Optional[str] = None,
     site_ids: Optional[List[str]] = None,
     party_type_filter: Optional[str] = None,  # 'supplier' | 'non_supplier' | None=all
+    cost_only: bool = False,
 ) -> Tuple[float, dict]:
     """Payment totals by party type.
     EXCLUDES source_module='salary' and source_module='loan' to prevent double counting.
@@ -251,6 +252,8 @@ async def canonical_payments(
         q["party_type"] = {"$ne": "supplier"}
     # Exclude dual-write payments (already counted in overhead/interest)
     q["source_module"] = {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund"]}
+    if cost_only:
+        q["cost_basis"] = {"$ne": "liability_settlement"}
 
     # Use aggregate to avoid to_list(10000) truncation on large collections
     agg_pipeline = [
@@ -336,10 +339,11 @@ async def canonical_salary(
     company_id: str,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
     """V2 accrued gross payroll cost; explicitly preserved legacy cash basis."""
     from staff_financials import salary_cost_total
-    total, definition = await salary_cost_total(company_id, date_from, date_to)
+    total, definition = await salary_cost_total(company_id, date_from, date_to, site_ids)
     return total, {"function": "canonical_salary", **definition}
 
 
@@ -542,7 +546,7 @@ async def canonical_overhead(
 ) -> Tuple[float, dict]:
     """Total overhead = dk + salary + roznamcha + p2_commission + bg_charges + govt_expense."""
     dk,    dk_d  = await canonical_daily_kharch(company_id, date_from, date_to, site_ids)
-    sal,   sal_d = await canonical_salary(company_id, date_from, date_to)
+    sal,   sal_d = await canonical_salary(company_id, date_from, date_to, site_ids)
     roz,   roz_d = await canonical_roznamcha(company_id, date_from, date_to, site_ids)
     p2,    p2_d  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
     bg,    bg_d  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
@@ -574,7 +578,7 @@ async def canonical_gross_profit(
     _, rev_d = await canonical_net_receipts(company_id, date_from, date_to, site_ids)
     eff_rev  = rev_d["effective_revenue"]
     bills,   _ = await canonical_bills(company_id, date_from, date_to, site_ids)
-    nsup,    _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier")
+    nsup,    _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier", cost_only=True)
     overhead,_ = await canonical_overhead(company_id, date_from, date_to, site_ids)
     gp = round(eff_rev - bills - nsup - overhead, 2)
     return gp, {
@@ -601,7 +605,7 @@ async def canonical_net_profit(
     oi,      _ = await canonical_other_income(company_id, date_from, date_to, site_ids)
     total_rev  = round(eff_rev + oi, 2)
     bills,     _ = await canonical_bills(company_id, date_from, date_to, site_ids)
-    nsup,      _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier")
+    nsup,      _ = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier", cost_only=True)
     overhead,  _ = await canonical_overhead(company_id, date_from, date_to, site_ids)
     interest,  _ = await canonical_interest(company_id, date_from, date_to)
     np = round(total_rev - bills - nsup - overhead - interest, 2)
@@ -646,7 +650,7 @@ async def canonical_party_outstanding(
         (date_to   and bq["bill_date"].__setitem__("$lte", date_to))   or None
     bills_agg = await db.bills.aggregate([
         {"$match": bq},
-        {"$group": {"_id": "$party_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}},
+        {"$group": {"_id": "$party_id", "total": {"$sum": {"$subtract": [{"$ifNull": ["$grand_total", "$total_amount"]}, {"$ifNull": ["$withholding_amount", 0]}]}}}},
     ]).to_list(None)
     bills_by_party: dict = {r["_id"]: r["total"] for r in bills_agg}
 
@@ -709,17 +713,18 @@ async def canonical_snapshot(
     xfer,    d4   = await canonical_transfer_bills(company_id, date_from, date_to, site_ids)
     all_pmts, d5  = await canonical_payments(company_id, date_from, date_to, site_ids)
     nsup,    d6   = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier")
+    nsup_cost, _  = await canonical_payments(company_id, date_from, date_to, site_ids, "non_supplier", cost_only=True)
     sup_pmt, d7   = await canonical_payments(company_id, date_from, date_to, site_ids, "supplier")
     dk,      d8   = await canonical_daily_kharch(company_id, date_from, date_to, site_ids)
-    sal,     d9   = await canonical_salary(company_id, date_from, date_to)
+    sal,     d9   = await canonical_salary(company_id, date_from, date_to, site_ids)
     interest,d10  = await canonical_interest(company_id, date_from, date_to)
     bg,      d11  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
     roz,     d12  = await canonical_roznamcha(company_id, date_from, date_to, site_ids)
     p2,      d13  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
     ge,      d14  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
     overhead      = round(dk + sal + roz + p2 + bg + ge, 2)
-    gross_profit  = round(eff_rev - bills - nsup - overhead, 2)
-    net_profit    = round(total_rev - bills - nsup - overhead - interest, 2)
+    gross_profit  = round(eff_rev - bills - nsup_cost - overhead, 2)
+    net_profit    = round(total_rev - bills - nsup_cost - overhead - interest, 2)
     outstanding,d15 = await canonical_party_outstanding(company_id, date_from, date_to, site_ids)
 
     return {
@@ -740,6 +745,7 @@ async def canonical_snapshot(
             "payments_total":   all_pmts,
             "payments_supplier":sup_pmt,
             "payments_nonsup":  nsup,
+            "non_supplier_cash_cost": nsup_cost,
             "daily_kharch":     dk,
             "salary":           sal,
             "interest":         interest,

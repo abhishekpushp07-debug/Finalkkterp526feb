@@ -8,8 +8,11 @@ from supplier_settlement import PaymentAllocation, allocated_by_bill, external_b
 from transaction_queries import site_scope
 from ledger_periods import validate_period
 from transaction_queries import assert_site_access
+from bill_settlement_core import positions, liability_expression
+from routers.bill_settlements import router as bill_settlements_router
 
 router = APIRouter(prefix="/api/supplier-settlements", tags=["Supplier settlement"])
+router.include_router(bill_settlements_router)
 
 
 class AllocationChange(BaseModel):
@@ -56,6 +59,8 @@ async def supplier_position(party_id: str, site_id: str | None = None, as_of: st
         pay_query["payment_date"] = {"$lte": as_of}
     total_bills = await db.bills.aggregate([{"$match": bill_query}, {"$group": {"_id": None,
         "amount": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
+        "withheld": {"$sum": {"$ifNull": ["$withholding_amount", 0]}},
+        "retained": {"$sum": {"$ifNull": ["$retention_amount", 0]}},
         "unchecked": {"$sum": {"$cond": [{"$eq": ["$checked_status", "checked"]}, 0, 1]}}}}]).to_list(1)
     total_paid = await db.payments.aggregate([{"$match": pay_query}, {"$group": {"_id": None,
         "amount": {"$sum": "$amount"}, "unchecked": {"$sum": {"$cond": [{"$eq": ["$checked_status", "checked"]}, 0, 1]}},
@@ -69,21 +74,21 @@ async def supplier_position(party_id: str, site_id: str | None = None, as_of: st
         validate_period(None, after_date)
         query["$or"] = [{"bill_date": {"$gt": after_date}}, {"bill_date": after_date, "id": {"$gt": after_id}}]
     bills = await db.bills.find(query, {"_id": 0, "id": 1, "bill_no": 1, "bill_date": 1, "site_id": 1,
-        "grand_total": 1, "total_amount": 1, "source_challan_id": 1, "checked_status": 1}).sort([
+        "grand_total": 1, "total_amount": 1, "source_challan_id": 1, "checked_status": 1,
+        "retention_amount": 1, "withholding_amount": 1, "settlement_contract_version": 1}).sort([
             ("bill_date", 1), ("id", 1)]).limit(limit + 1).to_list(limit + 1)
     has_more, bills = len(bills) > limit, bills[:limit]
-    allocation_totals = await allocated_by_bill(user["company_id"], [b["id"] for b in bills], as_of=as_of) if bills else {}
+    balances = await positions(user["company_id"], bills, as_of)
     for bill in bills:
-        bill["invoice_amount"] = money(bill.get("grand_total", bill.get("total_amount")))
-        bill["allocated_amount"] = allocation_totals.get(bill["id"], 0)
-        bill["outstanding_amount"] = money(bill["invoice_amount"] - bill["allocated_amount"])
+        bill.update(balances[bill["id"]])
     opening = money(party.get("opening_balance")) * (-1 if party.get("opening_balance_type") == "dr" else 1)
     invoiced, paid = money(total_bills[0]["amount"] if total_bills else 0), money(total_paid[0]["amount"] if total_paid else 0)
     allocated = money(total_paid[0]["allocated"] if total_paid else 0)
+    withheld = money(total_bills[0].get("withheld", 0) if total_bills else 0)
     return {"party": party, "bills": bills, "has_more": has_more,
             "next_cursor": {"after_date": bills[-1]["bill_date"], "after_id": bills[-1]["id"]} if has_more else None,
             "summary": {"opening": opening, "invoiced": invoiced, "paid": paid,
                         "allocated": allocated, "unallocated": money(paid - allocated),
-                        "net_due": money(opening + invoiced - paid),
+                        "withheld": withheld, "net_due": money(opening + invoiced - withheld - paid),
                         "unchecked_documents": sum(r.get("unchecked", 0) for r in total_bills + total_paid)},
             "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Internal transfers excluded."}

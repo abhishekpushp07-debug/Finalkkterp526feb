@@ -12,6 +12,7 @@ import AttachmentManager from '../components/AttachmentManager';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { BillLineItems } from '../components/BillLineItems';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
+import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -128,7 +129,10 @@ const BillDetailPage = () => {
         <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700 break-all" data-testid="bill-remarks">{bill.remarks}</p></div>
       )}
       <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
-      {bill.party_type === 'supplier' && <SupplierSettlementPanel partyId={bill.party_id} siteId={bill.site_id} />}
+      {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(bill.party_type) && <>
+        <BillLiabilityPanel bill={bill} onUpdated={loadBill} />
+        <SupplierSettlementPanel partyId={bill.party_id} siteId={bill.site_id} />
+      </>}
 
       <div className="glass-card p-4 text-sm text-slate-500"><p>Created: {formatDate(bill.created_at)}</p></div>
       </div>

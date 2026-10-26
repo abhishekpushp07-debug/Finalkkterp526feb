@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="8" time="32.991" timestamp="2026-10-26T10:07:27.231676+00:00" hostname="agent-env-82c664ca-ea78-4890-816a-21621c63b72f"><testcase classname="tests.test_iteration120_retained_settlement" name="test_01_manifest_initialized" time="0.157" /><testcase classname="tests.test_iteration120_retained_settlement" name="test_02_unchecked_release_is_blocked" time="0.157"><failure message="assert 'Check the invoice' in '{&quot;detail&quot;:&quot;Release exceeds the retained balance&quot;}'&#10; +  where '{&quot;detail&quot;:&quot;Release exceeds the retained balance&quot;}' = &lt;Response [409]&gt;.text">ctx = {'company_code': 'XX0000', 'frozen_expected_before_writes': {'bank_opening': 10000.0, 'expected_after_feb': {'bank': 9..._id': 'fc49c374-5790-402e-b3d7-622e59ce5afe', ...}, 'owner': &lt;requests.sessions.Session object at 0xfb5236cd8fd0&gt;, ...}
+
+    def test_02_unchecked_release_is_blocked(ctx):
+        # Module: release contract requires checked bill
+        owner = ctx["owner"]
+        bill_id = ctx["ids"]["bill_id"]
+    
+        # Cleanup accidental probe releases from earlier test attempts (if any), then validate unchecked guard.
+        snapshot = _req(owner, "GET", f"/api/supplier-settlements/bills/{bill_id}/position", 200).json()
+        events = snapshot.get("retention_events", [])
+        reversed_ids = {e.get("reverses_event_id") for e in events if e.get("reverses_event_id")}
+        for ev in events:
+            if ev.get("event_type") == "release" and ev.get("reason") == "unverified attempt" and ev.get("id") not in reversed_ids:
+                _req(owner, "POST", f"/api/supplier-settlements/bills/{bill_id}/retention/{ev['id']}/reverse", (200, 201), json={
+                    "effective_date": "2028-03-06",
+                    "amount": ev["amount"],
+                    "reason": "cleanup accidental unchecked probe",
+                })
+    
+        # Bill is now unchecked after any correction/reversal above; release must be blocked.
+        res = _req(owner, "POST", f"/api/supplier-settlements/bills/{bill_id}/retention", 409, json={
+            "effective_date": "2028-03-05",
+            "amount": 40,
+            "reason": "unverified attempt",
+        })
+&gt;       assert "Check the invoice" in res.text
+E       assert 'Check the invoice' in '{"detail":"Release exceeds the retained balance"}'
+E        +  where '{"detail":"Release exceeds the retained balance"}' = &lt;Response [409]&gt;.text
+
+backend/tests/test_iteration120_retained_settlement.py:264: AssertionError</failure></testcase><testcase classname="tests.test_iteration120_retained_settlement" name="test_03_check_bill_and_validate_feb_state" time="31.448" /><testcase classname="tests.test_iteration120_retained_settlement" name="test_04_negative_validation_contracts" time="0.292" /><testcase classname="tests.test_iteration120_retained_settlement" name="test_05_party_position_and_outstanding_consistency" time="0.070"><failure message="assert 0.0 == 100.0&#10; +  where 0.0 = round(0.0, 2)&#10; +    where 0.0 = float(0.0)">ctx = {'company_code': 'XX0000', 'frozen_expected_before_writes': {'bank_opening': 10000.0, 'expected_after_feb': {'bank': 9..._id': 'fc49c374-5790-402e-b3d7-622e59ce5afe', ...}, 'owner': &lt;requests.sessions.Session object at 0xfb5236cd8fd0&gt;, ...}
+
+    def test_05_party_position_and_outstanding_consistency(ctx):
+        # Module: party position/ledger/outstanding cross-surface consistency pre-UI
+        owner = ctx["owner"]
+        party_id = ctx["ids"]["party_id"]
+    
+        party_pos = _req(owner, "GET", f"/api/supplier-settlements/{party_id}", 200, params={"limit": 25}).json()
+&gt;       assert round(float(party_pos["summary"]["net_due"]), 2) == 100.0
+E       assert 0.0 == 100.0
+E        +  where 0.0 = round(0.0, 2)
+E        +    where 0.0 = float(0.0)
+
+backend/tests/test_iteration120_retained_settlement.py:379: AssertionError</failure></testcase><testcase classname="tests.test_iteration120_retained_settlement" name="test_06_required_indexes_present" time="0.006" /><testcase classname="tests.test_iteration120_retained_settlement" name="test_90_post_ui_final_closure_if_events_exist" time="0.294" /><testcase classname="tests.test_iteration120_retained_settlement" name="test_91_capture_source_ids_and_state" time="0.266" /></testsuite></testsuites>

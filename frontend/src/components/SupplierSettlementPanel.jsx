@@ -22,7 +22,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
     if (!allowed || !partyId) return;
     setBusy(true); setError('');
     try {
-      const res = await api.get(`/api/supplier-settlements/${partyId}`, { params: { site_id: siteId, limit: 25, ...cursor } });
+      const res = await api.get(`${process.env.REACT_APP_BACKEND_URL}/api/supplier-settlements/${partyId}`, { params: { site_id: siteId, limit: 25, ...cursor } });
       setData(res.data);
       setRows(previous => cursor ? [...previous, ...res.data.bills] : res.data.bills);
     } catch (err) { setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Supplier position could not be loaded.'); }
@@ -35,7 +35,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
     setBusy(true); setError('');
     try {
       const allocations = Object.entries(values).filter(([, value]) => Number(value) > 0).map(([bill_id, amount]) => ({ bill_id, amount: Number(amount) }));
-      await api.put(`/api/supplier-settlements/payments/${payment.id}/allocations`, { allocations, reason });
+      await api.put(`${process.env.REACT_APP_BACKEND_URL}/api/supplier-settlements/payments/${payment.id}/allocations`, { allocations, reason });
       toast.success('Allocation saved; payment needs rechecking');
       setReason(''); await load(); onUpdated?.();
     } catch (err) { setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Allocation was not saved.'); }
@@ -44,7 +44,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
   if (!allowed || !partyId) return null;
   const allocated = Object.values(values).reduce((sum, value) => sum + Number(value || 0), 0);
   return <section className="min-w-0 border-y border-slate-200 bg-white/80 p-4 sm:p-6" data-testid="supplier-settlement-panel">
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Supplier settlement</h2>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Party settlement</h2>
       <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => load()} data-testid="settlement-refresh"><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button></div>
     {error && <p role="alert" data-testid="settlement-error" className="mb-4 text-sm text-red-700">{error}</p>}
     {data && <dl className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -55,7 +55,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
         {rows.map(bill => <div key={bill.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_110px] gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_120px_120px]" data-testid={`settlement-bill-${bill.id}`}>
           <div className="min-w-0"><Link to={`/bills/${bill.id}`} className="break-words text-sm font-semibold text-teal-700 underline" data-testid={`settlement-bill-link-${bill.id}`}>{bill.bill_no}</Link><p className="text-xs text-slate-500">{formatDate(bill.bill_date)} · {bill.checked_status}</p><p className="text-xs text-slate-500 sm:hidden">Outstanding {formatCurrency(bill.outstanding_amount)}</p></div>
           <p className="hidden text-right text-sm sm:block" data-testid={`settlement-outstanding-${bill.id}`}>{formatCurrency(bill.outstanding_amount)}</p>
-          {editable ? <Input aria-label={`Allocation for ${bill.bill_no}`} data-testid={`settlement-allocate-${bill.id}`} type="number" min="0" step="0.01" max={bill.outstanding_amount + Number(payment.allocations?.find(a => a.bill_id === bill.id)?.amount || 0)} disabled={busy} value={values[bill.id] ?? 0} onChange={e => setValues(previous => ({ ...previous, [bill.id]: e.target.value }))} /> : <p className="text-right text-xs text-slate-500" data-testid={`settlement-allocated-${bill.id}`}>Paid {formatCurrency(bill.allocated_amount)}</p>}
+          {editable ? <Input aria-label={`Allocation for ${bill.bill_no}`} data-testid={`settlement-allocate-${bill.id}`} type="number" min="0" step="0.01" max={(bill.payable_now ?? bill.outstanding_amount) + Number(payment.allocations?.find(a => a.bill_id === bill.id)?.amount || 0)} disabled={busy} value={values[bill.id] ?? 0} onChange={e => setValues(previous => ({ ...previous, [bill.id]: e.target.value }))} /> : <p className="text-right text-xs text-slate-500" data-testid={`settlement-allocated-${bill.id}`}>Paid {formatCurrency(bill.allocated_amount)} · held {formatCurrency(bill.retention_held || 0)}</p>}
         </div>)}
       </div>
       {!busy && rows.length === 0 && <p data-testid="settlement-empty" className="text-sm text-slate-500">No external invoices in this scope.</p>}

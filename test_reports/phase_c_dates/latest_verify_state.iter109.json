@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-10-26T09:17:12.066019+00:00",
+  "captured_at": "2026-10-26T10:20:57.856506+00:00",
   "apply_mode": false,
   "a04_bill": {
     "id": "6a4b2b61-eece-4812-81da-bdf3735d2564",
@@ -122,7 +122,7 @@
     "source_challan_no": "CH00003/2026-27"
   },
   "metrics": {
-    "captured_at": "2026-10-26T09:17:11.164529+00:00",
+    "captured_at": "2026-10-26T10:20:56.949936+00:00",
     "bills": {
       "jan_ids": [
         "0a331a36-6b3c-4d1c-8bdc-756896def248",
@@ -154,42 +154,53 @@
         },
         "entries": [
           {
-            "date": "2026-01-02",
-            "type": "payment",
-            "ref_no": "PAY00001/2026-27",
-            "description": "Payment (Bank) - Riverside School A",
-            "remarks": "CSA-A01",
-            "debit": 0,
-            "credit": 10000.0,
             "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "remarks": "CSA-A01",
+            "checked_status": "unchecked",
+            "entity_id": "14ea6e1a-278d-424c-8e09-2215a84a24fd",
+            "entity_type": "payment",
+            "date": "2026-01-02",
+            "ref_no": "PAY00001/2026-27",
+            "type": "payment",
+            "description": "Bank payment / contra",
+            "debit": 0.0,
+            "credit": 10000.0,
             "site_name": "Riverside School A",
             "balance": -10000.0
           },
           {
+            "entity_id": "6a4b2b61-eece-4812-81da-bdf3735d2564",
+            "entity_type": "bill",
             "date": "2026-01-04",
-            "type": "bill",
             "ref_no": "BILL00001/2026-27",
-            "description": "Supplier Bill - Riverside School A",
-            "remarks": "Converted from Challan CH00001/2026-27",
-            "debit": 48380.0,
-            "credit": 0,
             "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "remarks": "Converted from Challan CH00001/2026-27",
+            "checked_status": "checked",
+            "type": "bill",
+            "description": "Invoice liability",
+            "debit": 48380.0,
+            "credit": 0.0,
             "site_name": "Riverside School A",
             "balance": 38380.0
           },
           {
-            "date": "2026-01-07",
-            "type": "payment",
-            "ref_no": "PAY00002/2026-27",
-            "description": "Payment (Bank) - Riverside School A",
-            "remarks": "CSA-A08",
-            "debit": 0,
-            "credit": 20000.0,
             "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "remarks": "CSA-A08",
+            "checked_status": "unchecked",
+            "entity_id": "8984b23d-35d0-4369-a74e-7a82faa275f4",
+            "entity_type": "payment",
+            "date": "2026-01-07",
+            "ref_no": "PAY00002/2026-27",
+            "type": "payment",
+            "description": "Bank payment / contra",
+            "debit": 0.0,
+            "credit": 20000.0,
             "site_name": "Riverside School A",
             "balance": 18380.0
           }
         ],
+        "entries_complete": true,
+        "total_entries": 3,
         "summary": {
           "opening_balance": 0.0,
           "total_debit": 48380.0,
@@ -203,7 +214,8 @@
           "from_date": "2026-01-01",
           "to_date": "2026-01-31",
           "site_ids": []
-        }
+        },
+        "basis": "Gross invoices minus withholding and actual cash; retention remains a party liability until paid"
       },
       "suresh_feb": {
         "party": {
@@ -214,10 +226,12 @@
           "opening_balance_type": "cr"
         },
         "entries": [],
+        "entries_complete": true,
+        "total_entries": 0,
         "summary": {
           "opening_balance": 18380.0,
-          "total_debit": 0,
-          "total_credit": 0,
+          "total_debit": 0.0,
+          "total_credit": 0.0,
           "closing_balance": 18380.0,
           "due_amount": 18380.0,
           "advance_amount": 0,
@@ -227,7 +241,8 @@
           "from_date": "2026-02-01",
           "to_date": "2026-02-28",
           "site_ids": []
-        }
+        },
+        "basis": "Gross invoices minus withholding and actual cash; retention remains a party liability until paid"
       },
       "farida_jan": {
         "party": {
@@ -239,42 +254,53 @@
         },
         "entries": [
           {
+            "entity_id": "6c919d93-6510-4f7e-82d4-aade78c6b077",
+            "entity_type": "bill",
             "date": "2026-01-08",
-            "type": "bill",
             "ref_no": "BILL00003/2026-27",
-            "description": "Supplier Bill - Riverside School A",
-            "remarks": "Converted from Challan CH00003/2026-27",
-            "debit": 70000.0,
-            "credit": 0,
             "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "remarks": "Converted from Challan CH00003/2026-27",
+            "checked_status": "checked",
+            "type": "bill",
+            "description": "Invoice liability",
+            "debit": 70000.0,
+            "credit": 0.0,
             "site_name": "Riverside School A",
             "balance": 70000.0
           },
           {
+            "entity_id": "f047fc6d-191f-479c-be8e-157803f89f5f",
+            "entity_type": "bill",
             "date": "2026-01-10",
-            "type": "bill",
             "ref_no": "BILL00004/2026-27",
-            "description": "Supplier Bill - Riverside School A",
-            "remarks": "CSA-A12",
-            "debit": 36000.0,
-            "credit": 0,
             "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "remarks": "CSA-A12",
+            "checked_status": "unchecked",
+            "type": "bill",
+            "description": "Invoice liability",
+            "debit": 36000.0,
+            "credit": 0.0,
             "site_name": "Riverside School A",
             "balance": 106000.0
           },
           {
-            "date": "2026-01-12",
-            "type": "payment",
-            "ref_no": "PAY00003/2026-27",
-            "description": "Payment (Bank) - Riverside School A",
-            "remarks": "CSA-A13",
-            "debit": 0,
-            "credit": 30000.0,
             "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "remarks": "CSA-A13",
+            "checked_status": "unchecked",
+            "entity_id": "a5e84fc5-6e41-49d6-86f6-8ae11ef49a7f",
+            "entity_type": "payment",
+            "date": "2026-01-12",
+            "ref_no": "PAY00003/2026-27",
+            "type": "payment",
+            "description": "Bank payment / contra",
+            "debit": 0.0,
+            "credit": 30000.0,
             "site_name": "Riverside School A",
             "balance": 76000.0
           }
         ],
+        "entries_complete": true,
+        "total_entries": 3,
         "summary": {
           "opening_balance": 0.0,
           "total_debit": 106000.0,
@@ -288,7 +314,8 @@
           "from_date": "2026-01-01",
           "to_date": "2026-01-31",
           "site_ids": []
-        }
+        },
+        "basis": "Gross invoices minus withholding and actual cash; retention remains a party liability until paid"
       },
       "farida_feb": {
         "party": {
@@ -299,10 +326,12 @@
           "opening_balance_type": "cr"
         },
         "entries": [],
+        "entries_complete": true,
+        "total_entries": 0,
         "summary": {
           "opening_balance": 76000.0,
-          "total_debit": 0,
-          "total_credit": 0,
+          "total_debit": 0.0,
+          "total_credit": 0.0,
           "closing_balance": 76000.0,
           "due_amount": 76000.0,
           "advance_amount": 0,
@@ -312,7 +341,8 @@
           "from_date": "2026-02-01",
           "to_date": "2026-02-28",
           "site_ids": []
-        }
+        },
+        "basis": "Gross invoices minus withholding and actual cash; retention remains a party liability until paid"
       }
     },
     "bank": {

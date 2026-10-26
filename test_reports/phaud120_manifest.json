@@ -1,0 +1,66 @@
+{
+  "story": "PHAUD120-retained-contractor",
+  "company_code": "XX0000",
+  "write_setup_initialized": true,
+  "frozen_expected_before_writes": {
+    "bank_opening": 10000.0,
+    "jan_advance": 200.0,
+    "jan_bill": {
+      "gross": 1000.0,
+      "retention": 100.0,
+      "withholding": 20.0
+    },
+    "feb_payments": [
+      300.0,
+      380.0
+    ],
+    "expected_after_feb": {
+      "bank": 9120.0,
+      "party_due": 100.0,
+      "current_payable": 0.0,
+      "retained": 100.0,
+      "tax_due": 20.0,
+      "cost": 1000.0,
+      "stock": 0.0
+    },
+    "planned_ui_steps": [
+      "desktop release 40 + pay 40 (Mar)",
+      "mobile release 60 + pay 60 (Apr)",
+      "remit withholding 20"
+    ]
+  },
+  "ids": {
+    "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "party_id": "fc49c374-5790-402e-b3d7-622e59ce5afe",
+    "bank_id": "3d4be097-aba5-47dd-995c-6d87db3eddbc",
+    "bill_id": "e47b46be-ebb8-4d10-9e3e-4723b0473d76",
+    "advance_payment_id": "fbdf2840-77a8-469d-ae86-848e18ffc5f2",
+    "pay300_id": "1ba28651-4452-4c32-bf7e-e9ee286a257f",
+    "pay380_id": "4c48fe77-871e-4343-af92-02bb3104efd6"
+  },
+  "source_ids": {
+    "release40_event_id": "cb40f6f4-b82d-4cf9-a569-e2430ffb4394",
+    "release60_event_id": "fea8dbb4-81b4-436a-bb89-cdde48cad05a",
+    "pay40_id": "7ebcf6c7-c3e8-41c9-9266-fdeb28e75154",
+    "pay60_id": "f749dae7-c751-4fd5-aaba-78d514063b9b",
+    "remittance20_id": "b221a639-bbd0-4d59-a4bd-4c91d5c2554e"
+  },
+  "state_after_ui_closure": {
+    "bill_position": {
+      "invoice_amount": 1000.0,
+      "withholding_amount": 20.0,
+      "party_liability_amount": 980.0,
+      "retention_amount": 100.0,
+      "retention_released": 100.0,
+      "retention_held": 0.0,
+      "allocated_amount": 980.0,
+      "outstanding_amount": 0.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 20.0,
+      "withholding_due": 0.0,
+      "closed": true
+    },
+    "party_net_due": 0.0,
+    "bank_closing_2028_04_30": 9000.0
+  }
+}

@@ -37,7 +37,7 @@ async def period_opening(db, party, company_id, scope, from_date):
 
     amounts = [
         total("bills", "party_id", "bill_date",
-              {"$ifNull": ["$grand_total", "$total_amount"]}),
+              {"$subtract": [{"$ifNull": ["$grand_total", "$total_amount"]}, {"$ifNull": ["$withholding_amount", 0]}]}),
         total("payments", "party_id", "payment_date", "$amount"),
     ]
     # Mirror the existing in-period source rules; don't fetch historical rows

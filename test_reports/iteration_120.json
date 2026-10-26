@@ -1,0 +1,48 @@
+{
+  "summary": "Completed iteration120 retained contractor journey verification on preview with persisted manifest /app/test_reports/phaud120_manifest.json. Executed API setup (Jan advance, Jan retained+withheld labour bill, Feb payments), ran required desktop/mobile UI settlement steps (release40+pay40, release60+pay60, remit20) with real checking API re-verification after each reset, and validated final closure + as-of behavior. Full requested readonly regression bundle also executed: 58 passed, 9 skipped.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/payments",
+        "issue": "When bill_references includes a retained bill whose payable_now=0, API incorrectly accepts payment (200) by silently dropping bill_references/allocations instead of rejecting with 409. This violates payable-capacity guard and can create unintended unallocated payment rows.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration120_retained_settlement.py",
+    "/app/test_reports/phaud120_manifest.json",
+    "/app/test_reports/pytest/iteration120_retained_setup.xml",
+    "/app/test_reports/pytest/iteration120_retained_readonly.xml",
+    "/app/test_reports/pytest/iteration120_retained_post_ui.xml",
+    "/app/test_reports/pytest/iteration120_regression_bundle.xml"
+  ],
+  "action_items": [
+    "Fix /api/payments retained-bill allocation contract: if requested bill_references cannot allocate due to payable_now/date capacity, reject with 409 instead of silently creating unallocated payment.",
+    "After backend fix, rerun /app/backend/tests/test_iteration120_retained_settlement.py::test_04_negative_validation_contracts and full iteration120 retained flow regression."
+  ],
+  "critical_code_review_comments": [
+    "Retained settlement arithmetic and as-of slicing are functioning correctly for this story: Feb as-of remains due100/held100/tax20 even after March/April release/remittance events.",
+    "Bill check-reset-and-recheck flow is enforced in real APIs (release/remit reset checked_status; recheck required before next guarded action).",
+    "The payment creation path currently permits a misleading success path for non-allocatable linked bills by auto-emptying bill_references; this is a correctness bug in settlement integrity."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration120_retained_settlement.py",
+    "/app/test_reports/iteration_120.json"
+  ],
+  "success_rate": {
+    "backend": "Iteration120 targeted: setup/read checks mostly pass with 1 intentional contract failure exposing bug; post-UI closure checks pass. Requested readonly bundle: 58 passed, 9 skipped, 0 failed.",
+    "frontend": "100% for required iteration120 retained UI steps (desktop release40+pay40, mobile release60+pay60, remittance20, fully-settled label)."
+  },
+  "seed_data_creation": "Created/used isolated XX0000 story fixture PHAUD120 (party: PHAUD120 Contractor, bank: PHAUD120 Bank opening 10000, 2028-dated retained bill flow). Manifest persisted with actual source IDs and closure state in /app/test_reports/phaud120_manifest.json.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/test_reports/phaud120_manifest.json with WRITE_SETUP=0 for readonly reruns. Source IDs captured: release40 cb40f6f4-b82d-4cf9-a569-e2430ffb4394, pay40 7ebcf6c7-c3e8-41c9-9266-fdeb28e75154, release60 fea8dbb4-81b4-436a-bb89-cdde48cad05a, pay60 f749dae7-c751-4fd5-aaba-78d514063b9b, remittance20 b221a639-bbd0-4d59-a4bd-4c91d5c2554e. UI artifacts in /app/test_reports/artifacts_iter120/ui_retained_flow.",
+  "rca of the issue": "RCA: /api/payments uses resolve_allocations and then overwrites payment.bill_references from resolved allocations. For a payable_now=0 retained bill, resolve_allocations returns [] instead of hard-failing requested references, so create_payment succeeds with unallocated_amount and emptied bill_references. Repro: POST /api/payments with amount=1 and bill_references=[retained bill having payable_now=0] returns 200. Mitigation: if caller explicitly supplies bill_references/allocations and resolved allocations become empty or less than requested due to capacity/date constraints, return 409 rather than creating payment."
+}

@@ -1,0 +1,41 @@
+{
+  "summary": "Iteration121 fix verification completed on preview using frozen PHAUD120 manifest. Verified retained-bill negative payment now returns 409 without creating payment/counter/bank changes, repaired iteration120 readonly harness behavior, and added required isolated command-handler regressions (allocation timeline, release/reversal guards, idempotency, rollback fault injection). Ran required combined readonly bundle in one pytest process.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration120_retained_settlement.py",
+    "/app/backend/tests/test_iteration121_retained_bugfix_regression.py",
+    "/app/test_reports/pytest/iteration121_targeted.xml",
+    "/app/test_reports/pytest/iteration121_combined.xml"
+  ],
+  "action_items": [
+    "No backend blocker from Iteration121 scope; keep this suite in CI as persistent regression coverage.",
+    "Optional UI-only follow-up: capture authenticated BillLiabilityPanel readonly screenshot if product requires visual evidence in this iteration artifact."
+  ],
+  "critical_code_review_comments": [
+    "resolve_allocations contract is now fail-closed for non-allocatable referenced invoices: no silent bill_references drop observed.",
+    "allocation_timeline now correctly preserves historical paid state through reversal date boundaries; March/April as-of behavior validated with isolated reversal timeline proof.",
+    "Readonly harness integrity improved: manifest remains frozen during reruns, and business-mutation cleanup logic was removed from readonly path."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration120_retained_settlement.py",
+    "/app/backend/tests/test_iteration121_retained_bugfix_regression.py",
+    "/app/test_reports/iteration_121.json"
+  ],
+  "success_rate": {
+    "backend": "Targeted121: 16/16 passed (0 failed, 0 skipped). Combined readonly bundle: 83 total, 74 passed, 9 skipped, 0 failed.",
+    "frontend": "Readonly load check passed (landing rendered, no visible error selectors)."
+  },
+  "seed_data_creation": "No new public financial setup/masters created. Isolated synthetic company docs were created only inside async tests and cleaned in finally blocks.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/test_reports/phaud120_manifest.json as immutable source-of-truth; do not rewrite it in readonly reruns. Iteration121 regressions are in test_iteration121_retained_bugfix_regression.py and can be run with iteration120 + existing 119/118/117/116/114/112/113/108/110/111 + clean_story_phase_a/b in one pytest process.",
+  "rca of the issue": "Original retained-bill bug came from allocation resolution accepting explicit bill_references while producing empty/partial allocations (silent drop). Current behavior rejects with 409 when full referenced allocation cannot be honored; regression test confirms no payment row, no bank impact, and no payment counter increment for that request."
+}

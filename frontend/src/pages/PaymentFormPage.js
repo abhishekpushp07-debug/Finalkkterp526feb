@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { paymentAPI, partyAPI, bankAPI, billAPI, partyTypeAPI } from '../services/api';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
@@ -24,6 +24,8 @@ const PaymentFormPage = () => {
   const { id } = useParams();
   const isEdit = !!id;
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const linkedBillId = searchParams.get('bill_id');
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
@@ -115,7 +117,12 @@ const PaymentFormPage = () => {
     setFormData(prev => ({ ...prev, party_id: partyId, source_loan_id: '', source_salary_slip_id: '',
       bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' }));
     setLinkedLoans([]); setLinkedSlips([]);
-    try { const r = await billAPI.getBills({ party_id: partyId, limit: 100 }); setPendingBills(r.data.bills || []); } catch {}
+    try {
+      if (partyId && ['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type)) {
+        const r = await axios.get(`${API}/api/supplier-settlements/${partyId}`, { params: { site_id: formData.site_id || undefined, limit: 100 } });
+        setPendingBills((r.data.bills || []).filter(b => b.payable_now > 0).map(b => ({ ...b, total_amount: b.payable_now })));
+      } else setPendingBills([]);
+    } catch { setPendingBills([]); }
 
     // Cross-module linking: fetch active loans / pending slips
     if (!partyId) return;
@@ -175,6 +182,27 @@ const PaymentFormPage = () => {
     }
     finally { setLoading(false); setUploadProgress(null); }
   };
+
+  useEffect(() => {
+    if (isEdit || !linkedBillId) return;
+    let alive = true;
+    setLoadingData(true);
+    Promise.all([billAPI.getBill(linkedBillId), axios.get(`${API}/api/supplier-settlements/bills/${linkedBillId}/position`)])
+      .then(([billResult, positionResult]) => {
+        if (!alive) return;
+        const b = billResult.data.bill;
+        const position = positionResult.data;
+        const type = b.party_type === 'supplier' ? 'supplier_payment' : b.party_type === 'subcontractor' ? 'subcontractor_payment' : 'labour_payment';
+        const dates = [new Date().toISOString().slice(0, 10), b.bill_date, ...(position.retention_events || []).filter(e => e.amount > 0).map(e => e.effective_date)];
+        setFormData(previous => ({ ...previous, payment_type: type, party_type: b.party_type, party_id: b.party_id,
+          party_name: b.party_name, site_id: b.site_id, amount: position.position.payable_now,
+          payment_date: dates.sort().at(-1), bill_references: [b.id] }));
+        setPendingBills([{ ...b, total_amount: position.position.payable_now }]);
+      })
+      .catch(() => alive && setSaveError('Linked invoice could not be loaded'))
+      .finally(() => alive && setLoadingData(false));
+    return () => { alive = false; };
+  }, [isEdit, linkedBillId]);
 
   if (loadingData) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
 
