@@ -8,8 +8,14 @@ from transaction_queries import site_scope
 from access_control.salary_scope import salary_scope
 
 
-async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None):
-    match = {"company_id": company_id, "financial_contract_version": 2}
+async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None, user=None):
+    # Whole-record visibility must match payroll lists, including mixed-site slips.
+    # Attribution filters alone do not authorize a restricted source.
+    from access_control.report_reader import report_context
+    context = report_context.get()
+    user = user or ((context or {}).get("user"))
+    visibility = salary_scope(user) if user else {}
+    match = {"company_id": company_id, "financial_contract_version": 2, **visibility}
     if staff_id:
         match["staff_id"] = staff_id
     if date_from or date_to:
@@ -37,8 +43,12 @@ async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=N
         if date_to:
             legacy_match["payment_date"]["$lte"] = date_to
     legacy_pipeline = [{"$match": legacy_match},
-        {"$lookup": {"from": "salary_slips", "localField": "slip_id", "foreignField": "id", "as": "slip"}},
+        {"$lookup": {"from": "salary_slips", "let": {"slip": "$slip_id"}, "pipeline": [
+            {"$match": {"company_id": company_id, **visibility, "$expr": {"$eq": ["$id", "$$slip"]}}},
+            {"$project": {"_id": 0, "financial_contract_version": 1, "site_costs": 1, "id": 1}}], "as": "slip"}},
         {"$match": {"slip.financial_contract_version": {"$ne": 2}}}]
+    if visibility:
+        legacy_pipeline += [{"$match": {"slip.0.id": {"$exists": True}}}]
     if site_ids:
         legacy_pipeline += [{"$unwind": "$slip"}, {"$unwind": "$slip.site_costs"},
             {"$match": {"slip.site_costs.site_id": {"$in": site_ids}}}]

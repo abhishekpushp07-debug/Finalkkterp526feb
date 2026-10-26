@@ -220,7 +220,7 @@ class ReportCacheProxy:
         scope = {"company": (context or {}).get("user", {}).get("company_id"),
                  "sites": sorted(current_report_sites())}
         digest = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:24]
-        return f"scoped-report-v139:{digest}:{key}"
+        return f"scoped-report-v151:{digest}:{key}"
 
     async def get(self, key):
         return await self.cache.get(self.scoped_key(key))

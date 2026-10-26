@@ -1,0 +1,54 @@
+{
+  "story": "PHAUD151-payroll",
+  "company_code": "XX0000",
+  "write_setup_initialized": true,
+  "frozen_expected_before_writes": {
+    "bank_opening": 1000.0,
+    "gross_jan": 100.01,
+    "site_split": {
+      "site_a": 50.01,
+      "site_b": 50.0
+    },
+    "salary_date": "2028-01-31",
+    "payments": [
+      {
+        "date": "2028-01-31",
+        "amount": 40.0,
+        "remarks": "PHAUD151 Jan payout 40"
+      },
+      {
+        "date": "2028-02-01",
+        "amount": 60.01,
+        "remarks": "PHAUD151 Feb payout 60.01"
+      }
+    ],
+    "bank_jan": {
+      "opening": 1000.0,
+      "closing": 960.0
+    },
+    "bank_feb": {
+      "opening": 960.0,
+      "closing": 899.99
+    },
+    "cash_paid": {
+      "jan": 40.0,
+      "feb": 60.01
+    }
+  },
+  "ids": {
+    "project_id": "cd5da454-4dc9-44b3-a3ff-79940cbb621b",
+    "site_a_id": "f676eb1b-e4fa-4972-9ee6-0632980bdda8",
+    "site_b_id": "3c41a3a0-137c-432b-85fe-4516019191bf",
+    "bank_id": "98f245ba-dcab-4390-af17-812fae8d3875",
+    "staff_party_id": "64bd45eb-7281-4839-bbd8-265448cd6cf4",
+    "staff_id": "6c40bab3-4756-4662-8fc9-d7992a203367",
+    "jan_slip_id": "6d087ca2-00bd-4920-ae74-a2acd340391a"
+  },
+  "source_ids": {
+    "salary_payment_40_id": "0aea0dab-98e5-44d7-9364-e55956d65671",
+    "mirror_payment_40_id": "e436b191-8d15-4cdc-b7e4-5762a506e7e2",
+    "salary_payment_60_01_id": "734e78bc-99cb-451d-97e6-35a8e26ee2e1",
+    "mirror_payment_60_01_id": "a8be107d-7c34-4ea1-b882-dc5d96d905d1"
+  },
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1"
+}

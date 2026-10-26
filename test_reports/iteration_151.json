@@ -1,0 +1,48 @@
+{
+  "summary": "Executed full 157-test regression bundle (WRITE_SETUP=0) matching iteration149 scope, added new iteration151 regression tests for global_audit link expectations/effects (9/9 pass), and ran desktop+mobile effects/history UI smoke on salary slips with no overflow and no console/page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Effects warning-state UI",
+        "issue": "Real salary fixture (PHAUD116) currently shows 0 warning cards; controlled warning fixture was validated at backend/API level but not surfaced through a persistent UI-visible fixture in this run.",
+        "affected_selectors": [
+          "[data-testid='linked-posting-reconciliation']",
+          "[data-testid^='posting-warning-']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration151_link_checks_regression.py",
+    "/app/test_reports/pytest/iteration151_link_checks.xml",
+    "/app/test_reports/pytest/iteration151_regression_bundle.xml"
+  ],
+  "action_items": [
+    "Complete remaining iteration151 P0 scopes not executed in this run: real PHAUD151 payroll source-to-close story creation via public APIs (WRITE_SETUP=1 once), then verifier rerun with WRITE_SETUP=0.",
+    "Add/retain one controlled, isolated warning fixture discoverable in UI to validate warning rendering path end-to-end (not only API-level checks).",
+    "Run remaining requested budget/profit/P2 readonly boundary assertions from RECONCILIATION_151.md that were not covered by the bounded157 bundle/new link-check tests."
+  ],
+  "critical_code_review_comments": [
+    "No functional regressions found in global_audit/link_checks.py and expectations.py for tested contracts (missing/duplicate/mismatch mirror detection, wrong-tenant exclusion, settlement_type filter, >50 child handling, readonly GET non-mutation).",
+    "BudgetPage.js remains large (632 lines) and dense for long-term maintainability; consider split into composable table/header/modal units in a follow-up refactor (non-blocking)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration151_link_checks_regression.py",
+    "/app/test_reports/iteration_151.json"
+  ],
+  "success_rate": {
+    "backend": "100% (166 passed + 10 skipped in bounded bundle; 9/9 new tests passed)",
+    "frontend": "100% for executed UI smoke checks (effects/history dialog open-switch-close, overflow checks at 1920x800 and 390x844)"
+  },
+  "seed_data_creation": "No persistent business fixture created. Iteration151 isolated Mongo docs were exact-id temporary test fixtures and cleaned up.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Bounded regression parity with iteration149 is reconfirmed by /app/test_reports/pytest/iteration151_regression_bundle.xml. New coverage is in test_iteration151_link_checks_regression.py (all passing). Major requested P0 items still pending in this run: full PHAUD151 real payroll story setup+verify, full budget/profit boundary matrix, and UI-visible warning card using a persistent isolated warning fixture.",
+  "rca of the issue": "No failing bug reproduced in executed scope. Main gap is coverage gap: warning-state UI card path requires a fixture that remains visible to frontend flow; current preserved real fixtures reconcile cleanly by design, so no warning card appeared despite API warning contracts being validated with isolated temporary data."
+}

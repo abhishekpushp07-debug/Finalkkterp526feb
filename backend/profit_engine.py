@@ -3,47 +3,13 @@ Profit Calculation Engine — Oracle-Only
 Reference: /app/backend/report_logic_canonical/oracle.py
 
 Delegates ALL financial computations to oracle.py canonical_snapshot.
-Site-level salary distribution is the only extra logic here (oracle gives company-level totals).
+Source contracts already provide salary allocation and dated cost by site.
 
 S3_PROFIT_ENGINE_ORACLE_V1 = ENABLED (legacy path removed).
 """
 from collections import defaultdict
 from deps import db, get_payable_party_types
 from report_logic_canonical.oracle import canonical_snapshot
-
-
-async def _salary_by_site(company_id, date_from=None, date_to=None):
-    """Returns (salary_by_site dict, company_level_salary).
-    Source: salary_payments distributed by salary_staff.site_allocations.
-    Oracle gives company-level total; this distributes to sites."""
-    q = {"company_id": company_id}
-    if date_from or date_to:
-        q["payment_date"] = {}
-        if date_from: q["payment_date"]["$gte"] = date_from
-        if date_to:   q["payment_date"]["$lte"] = date_to
-    pmts = await db.salary_payments.find(q, {"_id": 0, "amount": 1, "staff_id": 1}).to_list(None)
-
-    staff_ids = {p["staff_id"] for p in pmts if p.get("staff_id")}
-    alloc_map = {}
-    if staff_ids:
-        docs = await db.salary_staff.find(
-            {"id": {"$in": list(staff_ids)}, "company_id": company_id},
-            {"_id": 0, "id": 1, "site_allocations": 1}
-        ).to_list(500)
-        alloc_map = {d["id"]: d.get("site_allocations", []) for d in docs}
-
-    by_site = defaultdict(float)
-    company_level = 0.0
-    for p in pmts:
-        amt    = p.get("amount", 0) or 0
-        allocs = alloc_map.get(p.get("staff_id", ""), [])
-        if not allocs:
-            company_level += amt
-        else:
-            total_pct = sum(a.get("allocation_pct", 0) for a in allocs) or 100
-            for a in allocs:
-                by_site[a.get("site_id", "")] += amt * a.get("allocation_pct", 0) / total_pct
-    return by_site, company_level
 
 
 async def calculate_profit(
@@ -55,22 +21,15 @@ async def calculate_profit(
     checked="all",
     include_internal_transfers=False,
 ):
-    """Canonical profit calculation — delegates to oracle.py snapshot.
-    Site-level salary distribution is layered on top."""
+    """Canonical source costs, including the original slip's site allocations."""
     sites = site_ids or []
     snap = await canonical_snapshot(company_id, date_from, date_to, sites or None)
     v = snap["values"]
 
-    # Oracle salary is company-level — distribute to sites
-    sal_by_site_map, sal_company_level = await _salary_by_site(company_id, date_from, date_to)
-    if sites:
-        sal_for_sites = sum(sal_by_site_map.get(sid, 0) for sid in sites)
-    else:
-        sal_for_sites = sum(sal_by_site_map.values())
-    total_salary = sal_for_sites + (sal_company_level if not sites else 0)
-
-    # Interest is company-level: 0 when filtering by site
-    interest_accrued = 0.0 if sites else v["interest"]
+    # V2 salary is gross accrual at immutable slip allocations, not today's staff
+    # allocation or payout. Legacy cost stays explicitly cash-based in the oracle.
+    total_salary = v["salary"]
+    interest_accrued = v["interest"]
 
     # Bills by type breakdown (oracle doesn't break these down in snapshot)
     bq_all = {"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}}
@@ -125,24 +84,25 @@ async def calculate_profit(
     other_income_total = v["other_income"]
     total_revenue = v["total_revenue"]
     supplier_bill_expense = v["bills_external"]
-    non_supplier_payments = v["payments_nonsup"]
+    non_supplier_payments = v["non_supplier_cash_cost"]
     daily_kharch_total = v["daily_kharch"]
     roznamcha_total = v["roznamcha"]
     p2_commission = v["p2_commission"]
     bg_charges = v["bg_charges"]
 
-    other_expense = daily_kharch_total + total_salary + roznamcha_total + p2_commission + interest_accrued + bg_charges
-    overhead = daily_kharch_total + total_salary + roznamcha_total + p2_commission + bg_charges
-    total_expense = supplier_bill_expense + non_supplier_payments + other_expense
+    overhead = v["overhead"]
+    other_expense = round(overhead + interest_accrued, 2)
+    total_expense = round(supplier_bill_expense + non_supplier_payments + other_expense, 2)
 
-    gross_profit = net_revenue - supplier_bill_expense - non_supplier_payments - overhead
-    net_profit = total_revenue - total_expense
+    gross_profit = v["gross_profit"]
+    net_profit = v["net_profit"]
 
     return {
         "revenue": {
             "basis": "net",
             "gross_receipts": gross_revenue,
             "net_receipts": net_revenue,
+            "recognized_revenue": v["effective_revenue"],
             "other_income": other_income_total,
             "total": total_revenue,
         },
@@ -155,6 +115,7 @@ async def calculate_profit(
             "p2_commission": p2_commission,
             "interest_accrued": interest_accrued,
             "bg_charges": bg_charges,
+            "govt_expense": v["govt_expense"],
             "other_expense": other_expense,
             "total": total_expense,
         },
@@ -176,6 +137,7 @@ async def calculate_profit(
         "bills_by_type": dict(bills_by_type),
         "dk_by_category": dict(dk_by_cat),
         "_source": "oracle",
+        "salary_basis": snap["definitions"]["salary"],
     }
 
 

@@ -1,0 +1,9 @@
+{
+  "company_code": "XX0000",
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "slip_id": "TEST153-WARNING-bf0d95042a",
+  "staff_id": "TEST153-WARN-STF-aae9ed5f",
+  "expected_warning_key": "salary-paid",
+  "expected_recorded": 10.0,
+  "expected_linked": 0.0
+}

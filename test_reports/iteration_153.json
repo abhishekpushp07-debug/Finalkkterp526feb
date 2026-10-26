@@ -1,0 +1,52 @@
+{
+  "summary": "Executed focused ITERATION153 backend+frontend P0 verification only (no old157 rerun, no payroll/P2 business creation). Ran: pytest -v /app/backend/tests/test_iteration153_focused_remaining_p0.py --tb=short --junitxml=/app/test_reports/pytest/iteration153_targeted.xml, then real UI automation on /salary/slips and /budget at 1920x800 and 390x844 using XX0000 owner. Diagnostic warning fixture TEST153-WARNING-31f43e371e was created via raw Mongo for UI-only inconsistency simulation and removed in finally (post-cleanup effects GET returned 404).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Salary effects dialog mobile (390x844)",
+        "issues": [
+          "Runtime overflow probe returned one generic SPAN offender while warning dialog remained usable and visible."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration153_focused_remaining_p0.py",
+    "/app/backend/tests/cleanup_iteration153_warning_fixture.py",
+    "/app/test_reports/pytest/iteration153_targeted.xml"
+  ],
+  "screenshot_paths": [
+    "/app/test_reports/artifacts_iter153_ui_warning_budget/warning_desktop_1920x800.jpeg",
+    "/app/test_reports/artifacts_iter153_ui_warning_budget/warning_mobile_390x844.jpeg",
+    "/app/test_reports/artifacts_iter153_ui_warning_budget/budget_desktop_1920x800.jpeg",
+    "/app/test_reports/artifacts_iter153_ui_warning_budget/budget_mobile_390x844.jpeg"
+  ],
+  "action_items": [
+    "Optional: review mobile warning dialog text wrapping for the single SPAN overflow probe hit.",
+    "If desired, main agent can quickly self-verify by opening Salary Slips -> Effects dialog for any warning row on 390x844 and checking no horizontal clipping."
+  ],
+  "critical_code_review_comments": [
+    "Phase-B P2 verification confirms bank contribution is tracked under source_totals.p2_receipts (not generic receipts key); test contracts should keep asserting this canonical key.",
+    "Budget API contracts remain aligned: p2_sent basis reports unavailable automatic cash source; totals basis remains planning_row_sum_not_consolidated_expense and reconciliation note explicitly warns overlap/cash basis."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration153_focused_remaining_p0.py",
+    "/app/backend/tests/cleanup_iteration153_warning_fixture.py",
+    "/app/test_reports/iteration_153.json"
+  ],
+  "success_rate": {
+    "backend": "100% (4/4 passing)",
+    "frontend": "100% (targeted warning+budget flows passed)"
+  },
+  "seed_data_creation": "Created isolated DIAGNOSTIC ONLY raw-Mongo salary_slip fixture id TEST153-WARNING-31f43e371e for XX0000 warning-state UI verification; no native/main salary payments inserted; no bank effect. Removed by exact company+id in finally and confirmed absent.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "iteration153 warning fixture file remains at /app/test_reports/iteration153_warning_fixture.json for audit trace, but source record has been deleted (cleanup script executed; effects endpoint now 404 for that record). Backend focused suite already covers: JO2026 Phase-B historical P2 frozen source boundaries + canonical commission checks + XX0000 budget boundary/actual basis + isolated fallback warning namespace.",
+  "rca of the issue": "No blocking backend/frontend defect reproduced in this focused run. Prior false alarm risk in this area is usually test-contract mismatch (e.g., expecting source_totals.receipts instead of canonical source_totals.p2_receipts). Mobile probe surfaced one generic span overflow offender but did not break warning visibility or interactions."
+}

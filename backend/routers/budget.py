@@ -12,6 +12,7 @@ import uuid
 
 from deps import db, get_current_user
 from transaction_queries import site_scope, assert_site_access
+from budget_actuals import budget_period, fetch_actuals, actual_basis
 
 router = APIRouter(prefix="/api", tags=["Budget"])
 
@@ -30,7 +31,7 @@ PREDEFINED = [
 ]
 
 # Categories that have auto-fetch capability
-AUTO_ENABLED = {"salaries", "daily_kharch", "p2_sent", "p2_commission"}
+AUTO_ENABLED = {"salaries", "daily_kharch", "p2_commission"}
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 def ist_today() -> str:
@@ -40,18 +41,8 @@ def ist_today() -> str:
     return ist_now.strftime("%Y-%m-%d")
 
 def month_range(month_str: str):
-    """Return (start_date, yesterday) for the given month YYYY-MM-01."""
-    start = date.fromisoformat(month_str)
-    today = date.fromisoformat(ist_today())
-    yesterday = today - timedelta(days=1)
-    # Don't go before month start
-    till_yest = min(yesterday, date(start.year, start.month + 1 if start.month < 12 else 1,
-                                    1) - timedelta(days=1))
-    if yesterday < start:
-        till_yest_str = None  # month hasn't started yet
-    else:
-        till_yest_str = yesterday.strftime("%Y-%m-%d")
-    return start.strftime("%Y-%m-%d"), till_yest_str
+    """Prior bucket stops at month end; current-day bucket never crosses months."""
+    return budget_period(month_str, ist_today())
 
 
 async def ensure_predefined_categories(company_id: str, allowed_sites=None):
@@ -98,87 +89,8 @@ async def ensure_predefined_categories(company_id: str, allowed_sites=None):
 
 async def fetch_auto_values(company_id: str, category_key: str, site_id: Optional[str],
                              month_start: str, today_str: str, till_yest_str: Optional[str]):
-    """Auto-fetch expenditure for a category. Returns (till_yest_auto, today_auto)."""
-    if not till_yest_str:
-        return None, None
-
-    try:
-        if category_key == "salaries":
-            # salary_payments: payment_date, amount
-            today_amt = await db.salary_payments.aggregate([
-                {"$match": {"company_id": company_id, "payment_date": today_str}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            till_amt = await db.salary_payments.aggregate([
-                {"$match": {"company_id": company_id, "payment_date": {"$gte": month_start, "$lte": till_yest_str}}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            t = today_amt[0]["total"] if today_amt else 0
-            y = till_amt[0]["total"] if till_amt else 0
-            return float(y), float(t)
-
-        elif category_key == "daily_kharch":
-            # expenses: expense_date, amount — exclude salary-type entries
-            q_base = {"company_id": company_id, "expense_type": {"$ne": "salary"}}
-            today_amt = await db.expenses.aggregate([
-                {"$match": {**q_base, "expense_date": today_str}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            till_amt = await db.expenses.aggregate([
-                {"$match": {**q_base, "expense_date": {"$gte": month_start, "$lte": till_yest_str}}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            t = today_amt[0]["total"] if today_amt else 0
-            y = till_amt[0]["total"] if till_amt else 0
-            return float(y), float(t)
-
-        elif category_key == "p2_commission":
-            # p2_deals: deal_date, commission_amount
-            today_amt = await db.p2_deals.aggregate([
-                {"$match": {"company_id": company_id, "deal_date": today_str}},
-                {"$group": {"_id": None, "total": {"$sum": "$commission_amount"}}}
-            ]).to_list(1)
-            till_amt = await db.p2_deals.aggregate([
-                {"$match": {"company_id": company_id, "deal_date": {"$gte": month_start, "$lte": till_yest_str}}},
-                {"$group": {"_id": None, "total": {"$sum": "$commission_amount"}}}
-            ]).to_list(1)
-            t = today_amt[0]["total"] if today_amt else 0
-            y = till_amt[0]["total"] if till_amt else 0
-            return float(y), float(t)
-
-        elif category_key == "p2_sent":
-            # p2_deals: deal_date, amount (amount sent)
-            today_amt = await db.p2_deals.aggregate([
-                {"$match": {"company_id": company_id, "deal_date": today_str}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            till_amt = await db.p2_deals.aggregate([
-                {"$match": {"company_id": company_id, "deal_date": {"$gte": month_start, "$lte": till_yest_str}}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            t = today_amt[0]["total"] if today_amt else 0
-            y = till_amt[0]["total"] if till_amt else 0
-            return float(y), float(t)
-
-        elif category_key and category_key.startswith("site_") and site_id:
-            # Site category: sum all expenses for this site
-            today_amt = await db.expenses.aggregate([
-                {"$match": {"company_id": company_id, "site_id": site_id, "expense_date": today_str}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            till_amt = await db.expenses.aggregate([
-                {"$match": {"company_id": company_id, "site_id": site_id,
-                            "expense_date": {"$gte": month_start, "$lte": till_yest_str}}},
-                {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-            ]).to_list(1)
-            t = today_amt[0]["total"] if today_amt else 0
-            y = till_amt[0]["total"] if till_amt else 0
-            return float(y), float(t)
-
-    except Exception:
-        pass
-
-    return None, None
+    """Preserve category basis; query errors must not masquerade as zero actuals."""
+    return await fetch_actuals(company_id, category_key, site_id, month_start, today_str, till_yest_str)
 
 
 async def ensure_monthly_rows(company_id: str, month: str, category_scope=None):
@@ -265,6 +177,8 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
     ).to_list(500)
 
     rows = []
+    today_str = ist_today()
+    month_start, till_yest_str = month_range(month)
     serial = 1
     for row in rows_raw:
         cat = cats.get(row["category_id"])
@@ -275,8 +189,10 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
         # Zero is an editable, real planning state, not an absent record. Hiding
         # it prevents the first budget from ever being entered through the UI.
 
-        till_auto   = row.get("exp_till_yesterday_auto")
-        today_auto  = row.get("exp_today_auto")
+        # Read current source facts; stale saved snapshots must not hide a payment
+        # or reversal. Manual overrides stay untouched and explicit.
+        till_auto, today_auto = await fetch_auto_values(company_id, cat.get("category_key", ""),
+            cat.get("site_id"), month_start, today_str, till_yest_str)
         till_over   = row.get("exp_till_yesterday_override")
         today_over  = row.get("exp_today_override")
 
@@ -308,6 +224,7 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
             "has_override_till_yesterday": till_over is not None,
             "has_override_today": today_over is not None,
             "has_auto_support": has_auto,
+            "actual_basis": actual_basis(cat.get("category_key", "")),
             "budget_left": budget_left,
             "status": status,
             "remarks": remarks,
@@ -329,6 +246,8 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
     return {
         "month": month,
         "today": ist_today(),
+        "actuals_through": today_str if today_str[:7] == month[:7] else till_yest_str,
+        "reconciliation_note": "Planning-row totals may overlap across site and company categories; they are not consolidated company expense. Salaries use cash paid, not accrued payroll cost. P2 Amount Sent has no automatic source; gross deal value is not cash sent.",
         "rows": rows,
         "totals": {
             "total_budget": total_budget,
@@ -336,6 +255,7 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
             "total_spent_today": total_today,
             "total_spent": total_till_yest + total_today,
             "total_budget_left": total_left,
+            "basis": "planning_row_sum_not_consolidated_expense",
         }
     }
 

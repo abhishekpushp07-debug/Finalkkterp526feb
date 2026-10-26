@@ -446,22 +446,10 @@ async def canonical_p2_commission(
     date_to: Optional[str] = None,
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
-    """P2 commission cost. READ-ONLY from P2 module."""
-    q = {"company_id": company_id}
-    _sq(q, site_ids)
-    _dq(q, "deal_date", date_from, date_to)
-    agg = await db.p2_deals.aggregate([
-        {"$match": q},
-        {"$group": {"_id": None, "total": {"$sum": "$commission_amount"}, "count": {"$sum": 1}}},
-    ]).to_list(1)
-    total = round(agg[0]["total"] if agg else 0, 2)
-    doc_count = agg[0]["count"] if agg else 0
-    return total, {
-        "function": "canonical_p2_commission",
-        "formula": "SUM(p2_deals.commission_amount)",
-        "collection": "p2_deals",  # FROZEN MODULE — read-only
-        "count": doc_count,
-    }
+    """Historical commission contract, read-only and assigned to the office site."""
+    from p2_reconciliation import commission_cost
+    total, definition = await commission_cost(company_id, date_from, date_to, site_ids)
+    return total, {"function": "canonical_p2_commission", **definition}
 
 
 # ──────────────────────────────────────────────────────────────────

@@ -1,0 +1,54 @@
+{
+  "status": "verified_bounded_scope_not_whole_erp",
+  "date": "2026-10-26",
+  "implemented": [
+    "read-only expected linked-posting warning without new operator input or automatic repair",
+    "immutable V2 payroll accrual and full allocation-site visibility in cost readers",
+    "profit source-cost reconciliation without duplicate salary/cash expense",
+    "budget month boundaries, live actuals, preserved cash basis/manual overrides and overlap disclosure",
+    "historical Office P2 commission original/contra with labelled legacy fallback"
+  ],
+  "final_suite": {
+    "junit": "/app/test_reports/pytest/iteration154_full_final.xml",
+    "passed": 176,
+    "skipped": 11,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 144.11,
+    "skip_reasons": "9 earlier source-write setups deliberately not replayed; 1 staff edit/restore already executed152; 1 diagnostic warning source creation actually executed153/154 with exact-ID cleanup"
+  },
+  "additional_checks": {
+    "compile_critical_ruff": "passed",
+    "frontend_build151": "passed; external index matches asset manifest",
+    "actual_warning_desktop_1920x800": "visible Recorded10 vs Linked0, overflow[]",
+    "actual_warning_mobile_390x844": "visible Recorded10 vs Linked0, overflow[]",
+    "screenshot_directory": "/root/.emergent/automation_output/20261026_224321_097ce644c4a9",
+    "profit_engine_direct_jan2028": {"salary": 200.02, "total_cost": 200.02, "net_profit": -200.02, "duplicate_cash_cost": 0},
+    "profit_engine_direct_feb2028": {"salary": 0, "total_cost": 0, "net_profit": 0, "duplicate_cash_cost": 0},
+    "p2_historical": "gross20000 minus withheld15000 equals actual5000 receipt, closed; Officecost15000/siteA0/siteB0; frozen JO sources unchanged"
+  },
+  "important_test_execution_variance": {
+    "document": "/app/memory/PHAUD151_EVIDENCE_AMENDMENT.md",
+    "cause": "test helper read wrong paginated parties key and created two distinct diagnostic staff/slips; original test-plan tie-paise assumption also wrong",
+    "retained": "Original failed152 report/XML/manifest and both paid payroll sources preserved",
+    "correct_equations": "Two independent100.01 payrolls: siteA100/siteB100.02, Janbank1000-40-40=920, Febbank920-60.01-60.01=799.98",
+    "business_algorithm_changes": "No bank ledger or payroll rounding changes; no deletion/reversal to hide test variance",
+    "cannot_claim": "The originally planned clean single-staff960/899.99 bank scenario was not achieved"
+  },
+  "cleanup": {
+    "temporary_warning_records_remaining": 0,
+    "temporary_p2_records_remaining": 0,
+    "rbac126_role_assignments": 0,
+    "rbac126_direct_grants": 0,
+    "rbac126_assigned_sites": "empty",
+    "new_auth_accounts": false,
+    "production_changes": false
+  },
+  "scope_limits": [
+    "No universally complete ERP/end-journey claim; not every feature or20consumer matrix verified",
+    "Historical P2 reads verified, no new deal/write migration or commercial/tax-source certification",
+    "Equipment/deposits/remaining legacy sources and report consumers need source-first verification",
+    "2000-user capacity unverified; private object storage/backups inactive"
+  ],
+  "mocking": "No business API mocked. MOCKED historical fault/rollback injection only; synthetic corrupt link/warning test data labelled and isolated."
+}

@@ -279,9 +279,9 @@ const BudgetPage = () => {
 
   const totals = data?.totals || {};
   const rows = data?.rows || [];
-  const today = data?.today || '';
+  const today = data?.actuals_through || 'No elapsed dates in selected month';
   // Client-side site filter (budget rows are per-site)
-  const filteredRows = siteFilter ? rows.filter(r => r.site_name?.toLowerCase().includes(siteFilter.toLowerCase()) || r.site_id === siteFilter) : rows;
+  const filteredRows = siteFilter ? rows.filter(r => r.category_name?.toLowerCase().includes(siteFilter.toLowerCase()) || r.site_id === siteFilter) : rows;
 
   const totalLeft = totals.total_budget_left || 0;
   const leftColor = totalLeft >= 0 ? '#059669' : '#dc2626';
@@ -367,6 +367,7 @@ const BudgetPage = () => {
         {data && (
           <>
             <SectionLabel text={`Month Summary · ${monthLabel(month)} · Auto-fetched till ${today}`} />
+            <p className="text-sm text-amber-900 bg-amber-50 border-l-2 border-amber-500 p-3 break-words" role="note" data-testid="budget-reconciliation-note">{data.reconciliation_note}</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
               <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent="#0d9488" shadow="13,148,136">
                 <div style={{ padding: '14px 16px' }}>
@@ -394,8 +395,8 @@ const BudgetPage = () => {
 
               <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent="#7c3aed" shadow="124,58,237">
                 <div style={{ padding: '14px 16px' }}>
-                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Total Spent</p>
-                  <p style={{ fontSize: 20, fontWeight: 900, color: '#7c3aed', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent)}</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Planning Row Total</p>
+                  <p data-testid="budget-planning-row-total" style={{ fontSize: 20, fontWeight: 900, color: '#7c3aed', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent)}</p>
                   <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>Till yesterday + today</p>
                 </div>
               </FloatCard>

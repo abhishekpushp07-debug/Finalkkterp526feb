@@ -1,0 +1,54 @@
+"""Budget preserves cash-planning semantics; it is not an accrued-cost report."""
+from datetime import date, timedelta
+from dateutil.relativedelta import relativedelta
+from deps import db
+from supplier_settlement import money
+
+
+def budget_period(month, today):
+    start = date.fromisoformat(month).replace(day=1)
+    end = start + relativedelta(months=1) - timedelta(days=1)
+    cutoff = min(date.fromisoformat(today) - timedelta(days=1), end)
+    return start.isoformat(), cutoff.isoformat() if cutoff >= start else None
+
+
+def actual_basis(key):
+    if key == "salaries":
+        return "Salary cash paid by payment date; not gross accrued payroll cost."
+    if key == "p2_commission":
+        return "Office commission source postings including cancellation contras; not additional cash."
+    if key == "p2_sent":
+        return "Automatic amount unavailable: no source-linked amount-sent cash register. Gross deal value is not cash sent."
+    if key == "daily_kharch" or key.startswith("site_"):
+        return "Recorded expenses by expense date; site and company category rows can overlap."
+    return "Manual planning category."
+
+
+async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
+    end = (date.fromisoformat(month_start) + relativedelta(months=1) - timedelta(days=1)).isoformat()
+    today_in_month = month_start <= today <= end
+    if key == "p2_commission":
+        from p2_reconciliation import commission_cost
+        previous = (await commission_cost(company_id, month_start, cutoff))[0] if cutoff else 0
+        current = (await commission_cost(company_id, today, today))[0] if today_in_month else 0
+        return previous, current
+    if key == "salaries":
+        collection, field, match = "salary_payments", "payment_date", {}
+    elif key == "daily_kharch":
+        collection, field, match = "expenses", "expense_date", {"expense_type": {"$ne": "salary"}}
+    elif key.startswith("site_") and site_id:
+        collection, field, match = "expenses", "expense_date", {"site_id": site_id}
+    else:
+        return None, None
+    # Both buckets are bounded by the requested month, including first day/future months.
+    window_end = today if today_in_month else cutoff
+    if not window_end:
+        return 0.0, 0.0
+    rows = await db[collection].aggregate([
+        {"$match": {"company_id": company_id, **match, field: {"$gte": month_start, "$lte": window_end}}},
+        {"$group": {"_id": None,
+            "today": {"$sum": {"$cond": [{"$eq": [f"${field}", today]}, "$amount", 0]}},
+            "previous": {"$sum": {"$cond": [{"$lte": [f"${field}", cutoff or ""]}, "$amount", 0]}}}},
+        {"$project": {"_id": 0, "today": 1, "previous": 1}},
+    ], maxTimeMS=10000).to_list(1)
+    return (money(rows[0]["previous"]), money(rows[0]["today"])) if rows else (0.0, 0.0)

@@ -42,7 +42,8 @@ async def authorized_record(user, module, record_id, allow_deleted=False):
     if module in {"salary_slips", "salary_staff"}:
         assert_salary_record(user, row, "site_costs" if module == "salary_slips" else "site_allocations")
     elif allowed and not resource.startswith("masters."):
-        sites = {row.get("site_id")} if module != "site_transfers_v2" else {row.get("source_site_id"), row.get("destination_site_id")}
+        source_site = row.get("office_site_id") if module == "p2_deals" else row.get("site_id")
+        sites = {source_site} if module != "site_transfers_v2" else {row.get("source_site_id"), row.get("destination_site_id")}
         if module == "site_transfers_v2":
             sites = sites.intersection(allowed)
             if not sites:

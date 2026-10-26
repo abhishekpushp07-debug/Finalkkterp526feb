@@ -60,7 +60,7 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
         staff_query["id"] = staff_id
     if ids:
         staff_query["site_allocations.site_id"] = {"$in": ids}
-    cost, basis = await salary_cost_total(cid, date_from, date_to, ids, staff_id)
+    cost, basis = await salary_cost_total(cid, date_from, date_to, ids, staff_id, user=user)
     return {"cost_to_company": cost, "cost_basis": basis, "total_dues": money(balances["dues"]),
         "advance_salary": money((advances[0]["amount"] if advances else 0) + balances["legacy_overpayment"]),
         "staff_count": await db.salary_staff.count_documents(staff_query, maxTimeMS=10000)}
