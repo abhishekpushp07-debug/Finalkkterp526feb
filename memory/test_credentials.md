@@ -102,3 +102,8 @@ Main live mobile menu/logout passed once normally; testing-agent runs reported
 intermittent menu clicks. Preview mobile hardening now passes5/5 standard-click
 open/close cycles+logout; it is not yet published. Do not describe live mobile
 reliability as fully verified or import JO2026/LO2600 into production.
+
+## Iterations116–119 (preview only)
+- Reused existing XX0000 owner phone `1`, and actual JO2026 actors for read-only regression; no password required by current existing auth.
+- No permanent auth accounts/credentials created or changed. PHAUD staff records are business parties/payroll records, not login users.
+- A tester initially inserted temporary T117 fake-company user fixtures; tests now use in-memory actors only and no auth account provisioning. Do not seed those as real users or copy them into production.

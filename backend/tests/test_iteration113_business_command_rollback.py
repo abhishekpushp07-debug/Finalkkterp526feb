@@ -16,7 +16,7 @@ from deps import raw_db
 
 DOCS_COLL = "it113_bc_docs"
 COUNTER_COLL = "it113_bc_counter"
-pytestmark = pytest.mark.asyncio(loop_scope="module")
+pytestmark = pytest.mark.asyncio(loop_scope="session")
 
 
 async def _invoke(handler, *, user: dict, key: str, method: str = "POST", path: str = "/api/bills", **kwargs):

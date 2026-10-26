@@ -23,6 +23,31 @@ def transaction_index_specs():
         IndexModel([("company_id", 1), ("items.item_id", 1), ("site_id", 1), ("txn_date", 1)], name="stock_txn_item_ledger"),
     ]
     specs["daily_summary"] = [IndexModel([("company_id", 1), ("site_id", 1), ("date", 1)], name="summary_tenant_scope_date")]
+    specs["staff_advances"] = [
+        IndexModel([("company_id", 1), ("staff_party_id", 1), ("advance_date", -1), ("_id", -1)], name="advance_staff_cursor"),
+        IndexModel([("company_id", 1), ("advance_date", -1), ("_id", -1)], name="advance_company_cursor"),
+        IndexModel([("company_id", 1), ("site_id", 1), ("advance_date", -1), ("_id", -1)], name="advance_site_cursor"),
+        IndexModel([("company_id", 1), ("staff_party_id", 1), ("financial_contract_version", 1), ("advance_date", 1), ("id", 1)], name="advance_staff_recovery"),
+        IndexModel([("company_id", 1), ("source_payment_id", 1)], name="advance_payment_identity", unique=True,
+            partialFilterExpression={"financial_contract_version": 2}),
+    ]
+    specs["staff_advance_settlements"] = [
+        IndexModel([("company_id", 1), ("advance_id", 1), ("settlement_date", -1), ("id", -1)], name="advance_settlement_journey"),
+        IndexModel([("company_id", 1), ("salary_slip_id", 1)], name="advance_salary_recovery_source"),
+    ]
+    specs["salary_slips"] = [
+        IndexModel([("company_id", 1), ("financial_contract_version", 1), ("salary_date", 1)], name="payroll_cost_period"),
+        IndexModel([("company_id", 1), ("staff_id", 1), ("month", 1)], name="ix_salslip_cid_staff_month"),
+    ]
+    specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance")]
+    specs["fd_cash_movements"] = [
+        IndexModel([("company_id", 1), ("fd_id", 1), ("movement_type", 1)], name="fd_one_closure", unique=True),
+        IndexModel([("company_id", 1), ("bank_account_id", 1), ("movement_date", 1), ("amount", 1)], name="fd_cash_bank_period"),
+    ]
+    specs["roznamcha_entries"] = [
+        IndexModel([("company_id", 1), ("wallet_id", 1), ("entry_date", 1)], name="wallet_dated_cash"),
+        IndexModel([("company_id", 1), ("transfer_id", 1), ("entry_type", 1)], name="wallet_transfer_sides"),
+    ]
     for collection, date, amount in [("payments", "payment_date", "amount"), ("govt_receipts", "receipt_date", "net_amount"), ("expenses", "expense_date", "amount")]:
         specs[collection].append(IndexModel([("company_id", 1), ("bank_account_id", 1), (date, 1), (amount, 1), ("is_cash", 1), ("is_deleted", 1)], name=f"{collection}_bank_book_cover"))
     return specs

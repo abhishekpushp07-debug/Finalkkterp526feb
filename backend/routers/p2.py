@@ -224,13 +224,22 @@ async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Deal not found")
     if deal["status"] == "CANCELLED":
         raise HTTPException(status_code=400, detail="Already cancelled")
+    if await db.p2_receipts.find_one({"company_id": cid, "p2_deal_id": deal_id}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "A received deal cannot be erased by cancellation; reconcile its original cash sources first")
     await db.p2_deals.update_one({"id": deal_id}, {"$set": {
         "status": "CANCELLED", "updated_at": datetime.now(timezone.utc).isoformat()
     }})
-    # Remove commission expense
-    await db.p2_expenses.delete_many({"p2_deal_id": deal_id, "company_id": cid})
+    # Preserve original records. A dated contra makes cancellation auditable.
+    originals = await db.p2_expenses.find({"p2_deal_id": deal_id, "company_id": cid}, {"_id": 0}).limit(11).to_list(11)
+    if len(originals) > 10:
+        raise HTTPException(409, "Multiple historical adjustments need reviewed reconciliation")
+    for expense in originals:
+        if expense.get("amount", 0) > 0:
+            await db.p2_expenses.insert_one({**expense, "id": str(uuid.uuid4()), "amount": -expense["amount"],
+                "reversal_of": expense["id"], "source": "p2_cancellation", "checked_status": "unchecked",
+                "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()})
     await create_audit_log(cid, "p2_deal", deal_id, "cancel", user["id"], user["name"])
-    return {"message": "Deal cancelled, commission expense removed"}
+    return {"message": "Deal cancelled with preserved sources and an audit-linked contra"}
 
 
 # ═══════════════════════════════════════

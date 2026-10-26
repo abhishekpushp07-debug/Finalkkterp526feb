@@ -1,0 +1,17 @@
+{
+  "story": "PHAUD116",
+  "company_code": "XX0000",
+  "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+  "staff_party_id": "58543f04-4bba-4b51-b054-ba278eb9b269",
+  "staff_id": "b781dac9-5d91-4d73-85d1-29f66ec65f98",
+  "staff_bank_id": "9ab87697-e259-4e7d-a44b-194348a53fd8",
+  "advance_id": "748abdb0-c011-4ad1-adb4-c7bfb0d66618",
+  "jan_slip_id": "b8a0619d-3b44-4209-b621-e161c28e44f6",
+  "salary_payment_id": "1dc4c605-ebab-4341-b11c-ee7266ce5fc7",
+  "refund_payment_id": "c7f2264e-5486-48bb-ac1c-ab2e27ac0acf",
+  "cash_advance_id": "0106f0e7-93a6-43f9-89ac-8933b055f540",
+  "fd_bank_id": "213446e1-0ed4-4ccf-ae2f-3b650812d0f8",
+  "fd_id": "69f97ec8-6252-4e4e-84a9-da585e8e1398",
+  "bg_id": "f0134a58-0f53-464e-8a09-184da9356fa6",
+  "fd_close_cash_movement_id": "f3e19eaf-d692-42df-9147-5ef4d08cbe4e"
+}

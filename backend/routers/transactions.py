@@ -647,6 +647,21 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
 @router.post("/payments")
 async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
     assert_site_access(user, request.site_id)
+    if request.payment_type == "staff_advance":
+        from financial_access import check
+        from staff_advance_models import AdvanceCreate
+        from staff_advance_service import create_advance
+        from pydantic import ValidationError
+        check(user, "advance_create")
+        if request.party_type != "staff" or request.allocations or request.bill_references or request.source_loan_id or request.source_salary_slip_id:
+            raise HTTPException(409, "Staff advance must identify only its staff party, not another source")
+        try:
+            advance_request = AdvanceCreate(advance_date=request.payment_date,
+                staff_party_id=request.party_id, site_id=request.site_id, amount=request.amount,
+                bank_account_id=request.bank_account_id, is_cash=request.is_cash, remarks=request.remarks)
+        except ValidationError:
+            raise HTTPException(400, "Advance requires a valid date and positive amount with at most two decimal places") from None
+        return await create_advance(advance_request, user)
     if request.source_loan_id or request.source_salary_slip_id:
         from linked_payments import create_linked_payment
         return await create_linked_payment(request, user)
@@ -863,7 +878,7 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     company_id = user["company_id"]
     entries = []
     # stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
-    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts"]
+    modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts", "staff_advances", "salary_slips"]
     if module: modules_to_check = [module] if module != "stock_transactions" else []
 
     import asyncio as _asyncio
@@ -916,7 +931,7 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
 async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRequest = None, user: dict = Depends(require_permission("checking_view"))):
     """Track first time operator opens popup. Returns remaining_seconds for 30-sec timer.
     page_session_id: If different from stored, resets timer (page refresh detection)."""
-    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts}
+    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "staff_advances": db.staff_advances, "salary_slips": db.salary_slips}
     collection = module_map.get(module)
     if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
     entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
@@ -960,7 +975,7 @@ async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRe
 
 @router.post("/checking/{module}/{entry_id}/verify")
 async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: dict = Depends(require_permission("checking_verify"))):
-    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "loans": db.loans, "interest_entries": db.interest_entries, "staff_advances": db.staff_advances, "stock_transactions": db.stock_transactions, "stock_transfers": db.stock_transfers}
+    module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "loans": db.loans, "interest_entries": db.interest_entries, "staff_advances": db.staff_advances, "stock_transactions": db.stock_transactions, "stock_transfers": db.stock_transfers, "salary_slips": db.salary_slips}
     collection = module_map.get(module)
     if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
     entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
@@ -1095,6 +1110,10 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
 
+    if party.get("party_type") == "staff":
+        from staff_financials import staff_party_ledger
+        return await staff_party_ledger(user, party, from_date, to_date, site_ids)
+
     validate_period(from_date, to_date)
     scope = site_scope(user, site_ids or None)
     site_filter = scope.get("site_id", {}).get("$in", [])
@@ -1202,6 +1221,8 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
 
     # Reuse the ledger data
     ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, include_links=False, user=user)
+    if ledger_data.get("entries_complete") is False:
+        raise HTTPException(409, "Choose a shorter date range for a complete ledger export; totals are not truncated")
     party = ledger_data["party"]
     entries = ledger_data["entries"]
     summary = ledger_data["summary"]

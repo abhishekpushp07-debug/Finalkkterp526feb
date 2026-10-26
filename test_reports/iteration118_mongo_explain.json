@@ -1,0 +1,63 @@
+{
+  "query": {
+    "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+    "staff_party_id": "183306c7-abc7-4fa4-8d76-a3a11c8ffcec"
+  },
+  "winning_plan": {
+    "stage": "FETCH",
+    "inputStage": {
+      "stage": "SORT",
+      "sortPattern": {
+        "advance_date": -1,
+        "id": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 25,
+      "type": "default",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "company_id": 1,
+          "staff_party_id": 1,
+          "financial_contract_version": 1,
+          "advance_date": 1,
+          "id": 1
+        },
+        "indexName": "advance_staff_recovery",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "company_id": [],
+          "staff_party_id": [],
+          "financial_contract_version": [],
+          "advance_date": [],
+          "id": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "company_id": [
+            "[\"014a960f-19ad-41ef-9348-f27d67d563a1\", \"014a960f-19ad-41ef-9348-f27d67d563a1\"]"
+          ],
+          "staff_party_id": [
+            "[\"183306c7-abc7-4fa4-8d76-a3a11c8ffcec\", \"183306c7-abc7-4fa4-8d76-a3a11c8ffcec\"]"
+          ],
+          "financial_contract_version": [
+            "[MinKey, MaxKey]"
+          ],
+          "advance_date": [
+            "[MinKey, MaxKey]"
+          ],
+          "id": [
+            "[MinKey, MaxKey]"
+          ]
+        }
+      }
+    }
+  },
+  "n_returned": 3,
+  "total_docs_examined": 3,
+  "total_keys_examined": 3
+}

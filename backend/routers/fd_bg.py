@@ -3,13 +3,19 @@ FD (Fixed Deposit) Module — Asset tracking, NOT expense.
 BG (Bank Guarantee) Module — Commission/charges ARE site expenses.
 """
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from material_movements import valid_site
+from payment_sources import payment_bank
+from transaction_queries import assert_site_access, site_scope
+from ledger_periods import validate_period
+from supplier_settlement import money
+from fd_lifecycle import close_deposit
 from financial_access import fd_bg_access
 
 router = APIRouter(prefix="/api/fd-bg", tags=["FD & BG"], dependencies=[Depends(fd_bg_access)])
@@ -23,16 +29,16 @@ class FDCreate(BaseModel):
     site_id: str
     bank_account_id: str
     fd_number: str
-    principal_amount: float
+    principal_amount: float = Field(gt=0, allow_inf_nan=False)
     start_date: str
     maturity_date: str
-    interest_rate: Optional[float] = None
-    maturity_amount: Optional[float] = None
+    interest_rate: Optional[float] = Field(default=None, ge=0, le=100, allow_inf_nan=False)
+    maturity_amount: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False)
     notes: Optional[str] = None
 
 class FDClose(BaseModel):
-    amount_received: float
-    interest_earned: float = 0
+    amount_received: float = Field(gt=0, allow_inf_nan=False)
+    interest_earned: float = Field(default=0, ge=0, allow_inf_nan=False)
     close_date: str
     interest_to_site: bool = True  # True=same site income, False=office income
 
@@ -41,7 +47,7 @@ class BGCreate(BaseModel):
     bg_number: str
     bank_account_id: str
     beneficiary_name: Optional[str] = None
-    bg_amount: float
+    bg_amount: float = Field(gt=0, allow_inf_nan=False)
     issue_date: str
     expiry_date: str
     linked_fd_id: Optional[str] = None
@@ -50,8 +56,8 @@ class BGCreate(BaseModel):
 class BGChargeCreate(BaseModel):
     charge_date: str
     charge_type: str  # COMMISSION | STAMP | SWIFT | PROCESSING | GST | OTHER
-    amount: float
-    gst_amount: Optional[float] = 0
+    amount: float = Field(gt=0, allow_inf_nan=False)
+    gst_amount: Optional[float] = Field(default=0, ge=0, allow_inf_nan=False)
     payment_reference: Optional[str] = None
     remarks: Optional[str] = None
 
@@ -63,6 +69,14 @@ class BGChargeCreate(BaseModel):
 @router.post("/fd")
 async def create_fd(req: FDCreate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    validate_period(req.start_date, req.maturity_date)
+    if money(req.principal_amount) != req.principal_amount:
+        raise HTTPException(400, "FD principal must use at most two decimal places")
+    await valid_site(user, req.site_id)
+    await payment_bank(user, False, req.bank_account_id)
+    if await db.fd_master.find_one({"company_id": cid, "bank_account_id": req.bank_account_id,
+        "fd_number": req.fd_number}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This FD number already exists at this bank")
     if req.principal_amount <= 0:
         raise HTTPException(status_code=400, detail="Principal must be positive")
     site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
@@ -98,8 +112,8 @@ async def list_fds(site_id: Optional[str] = None, status: Optional[str] = None,
                    bank_account_id: Optional[str] = None,
                    date_from: Optional[str] = None, date_to: Optional[str] = None,
                    user: dict = Depends(get_current_user)):
-    q = {"company_id": user["company_id"]}
-    if site_id: q["site_id"] = site_id
+    validate_period(date_from, date_to)
+    q = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if status and status != "all": q["status"] = status
     if bank_account_id: q["bank_account_id"] = bank_account_id
     if date_from: q["start_date"] = {"$gte": date_from}
@@ -113,48 +127,15 @@ async def get_fd(fd_id: str, user: dict = Depends(get_current_user)):
     fd = await db.fd_master.find_one({"id": fd_id, "company_id": user["company_id"]}, {"_id": 0})
     if not fd:
         raise HTTPException(status_code=404, detail="FD not found")
+    assert_site_access(user, fd["site_id"])
     linked_bgs = await db.bg_master.find({"linked_fd_id": fd_id, "company_id": user["company_id"]}, {"_id": 0}).to_list(50)
-    return {"fd": fd, "linked_bgs": linked_bgs}
+    cash = await db.fd_cash_movements.find({"company_id": user["company_id"], "fd_id": fd_id}, {"_id": 0}).limit(10).to_list(10)
+    return {"fd": fd, "linked_bgs": linked_bgs, "cash_movements": cash}
 
 
 @router.post("/fd/{fd_id}/close")
 async def close_fd(fd_id: str, req: FDClose, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    fd = await db.fd_master.find_one({"id": fd_id, "company_id": cid}, {"_id": 0})
-    if not fd:
-        raise HTTPException(status_code=404, detail="FD not found")
-    if fd["status"] != "ACTIVE":
-        raise HTTPException(status_code=400, detail=f"Cannot close FD in {fd['status']} status")
-
-    now = datetime.now(timezone.utc).isoformat()
-    new_status = "MATURED" if req.close_date >= fd.get("maturity_date", "9999") else "BROKEN"
-
-    await db.fd_master.update_one({"id": fd_id}, {"$set": {
-        "status": new_status, "amount_received": req.amount_received,
-        "interest_earned": req.interest_earned,
-        "close_date": req.close_date, "updated_at": now,
-    }})
-
-    # Record interest as income if any
-    if req.interest_earned > 0:
-        income_site = fd["site_id"] if req.interest_to_site else None
-        if not income_site:
-            office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
-            income_site = office["id"] if office else fd["site_id"]
-        site_doc = await db.sites.find_one({"id": income_site}, {"_id": 0, "name": 1})
-        await db.fd_income.insert_one({
-            "id": str(uuid.uuid4()), "company_id": cid,
-            "fd_id": fd_id, "fd_number": fd["fd_number"],
-            "income_date": req.close_date,
-            "site_id": income_site, "site_name": site_doc["name"] if site_doc else "",
-            "amount": req.interest_earned,
-            "source": "fd_interest",
-            "created_by": user["id"], "created_at": now,
-        })
-
-    await create_audit_log(cid, "fd", fd_id, "close", user["id"], user["name"],
-                           after_data={"status": new_status, "received": req.amount_received, "interest": req.interest_earned})
-    return {"message": f"FD {new_status.lower()}", "status": new_status}
+    return await close_deposit(fd_id, req, user)
 
 
 # ═══════════════════════════════════════
@@ -164,6 +145,14 @@ async def close_fd(fd_id: str, req: FDClose, user: dict = Depends(get_current_us
 @router.post("/bg")
 async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    validate_period(req.issue_date, req.expiry_date)
+    await valid_site(user, req.site_id)
+    await payment_bank(user, False, req.bank_account_id)
+    if money(req.bg_amount) != req.bg_amount:
+        raise HTTPException(400, "Guarantee amount must use at most two decimal places")
+    if await db.bg_master.find_one({"company_id": cid, "bank_account_id": req.bank_account_id,
+        "bg_number": req.bg_number}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "This guarantee number already exists at this bank")
     if req.bg_amount <= 0:
         raise HTTPException(status_code=400, detail="BG amount must be positive")
     site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
@@ -176,6 +165,11 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
         fd = await db.fd_master.find_one({"id": req.linked_fd_id, "company_id": cid, "status": "ACTIVE"}, {"_id": 0})
         if not fd:
             raise HTTPException(status_code=400, detail="Linked FD not found or not active")
+        assert_site_access(user, fd["site_id"])
+        if fd["bank_account_id"] != req.bank_account_id:
+            raise HTTPException(409, "Linked FD and guarantee must use the same issuing bank")
+        if req.issue_date < fd["start_date"]:
+            raise HTTPException(400, "Guarantee cannot predate its linked FD")
 
     now = datetime.now(timezone.utc).isoformat()
     bg = {
@@ -197,7 +191,7 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
 
     # Update FD linked_bg_ids
     if req.linked_fd_id:
-        await db.fd_master.update_one({"id": req.linked_fd_id}, {
+        await db.fd_master.update_one({"id": req.linked_fd_id, "company_id": cid}, {
             "$addToSet": {"linked_bg_ids": bg["id"]},
         })
 
@@ -211,8 +205,8 @@ async def list_bgs(site_id: Optional[str] = None, status: Optional[str] = None,
                    bank_account_id: Optional[str] = None, linked_fd_id: Optional[str] = None,
                    date_from: Optional[str] = None, date_to: Optional[str] = None,
                    user: dict = Depends(get_current_user)):
-    q = {"company_id": user["company_id"]}
-    if site_id: q["site_id"] = site_id
+    validate_period(date_from, date_to)
+    q = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if status and status != "all": q["status"] = status
     if bank_account_id: q["bank_account_id"] = bank_account_id
     if linked_fd_id: q["linked_fd_id"] = linked_fd_id
@@ -228,10 +222,11 @@ async def get_bg(bg_id: str, user: dict = Depends(get_current_user)):
     bg = await db.bg_master.find_one({"id": bg_id, "company_id": cid}, {"_id": 0})
     if not bg:
         raise HTTPException(status_code=404, detail="BG not found")
+    assert_site_access(user, bg["site_id"])
     charges = await db.bg_charges.find({"bg_id": bg_id, "company_id": cid}, {"_id": 0}).sort("charge_date", -1).to_list(200)
     linked_fd = None
     if bg.get("linked_fd_id"):
-        linked_fd = await db.fd_master.find_one({"id": bg["linked_fd_id"]}, {"_id": 0, "fd_number": 1, "principal_amount": 1, "status": 1})
+        linked_fd = await db.fd_master.find_one({"id": bg["linked_fd_id"], "company_id": cid}, {"_id": 0, "fd_number": 1, "principal_amount": 1, "status": 1})
     return {"bg": bg, "charges": charges, "linked_fd": linked_fd}
 
 
@@ -240,9 +235,12 @@ async def close_bg(bg_id: str, user: dict = Depends(get_current_user)):
     bg = await db.bg_master.find_one({"id": bg_id, "company_id": user["company_id"]}, {"_id": 0})
     if not bg:
         raise HTTPException(status_code=404, detail="BG not found")
+    assert_site_access(user, bg["site_id"])
     if bg["status"] != "ACTIVE":
         raise HTTPException(status_code=400, detail=f"Cannot close BG in {bg['status']} status")
-    await db.bg_master.update_one({"id": bg_id}, {"$set": {"status": "CLOSED", "updated_at": datetime.now(timezone.utc).isoformat()}})
+    update = {"status": "CLOSED", "closed_at": datetime.now(timezone.utc).isoformat(), "closed_by": user["id"], "checked_status": "unchecked"}
+    await db.bg_master.update_one({"id": bg_id, "company_id": user["company_id"]}, {"$set": update})
+    await create_audit_log(user["company_id"], "bg", bg_id, "close", user["id"], user["name"], before_data=bg, after_data=update)
     return {"message": "BG closed"}
 
 
@@ -253,11 +251,17 @@ async def close_bg(bg_id: str, user: dict = Depends(get_current_user)):
 @router.post("/bg/{bg_id}/charges")
 async def add_bg_charge(bg_id: str, req: BGChargeCreate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    if money(req.amount) != req.amount or money(req.gst_amount or 0) != (req.gst_amount or 0):
+        raise HTTPException(400, "Charge amounts must use at most two decimal places")
     if req.amount <= 0:
         raise HTTPException(status_code=400, detail="Amount must be positive")
     bg = await db.bg_master.find_one({"id": bg_id, "company_id": cid}, {"_id": 0})
     if not bg:
         raise HTTPException(status_code=404, detail="BG not found")
+    assert_site_access(user, bg["site_id"])
+    validate_period(bg["issue_date"], req.charge_date)
+    if bg["status"] != "ACTIVE":
+        raise HTTPException(409, "A closed guarantee cannot receive new charges")
 
     now = datetime.now(timezone.utc).isoformat()
     total_charge = req.amount + (req.gst_amount or 0)
@@ -279,9 +283,10 @@ async def add_bg_charge(bg_id: str, req: BGChargeCreate, user: dict = Depends(ge
     await db.bg_charges.insert_one(charge)
 
     # Update BG total charges
-    all_charges = await db.bg_charges.find({"bg_id": bg_id, "company_id": cid}, {"_id": 0, "total_amount": 1}).to_list(500)
-    new_total = sum(c.get("total_amount", 0) for c in all_charges)
-    await db.bg_master.update_one({"id": bg_id}, {"$set": {"total_charges": new_total, "updated_at": now}})
+    sums = await db.bg_charges.aggregate([{"$match": {"bg_id": bg_id, "company_id": cid}},
+        {"$group": {"_id": None, "total": {"$sum": "$total_amount"}}}, {"$project": {"_id": 0, "total": 1}}], maxTimeMS=10000).to_list(1)
+    new_total = money(sums[0]["total"])
+    await db.bg_master.update_one({"id": bg_id, "company_id": cid}, {"$set": {"total_charges": new_total, "updated_at": now}})
 
     # Post as site expense for profit engine
     await db.bg_expenses.insert_one({
@@ -303,5 +308,6 @@ async def add_bg_charge(bg_id: str, req: BGChargeCreate, user: dict = Depends(ge
 
 @router.get("/bg/{bg_id}/charges")
 async def list_bg_charges(bg_id: str, user: dict = Depends(get_current_user)):
+    await get_bg(bg_id, user)
     charges = await db.bg_charges.find({"bg_id": bg_id, "company_id": user["company_id"]}, {"_id": 0}).sort("charge_date", -1).to_list(200)
     return {"charges": charges}

@@ -22,7 +22,7 @@ def assert_site_access(user: dict, site_id: str):
 
 
 async def transaction_page(collection, query, date_field, page, limit,
-                           cursor_date=None, cursor_id=None, include_total=True):
+                           cursor_date=None, cursor_id=None, include_total=True, projection=None):
     if page < 1 or limit < 1:
         raise HTTPException(400, "page and limit must be positive")
     limit = min(limit, 200)
@@ -40,7 +40,7 @@ async def transaction_page(collection, query, date_field, page, limit,
     skip = 0 if cursor_id else (page - 1) * limit
     if skip > 10000:
         raise HTTPException(400, "Use cursor pagination beyond 10,000 records")
-    cursor = (collection.find(filtered, {"line_items": 0})
+    cursor = (collection.find(filtered, projection or {"line_items": 0})
               .sort([(date_field, -1), ("_id", -1)])
               .skip(skip).limit(limit + 1).max_time_ms(10000))
     if include_total:

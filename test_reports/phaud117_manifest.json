@@ -1,0 +1,73 @@
+{
+  "story": "PHAUD117-UI",
+  "arithmetic_correction_v2_before_remaining_ui_writes": {
+    "reason_file": "/app/memory/PHAUD117_EVIDENCE_CORRECTION.md",
+    "original_expected_block_preserved": true,
+    "base_salary_input": 220,
+    "hra_percent": 10,
+    "independent_gross": 242,
+    "advance": 40,
+    "recovery": 20,
+    "salary_cash_due_after_recovery": 222,
+    "payouts": [100, 100, 22],
+    "bank_refund": 20,
+    "bank_closing": 758,
+    "advance_remaining": 0,
+    "salary_outstanding": 0,
+    "party_ledger_closing": 0,
+    "accrued_salary_cost": 242,
+    "extra_cash_cycle_policy": "Complete ALL already-created PHAUD117-B cash advances by linked cash refunds; no more setup records"
+  },
+  "company_code": "XX0000",
+  "write_setup_initialized": true,
+  "setup_mode": "api_setup_only_no_story_writes",
+  "ids": {
+    "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "staff_party_id": "183306c7-abc7-4fa4-8d76-a3a11c8ffcec",
+    "staff_id": "19bd79a5-7e14-4b7f-ac1e-132296119eee",
+    "bank_id": "e4a77608-359d-494e-afac-ce03be4f1618",
+    "march_slip_id": "add58642-089d-462c-8bab-6a69c8895359"
+  },
+  "frozen_expected_before_writes": {
+    "opening_bank_balance": 1000.0,
+    "gross_salary_march": 242.0,
+    "planned_flow": [
+      "UI advance create: 40 bank debit on/after 2027-03-01",
+      "UI salary recovery settle: 20 on 2027-03-31",
+      "UI salary payout desktop: 100 bank on 2027-04-05",
+      "UI salary payout mobile: 100 bank on 2027-04-06",
+      "UI advance bank refund: 20 bank on 2027-04-10",
+      "UI generic payment staff_advance cash: 10; UI cash_refund: 10 after 2027-04-10"
+    ],
+    "expected_closing": {
+      "advance_remaining": 0.0,
+      "salary_outstanding": 0.0,
+      "bank_balance": 780.0,
+      "party_ledger_closing": 0.0,
+      "accrued_salary_cost": 242.0
+    }
+  },
+  "source_ids": {
+    "advance_create_payment_id": "e4ac830f-585a-4ab0-829b-adf13f3c88d3",
+    "advance_create_advance_id": "92aad2ee-2987-4683-b6d5-dc66ca342b49",
+    "salary_recovery_settlement_id": "aa7a07da-2523-4559-9156-ec56c3b805b5",
+    "salary_recovery_source_id": "add58642-089d-462c-8bab-6a69c8895359",
+    "desktop_salary_payment_id": "8e050d04-c8c4-4ec6-983e-41e16b19c62f",
+    "mobile_salary_payment_id": "9867ff19-b856-4f50-98cb-c95b5c41042b",
+    "final_salary_payment_id": "aa4ecee2-8aa0-4cdb-97c3-e761bd312209",
+    "bank_refund_settlement_id": "15ccd021-a111-48b7-8440-4e97aaa8d3b2",
+    "bank_refund_payment_id": "249d8f12-5e84-4bb0-bd63-a42ff306dd86",
+    "generic_cash_advance_payment_id": "0efa5d58-b1e5-486e-96d2-e2f4a3619a8c",
+    "generic_cash_refund_payment_id": "2ef14fb4-59bc-4e1a-8b1b-f55725378807",
+    "generic_cash_refund_settlement_id": "c7a54771-444b-4b98-8994-86f383c99602"
+  },
+  "ui_capture_status": {
+    "advance40_found": true,
+    "salary_recovery20_found": true,
+    "desktop_pay100_found": true,
+    "mobile_pay100_found": true,
+    "bank_refund20_found": true,
+    "final_pay22_found": true,
+    "generic_cash_advance10_closed": true
+  }
+}

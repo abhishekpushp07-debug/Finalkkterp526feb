@@ -1,0 +1,64 @@
+{
+  "summary": "Focused UI completion + readonly regression completed for PHAUD117 correction-v2. Verified ServerSelect keyboard focus fix (activeElement=advance-staff-search), completed UI writes for advance40, recovery20, mobile100, final22, bank refund20, and closed outstanding PHAUD117-B generic cash advance10 with linked cash_refund10. Readonly pytest confirms correction-v2 targets and preserved PHAUD116 FD proof.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration118_readonly_regression.py",
+    "/app/test_reports/phaud117_manifest.json",
+    "/app/test_reports/iteration118_mongo_explain.json",
+    "/app/test_reports/pytest/iteration118_readonly_regression.xml",
+    "/app/test_reports/pytest/iteration118_optional_probes.xml"
+  ],
+  "action_items": [
+    "No product-code change requested from this run; keep regression gate on iteration118 readonly test for future UI rewrites.",
+    "If future agents probe /api/staff-advances directly, keep limit<=100 to avoid false 422 from test probes."
+  ],
+  "critical_code_review_comments": [
+    "ServerSelect modal focus/pointer trap regression appears resolved in real UI: keyboard focus moved to advance-staff-search and selection persisted to trigger.",
+    "Observed bounded post-selection lookup behavior in 5s window (no runaway refetch loop after selecting staff option).",
+    "Optional fault probe still uses MOCKED failure hooks by design (test-only), not production failpoints."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration118_readonly_regression.py",
+    "/app/test_reports/phaud117_manifest.json",
+    "/app/test_reports/iteration_118.json"
+  ],
+  "success_rate": {
+    "backend": "100% (8/8 executed tests passed)",
+    "frontend": "100% of required PHAUD117 UI completion steps executed successfully in final runs"
+  },
+  "seed_data_creation": "None in iteration118 (continued from existing PHAUD117/PHAUD116 manifests; WRITE_SETUP not rerun).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "UI evidence screenshots: /app/test_reports/artifacts_iter118/ui_desktop_retry/advance_form_1920x800.jpg, /app/test_reports/artifacts_iter118/ui_desktop_retry/advances_list_1920x800.jpg, /app/test_reports/artifacts_iter118/ui_mobile_retry/mobile_payments_list_390x844.jpg, /app/test_reports/artifacts_iter118/ui_settlements_retry/advances_after_settle_1920x800.jpg. Final captured source IDs are persisted in /app/test_reports/phaud117_manifest.json (advance id 92aad2ee-2987-4683-b6d5-dc66ca342b49; recovery settlement aa7a07da-2523-4559-9156-ec56c3b805b5; refund settlement 15ccd021-a111-48b7-8440-4e97aaa8d3b2; desktop pay 8e050d04-c8c4-4ec6-983e-41e16b19c62f; mobile pay 9867ff19-b856-4f50-98cb-c95b5c41042b; final pay aa4ecee2-8aa0-4cdb-97c3-e761bd312209; generic advance 97ceefcd-1df7-4360-9113-fe0a09c5cc55 settled with cash_refund source_payment 2ef14fb4-59bc-4e1a-8b1b-f55725378807).",
+  "rca of the issue": "Previous selector/focus RCA is validated fixed: dropdown now focuses search input correctly and selected staff persists to trigger. Earlier false negatives were from test probe misuse (limit=200 on /api/staff-advances, API max=100) not product defect. Correction-v2 arithmetic closure is now satisfied by actual saved records: gross242/net222/paid222/balance0, recovery20 before remaining payouts, refund20, bank closing758, party/salary ledger closing0, and PHAUD117-B generic cash advance cycle closed. Preserved PHAUD116 FD evidence remains intact (single closure cash movement2100 + interest100; FD bank closing5050).",
+  "final_values": {
+    "phaud117": {
+      "gross": 242.0,
+      "net": 222.0,
+      "total_paid": 222.0,
+      "salary_balance": 0.0,
+      "salary_cost": 242.0,
+      "advance_remaining": 0.0,
+      "bank_closing": 758.0,
+      "party_ledger_closing": 0.0,
+      "salary_ledger_outstanding": 0.0,
+      "recovery_count": 1,
+      "refund_count": 1,
+      "salary_payouts": [100.0, 100.0, 22.0],
+      "all_generic_cash_advances_closed": true
+    },
+    "phaud116_proof": {
+      "fd_closure_amount": 2100.0,
+      "fd_interest_income": 100.0,
+      "fd_bank_closing": 5050.0
+    }
+  }
+}

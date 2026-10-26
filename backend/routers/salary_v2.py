@@ -21,6 +21,10 @@ from financial_access import salary_access
 from materialized_changes import on_source_change
 from payment_sources import salary_source, payment_bank, allocate_salary_cost
 from ledger_periods import validate_period
+from payroll_recoveries import period_end, component_total, recovery_total, prepare_recoveries, apply_recoveries, payroll_sites
+from supplier_settlement import money
+from corrections import correction_reason
+from transaction_queries import assert_site_access, site_scope
 
 router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"], dependencies=[Depends(salary_access)])
 
@@ -79,12 +83,13 @@ class SlipUpdate(BaseModel):
     earnings: Optional[List[dict]] = None
     deductions: Optional[List[dict]] = None
     remarks: Optional[str] = None
+    correction_reason: Optional[str] = Field(default=None, max_length=500)
 
 class SalaryPaymentRequest(BaseModel):
     slip_id: str
     amount: float = Field(gt=0, allow_inf_nan=False)
     payment_date: str
-    payment_mode: Literal["bank", "cash", "upi"] = "bank"
+    payment_mode: Literal["bank", "cash", "upi", "cheque"] = "bank"
     bank_account_id: Optional[str] = None
     remarks: Optional[str] = None
 
@@ -94,46 +99,9 @@ class SalaryPaymentRequest(BaseModel):
 # ═══════════════════════════════════════════
 
 @router.get("/home-kpis")
-async def salary_home_kpis(site_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """4 KPIs for Salary Home: CTC(=payments only), Total Dues(positive only), Advance(negative only), Staff count."""
-    cid = user["company_id"]
-    # Get staff
-    sq = {"company_id": cid, "record_type": "staff_master", "status": "active"}
-    staff_list = await db.salary_staff.find(sq, {"_id": 0, "id": 1, "site_allocations": 1}).to_list(1000)
-    s_ids = [s.strip() for s in site_id.split(",") if s.strip()] if site_id else []
-    if s_ids:
-        staff_list = [s for s in staff_list if any(a.get("site_id") in s_ids for a in s.get("site_allocations", []))]
-    staff_ids = [s["id"] for s in staff_list]
-
-    # Get slips
-    slip_q = {"company_id": cid}
-    if staff_ids:
-        slip_q["staff_id"] = {"$in": staff_ids}
-    slips = await db.salary_slips.find(slip_q, {"_id": 0, "net_salary": 1, "paid_amount": 1, "month": 1}).to_list(None)
-    if date_from:
-        slips = [s for s in slips if s.get("month", "") >= date_from[:7]]
-    if date_to:
-        slips = [s for s in slips if s.get("month", "") <= date_to[:7]]
-
-    # CTC = total salary PAYMENTS made (not dues)
-    cost_to_company = round(sum(s.get("paid_amount", 0) for s in slips), 2)
-
-    # Dues = sum of positive balances only (do NOT deduct advance)
-    total_dues = 0
-    total_advance = 0
-    for s in slips:
-        bal = s.get("net_salary", 0) - s.get("paid_amount", 0)
-        if bal > 0:
-            total_dues += bal
-        elif bal < 0:
-            total_advance += abs(bal)
-
-    return {
-        "cost_to_company": cost_to_company,
-        "total_dues": round(total_dues, 2),
-        "advance_salary": round(total_advance, 2),
-        "staff_count": len(staff_ids),
-    }
+async def salary_home_kpis(site_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None, staff_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from payroll_summary import payroll_summary
+    return await payroll_summary(user, site_id, date_from, date_to, staff_id)
 
 
 @router.get("/staff")
@@ -257,17 +225,16 @@ def _calc_component(comp, base_salary):
 @router.post("/payroll/run")
 async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    salary_date = period_end(req.month)
     # Get staff
     q = {"company_id": cid, "record_type": "staff_master", "status": "active"}
     if req.staff_ids:
         q["id"] = {"$in": req.staff_ids}
-    staff_list = await db.salary_staff.find(q, {"_id": 0}).to_list(1000)
+    staff_list = await db.salary_staff.find(q, {"_id": 0}).limit(101).to_list(101)
+    if len(staff_list) > 100 or len(req.staff_ids) > 100:
+        raise HTTPException(400, "Select up to100 staff per payroll batch; no partial batch was saved")
     if not staff_list:
         raise HTTPException(400, "No active staff found")
-
-    # Get sites for name resolution
-    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
-    site_map = {s["id"]: s["name"] for s in sites}
 
     created = 0
     skipped = 0
@@ -304,52 +271,44 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
         if overrides.get("penalty"):
             deductions.append({"name": "Penalty", "type": "fixed", "value": overrides["penalty"], "amount": overrides["penalty"]})
         if overrides.get("advance_recovery"):
-            deductions.append({"name": "Advance Recovery", "type": "fixed", "value": overrides["advance_recovery"], "amount": overrides["advance_recovery"]})
+            deductions.append({"name": "Advance Recovery", "code": "advance_recovery", "type": "fixed", "value": overrides["advance_recovery"], "amount": overrides["advance_recovery"]})
 
-        gross = round(sum(e["amount"] for e in earnings), 2)
-        total_ded = round(sum(d["amount"] for d in deductions), 2)
+        gross = component_total(earnings)
+        total_ded = component_total(deductions)
         net = round(gross - total_ded, 2)
 
         # Guard: block over-deduction (net salary cannot be negative)
         if net < 0:
             raise HTTPException(400, f"Net salary for {s['name']} is negative ({net}). Deductions ({total_ded}) exceed gross ({gross}). Reduce deductions or increase base salary.")
 
-        # Site cost allocation
-        allocs = s.get("site_allocations", [])
-        site_costs = []
-        if allocs:
-            for a in allocs:
-                cost = round(net * a.get("allocation_pct", 0) / 100, 2)
-                site_costs.append({
-                    "site_id": a["site_id"], "site_name": site_map.get(a["site_id"], ""),
-                    "allocation_pct": a["allocation_pct"], "cost": cost
-                })
-        else:
-            # Default: 100% to first assigned site or office
-            primary_site = s.get("site_allocations", [{}])[0].get("site_id") if s.get("site_allocations") else None
-            if not primary_site:
-                office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
-                primary_site = office["id"] if office else (sites[0]["id"] if sites else None)
-            if primary_site:
-                site_costs.append({"site_id": primary_site, "site_name": site_map.get(primary_site, ""), "allocation_pct": 100, "cost": net})
+        site_costs = await payroll_sites(user, s, gross)
+        recovery = recovery_total(deductions)
+        planned_recoveries = await prepare_recoveries(user, s, recovery, salary_date)
 
         slip = {
             "id": str(uuid.uuid4()), "company_id": cid,
             "staff_id": s["id"], "staff_name": s["name"],
             "designation": s.get("designation", ""),
             "month": req.month, "salary_type": s.get("salary_type", "monthly"),
+            "salary_date": salary_date, "financial_contract_version": 2,
+            "party_id": s.get("masters_party_id"), "party_type": "staff",
+            "site_id": max(site_costs, key=lambda row: row["allocation_pct"])["site_id"],
+            "salary_cost": gross, "salary_entitlement": money(net + recovery),
+            "advance_recovery_amount": recovery, "revision": 1, "checked_status": "unchecked",
             "base_salary": base,
             "earnings": earnings, "deductions": deductions,
             "gross": gross, "total_deductions": total_ded, "net_salary": net,
             "site_costs": site_costs,
             "paid_amount": 0, "balance": net,
-            "payment_status": "unpaid",  # unpaid | partial | paid
+            "payment_status": "paid" if net == 0 else "unpaid",
             "is_locked": False,
             "remarks": "",
             "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
         }
         await db.salary_slips.insert_one(slip)
         slip.pop("_id", None)
+        await apply_recoveries(user, slip, planned_recoveries)
+        await create_audit_log(cid, "salary_slip", slip["id"], "create", user["id"], user["name"], after_data=slip)
         slips.append(slip)
         created += 1
 
@@ -363,7 +322,7 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
 @router.get("/slips")
 async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None, site_id: Optional[str] = None,
                      payment_status: Optional[str] = None, designation: Optional[str] = None,
-                     page: int = 1, limit: int = 50, user: dict = Depends(get_current_user)):
+                     page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200), user: dict = Depends(get_current_user)):
     q = {"company_id": user["company_id"]}
     if month:
         q["month"] = month
@@ -373,8 +332,9 @@ async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None
         q["payment_status"] = payment_status
     if designation:
         q["designation"] = designation
-    if site_id:
-        q["site_costs.site_id"] = site_id
+    scope = site_scope(user, site_id)
+    if scope:
+        q["site_costs.site_id"] = scope["site_id"]
     total = await db.salary_slips.count_documents(q)
     slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
     return {"slips": slips, "total": total, "page": page, "pages": (total + limit - 1) // limit}
@@ -385,6 +345,8 @@ async def get_slip(slip_id: str, user: dict = Depends(get_current_user)):
     s = await db.salary_slips.find_one({"id": slip_id, "company_id": user["company_id"]}, {"_id": 0})
     if not s:
         raise HTTPException(404, "Slip not found")
+    for row in s.get("site_costs", []):
+        assert_site_access(user, row["site_id"])
     # Get payments
     payments = await db.salary_payments.find({"company_id": user["company_id"], "slip_id": slip_id}, {"_id": 0}).sort("payment_date", -1).to_list(100)
     return {"slip": s, "payments": payments}
@@ -398,39 +360,46 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
         raise HTTPException(404, "Slip not found")
     if slip.get("is_locked"):
         raise HTTPException(400, "Slip is locked. Unlock before editing.")
+    for allocation in slip.get("site_costs", []):
+        assert_site_access(user, allocation["site_id"])
+    reason = correction_reason(slip, req)
     update = {}
     if req.earnings is not None:
         update["earnings"] = req.earnings
-        gross = round(sum(e.get("amount", 0) for e in req.earnings), 2)
+        gross = component_total(req.earnings)
         update["gross"] = gross
     else:
         gross = slip.get("gross", 0)
     if req.deductions is not None:
         update["deductions"] = req.deductions
-        total_ded = round(sum(d.get("amount", 0) for d in req.deductions), 2)
+        total_ded = component_total(req.deductions)
+        if recovery_total(req.deductions) != recovery_total(slip.get("deductions", [])):
+            raise HTTPException(409, "Change advance recovery through the source-linked advance settlement")
         update["total_deductions"] = total_ded
     else:
         total_ded = slip.get("total_deductions", 0)
     if req.earnings is not None or req.deductions is not None:
         net = round(gross - total_ded, 2)
+        paid_rows = await db.salary_payments.aggregate([
+            {"$match": {"company_id": cid, "slip_id": slip_id}},
+            {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}, {"$project": {"_id": 0, "amount": 1}},
+        ], maxTimeMS=10000).to_list(1)
+        paid = money(paid_rows[0]["amount"] if paid_rows else 0)
+        if net < paid or net < 0:
+            raise HTTPException(409, "Revised net salary cannot be less than existing payments")
         update["net_salary"] = net
-        update["balance"] = round(net - slip.get("paid_amount", 0), 2)
-        # Recalculate site costs
-        staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid}, {"_id": 0})
-        sites_list = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
-        site_map = {s["id"]: s["name"] for s in sites_list}
-        allocs = staff.get("site_allocations", []) if staff else []
-        site_costs = []
-        for a in allocs:
-            cost = round(net * a.get("allocation_pct", 0) / 100, 2)
-            site_costs.append({"site_id": a["site_id"], "site_name": site_map.get(a["site_id"], ""), "allocation_pct": a["allocation_pct"], "cost": cost})
-        if site_costs:
-            update["site_costs"] = site_costs
+        update.update({"paid_amount": paid, "balance": money(net - paid),
+            "payment_status": "paid" if net == paid else "partial" if paid else "unpaid"})
+        if slip.get("financial_contract_version") == 2:
+            update.update({"salary_cost": gross, "salary_entitlement": money(net + slip.get("advance_recovery_amount", 0))})
+            update["site_costs"] = [{**row, "cost": value} for row, value in allocate_salary_cost(gross, slip["site_costs"])]
     if req.remarks is not None:
         update["remarks"] = req.remarks
-    update["updated_at"] = _now()
-    await db.salary_slips.update_one({"id": slip_id}, {"$set": update})
-    await create_audit_log(cid, "salary_slip", slip_id, "update", user["id"], user["name"], after_data=update)
+    update.update({"updated_at": _now(), "revision": slip.get("revision", 1) + 1,
+        "checked_status": "unchecked", "correction_reason": reason})
+    await db.salary_slips.update_one({"id": slip_id, "company_id": cid}, {"$set": update,
+        "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}})
+    await create_audit_log(cid, "salary_slip", slip_id, "update", user["id"], user["name"], before_data=slip, after_data={**slip, **update})
     return {"message": "Slip updated"}
 
 
@@ -455,6 +424,8 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     cid = user["company_id"]
     slip, staff, payment_site = await salary_source(user, req.slip_id)
     validate_period(None, req.payment_date)
+    if slip.get("financial_contract_version") == 2 and req.payment_date < slip["salary_date"]:
+        raise HTTPException(400, "Salary payout cannot predate its payroll period; use a linked staff advance instead")
     req.bank_account_id = await payment_bank(user, req.payment_mode == "cash", req.bank_account_id)
     if round(req.amount, 2) != req.amount:
         raise HTTPException(400, "Salary payment must use at most two decimal places")
@@ -477,6 +448,9 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         "remarks": req.remarks,
         "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
     }
+    if slip.get("financial_contract_version") == 2:
+        payment.update({"financial_contract_version": 2, "site_id": slip.get("site_id"),
+            "staff_party_id": staff["masters_party_id"], "site_costs": slip["site_costs"]})
     await db.salary_payments.insert_one(payment)
 
     # Update slip paid_amount + balance + status
@@ -526,7 +500,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         await on_source_change(cid, "payments", None, main_payment)
 
     # Create expense entries for site costs
-    for sc, site_cost_share in allocate_salary_cost(req.amount, site_costs):
+    for sc, site_cost_share in (allocate_salary_cost(req.amount, site_costs) if slip.get("financial_contract_version") != 2 else []):
         if site_cost_share > 0:
             expense_no = await get_next_number(cid, "expense", "EXP")
             expense_doc = {
@@ -592,6 +566,14 @@ async def staff_salary_ledger(staff_id: str, date_from: Optional[str] = None, da
     staff = await db.salary_staff.find_one({"id": staff_id, "company_id": cid}, {"_id": 0})
     if not staff:
         raise HTTPException(404, "Staff not found")
+    party = await db.parties.find_one({"company_id": cid, "id": staff.get("masters_party_id")}, {"_id": 0})
+    if party:
+        from staff_financials import staff_party_ledger
+        result = await staff_party_ledger(user, party, date_from, date_to)
+        result["staff"] = {"id": staff["id"], "name": staff["name"], "designation": staff.get("designation", "")}
+        result["summary"].update({"total_salary_due": result["summary"]["total_debit"],
+            "total_paid": result["summary"]["total_credit"], "outstanding": result["summary"]["closing_balance"]})
+        return result
     slips = await db.salary_slips.find({"company_id": cid, "staff_id": staff_id}, {"_id": 0}).sort("month", 1).to_list(500)
     payments = await db.salary_payments.find({"company_id": cid, "staff_id": staff_id}, {"_id": 0}).sort("payment_date", 1).to_list(1000)
 

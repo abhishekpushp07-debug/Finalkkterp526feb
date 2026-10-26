@@ -1,0 +1,71 @@
+{
+  "summary": "Iteration117 execution completed with strong backend regression/failure-safety coverage; UI journey is partially blocked. WRITE_SETUP=1 was executed once and /app/test_reports/phaud117_manifest.json was persisted before story writes with frozen arithmetic. Fault-injection rollback tests passed; bounded readonly probe (20 calls, max concurrency 2) passed. Desktop UI salary payout saved, but staff-advance UI creation remained blocked (400 path) so full UI closure target was not completed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "StaffAdvancesPage / AdvanceDialogs / ServerSelect",
+        "issue": "In New Advance dialog, staff selection did not persist to trigger (still 'Select staff party'); submit returned 400 and blocked downstream settle/refund steps.",
+        "selector": "[data-testid='advance-staff-trigger'], [data-testid^='advance-staff-option-'], [data-testid='advance-action-error']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "PHAUD117-UI connected staff advance/recovery journey",
+        "issue": "UI could not complete advance40 -> recovery20 -> bank_refund20 chain because initial advance create path failed at UI selection stage; manifest persisted current IDs (desktop salary payment captured only).",
+        "affected_selectors": [
+          "advance-staff-trigger",
+          "advance-staff-option-<staff_party_id>",
+          "advance-save",
+          "advance-action-error"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration117_connected_story_setup.py",
+    "/app/backend/tests/test_iteration117_staff_advance_idempotency.py",
+    "/app/backend/tests/test_iteration117_fault_injection.py",
+    "/app/backend/tests/test_iteration117_readonly_perf_probe.py",
+    "/app/test_reports/phaud117_manifest.json",
+    "/app/test_reports/iteration117_readonly_probe.json",
+    "/app/test_reports/pytest/iteration117_connected_setup.xml",
+    "/app/test_reports/pytest/iteration117_connected_setup_capture.xml",
+    "/app/test_reports/pytest/iteration117_staff_advance_idempotency.xml",
+    "/app/test_reports/pytest/iteration117_fault_injection.xml",
+    "/app/test_reports/pytest/iteration117_readonly_probe.xml",
+    "/app/test_reports/pytest/iteration117_regression_bundle.xml"
+  ],
+  "action_items": [
+    "Fix StaffAdvances UI staff selector persistence in New Advance dialog so selected staff_party_id actually binds before submit.",
+    "Re-run PHAUD117 desktop/mobile UI journey from existing manifest IDs without regenerating branch: advance40 -> salary_recovery20 -> desktop pay100 -> mobile pay100 -> bank_refund20.",
+    "After UI fix, update phaud117_manifest source_ids immediately after each UI write and verify final bank=780, advance=0, salary=0, ledger closing=0, accrued cost=gross(242)."
+  ],
+  "critical_code_review_comments": [
+    "Rollback safety is solid: staff advance create and FD close rollback tests passed with controlled late-write failures and lock release checks (faults were MOCKED, not production failpoints).",
+    "FD closure uniqueness evidence exists on fd_cash_movements index fd_one_closure; readonly evidence captured in iteration117_readonly_probe.json.",
+    "UI dependency risk: ServerSelect inside modal/portal can appear selectable in automation but leave bound value empty, resulting in hard 400 on submit and blocked connected flow completion."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration117_connected_story_setup.py",
+    "/app/backend/tests/test_iteration117_staff_advance_idempotency.py",
+    "/app/backend/tests/test_iteration117_fault_injection.py",
+    "/app/backend/tests/test_iteration117_readonly_perf_probe.py",
+    "/app/test_reports/phaud117_manifest.json",
+    "/app/test_reports/iteration_117.json"
+  ],
+  "success_rate": {
+    "backend": "100% of executed iteration117 tests passed; bundled readonly regressions: 39 passed, 8 intentional skips, 0 failed",
+    "frontend": "35% (desktop login/navigation and one desktop salary payout succeeded; connected advance/recovery closure blocked)"
+  },
+  "seed_data_creation": "Created PHAUD117 setup artifacts (staff party, salary staff, bank, March 2027 slip) in XX0000 per manifest; no auth resets, no production key/permission mutations.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Do NOT regenerate PHAUD117 branch. Use existing /app/test_reports/phaud117_manifest.json IDs. Desktop salary payment source id captured: 8e050d04-c8c4-4ec6-983e-41e16b19c62f. UI attempts repeatedly failed on advance-staff binding; loop-prevention triggered after repeated selector/value failures for same control. Continue with focused selector/value binding fix verification only.",
+  "rca of the issue": "Reproduction: login XX0000 ownerphone1 -> /advances -> New advance -> choose staff from advance-staff dropdown -> fill valid fields -> Save. Observed: trigger text remains 'Select staff party'; POST /api/staff-advances returns 400, and advance row never appears. This blocks salary-recovery/bank-refund chain. Likely cause is staff value not committing from ServerSelect portal option to form state in this context (or options source not returning/committing selected staff id despite clickable option)."
+}

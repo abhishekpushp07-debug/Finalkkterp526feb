@@ -8,6 +8,9 @@ WRITE_ROOTS = (
     "/api/inventory/", "/api/checking/", "/api/stock-counts", "/api/grn",
     "/api/supplier-settlements",
     "/api/salary-v2", "/api/loans-v2",
+    "/api/staff-advances",
+    "/api/fd-bg",
+    "/api/roznamcha", "/api/p2",
     "/api/work-programme/materials/recalc-executed",
 )
 

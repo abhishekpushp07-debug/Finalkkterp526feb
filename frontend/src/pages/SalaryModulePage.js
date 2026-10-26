@@ -13,13 +13,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
+import { SalaryBankField } from '../components/SalaryBankField';
 import axios from '../services/managedAxios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -318,7 +319,7 @@ const SalarySlipsPage = () => {
   const [loading, setLoading] = useState(true);
   const [month, setMonth] = useState('');
   const [payDialog, setPayDialog] = useState({ open: false, slip: null });
-  const [payForm, setPayForm] = useState({ amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', remarks: '' });
+  const [payForm, setPayForm] = useState({ amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', bank_account_id: '', remarks: '' });
   const [paying, setPaying] = useState(false);
 
   const loadSlips = useCallback(() => {
@@ -329,13 +330,14 @@ const SalarySlipsPage = () => {
   }, [month]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
 
-  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', remarks: '' }); };
+  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', bank_account_id: '', remarks: '' }); };
 
   const handlePay = async () => {
     if (!payForm.amount || payForm.amount <= 0) { toast.error('Enter amount'); return; }
+    if (payForm.payment_mode !== 'cash' && !payForm.bank_account_id) { toast.error('Select bank account'); return; }
     setPaying(true);
     try {
-      const r = await api.post('/api/salary-v2/payments', { slip_id: payDialog.slip.id, ...payForm });
+      const r = await api.post('/api/salary-v2/payments', { slip_id: payDialog.slip.id, ...payForm, bank_account_id: payForm.payment_mode === 'cash' ? null : payForm.bank_account_id });
       toast.success(`Payment recorded. Balance: ${formatCurrency(r.data.new_balance)}`);
       setPayDialog({ open: false, slip: null });
       loadSlips();
@@ -346,8 +348,8 @@ const SalarySlipsPage = () => {
   const statusColor = (s) => s === 'paid' ? 'bg-emerald-100 text-emerald-700' : s === 'partial' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700';
 
   return (
-    <div className="space-y-5" data-testid="salary-slips-page">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5 min-w-0" data-testid="salary-slips-page">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-amber-600"><FileText className="w-5 h-5 text-white" /></div>
@@ -359,8 +361,15 @@ const SalarySlipsPage = () => {
       </div>
 
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <table className="w-full text-sm" data-testid="slips-table">
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
+          <div className="md:hidden divide-y" data-testid="mobile-salary-slips">
+            {slips.map(s => <article className="p-4 space-y-3 min-w-0" key={s.id} data-testid={`mobile-salary-slip-${s.id}`}>
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}</span></div>
+              <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
+              <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{formatCurrency(s.balance)} due</strong>{s.balance > 0 && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
+            </article>)}
+          </div>
+          <table className="hidden md:table w-full text-sm" data-testid="slips-table">
             <thead className="bg-slate-800 text-white text-xs">
               <tr><th className="p-3 text-left">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Gross</th><th className="p-3 text-right">Deductions</th><th className="p-3 text-right">Net</th><th className="p-3 text-right">Paid</th><th className="p-3 text-right">Balance</th><th className="p-3">Status</th><th className="p-3"></th></tr>
             </thead>
@@ -388,7 +397,7 @@ const SalarySlipsPage = () => {
 
       {/* Payment Dialog */}
       <Dialog open={payDialog.open} onOpenChange={(v) => setPayDialog({ open: v, slip: payDialog.slip })}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent data-testid="salary-slip-payment-dialog" className="sm:max-w-md" style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>
           <DialogHeader><DialogTitle>Pay Salary — {payDialog.slip?.staff_name}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="flex gap-3 text-xs">
@@ -398,17 +407,18 @@ const SalarySlipsPage = () => {
             </div>
             <div><label className="text-xs text-slate-500">Payment Amount *</label><Input type="number" value={payForm.amount || ''} onChange={e => setPayForm(f => ({ ...f, amount: parseFloat(e.target.value) || 0 }))} max={payDialog.slip?.balance} data-testid="pay-amount" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="text-xs text-slate-500">Date</label><Input type="date" value={payForm.payment_date} onChange={e => setPayForm(f => ({ ...f, payment_date: e.target.value }))} /></div>
+              <div><label className="text-xs text-slate-500">Date</label><Input data-testid="slip-payment-date" type="date" value={payForm.payment_date} onChange={e => setPayForm(f => ({ ...f, payment_date: e.target.value }))} /></div>
               <div><label className="text-xs text-slate-500">Mode</label>
                 <Select value={payForm.payment_mode} onValueChange={v => setPayForm(f => ({ ...f, payment_mode: v }))}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="bank">Bank</SelectItem><SelectItem value="cash">Cash</SelectItem><SelectItem value="upi">UPI</SelectItem><SelectItem value="wallet">Wallet</SelectItem></SelectContent>
+                  <SelectTrigger data-testid="slip-payment-mode" className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem data-testid="slip-pay-mode-bank" value="bank">Bank</SelectItem><SelectItem data-testid="slip-pay-mode-cash" value="cash">Cash</SelectItem><SelectItem data-testid="slip-pay-mode-upi" value="upi">UPI</SelectItem></SelectContent>
                 </Select></div>
             </div>
-            <div><label className="text-xs text-slate-500">Remarks</label><Input value={payForm.remarks} onChange={e => setPayForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
+            <SalaryBankField mode={payForm.payment_mode} value={payForm.bank_account_id} onChange={v => setPayForm(f => ({ ...f, bank_account_id: v }))} testId="slip-payment-bank" />
+            <div><label className="text-xs text-slate-500">Remarks</label><Input data-testid="slip-payment-remarks" value={payForm.remarks} onChange={e => setPayForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPayDialog({ open: false, slip: null })}>Cancel</Button>
+            <Button data-testid="slip-payment-cancel" variant="outline" onClick={() => setPayDialog({ open: false, slip: null })}>Cancel</Button>
             <Button onClick={handlePay} disabled={paying} className="bg-emerald-600 hover:bg-emerald-700" data-testid="confirm-pay-btn">
               {paying ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <CreditCard className="w-4 h-4 mr-1" />}
               Pay {formatCurrency(payForm.amount)}
@@ -689,6 +699,7 @@ const SalaryPaymentsPage = () => {
     payment_mode: 'bank',
     payment_date: new Date().toISOString().slice(0, 10),
     reference: '',
+    bank_account_id: '',
   });
   const [saving, setSaving] = useState(false);
 
@@ -705,13 +716,13 @@ const SalaryPaymentsPage = () => {
   // Load slips when staff selected
   useEffect(() => {
     if (formData.staff_id) {
-      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}&status=approved,partial`).then(r => setSlipsList(r.data?.slips || [])).catch(() => {});
+      api.get(`/api/salary-v2/slips?staff_id=${formData.staff_id}`).then(r => setSlipsList((r.data?.slips || []).filter(s => s.balance > 0))).catch(() => toast.error('Salary slips could not be loaded'));
     }
   }, [formData.staff_id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.staff_id || !formData.amount) {
+    if (!formData.staff_id || !formData.slip_id || !formData.amount || (formData.payment_mode !== 'cash' && !formData.bank_account_id)) {
       toast.error('Please fill required fields');
       return;
     }
@@ -723,11 +734,12 @@ const SalaryPaymentsPage = () => {
         amount: parseFloat(formData.amount),
         payment_mode: formData.payment_mode,
         payment_date: formData.payment_date,
-        reference: formData.reference,
+        remarks: formData.reference,
+        bank_account_id: formData.payment_mode === 'cash' ? null : formData.bank_account_id,
       });
       toast.success('Payment recorded successfully');
       setShowForm(false);
-      setFormData({ staff_id: '', slip_id: '', amount: '', payment_mode: 'bank', payment_date: new Date().toISOString().slice(0, 10), reference: '' });
+      setFormData({ staff_id: '', slip_id: '', amount: '', payment_mode: 'bank', payment_date: new Date().toISOString().slice(0, 10), reference: '', bank_account_id: '' });
       loadPayments();
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Failed to record payment');
@@ -737,8 +749,8 @@ const SalaryPaymentsPage = () => {
   };
 
   return (
-    <div className="space-y-5" data-testid="salary-payments-page">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5 min-w-0" data-testid="salary-payments-page">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-purple-600"><CreditCard className="w-5 h-5 text-white" /></div>
@@ -751,35 +763,34 @@ const SalaryPaymentsPage = () => {
 
       {/* New Payment Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-md">
+        <DialogContent data-testid="native-salary-payment-dialog" className="max-w-md" style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-purple-600" /> Record Salary Payment</DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form data-testid="native-salary-payment-form" onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="text-xs font-medium text-slate-700 block mb-1">Staff *</label>
               <Select value={formData.staff_id} onValueChange={v => setFormData(p => ({ ...p, staff_id: v, slip_id: '' }))}>
-                <SelectTrigger><SelectValue placeholder="Select staff member" /></SelectTrigger>
+                <SelectTrigger data-testid="native-salary-staff"><SelectValue placeholder="Select staff member" /></SelectTrigger>
                 <SelectContent>
-                  {staffList.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                  {staffList.map(s => <SelectItem data-testid={`native-salary-staff-option-${s.id}`} key={s.id} value={s.id}>{s.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             {slipsList.length > 0 && (
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">Against Slip (Optional)</label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Salary slip *</label>
                 <Select value={formData.slip_id} onValueChange={v => setFormData(p => ({ ...p, slip_id: v }))}>
-                  <SelectTrigger><SelectValue placeholder="Select salary slip" /></SelectTrigger>
+                  <SelectTrigger data-testid="native-salary-slip"><SelectValue placeholder="Select salary slip" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None - Advance Payment</SelectItem>
-                    {slipsList.map(s => <SelectItem key={s.id} value={s.id}>{s.slip_no} - {s.month} (Due: {formatCurrency(s.due_amount)})</SelectItem>)}
+                    {slipsList.map(s => <SelectItem data-testid={`native-pay-slip-${s.id}`} key={s.id} value={s.id}>{s.month} (Due: {formatCurrency(s.balance)})</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             )}
             <div>
               <label className="text-xs font-medium text-slate-700 block mb-1">Amount *</label>
-              <Input type="number" step="0.01" min="0" placeholder="Enter amount" value={formData.amount} onChange={e => setFormData(p => ({ ...p, amount: e.target.value }))} required />
+              <Input data-testid="native-salary-amount" type="number" step="0.01" min="0.01" placeholder="Enter amount" value={formData.amount} onChange={e => setFormData(p => ({ ...p, amount: e.target.value }))} required />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -796,16 +807,17 @@ const SalaryPaymentsPage = () => {
               </div>
               <div>
                 <label className="text-xs font-medium text-slate-700 block mb-1">Payment Date</label>
-                <Input type="date" value={formData.payment_date} onChange={e => setFormData(p => ({ ...p, payment_date: e.target.value }))} />
+                <Input data-testid="native-salary-date" type="date" value={formData.payment_date} onChange={e => setFormData(p => ({ ...p, payment_date: e.target.value }))} />
               </div>
             </div>
+            <SalaryBankField mode={formData.payment_mode} value={formData.bank_account_id} onChange={v => setFormData(f => ({ ...f, bank_account_id: v }))} testId="native-salary-payment-bank" />
             <div>
               <label className="text-xs font-medium text-slate-700 block mb-1">Reference / Notes</label>
-              <Input placeholder="e.g. Bank ref #, cheque no" value={formData.reference} onChange={e => setFormData(p => ({ ...p, reference: e.target.value }))} />
+              <Input data-testid="native-salary-reference" placeholder="e.g. Bank ref #, cheque no" value={formData.reference} onChange={e => setFormData(p => ({ ...p, reference: e.target.value }))} />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-              <Button type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={saving}>
+              <Button data-testid="native-salary-cancel" type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button data-testid="native-salary-save" type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={saving}>
                 {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />} Save Payment
               </Button>
             </DialogFooter>
@@ -814,8 +826,9 @@ const SalaryPaymentsPage = () => {
       </Dialog>
 
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
+          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold">{formatCurrency(p.amount)} <span className="text-xs font-normal">{p.payment_mode}</span></p></article>)}</div>
+          <table className="hidden md:table w-full text-sm">
             <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th></tr></thead>
             <tbody>
               {payments.map(p => (

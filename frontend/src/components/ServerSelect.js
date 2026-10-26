@@ -59,6 +59,8 @@ export const ServerSelect = ({
 
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
   const triggerRef = useRef(null);
+  const [insideDialog, setInsideDialog] = useState(false);
+  const labelsRef = useRef(new Map());
 
   // Close on outside click
   useEffect(() => {
@@ -93,12 +95,9 @@ export const ServerSelect = ({
     if (found) { setSelectedLabel(found[labelKey]); return; }
     // Show initialLabel immediately while async resolve runs
     if (initialLabel && !selectedLabel) setSelectedLabel(initialLabel);
-    // Try to resolve from backend
-    loadOptions('').then((items) => {
-      const f = items?.find(o => o[valueKey] === value);
-      if (f) setSelectedLabel(f[labelKey]);
-      else setSelectedLabel(value);
-    });
+    // A selected item can leave the first server page. Do not refetch that same
+    // page in an effect that depends on options: that creates an endless loop.
+    setSelectedLabel(labelsRef.current.get(value) || initialLabel || value);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, options]);
 
@@ -111,6 +110,7 @@ export const ServerSelect = ({
       const res = await api.get(endpoint, { params: qp });
       // eslint-disable-next-line react-hooks/exhaustive-deps
       const items = res.data?.[responseKey] || [];
+      items.forEach(item => labelsRef.current.set(item[valueKey], item[labelKey] || item[valueKey]));
       setOptions(items);
       return items;
     } catch {
@@ -146,6 +146,7 @@ export const ServerSelect = ({
     if (disabled) return;
     // Calculate position from trigger
     if (triggerRef.current) {
+      setInsideDialog(!!triggerRef.current.closest('[role="dialog"]'));
       const rect = triggerRef.current.getBoundingClientRect();
       setDropdownPos({ top: rect.bottom + 4, left: rect.left, width: rect.width });
     }
@@ -193,7 +194,7 @@ export const ServerSelect = ({
       {open && ReactDOM.createPortal(
         <div
           id={'server-select-portal-' + testId}
-          style={{ position: 'fixed', top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width, zIndex: 9999 }}
+          style={{ position: insideDialog ? 'absolute' : 'fixed', top: insideDialog ? '100%' : dropdownPos.top, left: insideDialog ? 0 : dropdownPos.left, width: insideDialog ? '100%' : dropdownPos.width, zIndex: 9999, pointerEvents: 'auto' }}
           className="min-w-[8rem] rounded-md border bg-popover text-popover-foreground shadow-md"
           data-testid={`${testId}-dropdown`}
         >
@@ -212,7 +213,7 @@ export const ServerSelect = ({
                 data-testid={`${testId}-search`}
               />
               {query && (
-                <button className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setQuery('')}>
+                <button type="button" data-testid={`${testId}-clear-search`} className="absolute right-2 top-1/2 -translate-y-1/2" onClick={() => setQuery('')}>
                   <X className="h-3 w-3 text-muted-foreground" />
                 </button>
               )}
@@ -278,7 +279,7 @@ export const ServerSelect = ({
             </div>
           )}
         </div>,
-        document.body
+        insideDialog ? ref.current : document.body
       )}
     </div>
   );

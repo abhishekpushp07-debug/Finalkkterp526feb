@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -65,23 +65,23 @@ const RoznamchaTransferPage = () => {
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
           {/* From → To visual */}
-          <div className="grid grid-cols-5 gap-3 items-end">
-            <div className="col-span-2">
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+            <div className="sm:col-span-2 min-w-0 relative">
               <label className="text-xs text-slate-500 block mb-1">From Wallet *</label>
               <Select value={form.from_wallet_id} onValueChange={v => setForm(f => ({ ...f, from_wallet_id: v }))}>
                 <SelectTrigger data-testid="from-wallet"><SelectValue placeholder="Select source..." /></SelectTrigger>
-                <SelectContent>{activeWallets.map(w => <SelectItem key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
+                <SelectContent>{activeWallets.map(w => <SelectItem data-testid={`cash-source-option-${w.id}`} key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
               </Select>
-              {srcWallet && <p className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(srcWallet.current_balance)}</p>}
+              {srcWallet && <p data-testid="cash-source-balance" className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(srcWallet.current_balance)}</p>}
             </div>
-            <div className="flex justify-center pb-2"><ArrowRight className="w-6 h-6 text-indigo-400" /></div>
-            <div className="col-span-2">
+            <div className="hidden sm:flex justify-center pb-2"><ArrowRight className="w-6 h-6 text-indigo-400" /></div>
+            <div className="sm:col-span-2 min-w-0 relative">
               <label className="text-xs text-slate-500 block mb-1">To Wallet *</label>
               <Select value={form.to_wallet_id} onValueChange={v => setForm(f => ({ ...f, to_wallet_id: v }))}>
                 <SelectTrigger data-testid="to-wallet"><SelectValue placeholder="Select destination..." /></SelectTrigger>
-                <SelectContent>{activeWallets.filter(w => w.id !== form.from_wallet_id).map(w => <SelectItem key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
+                <SelectContent>{activeWallets.filter(w => w.id !== form.from_wallet_id).map(w => <SelectItem data-testid={`cash-destination-option-${w.id}`} key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
               </Select>
-              {dstWallet && <p className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(dstWallet.current_balance)}</p>}
+              {dstWallet && <p data-testid="cash-destination-balance" className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(dstWallet.current_balance)}</p>}
             </div>
           </div>
 
@@ -107,7 +107,7 @@ const RoznamchaTransferPage = () => {
         </div>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => navigate('/roznamcha/wallets')}>Cancel</Button>
+          <Button data-testid="cash-transfer-cancel" type="button" variant="outline" onClick={() => navigate('/roznamcha/wallets')}>Cancel</Button>
           <Button type="submit" disabled={submitting} className="bg-indigo-600 hover:bg-indigo-700" data-testid="submit-transfer-btn">
             {submitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
             Execute Transfer
@@ -121,10 +121,10 @@ const RoznamchaTransferPage = () => {
           <h3 className="text-sm font-semibold text-slate-700 mb-3">Wallet Balances</h3>
           <div className="space-y-2">
             {activeWallets.map(w => (
-              <div key={w.id} className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/roznamcha/ledger/${w.id}`)} data-testid={`wallet-bal-${w.id}`}>
-                <div className="flex items-center gap-2">
+              <div key={w.id} className="flex flex-wrap gap-2 items-center justify-between py-1.5 px-2 rounded hover:bg-slate-50 cursor-pointer" onClick={() => navigate(`/roznamcha/ledger/${w.id}`)} data-testid={`wallet-bal-${w.id}`}>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <Wallet className="w-4 h-4 text-slate-400" />
-                  <span className="text-sm text-slate-700">{w.name}</span>
+                  <span className="text-sm text-slate-700 break-all">{w.name}</span>
                   <span className="text-xs text-slate-400">({w.wallet_type})</span>
                 </div>
                 <span className={`text-sm font-semibold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</span>

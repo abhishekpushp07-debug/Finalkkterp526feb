@@ -7,14 +7,20 @@ RULES:
 - Only DEBIT entries marked as EXPENSE count as company cost
 - Double-entry: every transfer creates matching CREDIT + DEBIT linked by transfer_id
 """
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime, timezone
 from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+from wallet_sources import wallet_owner, get_wallet_source, balance_of, require_available, validate_cash, visible_wallet_query
+from material_movements import valid_site
+from ledger_periods import validate_period
+from supplier_settlement import money
+from transaction_queries import site_scope, assert_site_access
+from wallet_ledger import read_wallet_ledger
 
 router = APIRouter(prefix="/api/roznamcha", tags=["Roznamcha"])
 
@@ -27,13 +33,14 @@ class WalletCreate(BaseModel):
     wallet_type: str  # STAFF | SITE | OFFICE
     owner_id: str     # staff party_id, site_id, or "office"
     name: str
-    opening_balance: float = 0
+    opening_balance: float = Field(default=0, ge=0, allow_inf_nan=False)
+    opening_date: Optional[str] = None
 
 
 class TransferRequest(BaseModel):
     from_wallet_id: str
     to_wallet_id: str
-    amount: float
+    amount: float = Field(gt=0, allow_inf_nan=False)
     entry_date: str
     narration: Optional[str] = None
     attachment: Optional[str] = None
@@ -41,7 +48,7 @@ class TransferRequest(BaseModel):
 
 class ExpenseDebitRequest(BaseModel):
     wallet_id: str
-    amount: float
+    amount: float = Field(gt=0, allow_inf_nan=False)
     entry_date: str
     site_id: str  # expense MUST be allocated to a site
     paid_to_name: str
@@ -59,7 +66,7 @@ class ExpenseDebitRequest(BaseModel):
 class AdjustmentRequest(BaseModel):
     wallet_id: str
     entry_type: str  # CREDIT or DEBIT
-    amount: float
+    amount: float = Field(gt=0, allow_inf_nan=False)
     entry_date: str
     reason: str
 
@@ -74,22 +81,17 @@ async def create_wallet(req: WalletCreate, user: dict = Depends(get_current_user
     if req.wallet_type not in ("STAFF", "SITE", "OFFICE"):
         raise HTTPException(status_code=400, detail="wallet_type must be STAFF, SITE, or OFFICE")
 
-    # Resolve owner name
-    owner_name = req.name
-    if req.wallet_type == "STAFF":
-        party = await db.parties.find_one({"id": req.owner_id, "company_id": cid}, {"_id": 0, "name": 1})
-        if party:
-            owner_name = party["name"]
-    elif req.wallet_type == "SITE":
-        site = await db.sites.find_one({"id": req.owner_id, "company_id": cid}, {"_id": 0, "name": 1})
-        if site:
-            owner_name = site["name"]
+    owner_name, owner_site = await wallet_owner(user, req.wallet_type, req.owner_id)
+    validate_period(None, req.opening_date)
+    if money(req.opening_balance) != req.opening_balance:
+        raise HTTPException(400, "Opening cash must use at most two decimal places")
 
     wallet = {
         "id": str(uuid.uuid4()),
         "company_id": cid,
         "wallet_type": req.wallet_type,
         "owner_id": req.owner_id,
+        "site_id": owner_site, "opening_date": req.opening_date or datetime.now(timezone.utc).date().isoformat(),
         "name": req.name or owner_name,
         "owner_name": owner_name,
         "currency": "INR",
@@ -107,12 +109,12 @@ async def create_wallet(req: WalletCreate, user: dict = Depends(get_current_user
 
 
 @router.get("/wallets")
-async def list_wallets(wallet_type: Optional[str] = None, active: Optional[bool] = True,
+async def list_wallets(wallet_type: Optional[str] = None, active: Optional[bool] = True, include_inactive: bool = False,
                        user: dict = Depends(get_current_user)):
-    q = {"company_id": user["company_id"]}
+    q = await visible_wallet_query(user)
     if wallet_type:
         q["wallet_type"] = wallet_type
-    if active is not None:
+    if active is not None and not include_inactive:
         q["active"] = active
     wallets = await db.roznamcha_wallets.find(q, {"_id": 0}).sort("name", 1).to_list(500)
     return {"wallets": wallets}
@@ -120,9 +122,7 @@ async def list_wallets(wallet_type: Optional[str] = None, active: Optional[bool]
 
 @router.get("/wallets/{wallet_id}")
 async def get_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
-    w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not w:
-        raise HTTPException(status_code=404, detail="Wallet not found")
+    w = await get_wallet_source(user, wallet_id, active=False)
     return {"wallet": w}
 
 
@@ -132,6 +132,9 @@ async def update_wallet(wallet_id: str, req: WalletCreate, user: dict = Depends(
     w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": cid}, {"_id": 0})
     if not w:
         raise HTTPException(status_code=404, detail="Wallet not found")
+    await get_wallet_source(user, wallet_id, active=False)
+    if req.wallet_type != w["wallet_type"] or req.owner_id != w["owner_id"] or req.opening_balance != w["opening_balance"]:
+        raise HTTPException(409, "Wallet ownership and opening cash are immutable; use an audited adjustment")
     await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {
         "name": req.name, "wallet_type": req.wallet_type, "owner_id": req.owner_id,
         "updated_at": datetime.now(timezone.utc).isoformat()
@@ -141,6 +144,9 @@ async def update_wallet(wallet_id: str, req: WalletCreate, user: dict = Depends(
 
 @router.put("/wallets/{wallet_id}/toggle")
 async def toggle_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
+    w = await get_wallet_source(user, wallet_id, active=False)
+    if w.get("active", True) and await balance_of(w, user["company_id"]) != 0:
+        raise HTTPException(409, "Return or transfer the remaining cash before deactivating this wallet")
     w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": user["company_id"]}, {"_id": 0})
     if not w:
         raise HTTPException(status_code=404, detail="Wallet not found")
@@ -158,12 +164,8 @@ async def _recalc_balance(wallet_id: str, company_id: str):
     w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": company_id}, {"_id": 0})
     if not w:
         return 0
-    opening = w.get("opening_balance", 0)
-    entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": company_id}, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(None)
-    total_credit = sum(e["amount"] for e in entries if e["entry_type"] == "CREDIT")
-    total_debit = sum(e["amount"] for e in entries if e["entry_type"] == "DEBIT")
-    balance = opening + total_credit - total_debit
-    await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {"current_balance": balance}})
+    balance = await balance_of(w, company_id)
+    await db.roznamcha_wallets.update_one({"id": wallet_id, "company_id": company_id}, {"$set": {"current_balance": balance}})
     return balance
 
 
@@ -186,9 +188,10 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
     if not dst:
         raise HTTPException(status_code=404, detail="Destination wallet not found")
 
-    # Balance check (no negative unless admin)
-    if src.get("current_balance", 0) < req.amount and not user.get("is_admin"):
-        raise HTTPException(status_code=400, detail=f"Insufficient balance. Available: {src['current_balance']}")
+    src = await get_wallet_source(user, req.from_wallet_id)
+    dst = await get_wallet_source(user, req.to_wallet_id)
+    await require_available(user, src, req.amount, req.entry_date)
+    validate_cash(req.amount, req.entry_date, dst)
 
     transfer_id = str(uuid.uuid4())
     entry_no = await get_next_number(cid, "roznamcha", "RZ")
@@ -213,7 +216,7 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
     debit_entry = {
         "id": str(uuid.uuid4()), "company_id": cid,
         "entry_no": entry_no, "wallet_id": req.from_wallet_id,
-        "wallet_name": src["name"], "wallet_type": src_type,
+        "wallet_name": src["name"], "wallet_type": src_type, "site_id": src.get("site_id"),
         "entry_type": "DEBIT", "sub_type": "WALLET_TRANSFER",
         "amount": req.amount, "entry_date": req.entry_date,
         "is_expense": False,  # transfers are NEVER expense
@@ -231,7 +234,7 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
     credit_entry = {
         "id": str(uuid.uuid4()), "company_id": cid,
         "entry_no": entry_no, "wallet_id": req.to_wallet_id,
-        "wallet_name": dst["name"], "wallet_type": dst_type,
+        "wallet_name": dst["name"], "wallet_type": dst_type, "site_id": dst.get("site_id"),
         "entry_type": "CREDIT", "sub_type": credit_sub,
         "amount": req.amount, "entry_date": req.entry_date,
         "is_expense": False,
@@ -277,13 +280,15 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
     if not wallet:
         raise HTTPException(status_code=404, detail="Wallet not found")
 
-    # Balance check
-    if wallet.get("current_balance", 0) < req.amount and not user.get("is_admin"):
-        raise HTTPException(status_code=400, detail=f"Insufficient balance. Available: {wallet['current_balance']}")
-
-    # Validate site
-    site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0, "name": 1})
-    site_name = site["name"] if site else "Unknown"
+    wallet = await get_wallet_source(user, req.wallet_id)
+    await require_available(user, wallet, req.amount, req.entry_date)
+    site = await valid_site(user, req.site_id)
+    site_name = site["name"]
+    if req.payment_mode != "cash":
+        raise HTTPException(409, "A cash wallet expense must use cash; bank expenses use their bank source")
+    if req.linked_party_id and not await db.parties.find_one({"id": req.linked_party_id,
+        "company_id": cid, "party_type": req.linked_party_type}, {"_id": 0, "id": 1}):
+        raise HTTPException(400, "Expense party must match this company and party type")
 
     entry_no = await get_next_number(cid, "roznamcha", "RZ")
     expense_id = str(uuid.uuid4())
@@ -370,6 +375,12 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
     wallet = await db.roznamcha_wallets.find_one({"id": req.wallet_id, "company_id": cid}, {"_id": 0})
     if not wallet:
         raise HTTPException(status_code=404, detail="Wallet not found")
+    wallet = await get_wallet_source(user, req.wallet_id)
+    validate_cash(req.amount, req.entry_date, wallet)
+    if len(req.reason.strip()) < 3:
+        raise HTTPException(400, "Adjustment needs an audit reason")
+    if req.entry_type == "DEBIT":
+        await require_available(user, wallet, req.amount, req.entry_date)
 
     entry_no = await get_next_number(cid, "roznamcha", "RZ")
     now = datetime.now(timezone.utc).isoformat()
@@ -388,8 +399,8 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
     }
     await db.roznamcha_entries.insert_one(entry)
     new_bal = await _recalc_balance(req.wallet_id, cid)
-
-    return {"message": "Adjustment recorded", "wallet_balance": new_bal}
+    await create_audit_log(cid, "roznamcha_adjustment", entry["id"], "create", user["id"], user["name"], after_data=serialize_doc(entry))
+    return {"message": "Adjustment recorded", "entry_id": entry["id"], "wallet_balance": new_bal}
 
 
 # ═══════════════════════════════════════
@@ -398,64 +409,8 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
 
 @router.get("/ledger/{wallet_id}")
 async def get_ledger(wallet_id: str, date_from: Optional[str] = None, date_to: Optional[str] = None,
-                     page: int = 1, limit: int = 100, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    wallet = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": cid}, {"_id": 0})
-    if not wallet:
-        raise HTTPException(status_code=404, detail="Wallet not found")
-
-    q = {"wallet_id": wallet_id, "company_id": cid}
-    if date_from:
-        q["entry_date"] = {"$gte": date_from}
-    if date_to:
-        q.setdefault("entry_date", {})["$lte"] = date_to
-
-    total = await db.roznamcha_entries.count_documents(q)
-    entries = await db.roznamcha_entries.find(q, {"_id": 0}).sort("entry_date", 1).skip((page - 1) * limit).limit(limit).to_list(limit)
-
-    # Calculate running balance
-    opening = wallet.get("opening_balance", 0)
-    # Get sum of entries BEFORE the current page window
-    if date_from:
-        pre_q = {"wallet_id": wallet_id, "company_id": cid, "entry_date": {"$lt": date_from}}
-    else:
-        pre_q = {"wallet_id": wallet_id, "company_id": cid, "entry_date": {"$lt": "1900-01-01"}}
-    pre_entries = await db.roznamcha_entries.find(pre_q, {"_id": 0, "entry_type": 1, "amount": 1}).to_list(None)
-    running = opening + sum(e["amount"] if e["entry_type"] == "CREDIT" else -e["amount"] for e in pre_entries)
-
-    # If paginated, also add entries before current page in current range
-    if page > 1 and not date_from:
-        skip_q = {"wallet_id": wallet_id, "company_id": cid}
-        skipped = await db.roznamcha_entries.find(skip_q, {"_id": 0, "entry_type": 1, "amount": 1}).sort("entry_date", 1).limit((page - 1) * limit).to_list((page - 1) * limit)
-        running += sum(e["amount"] if e["entry_type"] == "CREDIT" else -e["amount"] for e in skipped)
-
-    for e in entries:
-        if e["entry_type"] == "CREDIT":
-            running += e["amount"]
-        else:
-            running -= e["amount"]
-        e["running_balance"] = running
-
-    # Summary
-    all_entries = await db.roznamcha_entries.find({"wallet_id": wallet_id, "company_id": cid}, {"_id": 0, "entry_type": 1, "amount": 1, "is_expense": 1}).to_list(None)
-    total_credit = sum(e["amount"] for e in all_entries if e["entry_type"] == "CREDIT")
-    total_debit = sum(e["amount"] for e in all_entries if e["entry_type"] == "DEBIT")
-    total_expenses = sum(e["amount"] for e in all_entries if e.get("is_expense"))
-
-    return {
-        "wallet": wallet,
-        "entries": entries,
-        "total": total,
-        "page": page,
-        "pages": (total + limit - 1) // limit,
-        "summary": {
-            "opening_balance": opening,
-            "total_credit": total_credit,
-            "total_debit": total_debit,
-            "total_expenses": total_expenses,
-            "current_balance": wallet.get("current_balance", opening + total_credit - total_debit),
-        }
-    }
+                     page: int = Query(1, ge=1, le=200), limit: int = Query(100, ge=1, le=200), user: dict = Depends(get_current_user)):
+    return await read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit)
 
 
 # ═══════════════════════════════════════
@@ -470,12 +425,11 @@ async def list_expenses(
     checked_status: Optional[str] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
-    page: int = 1, limit: int = 50,
+    page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200),
     user: dict = Depends(get_current_user)
 ):
-    q = {"company_id": user["company_id"]}
-    if site_id:
-        q["site_id"] = site_id
+    validate_period(date_from, date_to)
+    q = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if wallet_id:
         q["wallet_id"] = wallet_id
     if category:
@@ -496,6 +450,10 @@ async def list_expenses(
 @router.post("/expenses/{expense_id}/check")
 async def check_expense(expense_id: str, status: str = "checked", user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    entry = await db.roznamcha_expenses.find_one({"id": expense_id, "company_id": cid}, {"_id": 0})
+    if not entry:
+        raise HTTPException(404, "Expense not found")
+    assert_site_access(user, entry["site_id"])
     if status not in ("checked", "rejected"):
         raise HTTPException(status_code=400, detail="Status must be 'checked' or 'rejected'")
     r = await db.roznamcha_expenses.update_one(
@@ -507,7 +465,7 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
         {"expense_id": expense_id, "company_id": cid},
         {"$set": {"checked_status": status}}
     )
-    if r.modified_count == 0:
+    if r.matched_count == 0:
         raise HTTPException(status_code=404, detail="Expense not found")
     return {"message": f"Expense {status}"}
 

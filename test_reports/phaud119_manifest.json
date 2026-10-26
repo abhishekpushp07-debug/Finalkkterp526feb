@@ -1,0 +1,55 @@
+{
+  "story": "PHAUD119-cash-family",
+  "ui_round_trip_planned_before_writes": {
+    "purpose": "Verify actual desktop and mobile submissions without changing closed expense story",
+    "steps": [
+      "Reactivate zero-balance B",
+      "Desktop A-to-B100 on2027-05-06",
+      "Mobile B-to-A100 on2027-05-07",
+      "Deactivate zero-balance B"
+    ],
+    "expected_after_desktop": {
+      "wallet_a": 500,
+      "wallet_b": 100
+    },
+    "expected_after_mobile": {
+      "wallet_a": 600,
+      "wallet_b": 0
+    },
+    "expense_delta": 0,
+    "bank_delta": 0,
+    "company_cash_after": 600
+  },
+  "company_code": "XX0000",
+  "write_setup_initialized": true,
+  "setup_opening_date": "2027-05-01",
+  "frozen_expected_before_first_write": {
+    "wallet_a_opening": 1000.0,
+    "wallet_b_opening": 0.0,
+    "planned": [
+      "A->B transfer 1000 on 2027-05-02",
+      "B expense 400 on 2027-05-03",
+      "B->A transfer 600 on 2027-05-04"
+    ],
+    "expected_final": {
+      "wallet_a": 600.0,
+      "wallet_b": 0.0,
+      "company_cash": 600.0,
+      "expense_total": 400.0
+    }
+  },
+  "ids": {
+    "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "party_id": null,
+    "party_type": null,
+    "wallet_a_id": "fad12061-a5f3-4d94-844b-e7fd23795aaa",
+    "wallet_b_id": "7b6a2073-7bbb-409a-a4ef-9cd81a83f65e"
+  },
+  "source_ids": {
+    "ui_desktop_transfer_id": "80b94ade-1c9e-4e8d-94db-ffa1e7fc254e",
+    "ui_mobile_return_transfer_id": "aa8c183f-512a-4a1d-b366-a0cb568a078b",
+    "t1_transfer_id": "f6d0bc09-a35c-47c0-b0bb-cad89d057580",
+    "t2_transfer_id": "ffac699b-fde6-4de9-9536-6410114ef78a",
+    "expense_id": "18feb493-ad1c-4a7a-ac98-dcf32cf334db"
+  }
+}

@@ -250,7 +250,7 @@ async def canonical_payments(
     elif party_type_filter == "non_supplier":
         q["party_type"] = {"$ne": "supplier"}
     # Exclude dual-write payments (already counted in overhead/interest)
-    q["source_module"] = {"$nin": ["salary", "loan"]}
+    q["source_module"] = {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund"]}
 
     # Use aggregate to avoid to_list(10000) truncation on large collections
     agg_pipeline = [
@@ -337,27 +337,10 @@ async def canonical_salary(
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
 ) -> Tuple[float, dict]:
-    """
-    Salary total from Salary Module.
-    READ-ONLY. Source: salary_payments collection.
-    DO NOT use expenses WHERE expense_type='salary' — that is wrong.
-    DO NOT modify salary_payments or salary_v2 router.
-    """
-    q = {"company_id": company_id}
-    _dq(q, "payment_date", date_from, date_to)
-    agg = await db.salary_payments.aggregate([
-        {"$match": q},
-        {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
-    ]).to_list(1)
-    total = round(agg[0]["total"] if agg else 0, 2)
-    doc_count = agg[0]["count"] if agg else 0
-    return total, {
-        "function": "canonical_salary",
-        "formula": "SUM(salary_payments.amount)",
-        "collection": "salary_payments",  # FROZEN MODULE — read-only
-        "wrong_source_banned": "expenses WHERE expense_type='salary'",
-        "count": doc_count,
-    }
+    """V2 accrued gross payroll cost; explicitly preserved legacy cash basis."""
+    from staff_financials import salary_cost_total
+    total, definition = await salary_cost_total(company_id, date_from, date_to)
+    return total, {"function": "canonical_salary", **definition}
 
 
 # ──────────────────────────────────────────────────────────────────

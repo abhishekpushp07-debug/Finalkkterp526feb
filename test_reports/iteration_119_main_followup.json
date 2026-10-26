@@ -1,0 +1,24 @@
+{
+  "case": "Deep business audit and connected staff, FD/BG, cash work packages",
+  "status": "verified_scoped_checkpoint_not_whole_erp",
+  "final_regression": {
+    "file": "/app/test_reports/pytest/iteration119_main_final_bundle.xml",
+    "passed": 58, "skipped": 9, "failures": 0, "errors": 0,
+    "skips": "Explicit opt-in financial fixture creation not repeated in read-only regression"
+  },
+  "actual_ui": {
+    "staff_story": "iteration118: desktop/mobile native salary saves, advance recovery/refund, final bank758 and cost242",
+    "cash_desktop": {"viewport": [1920, 800], "transfer_id": "80b94ade-1c9e-4e8d-94db-ffa1e7fc254e", "source_balance": 500, "destination_balance": 100, "overflow": []},
+    "cash_mobile": {"viewport": [390, 844], "transfer_id": "aa8c183f-512a-4a1d-b366-a0cb568a078b", "source_balance": 0, "destination_balance": 600, "overflow": []},
+    "inactive_wallet_reactivation": "verified; zero-balance B deactivated after completed return and still visible in setup",
+    "console": "/root/.emergent/automation_output/20261026_090930_51502266b795/console_20261026_090930.log"
+  },
+  "rollback": {
+    "transfer_second_side_fault": "passed: actual JournalCollection.raw hook through real command_handler",
+    "partial_entries": 0, "counters_restored": true, "source_balances_restored": true,
+    "audit_restored": true, "lock_released": true,
+    "mocked": "MOCKED deliberate failures only; public application APIs real"
+  },
+  "actual_staff_cursor_explain": {"index": "advance_staff_cursor", "winning_stages": ["LIMIT", "FETCH", "IXSCAN"], "blocking_sort": false, "returned": 3, "keys_examined": 3, "docs_examined": 3, "scope": "tiny labelled fixture, not throughput proof"},
+  "known_not_complete": ["Remaining Phase2 families/edge lifecycles", "Phase3 report catalogue redesign", "2000 concurrency/millions-photo certification", "Storage/backups configuration inactive", "Native transaction topology/per-entity conflict design", "Lawful P2 underlying-source contract", "Site lifecycle/CEO dashboard"]
+}

@@ -1,4 +1,4 @@
-const protectedPath = /^\/api\/(challans|bills|payments|site-transfers|inventory|checking|stock-counts|grn|supplier-settlements|salary-v2|loans-v2)(\/|$)/;
+const protectedPath = /^\/api\/(challans|bills|payments|site-transfers|inventory|checking|stock-counts|grn|supplier-settlements|salary-v2|loans-v2|staff-advances|fd-bg|roznamcha|p2)(\/|$)/;
 
 export async function prepareSaveIntent(config) {
   const method = (config.method || 'get').toLowerCase();

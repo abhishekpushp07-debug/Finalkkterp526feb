@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="10" tests="67" time="191.228" timestamp="2026-10-26T08:54:35.051990+00:00" hostname="agent-env-82c664ca-ea78-4890-816a-21621c63b72f"><testcase classname="tests.test_iteration119_cash_family" name="test_setup_manifest_and_wallets" time="3.873" /><testcase classname="tests.test_iteration119_cash_family" name="test_story_writes_if_missing" time="0.000"><skipped type="pytest.skip" message="readonly mode">/app/backend/tests/test_iteration119_cash_family.py:150: readonly mode</skipped></testcase><testcase classname="tests.test_iteration119_cash_family" name="test_negative_dated_availability_and_overdraw" time="1.599" /><testcase classname="tests.test_iteration119_cash_family" name="test_wallet_api_rejections_and_toggle_guards" time="2.494" /><testcase classname="tests.test_iteration119_cash_family" name="test_final_balances_and_reports" time="2.167" /><testcase classname="tests.test_iteration119_cash_family" name="test_ledger_period_and_pagination_contract" time="1.831" /><testcase classname="tests.test_iteration119_cash_family" name="test_ledger_input_validation_and_injection_safety" time="2.358" /><testcase classname="tests.test_iteration119_cash_family" name="test_cross_tenant_wallet_access_denied" time="0.793" /><testcase classname="tests.test_iteration119_cash_family" name="test_p2_defensive_cancellation_contract" time="1.437"><skipped type="pytest.skip" message="No supplier available in XX0000 for p2 contract probe">/app/backend/tests/test_iteration119_cash_family.py:391: No supplier available in XX0000 for p2 contract probe</skipped></testcase><testcase classname="tests.test_iteration119_cash_family" name="test_fault_injection_transfer_half_write_should_rollback" time="0.023"><failure message="Failed: DID NOT RAISE &lt;class 'fastapi.exceptions.HTTPException'&gt;">backend/tests/test_iteration119_cash_family.py:451: in test_fault_injection_transfer_half_write_should_rollback
+    with pytest.raises(HTTPException):
+E   Failed: DID NOT RAISE &lt;class 'fastapi.exceptions.HTTPException'&gt;</failure></testcase><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_staff_story_balances_and_ledgers" time="2.440" /><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_salary_ledger_and_home_kpis_alignment" time="2.780" /><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_fd_bg_lifecycle_and_bank_effects" time="2.568" /><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_negative_contracts_staff_advance_and_salary_edit_guards" time="4.469" /><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_checking_endpoints_and_route_contracts" time="2.810" /><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_unauthorized_checker_role_cannot_verify" time="3.664" /><testcase classname="tests.test_iteration116_staff_fd_connected" name="test_bank_accounts_payload_contract_for_salary_bank_field" time="1.301" /><testcase classname="tests.test_iteration118_readonly_regression" name="test_iteration118_manifest_has_captured_source_ids" time="0.001" /><testcase classname="tests.test_iteration118_readonly_regression" name="test_iteration118_salary_values_match_correction_v2" time="1.589" /><testcase classname="tests.test_iteration118_readonly_regression" name="test_iteration118_advance_and_cash_cycle_closures" time="1.230" /><testcase classname="tests.test_iteration118_readonly_regression" name="test_iteration118_bank_and_ledgers_are_zeroed" time="2.037" /><testcase classname="tests.test_iteration118_readonly_regression" name="test_iteration118_preserved_phaud116_fd_proof" time="1.042" /><testcase classname="tests.test_iteration118_readonly_regression" name="test_iteration118_mongo_explain_for_staff_advance_cursor" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration118_readonly_regression.py:166: in test_iteration118_mongo_explain_for_staff_advance_cursor
+    list_row = await raw_db.staff_advances.find_one({"staff_party_id": company_id}, {"_id": 0, "company_id": 1, "staff_party_id": 1})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration117_fault_injection" name="test_staff_advance_fault_rolls_back_partial_writes" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration117_fault_injection.py:82: in test_staff_advance_fault_rolls_back_partial_writes
+    core = await _seed_core_docs(company_id, marker)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration117_fault_injection.py:35: in _seed_core_docs
+    await raw_db.sites.insert_one({
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration117_fault_injection" name="test_fd_close_fault_rolls_back_cash_income_and_status" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration117_fault_injection.py:142: in test_fd_close_fault_rolls_back_cash_income_and_status
+    core = await _seed_core_docs(company_id, marker)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration117_fault_injection.py:35: in _seed_core_docs
+    await raw_db.sites.insert_one({
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration117_fault_injection" name="test_fd_active_bg_guard_blocks_closure_without_side_effects" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration117_fault_injection.py:199: in test_fd_active_bg_guard_blocks_closure_without_side_effects
+    core = await _seed_core_docs(company_id, marker)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration117_fault_injection.py:35: in _seed_core_docs
+    await raw_db.sites.insert_one({
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration117_fault_injection" name="test_fd_close_idempotency_replay_and_payload_conflict" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration117_fault_injection.py:247: in test_fd_close_idempotency_replay_and_payload_conflict
+    core = await _seed_core_docs(company_id, marker)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration117_fault_injection.py:35: in _seed_core_docs
+    await raw_db.sites.insert_one({
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration113_business_command_rollback" name="test_command_handler_rollback_restores_preimages_and_releases_lock" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration113_business_command_rollback.py:48: in test_command_handler_rollback_restores_preimages_and_releases_lock
+    await raw_db[DOCS_COLL].insert_many([
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration113_business_command_rollback" name="test_command_handler_duplicate_idempotency_replay_and_payload_conflict" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration113_business_command_rollback.py:91: in test_command_handler_duplicate_idempotency_replay_and_payload_conflict
+    await raw_db[COUNTER_COLL].insert_one({"_id": counter_id, "company_id": company_id, "marker": marker, "next": 0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration113_business_command_rollback" name="test_failure_during_rollback_sets_recovery_required_and_keeps_lock" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration113_business_command_rollback.py:121: in test_failure_during_rollback_sets_recovery_required_and_keeps_lock
+    await raw_db[DOCS_COLL].insert_one({"_id": doc_id, "company_id": company_id, "marker": marker, "value": 1})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration113_business_command_rollback" name="test_uncertain_pymongo_ack_does_not_blindly_compensate_and_keeps_lock" time="0.001"><failure message="RuntimeError: Event loop is closed">backend/tests/test_iteration113_business_command_rollback.py:152: in test_uncertain_pymongo_ack_does_not_blindly_compensate_and_keeps_lock
+    await raw_db[COUNTER_COLL].insert_one({"_id": counter_id, "company_id": company_id, "marker": marker, "next": 50})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/motor/metaprogramming.py:74: in method
+    return framework.run_on_executor(
+/root/.venv/lib/python3.11/site-packages/motor/frameworks/asyncio/__init__.py:85: in run_on_executor
+    return loop.run_in_executor(_EXECUTOR, functools.partial(fn, *args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:817: in run_in_executor
+    self._check_closed()
+/usr/local/lib/python3.11/asyncio/base_events.py:520: in _check_closed
+    raise RuntimeError('Event loop is closed')
+E   RuntimeError: Event loop is closed</failure></testcase><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_fixture_safety_and_immutability" time="13.859" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_authorized_bills_dates_sources_and_amounts" time="0.000" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_frozen_expected_jan_oct_and_dashboard_stats" time="3.698" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_ledger_bank_stock_invariants" time="0.000" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_meera_audit_before_after_date_evidence" time="0.683" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_checker_identity_and_actor_source_integrity" time="1.730" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_conversion_contracts_with_existing_diagnostics_only" time="4.329" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_exports_reconcile_dates_balances_and_farida_value" time="3.695" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_formula_prevention_controlled_fixture" time="0.014" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_summary_range_is_verified_rejects_missing_partial_duplicate_and_legacy" time="0.001" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_dashboard_stats_falls_back_to_canonical_and_cache_is_not_materialized_for_jo2026" time="0.684" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_dashboard_stats_site_scope_stays_canonical_for_jo2026_site_a" time="0.353" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_alias_list_and_detail_consistency_contract" time="1.200" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_tenant_isolation_denies_cross_company_read" time="0.736" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_payment_allocation_rejects_wrong_site_and_excess_allocation" time="0.848" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_service_bills_have_no_physical_receipt_stock_effect" time="0.003" /><testcase classname="tests.test_iteration112_phase1_connected" name="test_direct_bill_track_inventory_toggle_reverses_stock_and_zeroes_receipt" time="3.521" /><testcase classname="tests.test_iteration112_phase1_connected" name="test_mixed_bill_receipt_total_amount_material_only" time="0.374" /><testcase classname="tests.test_iteration112_phase1_connected" name="test_payment_create_idempotency_same_key_same_result_and_conflict" time="1.776" /><testcase classname="tests.test_iteration112_phase1_connected" name="test_transfer_partial_dispute_return_close_then_consumption_return" time="12.464" /><testcase classname="tests.test_iteration112_phase1_connected" name="test_required_supplier_journey_end_to_end_with_allocation_and_carry_forward" time="0.000"><skipped type="pytest.skip" message="verify-only mode: skip write-heavy supplier journey to avoid duplicate fixtures">/app/backend/tests/test_iteration112_phase1_connected.py:473: verify-only mode: skip write-heavy supplier journey to avoid duplicate fixtures</skipped></testcase><testcase classname="tests.test_iteration112_phase1_connected" name="test_saved_ids_verify_only_contract" time="42.210" /><testcase classname="tests.test_iteration112_phase1_connected" name="test_kpi_pack_totals_and_role_scopes_match_phase1_contract" time="3.482" /><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_salary_linked_generic_then_native_then_settlement" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:239: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_salary_linked_rejections_and_native_idempotency" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:317: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_loan_linked_generic_native_cash_and_rejections" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:386: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_generic_payment_idempotency_and_missing_source_contract" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:500: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_salary_payment_type_without_source_is_rejected_fail_safe" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:546: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_salary_one_paise_remaining_not_marked_paid" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:563: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_loans_gets_are_read_only_refresh_is_explicit_and_commands_succeed" time="0.000"><skipped type="pytest.skip" message="WRITE_SETUP=1 required for mutation contracts">/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py:590: WRITE_SETUP=1 required for mutation contracts</skipped></testcase><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_saved_ids_read_only_verifier" time="5.746" /><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_saved_salary_balances_links_and_site_read_only" time="6.796" /><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_saved_loan_balances_sources_and_lists_read_only" time="7.407" /><testcase classname="tests.test_iteration114_phase2_linked_payment_contracts" name="test_allocate_salary_cost_rounding_and_validation_contracts" time="0.000" /><testcase classname="tests.clean_story_phase_a.test_clean_story_phase_a_verify" name="test_clean_story_phase_a_verify_only" time="12.485" /><testcase classname="tests.clean_story_phase_b.test_clean_story_phase_b_verify" name="test_clean_story_phase_b_verify_only" time="19.782" /></testsuite></testsuites>

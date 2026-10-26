@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -31,7 +31,7 @@ const WalletSetupPage = () => {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await api.get('/api/roznamcha/wallets');
+      const res = await api.get('/api/roznamcha/wallets', { params: { include_inactive: true } });
       setWallets(res.data.wallets || []);
     } catch { toast.error('Failed to load wallets'); }
     finally { setLoading(false); }
@@ -129,7 +129,8 @@ const WalletSetupPage = () => {
                   </button>
                 </div>
                 <div className="cursor-pointer" onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)}>
-                  <h3 className="font-semibold text-slate-800 text-lg">{w.name}</h3>
+                  <h3 className="font-semibold text-slate-800 text-lg break-words">{w.name}</h3>
+                  <p data-testid={`wallet-status-${w.id}`} className="text-xs text-slate-500">{w.active ? 'Active' : 'Inactive'}</p>
                   <p className="text-xs text-slate-500 mt-0.5">{w.owner_name}</p>
                   <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between items-end">
                     <div>

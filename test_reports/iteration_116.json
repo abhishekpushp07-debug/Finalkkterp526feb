@@ -1,0 +1,75 @@
+{
+  "summary": "Executed backend+frontend verification for PHAUD116 connected staff lifecycle and FD/BG closure. Core API journey passed with deterministic manifest reuse; one backend contract failure and one frontend-blocking integration issue remain.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/bank-accounts",
+        "issue": "List payload exposes `accounts` but not `bank_accounts`; SalaryBankField reads only `bank_accounts`, leaving native salary bank dropdown with placeholder-only option.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/salary-v2/staff/{id}/ledger and /api/ledger/party/{id}",
+        "issue": "Required route aliases are not available (observed 404/405); implemented routes are /api/salary-v2/ledger/{staff_id} and /api/ledgers/{party_id}.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "SalarySlips pay dialog + SalaryBankField",
+        "issue": "Native salary payout with BANK could not be completed at desktop/mobile because bank select had only one option ('Select bank').",
+        "selector": "[data-testid='slip-payment-bank']",
+        "priority": "CRITICAL"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Native salary payout (bank mode)",
+        "issue": "Backend response contract mismatch (`accounts` vs `bank_accounts`) prevents bank options rendering in SalaryBankField.",
+        "affected_selectors": [
+          "[data-testid='slip-payment-bank']",
+          "[data-testid='native-salary-payment-bank']"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Staff advance dialog mobile 390x844",
+        "issues": [
+          "Dialog fit/transform fix verified in-view; no horizontal overflow observed."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration116_staff_fd_connected.py",
+    "/app/test_reports/pytest/iteration116_staff_fd_connected.xml",
+    "/app/test_reports/phaud116_manifest.json"
+  ],
+  "action_items": [
+    "Fix /api/bank-accounts response contract for UI compatibility (either return `bank_accounts` or make SalaryBankField consume both keys).",
+    "Retest native salary payout with bank selection at 1920x800 and 390x844 after bank list fix.",
+    "If audit contract strictly requires alias routes, add/redirect /api/salary-v2/staff/{id}/ledger and /api/ledger/party/{id} to existing handlers.",
+    "Run remaining unexecuted requirements: idempotency replay changed-payload 409, direct payment edit/reverse guard checks, and MOCKED rollback fault-injection verification for this package."
+  ],
+  "critical_code_review_comments": [
+    "Frontend contract drift: StaffAdvancesPage tolerates `bank_accounts || accounts` but SalaryBankField only reads `bank_accounts`, causing inconsistent behavior across flows.",
+    "Route naming drift vs requested contract may break external harnesses relying on specified endpoint names despite equivalent internal functionality.",
+    "Business command/idempotency and rollback fault checks were requested but not fully covered in this run; no claim made for those guarantees."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration116_staff_fd_connected.py",
+    "/app/test_reports/iteration_116.json"
+  ],
+  "success_rate": {
+    "backend": "86% (6/7 pass; 1 contract failure)",
+    "frontend": "~70% (login/navigation/history/dialog-fit pass; native bank payout blocked)"
+  },
+  "seed_data_creation": "WRITE_SETUP=1 executed once; created persistent PHAUD116 story and IDs stored in /app/test_reports/phaud116_manifest.json. Readonly reruns used WRITE_SETUP=0.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Reuse existing PHAUD116 manifest and run with WRITE_SETUP=0. Backend connected story assertions are stable. After bank payload fix, immediately retest salary bank payout in SalarySlips and SalaryPayments dialogs on desktop/mobile. Also complete pending idempotency/rollback negative coverage from the audit brief.",
+  "rca of the issue": "Root cause of payout blockage: `/api/bank-accounts` returns `accounts` key while SalaryBankField expects `bank_accounts` only. As a result, bank dropdown renders no selectable bank entries (only placeholder) and native bank-mode salary payout cannot proceed from UI despite valid bank records existing."
+}

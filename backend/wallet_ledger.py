@@ -1,0 +1,51 @@
+"""Period-aware cash ledger with server-side opening/summary and stable page balances."""
+from deps import db
+from ledger_periods import validate_period
+from supplier_settlement import money
+from wallet_sources import get_wallet_source
+
+
+async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
+    validate_period(date_from, date_to)
+    wallet = await get_wallet_source(user, wallet_id, active=False)
+    base = {"company_id": user["company_id"], "wallet_id": wallet_id}
+    delta = {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", {"$multiply": ["$amount", -1]}]}
+    prior = 0
+    if date_from:
+        previous = await db.roznamcha_entries.aggregate([
+            {"$match": {**base, "entry_date": {"$lt": date_from}}},
+            {"$group": {"_id": None, "amount": {"$sum": delta}}}, {"$project": {"_id": 0, "amount": 1}},
+        ], maxTimeMS=10000).to_list(1)
+        prior = previous[0]["amount"] if previous else 0
+    opening = money(wallet.get("opening_balance", 0) + prior)
+    if wallet.get("opening_date") and date_to and date_to < wallet["opening_date"]:
+        opening = 0
+    query = dict(base)
+    if date_from or date_to:
+        query["entry_date"] = {}
+        if date_from:
+            query["entry_date"]["$gte"] = date_from
+        if date_to:
+            query["entry_date"]["$lte"] = date_to
+    result = await db.roznamcha_entries.aggregate([
+        {"$match": query}, {"$facet": {
+            "summary": [{"$group": {"_id": None, "total": {"$sum": 1},
+                "credit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", 0]}},
+                "debit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "DEBIT"]}, "$amount", 0]}},
+                "expense": {"$sum": {"$cond": ["$is_expense", "$amount", 0]}}}}, {"$project": {"_id": 0}}],
+            "entries": [{"$setWindowFields": {"sortBy": {"entry_date": 1, "created_at": 1, "id": 1},
+                "output": {"_running": {"$sum": delta, "window": {"documents": ["unbounded", "current"]}}}}},
+                {"$sort": {"entry_date": 1, "created_at": 1, "id": 1}}, {"$skip": (page - 1) * limit}, {"$limit": limit},
+                {"$set": {"running_balance": {"$round": [{"$add": [opening, "$_running"]}, 2]}}},
+                {"$project": {"_id": 0, "_running": 0}}],
+        }},
+    ], maxTimeMS=10000).to_list(1)
+    body = result[0]
+    totals = (body["summary"] or [{"total": 0, "credit": 0, "debit": 0, "expense": 0}])[0]
+    closing = money(opening + totals["credit"] - totals["debit"])
+    return {"wallet": wallet, "entries": body["entries"], "total": totals["total"], "page": page,
+        "pages": (totals["total"] + limit - 1) // limit,
+        "summary": {"opening_balance": opening, "total_credit": money(totals["credit"]),
+            "total_debit": money(totals["debit"]), "total_expenses": money(totals["expense"]),
+            "current_balance": closing, "closing_balance": closing},
+        "filters_applied": {"date_from": date_from, "date_to": date_to}}

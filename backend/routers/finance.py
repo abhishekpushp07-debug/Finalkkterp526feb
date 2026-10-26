@@ -1,11 +1,14 @@
 """Finance router: Loans, Interest, Staff Advances, Audit Logs"""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone
 import uuid, json
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+from staff_advance_models import AdvanceCreate as StaffAdvanceRequest, AdvanceSettlement as SettlementRequest
+from staff_advance_service import create_advance as connected_create_advance, settle_advance as connected_settle_advance
+from staff_advance_reads import list_advances, advance_detail
 
 router = APIRouter(prefix="/api", tags=["Finance"])
 
@@ -25,20 +28,6 @@ class InterestEntryRequest(BaseModel):
     period_label: str
     interest_due: float
     interest_paid: float
-    remarks: Optional[str] = None
-
-class StaffAdvanceRequest(BaseModel):
-    advance_date: str
-    staff_party_id: str
-    amount: float
-    bank_account_id: Optional[str] = None
-    is_cash: bool = True
-    purpose: Optional[str] = None
-    remarks: Optional[str] = None
-
-class SettlementRequest(BaseModel):
-    settlement_date: str
-    amount: float
     remarks: Optional[str] = None
 
 # ═══ LOANS ═══
@@ -87,40 +76,26 @@ async def create_interest_entry(loan_id: str, request: InterestEntryRequest, use
 # ═══ STAFF ADVANCES ═══
 
 @router.get("/staff-advances")
-async def get_staff_advances(staff_party_id: Optional[str] = None, status: Optional[str] = None, user: dict = Depends(require_permission("advance_view"))):
-    query = {"company_id": user["company_id"]}
-    if staff_party_id: query["staff_party_id"] = staff_party_id
-    if status: query["status"] = status
-    advances = await db.staff_advances.find(query, {"_id": 0}).to_list(500)
-    # Bulk prefetch staff parties (eliminates N+1)
-    staff_ids = {a.get("staff_party_id") for a in advances if a.get("staff_party_id")}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(staff_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if staff_ids else {}
-    for advance in advances:
-        advance["staff_name"] = party_map.get(advance.get("staff_party_id"))
-    return {"advances": advances}
+async def get_staff_advances(staff_party_id: Optional[str] = None, status: Optional[str] = None,
+    site_id: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None,
+    search: Optional[str] = None, page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=100),
+    cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
+    user: dict = Depends(require_permission("advance_view"))):
+    return await list_advances(user, staff_party_id=staff_party_id, status=status, site_id=site_id,
+        date_from=date_from, date_to=date_to, search=search, page=page, limit=limit, cursor_date=cursor_date, cursor_id=cursor_id)
+
+
+@router.get("/staff-advances/{advance_id}")
+async def get_staff_advance(advance_id: str, user: dict = Depends(require_permission("advance_view"))):
+    return await advance_detail(user, advance_id)
 
 @router.post("/staff-advances")
 async def create_staff_advance(request: StaffAdvanceRequest, user: dict = Depends(require_permission("advance_create"))):
-    advance_no = await get_next_number(user["company_id"], "advance", "ADV")
-    advance = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "advance_no": advance_no, "advance_date": request.advance_date, "staff_party_id": request.staff_party_id, "amount": request.amount, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "purpose": request.purpose, "status": "outstanding", "settled_amount": 0, "remarks": request.remarks, "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
-    await db.staff_advances.insert_one(advance)
-    return {"message": "Advance created", "advance": serialize_doc(advance)}
+    return await connected_create_advance(request, user)
 
 @router.post("/staff-advances/{advance_id}/settle")
 async def settle_advance(advance_id: str, request: SettlementRequest, user: dict = Depends(require_permission("advance_create"))):
-    advance = await db.staff_advances.find_one({"id": advance_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not advance: raise HTTPException(status_code=404, detail="Advance not found")
-    if advance["status"] == "settled": raise HTTPException(status_code=400, detail="Advance already fully settled")
-    if request.amount <= 0: raise HTTPException(status_code=400, detail="Settlement amount must be positive")
-    new_settled = advance.get("settled_amount", 0) + request.amount
-    remaining = advance["amount"] - new_settled
-    new_status = "settled" if remaining <= 0 else "partially_settled"
-    settlement = {"date": request.settlement_date, "amount": request.amount, "remarks": request.remarks, "settled_by": user["id"], "settled_at": datetime.now(timezone.utc).isoformat()}
-    existing_settlements = advance.get("settlements", [])
-    existing_settlements.append(settlement)
-    await db.staff_advances.update_one({"id": advance_id}, {"$set": {"settled_amount": new_settled, "status": new_status, "settlements": existing_settlements, "updated_at": datetime.now(timezone.utc).isoformat()}})
-    await create_audit_log(user["company_id"], "staff_advance", advance_id, "settle", user["id"], user["name"], before_data={"settled_amount": advance.get("settled_amount", 0), "status": advance["status"]}, after_data={"settled_amount": new_settled, "status": new_status})
-    return {"message": f"Advance {new_status}", "settled_amount": new_settled, "remaining": max(0, remaining), "status": new_status}
+    return await connected_settle_advance(request, advance_id, user)
 
 # ═══ AUDIT LOGS ═══
 
