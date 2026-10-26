@@ -1,0 +1,37 @@
+{
+  "story": "PHAUD122-loan-interest-v2",
+  "company_code": "XX0000",
+  "state": "closed_with_ui_refund_and_api_close_fallback",
+  "ids": {
+    "loan_id": "64d9bedb-c850-49b0-82eb-62e608c06a57",
+    "bank_id": "3654f536-c0eb-4ec6-8ef6-90a3233bee10",
+    "lender_party_id": "4ae9836b-6dcd-4da9-aa06-af12eb44437d",
+    "loan_site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "jan10_payment_id": "dc1d018f-e09a-46ec-8a02-4869dd3eaae9",
+    "jan12_payment_id": "47fd3f5a-7116-4ff7-9670-6097ea963d7c"
+  },
+  "expected": {
+    "jan31": {
+      "earned": 31.0,
+      "prepaid": 69.0,
+      "principal": 1000.0,
+      "bank": 10900.0
+    },
+    "feb16": {
+      "accrued": 38.5,
+      "prepaid": 61.5,
+      "principal": 0.0
+    },
+    "target_post_close": {
+      "bank": 9961.5,
+      "interest_cost": 38.5
+    }
+  },
+  "actual_post_close": {
+    "close_mode": "refund via UI desktop; mobile close blocked by off-screen modal save button; closed via API fallback",
+    "as_of": "2029-02-17",
+    "interest_cost": 38.5,
+    "bank_for_story_account": 9900.0,
+    "refund_bank_id": "4d4ac66e-5497-48e4-95eb-92c9934a7247"
+  }
+}

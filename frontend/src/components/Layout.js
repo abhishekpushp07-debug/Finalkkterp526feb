@@ -332,8 +332,8 @@ const Layout = () => {
 
       {/* Sidebar */}
       <aside id="app-sidebar" data-testid="app-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-72 transform transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 w-72 transform transition-transform duration-300 lg:translate-x-0 lg:visible ${
+          sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible'
         }`}
         style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)', borderRight: '1px solid rgba(13,148,136,0.12)', boxShadow: '4px 0 24px rgba(13,148,136,0.07)' }}
       >

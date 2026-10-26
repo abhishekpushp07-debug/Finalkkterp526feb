@@ -352,6 +352,8 @@ app.include_router(finance_router)
 
 from routers.loans import router as loans_v2_router
 app.include_router(loans_v2_router)
+from routers.loan_lifecycle import router as loan_lifecycle_router
+app.include_router(loan_lifecycle_router)
 
 from routers.budget import router as budget_router
 app.include_router(budget_router)

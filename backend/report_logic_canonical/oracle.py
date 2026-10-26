@@ -355,6 +355,7 @@ async def canonical_interest(
     company_id: str,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
     """
     Loan interest accrued.
@@ -362,41 +363,8 @@ async def canonical_interest(
     DO NOT use interest_entries (orphaned/legacy).
     Interest is COMPANY-LEVEL cost, not attributed to individual sites.
     """
-    loan_ids = [l["id"] for l in await db.loans_v2.find(
-        {"company_id": company_id, "status": "active"}, {"_id": 0, "id": 1}
-    ).to_list(500)]
-
-    if not loan_ids:
-        return 0.0, {
-            "function": "canonical_interest",
-            "formula": "SUM(loan_schedule_v2.interest_due_final) for active loans_v2",
-            "note": "No active loans",
-            "loan_ids": [],
-        }
-
-    q = {"loan_id": {"$in": loan_ids}}
-    if date_from or date_to:
-        q["period_end_date"] = {}
-        if date_from: q["period_end_date"]["$gte"] = date_from
-        if date_to:   q["period_end_date"]["$lte"] = date_to
-
-    agg = await db.loan_schedule_v2.aggregate([
-        {"$match": q},
-        {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}, "count": {"$sum": 1}}}
-    ]).to_list(1)
-
-    total = round(agg[0]["total"] if agg else 0, 2)
-    count = agg[0]["count"] if agg else 0
-
-    return total, {
-        "function": "canonical_interest",
-        "formula": "SUM(loan_schedule_v2.interest_due_final) for active loans_v2",
-        "collections": ["loans_v2", "loan_schedule_v2"],
-        "wrong_source_banned": "interest_entries (orphaned/legacy)",
-        "loan_count": len(loan_ids),
-        "schedule_entries": count,
-        "note": "Company-level cost only. Not attributed to individual sites.",
-    }
+    from loan_interest_cost import accrued_loan_cost
+    return await accrued_loan_cost(company_id, date_from, date_to, site_ids)
 
 
 # ──────────────────────────────────────────────────────────────────
@@ -717,7 +685,7 @@ async def canonical_snapshot(
     sup_pmt, d7   = await canonical_payments(company_id, date_from, date_to, site_ids, "supplier")
     dk,      d8   = await canonical_daily_kharch(company_id, date_from, date_to, site_ids)
     sal,     d9   = await canonical_salary(company_id, date_from, date_to, site_ids)
-    interest,d10  = await canonical_interest(company_id, date_from, date_to)
+    interest,d10  = await canonical_interest(company_id, date_from, date_to, site_ids)
     bg,      d11  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
     roz,     d12  = await canonical_roznamcha(company_id, date_from, date_to, site_ids)
     p2,      d13  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)

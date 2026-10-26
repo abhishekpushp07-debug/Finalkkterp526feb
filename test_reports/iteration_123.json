@@ -1,0 +1,48 @@
+{
+  "summary": "Validated iteration122 mobile-close CSS fix and completed required PHAUD123 public UI closed-loop using exact viewports (desktop 1920x800, mobile 390x844). Added iteration123 expanded backend regression tests and ran combined iteration121+122+123 bundle in one pytest process with WRITE_SETUP=0.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Mobile dashboard header/menu",
+        "issues": [
+          "Menu open/close passed with required buttons, but needed toast-settle wait to avoid false negative selector timing"
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration121_retained_bugfix_regression.py",
+    "/app/backend/tests/test_iteration122_loan_contract_v2.py",
+    "/app/backend/tests/test_iteration123_loan_contract_v2_expanded.py",
+    "/app/test_reports/pytest/iteration123_combined_121_122_123.xml"
+  ],
+  "action_items": [
+    "No blocking regression found in tested iteration122/123 scope.",
+    "Optional hardening: reduce mobile menu flake risk by suppressing top toast overlap during first post-login tap."
+  ],
+  "critical_code_review_comments": [
+    "Loan lifecycle UI contract now verifies save-button viewport bounds and overflow-list empty checks for drawdown/payment/refund/close dialogs.",
+    "Public closed-loan write guards are consistent (post-close disbursement/payment/refund/close all return 409 active-loan contract).",
+    "MOCKED flow explicitly covered by regression suite: iteration122 isolated rollback/idempotency test uses MOCKED audit-write failure path; public APIs remain real in this iteration123 run."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration123_loan_contract_v2_expanded.py",
+    "/app/test_reports/phaud123_manifest.json",
+    "/app/test_reports/iteration_123.json"
+  ],
+  "success_rate": {
+    "backend": "100% (23/23 passed in combined iteration121+122+123 run)",
+    "frontend": "100% on required flows (desktop create/draw/prepay/repay/refund; mobile menu open/close and mobile close)"
+  },
+  "seed_data_creation": "Created one persistent public story loan via UI: PHAUD123 UI round-trip (id: 7432d1ac-f229-4274-9cb4-73e26df437a4) under existing XX0000 data; no auth-user provisioning.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "phaud123_manifest saved at /app/test_reports/phaud123_manifest.json with exact lender/site/bank IDs and closed-state metrics. PHAUD122 variance remains preserved: story bank still 9900 and wrong-bank source capture remains 61.5-equivalent movement.",
+  "rca of the issue": "Iteration122 bug RCA verification: previous mobile close break reproduced in historical report and is now fixed. Root cause was global overflow/transform selector interference with dialog/sidebar transforms; current UI run confirms bounded dialog and in-viewport save controls at both required viewports."
+}

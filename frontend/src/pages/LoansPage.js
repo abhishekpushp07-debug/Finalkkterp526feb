@@ -14,6 +14,8 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { LoanLifecycleDetail } from '../components/loans/LoanLifecycleDetail';
+import { useSite } from '../context/SiteContext';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -21,7 +23,7 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const fmt = (v) => {
   if (!v && v !== 0) return '₹0';
-  return '₹' + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 }) + (v < 0 ? ' (-)' : '');
+  return '₹' + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (v < 0 ? ' (-)' : '');
 };
 
 const StatusBadge = ({ s }) => {
@@ -38,6 +40,7 @@ const StatusBadge = ({ s }) => {
 
 // ── Create Loan Modal ──────────────────────────────────────────────────────
 const CreateLoanModal = ({ onClose, onCreated }) => {
+  const { sites } = useSite();
   const [step, setStep] = useState(1);
   const [lenders, setLenders] = useState({ banks: [], parties: [] });
   const [saving, setSaving] = useState(false);
@@ -46,7 +49,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
     loan_name: '', start_date: new Date().toISOString().split('T')[0],
     principal_amount: '', interest_rate: '', interest_frequency: 'MONTHLY',
     repayment_type: 'INTEREST_ONLY', day_count_convention: 'ACTUAL/365',
-    tenure_months: '', notes: '',
+    tenure_months: '', notes: '', principal_basis: 'drawdowns', site_id: '',
   });
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
 
@@ -71,6 +74,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
         tenure_months: form.tenure_months ? parseInt(form.tenure_months) : null,
         lender_bank_id: form.lender_bank_id || null,
         lender_party_id: form.lender_party_id || null,
+        site_id: form.site_id || null,
       };
       const res = await loanAPI.createLoanV2(payload);
       toast.success(`Loan created! ${res.data.schedules_generated} schedule periods generated.`);
@@ -95,7 +99,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                 <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Lender Type</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {[['PARTY', 'Individual / Party', '👤'], ['BANK', 'Bank / Institution', '🏦']].map(([val, lbl, icon]) => (
-                    <button key={val} onClick={() => set('lender_type', val)}
+                    <button data-testid={`loan-create-lender-type-${val}`} key={val} onClick={() => set('lender_type', val)}
                       className={`p-3 rounded-xl border-2 text-left transition-all ${form.lender_type === val ? 'border-teal-500 bg-teal-50' : 'border-slate-200 hover:border-slate-300'}`}>
                       <div className="text-xl mb-1">{icon}</div>
                       <p className="text-xs font-bold text-slate-700">{lbl}</p>
@@ -112,10 +116,10 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                     <p className="text-sm text-slate-400 py-2">No banks configured. Add bank accounts in Settings.</p>
                   ) : (
                     <Select value={form.lender_bank_id} onValueChange={v => set('lender_bank_id', v)}>
-                      <SelectTrigger className="rounded-xl"><SelectValue placeholder="Select bank…" /></SelectTrigger>
+                      <SelectTrigger data-testid="loan-create-bank-lender" className="rounded-xl"><SelectValue placeholder="Select bank…" /></SelectTrigger>
                       <SelectContent>
                         {lenders.banks.map(b => (
-                          <SelectItem key={b.id} value={b.id}>
+                          <SelectItem data-testid={`loan-create-lender-${b.id}`} key={b.id} value={b.id}>
                             <div><p className="font-semibold">{b.name}</p>{b.account_number && <p className="text-xs text-slate-400">A/C: {b.account_number}</p>}</div>
                           </SelectItem>
                         ))}
@@ -132,10 +136,10 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                     </div>
                   ) : (
                     <Select value={form.lender_party_id} onValueChange={v => set('lender_party_id', v)}>
-                      <SelectTrigger className="rounded-xl"><SelectValue placeholder="Search lender…" /></SelectTrigger>
+                      <SelectTrigger data-testid="loan-create-party-lender" className="rounded-xl"><SelectValue placeholder="Search lender…" /></SelectTrigger>
                       <SelectContent>
                         {lenders.parties.map(p => (
-                          <SelectItem key={p.id} value={p.id}>
+                          <SelectItem data-testid={`loan-create-lender-${p.id}`} key={p.id} value={p.id}>
                             <div><p className="font-semibold">{p.name}</p>{p.phone && <p className="text-xs text-slate-400">{p.phone}</p>}</div>
                           </SelectItem>
                         ))}
@@ -158,28 +162,30 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
             <>
               <div>
                 <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Loan Name</Label>
-                <Input value={form.loan_name || `${lenderName} Loan — ${form.start_date}`}
+                <Input data-testid="loan-create-name" value={form.loan_name || `${lenderName} Loan — ${form.start_date}`}
                   onChange={e => set('loan_name', e.target.value)} className="rounded-xl" placeholder="Auto-generated" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <label className="block text-sm space-y-1">Principal basis<select data-testid="loan-create-basis" className="w-full border rounded p-2 bg-white" value={form.principal_basis} onChange={e => set('principal_basis', e.target.value)}><option value="drawdowns">Borrowing limit — debt starts on drawdown</option><option value="opening_balance">Existing opening debt — no new bank receipt</option></select></label>
+              <label className="block text-sm space-y-1">Site<select data-testid="loan-create-site" className="w-full border rounded p-2 bg-white" value={form.site_id} onChange={e => set('site_id', e.target.value)}><option value="">Company office</option>{(sites || []).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Start Date *</Label>
-                  <Input type="date" value={form.start_date} onChange={e => set('start_date', e.target.value)} className="rounded-xl" />
+                  <Input data-testid="loan-create-start" type="date" value={form.start_date} onChange={e => set('start_date', e.target.value)} className="rounded-xl" />
                 </div>
                 <div>
-                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Principal (₹) *</Label>
-                  <Input type="number" value={form.principal_amount} onChange={e => set('principal_amount', e.target.value)} className="rounded-xl" placeholder="e.g. 10000000" />
+                  <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">{form.principal_basis === 'drawdowns' ? 'Borrowing limit' : 'Opening principal'} (₹) *</Label>
+                  <Input data-testid="loan-create-principal" type="number" min="0.01" step="0.01" value={form.principal_amount} onChange={e => set('principal_amount', e.target.value)} className="rounded-xl" placeholder="e.g. 10000000" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Interest Rate (% p.a.) *</Label>
-                  <Input type="number" step="0.01" value={form.interest_rate} onChange={e => set('interest_rate', e.target.value)} className="rounded-xl" placeholder="e.g. 12" />
+                  <Input data-testid="loan-create-rate" type="number" min="0" step="0.01" value={form.interest_rate} onChange={e => set('interest_rate', e.target.value)} className="rounded-xl" placeholder="e.g. 12" />
                 </div>
                 <div>
                   <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Frequency</Label>
                   <Select value={form.interest_frequency} onValueChange={v => set('interest_frequency', v)}>
-                    <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectTrigger data-testid="loan-create-frequency" className="rounded-xl"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {['MONTHLY', 'QUARTERLY', 'HALF_YEARLY', 'YEARLY'].map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
                     </SelectContent>
@@ -189,12 +195,12 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Tenure (months)</Label>
-                  <Input type="number" value={form.tenure_months} onChange={e => set('tenure_months', e.target.value)} className="rounded-xl" placeholder="Optional" />
+                  <Input data-testid="loan-create-tenure" type="number" value={form.tenure_months} onChange={e => set('tenure_months', e.target.value)} className="rounded-xl" placeholder="Optional" />
                 </div>
                 <div>
                   <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Day Count</Label>
                   <Select value={form.day_count_convention} onValueChange={v => set('day_count_convention', v)}>
-                    <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                    <SelectTrigger data-testid="loan-create-day-count" className="rounded-xl"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {['ACTUAL/365', 'ACTUAL/360', '30/360'].map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                     </SelectContent>
@@ -216,14 +222,14 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
 
         {/* Footer */}
         <div className="px-5 pb-5 flex gap-3">
-          {step === 2 && <Button variant="outline" onClick={() => setStep(1)} className="flex-1 rounded-xl"><ArrowLeft className="w-4 h-4 mr-1" />Back</Button>}
+          {step === 2 && <Button data-testid="loan-create-back" variant="outline" onClick={() => setStep(1)} className="flex-1 rounded-xl"><ArrowLeft className="w-4 h-4 mr-1" />Back</Button>}
           {step === 1 ? (
-            <Button onClick={() => setStep(2)} disabled={!(form.lender_bank_id || form.lender_party_id)}
+            <Button data-testid="loan-create-next" onClick={() => setStep(2)} disabled={!(form.lender_bank_id || form.lender_party_id)}
               className="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
               Next: Set Terms →
             </Button>
           ) : (
-            <Button onClick={handleCreate} disabled={saving} className="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white">
+            <Button data-testid="loan-create-save" onClick={handleCreate} disabled={saving} className="flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white whitespace-normal h-auto py-2">
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
           Create & Generate Schedule
             </Button>
@@ -254,6 +260,8 @@ const LoanDetail = ({ loanId, onBack }) => {
 
   const loadLoan = useCallback(async () => {
     try {
+      const initial = await loanAPI.getLoanV2(loanId);
+      if (initial.data.interest_contract_version === 2) { setLoan(initial.data); return; }
       const [lRes, sRes, dRes, pRes] = await Promise.all([
         loanAPI.getLoanV2(loanId),
         loanAPI.getSchedule(loanId, { period: periodFilter, status: statusFilter }),
@@ -314,6 +322,7 @@ const LoanDetail = ({ loanId, onBack }) => {
 
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
   if (!loan) return <div className="text-center py-20 text-slate-400">Loan not found</div>;
+  if (loan.interest_contract_version === 2) return <LoanLifecycleDetail initialLoan={loan} onBack={onBack} />;
 
   const stats = loan.stats || {};
   const tabs = [
@@ -343,8 +352,8 @@ const LoanDetail = ({ loanId, onBack }) => {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Principal', value: fmt(stats.principal_disbursed || loan.principal_amount), color: 'text-slate-800', bg: 'bg-slate-50 border-slate-200' },
-          { label: 'Outstanding', value: fmt(stats.principal_outstanding || loan.principal_amount), color: 'text-rose-700', bg: 'bg-rose-50 border-rose-200' },
+          { label: 'Principal', value: fmt(stats.principal_disbursed ?? loan.principal_amount), color: 'text-slate-800', bg: 'bg-slate-50 border-slate-200' },
+          { label: 'Outstanding', value: fmt(stats.principal_outstanding ?? loan.principal_amount), color: 'text-rose-700', bg: 'bg-rose-50 border-rose-200' },
           { label: 'Interest Due', value: fmt(stats.interest_due_unpaid), color: 'text-amber-700', bg: 'bg-amber-50 border-amber-200' },
           { label: 'Interest Paid', value: fmt(stats.interest_paid_total), color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200' },
         ].map(item => (
@@ -583,29 +592,29 @@ const LoansPage = () => {
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [cursorStack, setCursorStack] = useState([{}]);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [query, setQuery] = useState('');
+  useEffect(() => { const timer = setTimeout(() => { setQuery(search); setCursorStack([{}]); }, 300); return () => clearTimeout(timer); }, [search]);
 
   const loadLoans = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await loanAPI.getLoansV2({ status: statusFilter || undefined });
+      const r = await loanAPI.getLoansV2({ status: statusFilter || undefined, search: query || undefined, date_from: dateFrom || undefined, date_to: dateTo || undefined, ...cursorStack[cursorStack.length - 1] });
       setLoans(r.data.loans || []);
+      setNextCursor(r.data.next_cursor);
     } catch { toast.error('Failed to load loans'); }
     finally { setLoading(false); }
-  }, [statusFilter]);
+  }, [statusFilter, query, dateFrom, dateTo, cursorStack]);
 
   useEffect(() => { loadLoans(); }, [loadLoans]);
 
   if (selectedLoanId) return <LoanDetail loanId={selectedLoanId} onBack={() => { setSelectedLoanId(null); loadLoans(); }} />;
 
-  const filtered = loans.filter(l => {
-    if (search && !(l.loan_name?.toLowerCase().includes(search.toLowerCase()) || l.lender_display_name?.toLowerCase().includes(search.toLowerCase()))) return false;
-    if (dateFrom && l.start_date && l.start_date < dateFrom) return false;
-    if (dateTo && l.start_date && l.start_date > dateTo) return false;
-    return true;
-  });
+  const filtered = loans;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#e0f2fe 50%,#f8fafc 100%)' }} data-testid="loans-page">
+    <div className="min-w-0 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#e0f2fe 50%,#f8fafc 100%)' }} data-testid="loans-page">
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
 
         {/* Header */}
@@ -640,7 +649,7 @@ const LoansPage = () => {
             </div>
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>Status</label>
-              <Select value={statusFilter || 'all'} onValueChange={v => setStatusFilter(v === "all" ? "" : v)}>
+              <Select value={statusFilter || 'all'} onValueChange={v => { setStatusFilter(v === "all" ? "" : v); setCursorStack([{}]); }}>
                 <SelectTrigger className="h-9 w-32" data-testid="loan-status-filter"><SelectValue placeholder="Status" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
@@ -651,13 +660,13 @@ const LoansPage = () => {
             </div>
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>From</label>
-              <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
+              <input type="date" value={dateFrom} onChange={e => { setDateFrom(e.target.value); setCursorStack([{}]); }}
                 data-testid="loan-date-from"
                 style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
             </div>
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 3 }}>To</label>
-              <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
+              <input type="date" value={dateTo} onChange={e => { setDateTo(e.target.value); setCursorStack([{}]); }}
                 data-testid="loan-date-to"
                 style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
             </div>
@@ -678,16 +687,16 @@ const LoansPage = () => {
         ) : (
           <div className="space-y-3">
           {filtered.map(loan => (
-            <div key={loan.id}
+            <div key={loan.id} data-testid={`loan-card-${loan.id}`} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && setSelectedLoanId(loan.id)}
               onClick={() => setSelectedLoanId(loan.id)}
               className="bg-white border border-slate-200 rounded-2xl p-4 hover:border-teal-300 hover:shadow-md transition-all cursor-pointer group">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center flex-shrink-0">
                     {loan.lender_type === 'BANK' ? <Building2 className="w-5 h-5 text-white" /> : <Landmark className="w-5 h-5 text-white" />}
                   </div>
-                  <div>
-                    <p className="text-sm font-black text-slate-800 group-hover:text-teal-700 transition">{loan.loan_name}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-black text-slate-800 group-hover:text-teal-700 transition break-words" data-testid={`loan-name-${loan.id}`}>{loan.loan_name}</p>
                     <p className="text-xs text-slate-500">{loan.lender_display_name} · {loan.loan_no}</p>
                   </div>
                 </div>
@@ -701,8 +710,8 @@ const LoansPage = () => {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-slate-50 rounded-xl p-2.5">
-                  <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Principal</p>
-                  <p className="text-sm font-black text-slate-800">{fmt(loan.principal_amount)}</p>
+                  <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Principal outstanding</p>
+                  <p data-testid={`loan-list-principal-${loan.id}`} className="text-sm font-black text-slate-800 break-words">{fmt(loan.outstanding_amount ?? loan.principal_amount)}</p>
                 </div>
                 <div className="bg-amber-50 rounded-xl p-2.5">
                   <p className="text-[9px] text-slate-400 uppercase tracking-wider mb-0.5">Interest Due</p>
@@ -729,7 +738,8 @@ const LoansPage = () => {
         </div>
       )}
 
-      {showCreate && <CreateLoanModal onClose={() => setShowCreate(false)} onCreated={() => { setShowCreate(false); loadLoans(); }} />}
+      <div className="flex gap-3 items-center"><Button variant="outline" size="sm" data-testid="loan-list-previous" disabled={loading || cursorStack.length === 1} onClick={() => setCursorStack(p => p.slice(0, -1))}>Previous</Button><span className="text-xs" data-testid="loan-list-page">Page {cursorStack.length}</span><Button variant="outline" size="sm" data-testid="loan-list-next" disabled={loading || !nextCursor} onClick={() => setCursorStack(p => [...p, nextCursor])}>Next</Button></div>
+      {showCreate && <CreateLoanModal onClose={() => setShowCreate(false)} onCreated={() => { setShowCreate(false); setCursorStack([{}]); loadLoans(); }} />}
       </div>
     </div>
   );

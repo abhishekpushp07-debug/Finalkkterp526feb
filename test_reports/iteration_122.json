@@ -1,0 +1,81 @@
+{
+  "summary": "Executed iteration121 readonly regression bundle (74 passed, 9 intentional skips) and added targeted iteration122 loan-contract-v2 tests for public XX0000 PHAUD122 story plus isolated command-handler rollback/idempotency. Desktop UI refund succeeded with exact loan figures; mobile UI close action failed due off-screen modal/sidebar viewport issues, so final close was completed via API fallback for backend invariants.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/loans-v2/by-party/{party_id}",
+        "issue": "Returns active loans only; closed PHAUD122 story is excluded (validated behavior, but impacts lender detail expectations for closed stories)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Loans mobile lifecycle close dialog",
+        "issue": "Close-loan modal renders partially off-screen on 390x844 and save button is outside viewport; action cannot be completed.",
+        "selector": "[data-testid='loan-action-save']",
+        "priority": "HIGH"
+      },
+      {
+        "component": "Mobile sidebar close control",
+        "issue": "Mobile menu close button is visible but not reachable/clickable (outside viewport), leaving navigation overlay state unresolved.",
+        "selector": "[data-testid='mobile-menu-close-button']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Refund via desktop then close via mobile UI",
+        "issue": "Refund integration worked and loan balances updated correctly; mobile close failed due UI layout/viewport bug so closure could not be validated as UI-complete.",
+        "affected_selectors": [
+          "[data-testid='loan-open-close']",
+          "[data-testid='loan-action-dialog']",
+          "[data-testid='loan-action-save']"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Loans detail (mobile 390x844)",
+        "issues": [
+          "Modal/dialog width/position overflows right edge in mobile close flow",
+          "Interactive controls become inaccessible due clipping"
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration122_loan_contract_v2.py",
+    "/app/backend/tests/test_iteration121_retained_bugfix_regression.py",
+    "/app/backend/tests/test_iteration120_retained_settlement.py",
+    "/app/test_reports/pytest/iteration122_regression_bundle.xml",
+    "/app/test_reports/pytest/iteration122_targeted_backend.xml",
+    "/app/test_reports/pytest/iteration122_targeted_backend_postui.xml"
+  ],
+  "action_items": [
+    "Fix mobile loans lifecycle dialog/layout so close action button remains in viewport at 390x844.",
+    "Fix mobile sidebar close/toggle behavior in loan detail route to prevent inaccessible overlay/header state.",
+    "Re-run UI flow end-to-end: refund (desktop) + close (mobile) without API fallback, then verify exact bank-book expectation for selected story bank.",
+    "Decide/confirm product contract for lender detail endpoint visibility of closed loans (current by-party endpoint is active-only)."
+  ],
+  "critical_code_review_comments": [
+    "Loan V2 GET endpoints remained read-only in tests (revision and source counts unchanged across repeated GET detail/position/schedule/history).",
+    "Isolated command journal protections are healthy: same-key replay returns same response, changed payload returns 409, and MOCKED post-insert failure rolled back native/main payment writes with lock release.",
+    "Mobile dialog accessibility is currently a release blocker for required close flow on small screens."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration122_loan_contract_v2.py",
+    "/app/test_reports/phaud122_manifest.json",
+    "/app/test_reports/iteration_122.json"
+  ],
+  "success_rate": {
+    "backend": "100% on executed suites (regression bundle: 74 passed/9 skipped/0 failed; targeted iteration122: 3 passed/0 failed)",
+    "frontend": "Partial: desktop refund flow passed; mobile close flow failed due viewport/layout blockers"
+  },
+  "seed_data_creation": "Created persistent public XX0000 business story PHAUD122 once (manifest: /app/test_reports/phaud122_manifest.json). Also created isolated in-memory/DB synthetic company docs for rollback/idempotency tests and cleaned them.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "PHAUD122 manifest now exists and story is closed. Refund was executed via desktop UI; mobile close could not be completed due off-screen modal save button, so close used API fallback. Refund posted to bank_id=4d4ac66e-5497-48e4-95eb-92c9934a7247, while story bank in manifest is 3654f536-c0eb-4ec6-8ef6-90a3233bee10; hence story-bank closing is 9900.0 instead of 9961.5 target. Re-run UI on fixed mobile layout to complete strict business-story bank expectation.",
+  "rca of the issue": "RCA (UI): On mobile 390x844, loan close dialog renders shifted/right-clipped while sidebar/menu controls are also outside clickable viewport. This prevents clicking [data-testid='loan-action-save'] despite force-click and scroll attempts, indicating layout/container transform or off-canvas state leakage from navigation shell. Reproduction: login -> /loans -> open PHAUD122 -> open close dialog on mobile -> save button clipped outside viewport. Mitigation: enforce bounded dialog width/centering on mobile and deterministic sidebar close state before opening action dialogs."
+}

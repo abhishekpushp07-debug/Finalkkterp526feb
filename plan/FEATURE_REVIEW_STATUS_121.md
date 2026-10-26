@@ -1,4 +1,4 @@
-# Feature-by-feature review register — checkpoint121
+# Feature-by-feature review register — checkpoint123
 
 User's mandate: study intent + source algorithms + every downstream effect first;
 autonomous execution, no approval/questions; features first, report catalogue last.
@@ -10,7 +10,7 @@ autonomous execution, no approval/questions; features first, report catalogue la
   cases tested. This is not all edge states, all20 surfaces, or load certification.
 - **Blocked/remaining**: no success claim; preserve safe old records/guards.
 
-Generated index: `feature_effect_graph.json`,625 declared routes/95 collections,
+Baseline121 generated index: `feature_effect_graph.json`,625 declared routes/95 collections,
 71 conservative review flags. Nested router prefixes, dynamic calls, decorators,
 read-time generation and source projections still require manual tracing. These
 are not625 individually audited/proven endpoints. Reproduce with
@@ -24,12 +24,12 @@ are not625 individually audited/proven endpoints. Reproduce with
 | Site transfers | Source+transit+destination quantity/value conserved; no external invoice/income | Phase1 partial receipt/dispute/source return evidence | More long-lived disputes and historical adjustment migration |
 | Consumption/returns | Quantity and original carrying cost by stage; return reverses use, not a new purchase | Phase1 closed usage/return | Full budget/usage-cost model agreement across all reports |
 | Staff advance/payroll | Gross cost, net salary, dated advance recovery and actual cash are distinct |116–118 full advance→payroll→recovery→payout/refund; checked edits and exact paise | Statutory liabilities/employer cost, recovery reversal and legacy source migration |
-| Loan principal/interest | Principal-only liability reduction; actual interest cash distinct from accrued/applied credit | Prior native/generic split/pointers verified; flow traced | **NEXT** accrued/paid/prepaid-credit timeline and source-linked corrections, multiple reports |
+| Loan principal/interest | Version2 dated principal/rate sources, earned/due/cash/prepaid split, targeted pools, original+contra/refund, cost independent of cash |122 source story with documented bank-selection variance;123 full UI closed100/10 roundtrip, bank baseline9900 preserved; as-of and journal regressions | Legacy reconciliation, drawdown corrections, unrestricted earlier corrections, cash-wallet linkage and all raw-schedule report consumers |
 | FD/guarantee | Funding asset, lien restricts release; closure principal+interest cash once |116–119 source/closure/active-lien guards and rollback; bank5050 from5000 afterfee50+interest100 | Principal-loss/penalty path, partial-lien valuation/reversals |
 | Cash custody/expense | Paired transfers conservecash; only actual spending cost; dated prefix balance remains solvent |119 real desktop/mobiletransfer/return; cost400,cash600; noadminoverdraft; rollback proven | Bank funding/returns, expense reversal and attachment activation |
 | Govt receipt/retention/deductions | Entitlement, tax/retention, receivable and actual net cash must be separated | Intent/source code traced, legacy conflation documented | Full lawful source model + closed receipt journey before final reports |
 | P2 legacy | Existing wording/source assumptions need lawful underlying commercial evidence | Defensive source preservation only, never erase receipts on cancellation | **Hold expansion**; do not create paper/fake invoices; reviewed compliant source model |
-| Vehicles/fuel | Dated vehicle/site assignment; fuel from physical source, cost once | Indexed and baseline intention only | Trace existing APIs/models, then complete vehicle→fuel→stock/cost story |
+| Vehicles/fuel | Dated vehicle/site assignment; fuel from physical source, cost once |123 source traced: vehicle master/GRN vehicle number are not fuel-use linkage; contract planned | Implement vehicle→fuel→stock/cost story; no journey verification yet |
 | Checking/corrections/audit | Source-revision history, guard linked values, resetchecking on changes | Reused real review/recheck UI; retained release/remit and payroll correction verified | Consistency across still-unwrapped legacy modules, period locks |
 | Reports/dashboard/exports | Exact source meaning, scopes, openings and drilldown, never another ledger | Critical existing views corrected with each originating feature | **After remaining features:** one report contract+independent reconciliation at a time |
 | Attachments/backups | Private durable storage, bounded upload/download, recoverable off-server copy | Blocked/inactive, not successful | Runtime secure storage configuration, measured throughput/recovery |
@@ -53,3 +53,12 @@ jurisdiction tax-rate integration was implemented or claimed.
 - Iteration121 agent verified the exact silent-unallocated-payment defect is fixed:
  409, no payment/counter/bank change. Combined83 tests=74pass+9intentionalsetupskips.
   This denominator is a regression bundle, NOT percentage of all ERP correctness.
+
+## Checkpoint123 evidence
+- `iteration_123.json` validates mobile dialog fix and all-UI PHAUD123 journey;
+  `iteration123_final_full_bundle.xml`:89passed/9intentional setupskips/0failed.
+- PHAUD122 bank-selection variance/API-close fallback preserved, never rebranded
+  as the planned same-bank/UI story. Frozen manifests are now read-only oracles.
+- New contracts `LOAN_INTEREST_CONTRACT_122.md` and
+  `NEXT_RECEIPT_VEHICLE_CONTRACTS_123.md` distinguish source work from future work.
+- No change to storage/capacity blocks or feature-first/report-last ordering.

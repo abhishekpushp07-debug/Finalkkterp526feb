@@ -39,9 +39,6 @@ body {
 }
 
 /* Smooth scroll containers - GPU accelerated */
-.scroll-container,
-[data-scroll="true"],
-.overflow-auto,
 /* Radix form mirrors must not overflow narrow grids. */
 select[aria-hidden="true"][tabindex="-1"] {
   position: fixed !important;
@@ -55,6 +52,9 @@ select[aria-hidden="true"][tabindex="-1"] {
   border: 0 !important;
 }
 
+.scroll-container,
+[data-scroll="true"],
+.overflow-auto,
 .overflow-y-auto,
 .overflow-x-auto,
 .overflow-scroll,
@@ -65,8 +65,6 @@ main,
 [data-testid*="table"] {
   -webkit-overflow-scrolling: touch;
   will-change: scroll-position;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 
 /* Prevent scroll jank on all page containers */
@@ -75,9 +73,9 @@ main,
 .-m-6,
 [class*="Page"],
 [class*="page"] {
-  backface-visibility: hidden;
-  transform: translate3d(0, 0, 0);
-  perspective: 1000px;
+  /* Never transform generic page/scroll containers: that breaks fixed dialogs
+     and overrides Tailwind's centering/off-canvas transforms. */
+  -webkit-overflow-scrolling: touch;
 }
 
 /* S4: App shell — viewport unit fallback for older browsers */

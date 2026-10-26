@@ -4,6 +4,13 @@ from pymongo import IndexModel
 
 def transaction_index_specs():
     specs = {}
+    specs["loans_v2"] = [IndexModel([("company_id", 1), ("status", 1), ("created_at", -1), ("id", -1)], name="loans_company_page")]
+    for collection in ("loan_payments_v2", "loan_disbursements_v2"):
+        specs[collection] = [IndexModel([("company_id", 1), ("loan_id", 1), ("date", -1), ("id", -1)], name=f"{collection}_source_date")]
+    specs["loan_payments_v2"].append(IndexModel([("company_id", 1), ("reverses_payment_id", 1)], unique=True, name="loan_one_payment_reversal", partialFilterExpression={"event_type": "payment_reversal"}))
+    for collection in ("loan_rate_events", "loan_interest_overrides"):
+        specs[collection] = [IndexModel([("company_id", 1), ("loan_id", 1), ("effective_date", -1), ("id", -1)], name=f"{collection}_effective")]
+    specs["loan_schedule_v2"] = [IndexModel([("company_id", 1), ("loan_id", 1), ("period_start_date", 1)], name="loan_period_identity")]
     specs["bill_retention_events"] = [
         IndexModel([("company_id", 1), ("bill_id", 1), ("effective_date", 1), ("id", 1)], name="bill_retention_effective_date"),
         IndexModel([("company_id", 1), ("reverses_event_id", 1)], name="bill_retention_one_contra", unique=True,

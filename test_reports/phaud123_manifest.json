@@ -1,0 +1,22 @@
+{
+  "story": "PHAUD123-ui-closed-loop",
+  "company_code": "XX0000",
+  "loan": {
+    "id": "7432d1ac-f229-4274-9cb4-73e26df437a4",
+    "name": "PHAUD123 UI round-trip",
+    "status": "closed",
+    "closed_date": "2029-03-04",
+    "lender_party_id": "4ae9836b-6dcd-4da9-aa06-af12eb44437d",
+    "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942"
+  },
+  "bank": {
+    "id": "3654f536-c0eb-4ec6-8ef6-90a3233bee10",
+    "closing_balance": 9900.0
+  },
+  "position_as_of_2029_03_04": {
+    "principal_outstanding": 0.0,
+    "interest_accrued_total": 0.0,
+    "interest_accrued_unpaid": 0.0,
+    "prepaid_interest": 0.0
+  }
+}

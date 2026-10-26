@@ -1,9 +1,10 @@
 """Loan Module — Auto-schedule, daily accrual, editable interest with audit."""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional
 from datetime import datetime, timezone, date, timedelta
 from dateutil.relativedelta import relativedelta
 import uuid
+import re
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 from loan_models import LoanCreateReq, LoanUpdateReq, DisbReq, PayReq, OverrideReq
@@ -11,6 +12,7 @@ from loan_calculations import period_end as _period_end, period_interest, outsta
 from transaction_queries import assert_site_access, site_scope
 from materialized_changes import on_source_change
 from payment_sources import loan_site
+from loan_positions import loan_position, calculate_position, loan_sources, sources_for_loans
 
 router = APIRouter(prefix="/api/loans-v2", tags=["Loans"])
 
@@ -21,6 +23,8 @@ async def _loan_record(loan_id, user):
         raise HTTPException(404, "Loan not found")
     if loan.get("site_id"):
         assert_site_access(user, loan["site_id"])
+    elif site_scope(user):
+        raise HTTPException(403, "Company-wide loan requires company-wide access")
     return loan
 
 
@@ -51,6 +55,14 @@ async def ensure_schedule(loan_id: str, cid: str) -> int:
     loan = await db.loans_v2.find_one({"id": loan_id, "company_id": cid}, {"_id": 0})
     if not loan or loan.get("status") != "active":
         return 0
+
+    if loan.get("interest_contract_version") == 2:
+        position = await loan_position(loan)
+        new_rows = [{**row, "created_at": datetime.now(timezone.utc).isoformat()}
+                    for row in position["schedule"] if not row["is_materialized"]]
+        if new_rows:
+            await db.loan_schedule_v2.insert_many(new_rows)
+        return len(new_rows)
 
     start_dt = date.fromisoformat(loan["start_date"])
     rate     = float(loan.get("interest_rate", 0))
@@ -159,11 +171,14 @@ async def get_loans_by_party(party_id: str, user: dict = Depends(get_current_use
         {"company_id": cid, "status": "active",
          **site_scope(user),
          "$or": [{"lender_party_id": party_id}, {"lender_bank_id": party_id}]},
-        {"_id": 0, "id": 1, "loan_name": 1, "loan_no": 1, "principal_amount": 1, "outstanding_amount": 1, "site_id": 1}
+        {"_id": 0}
     ).to_list(50)
     office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0, "id": 1}) if any(not row.get("site_id") for row in loans) else None
+    new_sources = await sources_for_loans([row for row in loans if row.get("interest_contract_version") == 2])
     for row in loans:
         row["payment_site_id"] = row.get("site_id") or (office or {}).get("id")
+        if row.get("interest_contract_version") == 2:
+            row["outstanding_amount"] = calculate_position(row, new_sources[row["id"]], date.today())["stats"]["principal_outstanding"]
     return {"loans": loans}
 
 
@@ -173,6 +188,11 @@ async def list_loans(
     lender_type: Optional[str] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    page: int = Query(1, ge=1, le=10000),
+    limit: int = Query(25, ge=1, le=100),
+    search: Optional[str] = Query(None, max_length=120),
+    cursor_date: Optional[str] = None,
+    cursor_id: Optional[str] = None,
     user: dict = Depends(require_permission("loan_view"))
 ):
     cid = user["company_id"]
@@ -181,8 +201,20 @@ async def list_loans(
     if lender_type: q["lender_type"] = lender_type
     if date_from:   q.setdefault("start_date", {})["$gte"] = date_from
     if date_to:     q.setdefault("start_date", {})["$lte"] = date_to
+    if search:
+        q["$or"] = [{field: {"$regex": re.escape(search.strip()), "$options": "i"}} for field in ("loan_name", "lender_name", "loan_no")]
+    if bool(cursor_date) != bool(cursor_id):
+        raise HTTPException(400, "Both loan cursor fields are required")
+    if cursor_id:
+        q = {"$and": [q, {"$or": [{"created_at": {"$lt": cursor_date}}, {"created_at": cursor_date, "id": {"$lt": cursor_id}}]}]}
+    skip = 0 if cursor_id else (page - 1) * limit
+    if skip > 10000:
+        raise HTTPException(400, "Use cursor pagination beyond 10000 loans")
 
-    loans = await db.loans_v2.find(q, {"_id": 0}).sort("created_at", -1).to_list(500)
+    loans = await db.loans_v2.find(q, {"_id": 0}).sort([("created_at", -1), ("id", -1)]).skip(skip).limit(limit + 1).max_time_ms(10000).to_list(limit + 1)
+    has_more, loans = len(loans) > limit, loans[:limit]
+    new_loans = [l for l in loans if l.get("interest_contract_version") == 2]
+    source_map = await sources_for_loans(new_loans)
     today = date.today().isoformat()
 
     bank_ids  = {l["lender_bank_id"]  for l in loans if l.get("lender_bank_id")}
@@ -220,7 +252,11 @@ async def list_loans(
         l["interest_due_unpaid"] = round(sm.get("total_due",  0), 2)
         l["interest_paid_total"] = round(paid_map.get(l["id"], 0), 2)
         l["next_due_date"]       = sm.get("next_due")
-    return {"loans": loans}
+        if l.get("interest_contract_version") == 2:
+            stats = calculate_position(l, source_map[l["id"]], today)["stats"]
+            l.update(stats)
+            l["outstanding_amount"] = stats["principal_outstanding"]
+    return {"loans": loans, "page": page, "has_more": has_more, "next_cursor": {"cursor_date": loans[-1]["created_at"], "cursor_id": loans[-1]["id"]} if has_more else None}
 
 
 @router.post("")
@@ -243,6 +279,8 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
             raise HTTPException(400, "Site not found in this company")
     if req.bank_account_id and not await db.bank_accounts.find_one({"id": req.bank_account_id, "company_id": cid}, {"_id": 0, "id": 1}):
         raise HTTPException(400, "Bank account not found in this company")
+    # Every new loan has an explicit cost/access site, including office loans.
+    payment_site = await loan_site(user, {"site_id": req.site_id})
 
     loan_no   = await get_next_number(cid, "loan_v2", "LOAN")
     loan_name = req.loan_name or f"{lname} Loan — {req.start_date}"
@@ -255,13 +293,14 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
         "lender_name": lname,
         "start_date": req.start_date,
         "principal_amount": req.principal_amount,
-        "outstanding_amount": req.principal_amount,
+        "outstanding_amount": req.principal_amount if req.principal_basis == "opening_balance" else 0,
+        "interest_contract_version": 2, "principal_basis": req.principal_basis, "revision": 1,
         "interest_rate": req.interest_rate,
         "interest_frequency": req.interest_frequency,
         "repayment_type": req.repayment_type,
         "day_count_convention": req.day_count_convention,
         "tenure_months": req.tenure_months,
-        "site_id": req.site_id,
+        "site_id": payment_site["id"],
         "bank_account_id": req.bank_account_id,
         "status": "active", "notes": req.notes,
         "created_by": user["id"],
@@ -270,13 +309,18 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
     }
     await db.loans_v2.insert_one(loan)
     generated = await ensure_schedule(loan["id"], cid)
+    await create_audit_log(cid, "loan", loan["id"], "create", user["id"], user.get("name", ""), after_data=serialize_doc(loan))
     return {"message": "Loan created", "loan": serialize_doc(loan), "schedules_generated": generated or 0}
 
 
 @router.get("/{loan_id}")
-async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
+async def get_loan(loan_id: str, as_of: Optional[date] = None, user: dict = Depends(require_permission("loan_view"))):
     loan = await _loan_record(loan_id, user)
     loan["lender_display_name"] = await _lender_display(loan)
+    if loan.get("interest_contract_version") == 2:
+        position = await loan_position(loan, as_of)
+        loan.update({"stats": position["stats"], "as_of": position["as_of"], "interest_pools": position["interest_pools"]})
+        return loan
     sched = await db.loan_schedule_v2.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1, "status": 1, "due_date": 1}).to_list(2000)
     for row in sched:
         if row["status"] == "UPCOMING" and row["due_date"] <= date.today().isoformat():
@@ -311,6 +355,10 @@ async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_v
 @router.put("/{loan_id}")
 async def update_loan(loan_id: str, req: LoanUpdateReq, user: dict = Depends(require_permission("loan_manage"))):
     loan = await _loan_record(loan_id, user)
+    if any(getattr(req, field) is not None and getattr(req, field) != loan.get(field) for field in ("interest_rate", "status")):
+        raise HTTPException(409, "Use dated rate change or closure; master edits cannot rewrite loan history")
+    if loan.get("interest_contract_version") == 2 and any(getattr(req, field) is not None and getattr(req, field) != loan.get(field) for field in ("interest_frequency", "tenure_months")):
+        raise HTTPException(409, "Contract periods are immutable; preserve the original schedule identity")
     structural_change = any(getattr(req, field) is not None and getattr(req, field) != loan.get(field)
                             for field in ("interest_frequency", "tenure_months"))
     if structural_change and await db.loan_payments_v2.find_one({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1}):
@@ -333,9 +381,18 @@ async def get_schedule(
     period: Optional[str] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
+    as_of: Optional[date] = None,
     user: dict = Depends(require_permission("loan_view"))
 ):
     loan = await _loan_record(loan_id, user)
+    if loan.get("interest_contract_version") == 2:
+        position = await loan_position(loan, as_of)
+        entries = position["schedule"]
+        if period in ("1Y", "2Y", "3Y"):
+            date_from = ((as_of or date.today()) - timedelta(days=int(period[0]) * 365)).isoformat()
+        entries = [row for row in entries if (not status or row["status"] == status) and
+                   (not date_from or row["period_start_date"] >= date_from) and (not date_to or row["period_end_date"] <= date_to)]
+        return {"schedule": entries, "as_of": position["as_of"], "summary": position["stats"]}
     q: dict = {"loan_id": loan_id, "company_id": user["company_id"]}
     today = date.today()
     if period == "1Y":   q["period_start_date"] = {"$gte": (today - timedelta(days=365)).isoformat()}
@@ -365,9 +422,22 @@ async def refresh_schedule(loan_id: str, user: dict = Depends(require_permission
 @router.patch("/{loan_id}/schedule/{schedule_id}")
 async def override_interest(loan_id: str, schedule_id: str, req: OverrideReq,
                             user: dict = Depends(require_permission("loan_manage"))):
-    await _loan_record(loan_id, user)
+    loan = await _loan_record(loan_id, user)
     entry = await db.loan_schedule_v2.find_one({"id": schedule_id, "loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not entry: raise HTTPException(404, "Schedule entry not found")
+    if loan.get("interest_contract_version") == 2:
+        from loan_commands import writable, event, touch
+        if not req.effective_date or req.effective_date < entry["period_end_date"]:
+            raise HTTPException(400, "Override needs an effective date on or after the period end")
+        sources = await writable(loan, req.effective_date)
+        if any(row["date"] > req.effective_date for row in sources["payments"]):
+            raise HTTPException(409, "Override cannot precede later committed payments")
+        if any(row["schedule_id"] == schedule_id and row["effective_date"] == req.effective_date for row in sources["overrides"]):
+            raise HTTPException(409, "This period already has an override on this date")
+        row = event(loan, user, req.effective_date, schedule_id=schedule_id, effective_date=req.effective_date, amount=req.interest_due_override, reason=req.reason)
+        await db.loan_interest_overrides.insert_one(dict(row))
+        await touch(loan, user, "interest_override", row)
+        return {"message": "Dated interest override recorded", "override": row}
     old_val = entry["interest_due_final"]
     await db.loan_schedule_v2.update_one({"id": schedule_id, "company_id": user["company_id"]},
         {"$set": {"interest_due_override": req.interest_due_override, "interest_due_final": req.interest_due_override,
@@ -386,6 +456,9 @@ async def override_interest(loan_id: str, schedule_id: str, req: OverrideReq,
 @router.post("/{loan_id}/disbursements")
 async def add_disbursement(loan_id: str, req: DisbReq, user: dict = Depends(require_permission("loan_manage"))):
     loan = await _loan_record(loan_id, user)
+    if loan.get("interest_contract_version") == 2:
+        from loan_commands import draw_loan
+        return await draw_loan(loan, req, user)
     await _event_allowed(loan, req.date, req.bank_account_id)
     await ensure_schedule(loan_id, user["company_id"])
     d = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "loan_id": loan_id,
@@ -408,6 +481,9 @@ async def get_disbursements(loan_id: str, user: dict = Depends(require_permissio
 async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_permission("loan_manage"))):
     cid = user["company_id"]
     loan = await _loan_record(loan_id, user)
+    if loan.get("interest_contract_version") == 2:
+        from loan_commands import pay_loan
+        return await pay_loan(loan, req, user)
     await _event_allowed(loan, req.date, req.bank_account_id)
     payment_site = await loan_site(user, loan)
     await ensure_schedule(loan_id, cid)
