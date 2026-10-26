@@ -9,13 +9,17 @@ Safety rules:
   - Dual-run mode compares live vs cached before full switch
   - Nightly rebuild ensures drift never compounds
 """
-from datetime import datetime, timezone, timedelta
+from datetime import date as CalendarDate, datetime, timezone, timedelta
 from typing import Optional
 import asyncio
 from deps import db
 import logging
 
 logger = logging.getLogger("erp.materialization")
+
+# Legacy incremental/rebuild rows predate complete source-change tracking.
+# They must not be trusted merely because a row exists for part of a range.
+VERIFIED_SNAPSHOT_VERSION = 3
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -57,6 +61,7 @@ async def _inc_summary(company_id: str, date: str, inc_fields: dict, site_id: Op
                 },
                 "$inc": inc_fields,
                 "$set": {"updated_at": datetime.now(timezone.utc).isoformat()},
+                "$unset": {"verified_snapshot_version": ""},
             },
             upsert=True,
         )
@@ -128,6 +133,34 @@ async def on_checked_status_change(module: str, company_id: str, site_id: str, d
 
 # ── Read helpers ──────────────────────────────────────────────────────────
 
+async def summary_range_is_verified(company_id, from_date, to_date, site_ids=None):
+    """Fail closed for legacy, partial, or unverified snapshots.
+
+    Activation requires a future write-fenced rebuild to explicitly certify
+    every day/site, including zero-activity days. Existing rebuild_day is NOT
+    such a certification: its cross-collection reads are not a snapshot.
+    Until certified, dashboards use indexed canonical aggregates + read cache.
+    """
+    days = (CalendarDate.fromisoformat(to_date)
+            - CalendarDate.fromisoformat(from_date)).days + 1
+    expected = days * (len(set(site_ids)) if site_ids else 1)
+    query = {"company_id": company_id,
+             "site_id": {"$in": site_ids} if site_ids else None,
+             "date": {"$gte": from_date, "$lte": to_date}}
+    rows = await db.daily_summary.aggregate([
+        {"$match": query},
+        {"$group": {"_id": {"date": "$date", "site": "$site_id"},
+                    "count": {"$sum": 1}, "verified": {"$sum": {
+            "$cond": [{"$eq": ["$verified_snapshot_version",
+                                VERIFIED_SNAPSHOT_VERSION]}, 1, 0]}}}},
+        {"$group": {"_id": None, "count": {"$sum": 1}, "verified": {"$sum": {
+            "$cond": [{"$and": [{"$eq": ["$count", 1]},
+                                 {"$eq": ["$verified", 1]}]}, 1, 0]}}}},
+        {"$project": {"_id": 0, "count": 1, "verified": 1}},
+    ], maxTimeMS=10000).to_list(1)
+    return bool(rows and rows[0]["count"] == expected
+                and rows[0]["verified"] == expected)
+
 async def get_summary_range(company_id: str, from_date: str, to_date: str, site_ids: list = None):
     """
     Read daily_summary docs for date range, return summed KPIs.
@@ -192,7 +225,7 @@ async def rebuild_day(company_id: str, date: str):
         await db.daily_summary.update_one({"_id": _summary_id(company_id, date, site)}, {"$set": {
             "company_id": company_id, "date": date, "site_id": site, "kpis": kpis,
             "source": "source_rebuild", "updated_at": datetime.now(timezone.utc).isoformat(),
-        }}, upsert=True)
+        }, "$unset": {"verified_snapshot_version": ""}}, upsert=True)
         if site is None:
             all_totals = kpis
     from cache import report_cache

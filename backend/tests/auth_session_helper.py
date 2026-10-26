@@ -1,0 +1,71 @@
+"""Shared auth helper for paced, cached login sessions across pytest modules."""
+
+from __future__ import annotations
+
+import os
+import time
+from threading import Lock
+
+import requests
+from dotenv import dotenv_values
+
+
+BASE_URL = dotenv_values("/app/frontend/.env")["REACT_APP_BACKEND_URL"].rstrip("/")
+MAX_WAIT_SECONDS = int(os.environ.get("AUTH_MAX_WAIT_SECONDS", "300"))
+
+_CACHE: dict[tuple[str, str], requests.Session] = {}
+_LOCK = Lock()
+
+
+def _new_session() -> requests.Session:
+    s = requests.Session()
+    s.headers.update({"Content-Type": "application/json"})
+    return s
+
+
+def _retry_after_seconds(resp: requests.Response) -> float:
+    hdr = (resp.headers or {}).get("Retry-After")
+    if hdr and str(hdr).strip().isdigit():
+        return max(1.0, float(hdr))
+    text = (resp.text or "").replace("s", " ")
+    for tok in text.split():
+        if tok.isdigit():
+            return max(1.0, float(tok))
+    return 10.0
+
+
+def login_session(company_code: str, phone: str) -> requests.Session:
+    """Login once per actor and reuse in-memory session across modules/process run."""
+    key = (company_code, phone)
+    with _LOCK:
+        cached = _CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    s = _new_session()
+    waited = 0.0
+    while True:
+        resp = s.post(
+            f"{BASE_URL}/api/auth/login",
+            json={"company_code": company_code, "phone": phone},
+            timeout=120,
+        )
+        if resp.status_code == 200:
+            token = resp.json()["token"]
+            s.headers.update({"Authorization": f"Bearer {token}"})
+            with _LOCK:
+                _CACHE[key] = s
+            return s
+
+        if resp.status_code == 429:
+            wait_for = _retry_after_seconds(resp)
+            if waited + wait_for > MAX_WAIT_SECONDS:
+                raise AssertionError(
+                    f"login blocked by rate limiter beyond {MAX_WAIT_SECONDS}s for {company_code}/{phone}; "
+                    "stop run for this suite"
+                )
+            time.sleep(wait_for)
+            waited += wait_for
+            continue
+
+        raise AssertionError(f"login failed {company_code}/{phone}: {resp.status_code} {resp.text[:300]}")

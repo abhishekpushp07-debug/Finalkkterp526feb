@@ -3,6 +3,7 @@ from typing import Any
 
 import requests
 from dotenv import dotenv_values
+from auth_session_helper import login_session
 
 from .config import BASE_ENV_PATH
 
@@ -31,18 +32,8 @@ def _retry_after_seconds(r: requests.Response) -> float:
 
 
 def login(company_code: str, phone: str, spacing_sec: float = 9.2) -> requests.Session:
-    s = new_session()
-    while True:
-        r = s.post(f"{BASE_URL}/api/auth/login", json={"company_code": company_code, "phone": phone}, timeout=120)
-        if r.status_code == 429:
-            time.sleep(_retry_after_seconds(r))
-            continue
-        if r.status_code != 200:
-            raise AssertionError(f"login failed {company_code}/{phone}: {r.status_code} {r.text[:300]}")
-        token = r.json()["token"]
-        s.headers.update({"Authorization": f"Bearer {token}"})
-        time.sleep(spacing_sec)
-        return s
+    _ = spacing_sec
+    return login_session(company_code, phone)
 
 
 def expect_list_envelope(data: dict[str, Any], allowed: tuple[str, ...]) -> list[dict[str, Any]]:

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="1.706" timestamp="2026-10-26T05:31:50.841491+00:00" hostname="agent-env-82c664ca-ea78-4890-816a-21621c63b72f"><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_alias_list_and_detail_consistency_contract" time="0.411"><failure message="AssertionError: Mismatch between /api/site-transfers (1) and /api/inventory/transfers (0). Missing in alias=['12265e69-b04d-4817-92e9-944039af45c1']&#10;assert {'12265e69-b0...944039af45c1'} == set()&#10;  &#10;  Extra items in the left set:&#10;  '12265e69-b04d-4817-92e9-944039af45c1'&#10;  &#10;  Full diff:&#10;  - set()&#10;  + {&#10;  +     '12265e69-b04d-4817-92e9-944039af45c1',&#10;  + }">backend/tests/test_iteration111_phase1_targeted_contracts.py:72: in test_transfer_alias_list_and_detail_consistency_contract
+    assert canonical_ids == alias_ids, (
+E   AssertionError: Mismatch between /api/site-transfers (1) and /api/inventory/transfers (0). Missing in alias=['12265e69-b04d-4817-92e9-944039af45c1']
+E   assert {'12265e69-b0...944039af45c1'} == set()
+E     
+E     Extra items in the left set:
+E     '12265e69-b04d-4817-92e9-944039af45c1'
+E     
+E     Full diff:
+E     - set()
+E     + {
+E     +     '12265e69-b04d-4817-92e9-944039af45c1',
+E     + }</failure></testcase><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_tenant_isolation_denies_cross_company_read" time="0.452" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_payment_allocation_rejects_wrong_site_and_excess_allocation" time="0.470" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_service_bills_have_no_physical_receipt_stock_effect" time="0.301" /></testsuite></testsuites>

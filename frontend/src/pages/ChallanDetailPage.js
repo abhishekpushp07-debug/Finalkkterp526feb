@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 
 const ChallanDetailPage = () => {
   const { id } = useParams();
@@ -18,7 +19,7 @@ const ChallanDetailPage = () => {
   const { hasPermission } = useAuth();
   const [challan, setChallan] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [converting, setConverting] = useState(false);
+  const [conversionOpen, setConversionOpen] = useState(false);
   const [approving, setApproving] = useState(false);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -42,16 +43,6 @@ const ChallanDetailPage = () => {
     finally { setApproving(false); }
   };
 
-  const handleConvert = async () => {
-    setConverting(true);
-    try {
-      await challanAPI.convertToBill(id);
-      toast.success('Challan converted to bill!');
-      loadChallan();
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to convert'); }
-    finally { setConverting(false); }
-  };
-
   const getStatusStyle = (s) => ({
     draft: 'bg-slate-100 text-slate-700', submitted: 'bg-yellow-100 text-yellow-700',
     office_edited: 'bg-blue-100 text-blue-700', approved: 'bg-emerald-100 text-emerald-700',
@@ -62,7 +53,8 @@ const ChallanDetailPage = () => {
   if (!challan) return null;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }}>
+    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }}>
+      {conversionOpen && <ChallanConversionDialog challan={challan} onClose={() => setConversionOpen(false)} onConverted={loadChallan} />}
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between page-header">
         <div className="flex items-center gap-4">
@@ -85,9 +77,9 @@ const ChallanDetailPage = () => {
               {approving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><CheckCircle className="w-4 h-4 mr-2" />Approve</>}
             </Button>
           )}
-          {hasPermission('challan_convert') && challan.status === 'approved' && (
-            <Button className="btn-glossy-primary" onClick={handleConvert} disabled={converting} data-testid="convert-challan-btn">
-              {converting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ArrowRightCircle className="w-4 h-4 mr-2" />Convert to Bill</>}
+          {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(challan.status) && (
+            <Button className="btn-glossy-primary" onClick={() => setConversionOpen(true)} data-testid="convert-challan-btn">
+              <ArrowRightCircle className="w-4 h-4 mr-2" />Convert to Bill
             </Button>
           )}
         </div>
@@ -133,7 +125,7 @@ const ChallanDetailPage = () => {
               {challan.labour_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Labour Charges</span><span className="font-medium">+{formatCurrency(challan.labour_charge)}</span></div>}
               {challan.other_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Other Charges</span><span className="font-medium">+{formatCurrency(challan.other_charge)}</span></div>}
               {(challan.gst_amount > 0) && <div className="flex justify-between text-sm"><span className="text-slate-500">GST {challan.gst_percent ? `(${challan.gst_percent}%)` : ''}</span><span className="font-medium">+{formatCurrency(challan.gst_amount)}</span></div>}
-              <div className="flex justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="challan-total">{formatCurrency(challan.grand_total || challan.total_amount)}</span></div>
+              <div className="flex justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="challan-total">{formatCurrency(challan.grand_total ?? challan.total_amount ?? 0)}</span></div>
             </div>
           </div>
         </div>
@@ -147,6 +139,7 @@ const ChallanDetailPage = () => {
         </div>
       )}
 
+      {challan.bill_ids?.length > 0 && <section className="space-y-3 border-y border-slate-200 py-4" data-testid="receipt-invoice-links"><h2 className="text-base font-semibold">Invoices against this receipt</h2><div className="flex flex-wrap gap-3">{challan.bill_ids.map((billId, index) => <Button key={billId} variant="outline" data-testid={`receipt-invoice-${index}`} onClick={() => navigate(`/bills/${billId}`)}>Invoice {index + 1}</Button>)}</div></section>}
       <AttachmentManager module="challans" entityId={id} attachments={challan.attachments || []} onUpdate={loadChallan} />
 
       <div className="glass-card p-4 text-sm text-slate-500">

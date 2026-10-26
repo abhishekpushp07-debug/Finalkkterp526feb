@@ -1,0 +1,51 @@
+{
+  "summary": "Completed targeted preview security regression for backup/factory-reset fail-closed behavior, clean-story verify-only regressions (Phase A/B), and preview UI backup/auth checks; also ran one optional LIVE mobile logout confirmation.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "LIVE mobile sidebar toggle/logout (optional read-only confirmation)",
+        "issue": "Two standard Playwright click attempts on [data-testid='mobile-menu-btn'] left sidebar at -translate-x-full; JS-dispatched click opened sidebar and logout succeeded on third attempt.",
+        "selector": "[data-testid='mobile-menu-btn'], [data-testid='logout-btn']",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration107_backup_safety_regression.py",
+    "/app/backend/tests/clean_story_phase_a/test_clean_story_phase_a_verify.py",
+    "/app/backend/tests/clean_story_phase_b/test_clean_story_phase_b_verify.py",
+    "/app/backend/tests/connected_journeys/test_connected_role_logins.py",
+    "/app/test_reports/pytest/iteration107_backup_core.xml",
+    "/app/test_reports/pytest/iteration107_phase_a_verify.xml",
+    "/app/test_reports/pytest/iteration107_phase_b_verify.xml",
+    "/app/test_reports/pytest/iteration107_connected_roles.xml"
+  ],
+  "action_items": [
+    "Monitor LIVE mobile menu toggle reliability (touch/click event path) even though main previously reported non-repro and this run finally succeeded via JS-dispatched click.",
+    "Keep backup page copy and controls as non-destructive pending secure off-server encrypted backup setup (no cron/config yet)."
+  ],
+  "critical_code_review_comments": [
+    "backup.py and admin.py correctly enforce Depends(require_ceo) on history/destructive reset endpoints and return fail-closed HTTP errors (run=503, cleanup/restore/wipe/factory-reset=409).",
+    "Backup health response is allowlisted/typed and redacted; no db/file/path/count/timestamp leakage observed.",
+    "No legacy plaintext daily backup loop restart found in startup path; .emergent/crons.yml is absent, matching pending secure-setup requirement."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration107_backup_safety_regression.py",
+    "/app/test_reports/iteration_107.json"
+  ],
+  "success_rate": {
+    "backend": "100% (10/10 targeted tests passed across four suites)",
+    "frontend": "96% (preview backup/auth flows passed; optional LIVE mobile required JS-dispatched menu click after two failed standard clicks)"
+  },
+  "seed_data_creation": "None. No new identities or business writes created in this iteration.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Preview checks passed for owner/auditor backup access boundaries: owner sees pending/not-active states, auditor denied with zero /api/admin/backups calls, and API host remained current preview. Clean Story Phase A/B verify-only pytest suites passed without setup runs. Optional LIVE mobile logout eventually passed after JS-dispatched menu click; keep historical note from iteration106 and main's non-repro context.",
+  "rca of the issue": "LIVE optional mobile finding appears as interaction-layer flakiness: sidebar remained -translate-x-full after standard automated clicks despite menu button presence; direct JS click toggled to translate-x-0 and logout completed. This suggests occasional click/touch propagation mismatch rather than auth/session backend failure."
+}

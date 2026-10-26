@@ -42,7 +42,9 @@ client = AsyncIOMotorClient(
     retryReads=True,
     waitQueueTimeoutMS=int(os.environ.get("POOL_WAIT_TIMEOUT_MS", "10000")),
 )
-db = client[db_name]
+raw_db = client[db_name]
+from business_commands.journal import JournalDatabase
+db = JournalDatabase(raw_db)
 
 # ── STEP 9C: Pool guardrail logger ──────────────────────────────────────
 _pool_warn_threshold_ms = int(os.environ.get("POOL_WARN_THRESHOLD_MS", "50"))
@@ -139,11 +141,18 @@ async def require_ceo(credentials: HTTPAuthorizationCredentials = Depends(securi
 def serialize_doc(doc: dict) -> dict:
     if doc is None:
         return None
-    result = {k: v for k, v in doc.items() if k != "_id"}
-    for key, value in result.items():
+    from bson import ObjectId
+    def safe(value):
+        if isinstance(value, dict):
+            return {key: safe(child) for key, child in value.items() if key != "_id"}
+        if isinstance(value, (list, tuple)):
+            return [safe(child) for child in value]
         if isinstance(value, datetime):
-            result[key] = value.isoformat()
-    return result
+            return value.isoformat()
+        if isinstance(value, ObjectId):
+            return str(value)
+        return value
+    return safe(doc)
 
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
@@ -168,6 +177,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     # ── Cache hit: skip 2 DB queries (users + designations) ────────────
     cached = _auth_cache_get(user_id)
     if cached:
+        from business_commands.service import guard_company_access
+        await guard_company_access(raw_db, cached)
         return cached
 
     # ── Cache miss: DB lookup (cold or post-TTL) ────────────────────────
@@ -188,6 +199,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     user["permissions"] = permissions
 
     _auth_cache_set(user_id, user)
+    from business_commands.service import guard_company_access
+    await guard_company_access(raw_db, user)
     return user
 
 
@@ -236,10 +249,8 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
                            action: str, user_id: str, user_name: str,
                            before_data: dict = None, after_data: dict = None):
     # Strip MongoDB _id from snapshots to prevent ObjectId leaks
-    if before_data and "_id" in before_data:
-        before_data = {k: v for k, v in before_data.items() if k != "_id"}
-    if after_data and "_id" in after_data:
-        after_data = {k: v for k, v in after_data.items() if k != "_id"}
+    before_data = serialize_doc(before_data)
+    after_data = serialize_doc(after_data)
     changes = None
     if before_data and after_data:
         changes = {}

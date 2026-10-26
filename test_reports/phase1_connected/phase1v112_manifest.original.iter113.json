@@ -1,0 +1,32 @@
+{
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "site_a": {
+    "id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "name": "CJ-LOAN-MATH-2026-SITE"
+  },
+  "site_b": {
+    "id": "accd6ae8-56ff-482b-896e-6dfbe0d784d3",
+    "name": "T1 Isolated Site T1S1238A"
+  },
+  "supplier_party": {
+    "id": "4fef71be-12a3-4f15-8331-0a28ae2d37df",
+    "name": "PH1V112 Supplier dff2c9",
+    "party_type": "supplier"
+  },
+  "item_material": {
+    "id": "9f7ad6e4-ddb1-443f-b7b3-a31e5b995a55",
+    "name": "PH1V112_MAT_d5deae"
+  },
+  "item_transfer": {
+    "id": "ad859510-ce61-416e-b523-16ff8d96aa95",
+    "name": "PH1V112_TRF_6b711a"
+  },
+  "unit_symbol": "ATU",
+  "bill_type_code": "supplier_bill",
+  "payment_type_code": "supplier_payment",
+  "bank_account_id": null,
+  "transfer_id": "7bb94318-f86d-4d23-8993-24ac269e0fcf",
+  "consumption_id": "0cde8c01-4a6e-4798-8870-a44bac1dd7b8",
+  "ui_transfer_id": "34350418-efc7-41c5-bd3b-030083b4311f",
+  "ui_consumption_id": "cba11d67-d9a9-4cc4-a975-3fc08306d1ad"
+}

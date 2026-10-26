@@ -60,6 +60,7 @@ const StockLedgerPage        = React.lazy(() => import('./pages/StockLedgerPage'
 const InventoryReportsPage   = React.lazy(() => import('./pages/InventoryReportsPage'));
 const GRNFormPage            = React.lazy(() => import('./pages/GRNFormPage'));
 const ConsumptionFormPage    = React.lazy(() => import('./pages/ConsumptionFormPage'));
+const ConsumptionDetailPage  = React.lazy(() => import('./pages/ConsumptionDetailPage'));
 const TransferFormPage       = React.lazy(() => import('./pages/TransferFormPage'));
 const AdjustmentFormPage     = React.lazy(() => import('./pages/AdjustmentFormPage'));
 const ReportsCenterPage      = React.lazy(() => import('./pages/ReportsCenterPage'));
@@ -365,6 +366,7 @@ function AppRoutes() {
         <Route path="inventory/reports" element={<InventoryReportsPage />} />
         <Route path="inventory/grn/new" element={<GRNFormPage />} />
         <Route path="inventory/consumption/new" element={<ConsumptionFormPage />} />
+        <Route path="inventory/consumptions/:id/return" element={<ConsumptionDetailPage />} />
         <Route path="inventory/transfer/new" element={<TransferFormPage />} />
         <Route path="inventory/adjustment/new" element={<AdjustmentFormPage />} />
         <Route path="inventory/stock-count" element={<StockCountPage />} />

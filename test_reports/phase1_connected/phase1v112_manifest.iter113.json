@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "created_at": "2026-10-26T05:51:41.694881+00:00",
+    "write_setup": true,
+    "test_prefix": "PH1V113R2"
+  },
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "site_a": {
+    "id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "name": "CJ-LOAN-MATH-2026-SITE"
+  },
+  "site_b": {
+    "id": "accd6ae8-56ff-482b-896e-6dfbe0d784d3",
+    "name": "T1 Isolated Site T1S1238A"
+  },
+  "supplier_party": {
+    "id": "ac8cd46f-e2f2-4b64-8e41-2b2634d83c49",
+    "name": "PH1V113R2 Supplier Edge",
+    "party_type": "supplier"
+  },
+  "item_material": {
+    "id": "fa031276-75c6-4238-9ce0-ef0051946dc9",
+    "name": "PH1V113R2_MAT"
+  },
+  "item_transfer": {
+    "id": "c5a2f8ba-af7a-4622-a427-1d7f94391383",
+    "name": "PH1V113R2_TRF"
+  },
+  "unit_symbol": "ATU",
+  "bill_type_code": "supplier_bill",
+  "payment_type_code": "supplier_payment",
+  "created_docs": {
+    "parties": [
+      "ac8cd46f-e2f2-4b64-8e41-2b2634d83c49",
+      "8acb881a-55e1-4d9d-b875-186eff4fc009",
+      "d55d72c1-3604-4679-87be-8817b7fab7f8",
+      "da559a24-b394-487b-a792-121a6b12aa5d"
+    ],
+    "items": [
+      "fa031276-75c6-4238-9ce0-ef0051946dc9",
+      "c5a2f8ba-af7a-4622-a427-1d7f94391383",
+      "3abdb485-d142-4d1c-ac7e-b60456d1e9ba",
+      "371a6747-d9dc-4c63-b0e0-6fc9a8ee5eff"
+    ],
+    "bills": [
+      "afc9e409-8813-4fbb-81c7-770cd92c78da",
+      "b47a4aff-fb05-4b05-ab34-d3dafdf8bfaf",
+      "4c065b75-b9b1-4af2-b155-ed4cd43cf1e9",
+      "11913c17-5ff5-45a7-bb2d-b23735793574",
+      "744ad113-f29e-4818-84ce-f257db61e9ee",
+      "572f288e-4ab8-425e-bf5a-68ad2e3d8053",
+      "202fecbf-c9a6-4d3d-b1d9-fc99b44ee785",
+      "064f999c-077e-477e-bfca-edacd7f744be",
+      "c9dbf72b-1938-4537-84e8-646daf4bc26e",
+      "e90f6710-e5e4-4f63-a2b4-c4c58ec54beb",
+      "ac839ab6-1c9f-4748-bfe4-a36d31f31c3b",
+      "354e337d-5f99-4cc1-9bea-98fee2412bd9",
+      "904b0c3a-8e5a-40fe-acd0-6ed82efefe03",
+      "d65bd888-cb4d-4a40-908d-1551f12b852f",
+      "3f44b444-dd68-4a88-b0bb-413fb02e0787",
+      "7b635b81-27ac-4ed6-b440-7e4df6e32601",
+      "3609222f-0995-40a7-b1e1-c8456ed482f8"
+    ],
+    "payments": [
+      "76fee73e-8573-4e0b-802c-ba9e005ece35",
+      "5acd9a5a-5b16-43df-b60a-0f243c4efebf",
+      "0d9e8028-4a75-48b1-8fcb-6dfdeb4a3fdd",
+      "1b463b06-748f-424b-9be6-494d303c48af",
+      "85ed9ad1-e2c0-4354-a6a7-23b69b476274",
+      "34d63cd2-d939-479b-8d4c-43a7ad48394d",
+      "41262113-da1a-4c21-a0fc-f5874d0ae071",
+      "336b4c47-5769-4f9b-bdd5-e96d7150d6c2",
+      "43b70f85-bced-415a-b16e-1f46cddba676",
+      "8e2967a2-3c3e-4a14-be03-63b9c9f87f63",
+      "4e8c1eb2-cc24-49f8-bd10-981b7d0a96bc"
+    ],
+    "site_transfers": [
+      "bafa3340-7bca-4794-8d3f-fcb98e8eb712",
+      "0d0e72b4-4336-4b8c-8f0a-60760e1a8e44",
+      "25271258-e3d5-4633-8a13-116bcf9296dc",
+      "055ee278-8995-4b7a-83a8-cb457bd60ec3",
+      "f70f9a21-b1f3-4ccd-8579-738a9043cd03"
+    ],
+    "consumptions": [
+      "57454303-665e-4e01-b8b7-15b5a3f999c4",
+      "efe9607c-1f75-4748-9221-c6d21a702adc",
+      "9a1bdc81-096c-4653-bdcb-ac3665e7b826",
+      "38a0f427-3386-4274-9070-1d544a740eab",
+      "ffea148d-2778-4a83-9b66-5f7207a2bd64"
+    ],
+    "bank_accounts": [
+      "dda70fcc-504a-45d8-ac1b-7bc6ec5d2736",
+      "edf354a4-f95e-4448-b98a-4a4dbff7bf77"
+    ],
+    "challans": [
+      "e25c3daf-c3bc-41ff-b60c-a6d12ceb0a8a",
+      "83b7cb2f-5ae5-401c-a683-4512c4e684b5"
+    ]
+  }
+}

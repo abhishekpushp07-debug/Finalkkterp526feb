@@ -29,9 +29,9 @@ async def run_test(page, output_dir, page_url):
         }""")
         print(f'Employee refresh: {refresh}')
 
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/bills', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/bills', wait_until='domcontentloaded')
         await page.wait_for_url('**/bills**', timeout=20000)
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print('Employee bills/dashboard navigation success')
 
@@ -45,7 +45,7 @@ async def run_test(page, output_dir, page_url):
 
         # reset to login and test fault-path messages
         await page.evaluate("""() => { localStorage.removeItem('token'); }""")
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/login', wait_until='domcontentloaded')
 
         await page.fill('[data-testid="login-company-code"]', code_text)
         await page.fill('[data-testid="login-phone"]', '9000000999')
@@ -83,7 +83,7 @@ async def run_test(page, output_dir, page_url):
         print(f'Network message: {msg_net}')
         await page.unroute('**/api/auth/login', login_abort)
 
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
         await page.fill('[data-testid="employee-signup-company-code"]', 'AB12')
         await page.fill('[data-testid="employee-signup-name"]', 'Short Code User')
         await page.fill('[data-testid="employee-signup-phone"]', '934567700111')

@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-10-26T06:36:14.759890+00:00",
+  "invalid": {
+    "id": "96f1d8fd-01a5-4ebf-b167-dcb7ef14b603",
+    "status": "converted",
+    "remarks": "ITER108-INVALID",
+    "before": {
+      "site_id": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+      "item_id": "3491b448-0038-4ea6-8868-a33ed3a0cfc4",
+      "expected_line_qty": 1.0,
+      "expected_line_amount": 10.0,
+      "stock_qty_before_ui": 204.0,
+      "stock_value_before_ui": 2040.0
+    }
+  },
+  "leap": {
+    "id": "0a294cd3-d0b5-476e-8f3c-eff8d1bb204a",
+    "status": "converted",
+    "remarks": "ITER108-LEAP"
+  },
+  "legacy": {
+    "id": "18bae402-ff04-4469-bea6-779a5100538d",
+    "status": "converted",
+    "remarks": "ITER108-LEGACY"
+  }
+}

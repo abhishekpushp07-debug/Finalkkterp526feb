@@ -32,10 +32,11 @@ async def transaction_page(collection, query, date_field, page, limit,
     if cursor_id:
         if not ObjectId.is_valid(cursor_id):
             raise HTTPException(400, "Invalid cursor_id")
-        filtered["$or"] = [
+        boundary = {"$or": [
             {date_field: {"$lt": cursor_date}},
             {date_field: cursor_date, "_id": {"$lt": ObjectId(cursor_id)}},
-        ]
+        ]}
+        filtered = {"$and": [filtered, boundary]}
     skip = 0 if cursor_id else (page - 1) * limit
     if skip > 10000:
         raise HTTPException(400, "Use cursor pagination beyond 10,000 records")

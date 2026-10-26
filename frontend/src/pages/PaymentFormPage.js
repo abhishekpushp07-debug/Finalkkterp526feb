@@ -16,6 +16,7 @@ import { ServerSelect } from '../components/ServerSelect';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { LoanPaymentSplit } from '../components/LoanPaymentSplit';
 
 const API = '';
 
@@ -39,11 +40,12 @@ const PaymentFormPage = () => {
   const [linkedLoans, setLinkedLoans] = useState([]);
   const [linkedSlips, setLinkedSlips] = useState([]);
   const [crossLinkLoading, setCrossLinkLoading] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [formData, setFormData] = useState({
     payment_date: new Date().toISOString().split('T')[0], payment_type: 'supplier_payment',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '',
-    source_loan_id: '', source_salary_slip_id: ''
+    source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: ''
   });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,7 +89,9 @@ const PaymentFormPage = () => {
     const pt = paymentTypes.find(p => p.code === type);
     const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff', loan_repayment: 'lender' };
     let targetPartyType = partyTypeMap[type] || hookGetPartyType(type) || (pt?.applicable_party_types?.[0]) || 'supplier';
-    setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '' });
+    setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '',
+      source_loan_id: '', source_salary_slip_id: '', bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' });
+    setLinkedLoans([]); setLinkedSlips([]); setPendingBills([]);
   };
 
   const handleCreateNewType = async () => {
@@ -108,7 +112,8 @@ const PaymentFormPage = () => {
   };
 
   const handlePartyChange = async (partyId) => {
-    setFormData(prev => ({ ...prev, party_id: partyId, source_loan_id: '', source_salary_slip_id: '' }));
+    setFormData(prev => ({ ...prev, party_id: partyId, source_loan_id: '', source_salary_slip_id: '',
+      bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' }));
     setLinkedLoans([]); setLinkedSlips([]);
     try { const r = await billAPI.getBills({ party_id: partyId, limit: 100 }); setPendingBills(r.data.bills || []); } catch {}
 
@@ -131,6 +136,7 @@ const PaymentFormPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaveError('');
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
     if (!formData.is_cash && !formData.bank_account_id) { toast.error('Select bank or mark as cash'); return; }
@@ -139,7 +145,9 @@ const PaymentFormPage = () => {
     try {
       const submitData = { ...formData,
         source_loan_id: formData.source_loan_id || null,
-        source_salary_slip_id: formData.source_salary_slip_id || null
+        source_salary_slip_id: formData.source_salary_slip_id || null,
+        loan_allocation_principal: formData.source_loan_id ? Number(formData.loan_allocation_principal) : null,
+        loan_allocation_interest: formData.source_loan_id ? Number(formData.loan_allocation_interest) : null
       };
       let entityId = id;
       if (isEdit) { await paymentAPI.updatePayment(id, submitData); toast.success('Payment updated!'); }
@@ -159,14 +167,19 @@ const PaymentFormPage = () => {
         else if (result.success > 0) toast.success(`${result.success} photos attached`);
       }
       navigate('/payments');
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    } catch (e) {
+      const detail = e.response?.data?.detail;
+      const message = typeof detail === 'string' ? detail : Array.isArray(detail)
+        ? detail.map(row => row.msg).join('; ') : 'Payment could not be saved';
+      setSaveError(message); toast.error(message);
+    }
     finally { setLoading(false); setUploadProgress(null); }
   };
 
   if (loadingData) return <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }} data-testid="payment-form-page">
+    <div className="min-w-0 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }} data-testid="payment-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/payments')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
@@ -174,27 +187,32 @@ const PaymentFormPage = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {isEdit && <div className="border-l-4 border-amber-400 bg-amber-50 p-4">
+          <label htmlFor="payment-correction-reason" className="mb-2 block text-sm font-medium">Correction reason</label>
+          <Input id="payment-correction-reason" data-testid="payment-correction-reason" required minLength={3} maxLength={500} value={formData.correction_reason || ''} onChange={e => setFormData({ ...formData, correction_reason: e.target.value })} />
+          <p className="mt-2 text-xs text-amber-900" data-testid="payment-rechecking-notice">Saved corrections require checking again.</p>
+        </div>}
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Payment Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2"><Label>Payment Type *</Label>
               <Select value={formData.payment_type} onValueChange={handleTypeChange}><SelectTrigger data-testid="payment-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {paymentTypes.filter(p => p.is_active).map(p => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
-                  {paymentTypes.length === 0 && <><SelectItem value="supplier_payment">Supplier Payment</SelectItem><SelectItem value="subcontractor_payment">Subcontractor Payment</SelectItem><SelectItem value="labour_payment">Labour Payment</SelectItem></>}
-                  <SelectItem value="__new__" className="text-sky-600 font-semibold border-t mt-1 pt-1">+ Add New Type</SelectItem>
+                  {paymentTypes.filter(p => p.is_active).map(p => <SelectItem data-testid={`payment-type-option-${p.code}`} key={p.code} value={p.code}>{p.name}</SelectItem>)}
+                  {paymentTypes.length === 0 && <><SelectItem data-testid="payment-type-option-supplier_payment" value="supplier_payment">Supplier Payment</SelectItem><SelectItem data-testid="payment-type-option-subcontractor_payment" value="subcontractor_payment">Subcontractor Payment</SelectItem><SelectItem data-testid="payment-type-option-labour_payment" value="labour_payment">Labour Payment</SelectItem></>}
+                  <SelectItem data-testid="payment-type-add-new-option" value="__new__" className="text-sky-600 font-semibold border-t mt-1 pt-1">+ Add New Type</SelectItem>
                 </SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Payment Date *</Label><Input type="date" value={formData.payment_date} onChange={(e) => setFormData({ ...formData, payment_date: e.target.value })} className="input-glossy" required data-testid="payment-date" /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="payment-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem data-testid={`payment-site-option-${s.id}`} key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Party Type *</Label>
               <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '' })}>
                 <SelectTrigger data-testid="payment-party-type"><SelectValue placeholder="Select party type" /></SelectTrigger>
                 <SelectContent>
-                  {payPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
+                  {payPartyTypes.map(pt => <SelectItem data-testid={`payment-party-type-option-${pt.code}`} key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
                 </SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Party *</Label>
@@ -240,7 +258,7 @@ const PaymentFormPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2"><Label>Bank Account *</Label>
                 <Select value={formData.bank_account_id} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}><SelectTrigger data-testid="payment-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
-                  <SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}</SelectContent>
+                  <SelectContent>{banks.map(b => <SelectItem data-testid={`payment-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}</SelectContent>
                 </Select></div>
               <div className="space-y-2"><Label>Reference No</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder="CHQ/NEFT ref" className="input-glossy" data-testid="payment-reference" /></div>
             </div>
@@ -271,7 +289,8 @@ const PaymentFormPage = () => {
                           setFormData(prev => ({
                             ...prev, source_loan_id: loan.id, source_salary_slip_id: '',
                             payment_type: 'loan_repayment',
-                            amount: loan.outstanding_amount || prev.amount
+                            site_id: loan.payment_site_id || loan.site_id || prev.site_id,
+                            bill_references: [], amount: 0, loan_allocation_principal: '', loan_allocation_interest: 0
                           }));
                         }
                       }}>
@@ -314,6 +333,8 @@ const PaymentFormPage = () => {
                           setFormData(prev => ({
                             ...prev, source_salary_slip_id: slip.id, source_loan_id: '',
                             payment_type: 'staff_salary',
+                            site_id: [...(slip.site_costs || [])].sort((a, b) => b.allocation_pct - a.allocation_pct)[0]?.site_id || prev.site_id,
+                            bill_references: [],
                             amount: slip.balance || prev.amount
                           }));
                         }
@@ -343,10 +364,12 @@ const PaymentFormPage = () => {
             </div>
           )}
 
+          {formData.source_loan_id && <LoanPaymentSplit value={formData} onChange={setFormData} />}
+          {saveError && <p role="alert" data-testid="payment-save-error" className="text-sm text-red-700 mb-4 break-words">{saveError}</p>}
           <div className="max-w-sm">
             <Label>Payment Amount *</Label>
             <div className="relative mt-2"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₹</span>
-              <Input type="number" step="0.01" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy pl-8 text-2xl h-14 font-bold" required data-testid="payment-amount" />
+              <Input type="number" step="0.01" value={formData.amount} readOnly={!!formData.source_loan_id} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy pl-8 text-2xl h-14 font-bold" required data-testid="payment-amount" />
             </div>
           </div>
           {pendingBills.length > 0 && (
@@ -379,7 +402,7 @@ const PaymentFormPage = () => {
         )}
 
         <div className="flex items-center justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/payments')}>Cancel</Button>
+          <Button data-testid="cancel-payment-button" type="button" variant="outline" onClick={() => navigate('/payments')}>Cancel</Button>
           <Button type="submit" className="btn-glossy-primary" disabled={loading} data-testid="submit-payment-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Payment' : 'Create Payment'}</>}
           </Button>
@@ -401,7 +424,7 @@ const PaymentFormPage = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setNewTypeDialogOpen(false)}>Cancel</Button>
+            <Button data-testid="cancel-payment-type-button" variant="outline" onClick={() => setNewTypeDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleCreateNewType} disabled={savingType} className="btn-glossy-primary" data-testid="save-new-type-btn">
               {savingType ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Plus className="w-4 h-4 mr-1" />Create</>}
             </Button>

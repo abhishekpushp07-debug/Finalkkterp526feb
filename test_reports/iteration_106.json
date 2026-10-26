@@ -1,0 +1,45 @@
+{
+  "summary": "LIVE blackbox auth verification on https://sitepe.app completed: created exactly one TEST company and one TEST employee, validated desktop+mobile company-code normalization, owner/employee login/auth flows, pending→403 behavior, owner approval via official API, and refresh/session stability.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Mobile dashboard shell/header/sidebar",
+        "issue": "At 390x844 after login, mobile menu trigger is not visible/usable and sidebar stays '-translate-x-full'; logout in sidebar becomes unreachable.",
+        "selector": "[data-testid='mobile-menu-btn'], [data-testid='logout-btn']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration106_live_auth_verification.py",
+    "/app/test_reports/pytest/iteration106_live_auth_verification.xml"
+  ],
+  "action_items": [
+    "Fix mobile dashboard header/menu visibility at 390x844 so sidebar can be opened and logout remains accessible.",
+    "After mobile shell fix, re-run live mobile auth/logout regression on sitepe.app."
+  ],
+  "critical_code_review_comments": [
+    "Frontend auth/network modules still use BACKEND_URL='' (relative base) instead of explicit process.env.REACT_APP_BACKEND_URL, which violates stated env policy and can cause cross-host drift in non-root deployments.",
+    "Mobile shell behavior indicates a responsive/layout state mismatch: menu control hidden while sidebar control path depends on it, causing auth-exit path inaccessibility on mobile viewport."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration106_live_auth_verification.py",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/iteration_106.json"
+  ],
+  "success_rate": {
+    "backend": "100% (3/3 targeted live auth API tests)",
+    "frontend": "92% (all requested live auth flows passed except mobile logout path)"
+  },
+  "seed_data_creation": "Created LIVE fictional production identities via normal UI: company ZZ3639 (owner phone 9792953639) and employee phone 9892953639; employee approved with non-admin designation Accounts Manager.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "LIVE credentials were appended under 'LIVE test accounts' in /app/memory/test_credentials.md. Desktop auth journey fully passed (signup, code confirmation, continue, /auth/me, logout/login via Enter, pending 403, approve, employee login, refresh). Mobile 390x844 normalization and overflow checks passed, but menu/logout path is blocked by hidden/inactive mobile menu control.",
+  "rca of the issue": "Repro (390x844): login owner -> dashboard -> mobile menu testid exists in DOM but is not visible, clicking it leaves sidebar class at '-translate-x-full'; logout button stays at negative x (off-canvas), so click fails as out-of-viewport. This is a responsive shell state bug (menu trigger visibility/toggle wiring), not an auth API failure."
+}

@@ -198,7 +198,7 @@ def _phase_a_events(sessions: dict, manifest: dict):
         upsert_manifest_entity(manifest, "events", "A03_checked", {"challan_id": ch_a02["id"], "status": chk.status_code, "body": chk.json()})
 
     if "A04_cement_bill" not in manifest.get("events", {}):
-        c = req(sessions["Meera"], "POST", f"/api/challans/{ch_a02['id']}/convert-to-bill", (200, 400))
+        c = req(sessions["Meera"], "POST", f"/api/challans/{ch_a02['id']}/convert-to-bill", (200, 400), json={"bill_date": "2026-01-04"})
         upsert_manifest_entity(manifest, "events", "A04_cement_bill", c.json())
     bill_a04 = manifest["events"].get("A04_cement_bill", {}).get("bill")
 
@@ -221,7 +221,7 @@ def _phase_a_events(sessions: dict, manifest: dict):
         chk2 = req(sessions["Iqbal"], "POST", f"/api/checking/challans/{ch_a09['id']}/verify", (200, 429), json={"checked_status": "checked", "comment": "CSA-A10", "checkbox_confirmed": True, "request_id": "CSA-A10"})
         upsert_manifest_entity(manifest, "events", "A10_steel_checked", {"challan_id": ch_a09["id"], "status": chk2.status_code, "body": chk2.json()})
     if "A10_steel_bill" not in manifest.get("events", {}):
-        b = req(sessions["Meera"], "POST", f"/api/challans/{ch_a09['id']}/convert-to-bill", (200, 400))
+        b = req(sessions["Meera"], "POST", f"/api/challans/{ch_a09['id']}/convert-to-bill", (200, 400), json={"bill_date": "2026-01-08"})
         upsert_manifest_entity(manifest, "events", "A10_steel_bill", b.json())
 
     b11 = once("A11_steel_direct", "Meera", "POST", "/api/bills", {"bill_date": "2026-01-09", "bill_type": "supplier_bill", "site_id": site_a, "party_id": farida, "party_type": "supplier", "source_challan_id": None, "line_items": [{"item_id": steel, "item_name": "Steel TMT", "unit": "kg", "quantity": 500, "rate": 80, "amount": 40000, "tax_percent": 0, "tax_amount": 0, "total_amount": 40000}], "subtotal": 40000, "discount_type": "flat", "discount_value": 0, "discount_amount": 0, "transport_charge": 0, "labour_charge": 0, "other_charge": 0, "gst_percent": 0, "gst_amount": 0, "tax_amount": 0, "total_amount": 40000, "grand_total": 40000, "due_date": "2026-01-31", "retention_amount": 0, "remarks": "CSA-A11"}, "bill")

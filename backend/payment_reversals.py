@@ -47,7 +47,7 @@ async def reverse_payment(payment_id, request, user):
     if existing:
         existing = await finalize_reversal(original, existing, user, request.reason)
         return {"message": "Payment already reversed", "reversal": existing}
-    if original.get("source_module") or original.get("bill_references") or original.get("salary_slip_id"):
+    if original.get("source_module") or original.get("salary_slip_id"):
         raise HTTPException(400, "Linked/module payments must be corrected in their originating workflow")
     if original.get("amount", 0) <= 0 or request.reversal_date < original["payment_date"]:
         raise HTTPException(400, "Invalid reversal amount/date")
@@ -58,6 +58,8 @@ async def reverse_payment(payment_id, request, user):
                 "payment_type": original["payment_type"], "checked_status": "unchecked",
                 "remarks": f"Reversal of {original['payment_no']}: {request.reason}",
                 "created_by": user["id"], "updated_by": user["id"], "created_at": now, "updated_at": now}
+    reversal["allocations"] = []
+    reversal["bill_references"] = []
     for field in ("first_opened_at", "opened_by", "checked_by", "checked_at", "status", "reversal_id"):
         reversal.pop(field, None)
     try:

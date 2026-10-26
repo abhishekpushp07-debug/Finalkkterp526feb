@@ -108,6 +108,8 @@ class TemplateCreate(BaseModel):
 async def site_stages_dropdown(site_id: str, user: dict = Depends(get_current_user)):
     """Get stage list for dropdown in bill/challan/transfer forms. Unstaged (default) always first."""
     cid = user["company_id"]
+    from transaction_queries import assert_site_access
+    assert_site_access(user, site_id)
     # Ensure Unstaged exists
     await ensure_unstaged(cid, site_id, user["id"])
     stages = await db.wp_stage.find(
@@ -121,6 +123,8 @@ async def site_stages_dropdown(site_id: str, user: dict = Depends(get_current_us
 async def check_stage_material(site_id: str, stage_id: str, item_id: str, user: dict = Depends(get_current_user)):
     """Check if an item exists in a stage's material plan. Used by bill/challan/transfer forms."""
     cid = user["company_id"]
+    from transaction_queries import assert_site_access
+    assert_site_access(user, site_id)
     existing = await db.wp_stage_material_plan.find_one(
         {"company_id": cid, "site_id": site_id, "stage_id": stage_id, "$or": [{"item_id": item_id}, {"item_name": item_id}]},
         {"_id": 0}
@@ -490,6 +494,14 @@ async def delete_stage_material(stage_id: str, material_id: str, user: dict = De
 
 @router.post("/materials/recalc-executed")
 async def recalc_executed_from_inventory(site_id: str, user: dict = Depends(get_current_user)):
+    from transaction_queries import assert_site_access
+    from material_usage import refresh_material_use
+    assert_site_access(user, site_id)
+    updated = await refresh_material_use(user["company_id"], site_id)
+    return {"message": "Executed materials reconciled from net consumption only", "updated": updated}
+
+
+async def _retired_receipts_as_execution(site_id, user):
     """Auto-recalc executed from ERP inventory consumption/issue transactions (READ-ONLY)."""
     cid = user["company_id"]
     # Read stock_transactions for this site (consumption, grn, bill_receive)
@@ -531,6 +543,16 @@ async def recalc_executed_from_inventory(site_id: str, user: dict = Depends(get_
 async def manual_executed_entry(req: ManualExecuted, user: dict = Depends(get_current_user)):
     """Manual executed entry (fallback when inventory data not available)."""
     cid = user["company_id"]
+    from transaction_queries import assert_site_access
+    from material_usage import net_usage
+    import math
+    stage = await db.wp_stage.find_one({"id": req.stage_id, "company_id": cid}, {"_id": 0, "site_id": 1})
+    if not stage: raise HTTPException(404, "Stage not found")
+    assert_site_access(user, stage["site_id"])
+    if not math.isfinite(req.executed_qty) or not math.isfinite(req.executed_amt) or req.executed_qty < 0 or req.executed_amt < 0:
+        raise HTTPException(400, "Executed quantity/value must be finite and nonnegative")
+    if await net_usage(cid, stage["site_id"], req.item_id or req.item_name, req.stage_id):
+        raise HTTPException(409, "Material movements are authoritative. Correct their source instead of overriding executed totals.")
     k = req.item_id or req.item_name
     await db.wp_stage_material_exec.update_one(
         {"company_id": cid, "stage_id": req.stage_id, "item_id": k},
@@ -547,6 +569,29 @@ async def manual_executed_entry(req: ManualExecuted, user: dict = Depends(get_cu
 
 @router.get("/helpers/site-achieved-suggestion")
 async def site_achieved_suggestion(site_id: str, item_id: str, stage_id: Optional[str] = None, month_from: Optional[str] = None, month_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from transaction_queries import assert_site_access
+    from material_usage import net_usage
+    import calendar
+    from datetime import date
+    assert_site_access(user, site_id)
+    try:
+        start = date.fromisoformat(month_from + "-01").isoformat() if month_from else None
+        if month_to:
+            year, month = map(int, month_to.split("-"))
+            end = date(year, month, calendar.monthrange(year, month)[1]).isoformat()
+        else:
+            end = None
+        if start and end and start > end: raise ValueError()
+    except ValueError:
+        raise HTTPException(400, "Invalid month range") from None
+    rows = await net_usage(user["company_id"], site_id, item_id, stage_id, start, end)
+    return {"item_id": item_id, "site_id": site_id, "stage_id": stage_id,
+            "suggested_qty": round(sum(row["quantity"] for row in rows), 4),
+            "suggested_amt": round(sum(row["value"] for row in rows), 2),
+            "qty_source": "net_material_consumption", "excluded": ["receipts", "transfers", "cash_payments"]}
+
+
+async def _retired_all_movements_as_achievement(site_id, item_id, stage_id, month_from, month_to, user):
     """Suggest achieved qty for a site+item+stage from inventory movements (stage-tagged)."""
     cid = user["company_id"]
     q = {"company_id": cid, "site_id": site_id}

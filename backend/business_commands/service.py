@@ -1,0 +1,149 @@
+import hashlib
+import json
+import logging
+import uuid
+from datetime import datetime, timezone
+from functools import wraps
+
+from bson import ObjectId
+from fastapi import HTTPException
+from fastapi.encoders import jsonable_encoder
+from fastapi.routing import APIRoute
+from pymongo.errors import DuplicateKeyError, PyMongoError
+
+from .context import active_journal, is_command_path, request_context
+from .journal import Journal
+
+logger = logging.getLogger("erp.commands")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+async def guard_company_access(raw_db, user):
+    context = request_context.get()
+    if not context or not user.get("company_id"):
+        return
+    if context["path"].startswith(("/api/auth/", "/api/business-commands")):
+        return
+    context["company_id"] = user["company_id"]
+    if context["method"] == "GET":
+        version = await raw_db.business_read_versions.find_one(
+            {"_id": user["company_id"]}, {"_id": 0, "revision": 1})
+        context["read_revision"] = (version or {}).get("revision", 0)
+    lock = await raw_db.business_locks.find_one(
+        {"_id": user["company_id"]}, {"_id": 0, "command_id": 1})
+    if not lock:
+        return
+    command = await raw_db.business_commands.find_one(
+        {"_id": lock["command_id"]}, {"_id": 0, "state": 1})
+    if command and command["state"] in ("succeeded", "rolled_back"):
+        # Cleanup after a lost release acknowledgement is safe only for a
+        # terminal command. Never steal a running/recovery-required lock.
+        await raw_db.business_locks.delete_one(
+            {"_id": user["company_id"], "command_id": lock["command_id"]})
+        return
+    raise HTTPException(423, "A company save is in progress or needs recovery. No partial figures are available.",
+                        headers={"Retry-After": "2", "X-Business-Command-ID": lock["command_id"]})
+
+
+def command_handler(fn, raw_db):
+    @wraps(fn)
+    async def execute(**kwargs):
+        if active_journal.get():
+            return await fn(**kwargs)
+        user = kwargs.get("user")
+        context = request_context.get()
+        if not user or not user.get("company_id") or not context:
+            raise HTTPException(503, "Safe command context is unavailable")
+        cid = user["company_id"]
+        key = context.get("key") or str(uuid.uuid4())
+        if len(key) > 128 or any(ord(c) < 33 or ord(c) > 126 for c in key):
+            raise HTTPException(400, "Invalid Idempotency-Key")
+        identity = f"{cid}:{user['id']}:{context['method']}:{context['path']}:{key}"
+        command_id = hashlib.sha256(identity.encode()).hexdigest()
+        context["command_id"] = command_id
+        payload = jsonable_encoder({k: v for k, v in kwargs.items() if k != "user"})
+        digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        journal = Journal(raw_db, command_id)
+        prior = await journal.commands.find_one({"_id": command_id})
+        if prior:
+            if prior["payload_hash"] != digest:
+                raise HTTPException(409, "This save key was already used for different values")
+            if prior["state"] == "succeeded":
+                context["command_state"] = "succeeded"
+                return prior["result"]
+            if prior["state"] == "rolled_back":
+                context["command_state"] = "rolled_back"
+                raise HTTPException(prior.get("error_status", 409), prior.get("error_message", "Save was rolled back; start a new save"))
+            raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate")
+        try:
+            await raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
+                                                     "creator_id": user["id"], "acquired_at": now()})
+        except DuplicateKeyError:
+            raise HTTPException(423, "Another company save is in progress. Retry this same save shortly.",
+                                headers={"Retry-After": "2"}) from None
+        try:
+            await journal.commands.insert_one({"_id": command_id, "company_id": cid,
+                "creator_id": user["id"], "operation": context["path"], "method": context["method"],
+                "payload_hash": digest, "state": "running", "created_at": now(), "preimages": []})
+        except Exception:
+            await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+            raise
+        token = active_journal.set(journal)
+        try:
+            await raw_db.business_read_versions.update_one(
+                {"_id": cid}, {"$inc": {"revision": 1}}, upsert=True)
+            result = await fn(**kwargs)
+            encoded = jsonable_encoder(result, custom_encoder={ObjectId: str})
+            await journal.commands.update_one({"_id": command_id}, {"$set": {
+                "state": "succeeded", "result": encoded, "finished_at": now()}})
+            context["command_state"] = "succeeded"
+        except Exception as exc:
+            if isinstance(exc, PyMongoError) and not isinstance(exc, DuplicateKeyError):
+                # A lost database acknowledgement is NOT proof a write failed.
+                # Never compensate blindly, release the lock or announce success.
+                logger.error("BUSINESS_DATABASE_OUTCOME_UNCERTAIN command=%s", command_id)
+                try:
+                    await journal.commands.update_one({"_id": command_id}, {"$set": {"state": "recovery_required"}})
+                except Exception:
+                    pass
+                context["command_state"] = "recovery_required"
+                raise HTTPException(503, "Database outcome is uncertain. Save is locked for operator recovery; do not duplicate it.") from None
+            try:
+                await journal.rollback()
+                status = exc.status_code if isinstance(exc, HTTPException) else 503
+                detail = exc.detail if isinstance(exc, HTTPException) else "Save failed and was rolled back. No business change was completed."
+                await journal.commands.update_one({"_id": command_id}, {"$set": {
+                    "state": "rolled_back", "error_status": status, "error_message": detail,
+                    "finished_at": now()}})
+                context["command_state"] = "rolled_back"
+                await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+                from cache import report_cache
+                await report_cache.invalidate_company(cid)
+            except Exception:
+                logger.error("BUSINESS_RECOVERY_REQUIRED command=%s", command_id)
+                try:
+                    await journal.commands.update_one({"_id": command_id}, {"$set": {"state": "recovery_required"}})
+                except Exception:
+                    pass
+                raise HTTPException(503, "Save needs operator recovery. Company changes are locked; do not enter this transaction again.") from None
+            if isinstance(exc, HTTPException):
+                raise
+            raise HTTPException(503, detail) from None
+        finally:
+            active_journal.reset(token)
+        from cache import report_cache
+        await report_cache.invalidate_company(cid)
+        await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+        return encoded
+    return execute
+
+
+def install_command_routes(app, raw_db):
+    for route in app.routes:
+        if (isinstance(route, APIRoute) and not getattr(route, "business_journal_installed", False) and is_command_path(route.path)
+                and set(route.methods) & {"POST", "PUT", "PATCH", "DELETE"}):
+            route.dependant.call = command_handler(route.dependant.call, raw_db)
+            route.business_journal_installed = True

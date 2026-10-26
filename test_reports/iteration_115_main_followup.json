@@ -1,0 +1,32 @@
+{
+  "case_type": "Phase1 closure and Phase2 first-slice bug fixes",
+  "scope": "Preview only; full Phase2/Phase3 and scale certification incomplete",
+  "reported_issue_fixed": "Loan payment-source lookup omitted site_id, so PaymentForm could not auto-select site",
+  "additional_alignment": [
+    "Loan list paid-interest now uses actual payments like loan detail",
+    "Source/list queries include site/tenant boundaries",
+    "Saved fixture verifier requires real records/exact200, independent financial values and bidirectional links"
+  ],
+  "backend_final": {
+    "report": "/app/test_reports/pytest/iteration115_main_final_readonly.xml",
+    "passed": 32,
+    "skipped": 8,
+    "failed": 0,
+    "skip_reason": "Write-heavy fixture creation requires WRITE_SETUP=1; not repeated in verify-only run",
+    "earlier_mutation_acceptance": "/app/test_reports/pytest/iteration115_phase2_slice.xml (9 passed; separate run, not additive coverage)"
+  },
+  "frontend_followup": {
+    "desktop_viewport": [1920, 800],
+    "mobile_viewport": [390, 844],
+    "loan_source_auto_site": "passed at both widths",
+    "salary_source_replaces_deliberately_wrong_site": "passed at both widths",
+    "stale_loan_link_cleared": "passed at both widths",
+    "principal1000_plus_interest100_equals_total1100": "passed at both widths",
+    "horizontal_overflow": [],
+    "followup_financial_writes": 0,
+    "real_save_evidence": "iteration115 tester already verified actual desktop/mobile loan saves, source pointers, split and bank effect",
+    "console_log": "/root/.emergent/automation_output/20261026_063649_3c502933b3e7/console_20261026_063649.log"
+  },
+  "mocks": "MOCKED injected failure/summary-trust stubs only; public business APIs not mocked",
+  "remaining": ["Rest of Phase2", "Phase3 reports after Phase2", "Backup/private-storage configuration inactive", "200000+ capacity not certified", "Site Lifecycle/CEO Dashboard backlog"]
+}

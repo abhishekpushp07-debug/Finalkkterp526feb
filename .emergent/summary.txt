@@ -1,228 +1,202 @@
-<analysis>**original_problem_statement:**
-The user initially requested the implementation of personality-driven KPI drilldown modals, which was completed. The project then pivoted to a massive user-defined task called the ULTIMATE ERP TEST. After achieving 100% API test coverage and fixing all discovered backend bugs, the user's latest concern is verifying the correctness of the core business logic.
+<analysis>Here is the handoff summary based on the LLM message history:
 
-**PRODUCT REQUIREMENTS:**
-1.  **Massive Data Seeding:** Seed the database with ~200,000 realistic documents. (DONE)
-2.  **Complete API Test Coverage:** Test **ALL** 624+ API endpoints, including GET, POST, PUT, and DELETE methods. (DONE)
-3.  **Backend Integrity Audit:** Identify and fix all backend bugs. (DONE)
-4.  **Manual Calculation Verification:** Manually verify the complex business logic and calculations within , especially for dashboard KPIs, ensuring recent bug fixes for salaries, expenses, and payments are correctly reflected. (IN PROGRESS)
-5.  **Comprehensive Frontend Testing:** Execute at least 100 frontend tests. (PENDING)
-6.  **Cleanup:** Address the user's concern about orphan APIs and code bloat. (PENDING)
+**original_problem_statement**: ULTIMATE ERP TEST for SitePe ERP. Deep hardening, audit, and data reset. The user requested a clean, interconnected, realistic data journey using 12-24 distinct roles to rigorously verify calculations, reports, and data flows. The user also wants world best backend strength capable of handling millions of documents and a 2,000-concurrent-user target load test without rushing or taking shortcuts.
 
-**User's preferred language**: The user communicates in a mix of Hindi and English (Hinglish). The next agent **MUST** continue to respond in Hinglish (e.g., Bhai, agla task start kar raha hoon.).
+**User's preferred language**: Hinglish (Hindi/English mix). INSTRUCT next agent to respond in the user's preferred language (Hinglish) only.
 
-**what currently exists?**
-The application backend is highly stable, with 100% of its 624 API endpoints covered by a robust ============================= test session starts ==============================
-platform linux -- Python 3.11.14, pytest-9.0.2, pluggy-1.6.0
-rootdir: /app
-plugins: anyio-4.12.1, asyncio-1.3.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 0 items / 1 error
+**what currently exists?**: A heavily hardened full-stack ERP (React + FastAPI + MongoDB). It features bounded cursor pagination, a custom transaction manager, materialized views for dashboard stats, and robust in-memory TTL caching with write fences for bank ledgers. Auth relies on phone + a 6-character company code. The environment runs via Supervisor. The codebase contains over 2 million synthetic records in the preview environment for capacity testing.
 
-==================================== ERRORS ====================================
-___________________________ ERROR collecting backend ___________________________
-Defining 'pytest_plugins' in a non-top-level conftest is no longer supported:
-It affects the entire test suite instead of just below the conftest as expected.
-  /app/backend/conftest.py
-Please move it to a top level conftest file at the rootdir:
-  /app
-For more information, visit:
-  https://docs.pytest.org/en/stable/deprecations.html#pytest-plugins-in-non-top-level-conftest-files
-=========================== short test summary info ============================
-ERROR backend - Failed: Defining 'pytest_plugins' in a non-top-level conftest...
-!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
-=============================== 1 error in 0.24s =============================== suite that includes not only status code checks but also response schema validation. All known critical bugs discovered during the extensive testing phase have been fixed. The agent has just begun investigating the user's latest request: to verify the correctness of the business logic powering the main dashboard KPIs (Insights and Current Status).
-
-**Last working item**:
--   **Last item agent was working:** The agent was verifying the business logic for the dashboard KPIs as requested by the user. The user is concerned that recent, extensive bug fixes may have unintentionally broken the complex financial calculations. The agent started by examining the relevant files (, , ) to understand the data flow and calculation logic.
--   **Status:** IN PROGRESS
--   **Agent Testing Done:** N
--   **Which testing method agent to use?** backend testing agent. The agent must create a new, dedicated test file (e.g., ) to write specific tests that assert the correctness of the KPI calculations. This involves setting up specific data scenarios and comparing API results against manually calculated ground truths.
--   **User Testing Done:** N
+**Last working item**: 
+    - Last item agent was working: Fixing authentication/signup bugs on production (). The  had an incorrect 4-character maximum length limit and digit-only stripping for company codes (which require 6 alphanumeric characters). Also addressed frontend session recovery upon transient backend errors and normalization of spaces/lowercase inputs. The fixes were verified in preview and pushed to deployment.
+    - Status: USER VERIFICATION PENDING (The deployment was asynchronously triggered and finished its health check; waiting for the user to confirm signup/login works on live).
+    - Agent Testing Done: Y
+    - Which testing method agent to use?: testing_agent (Testing was thoroughly conducted using testing_agent for auth regressions in iterations 101 through 105).
+    - User Testing Done: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1: Verify dashboard KPI business logic (P0)**
-    -   **Attempted fixes:** The agent has begun analysis of the relevant backend and frontend files to map out the logic.
-    -   **Next debug checklist:**
-        1.  Complete the analysis of  and  to fully understand the KPI calculations.
-        2.  Create a new test file: .
-        3.  Write targeted ============================= test session starts ==============================
-platform linux -- Python 3.11.14, pytest-9.0.2, pluggy-1.6.0
-rootdir: /app
-plugins: anyio-4.12.1, asyncio-1.3.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 0 items / 1 error
+  Issue 1: Live Production Auth Verification (P0)
+     - Attempted fixes: Deployed 6-char auth code limit fix, copy-paste normalization, and session resilience fixes.
+     - Next debug checklist: Check with the user if they can now successfully create an account on , approve an employee, and log in. Note: Preview database data (like JO2026) was *not* migrated to live production as a safety measure. 
+     - Why fix this issue and what will be achieved with the fix?: Required for the user to actually access the production application.
+     - Status: USER VERIFICATION PENDING
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix?: Both (Front-end form logic, Backend verification)
+     - Blocked on other issue: None
 
-==================================== ERRORS ====================================
-___________________________ ERROR collecting backend ___________________________
-Defining 'pytest_plugins' in a non-top-level conftest is no longer supported:
-It affects the entire test suite instead of just below the conftest as expected.
-  /app/backend/conftest.py
-Please move it to a top level conftest file at the rootdir:
-  /app
-For more information, visit:
-  https://docs.pytest.org/en/stable/deprecations.html#pytest-plugins-in-non-top-level-conftest-files
-=========================== short test summary info ============================
-ERROR backend - Failed: Defining 'pytest_plugins' in a non-top-level conftest...
-!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
-=============================== 1 error in 0.16s =============================== tests that create specific data scenarios (e.g., salary slips with deductions, categorized expenses) and assert that the dashboard API endpoints return the correct, expected values.
-        4.  Specifically validate that fixes for salary double-counting, payment issues, and other expense aggregation are correctly reflected in the final KPI numbers.
-    -   **Why fix this issue and what will be achieved with the fix?** This will provide the user with concrete proof that the ERP's core financial logic is accurate and has not been compromised, addressing their primary concern about system stability.
-    -   **Status:** IN PROGRESS
-    -   **Is recurring issue?** N
-    -   **Should Test frontend/backend/both after fix?** backend
-    -   **Blocked on other issue:** None.
+  Issue 2: 2000-Concurrent-User Capacity Certification Blocked by Gateway (P1)
+     - Attempted fixes: Scaled tests to 1, 10, 50, and 100 VUs. The 100 VU test hits a hard  HTML challenge from the Cloudflare preview gateway, preventing true backend limits from being measured.
+     - Next debug checklist: Coordinate with platform limits or adjust load generator to bypass/respect the edge challenge; do not claim 2000-user load capability until it actually passes without 429s.
+     - Why fix this issue and what will be achieved with the fix?: Delivers on user's world best scaling requirement.
+     - Status: BLOCKED
+     - Is recurring issue? Y
+     - Should Test frontend/backend/both after fix?: Backend
+     - Blocked on other issue: Environment/Infrastructure limitations
 
-**In progress Task List**:
--   None.
+**In progress Task List**: 
+  Task 1: Complete connected journey verification across all intended 24 roles/events (Phase C)
+     - Where to resume: Follow up on the clean connected journey tests after Phase B. Check remaining supplier due routes/report catalogs for accuracy.
+     - What will be achieved with this?: Guaranteed correctness for the interconnected accounting flow.
+     - Status: IN PROGRESS
+     - Should Test frontend/backend/both after fix?: Both
+     - Blocked on something: N/A
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks:**
-    -   **P1: Comprehensive Frontend Testing:** Once the backend logic is verified and confirmed with the user, call the  to execute at least 100 frontend tests.
-
--   **Future Tasks:**
-    -   **Orphan API Audit:** After all testing is complete, perform an audit to identify and propose the removal of any unused API endpoints.
-    -   Address Backlog: Site Lifecycle V1, CEO Performance Dashboard.
+    Upcoming Tasks:
+    - P1: Confirm and execute explicit Production Data Reset (ONLY if explicitly instructed by user for the actual production environment. DO NOT touch production databases without absolute confirmation).
+    - P1: Private attachment storage E2E (Blocked currently on managed integration/key availability).
+    Future Tasks:
+    - P2: Site Lifecycle V1
+    - P2: CEO Performance Dashboard
 
 **Completed work in this session**
--   **100% API Test Coverage (DONE):** Expanded the test suite from ~435 GET-only tests to 778+ passing tests, covering all 624 API endpoints (GET, POST, PUT, DELETE) and adding response schema validation.
--   **All Backend Bugs Fixed (DONE):** Identified and resolved ~6 critical, latent backend bugs (related to , , and ) that were causing 500 Internal Server Errors.
--   **Test Environment Stabilization (DONE):** Created a  for self-healing fixtures, and fixed destructive tests that were wiping data, making the entire test suite robust and reliable.
--   **Generated Comprehensive Test Reports (DONE):** Created final test reports in both markdown and JSON formats, confirming 100% coverage.
+- Fixed Dashboard materialization summary incompleteness (, )
+- Implemented read-cache and write-fence middleware for the Bank Ledger (, , )
+- Fixed  endpoint to accurately reflect deployment readiness instead of getting stuck on 503 ()
+- Fixed  to correctly trigger a CRA production build if build artifacts are missing at startup ([runtime] Frontend assets and public runtime configuration ready.).
+- Auth flow bugs: Fixed Company code 4-char limit (), added whitespace/lowercase normalization (, ), and solved session redirection loss on transient failures ().
 
 **Earlier issues found/mentioned but not fixed**
--   **Issue 1: Potential Orphan APIs:** User expressed concern about unused APIs. An audit is planned for a future task.
+   Issue 1: Private Attachment Storage E2E
+   - Debug checklist: Await managed environment storage integration keys. Do not request the user to paste keys directly.
+   - Why to solve this issue and what will be achieved with this?: Ensures file uploads (images, PDFs) work securely with durable storage.
+   - Should Test frontend/backend/both after fix: Both
+   - Is recurring issue? N
 
 **Known issue recurrence from previous fork**
--   None.
+  - Issue recurrence in previous fork: 429 API rate limiting (Gateway block) during load tests.
+  - Recurrence count: 2
+  - Status: BLOCKED
 
 **Code Architecture**
-
+- Frontend: React SPA using CRA (yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+success Saved lockfile.
+Done in 0.14s.), Tailwind, Shadcn UI. Runs on a lightweight static Node server () handling gzip and SPA fallbacks.
+- Backend: FastAPI (Python 3.11). Highly modularized (Settings in , everything else in ).
+- Database: MongoDB via Motor async driver. 
+- Infrastructure: Supervisor daemon manages concurrent execution of , , and {"t":{"$date":"2026-10-25T18:33:29.537+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"parallel execution pool","numThreads":0,"minThreads":0,"maxThreads":128}}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"CONTROL",  "id":23285,   "ctx":"main","msg":"Automatically disabling TLS 1.0, to force-enable TLS 1.0 specify --sslDisabledProtocols 'none'"}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"NETWORK",  "id":4915701, "ctx":"main","msg":"Initialized wire specification","attr":{"spec":{"incomingExternalClient":{"minWireVersion":0,"maxWireVersion":21},"incomingInternalClient":{"minWireVersion":0,"maxWireVersion":21},"outgoing":{"minWireVersion":6,"maxWireVersion":21},"isInternalClient":true}}}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"NETWORK",  "id":4648601, "ctx":"main","msg":"Implicit TCP FastOpen unavailable. If TCP FastOpen is required, set tcpFastOpenServer, tcpFastOpenClient, and tcpFastOpenQueueSize."}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"ThreadPool2","numThreads":0,"minThreads":0,"maxThreads":1}}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"OCSPCache","numThreads":0,"minThreads":0,"maxThreads":8}}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"ThreadPool1","numThreads":0,"minThreads":0,"maxThreads":1}}
+{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"AuthorizationManager","numThreads":0,"minThreads":0,"maxThreads":1000000000}}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"IndexBuildsCoordinatorMongod","numThreads":0,"minThreads":0,"maxThreads":1000000000}}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"REPL",     "id":5123008, "ctx":"main","msg":"Successfully registered PrimaryOnlyService","attr":{"service":"TenantMigrationDonorService","namespace":"config.tenantMigrationDonors"}}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"REPL",     "id":5123008, "ctx":"main","msg":"Successfully registered PrimaryOnlyService","attr":{"service":"TenantMigrationRecipientService","namespace":"config.tenantMigrationRecipients"}}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"W",  "c":"NETWORK",  "id":11621101,"ctx":"main","msg":"Overriding max connections to honor `capMemoryConsumptionForPreAuthBuffers` settings","attr":{"limit":104857}}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"CONTROL",  "id":5945603, "ctx":"main","msg":"Multi threading initialized"}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"ReadWriteConcernDefaults","numThreads":0,"minThreads":0,"maxThreads":1}}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"TENANT_M", "id":7091600, "ctx":"main","msg":"Starting TenantMigrationAccessBlockerRegistry"}
+{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"TenantMigrationBlockerAsyncThreadPool","numThreads":0,"minThreads":0,"maxThreads":4}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":4615611, "ctx":"initandlisten","msg":"MongoDB starting","attr":{"pid":233,"port":27017,"dbPath":"/data/db","architecture":"64-bit","host":"agent-env-82c664ca-ea78-4890-816a-21621c63b72f"}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"W",  "c":"CONTROL",  "id":20720,   "ctx":"initandlisten","msg":"Memory available to mongo process is less than total system memory","attr":{"availableMemSizeMB":8192,"systemMemSizeMB":15971}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":23403,   "ctx":"initandlisten","msg":"Build Info","attr":{"buildInfo":{"version":"7.0.45","gitVersion":"a52313e13ab55c9bddf7c3ff91dab286fa381796","openSSLVersion":"OpenSSL 3.0.22 25 Aug 2026","modules":[],"allocator":"tcmalloc","environment":{"distmod":"ubuntu2204","distarch":"aarch64","target_arch":"aarch64"}}}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":51765,   "ctx":"initandlisten","msg":"Operating System","attr":{"os":{"name":"PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"","version":"Kernel 6.12.85+"}}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":21951,   "ctx":"initandlisten","msg":"Options set by command line","attr":{"options":{}}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"W",  "c":"NETWORK",  "id":11621101,"ctx":"initandlisten","msg":"Overriding max connections to honor `capMemoryConsumptionForPreAuthBuffers` settings","attr":{"limit":104857}}
+{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"initandlisten","msg":"Starting thread pool","attr":{"poolName":"OCSPManagerHTTP","numThreads":0,"minThreads":1,"maxThreads":10}}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"E",  "c":"CONTROL",  "id":20568,   "ctx":"initandlisten","msg":"Error setting up listener","attr":{"error":{"code":9001,"codeName":"SocketException","errmsg":"setup bind :: caused by :: Address already in use"}}}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"REPL",     "id":4784900, "ctx":"initandlisten","msg":"Stepping down the ReplicationCoordinator for shutdown","attr":{"waitTimeMillis":15000}}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"REPL",     "id":4794602, "ctx":"initandlisten","msg":"Attempting to enter quiesce mode"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"-",        "id":6371601, "ctx":"initandlisten","msg":"Shutting down the FLE Crud thread pool"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"COMMAND",  "id":4784901, "ctx":"initandlisten","msg":"Shutting down the MirrorMaestro"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"SHARDING", "id":4784902, "ctx":"initandlisten","msg":"Shutting down the WaitForMajorityService"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"NETWORK",  "id":4784905, "ctx":"initandlisten","msg":"Shutting down the global connection pool"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"NETWORK",  "id":4784918, "ctx":"initandlisten","msg":"Shutting down the ReplicaSetMonitor"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"SHARDING", "id":4784921, "ctx":"initandlisten","msg":"Shutting down the MigrationUtilExecutor"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"initandlisten","msg":"Starting thread pool","attr":{"poolName":"MoveChunk","numThreads":0,"minThreads":0,"maxThreads":16}}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"ASIO",     "id":22582,   "ctx":"MigrationUtil-TaskExecutor","msg":"Killing all outstanding egress activity."}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"COMMAND",  "id":4784923, "ctx":"initandlisten","msg":"Shutting down the ServiceEntryPoint"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":4784928, "ctx":"initandlisten","msg":"Shutting down the TTL monitor"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":6278511, "ctx":"initandlisten","msg":"Shutting down the Change Stream Expired Pre-images Remover"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":4784929, "ctx":"initandlisten","msg":"Acquiring the global lock for shutdown"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"-",        "id":4784931, "ctx":"initandlisten","msg":"Dropping the scope cache for shutdown"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"-",        "id":10175800,"ctx":"initandlisten","msg":"Shutting down the standalone executor"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":20565,   "ctx":"initandlisten","msg":"Now exiting"}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":8423404, "ctx":"initandlisten","msg":"mongod shutdown complete","attr":{"Summary of time elapsed":{"Statistics":{"Enter terminal shutdown":"0 ms","Step down the replication coordinator for shutdown":"0 ms","Time spent in quiesce mode":"0 ms","Shut down FLE Crud subsystem":"0 ms","Shut down MirrorMaestro":"0 ms","Shut down WaitForMajorityService":"0 ms","Shut down the global connection pool":"0 ms","Shut down the replica set monitor":"0 ms","Shut down the migration util executor":"0 ms","Shut down the TTL monitor":"0 ms","Shut down expired pre-images and documents removers":"0 ms","Wait for the oplog cap maintainer thread to stop":"0 ms","Shut down full-time data capture":"0 ms","Shut down standalone executor":"0 ms","shutdownTask total elapsed time":"0 ms"}}}}
+{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":23138,   "ctx":"initandlisten","msg":"Shutting down","attr":{"exitCode":48}} internally. Hot reload enabled.
 
 **Key Technical Concepts**
--   **Business Logic Verification:** Moving beyond simple API health checks to writing targeted tests that validate the correctness of complex financial calculations.
--   **Response Schema Validation:** Using usage: jsonschema [-h] [-i INSTANCES] [-F ERROR_FORMAT] [-o {plain,pretty}]
-                  [-V VALIDATOR] [--base-uri BASE_URI] [--version]
-                  schema
-
-JSON Schema Validation CLI
-
-positional arguments:
-  schema                the path to a JSON Schema to validate with (i.e.
-                        schema.json)
-
-options:
-  -h, --help            show this help message and exit
-  -i INSTANCES, --instance INSTANCES
-                        a path to a JSON instance (i.e. filename.json) to
-                        validate (may be specified multiple times). If no
-                        instances are provided via this option, one will be
-                        expected on standard input.
-  -F ERROR_FORMAT, --error-format ERROR_FORMAT
-                        the format to use for each validation error message,
-                        specified in a form suitable for str.format. This
-                        string will be passed one formatted object named
-                        'error' for each ValidationError. Only provide this
-                        option when using --output=plain, which is the
-                        default. If this argument is unprovided and
-                        --output=plain is used, a simple default
-                        representation will be used.
-  -o {plain,pretty}, --output {plain,pretty}
-                        an output format to use. 'plain' (default) will
-                        produce minimal text with one line for each error,
-                        while 'pretty' will produce more detailed human-
-                        readable output on multiple lines.
-  -V VALIDATOR, --validator VALIDATOR
-                        the fully qualified object name of a validator to use,
-                        or, for validators that are registered with
-                        jsonschema, simply the name of the class.
-  --base-uri BASE_URI   a base URI to assign to the provided schema, even if
-                        it does not declare one (via e.g. $id). This option
-                        can be used if you wish to resolve relative references
-                        to a particular URI (or local path)
-  --version             show program's version number and exit to validate API response structures, preventing silent data corruption bugs.
--   **Resilient Test Fixtures:** Using a shared  to create self-healing tests that manage their own database state, making them independent and reliable.
+REST APIs, JWT phone/company-code authentication (no password), In-memory TTL Caching (), Write-Fence Middleware for data consistency, Bounded Stable Cursor Pagination, Materialized View/Summary generation for high-performance dashboard reads.
 
 **key DB schema**
--   No schema changes were made. Work focused on ensuring data integrity and fixing logic within the existing schema.
+  - : {id, phone, name, company_id, roles, is_admin}
+  - : {id, code, name, owner_id}
+  -  (bills, receipts, expenses): {id, type, amount, status, company_id, source_id, net_amount}
+  - : {company_id, site_id, item_id, wp_stage_id, qty, value}
 
 **changes in tech stack**
--   None.
+  - N/A
 
 **All files of reference**
--    (Business logic under verification)
--    (KPI endpoints under verification)
--   
--   
--   
--   
--   
--    (Final comprehensive test report)
+  -  &  (Auth frontend forms)
+  -  (Auth code sanitizers)
+  -  (Session resilience logic)
+  -  (Main entrypoint, middleware, readyz probe)
+  -  (Capacity Load Testing harness)
+  -  (Preview mock users reference)
+  -  (Supervisor orchestrator config)
 
-**Areas that need refactoring**:
--   A new test file () should be created to house the new KPI verification tests.
+**Areas that need refactoring**: 
+FastAPI  hooks in  are deprecated; consider migrating to the  context manager to remove terminal warnings.
 
 **key api endpoints**
--   
--   
--   
+  - 
+  - 
+  - 
+  - 
+  - 
 
 **Critical Info for New Agent**
--   **The user's primary concern is trust.** They are worried that the recent bug-fixing spree broke the core financial logic. Your main task is to provide concrete, test-based proof that the calculations are correct.
--   **Explain everything.** The user is technical and anxious. Don't just show results; explain the why and how of your verification process to build confidence.
--   The heavy lifting of API coverage is done. The current phase is about quality and correctness, not quantity.
+- **Auth Accounts Note:** The user was confused as to why test accounts like  didn't work on the live URL (). **Preview test data was strictly separated and never migrated to production**. To test production, the user must create a brand new company natively on the live site.
+- **Language**: You **MUST** interact with the user in Hinglish.
+- **Testing**: Preview deployment endpoints are guarded by Cloudflare. Any attempt to perform a load test > 50 Concurrent Users will fail due to a 429 HTML challenge. Do not assume the backend code is failing during load limits.
+- **Deployments**: The application relies on asynchronous pipeline deployments. The agent successfully dispatched a deployment at the end of the previous session, and it passed readiness. Wait for user input regarding their live testing success. 
 
 **documents and test reports created in this job**
--   
--   
--   
--   
--    (Updated)
+  - 
+  -  (Updated)
+  - 
 
 **Last 10 User Messages and any pending HUMAN messages**
--   **Keep talking . No fix. Insights and current status ye jo 2 hain dashboard pr iske andar ke logic fix ho gya 100% coz kafi changes hue na salary me , double count of payment ka problem tha , new expense jud othrr expense me aise 10 aur changes hue. Toh just verify** - This is the active user request. They want verification of the dashboard KPI logic.
--   **Abi bi fix mat dena. Talk to me. 500+ error hain yaar. I am afraid over wrapping indexing and continuious logic change se ho gya. Ab apna erp barbaad** - User expressing fear that the ERP is ruined. The previous agent successfully reassured them.
--   **Aage bdhne se phle reason batao itne errors kha se aaye. Fix nahi chiye . Reason chiye talk to me. Pura production ready ban ne ke baad achanak itne error** - User asking for a root cause analysis of the bugs found, which the previous agent provided.
+ - (Message 267)  - Done. Passed.
+ - (Message 260)  - Triggered asynchronous deploy.
+ - (Message 188)  - Fixed.
+ - (Message 181)  - Handled.
+ - (Message 176)  - Addressed via clarification.
+ - (Message 174) 
+ - (Message 153) 
+ - (Message 152)  - Investigated and fixed.
+ - (Message 148)  - Gave preview credentials and explained lack of live data migration.
+ - (Message 100)  - Done.
 
 **Project Health Check:**
--   **Working:** The entire backend API surface (624/624 endpoints) is stable and fully covered by automated tests with schema validation.
--   **Verification Pending:** The correctness of complex business logic calculations for dashboard KPIs is currently under verification, as per the user's explicit request.
+Broken (Auth logic is fixed in repo and deployed, but User Live Verification is still pending on production to ensure access works).
 
 **3rd Party Integrations**
--    & 
--   
--   
+ None strictly utilized yet (Emergent-managed keys to be utilized for future attachment storage).
 
 **Testing status**
--   **Testing agent used after significant changes:** NO (not for the backend testing). The agent performed extensive backend testing directly with ============================= test session starts ==============================
-platform linux -- Python 3.11.14, pytest-9.0.2, pluggy-1.6.0
-rootdir: /app
-plugins: anyio-4.12.1, asyncio-1.3.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 0 items / 1 error
-
-==================================== ERRORS ====================================
-___________________________ ERROR collecting backend ___________________________
-Defining 'pytest_plugins' in a non-top-level conftest is no longer supported:
-It affects the entire test suite instead of just below the conftest as expected.
-  /app/backend/conftest.py
-Please move it to a top level conftest file at the rootdir:
-  /app
-For more information, visit:
-  https://docs.pytest.org/en/stable/deprecations.html#pytest-plugins-in-non-top-level-conftest-files
-=========================== short test summary info ============================
-ERROR backend - Failed: Defining 'pytest_plugins' in a non-top-level conftest...
-!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
-=============================== 1 error in 0.16s ===============================.
--   **Troubleshoot agent used after agent stuck in loop:** NO
--   **Test files created:**
-    -   
-    -   
-    -   
--   **Known regressions:** None. All regressions found during the testing cycle were identified and fixed.
+  - Testing agent used after significant changes: YES
+  - Troubleshoot agent used after agent stuck in loop: YES (Deployer agent / Troubleshooter used)
+  - Test files created: 
+  - Known regressions: None (429 block is infrastructure).
 
 **Credentials to test flow:**
--   Test credentials are automatically handled by fixtures in .
+(Preview Environment ONLY):
+- Company: 
+- Phone:  (No password required)
 
 **What agent forgot to execute**
--   Nothing. The agent has systematically completed the user's requests and is now working on the latest one. All parts of the original ULTIMATE ERP TEST are either done or scheduled.</analysis>
+No specific forgotten tasks; the agent was waiting for the asynchronous deployment to finish and the user to manually verify if the live site authentication flow acts correctly with a newly created account.
+
+**Debugging checklist for current issue**
+    Issue: Wait for User verification of Live Auth Fixes.
+    Frontend files to check: , , 
+    Backend files to check: 
+    Database to check: Production MongoDB ( and  collections) to see if the user was able to create new credentials successfully.</analysis>

@@ -66,9 +66,9 @@ const TransferFormPage = () => {
     if (!form.items.some(i => i.item_name && i.quantity > 0)) { toast.error('Add at least one item'); return; }
     setLoading(true);
     try { 
-      await inventoryAPI.createTransfer(form); 
+      const result = await inventoryAPI.createTransfer(form);
       toast.success('Transfer request created! Pending approval.'); 
-      navigate('/inventory'); 
+      navigate(`/site-transfers/${result.data.transfer.id}`);
     }
     catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
     finally { setLoading(false); }

@@ -1,0 +1,51 @@
+{
+  "summary": "Backend-only focused rerun completed for iteration112 edge suite, required supplier journey, rollback/idempotency in-process proofs, and regression reruns (108/110/111). Immutable copy of original phase1v112 manifest preserved before any new writes.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration112_phase1_connected.py",
+    "/app/backend/tests/test_iteration113_business_command_rollback.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration110_summary_trust_guard.py",
+    "/app/backend/tests/test_iteration111_phase1_targeted_contracts.py",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.original.iter113.json",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.original.iter113.sha256",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.iter113.json",
+    "/app/test_reports/pytest/iteration113_phase1_connected.xml",
+    "/app/test_reports/pytest/iteration113_command_rollback.xml",
+    "/app/test_reports/pytest/iteration113_regressions_108_110_111.xml"
+  ],
+  "action_items": [
+    "No backend app-code fix requested from this run; keep using WRITE_SETUP=0 for verifier-only reruns and WRITE_SETUP=1 only when intentionally generating a new isolated fixture set.",
+    "If strict single-write-run governance is required, treat PH1V113R2 as canonical and ignore PH1V113R1 partial run artifacts."
+  ],
+  "critical_code_review_comments": [
+    "Test harness defect from prior iteration was fixed: setup no longer silently rewrites phase1v112_manifest.json; write path is explicit via WRITE_SETUP opt-in and new run-manifest file.",
+    "Original failed-fixture manifest is preserved as immutable artifact with checksum: phase1v112_manifest.original.iter113.json + .sha256.",
+    "Rollback/fail-closed safety proof is implemented in-process using business_commands.service.command_handler + JournalDatabase with MOCKED fault paths (rollback failure, uncertain PyMongo ack), no public failpoint endpoint added."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration112_phase1_connected.py",
+    "/app/backend/tests/test_iteration113_business_command_rollback.py",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.original.iter113.json",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.original.iter113.sha256",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.iter113.json",
+    "/app/test_reports/iteration_113.json"
+  ],
+  "success_rate": {
+    "backend": "27/27 passed (iteration112 suite final run: 7/7; rollback suite: 4/4; regressions 108/110/111: 16/16)",
+    "frontend": "Not executed in this call (backend-only request)"
+  },
+  "seed_data_creation": "Created isolated XX0000 fixtures under prefix PH1V113R2 (party/item/bills/payments/transfer/consumption/challan/bank) and persisted each created ID immediately in /app/test_reports/phase1_connected/phase1v112_manifest.iter113.json.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Required supplier journey assertions now covered end-to-end: bank opening10000 -> advance300 -> challan10x100 -> checker/open/verify + approve -> conversion -> allocation300 via /api/supplier-settlements/payments/{id}/allocations -> partial200 -> final500. Verified final invariants: party due0, allocated invoice outstanding0, bank9000, stock qty10/value1000 once, Jan->Feb ledger carry (700 opening Feb then 0 close). Verify-only contract exists in test_iteration112_phase1_connected.py to avoid repeat writes.",
+  "rca of the issue": "Initial iteration113 test attempt surfaced harness-only misses (missing dispute reason field and conversion approval precondition). After test-script correction, all requested flows passed. No backend functional failure remained in this run. MOCKED fault cases: (1) rollback failure path forces recovery_required + lock retained, (2) uncertain PyMongo acknowledgement path forces recovery_required + lock retained with no blind compensation."
+}

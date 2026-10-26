@@ -1,0 +1,401 @@
+{
+  "a04_bill": {
+    "id": "6a4b2b61-eece-4812-81da-bdf3735d2564",
+    "company_id": "9743828b-698b-4b04-b835-d1aca77e9a74",
+    "bill_no": "BILL00001/2026-27",
+    "bill_date": "2026-10-24",
+    "bill_type": "supplier_bill",
+    "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+    "project_id": "f8976ddb-1a8e-485b-bf46-03c8f7a9b32e",
+    "party_id": "c5a5b55f-af88-48ce-aa65-0f1ba8a22552",
+    "party_type": "supplier",
+    "source_challan_id": "f8edba65-8319-4ce5-8f7c-daabb59ee68b",
+    "line_items": [
+      {
+        "item_id": "da1799b6-3acf-4578-b9c9-61de7138006f",
+        "item_name": "Cement",
+        "unit": "bag",
+        "quantity": 100.0,
+        "rate": 400.0,
+        "amount": 40000.0,
+        "tax_percent": 0,
+        "tax_amount": 0,
+        "total_amount": 40000.0,
+        "wp_stage_id": null
+      }
+    ],
+    "subtotal": 40000.0,
+    "discount_type": "flat",
+    "discount_value": 0.0,
+    "discount_amount": 0.0,
+    "transport_charge": 1000.0,
+    "labour_charge": 0.0,
+    "other_charge": 0.0,
+    "gst_percent": 18.45,
+    "gst_amount": 7380.0,
+    "tax_amount": 7380.0,
+    "total_amount": 40000.0,
+    "grand_total": 48380.0,
+    "is_audit": true,
+    "remarks": "Converted from Challan CH00001/2026-27",
+    "attachments": [],
+    "checked_status": "checked",
+    "checked_by": "a69bc9b0-0e95-4eca-bf30-1b143c757629",
+    "checked_at": "2026-10-24T22:31:55.440654+00:00",
+    "checker_comment": "Auto-checked: converted from verified challan",
+    "created_by": "e3171495-093c-4637-ab7d-a799f4b9b054",
+    "created_at": "2026-10-24T22:31:55.528132+00:00",
+    "updated_at": "2026-10-24T22:31:55.528139+00:00",
+    "site_name": "Riverside School A",
+    "party_name": "Suresh Cement",
+    "source_challan_no": "CH00001/2026-27"
+  },
+  "a10_bill": {
+    "id": "6c919d93-6510-4f7e-82d4-aade78c6b077",
+    "company_id": "9743828b-698b-4b04-b835-d1aca77e9a74",
+    "bill_no": "BILL00003/2026-27",
+    "bill_date": "2026-10-24",
+    "bill_type": "supplier_bill",
+    "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+    "project_id": "f8976ddb-1a8e-485b-bf46-03c8f7a9b32e",
+    "party_id": "84b74cfd-f862-4c5a-934e-a47df64a0d7d",
+    "party_type": "supplier",
+    "source_challan_id": "0ed06775-75cd-4ef0-aada-7b9fcea27fc1",
+    "line_items": [
+      {
+        "item_id": "19338fa2-5d9c-4d50-869a-8c374a38fbe8",
+        "item_name": "Steel TMT",
+        "unit": "kg",
+        "quantity": 1000.0,
+        "rate": 70.0,
+        "amount": 70000.0,
+        "tax_percent": 0,
+        "tax_amount": 0,
+        "total_amount": 70000.0,
+        "wp_stage_id": null
+      }
+    ],
+    "subtotal": 70000.0,
+    "discount_type": "flat",
+    "discount_value": 0.0,
+    "discount_amount": 0.0,
+    "transport_charge": 0.0,
+    "labour_charge": 0.0,
+    "other_charge": 0.0,
+    "gst_percent": 0.0,
+    "gst_amount": 0.0,
+    "tax_amount": 0.0,
+    "total_amount": 70000.0,
+    "grand_total": 70000.0,
+    "is_audit": false,
+    "remarks": "Converted from Challan CH00003/2026-27",
+    "attachments": [],
+    "checked_status": "checked",
+    "checked_by": "a69bc9b0-0e95-4eca-bf30-1b143c757629",
+    "checked_at": "2026-10-24T22:32:26.479098+00:00",
+    "checker_comment": "Auto-checked: converted from verified challan",
+    "created_by": "e3171495-093c-4637-ab7d-a799f4b9b054",
+    "created_at": "2026-10-24T22:32:26.562223+00:00",
+    "updated_at": "2026-10-24T22:32:26.562230+00:00",
+    "site_name": "Riverside School A",
+    "party_name": "Farida Steel",
+    "source_challan_no": "CH00003/2026-27"
+  },
+  "metrics": {
+    "captured_at": "2026-10-25T21:50:08.225003+00:00",
+    "bills": {
+      "jan_ids": [
+        "0a331a36-6b3c-4d1c-8bdc-756896def248",
+        "f60310b4-451c-4c55-b230-6de3e706897b",
+        "b945564f-ab7f-45ec-a994-f3f872d69394",
+        "be78697d-0401-4416-9012-1a099ba69acc",
+        "6c57671e-1be0-4a86-813a-d865c2c207ee",
+        "083acb60-8873-4cb4-abba-e8a37dd8b01e",
+        "f047fc6d-191f-479c-be8e-157803f89f5f"
+      ],
+      "oct_ids": [
+        "6c919d93-6510-4f7e-82d4-aade78c6b077",
+        "7e9f45d6-bf1c-408e-b09e-d32d4d3480c0",
+        "6a4b2b61-eece-4812-81da-bdf3735d2564"
+      ],
+      "jan_sum_company": 104000.0,
+      "oct_sum_company": 126380.0,
+      "alltime_sum_company": 230380.0,
+      "jan_sum_site_a": 56000.0,
+      "oct_sum_site_a": 118380.0,
+      "alltime_sum_site_a": 174380.0
+    },
+    "ledgers": {
+      "suresh_jan": {
+        "party": {
+          "id": "c5a5b55f-af88-48ce-aa65-0f1ba8a22552",
+          "name": "Suresh Cement",
+          "party_type": "supplier",
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr"
+        },
+        "entries": [
+          {
+            "date": "2026-01-02",
+            "type": "payment",
+            "ref_no": "PAY00001/2026-27",
+            "description": "Payment (Bank) - Riverside School A",
+            "remarks": "CSA-A01",
+            "debit": 0,
+            "credit": 10000.0,
+            "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "site_name": "Riverside School A",
+            "balance": -10000.0
+          },
+          {
+            "date": "2026-01-07",
+            "type": "payment",
+            "ref_no": "PAY00002/2026-27",
+            "description": "Payment (Bank) - Riverside School A",
+            "remarks": "CSA-A08",
+            "debit": 0,
+            "credit": 20000.0,
+            "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "site_name": "Riverside School A",
+            "balance": -30000.0
+          }
+        ],
+        "summary": {
+          "opening_balance": 0.0,
+          "total_debit": 0,
+          "total_credit": 30000.0,
+          "closing_balance": -30000.0,
+          "due_amount": 0,
+          "advance_amount": 30000.0,
+          "settlement_status": "ADVANCE"
+        },
+        "filters_applied": {
+          "from_date": "2026-01-01",
+          "to_date": "2026-01-31",
+          "site_ids": []
+        }
+      },
+      "suresh_feb": {
+        "party": {
+          "id": "c5a5b55f-af88-48ce-aa65-0f1ba8a22552",
+          "name": "Suresh Cement",
+          "party_type": "supplier",
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr"
+        },
+        "entries": [],
+        "summary": {
+          "opening_balance": -30000.0,
+          "total_debit": 0,
+          "total_credit": 0,
+          "closing_balance": -30000.0,
+          "due_amount": 0,
+          "advance_amount": 30000.0,
+          "settlement_status": "ADVANCE"
+        },
+        "filters_applied": {
+          "from_date": "2026-02-01",
+          "to_date": "2026-02-28",
+          "site_ids": []
+        }
+      },
+      "farida_jan": {
+        "party": {
+          "id": "84b74cfd-f862-4c5a-934e-a47df64a0d7d",
+          "name": "Farida Steel",
+          "party_type": "supplier",
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr"
+        },
+        "entries": [
+          {
+            "date": "2026-01-10",
+            "type": "bill",
+            "ref_no": "BILL00004/2026-27",
+            "description": "Supplier Bill - Riverside School A",
+            "remarks": "CSA-A12",
+            "debit": 36000.0,
+            "credit": 0,
+            "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "site_name": "Riverside School A",
+            "balance": 36000.0
+          },
+          {
+            "date": "2026-01-12",
+            "type": "payment",
+            "ref_no": "PAY00003/2026-27",
+            "description": "Payment (Bank) - Riverside School A",
+            "remarks": "CSA-A13",
+            "debit": 0,
+            "credit": 30000.0,
+            "site_id": "54efbe93-2dfc-483c-a906-8563c5d1eaba",
+            "site_name": "Riverside School A",
+            "balance": 6000.0
+          }
+        ],
+        "summary": {
+          "opening_balance": 0.0,
+          "total_debit": 36000.0,
+          "total_credit": 30000.0,
+          "closing_balance": 6000.0,
+          "due_amount": 6000.0,
+          "advance_amount": 0,
+          "settlement_status": "DUE"
+        },
+        "filters_applied": {
+          "from_date": "2026-01-01",
+          "to_date": "2026-01-31",
+          "site_ids": []
+        }
+      },
+      "farida_feb": {
+        "party": {
+          "id": "84b74cfd-f862-4c5a-934e-a47df64a0d7d",
+          "name": "Farida Steel",
+          "party_type": "supplier",
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr"
+        },
+        "entries": [],
+        "summary": {
+          "opening_balance": 6000.0,
+          "total_debit": 0,
+          "total_credit": 0,
+          "closing_balance": 6000.0,
+          "due_amount": 6000.0,
+          "advance_amount": 0,
+          "settlement_status": "DUE"
+        },
+        "filters_applied": {
+          "from_date": "2026-02-01",
+          "to_date": "2026-02-28",
+          "site_ids": []
+        }
+      }
+    },
+    "bank": {
+      "jan": {
+        "bank_id": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+        "bank_name": "Journey Bank",
+        "account_no": "111122223333",
+        "opening_balance": 500000.0,
+        "total_debit": 214400.0,
+        "total_credit": 280000.0,
+        "closing_balance": 565600.0,
+        "transactions": 17,
+        "source_totals": {
+          "payments": {
+            "debit": 163400.0,
+            "transactions": 13
+          },
+          "govt_receipts": {
+            "credit": 180000.0,
+            "transactions": 1
+          },
+          "loan_disbursements_v2": {
+            "credit": 100000.0,
+            "transactions": 1
+          },
+          "fd_master": {
+            "debit": 50000.0,
+            "transactions": 1
+          },
+          "bg_charges": {
+            "debit": 1000.0,
+            "transactions": 1
+          }
+        }
+      },
+      "feb": {
+        "bank_id": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+        "bank_name": "Journey Bank",
+        "account_no": "111122223333",
+        "opening_balance": 565600.0,
+        "total_debit": 45000.0,
+        "total_credit": 7500.0,
+        "closing_balance": 528100.0,
+        "transactions": 7,
+        "source_totals": {
+          "payments": {
+            "debit": 45000.0,
+            "transactions": 5
+          },
+          "govt_receipts": {
+            "credit": 0,
+            "transactions": 0
+          },
+          "loan_disbursements_v2": {
+            "credit": 0,
+            "transactions": 0
+          },
+          "fd_master": {
+            "debit": 0,
+            "transactions": 0
+          },
+          "bg_charges": {
+            "debit": 0,
+            "transactions": 0
+          },
+          "p2_receipts": {
+            "credit": 5000.0,
+            "transactions": 1
+          },
+          "other_income": {
+            "credit": 2500.0,
+            "transactions": 1
+          }
+        }
+      },
+      "mar": {
+        "bank_id": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+        "bank_name": "Journey Bank",
+        "account_no": "111122223333",
+        "opening_balance": 528100.0,
+        "total_debit": 0,
+        "total_credit": 0,
+        "closing_balance": 528100.0,
+        "transactions": 0,
+        "source_totals": {
+          "payments": {
+            "debit": 0,
+            "transactions": 0
+          },
+          "govt_receipts": {
+            "credit": 0,
+            "transactions": 0
+          },
+          "loan_disbursements_v2": {
+            "credit": 0,
+            "transactions": 0
+          },
+          "fd_master": {
+            "debit": 0,
+            "transactions": 0
+          },
+          "bg_charges": {
+            "debit": 0,
+            "transactions": 0
+          },
+          "p2_receipts": {
+            "credit": 0,
+            "transactions": 0
+          },
+          "other_income": {
+            "credit": 0,
+            "transactions": 0
+          }
+        }
+      }
+    },
+    "stock": {
+      "cement_a_qty": 50.0,
+      "cement_b_qty": 15.0,
+      "cement_total_qty": 65.0,
+      "cement_value": 26000.0,
+      "steel_qty": 1450.0,
+      "steel_value": 106000.0,
+      "sand_qty": 200.0,
+      "sand_value": 20000.0
+    }
+  }
+}

@@ -1,4 +1,17 @@
-# Authorized live auth verification — pending publication completion
+# Authorized live auth verification — blackbox checkpoint 2026-10-25
+
+## Latest result (supersedes waiting-only instructions below)
+- Live bundle main.5c3a4705.js; iteration106 real company/employee signup, pending403,
+  approval, login/me/refresh, code confirmation and normalization PASS;3/3 API tests.
+- Exactly one labelled LIVE TEST company ZZ3639; owner9792953639 and approved
+  nonadmin employee9892953639. Both documented in memory/test_credentials.md.
+  Do not create more live test companies for retesting.
+- Mobile regular-click evidence mixed (iterations106/107 vs main fresh-context PASS).
+  Preview-only mobile layers/navigation hardened and5/5 standard-click cycles+logout
+  passed. This change is NOT published/live-verified; JS click is not acceptance.
+- Deployer cannot read internal production state in this fork due job mapping;
+  blackbox success does not prove pipeline status. No new deploy dispatched.
+- Backup/reset security guards added after live tests are also preview-only.
 
 ## User authorization
 User explicitly selected **Publish aur live test karo**. Allowed: publish tested

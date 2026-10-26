@@ -25,7 +25,7 @@ const EMPTY_LINE = {
 };
 
 // Source Stock Item Picker — shows ONLY items from source site stock
-const SourceStockPicker = ({ stockItems, value, onSelect, disabled }) => {
+const SourceStockPicker = ({ stockItems, value, onSelect, disabled, testId }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -33,26 +33,26 @@ const SourceStockPicker = ({ stockItems, value, onSelect, disabled }) => {
     s.item_name.toLowerCase().includes(query.toLowerCase())
   );
 
-  const selected = stockItems.find(s => s.item_id === value || s.item_name === value);
+  const selected = stockItems.find(s => s.stock_position_id === value || s.item_id === value || s.item_name === value);
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }}>
+    <div className="relative min-w-0">
       
       <button type="button" onClick={() => !disabled && setOpen(!open)} disabled={disabled}
         className={`flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring text-left ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-        data-testid="stock-item-picker">
+        data-testid={testId}>
         <span className={`truncate ${selected ? 'text-slate-800 font-medium' : 'text-muted-foreground'}`}>
           {selected ? `${selected.item_name} (${selected.available_quantity} ${selected.unit})` : 'Select item from source stock...'}
         </span>
         <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-2" />
       </button>
       {open && (
-        <div className="absolute z-[9999] mt-1 w-full min-w-[280px] rounded-md border bg-white shadow-lg" style={{ zIndex: 9999 }}>
+        <div className="absolute left-0 right-0 z-50 mt-1 min-w-0 rounded-md border bg-white shadow-lg" data-testid={`${testId}-menu`}>
           <div className="p-2 border-b">
             <div className="relative">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input type="text" className="w-full h-7 pl-7 pr-2 text-xs border rounded-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                placeholder="Search source stock..." value={query} onChange={e => setQuery(e.target.value)}
+                placeholder="Search source stock..." data-testid={`${testId}-search`} value={query} onChange={e => setQuery(e.target.value)}
                 autoFocus onKeyDown={e => e.key === 'Escape' && setOpen(false)} />
             </div>
           </div>
@@ -60,7 +60,7 @@ const SourceStockPicker = ({ stockItems, value, onSelect, disabled }) => {
             {filtered.length === 0
               ? <div className="py-3 text-center text-xs text-muted-foreground">No items in source site stock</div>
               : filtered.map(s => (
-                <button key={s.item_id || s.item_name} type="button"
+                <button key={s.stock_position_id || s.item_id || s.item_name} data-testid={`${testId}-option-${s.stock_position_id || s.item_id}`} type="button"
                   className="w-full text-left px-2 py-1.5 rounded-sm text-sm hover:bg-accent flex items-center justify-between gap-2"
                   onClick={() => { onSelect(s); setOpen(false); setQuery(''); }}>
                   <span className="truncate font-medium">{s.item_name}</span>
@@ -176,6 +176,9 @@ const SiteTransferFormPage = () => {
       item_name: stockItem.item_name,
       unit: stockItem.unit,
       available_qty: stockItem.available_quantity,
+      source_wp_stage_id: stockItem.source_wp_stage_id || null,
+      source_stock_id: stockItem.stock_position_id,
+      carrying_rate_estimate: stockItem.avg_rate,
       base_rate: 0,
       adjustment_type: 'none',
       adjustment_pct: 0,
@@ -325,6 +328,7 @@ const SiteTransferFormPage = () => {
           final_rate: li.final_rate,
           amount: li.amount,
           wp_stage_id: li.wp_stage_id,
+          source_wp_stage_id: li.source_wp_stage_id || null,
           base_rate_source: li.base_rate_source || 'company_latest_bill',
           final_rate_source: li.final_rate_source || 'auto_adjusted',
           rate: li.final_rate, // legacy compat
@@ -428,7 +432,8 @@ const SiteTransferFormPage = () => {
                   <label className="text-xs text-slate-500 block mb-1">Item (from {sourceSiteName} stock) *</label>
                   <SourceStockPicker
                     stockItems={sourceStock}
-                    value={li.item_id || li.item_name}
+                    value={li.source_stock_id || li.item_id || li.item_name}
+                    testId={`transfer-source-picker-${idx}`}
                     onSelect={(s) => handleStockItemSelect(idx, s)}
                     disabled={loadingStock}
                   />
@@ -493,7 +498,7 @@ const SiteTransferFormPage = () => {
               {li.item_name && (
                 <div className="grid grid-cols-12 gap-2 items-end border-t border-slate-200 pt-3">
                   <div className="col-span-6 sm:col-span-2">
-                    <label className="text-xs text-slate-500 block mb-1">Base Rate</label>
+                    <label className="text-xs text-slate-500 block mb-1">Purchase reference rate</label>
                     <Input type="number" value={li.base_rate || ''} onChange={e => updateLine(idx, 'base_rate', parseFloat(e.target.value) || 0)}
                       data-testid={`base-rate-${idx}`} />
                     {li.rate_source && <p className="text-[10px] text-slate-400 mt-0.5 truncate" title={li.rate_source}>{li.rate_source}</p>}
@@ -520,7 +525,7 @@ const SiteTransferFormPage = () => {
                     </div>
                   )}
                   <div className={`col-span-4 sm:col-span-2`}>
-                    <label className="text-xs text-slate-500 block mb-1">Final Rate (editable)</label>
+                    <label className="text-xs text-slate-500 block mb-1">Internal reference rate</label>
                     <Input type="number" value={li.final_rate || ''} onChange={e => updateLine(idx, 'final_rate', parseFloat(e.target.value) || 0)}
                       className="font-semibold border-teal-300" data-testid={`final-rate-${idx}`} />
                   </div>
@@ -546,7 +551,7 @@ const SiteTransferFormPage = () => {
           {/* Total */}
           <div className="flex justify-end pt-3 border-t border-slate-200">
             <div className="text-right">
-              <p className="text-xs text-slate-500">Total Transfer Value</p>
+              <p className="text-xs text-slate-500">Reference value · actual stock carrying value is fixed at dispatch</p>
               <p className="text-2xl font-bold text-slate-900" data-testid="total-amount">{formatCurrency(total)}</p>
             </div>
           </div>

@@ -1,0 +1,65 @@
+{
+  "summary": "Ran focused Phase1 verification with real XX0000/JO2026 writes and UI transitions. Backend reproduced 2 critical stock-receipt edge defects; transfer/consumption lifecycle, idempotency, KPI parity, and role-scope checks passed. Frontend executed real payment save, partial transfer receipt, transfer source return, and consumption return; mobile overflow probe at 390x844 is clean.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/bills/{id} (edit path via stock_receipts.sync_stock_receipt)",
+        "issue": "After direct inventory bill (2x50) is edited to all lines track_inventory=false, inventory_stock correctly reverts but bill_receive stock transaction remains stale (qty=2, total_amount=100) instead of zeroed/cleared.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/bills (direct mixed bill create)",
+        "issue": "Mixed material+service direct bill creates bill_receive with items limited to material lines, but stock transaction total_amount is set to financial grand_total (300) instead of physical receipt value (100).",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Desktop UI journey",
+        "issue": "First automated run completed payment save and partial transfer receipt, then stalled opening second movement dialog; retry succeeded for transfer source return and consumption return.",
+        "affected_selectors": [
+          "[data-testid='transfer-return-button']",
+          "[data-testid='transfer-movement-dialog']",
+          "[data-testid='cargo-quantity-0']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration112_phase1_connected.py",
+    "/app/scripts/setup_phase1v112_ui.py",
+    "/app/test_reports/pytest/iteration112_phase1_connected.xml",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.json"
+  ],
+  "action_items": [
+    "Fix stock_receipts.sync_stock_receipt all-non-inventory edit path: when items become empty for bill source, zero/clear existing bill_receive row instead of early return leaving stale movement.",
+    "Fix bill_receive valuation on mixed direct bills: set stock transaction total_amount to sum of inventory-tracked line amounts, not invoice grand_total.",
+    "Re-run rollback-specific verification with controlled write-failure injection inside business-command path (current API pre-validates many invalid GRN cases before any write; no server-side failpoint exposed for true partial-write rollback reproduction).",
+    "(Optional hardening) Investigate intermittent transfer movement dialog opening timing observed once in UI automation."
+  ],
+  "critical_code_review_comments": [
+    "backend/stock_receipts.py line 46 (`if not items: return`) skips syncing existing stock_transactions for edited bills/challans that now have no tracked lines, causing durable stale receipt ledger rows.",
+    "backend/routers/transactions.py direct-bill stock_txn sets `total_amount` from bill grand_total (line 556 path), which mixes financial + service value into physical receipt ledger.",
+    "KPI exclusion/scope fix appears effective: JO2026 /api/kpi/pack matched /api/bills + /api/dashboard/stats for Jan=222380, Oct=0, all-time=222380; Ravi/Nisha unauthorized selected-site requests returned 403 as expected."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration112_phase1_connected.py",
+    "/app/scripts/setup_phase1v112_ui.py",
+    "/app/test_reports/phase1_connected/phase1v112_manifest.json",
+    "/app/test_reports/iteration_112.json"
+  ],
+  "success_rate": {
+    "backend": "60% (3/5 passed, 2/5 failed)",
+    "frontend": "~90% targeted flow completion after one retry (payment save + transfer receipt/return + consumption return + mobile overflow probe)"
+  },
+  "seed_data_creation": "Created isolated XX0000 PH1V112 fixtures via normal APIs: supplier party `4fef71be-12a3-4f15-8331-0a28ae2d37df`, items `9f7ad6e4-ddb1-443f-b7b3-a31e5b995a55` and `ad859510-ce61-416e-b523-16ff8d96aa95`; transfer/consumption journey IDs persisted in /app/test_reports/phase1_connected/phase1v112_manifest.json (including ui_transfer_id and ui_consumption_id).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run pytest file /app/backend/tests/test_iteration112_phase1_connected.py first; it deterministically reproduces both stock-receipt edge bugs. Use manifest /app/test_reports/phase1_connected/phase1v112_manifest.json for UI continuation IDs. UI retry artifacts prove real transition actions executed: partial transfer receipt (0.5), source return (0.25), consumption return (0.5), and mobile 390x844 overflow probe main/body widths all equal 390.",
+  "rca of the issue": "RCA-1: stale receipt after track_inventory toggle comes from early-return guard in sync_stock_receipt when no tracked items remain, leaving previously created bill_receive row untouched. Repro: create direct inventory bill 2x50 -> edit same bill to all lines track_inventory=false -> inventory_stock reverts but stock_transactions still qty2/amount100. RCA-2: mixed-bill physical ledger overstatement comes from using invoice grand_total for bill_receive total_amount while items list contains only tracked material lines. Repro: create direct bill with material100 + service200 -> bill_receive has one material line but total_amount=300; expected physical total_amount=100."
+}

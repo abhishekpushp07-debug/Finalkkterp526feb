@@ -1,0 +1,17 @@
+from contextvars import ContextVar
+
+request_context = ContextVar("business_request", default=None)
+active_journal = ContextVar("business_journal", default=None)
+
+WRITE_ROOTS = (
+    "/api/challans", "/api/bills", "/api/payments", "/api/site-transfers",
+    "/api/inventory/", "/api/checking/", "/api/stock-counts", "/api/grn",
+    "/api/supplier-settlements",
+    "/api/salary-v2", "/api/loans-v2",
+    "/api/work-programme/materials/recalc-executed",
+)
+
+
+def is_command_path(path):
+    return any(path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/")
+               for p in WRITE_ROOTS)

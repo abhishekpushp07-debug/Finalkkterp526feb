@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://erp-hardening-phase.preview.emergentagent.com
-SWAGGER: https://erp-hardening-phase.preview.emergentagent.com/docs
-OPENAPI: https://erp-hardening-phase.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://sitepe-ultimate.preview.emergentagent.com
+SWAGGER: https://sitepe-ultimate.preview.emergentagent.com/docs
+OPENAPI: https://sitepe-ultimate.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

@@ -8,8 +8,9 @@ import uuid
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
 from loan_models import LoanCreateReq, LoanUpdateReq, DisbReq, PayReq, OverrideReq
 from loan_calculations import period_end as _period_end, period_interest, outstanding_at, rounded
-from transaction_queries import assert_site_access
+from transaction_queries import assert_site_access, site_scope
 from materialized_changes import on_source_change
+from payment_sources import loan_site
 
 router = APIRouter(prefix="/api/loans-v2", tags=["Loans"])
 
@@ -156,9 +157,13 @@ async def get_loans_by_party(party_id: str, user: dict = Depends(get_current_use
     cid = user["company_id"]
     loans = await db.loans_v2.find(
         {"company_id": cid, "status": "active",
+         **site_scope(user),
          "$or": [{"lender_party_id": party_id}, {"lender_bank_id": party_id}]},
-        {"_id": 0, "id": 1, "loan_name": 1, "loan_no": 1, "principal_amount": 1, "outstanding_amount": 1}
+        {"_id": 0, "id": 1, "loan_name": 1, "loan_no": 1, "principal_amount": 1, "outstanding_amount": 1, "site_id": 1}
     ).to_list(50)
+    office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0, "id": 1}) if any(not row.get("site_id") for row in loans) else None
+    for row in loans:
+        row["payment_site_id"] = row.get("site_id") or (office or {}).get("id")
     return {"loans": loans}
 
 
@@ -171,7 +176,7 @@ async def list_loans(
     user: dict = Depends(require_permission("loan_view"))
 ):
     cid = user["company_id"]
-    q: dict = {"company_id": cid}
+    q: dict = {"company_id": cid, **site_scope(user)}
     if status:      q["status"]      = status
     if lender_type: q["lender_type"] = lender_type
     if date_from:   q.setdefault("start_date", {})["$gte"] = date_from
@@ -182,12 +187,13 @@ async def list_loans(
 
     bank_ids  = {l["lender_bank_id"]  for l in loans if l.get("lender_bank_id")}
     party_ids = {l["lender_party_id"] for l in loans if l.get("lender_party_id")}
-    bank_map  = {b["id"]: b["name"] for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids)}},  {"_id": 0, "id": 1, "name": 1}).to_list(200)} if bank_ids  else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find(    {"id": {"$in": list(party_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(200)} if party_ids else {}
+    bank_map = {b["id"]: b.get("bank_name") or b.get("name", "") for b in await db.bank_accounts.find({"company_id": cid, "id": {"$in": list(bank_ids)}}, {"_id": 0, "id": 1, "name": 1, "bank_name": 1}).to_list(500)} if bank_ids else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"company_id": cid, "id": {"$in": list(party_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if party_ids else {}
 
     loan_ids = [l["id"] for l in loans]
     sched_agg = await db.loan_schedule_v2.aggregate([
-        {"$match": {"loan_id": {"$in": loan_ids}}},
+        {"$match": {"company_id": cid, "loan_id": {"$in": loan_ids}}},
+        {"$set": {"status": {"$cond": [{"$and": [{"$eq": ["$status", "UPCOMING"]}, {"$lte": ["$due_date", today]}]}, "DUE", "$status"]}}},
         {"$group": {
             "_id": "$loan_id",
             "total_due":  {"$sum": {"$cond": [{"$in": ["$status", ["DUE", "PARTIAL"]]}, {"$max": [0, {"$subtract": ["$interest_due_final", {"$ifNull": ["$interest_paid", 0]}]}]}, 0]}},
@@ -196,6 +202,12 @@ async def list_loans(
         }}
     ]).to_list(500)
     sched_map = {s["_id"]: s for s in sched_agg}
+    paid_rows = await db.loan_payments_v2.aggregate([
+        {"$match": {"company_id": cid, "loan_id": {"$in": loan_ids}}},
+        {"$group": {"_id": "$loan_id", "amount": {"$sum": "$allocation_interest"}}},
+        {"$project": {"_id": 0, "loan_id": "$_id", "amount": 1}},
+    ], maxTimeMS=10000).to_list(500)
+    paid_map = {row["loan_id"]: row["amount"] for row in paid_rows}
 
     for l in loans:
         lt = l.get("lender_type", "PARTY")
@@ -206,7 +218,7 @@ async def list_loans(
         )
         sm = sched_map.get(l["id"], {})
         l["interest_due_unpaid"] = round(sm.get("total_due",  0), 2)
-        l["interest_paid_total"] = round(sm.get("total_paid", 0), 2)
+        l["interest_paid_total"] = round(paid_map.get(l["id"], 0), 2)
         l["next_due_date"]       = sm.get("next_due")
     return {"loans": loans}
 
@@ -265,14 +277,23 @@ async def create_loan(req: LoanCreateReq, user: dict = Depends(require_permissio
 async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_view"))):
     loan = await _loan_record(loan_id, user)
     loan["lender_display_name"] = await _lender_display(loan)
-    await ensure_schedule(loan_id, user["company_id"])
-    sched = await db.loan_schedule_v2.find({"loan_id": loan_id}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1, "status": 1, "due_date": 1}).to_list(2000)
-    disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id}, {"_id": 0, "amount": 1}).to_list(1000)
-    pays  = await db.loan_payments_v2.find({"loan_id": loan_id}, {"_id": 0, "allocation_principal": 1}).to_list(1000)
-    total_disb    = sum(float(d["amount"]) for d in disbs) or loan["principal_amount"]
+    sched = await db.loan_schedule_v2.find({"loan_id": loan_id, "company_id": user["company_id"]}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1, "status": 1, "due_date": 1}).to_list(2000)
+    for row in sched:
+        if row["status"] == "UPCOMING" and row["due_date"] <= date.today().isoformat():
+            row["status"] = "DUE"
+    scope = {"loan_id": loan_id, "company_id": user["company_id"]}
+    disbs = await db.loan_disbursements_v2.aggregate([
+        {"$match": scope}, {"$group": {"_id": None, "amount": {"$sum": "$amount"}}},
+        {"$project": {"_id": 0, "amount": 1}}], maxTimeMS=10000).to_list(1)
+    pays = await db.loan_payments_v2.aggregate([
+        {"$match": scope}, {"$group": {"_id": None, "principal": {"$sum": "$allocation_principal"},
+            "interest": {"$sum": "$allocation_interest"}}},
+        {"$project": {"_id": 0, "principal": 1, "interest": 1}}], maxTimeMS=10000).to_list(1)
+    total_disb = disbs[0]["amount"] if disbs else loan["principal_amount"]
     total_int_due = sum(max(0, s["interest_due_final"] - s.get("interest_paid", 0)) for s in sched if s["status"] in ("DUE", "PARTIAL"))
-    total_int_paid = sum(s.get("interest_paid", 0) for s in sched)
-    total_repaid  = sum(float(p.get("allocation_principal") or 0) for p in pays)
+    total_int_paid = pays[0]["interest"] if pays else 0
+    total_int_allocated = sum(s.get("interest_paid", 0) for s in sched)
+    total_repaid = pays[0]["principal"] if pays else 0
     today_str     = date.today().isoformat()
     next_due      = min((s["due_date"] for s in sched if s["status"] in ("DUE", "UPCOMING") and s["due_date"] >= today_str), default=None)
     loan["stats"] = {
@@ -280,6 +301,8 @@ async def get_loan(loan_id: str, user: dict = Depends(require_permission("loan_v
         "principal_outstanding": round(max(0, total_disb - total_repaid), 2),
         "interest_due_unpaid":   round(total_int_due, 2),
         "interest_paid_total":   round(total_int_paid, 2),
+        "interest_allocated_total": round(total_int_allocated, 2),
+        "interest_unapplied_total": round(max(0, total_int_paid - total_int_allocated), 2),
         "next_due_date": next_due,
     }
     return loan
@@ -313,7 +336,6 @@ async def get_schedule(
     user: dict = Depends(require_permission("loan_view"))
 ):
     loan = await _loan_record(loan_id, user)
-    await ensure_schedule(loan_id, user["company_id"])
     q: dict = {"loan_id": loan_id, "company_id": user["company_id"]}
     today = date.today()
     if period == "1Y":   q["period_start_date"] = {"$gte": (today - timedelta(days=365)).isoformat()}
@@ -322,11 +344,22 @@ async def get_schedule(
     else:
         if date_from: q.setdefault("period_start_date", {})["$gte"] = date_from
         if date_to:   q.setdefault("period_end_date",   {})["$lte"] = date_to
-    if status: q["status"] = status
     entries = await db.loan_schedule_v2.find(q, {"_id": 0}).sort("period_start_date", 1).to_list(None)
+    for row in entries:
+        if row["status"] == "UPCOMING" and row["due_date"] <= today.isoformat():
+            row["status"] = "DUE"
+    if status:
+        entries = [row for row in entries if row["status"] == status]
     total_due  = sum(max(0, e["interest_due_final"] - e.get("interest_paid", 0)) for e in entries if e["status"] in ("DUE", "PARTIAL"))
     total_paid = sum(e.get("interest_paid", 0) for e in entries)
     return {"schedule": entries, "summary": {"total_due": round(total_due, 2), "total_paid": round(total_paid, 2), "count": len(entries)}}
+
+
+@router.post("/{loan_id}/schedule/refresh")
+async def refresh_schedule(loan_id: str, user: dict = Depends(require_permission("loan_manage"))):
+    await _loan_record(loan_id, user)
+    generated = await ensure_schedule(loan_id, user["company_id"])
+    return {"schedules_generated": generated, "message": "Schedule extended"}
 
 
 @router.patch("/{loan_id}/schedule/{schedule_id}")
@@ -354,6 +387,7 @@ async def override_interest(loan_id: str, schedule_id: str, req: OverrideReq,
 async def add_disbursement(loan_id: str, req: DisbReq, user: dict = Depends(require_permission("loan_manage"))):
     loan = await _loan_record(loan_id, user)
     await _event_allowed(loan, req.date, req.bank_account_id)
+    await ensure_schedule(loan_id, user["company_id"])
     d = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "loan_id": loan_id,
          "date": req.date, "amount": req.amount, "bank_account_id": req.bank_account_id,
          "reference": req.reference, "remarks": req.remarks, "created_by": user["id"],
@@ -375,6 +409,8 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
     cid = user["company_id"]
     loan = await _loan_record(loan_id, user)
     await _event_allowed(loan, req.date, req.bank_account_id)
+    payment_site = await loan_site(user, loan)
+    await ensure_schedule(loan_id, cid)
     alloc_int  = req.allocation_interest  if req.allocation_interest  is not None else req.amount_total
     alloc_prin = req.allocation_principal if req.allocation_principal is not None else 0.0
     disbs = await db.loan_disbursements_v2.find({"loan_id": loan_id, "company_id": cid}, {"_id": 0, "date": 1, "amount": 1}).to_list(None)
@@ -389,6 +425,7 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
            "date": req.date, "amount_total": req.amount_total,
            "allocation_interest": alloc_int, "allocation_principal": alloc_prin,
            "linked_schedule_id": req.linked_schedule_id, "bank_account_id": req.bank_account_id,
+           "is_cash": not bool(req.bank_account_id),
            "remarks": req.remarks, "created_by": user["id"],
            "created_at": now_ts}
     await db.loan_payments_v2.insert_one(pay)
@@ -412,10 +449,7 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
     # ── DUAL WRITE: Also create record in main payments collection ────────────
     # This ensures loan payments show in Payment ledger, profit engine, reports
     lender_party_id = loan.get("lender_party_id") or loan.get("lender_bank_id")
-    site_id = loan.get("site_id")
-    if not site_id:
-        office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
-        site_id = office["id"] if office else None
+    site_id = payment_site["id"]
     if site_id and lender_party_id:
         site = await db.sites.find_one({"id": site_id}, {"_id": 0})
         payment_no = await get_next_number(cid, "payment", "PAY")
@@ -426,24 +460,29 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
             "site_id": site_id,
             "project_id": site.get("project_id") if site else None,
             "party_id": lender_party_id,
-            "party_type": loan.get("lender_type", "PARTY").lower(),
+            "party_type": "bank" if loan.get("lender_type") == "BANK" else "lender",
             "bank_account_id": req.bank_account_id,
-            "is_cash": False, "is_audit": True,
+            "is_cash": not bool(req.bank_account_id), "is_audit": bool(req.bank_account_id),
             "amount": req.amount_total,
             "reference_no": loan.get("loan_no", ""),
             "remarks": req.remarks or f"Loan Repayment - {loan.get('loan_name', '')}",
             "source_module": "loan",
             "source_loan_id": loan_id,
             "source_loan_payment_id": pay["id"],
+            "allocation_principal": alloc_prin, "allocation_interest": alloc_int,
             "checked_status": "unchecked",
             "created_by": user["id"],
             "created_at": now_ts, "updated_at": now_ts,
         }
         await db.payments.insert_one(main_payment)
+        await db.loan_payments_v2.update_one({"id": pay["id"], "company_id": cid},
+            {"$set": {"source_payment_id": main_payment["id"]}})
+        await create_audit_log(cid, "payment", main_payment["id"], "create", user["id"], user["name"], after_data=main_payment)
         await on_source_change(cid, "payments", None, main_payment)
 
     balance = outstanding_at(date.max, disbs, [*prior_pays, pay], loan["principal_amount"])
     await db.loans_v2.update_one({"id": loan_id, "company_id": cid}, {"$set": {"outstanding_amount": float(rounded(balance))}})
+    await create_audit_log(cid, "loan_payment", pay["id"], "create", user["id"], user["name"], after_data=pay)
     return {"message": "Payment recorded", "payment": serialize_doc(pay)}
 
 

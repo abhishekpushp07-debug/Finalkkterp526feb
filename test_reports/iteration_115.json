@@ -1,0 +1,73 @@
+{
+  "summary": "Completed Phase2 first-slice acceptance rerun with harness hardening, auth pacing/session reuse, backend regressions, and required frontend save probes at 1920x800 and 390x844.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "PaymentFormPage",
+        "issue": "Selecting a loan source does not auto-populate site in UI; site remains 'Select site' until manually chosen.",
+        "selector": "[data-testid='payment-site']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Loan-source autosite behavior",
+        "issue": "Source selection succeeded, but expected automatic site binding was not reflected in form state before submit.",
+        "affected_selectors": [
+          "[data-testid='payment-site']",
+          "[data-testid^='loan-link-']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/auth_session_helper.py",
+    "/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py",
+    "/app/backend/tests/test_iteration112_phase1_connected.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration110_summary_trust_guard.py",
+    "/app/backend/tests/test_iteration111_phase1_targeted_contracts.py",
+    "/app/backend/tests/clean_story_phase_a/helpers_api.py",
+    "/app/backend/tests/clean_story_phase_b/helpers_api.py",
+    "/app/test_reports/phase2_linked/phase2v114_manifest.iter115.json",
+    "/app/test_reports/pytest/iteration115_phase2_slice.xml",
+    "/app/test_reports/pytest/iteration115_phase2_verify_only.xml",
+    "/app/test_reports/pytest/iteration115_regression_verify.xml"
+  ],
+  "action_items": [
+    "Frontend: ensure loan/salary source selection auto-sets site field in Payment form without manual site pick.",
+    "Keep verify-only reruns on WRITE_SETUP=0 and use saved manifests to prevent duplicate fixtures.",
+    "Retest frontend autosite behavior after fix at both 1920x800 and 390x844."
+  ],
+  "critical_code_review_comments": [
+    "Shared auth helper now reuses in-memory actor sessions and honors Retry-After (bounded max wait), reducing 429 cascade in multi-suite pytest runs.",
+    "Iteration114 harness now enforces explicit WRITE_SETUP=1 for mutation tests and provides a READ-ONLY verifier for stored fixture IDs.",
+    "Iteration112 verify-only run had a write-heavy test that created duplicates; it is now skipped under WRITE_SETUP=0 to preserve curated datasets."
+  ],
+  "updated_files": [
+    "/app/backend/tests/auth_session_helper.py",
+    "/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py",
+    "/app/backend/tests/test_iteration112_phase1_connected.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration110_summary_trust_guard.py",
+    "/app/backend/tests/test_iteration111_phase1_targeted_contracts.py",
+    "/app/backend/tests/clean_story_phase_a/helpers_api.py",
+    "/app/backend/tests/clean_story_phase_b/helpers_api.py",
+    "/app/test_reports/iteration_115.json"
+  ],
+  "success_rate": {
+    "backend": "100% on required suites after harness fixes (phase2 slice 9/9 pass; verify-only regression 28/28 pass + 1 intentional skip; phase2 verify-only 2/2 pass + 7 intentional skips)",
+    "frontend": "~90% (desktop+mobile loan split saves verified; salary overpay inline error verified; autosite-on-source failed)"
+  },
+  "seed_data_creation": "WRITE_SETUP=1 created isolated Phase2 fixture set and captured IDs in /app/test_reports/phase2_linked/phase2v114_manifest.iter115.json. Verify-only reruns used WRITE_SETUP=0.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "For Phase2 UI, reuse XX0000 session and test payment-type -> source autosite specifically before submit. Loan split save is proven when site selected manually. Salary overpay inline error path works with party search 'PH2V114 Staff S3'.",
+  "rca of the issue": "Root cause for remaining UI gap: PaymentForm source selection click path updates source IDs and amount widgets but does not reliably push site_id into the form state (site trigger remains placeholder). Backend contracts and save behavior are correct when site is set manually.",
+  "test_credentials": "Used /app/memory/test_credentials.md accounts XX0000/1 and JO2026 actors; no token persistence in code/report. Fault-injection tests in iteration113 are MOCKED by design; application APIs are not mocked."
+}

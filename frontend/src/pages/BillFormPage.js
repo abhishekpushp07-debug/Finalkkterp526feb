@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { billAPI, partyTypeAPI } from '../services/api';
 import { useBillTypes } from '../hooks/useMasterTypes';
@@ -23,10 +23,12 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 const BillFormPage = () => {
   const { id } = useParams();
   const isEdit = !!id;
+  const [searchParams] = useSearchParams();
+  const adjustmentOf = !isEdit ? searchParams.get('adjustment_of') : null;
   const navigate = useNavigate();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
-  const [loadingData, setLoadingData] = useState(isEdit);
+  const [loadingData, setLoadingData] = useState(isEdit || !!adjustmentOf);
   const [formData, setFormData] = useState({
     bill_date: new Date().toISOString().split('T')[0], 
     bill_type: 'supplier_bill',
@@ -54,16 +56,17 @@ const BillFormPage = () => {
   }, []);
 
   useEffect(() => {
-    if (isEdit) loadBill();
+    if (isEdit || adjustmentOf) loadBill();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadBill = async () => {
     try {
-      const res = await billAPI.getBill(id);
+      const res = await billAPI.getBill(id || adjustmentOf);
       const b = res.data.bill;
       setFormData({
-        bill_date: b.bill_date ?? '',
+        bill_date: adjustmentOf ? new Date().toISOString().slice(0, 10) : b.bill_date ?? '',
+        adjustment_of_bill_id: adjustmentOf || null,
         bill_type: b.bill_type ?? 'supplier_bill',
         site_id: b.site_id ?? '',
         party_id: b.party_id ?? '',
@@ -72,10 +75,10 @@ const BillFormPage = () => {
         due_date: b.due_date ?? '',
         remarks: b.remarks ?? '',
         discount_type: b.discount_type ?? 'flat',
-        discount_value: b.discount_value ?? 0,
-        transport_charge: b.transport_charge ?? 0,
-        labour_charge: b.labour_charge ?? 0,
-        other_charge: b.other_charge ?? 0,
+        discount_value: adjustmentOf ? 0 : b.discount_value ?? 0,
+        transport_charge: adjustmentOf ? 0 : b.transport_charge ?? 0,
+        labour_charge: adjustmentOf ? 0 : b.labour_charge ?? 0,
+        other_charge: adjustmentOf ? 0 : b.other_charge ?? 0,
         gst_percent: b.gst_percent ?? 0,
         is_audit: b.is_audit ?? (b.gst_percent > 0 || b.gst_amount > 0),
         line_items: (b.line_items && b.line_items.length > 0) ? b.line_items.map(l => ({
@@ -83,12 +86,12 @@ const BillFormPage = () => {
           item_name: l.item_name ?? '',
           description: l.description ?? '',
           unit: l.unit ?? '',
-          quantity: l.quantity ?? 0,
+          quantity: adjustmentOf ? 0 : l.quantity ?? 0,
           rate: l.rate ?? 0,
-          amount: l.amount ?? 0,
+          amount: adjustmentOf ? 0 : l.amount ?? 0,
           tax_percent: l.tax_percent ?? 0,
-          tax_amount: l.tax_amount ?? 0,
-          total_amount: l.total_amount ?? l.amount ?? 0,
+          tax_amount: adjustmentOf ? 0 : l.tax_amount ?? 0,
+          total_amount: adjustmentOf ? 0 : l.total_amount ?? l.amount ?? 0,
           wp_stage_id: l.wp_stage_id ?? ''
         })) : [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
       });
@@ -242,6 +245,7 @@ const BillFormPage = () => {
     setLoading(true);
     try {
       const payload = { ...formData, subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
+      if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
       else {
@@ -283,6 +287,11 @@ const BillFormPage = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {(isEdit || adjustmentOf) && <div className="border-l-4 border-amber-400 bg-amber-50 p-4">
+          <label htmlFor="bill-correction-reason" className="mb-2 block text-sm font-medium">{adjustmentOf ? 'Additional receipt adjustment reason' : 'Correction reason'}</label>
+          <Input id="bill-correction-reason" data-testid="bill-correction-reason" required minLength={3} maxLength={500} value={formData.correction_reason || ''} onChange={e => setFormData({ ...formData, correction_reason: e.target.value })} />
+          <p className="mt-2 text-xs text-amber-900" data-testid="bill-rechecking-notice">Saved corrections require checking again.</p>
+        </div>}
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Bill Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -1,0 +1,52 @@
+{
+  "summary": "Executed preview-only Phase C date reconciliation with audited API updates for A04/A10, strict re-check by Iqbal after 30s, conversion API contract probes in XX0000, and reran Phase A/B + backup safety subsets.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Challan conversion dialog (list/detail) in JO2026 and XX0000",
+        "issue": "Could not fully validate shared dialog open/cancel/submit-busy path because no approved (non-converted) challan was available to render convert CTA; state had submitted or already converted rows.",
+        "affected_selectors": [
+          "[data-testid^='convert-challan-']",
+          "[data-testid='convert-challan-btn']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/test_reports/pytest/iteration108_phase_c.xml",
+    "/app/test_reports/pytest/iteration108_phase_a_verify.xml",
+    "/app/test_reports/pytest/iteration108_phase_b_verify.xml",
+    "/app/test_reports/pytest/iteration108_backup_subset.xml",
+    "/app/test_reports/phase_c_dates/before_state.json",
+    "/app/test_reports/phase_c_dates/after_state.json"
+  ],
+  "action_items": [
+    "Provide one approved, non-converted challan fixture in diagnostic company to complete UI conversion-dialog interaction coverage (list + detail) without creating JO2026 business writes.",
+    "Main agent can optionally self-run a quick JO2026 Challans page check to confirm post-correction rows still show ₹48,380 and ₹70,000 with no overflow regressions."
+  ],
+  "critical_code_review_comments": [
+    "conversion_models.ChallanConversionRequest correctly forbids unexpected fields and enforces ISO date shape; due-before-bill rejects with 422 before conversion writes.",
+    "ledger_periods.period_opening now computes bounded Mongo aggregates for opening balance and preserved expected Feb openings after Phase C corrections.",
+    "transactions.update_bill reset-check flow works as required: date edits moved bills to unchecked and required explicit checker re-verification."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/test_reports/iteration_108.json"
+  ],
+  "success_rate": {
+    "backend": "100% (15/15 tests passed across 4 targeted pytest suites)",
+    "frontend": "85% (login/navigation/mobile overlay+logout and overflow checks passed; conversion dialog coverage blocked by data state)"
+  },
+  "seed_data_creation": "Created 3 small tagged diagnostic challans in XX0000 via API (ITER108-INVALID/LEAP/LEGACY) for conversion contract probes; no JO2026/LO2600 business writes.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Phase C artifacts saved in /app/test_reports/phase_c_dates/. A04 bill 6a4b2b61... now 2026-01-04 and A10 bill 6c919d93... now 2026-01-08, both re-checked by Iqbal (checked_by a69bc9b0...). Phase A verify, Phase B verify, and iteration107 backup subset all pass. UI conversion modal remains untested end-to-end due missing approved non-converted challan button state.",
+  "rca of the issue": "Original defect was conversion endpoint defaulting bill_date to runtime UTC when date body was unavailable/unused in earlier flow, placing A04/A10 in October. Authorized PUT correction preserved monetary/source fields and shifted ledger-period placement only; checker workflow re-verification restored checked status."
+}

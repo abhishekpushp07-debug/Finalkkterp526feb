@@ -35,6 +35,7 @@ app.state.readiness = StartupReadiness()
 ERP_ONLY_PREFIXES = [
     "/api/seed/",            # Staging data seeder
     "/api/admin/backups",    # Backup/restore/wipe
+    "/api/admin/factory-reset",  # Retired global reset boundary
     "/api/cache/flush",      # Cache management
     "/api/admin/summary-rebuild",  # Materialization rebuild
     "/api/checking/",        # Operator verification flow (30s timer)
@@ -706,12 +707,12 @@ async def shutdown_db_client():
         pass
 
 
-# ── CI Nightly Regression Scheduler + Backup Scheduler ──
+# ── Existing CI Nightly Regression Scheduler ──
 # Consolidated into server_warm startup for cleaner lifecycle management
 
 @app.on_event("startup")
 async def start_background_schedulers():
-    """Start CI nightly regression + daily backup schedulers on the main event loop."""
+    """Start the existing CI regression scheduler, not a backup timer."""
     # CI Scheduler
     try:
         from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -734,10 +735,54 @@ async def start_background_schedulers():
     except Exception as e:
         perf_logger.warning("CI_SCHEDULER|FAIL|%s", e)
 
-    # Backup Scheduler
+    # Backups require the platform schedule + encrypted off-server recovery path.
+    # Do not restart the legacy on-pod plaintext-copy loop or claim protection.
+    perf_logger.warning("BACKUP_PROTECTION|blocked|secure_daily_setup_pending")
+
+
+# Bounded, recoverable Phase-1 commands. No topology change or fake native ACID.
+from business_commands.context import request_context
+from business_commands.service import install_command_routes
+from deps import raw_db
+from routers.business_commands import router as business_commands_router
+from routers.supplier_settlements import router as supplier_settlements_router
+
+app.include_router(business_commands_router)
+app.include_router(supplier_settlements_router)
+install_command_routes(app, raw_db)
+
+
+@app.on_event("startup")
+async def command_and_settlement_indexes():
+    await raw_db.business_commands.create_index([("company_id", 1), ("created_at", -1)])
+    await raw_db.payments.create_index([("company_id", 1), ("allocations.bill_id", 1)],
+                                      name="payment_invoice_allocations")
+    await raw_db.bills.create_index([("company_id", 1), ("source_challan_id", 1)], name="receipt_invoice_links")
+    await raw_db.stock_transactions.create_index([("company_id", 1), ("source_consumption_id", 1)], name="material_return_links")
+    await raw_db.stock_transactions.create_index([("company_id", 1), ("site_id", 1), ("items.item_id", 1), ("txn_date", 1)], name="material_history_scope")
+    await raw_db.site_transfers_v2.create_index([("company_id", 1), ("transfer_date", -1), ("_id", -1)], name="transfer_cursor_scope")
+
+
+@app.middleware("http")
+async def business_request_metadata(request, call_next):
+    context = {"path": request.url.path, "method": request.method,
+               "key": request.headers.get("Idempotency-Key")}
+    token = request_context.set(context)
     try:
-        from routers.backup import _start_daily_scheduler
-        await _start_daily_scheduler()
-        perf_logger.info("BACKUP_SCHEDULER|started|daily_at_0200_UTC")
-    except Exception as e:
-        perf_logger.warning("BACKUP_SCHEDULER|FAIL|%s", e)
+        response = await call_next(request)
+        if context.get("company_id") and context["method"] == "GET":
+            revision = await raw_db.business_read_versions.find_one(
+                {"_id": context["company_id"]}, {"_id": 0, "revision": 1})
+            busy = await raw_db.business_locks.find_one(
+                {"_id": context["company_id"]}, {"_id": 1})
+            if busy or (revision or {}).get("revision", 0) != context.get("read_revision", 0):
+                from starlette.responses import JSONResponse
+                return JSONResponse({"detail": "Company data changed during this read. Retry for a consistent result."},
+                                    status_code=423, headers={"Retry-After": "2"})
+        if context.get("command_id"):
+            response.headers["X-Business-Command-ID"] = context["command_id"]
+        if context.get("command_state"):
+            response.headers["X-Business-Command-State"] = context["command_state"]
+        return response
+    finally:
+        request_context.reset(token)

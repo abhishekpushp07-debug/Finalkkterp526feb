@@ -8,7 +8,7 @@ async def run_test(page, output_dir, page_url):
 
         # Reset to login cleanly
         await page.evaluate("""() => { localStorage.removeItem('token'); }""")
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/login', wait_until='domcontentloaded')
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
 
@@ -33,9 +33,9 @@ async def run_test(page, output_dir, page_url):
         }""")
         print(f'Employee refresh: {refresh}')
 
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/bills', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/bills', wait_until='domcontentloaded')
         await page.wait_for_url('**/bills**', timeout=20000)
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print('Bills/dashboard navigation stable for employee')
 
@@ -50,7 +50,7 @@ async def run_test(page, output_dir, page_url):
 
         # Back to login for fault-path mocks
         await page.evaluate("""() => { localStorage.removeItem('token'); }""")
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/login', wait_until='domcontentloaded')
 
         await page.fill('[data-testid="login-company-code"]', code_text)
         await page.fill('[data-testid="login-phone"]', '9000000999')
@@ -88,7 +88,7 @@ async def run_test(page, output_dir, page_url):
         print(f'Network rendered message: {msg_net}')
         await page.unroute('**/api/auth/login', login_abort)
 
-        await page.goto('https://erp-hardening-phase.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
         await page.fill('[data-testid="employee-signup-company-code"]', 'AB12')
         await page.fill('[data-testid="employee-signup-name"]', 'Short Code User')
         await page.fill('[data-testid="employee-signup-phone"]', '934567404333')
@@ -100,7 +100,7 @@ async def run_test(page, output_dir, page_url):
         # Overflow checks desktop and mobile
         await page.set_viewport_size({"width": 1920, "height": 800})
         for path in ['/login','/signup/company','/signup/employee']:
-          await page.goto(f'https://erp-hardening-phase.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.goto(f'https://sitepe-ultimate.preview.emergentagent.com{path}', wait_until='domcontentloaded')
           ov = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,
             html: document.documentElement.scrollWidth > window.innerWidth,
@@ -112,7 +112,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         for path in ['/login','/signup/company','/signup/employee']:
-          await page.goto(f'https://erp-hardening-phase.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.goto(f'https://sitepe-ultimate.preview.emergentagent.com{path}', wait_until='domcontentloaded')
           ov = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,
             html: document.documentElement.scrollWidth > window.innerWidth,

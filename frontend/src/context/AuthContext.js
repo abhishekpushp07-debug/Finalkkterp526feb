@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
-
-const BACKEND_URL = '';
+import { BACKEND_URL } from '../services/backendUrl';
 const API = `${BACKEND_URL}/api`;
 // Auth requests must not be cancelled/deduplicated with page/report navigation.
 const authClient = axios.create();

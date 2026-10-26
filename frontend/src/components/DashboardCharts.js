@@ -18,7 +18,7 @@ const DashboardCharts = React.memo(({ analytics, isWidgetVisible }) => {
 
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 16 }}>
         {/* Monthly Trend */}
         {isWidgetVisible('monthly_trend') && analytics.monthly_trend?.length > 0 && (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">

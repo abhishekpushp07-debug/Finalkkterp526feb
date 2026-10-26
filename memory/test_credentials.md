@@ -88,3 +88,17 @@ Append actual new limited-role staff company codes/phones when signup succeeds. 
 |---|---|---|---|---|
 | Iter105 Owner | IT5105 | 9348751676 | owner | Company signup UI success; continue to dashboard verified |
 | Iter105 Mobile Preview Emp | TE1475 | 9348749539 | non-admin employee | Join Team UI submit with spaced/lowercase code succeeded; login returns pending approval |
+
+## LIVE test accounts (2026-10-25, fictional production identities)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| TEST LIVE OWNER 106 | ZZ3639 | 9792953639 | owner | LIVE company signup + /auth/me + logout/relogin/refresh PASS |
+| TEST LIVE EMP 106 | ZZ3639 | 9892953639 | non-admin employee | LIVE Join Team pending PASS; pending login 403 PASS; approved via /api/users/approve with non-admin designation Accounts Manager; login + /auth/me + refresh PASS |
+
+These LIVE identities are an isolated labelled signup-verification company, NOT the
+24-person story dataset. No password is used. Iteration107 created no identities.
+Main live mobile menu/logout passed once normally; testing-agent runs reported
+intermittent menu clicks. Preview mobile hardening now passes5/5 standard-click
+open/close cycles+logout; it is not yet published. Do not describe live mobile
+reliability as fully verified or import JO2026/LO2600 into production.

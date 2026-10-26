@@ -17,7 +17,7 @@ DB state after all seeding:
 """
 import requests, json, sys
 
-API = "https://erp-hardening-phase.preview.emergentagent.com"
+API = "https://sitepe-ultimate.preview.emergentagent.com"
 TOKEN = requests.post(f"{API}/api/auth/login", json={"company_code":"5524","phone":"7004186276"}).json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
 P=0; F=0; BUGS=[]

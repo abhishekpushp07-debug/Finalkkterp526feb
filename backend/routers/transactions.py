@@ -14,6 +14,11 @@ from transaction_queries import transaction_page, site_scope, assert_site_access
 from stock_receipts import sync_stock_receipt, apply_receipt_change
 from payment_reversals import PaymentReversalRequest, reverse_payment
 from materialized_changes import on_source_change
+from conversion_models import ChallanConversionRequest
+from ledger_periods import period_opening, validate_period
+from supplier_settlement import PaymentAllocation, resolve_allocations, guard_allocated_bill_edit, external_bill_query
+from material_movements import validate_stages
+from corrections import correction_reason, protect_invoiced_receipt, protect_linked_invoice, protect_used_receipt
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
 
@@ -69,6 +74,7 @@ class BillRequest(NonNegativeAmounts):
     party_id: str
     party_type: str
     source_challan_id: Optional[str] = None
+    adjustment_of_bill_id: Optional[str] = None
     line_items: List[BillLineRequest] = []
     subtotal: float = 0.0
     discount_type: str = "flat"
@@ -98,10 +104,13 @@ class PaymentRequest(NonNegativeAmounts):
     amount: float = Field(gt=0, allow_inf_nan=False)
     reference_no: Optional[str] = None
     bill_references: List[str] = []
+    allocations: Optional[List[PaymentAllocation]] = None
     remarks: Optional[str] = None
     # Cross-module linking (same authority)
     source_loan_id: Optional[str] = None          # Link payment to a loan
     source_salary_slip_id: Optional[str] = None   # Link payment to a salary slip
+    loan_allocation_principal: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    loan_allocation_interest: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
 
 class ExpenseRequest(NonNegativeAmounts):
     expense_date: str
@@ -181,6 +190,7 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
 @router.post("/challans")
 async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
     validate_invoice(request)
+    await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     assert_site_access(user, request.site_id)
     # FIX D001, D050: Validate party_type against party_types collection
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
@@ -272,16 +282,20 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
 @router.put("/challans/{challan_id}")
 async def update_challan(challan_id: str, request: ChallanRequest, user: dict = Depends(require_permission("challan_edit"))):
     validate_invoice(request)
+    await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     before = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Challan not found")
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
-    if before["status"] == "converted": raise HTTPException(status_code=400, detail="Cannot edit converted challan")
+    reason = correction_reason(before, request)
+    protect_invoiced_receipt(before)
+    await protect_used_receipt(before, request)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     total_amount = sum(line.amount for line in request.line_items)
     update_data = {"challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     update_data["grand_total"] = request.grand_total
+    update_data["correction_reason"] = reason
     await apply_receipt_change(user["company_id"], before, {**before, **update_data})
     await db.challans.update_one({"id": challan_id}, {"$set": update_data})
     # Edit resets checking — operator must re-verify the corrected challan
@@ -301,7 +315,13 @@ async def approve_challan(challan_id: str, user: dict = Depends(require_permissi
     return {"message": "Challan approved for billing"}
 
 @router.post("/challans/{challan_id}/convert-to-bill")
-async def convert_challan_to_bill(challan_id: str, user: dict = Depends(require_permission("challan_convert"))):
+async def convert_challan_to_bill(challan_id: str, request: Optional[ChallanConversionRequest] = None,
+                                  user: dict = Depends(require_permission("challan_convert"))):
+    from receipt_invoicing import invoice_challan
+    return await invoice_challan(challan_id, request, user)
+
+
+async def _retired_full_challan_conversion(challan_id, request, user):
     challan = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not challan: raise HTTPException(status_code=404, detail="Challan not found")
     assert_site_access(user, challan["site_id"])
@@ -333,8 +353,17 @@ async def convert_challan_to_bill(challan_id: str, user: dict = Depends(require_
         bill_checked_status = "checked"
         bill_extra = {"checked_by": challan.get("checked_by"), "checked_at": challan.get("checked_at"), "checker_comment": "Auto-checked: converted from verified challan"}
     bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "bill_type": bill_type, "site_id": challan["site_id"], "project_id": challan["project_id"], "party_id": challan["party_id"], "party_type": challan.get("party_type", "supplier"), "source_challan_id": challan_id, "line_items": bill_lines, "subtotal": subtotal, "discount_type": challan.get("discount_type", "flat"), "discount_value": challan.get("discount_value", 0), "discount_amount": challan.get("discount_amount", 0), "transport_charge": challan.get("transport_charge", 0), "labour_charge": challan.get("labour_charge", 0), "other_charge": challan.get("other_charge", 0), "gst_percent": challan.get("gst_percent", 0), "gst_amount": challan.get("gst_amount", 0), "tax_amount": challan.get("gst_amount", 0), "total_amount": subtotal, "grand_total": challan.get("grand_total", subtotal), "is_audit": challan.get("is_audit", challan.get("gst_percent", 0) > 0 or challan.get("gst_amount", 0) > 0), "remarks": f"Converted from Challan {challan['challan_no']}", "attachments": challan.get("attachments", []), "checked_status": bill_checked_status, **bill_extra, "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
-    await db.bills.insert_one(bill)
-    await db.challans.update_one({"id": challan_id}, {"$set": {"status": "converted", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}})
+    # Omitted body retains the legacy today-date contract for existing clients.
+    # Explicit financial dates drive bill lists, ledgers and daily summaries;
+    # the physical receipt stays dated to the original challan (no new stock).
+    if request:
+        bill["bill_date"] = request.bill_date
+    if request and request.due_date:
+        bill["due_date"] = request.due_date
+    elif flag_enabled("FF_BILL_DUE_DATE_V1"):
+        bill["due_date"] = bill["bill_date"]
+    await db.bills.insert_one(dict(bill))
+    await db.challans.update_one({"id": challan_id, "company_id": user["company_id"]}, {"$set": {"status": "converted", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}})
     await create_audit_log(user["company_id"], "bill", bill["id"], "create", user["id"], user["name"], after_data=bill)
     await on_source_change(user["company_id"], "bills", None, bill)
     return {"message": "Challan converted to bill", "bill": serialize_doc(bill)}
@@ -346,11 +375,14 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
                     # Cursor pagination (Fix 5): pass last_date + last_id from previous page → skips skip() entirely
                     cursor_date: Optional[str] = None,   # last bill_date from previous page
                     cursor_id:   Optional[str] = None,   # last _id from previous page
-                    include_total: bool = True,
+                    include_total: bool = True, include_internal: bool = False,
                     user: dict = Depends(require_permission("bill_view"))):
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if party_id: query["party_id"] = party_id
     if bill_type: query["bill_type"] = bill_type
+    if not include_internal and bill_type != "site_transfer_bill":
+        query.update(external_bill_query())
+        if bill_type: query["bill_type"] = bill_type
     if checked_status: query["checked_status"] = checked_status
     if from_date: query["bill_date"] = {"$gte": from_date}
     if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
@@ -382,7 +414,32 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
 
 @router.post("/bills")
 async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
+    await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
+    if request.adjustment_of_bill_id:
+        request.line_items = [line for line in request.line_items if line.quantity != 0]
+        if not request.line_items:
+            raise HTTPException(400, "An additional receipt adjustment needs a positive quantity")
     validate_invoice(request, is_bill=True)
+    if request.source_challan_id:
+        raise HTTPException(409, "Use the receipt conversion action to invoice received quantities safely")
+    if request.bill_type == "site_transfer_bill":
+        raise HTTPException(409, "Internal transfers are not supplier purchase invoices")
+    adjustment_parent = None
+    if request.adjustment_of_bill_id:
+        adjustment_parent = await db.bills.find_one({"id": request.adjustment_of_bill_id, "company_id": user["company_id"], **external_bill_query()}, {"_id": 0})
+        if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
+            raise HTTPException(400, "Adjustment must preserve its source supplier and site")
+        if len((request.correction_reason or "").strip()) < 3:
+            raise HTTPException(400, "A linked adjustment needs a correction reason")
+        if request.bill_date < adjustment_parent["bill_date"]:
+            raise HTTPException(400, "Adjustment cannot precede its source invoice")
+        source_ids = {line.get("item_id") for line in adjustment_parent.get("line_items", [])}
+        if any(line.item_id not in source_ids for line in request.line_items):
+            raise HTTPException(400, "Adjustment material must belong to its source invoice")
+        latest = await db.stock_transactions.find_one({"company_id": user["company_id"], "site_id": request.site_id,
+            "items.item_id": {"$in": list(source_ids)}}, {"_id": 0, "txn_date": 1}, sort=[("txn_date", -1)])
+        if latest and request.bill_date < latest["txn_date"]:
+            raise HTTPException(409, "A linked receipt adjustment cannot rewrite dates before subsequent stock movements")
     assert_site_access(user, request.site_id)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
@@ -469,6 +526,10 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     # S-KPI2: retention_amount when flag ON
     if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1"):
         bill["retention_amount"] = max(0.0, request.retention_amount)
+    bill["document_type"] = "purchase_adjustment" if adjustment_parent else "external_purchase"
+    bill["physical_receipt_date"] = request.bill_date
+    bill["adjustment_of_bill_id"] = request.adjustment_of_bill_id
+    bill["correction_reason"] = request.correction_reason
     await db.bills.insert_one(bill)
     # FIX E037: Auto-update item-supplier last_rate
     if flag_enabled("FF_AUTO_UPDATE_LAST_RATE_V1") and request.party_id:
@@ -487,26 +548,22 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
                     line.item_id or "", line.item_name, line.unit,
                     line.quantity, line.rate, line.wp_stage_id
                 )
-        stock_txn = {
-            "id": str(uuid.uuid4()), "company_id": user["company_id"],
-            "txn_no": bill_no, "txn_type": "bill_receive",
-            "txn_date": request.bill_date, "site_id": request.site_id,
-            "project_id": site.get("project_id"), "party_id": request.party_id,
-            "source_bill_id": bill["id"],
-            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount, "wp_stage_id": li.wp_stage_id} for li in request.line_items if li.track_inventory and li.quantity > 0],
-            "total_amount": grand_total,
-            "remarks": f"Auto from Bill {bill_no}",
-            "checked_status": "unchecked", "created_by": user["id"],
-            "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
-        }
-        await db.stock_transactions.insert_one(stock_txn)
+        await sync_stock_receipt(user["company_id"], "bill", bill["id"], bill, user["id"])
     await create_audit_log(user["company_id"], "bill", bill["id"], "create", user["id"], user["name"], after_data=bill)
+    if adjustment_parent:
+        await db.bills.update_one({"id": adjustment_parent["id"], "company_id": user["company_id"]},
+            {"$addToSet": {"adjustment_ids": bill["id"]}, "$set": {"checked_status": "unchecked",
+                "correction_reason": request.correction_reason, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()},
+             "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}})
+        await create_audit_log(user["company_id"], "bill", adjustment_parent["id"], "linked_adjustment", user["id"], user["name"],
+            before_data=adjustment_parent, after_data={"adjustment_id": bill["id"], "reason": request.correction_reason, "effective_date": request.bill_date, "amount": bill["grand_total"]})
     await on_bill_create(user["company_id"], bill["site_id"], bill["bill_date"], bill.get("total_amount",0), bill.get("grand_total",0))
     return {"message": "Bill created", "bill": serialize_doc(bill)}
 
 @router.put("/bills/{bill_id}")
 async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(require_permission("bill_edit"))):
     validate_invoice(request, is_bill=True)
+    await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     before = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Bill not found")
     assert_site_access(user, before["site_id"])
@@ -522,6 +579,10 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
         raise HTTPException(400, "retention_amount cannot exceed grand_total")
     if request.source_challan_id and request.source_challan_id != before.get("source_challan_id"):
         raise HTTPException(400, "Cannot change a bill's source challan")
+    reason = correction_reason(before, request)
+    protect_linked_invoice(before, request)
+    await protect_used_receipt(before, request)
+    await guard_allocated_bill_edit(user, before, request)
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
@@ -531,6 +592,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     if flag_enabled("FF_BILL_RETENTION_AMOUNT_V1"):
         update_data["retention_amount"] = max(0.0, request.retention_amount)
     # Net correction only: do not undo already-consumed stock or reverse at average cost.
+    update_data["correction_reason"] = reason
     if not before.get("source_challan_id"):
         await apply_receipt_change(user["company_id"], before, {**before, **update_data})
     await db.bills.update_one({"id": bill_id}, {"$set": update_data})
@@ -585,6 +647,11 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
 @router.post("/payments")
 async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
     assert_site_access(user, request.site_id)
+    if request.source_loan_id or request.source_salary_slip_id:
+        from linked_payments import create_linked_payment
+        return await create_linked_payment(request, user)
+    if request.payment_type in ("loan_repayment", "staff_salary"):
+        raise HTTPException(409, "Select the linked loan or salary slip before saving this payment")
     # FIX E012: Validate payment amount > 0
     if request.amount <= 0:
         raise HTTPException(400, "Payment amount must be greater than 0")
@@ -616,78 +683,11 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment_no = await get_next_number(user["company_id"], "payment", "PAY")
     now_ts = datetime.now(timezone.utc).isoformat()
     payment = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "payment_no": payment_no, "payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "is_audit": not request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "source_module": None, "source_loan_id": request.source_loan_id, "source_salary_slip_id": request.source_salary_slip_id, "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts}
+    if (request.source_loan_id or request.source_salary_slip_id) and (request.allocations or request.bill_references):
+        raise HTTPException(409, "Linked loan/salary payments cannot also settle supplier invoices")
+    payment["allocations"] = await resolve_allocations(user, payment, request.allocations, request.bill_references)
+    payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
     await db.payments.insert_one(payment)
-
-    # ── CROSS-MODULE LINK: Payment → Loan ─────────────────────────────────────
-    if request.source_loan_id:
-        loan = await db.loans_v2.find_one(
-            {"id": request.source_loan_id, "company_id": user["company_id"], "status": "active"}, {"_id": 0})
-        if loan:
-            payment["source_module"] = "loan"
-            await db.payments.update_one({"id": payment["id"]}, {"$set": {"source_module": "loan"}})
-            # Create loan_payments_v2 entry so loan schedule gets updated
-            from routers.loans import ensure_schedule, recompute_interest
-            alloc_int = request.amount  # Default: entire amount to interest
-            alloc_prin = 0.0
-            loan_pay = {
-                "id": str(uuid.uuid4()), "company_id": user["company_id"],
-                "loan_id": request.source_loan_id,
-                "date": request.payment_date, "amount_total": request.amount,
-                "allocation_interest": alloc_int, "allocation_principal": alloc_prin,
-                "bank_account_id": request.bank_account_id,
-                "remarks": f"Via Payment Module - {payment_no}",
-                "source_payment_id": payment["id"],
-                "created_by": user["id"], "created_at": now_ts,
-            }
-            await db.loan_payments_v2.insert_one(loan_pay)
-            # Update loan schedule: apply interest payment
-            if alloc_int > 0:
-                remaining = alloc_int
-                due_list = await db.loan_schedule_v2.find(
-                    {"loan_id": request.source_loan_id, "status": {"$in": ["DUE", "PARTIAL"]}},
-                    {"_id": 0, "id": 1, "interest_due_final": 1, "interest_paid": 1}
-                ).sort("period_start_date", 1).to_list(500)
-                for e in due_list:
-                    if remaining <= 0: break
-                    unpaid = e["interest_due_final"] - e.get("interest_paid", 0)
-                    applied = min(remaining, unpaid)
-                    new_paid = round(e.get("interest_paid", 0) + applied, 2)
-                    new_status = "PAID" if new_paid >= e["interest_due_final"] else "PARTIAL"
-                    await db.loan_schedule_v2.update_one({"id": e["id"]},
-                        {"$set": {"interest_paid": new_paid, "status": new_status}})
-                    remaining = round(remaining - applied, 2)
-
-    # ── CROSS-MODULE LINK: Payment → Salary Slip ─────────────────────────────
-    if request.source_salary_slip_id:
-        slip = await db.salary_slips.find_one(
-            {"id": request.source_salary_slip_id, "company_id": user["company_id"]}, {"_id": 0})
-        if slip:
-            payment["source_module"] = "salary"
-            await db.payments.update_one({"id": payment["id"]}, {"$set": {"source_module": "salary"}})
-            # Create salary_payments entry
-            from deps import get_next_number as _gnn
-            spay_no = await _gnn(user["company_id"], "salary_payment", "SPAY")
-            sal_pay = {
-                "id": str(uuid.uuid4()), "company_id": user["company_id"],
-                "pay_no": spay_no, "slip_id": request.source_salary_slip_id,
-                "staff_id": slip["staff_id"], "staff_name": slip.get("staff_name", ""),
-                "month": slip["month"], "amount": request.amount,
-                "payment_date": request.payment_date,
-                "payment_mode": "cash" if request.is_cash else "bank",
-                "bank_account_id": request.bank_account_id,
-                "remarks": f"Via Payment Module - {payment_no}",
-                "source_payment_id": payment["id"],
-                "created_by": user["id"], "created_at": now_ts, "updated_at": now_ts,
-            }
-            await db.salary_payments.insert_one(sal_pay)
-            # Update slip balance
-            new_paid = round(slip.get("paid_amount", 0) + request.amount, 2)
-            new_balance = round(slip.get("net_salary", 0) - new_paid, 2)
-            new_slip_status = "paid" if new_balance <= 0.01 else "partial"
-            await db.salary_slips.update_one({"id": request.source_salary_slip_id}, {"$set": {
-                "paid_amount": new_paid, "balance": max(0, new_balance),
-                "payment_status": new_slip_status, "updated_at": now_ts
-            }})
 
     await create_audit_log(user["company_id"], "payment", payment["id"], "create", user["id"], user["name"], after_data=payment)
     await on_payment_create(user["company_id"], payment["site_id"], payment["payment_date"], payment.get("amount",0))
@@ -699,11 +699,29 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     if not before: raise HTTPException(status_code=404, detail="Payment not found")
     if before.get("source_module") == "payment_reversal" or before.get("reversal_id"):
         raise HTTPException(400, "Reversed payments and contra entries are immutable")
+    reason = correction_reason(before, request)
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     update_data = {"payment_date": request.payment_date, "payment_type": request.payment_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "reference_no": request.reference_no, "bill_references": request.bill_references, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    guard_site_active(site)
+    if before.get("source_module"):
+        raise HTTPException(409, "Correct linked payments through their source workflow")
+    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1})
+    if not party or party.get("party_type") != request.party_type:
+        raise HTTPException(400, "Payment supplier/type is invalid")
+    if request.amount <= 0:
+        raise HTTPException(400, "Payment amount must be positive")
+    if not request.is_cash:
+        if not request.bank_account_id or not await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 1}):
+            raise HTTPException(400, "A valid company bank account is required")
+    wanted = request.allocations
+    if wanted is None and set(request.bill_references) == set(before.get("bill_references", [])):
+        wanted = before.get("allocations")
+    update_data["allocations"] = await resolve_allocations(user, update_data, wanted, request.bill_references, payment_id)
+    update_data["bill_references"] = [a["bill_id"] for a in update_data["allocations"]]
+    update_data["correction_reason"] = reason
     await db.payments.update_one({"id": payment_id}, {"$set": update_data})
     # Edit resets checking — operator must re-verify the corrected payment
     await db.payments.update_one({"id": payment_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
@@ -1070,15 +1088,16 @@ async def get_verification_audit(module: Optional[str] = None, entity_id: Option
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
-async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(get_current_user)):
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view"))):
     """Party ledger with optional site filter. site_ids = comma-separated site IDs.
     include_links=true (requires FF_LEDGER_INCLUDE_LINKS ON): adds entity_id + entity_type to each entry.
     """
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
 
-    # Parse site filter
-    site_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else []
+    validate_period(from_date, to_date)
+    scope = site_scope(user, site_ids or None)
+    site_filter = scope.get("site_id", {}).get("$in", [])
 
     # Build site name map (batch lookup)
     all_sites = await db.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
@@ -1136,6 +1155,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
         loan_query = {"company_id": user["company_id"], "lender_party_id": party_id}
         if from_date: loan_query["loan_date"] = {"$gte": from_date}
         if to_date: loan_query.setdefault("loan_date", {})["$lte"] = to_date
+        loan_query.update(scope)
         loans = await db.loans_v2.find(loan_query, {"_id": 0}).to_list(1000)
         for loan in loans:
             entry = {"date": loan.get("loan_date", loan.get("created_at", "")), "type": "loan_received", "ref_no": loan.get("loan_no", ""), "description": f"Loan Received @ {loan.get('interest_rate',0)}%", "remarks": loan.get("remarks", ""), "debit": 0, "credit": loan.get("principal_amount", 0), "site_id": None, "site_name": "N/A"}
@@ -1157,9 +1177,8 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
             if not any(e.get("ref_no") == entry["ref_no"] and e["type"] == "payment" for e in entries):
                 entries.append(entry)
 
-    entries.sort(key=lambda x: x["date"])
-    opening = party.get("opening_balance", 0)
-    if party.get("opening_balance_type") == "dr": opening = -opening
+    entries.sort(key=lambda x: (x["date"], x["type"], x["ref_no"]))
+    opening = await period_opening(db, party, user["company_id"], scope, from_date)
     running = opening
     for e in entries:
         running = running + e["debit"] - e["credit"]
@@ -1176,7 +1195,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
 
 
 @router.get("/ledgers/{party_id}/export/{fmt}")
-async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(require_permission("ledger_view"))):
     """Export ledger as Excel or PDF with same filters as screen."""
     from fastapi.responses import StreamingResponse
     import io
@@ -1195,7 +1214,7 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
     if fmt == "excel":
         import xlsxwriter
         output = io.BytesIO()
-        wb = xlsxwriter.Workbook(output, {"in_memory": True})
+        wb = xlsxwriter.Workbook(output, {"in_memory": True, "strings_to_formulas": False, "strings_to_urls": False})
         ws = wb.add_worksheet("Ledger")
         title_f = wb.add_format({"bold": True, "font_size": 14, "font_color": "#1a365d"})
         sub_f = wb.add_format({"font_size": 10, "font_color": "#64748b"})
@@ -1226,7 +1245,7 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
         for ci in range(1, 5): ws.write(r, ci, "", cell_f)
         ws.write(r, 5, summary["opening_balance"] if summary["opening_balance"] >= 0 else 0, money_f)
         ws.write(r, 6, abs(summary["opening_balance"]) if summary["opening_balance"] < 0 else 0, money_f)
-        ws.write(r, 7, abs(summary["opening_balance"]), money_f)
+        ws.write(r, 7, summary["opening_balance"], money_f)
         r += 1
 
         for e in entries:
@@ -1237,7 +1256,7 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
             ws.write(r, 4, e.get("description", ""), cell_f)
             ws.write(r, 5, e["debit"], money_f)
             ws.write(r, 6, e["credit"], money_f)
-            ws.write(r, 7, abs(e["balance"]), money_f)
+            ws.write(r, 7, e["balance"], money_f)
             r += 1
 
         # Totals
@@ -1245,7 +1264,7 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
         for ci in range(1, 5): ws.write(r, ci, "", bold_f)
         ws.write(r, 5, summary["total_debit"], boldm_f)
         ws.write(r, 6, summary["total_credit"], boldm_f)
-        ws.write(r, 7, abs(summary["closing_balance"]), boldm_f)
+        ws.write(r, 7, summary["closing_balance"], boldm_f)
 
         wb.close(); output.seek(0)
         fname = f"Ledger_{safe_name}{date_label}.xlsx"
@@ -1272,10 +1291,10 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
         fmt_v = lambda v: f"₹{v:,.2f}" if isinstance(v, (int, float)) else str(v)
         header = ["Date", "Type", "Ref No", "Site", "Description", "Debit", "Credit", "Balance"]
         data = [header]
-        data.append(["Opening", "", "", "", "", fmt_v(summary["opening_balance"]) if summary["opening_balance"] >= 0 else "-", fmt_v(abs(summary["opening_balance"])) if summary["opening_balance"] < 0 else "-", fmt_v(abs(summary["opening_balance"]))])
+        data.append(["Opening", "", "", "", "", fmt_v(summary["opening_balance"]) if summary["opening_balance"] >= 0 else "-", fmt_v(abs(summary["opening_balance"])) if summary["opening_balance"] < 0 else "-", fmt_v(summary["opening_balance"])])
         for e in entries[:200]:
-            data.append([e["date"][:10], e["type"].title(), e["ref_no"], e.get("site_name","")[:15], e.get("description","")[:30], fmt_v(e["debit"]) if e["debit"] else "-", fmt_v(e["credit"]) if e["credit"] else "-", fmt_v(abs(e["balance"]))])
-        data.append(["Closing", "", "", "", "", fmt_v(summary["total_debit"]), fmt_v(summary["total_credit"]), fmt_v(abs(summary["closing_balance"]))])
+            data.append([e["date"][:10], e["type"].title(), e["ref_no"], e.get("site_name","")[:15], e.get("description","")[:30], fmt_v(e["debit"]) if e["debit"] else "-", fmt_v(e["credit"]) if e["credit"] else "-", fmt_v(e["balance"])])
+        data.append(["Closing", "", "", "", "", fmt_v(summary["total_debit"]), fmt_v(summary["total_credit"]), fmt_v(summary["closing_balance"])])
 
         cw = [55, 40, 60, 70, 120, 70, 70, 70]
         t = Table(data, colWidths=cw)

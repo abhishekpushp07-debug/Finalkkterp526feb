@@ -1,5 +1,6 @@
 import React, { useState, lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { CommandStatusBanner } from './CommandStatusBanner';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { createCancelGroup, cancelGroup } from '../services/requestManager';
@@ -308,42 +309,47 @@ const Layout = () => {
   return (
     <div className="app-shell flex flex-col overflow-hidden" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
       {/* Mobile Header */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200/60 px-4 py-3">
-        <div className="flex items-center justify-between">
-          <button 
+      <header data-testid="mobile-app-header" className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-slate-200/60 px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded={sidebarOpen}
+            aria-controls="app-sidebar"
             onClick={() => setSidebarOpen(true)}
-            className="p-2 hover:bg-slate-100 rounded-lg"
+            className="p-2 shrink-0 hover:bg-slate-100 rounded-lg"
+            style={{ pointerEvents: 'auto', touchAction: 'manipulation' }}
             data-testid="mobile-menu-btn"
           >
             <Menu className="w-6 h-6 text-slate-600" />
           </button>
-          <h1 className="font-bold text-lg text-slate-800">
+          <h1 data-testid="mobile-company-name" className="min-w-0 truncate font-bold text-lg text-slate-800">
             {company?.name || 'ERP'}
           </h1>
-          <div className="w-10" />
+          <div className="w-10 shrink-0" />
         </div>
       </header>
 
       {/* Sidebar */}
-      <aside 
-        className={`fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-300 lg:translate-x-0 ${
+      <aside id="app-sidebar" data-testid="app-sidebar"
+        className={`fixed inset-y-0 left-0 z-40 w-72 transform transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)', borderRight: '1px solid rgba(13,148,136,0.12)', boxShadow: '4px 0 24px rgba(13,148,136,0.07)' }}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="p-6 border-b border-slate-200/60">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-xl font-bold text-slate-800 tracking-tight">
+          <div className="p-6 shrink-0 border-b border-slate-200/60">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h1 data-testid="sidebar-company-name" className="break-words text-xl font-bold text-slate-800">
                   {company?.name || 'Site Pe'}
                 </h1>
-                <p className="text-sm text-slate-500 mt-0.5">Code: {company?.code}</p>
+                <p data-testid="sidebar-company-code" className="text-sm text-slate-500 mt-0.5">Code: {company?.code}</p>
               </div>
-              <button 
+              <button type="button" aria-label="Close navigation" data-testid="mobile-menu-close-button"
                 onClick={() => setSidebarOpen(false)}
-                className="lg:hidden p-2 hover:bg-slate-100 rounded-lg"
+                className="lg:hidden shrink-0 p-2 hover:bg-slate-100 rounded-lg"
               >
                 <X className="w-5 h-5 text-slate-500" />
               </button>
@@ -399,7 +405,7 @@ const Layout = () => {
           </div>
 
           {/* Navigation */}
-          <ScrollArea className="flex-1 p-4">
+          <ScrollArea className="flex-1 min-h-0 p-4">
             <nav className="space-y-1">
               {filteredMenuItems.map((item) => (
                 <NavItem 
@@ -485,7 +491,7 @@ const Layout = () => {
           </ScrollArea>
 
           {/* User Info */}
-          <div className="p-4 border-t border-slate-200/60">
+          <div className="p-4 shrink-0 border-t border-slate-200/60">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-pink-500 flex items-center justify-center text-white font-bold">
                 {user?.name?.charAt(0) || 'U'}
@@ -510,16 +516,17 @@ const Layout = () => {
 
       {/* Overlay */}
       {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
+        <button type="button" aria-label="Close navigation" data-testid="mobile-menu-overlay"
+          className="fixed inset-0 bg-black/20 z-[35] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Main Content */}
-      <main className="lg:ml-72 flex-1 pt-16 lg:pt-0 overflow-y-auto scroll-owner"
-        data-scroll-owner="true">
+      <main className="lg:ml-72 flex-1 min-w-0 pt-16 lg:pt-0 overflow-y-auto scroll-owner"
+        data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6">
+          <CommandStatusBanner />
           <Outlet />
         </div>
       </main>

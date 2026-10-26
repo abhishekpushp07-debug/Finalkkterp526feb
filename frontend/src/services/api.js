@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { managedRequest, createCancelGroup, cancelGroup, debounce, getQueueStats } from './requestManager';
-
-const BACKEND_URL = '';
+import { BACKEND_URL } from './backendUrl';
 const API = `${BACKEND_URL}/api`;
 
 // ── Managed axios instance (TASK A: max 4 concurrent, queue, priority) ──
@@ -180,7 +179,7 @@ export const challanAPI = {
   createChallan: (data) => api.post(`${API}/challans`, data),
   updateChallan: (id, data) => api.put(`${API}/challans/${id}`, data),
   approveChallan: (id) => api.post(`${API}/challans/${id}/approve`),
-  convertToBill: (id) => api.post(`${API}/challans/${id}/convert-to-bill`),
+  convertToBill: (id, dates) => api.post(`${API}/challans/${id}/convert-to-bill`, dates),
 };
 
 // Bill API

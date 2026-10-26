@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
@@ -209,6 +209,7 @@ const ItemMultiPicker = ({ selectedIds, onChange, siteIds = [] }) => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 const TXN_TYPES = [
+  { value: 'return_in',        label: 'Material Return' },
   { value: 'bill_receive',     label: 'Bill Receive'    },
   { value: 'grn_receive',      label: 'GRN Receive'     },
   { value: 'consumption',      label: 'Consumption'     },
@@ -235,9 +236,12 @@ const StockLedgerPage = () => {
   const [loading,      setLoading]      = useState(false);
   const [hasLoaded,    setHasLoaded]    = useState(false);
   const [showAdv,      setShowAdv]      = useState(false);
+  const [nextCursor, setNextCursor] = useState(null);
+  const [loadError, setLoadError] = useState('');
 
-  const loadLedger = useCallback(async () => {
+  const loadLedger = useCallback(async (cursor) => {
     setLoading(true);
+    setLoadError('');
     try {
       const params = {};
       if (selectedItemIds.length) params.item_ids = selectedItemIds.join(',');
@@ -246,13 +250,19 @@ const StockLedgerPage = () => {
       if (dateTo)                 params.to_date   = dateTo;
       if (txnType)                params.txn_type  = txnType;
 
-      const res = await api.get('/api/inventory/stock-ledger-multi', { params });
-      setLedgerData(res.data.ledger        || []);
-      setItemsSummary(res.data.items_summary || []);
+      const single = selectedItemIds.length === 1;
+      const page = single && cursor?.cursor_date ? cursor : null;
+      const res = await api.get(single ? `/api/inventory/stock-ledger/${selectedItemIds[0]}` : '/api/inventory/stock-ledger-multi', { params: { ...params, ...(page || {}) } });
+      const rows = (res.data.ledger || []).map(row => single ? { ...row, item_id: res.data.item.id, item_name: res.data.item.name, unit: res.data.item.unit } : row);
+      setLedgerData(previous => page ? [...previous, ...rows] : rows);
+      setItemsSummary(single ? [{ ...res.data.item, item_id: res.data.item.id, item_name: res.data.item.name, opening_quantity: res.data.opening_qty, closing_quantity: res.data.closing_qty }] : res.data.items_summary || []);
+      setNextCursor(res.data.has_more ? res.data.next_cursor : null);
       setHasLoaded(true);
-    } catch {
-      toast.error('Failed to load stock ledger');
+    } catch (err) {
+      const message = typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Failed to load stock ledger';
+      toast.error(message); setLoadError(message);
       setLedgerData([]);
+      setItemsSummary([]); setNextCursor(null); setHasLoaded(false);
     } finally {
       setLoading(false);
     }
@@ -282,7 +292,8 @@ const StockLedgerPage = () => {
   const activeFilters = (siteIds.length?1:0)+(dateFrom?1:0)+(dateTo?1:0)+(txnType?1:0);
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="stock-ledger-page">
+    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="stock-ledger-page">
+      {loadError && <p role="alert" data-testid="stock-ledger-error" className="p-4 text-sm text-red-700">{loadError}</p>}
 
       {/* header */}
       <div className="flex items-center gap-3">
@@ -410,7 +421,16 @@ const StockLedgerPage = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-slate-200 md:hidden" data-testid="stock-ledger-mobile">
+            {ledgerData.map((entry, index) => <article key={index} className="min-w-0 space-y-2 p-4" data-testid={`stock-mobile-row-${index}`}>
+              <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500"><span>{entry.date}</span><span>{typeLabel(entry.txn_type)}</span></div>
+              <p className="break-words text-sm font-semibold">{entry.item_name}</p>
+              <p className="break-words text-xs text-slate-500">{entry.site_name}</p>
+              <dl className="grid grid-cols-3 gap-3 text-xs"><div><dt>In</dt><dd data-testid={`stock-mobile-in-${index}`}>{entry.qty_in}</dd></div><div><dt>Out</dt><dd data-testid={`stock-mobile-out-${index}`}>{entry.qty_out}</dd></div><div><dt>Balance</dt><dd className="font-bold" data-testid={`stock-mobile-balance-${index}`}>{entry.running_balance}</dd></div></dl>
+              {(entry.transfer_id || entry.source_consumption_id || entry.txn_type === 'consumption' || entry.source_bill_id || entry.source_challan_id) && <Link data-testid={`stock-mobile-source-${index}`} className="inline-block text-xs font-medium text-teal-700 underline" to={entry.transfer_id ? `/site-transfers/${entry.transfer_id}` : entry.source_consumption_id || entry.txn_type === 'consumption' ? `/inventory/consumptions/${entry.source_consumption_id || entry.id}/return` : entry.source_bill_id ? `/bills/${entry.source_bill_id}` : `/challans/${entry.source_challan_id}`}>{entry.txn_no || 'Source document'}</Link>}
+            </article>)}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm" data-testid="ledger-table">
               <thead className="bg-slate-800 text-white text-xs">
                 <tr>
@@ -442,7 +462,7 @@ const StockLedgerPage = () => {
                         <span className="text-xs font-medium">{typeLabel(e.txn_type)}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2 text-xs text-teal-700 font-mono">{e.txn_no || '—'}</td>
+                    <td className="px-3 py-2 text-xs text-teal-700 font-mono">{(e.transfer_id || e.source_consumption_id || e.txn_type === 'consumption' || e.source_bill_id || e.source_challan_id) ? <Link data-testid={`stock-source-${idx}`} className="underline" to={e.transfer_id ? `/site-transfers/${e.transfer_id}` : e.source_consumption_id || e.txn_type === 'consumption' ? `/inventory/consumptions/${e.source_consumption_id || e.id}/return` : e.source_bill_id ? `/bills/${e.source_bill_id}` : `/challans/${e.source_challan_id}`}>{e.txn_no || 'Source'}</Link> : e.txn_no || '—'}</td>
                     <td className="px-3 py-2 text-xs">{e.site_name || '—'}</td>
                     <td className="px-3 py-2 text-right">
                       {e.qty_in > 0
@@ -463,7 +483,7 @@ const StockLedgerPage = () => {
               </tbody>
               <tfoot className="bg-slate-50 border-t-2 border-slate-300">
                 <tr>
-                  <td colSpan={showItemCol ? 5 : 4} className="px-3 py-2 text-xs font-bold text-slate-700">TOTALS</td>
+                  <td colSpan={showItemCol ? 5 : 4} className="px-3 py-2 text-xs font-bold text-slate-700">DISPLAYED MOVEMENTS (NOT CLOSING VALUE)</td>
                   <td className="px-3 py-2 text-right font-bold text-emerald-600">+{totalIn.toLocaleString('en-IN')}</td>
                   <td className="px-3 py-2 text-right font-bold text-red-600">−{totalOut.toLocaleString('en-IN')}</td>
                   <td className="px-3 py-2 text-right text-xs font-bold">{formatCurrency(totalVal)}</td>
@@ -472,6 +492,7 @@ const StockLedgerPage = () => {
               </tfoot>
             </table>
           </div>
+          {nextCursor && <div className="flex flex-wrap items-center gap-4 p-4"><Button data-testid="stock-ledger-load-more" disabled={loading} onClick={() => loadLedger(nextCursor)}>Load more movements</Button><p className="text-xs text-slate-500" data-testid="stock-ledger-page-notice">Showing loaded rows. Export includes loaded rows only.</p></div>}
         </div>
       ) : null}
     </div>

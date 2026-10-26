@@ -11,7 +11,7 @@ SALARY MODULE V2 — Full payroll: Staff Master + Templates + Payroll Run + Paym
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Literal
 from datetime import datetime, timezone
 from collections import defaultdict
 import uuid
@@ -19,6 +19,8 @@ import uuid
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
 from financial_access import salary_access
 from materialized_changes import on_source_change
+from payment_sources import salary_source, payment_bank, allocate_salary_cost
+from ledger_periods import validate_period
 
 router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"], dependencies=[Depends(salary_access)])
 
@@ -80,9 +82,9 @@ class SlipUpdate(BaseModel):
 
 class SalaryPaymentRequest(BaseModel):
     slip_id: str
-    amount: float
+    amount: float = Field(gt=0, allow_inf_nan=False)
     payment_date: str
-    payment_mode: str = "bank"  # bank | cash | upi | wallet
+    payment_mode: Literal["bank", "cash", "upi"] = "bank"
     bank_account_id: Optional[str] = None
     remarks: Optional[str] = None
 
@@ -451,23 +453,15 @@ async def unlock_slip(slip_id: str, user: dict = Depends(get_current_user)):
 @router.post("/payments")
 async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    slip = await db.salary_slips.find_one({"id": req.slip_id, "company_id": cid}, {"_id": 0})
-    if not slip:
-        raise HTTPException(404, "Salary slip not found")
-    if req.amount <= 0:
-        raise HTTPException(400, "Amount must be > 0")
-    if req.amount > slip.get("balance", 0) + 0.01:
+    slip, staff, payment_site = await salary_source(user, req.slip_id)
+    validate_period(None, req.payment_date)
+    req.bank_account_id = await payment_bank(user, req.payment_mode == "cash", req.bank_account_id)
+    if round(req.amount, 2) != req.amount:
+        raise HTTPException(400, "Salary payment must use at most two decimal places")
+    if req.amount > slip["balance"]:
         raise HTTPException(400, f"Amount {req.amount} exceeds balance {slip.get('balance', 0)}")
-
-    # Duplicate payment prevention: check if same slip+amount was paid in last 2 minutes
-    from datetime import timedelta
-    two_min_ago = (datetime.now(timezone.utc) - timedelta(minutes=2)).isoformat()
-    recent_dup = await db.salary_payments.find_one({
-        "company_id": cid, "slip_id": req.slip_id, "amount": req.amount,
-        "created_at": {"$gte": two_min_ago},
-    }, {"_id": 0, "id": 1, "pay_no": 1})
-    if recent_dup:
-        raise HTTPException(409, f"Duplicate payment detected. Payment {recent_dup.get('pay_no')} for same amount was created <2 min ago.")
+    # Intent-key replay protection is shared by both payment entry points.
+    # Two genuinely distinct equal instalments must remain valid payments.
 
     pay_no = await get_next_number(cid, "salary_payment", "SPAY")
     now_ts = _now()
@@ -488,7 +482,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     # Update slip paid_amount + balance + status
     new_paid = round(slip.get("paid_amount", 0) + req.amount, 2)
     new_balance = round(slip.get("net_salary", 0) - new_paid, 2)
-    new_status = "paid" if new_balance <= 0.01 else "partial"
+    new_status = "paid" if new_balance == 0 else "partial"
     await db.salary_slips.update_one({"id": req.slip_id}, {"$set": {
         "paid_amount": new_paid, "balance": max(0, new_balance),
         "payment_status": new_status, "updated_at": now_ts
@@ -496,18 +490,9 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
 
     # ── DUAL WRITE: Also create record in main payments collection ────────────
     # This ensures salary payments show in Payment ledger, profit engine, reports
-    staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid}, {"_id": 0})
-    masters_party_id = staff.get("masters_party_id") if staff else None
-
-    # Determine primary site from slip's site_costs
-    primary_site_id = None
+    masters_party_id = staff["masters_party_id"]
+    primary_site_id = payment_site["id"]
     site_costs = slip.get("site_costs", [])
-    if site_costs:
-        primary_sc = max(site_costs, key=lambda x: x.get("allocation_pct", 0))
-        primary_site_id = primary_sc.get("site_id")
-    if not primary_site_id:
-        office = await db.sites.find_one({"company_id": cid, "is_office": True}, {"_id": 0})
-        primary_site_id = office["id"] if office else None
 
     if primary_site_id and masters_party_id:
         site_doc = await db.sites.find_one({"id": primary_site_id}, {"_id": 0})
@@ -534,11 +519,14 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
             "created_at": now_ts, "updated_at": now_ts,
         }
         await db.payments.insert_one(main_payment)
+        await db.salary_payments.update_one({"id": payment["id"], "company_id": cid},
+            {"$set": {"source_payment_id": main_payment["id"]}})
+        payment["source_payment_id"] = main_payment["id"]
+        await create_audit_log(cid, "payment", main_payment["id"], "create", user["id"], user["name"], after_data=main_payment)
         await on_source_change(cid, "payments", None, main_payment)
 
     # Create expense entries for site costs
-    for sc in site_costs:
-        site_cost_share = round(req.amount * sc.get("allocation_pct", 0) / 100, 2)
+    for sc, site_cost_share in allocate_salary_cost(req.amount, site_costs):
         if site_cost_share > 0:
             expense_no = await get_next_number(cid, "expense", "EXP")
             expense_doc = {
@@ -589,7 +577,7 @@ async def get_pending_slips_by_party(party_id: str, user: dict = Depends(get_cur
         return {"slips": []}
     slips = await db.salary_slips.find(
         {"company_id": cid, "staff_id": staff["id"], "payment_status": {"$in": ["unpaid", "partial"]}},
-        {"_id": 0, "id": 1, "month": 1, "net_salary": 1, "paid_amount": 1, "balance": 1, "staff_name": 1}
+        {"_id": 0, "id": 1, "month": 1, "net_salary": 1, "paid_amount": 1, "balance": 1, "staff_name": 1, "site_costs": 1}
     ).sort("month", -1).to_list(50)
     return {"slips": slips, "staff_id": staff["id"], "staff_name": staff.get("name", "")}
 

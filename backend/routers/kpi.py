@@ -13,6 +13,9 @@ from datetime import datetime, timezone, timedelta
 from deps import db, get_current_user, require_not_ceo
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled
+from transaction_queries import site_scope
+from supplier_settlement import external_bill_query
+from ledger_periods import validate_period
 
 router = APIRouter(prefix="/api", tags=["KPI"])
 logger = logging.getLogger("erp.kpi")
@@ -49,9 +52,11 @@ async def get_kpi_pack(
     cid = user["company_id"]
     fd = from_date or _date_1y_ago()
     td = to_date or _date_today()
-    sites = _parse_multi(site_ids)
+    validate_period(fd, td)
+    scope = site_scope(user, site_ids)
+    sites = scope.get("site_id", {}).get("$in", [])
 
-    ck = cache_key("kpi:pack", cid, sites=sites, fd=fd, td=td)
+    ck = cache_key("kpi:pack:connected-v2", cid, sites=sites, fd=fd, td=td, actor=user["id"])
     cached = await report_cache.get(ck)
     if cached:
         cached["_cached"] = True
@@ -62,6 +67,8 @@ async def get_kpi_pack(
         q = {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}
         if sites:
             q["site_id"] = {"$in": sites}
+        if date_field == "bill_date":
+            q.update(external_bill_query())
         return q
 
     # ── Run ALL queries in parallel ──────────────────────────────────────
@@ -104,13 +111,13 @@ async def get_kpi_pack(
     async def _recent_activity():
         """Top 10 recent items — 3 queries."""
         ch, bl, py = await asyncio.gather(
-            db.challans.find({"company_id": cid}, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5),
-            db.bills.find({"company_id": cid}, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5),
-            db.payments.find({"company_id": cid}, {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5),
+            db.challans.find(_q("challan_date"), {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5),
+            db.bills.find(_q("bill_date"), {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
+            db.payments.find(_q("payment_date"), {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5),
         )
         acts = []
         for c in ch: acts.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c.get("status",""), "amount": c.get("total_amount", 0), "created_at": c["created_at"]})
-        for b in bl: acts.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": b["total_amount"], "created_at": b["created_at"]})
+        for b in bl: acts.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": b.get("grand_total", b.get("total_amount", 0)), "created_at": b["created_at"]})
         for p in py: acts.append({"type": "payment", "id": p["id"], "title": f"Payment {p['payment_no']}", "amount": p["amount"], "created_at": p["created_at"]})
         acts.sort(key=lambda x: x["created_at"], reverse=True)
         return acts[:10]
@@ -126,7 +133,7 @@ async def get_kpi_pack(
         if not site_ids_list:
             return []
 
-        bl_match = {"company_id": cid, "bill_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
+        bl_match = {**_q("bill_date"), "site_id": {"$in": site_ids_list}}
         ex_match = {"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
         py_match = {"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}, "site_id": {"$in": site_ids_list}}
 
@@ -149,7 +156,7 @@ async def get_kpi_pack(
 
     async def _monthly_trend():
         """Monthly trend — 4 $group queries (not 12×4=48)."""
-        bl_match = {"company_id": cid, "bill_date": {"$gte": fd, "$lte": td}}
+        bl_match = _q("bill_date")
         py_match = {"company_id": cid, "payment_date": {"$gte": fd, "$lte": td}}
         rc_match = {"company_id": cid, "receipt_date": {"$gte": fd, "$lte": td}}
         ex_match = {"company_id": cid, "expense_date": {"$gte": fd, "$lte": td}}

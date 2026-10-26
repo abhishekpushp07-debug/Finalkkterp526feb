@@ -9,8 +9,10 @@ from datetime import date as Date
 from deps import db, get_current_user, require_not_ceo
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled
-from materialization import get_summary_range, rebuild_range
+from materialization import get_summary_range, rebuild_range, summary_range_is_verified
 from transaction_queries import site_scope
+from supplier_settlement import external_bill_query
+from ledger_periods import validate_period
 
 router = APIRouter(prefix="/api", tags=["Dashboard"])
 
@@ -47,7 +49,8 @@ async def get_dashboard_stats(
     sites = site_scope(user, site_ids or None).get("site_id", {}).get("$in", [])
 
     # ── FF_DASHBOARD_MATERIALIZED: use daily_summary (Safety Lock A) ──────
-    if flag_enabled("FF_DASHBOARD_MATERIALIZED"):
+    if (flag_enabled("FF_DASHBOARD_MATERIALIZED")
+            and await summary_range_is_verified(cid, fd, td, sites)):
         ck_m = cache_key("dash:stats:mat", cid, sites=sites, fd=fd, td=td)
         async def compute_materialized():
             totals, days_found = await get_summary_range(cid, fd, td, sites)
@@ -73,7 +76,7 @@ async def get_dashboard_stats(
         return await report_cache.get_or_compute(ck_m, cid, compute_materialized, ttl=120)
 
     # ── Default: live aggregation path (source of truth) ─────────────────
-    ck = cache_key("dash:stats", cid, sites=sites, fd=fd, td=td)
+    ck = cache_key("dash:stats:external:v3", cid, sites=sites, fd=fd, td=td)
     return await report_cache.get_or_compute(ck, cid, lambda: _compute_live_stats(cid, fd, td, sites), ttl=60)
 
 
@@ -86,7 +89,9 @@ async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
         return q
 
     async def aggregate(collection, date_field, value):
-        rows = await db[collection].aggregate([{"$match": _q(date_field)}, {"$group": {
+        query = _q(date_field)
+        if collection == "bills": query.update(external_bill_query())
+        rows = await db[collection].aggregate([{"$match": query}, {"$group": {
             "_id": None, "count": {"$sum": 1}, "total": {"$sum": value},
             "unchecked": {"$sum": {"$cond": [{"$in": ["$checked_status", ["unchecked", "flagged"]]}, 1, 0]}},
         }}]).to_list(1)
@@ -111,6 +116,8 @@ async def _compute_live_stats(cid: str, fd: str, td: str, sites: list):
         "pending_users": pending_users,
         "total_unchecked": sum(row["unchecked"] for row in (challans, bills, payments, expenses)),
         "period": {"from": fd, "to": td},
+        "_source": "canonical",
+        "inclusion_policy": "External invoices only; unchecked entries remain provisional. Internal transfers are not purchases.",
     }
 
 
@@ -164,7 +171,8 @@ async def get_dashboard_analytics(
     cid = user["company_id"]
     fd = from_date or _date_1y_ago()
     td = to_date or _date_today()
-    sites_filter = _parse_multi(site_ids)
+    validate_period(fd, td)
+    sites_filter = site_scope(user, site_ids or None).get("site_id", {}).get("$in", [])
     pt_filter = _parse_multi(party_types)
     bt_filter = _parse_multi(bill_types)
 
@@ -174,22 +182,29 @@ async def get_dashboard_analytics(
             q["site_id"] = {"$in": sites_filter}
         if checked_status and checked_status != "all":
             q["checked_status"] = checked_status
+        if date_field == "bill_date":
+            q.update(external_bill_query())
+            if pt_filter: q["party_type"] = {"$in": pt_filter}
+            if bt_filter: q["bill_type"] = {"$in": [b for b in bt_filter if b != "site_transfer_bill"]}
         return q
 
     import asyncio as _aio
-    sites_list = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(200)
+    sq = {"company_id": cid}
+    if sites_filter: sq["id"] = {"$in": sites_filter}
+    sites_list = await db.sites.find(sq, {"_id": 0, "id": 1, "name": 1}).limit(501).to_list(501)
+    if len(sites_list) > 500:
+        raise HTTPException(413, "Select up to500 sites for this chart; company balances remain available")
     site_name_map = {s["id"]: s["name"][:20] for s in sites_list}
     valid_site_ids = [s["id"] for s in sites_list if not sites_filter or s["id"] in sites_filter]
 
     # STEP 8 FIX: Single aggregation per collection instead of N per-site queries
     # Bills by site
-    bills_match = {"company_id": cid, "site_id": {"$in": valid_site_ids}, "bill_date": {"$gte": fd, "$lte": td}}
-    if bt_filter: bills_match["bill_type"] = {"$in": bt_filter}
-    exp_match = {"company_id": cid, "site_id": {"$in": valid_site_ids}, "expense_date": {"$gte": fd, "$lte": td}}
-    pay_match = {"company_id": cid, "site_id": {"$in": valid_site_ids}, "payment_date": {"$gte": fd, "$lte": td}}
+    bills_match = {**_base_q("bill_date"), "site_id": {"$in": valid_site_ids}}
+    exp_match = {**_base_q("expense_date"), "site_id": {"$in": valid_site_ids}}
+    pay_match = {**_base_q("payment_date"), "site_id": {"$in": valid_site_ids}}
 
     bills_by_site_t, exp_by_site_t, pay_by_site_t = await _aio.gather(
-        db.bills.aggregate([{"$match": bills_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}}]).to_list(500),
+        db.bills.aggregate([{"$match": bills_match}, {"$group": {"_id": "$site_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(500),
         db.expenses.aggregate([{"$match": exp_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
         db.payments.aggregate([{"$match": pay_match}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}]).to_list(500),
     )
@@ -207,13 +222,19 @@ async def get_dashboard_analytics(
     # Use $substr on date string field (ISO format YYYY-MM-DD)
     async def _monthly_agg(coll, date_field, sum_field):
         pipeline = [
-            {"$match": {"company_id": cid, date_field: {"$gte": fd, "$lte": td}}},
+            {"$match": _base_q(date_field)},
             {"$addFields": {"_ym": {"$substr": [f"${date_field}", 0, 7]}}},
-            {"$group": {"_id": "$_ym", "total": {"$sum": f"${sum_field}"}}},
+            {"$group": {"_id": "$_ym", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]} if date_field == "bill_date" else f"${sum_field}"}}},
         ]
         if sites_filter:
             pipeline[0]["$match"]["site_id"] = {"$in": sites_filter}
-        return {r["_id"]: r["total"] for r in await coll.aggregate(pipeline).to_list(24)}
+        return {r["_id"]: r["total"] for r in await coll.aggregate(pipeline).to_list(120)}
+
+    first_month = Date.fromisoformat(fd).replace(day=1)
+    last_month = Date.fromisoformat(td).replace(day=1)
+    month_count = (last_month.year - first_month.year) * 12 + last_month.month - first_month.month + 1
+    if month_count > 120:
+        raise HTTPException(400, "Select up to10 years for the monthly chart")
 
     b_monthly, p_monthly, r_monthly, e_monthly = await _aio.gather(
         _monthly_agg(db.bills, "bill_date", "total_amount"),
@@ -223,15 +244,12 @@ async def get_dashboard_analytics(
     )
 
     monthly_data = []
-    now = datetime.now(timezone.utc)
-    for i in range(11, -1, -1):
-        d = now - timedelta(days=30 * i)
-        month_start = d.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    for i in range(month_count):
+        offset = first_month.year * 12 + first_month.month - 1 + i
+        month_start = Date(offset // 12, offset % 12 + 1, 1)
         ms = month_start.strftime("%Y-%m-%d")
         ym = month_start.strftime("%Y-%m")
         label = month_start.strftime("%b %y")
-        if ms < fd or ms > td:
-            continue
         monthly_data.append({
             "month": label,
             "bills": b_monthly.get(ym, 0),
@@ -249,13 +267,13 @@ async def get_dashboard_analytics(
     bl_q = _base_q("bill_date")
     if pt_filter:
         bl_q["party_type"] = {"$in": pt_filter}
-    party_dist = await db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": "$party_type", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}}]).to_list(10)
+    party_dist = await db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": "$party_type", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}}]).to_list(100)
     party_data = [{"name": (p["_id"] or "other").replace("_", " ").title(), "value": p["total"], "count": p["count"]} for p in party_dist]
 
     # Top parties by amount
     top_parties_agg = await db.bills.aggregate([
         {"$match": _base_q("bill_date")},
-        {"$group": {"_id": "$party_id", "total": {"$sum": "$total_amount"}, "count": {"$sum": 1}}},
+        {"$group": {"_id": "$party_id", "total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
         {"$sort": {"total": -1}},
         {"$limit": 8}
     ]).to_list(8)

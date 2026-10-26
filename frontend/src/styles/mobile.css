@@ -76,7 +76,6 @@ html, body, #root {
   /* Mobile header — slightly taller for touch */
   header.fixed {
     padding: 10px 12px !important;
-    backdrop-filter: blur(20px) saturate(180%);
   }
   
   /* Sidebar touch targets — bigger nav items */

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="18" time="158.243" timestamp="2026-10-26T05:28:09.316997+00:00" hostname="agent-env-82c664ca-ea78-4890-816a-21621c63b72f"><testcase classname="tests.clean_story_phase_a.test_clean_story_phase_a_verify" name="test_clean_story_phase_a_verify_only" time="76.624" /><testcase classname="tests.clean_story_phase_b.test_clean_story_phase_b_verify" name="test_clean_story_phase_b_verify_only" time="76.832" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_fixture_safety_and_immutability" time="1.653" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_authorized_bills_dates_sources_and_amounts" time="0.000" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_frozen_expected_jan_oct_and_dashboard_stats" time="0.000"><failure message="assert 0.0 == 8000.0&#10; +  where 0.0 = round(0.0, 2)">backend/tests/test_iteration108_phase_c_date_reconciliation.py:333: in test_phase_c_frozen_expected_jan_oct_and_dashboard_stats
+    assert round(latest["oct_sum_company"], 2) == 8000.00
+E   assert 0.0 == 8000.0
+E    +  where 0.0 = round(0.0, 2)</failure></testcase><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_ledger_bank_stock_invariants" time="0.000" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_meera_audit_before_after_date_evidence" time="0.126" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_checker_identity_and_actor_source_integrity" time="0.251" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_conversion_contracts_with_existing_diagnostics_only" time="0.534" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_exports_reconcile_dates_balances_and_farida_value" time="0.779" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_formula_prevention_controlled_fixture" time="0.014" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_summary_range_is_verified_rejects_missing_partial_duplicate_and_legacy" time="0.001" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_dashboard_stats_falls_back_to_canonical_and_cache_is_not_materialized_for_jo2026" time="0.276" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_dashboard_stats_site_scope_stays_canonical_for_jo2026_site_a" time="0.212" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_alias_list_and_detail_consistency_contract" time="0.195"><failure message="AssertionError: GET /api/site-transfers?limit=200 =&gt; 422, expected=(200,), body={&quot;detail&quot;:[{&quot;type&quot;:&quot;less_than_equal&quot;,&quot;loc&quot;:[&quot;query&quot;,&quot;limit&quot;],&quot;msg&quot;:&quot;Input should be less than or equal to 100&quot;,&quot;input&quot;:&quot;200&quot;,&quot;ctx&quot;:{&quot;le&quot;:100},&quot;url&quot;:&quot;https://errors.pydantic.dev/2.12/v/less_than_equal&quot;}]}&#10;assert 422 in (200,)&#10; +  where 422 = &lt;Response [422]&gt;.status_code">backend/tests/test_iteration111_phase1_targeted_contracts.py:54: in test_transfer_alias_list_and_detail_consistency_contract
+    canonical = _req(owner, "GET", "/api/site-transfers?limit=200", 200).json().get("transfers", [])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:41: in _req
+    assert r.status_code in exp, f"{method} {path} =&gt; {r.status_code}, expected={exp}, body={r.text[:700]}"
+E   AssertionError: GET /api/site-transfers?limit=200 =&gt; 422, expected=(200,), body={"detail":[{"type":"less_than_equal","loc":["query","limit"],"msg":"Input should be less than or equal to 100","input":"200","ctx":{"le":100},"url":"https://errors.pydantic.dev/2.12/v/less_than_equal"}]}
+E   assert 422 in (200,)
+E    +  where 422 = &lt;Response [422]&gt;.status_code</failure></testcase><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_tenant_isolation_denies_cross_company_read" time="0.119"><failure message="AssertionError: login failed JO2026/9000000201: 429 {&quot;detail&quot;:&quot;Rate limit exceeded. Locked for 300s&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">backend/tests/test_iteration111_phase1_targeted_contracts.py:74: in test_transfer_tenant_isolation_denies_cross_company_read
+    owner, _ = _jo_context()
+               ^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:48: in _jo_context
+    owner = _login(jo_code, "9000000201")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:33: in _login
+    assert resp.status_code == 200, f"login failed {company_code}/{phone}: {resp.status_code} {resp.text[:300]}"
+E   AssertionError: login failed JO2026/9000000201: 429 {"detail":"Rate limit exceeded. Locked for 300s"}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_payment_allocation_rejects_wrong_site_and_excess_allocation" time="0.114"><failure message="AssertionError: login failed JO2026/9000000201: 429 {&quot;detail&quot;:&quot;Too many attempts. Try again in 299s&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">backend/tests/test_iteration111_phase1_targeted_contracts.py:84: in test_payment_allocation_rejects_wrong_site_and_excess_allocation
+    owner, manifest = _jo_context()
+                      ^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:48: in _jo_context
+    owner = _login(jo_code, "9000000201")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:33: in _login
+    assert resp.status_code == 200, f"login failed {company_code}/{phone}: {resp.status_code} {resp.text[:300]}"
+E   AssertionError: login failed JO2026/9000000201: 429 {"detail":"Too many attempts. Try again in 299s"}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_service_bills_have_no_physical_receipt_stock_effect" time="0.120"><failure message="AssertionError: login failed JO2026/9000000201: 429 {&quot;detail&quot;:&quot;Too many attempts. Try again in 299s&quot;}&#10;assert 429 == 200&#10; +  where 429 = &lt;Response [429]&gt;.status_code">backend/tests/test_iteration111_phase1_targeted_contracts.py:128: in test_service_bills_have_no_physical_receipt_stock_effect
+    owner, manifest = _jo_context()
+                      ^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:48: in _jo_context
+    owner = _login(jo_code, "9000000201")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/tests/test_iteration111_phase1_targeted_contracts.py:33: in _login
+    assert resp.status_code == 200, f"login failed {company_code}/{phone}: {resp.status_code} {resp.text[:300]}"
+E   AssertionError: login failed JO2026/9000000201: 429 {"detail":"Too many attempts. Try again in 299s"}
+E   assert 429 == 200
+E    +  where 429 = &lt;Response [429]&gt;.status_code</failure></testcase></testsuite></testsuites>

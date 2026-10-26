@@ -1,194 +1,82 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { siteTransferAPI, formatCurrency, formatDate } from '../services/api';
-import {
-  ArrowLeft, ArrowLeftRight, Loader2, CheckCircle2, Truck,
-  Package, Clock, Lock, AlertTriangle
-} from 'lucide-react';
-import { Button } from '../components/ui/button';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowLeftRight, Loader2, PackageCheck, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import axios from '../services/managedAxios';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { useAuth } from '../context/AuthContext';
+import { siteTransferAPI, formatCurrency, formatDate } from '../services/api';
+import api from '../services/managedAxios';
+import { Button } from '../components/ui/button';
+import { TransferMovementDialog } from '../components/TransferMovementDialog';
 
-const steps = [
-  { key: 'requested', label: 'Requested', icon: Clock, color: 'text-amber-600' },
-  { key: 'approved', label: 'Approved', icon: CheckCircle2, color: 'text-blue-600' },
-  { key: 'dispatched', label: 'Dispatched', icon: Truck, color: 'text-orange-600' },
-  { key: 'received', label: 'Received', icon: Package, color: 'text-emerald-600' },
-  { key: 'closed', label: 'Closed', icon: Lock, color: 'text-slate-600' },
-];
-
-const SiteTransferDetailPage = () => {
+export default function SiteTransferDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const { user, hasPermission } = useAuth();
   const [transfer, setTransfer] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [acting, setActing] = useState(false);
-
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await siteTransferAPI.get(id);
-      setTransfer(res.data.transfer);
-    } catch { toast.error('Failed to load transfer'); navigate('/site-transfers'); }
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [movement, setMovement] = useState(null);
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try { setTransfer((await siteTransferAPI.get(id)).data.transfer); }
+    catch (err) { setError(err.response?.data?.detail || 'Transfer could not be loaded'); }
     finally { setLoading(false); }
+  }, [id]);
+  useEffect(() => { load(); }, [load]);
+  const act = async (action) => {
+    setBusy(true);
+    try { const { data } = await api.post(`/api/site-transfers/${id}/${action}`, {}); toast.success(data.message); await load(); }
+    catch (err) { toast.error(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Action failed'); }
+    finally { setBusy(false); }
   };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { load(); }, [id]);
-
-  const doAction = async (action, label) => {
-    setActing(true);
-    try {
-      const fn = { approve: siteTransferAPI.approve, dispatch: siteTransferAPI.dispatch, receive: siteTransferAPI.receive, close: siteTransferAPI.close }[action];
-      const res = await fn(id);
-      toast.success(res.data.message || `${label} successful`);
-      load();
-    } catch (err) { toast.error(err.response?.data?.detail || `Failed to ${action}`); }
-    finally { setActing(false); }
-  };
-
-  const doQuickComplete = async () => {
-    if (!window.confirm('Quick-Complete will dispatch, receive, create bill, and close this transfer in one step. Continue?')) return;
-    setActing(true);
-    try {
-      const res = await axios.post(`/api/site-transfers/${id}/quick-complete`, {}, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
-      toast.success(res.data.message || 'Transfer completed!');
-      load();
-    } catch (err) { toast.error(err.response?.data?.detail || 'Quick-complete failed'); }
-    finally { setActing(false); }
-  };
-
-  if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-teal-500" /></div>;
-  if (!transfer) return null;
-
-  const currentIdx = steps.findIndex(s => s.key === transfer.status);
-
-  const nextAction = {
-    requested: { action: 'approve', label: 'Approve Transfer', color: 'bg-blue-600 hover:bg-blue-700' },
-    approved: { action: 'dispatch', label: 'Dispatch (Stock Out)', color: 'bg-orange-600 hover:bg-orange-700' },
-    dispatched: { action: 'receive', label: 'Receive (Stock In)', color: 'bg-emerald-600 hover:bg-emerald-700' },
-    received: { action: 'close', label: 'Close Transfer', color: 'bg-slate-700 hover:bg-slate-800' },
-  }[transfer.status];
-
-  return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdfa 0%,#ccfbf1 50%,#f8fafc 100%)' }} data-testid="site-transfer-detail">
-      <div className="flex items-center justify-between page-header">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/site-transfers')} className="p-2 hover:bg-slate-100 rounded-lg" data-testid="back-btn">
-            <ArrowLeft className="w-5 h-5 text-slate-600" />
-          </button>
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600">
-            <ArrowLeftRight className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">{transfer.transfer_no}</h1>
-            <p className="text-sm text-slate-500">{formatDate(transfer.transfer_date)}</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          {(transfer.status === 'requested' || transfer.status === 'approved') && (
-            <Button onClick={doQuickComplete} disabled={acting} className="bg-teal-600 hover:bg-teal-700" data-testid="quick-complete-btn">
-              {acting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-1" />}
-              Quick Complete (2-Step)
-            </Button>
-          )}
-          {nextAction && (
-            <Button onClick={() => doAction(nextAction.action, nextAction.label)} disabled={acting} className={nextAction.color} data-testid="next-action-btn">
-              {acting ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : null}
-              {nextAction.label}
-            </Button>
-          )}
-        </div>
+  if (loading && !transfer) return <p role="status" data-testid="transfer-loading">Loading transfer…</p>;
+  if (!transfer) return <p role="alert" data-testid="transfer-load-error">{error}</p>;
+  const siteAccess = site => user?.is_admin || user?.is_owner || !user?.assigned_site_ids?.length || user.assigned_site_ids.includes(site);
+  const source = siteAccess(transfer.source_site_id);
+  const destination = siteAccess(transfer.destination_site_id);
+  const canMove = hasPermission('site_transfer_create');
+  const cargoOpen = ['dispatched', 'partially_received'].includes(transfer.status);
+  const phases = ['requested', 'approved', 'dispatched', 'received', 'closed'];
+  const phase = transfer.status === 'partially_received' ? 2 : phases.indexOf(transfer.status);
+  return <div className="mx-auto max-w-6xl space-y-7" data-testid="site-transfer-detail">
+    {movement && <TransferMovementDialog transfer={transfer} returning={movement === 'return'} onClose={() => setMovement(null)} onSaved={load} />}
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex min-w-0 items-center gap-3"><Link to="/site-transfers" aria-label="Back to transfers" data-testid="transfer-back-link"><ArrowLeft className="h-5 w-5" /></Link>
+        <ArrowLeftRight className="h-6 w-6 shrink-0 text-teal-600" /><div className="min-w-0"><h1 className="break-words text-2xl font-bold" data-testid="transfer-number">{transfer.transfer_no}</h1><p className="text-sm text-slate-500" data-testid="transfer-date">{formatDate(transfer.transfer_date)}</p></div></div>
+      <div className="flex flex-wrap gap-2">
+        {source && transfer.status === 'requested' && hasPermission('challan_check') && <Button disabled={busy} onClick={() => act('approve')} data-testid="transfer-approve-button">Approve</Button>}
+        {source && canMove && transfer.status === 'approved' && <Button disabled={busy} onClick={() => act('dispatch')} data-testid="transfer-dispatch-button">Dispatch</Button>}
+        {destination && canMove && cargoOpen && <Button disabled={busy} onClick={() => setMovement('receive')} data-testid="transfer-receive-button"><PackageCheck className="mr-2 h-4 w-4" />Receive</Button>}
+        {source && canMove && cargoOpen && <Button variant="outline" disabled={busy} onClick={() => setMovement('return')} data-testid="transfer-return-button"><RotateCcw className="mr-2 h-4 w-4" />Return to source</Button>}
+        {canMove && transfer.status === 'received' && <Button disabled={busy} onClick={() => act('close')} data-testid="transfer-close-button">Close transfer</Button>}
+        {source && destination && hasPermission('challan_check') && ['requested', 'approved'].includes(transfer.status) && <Button variant="outline" disabled={busy} data-testid="quick-complete-btn" onClick={() => { if (window.confirm('Confirm that you control both sites and all cargo is physically received. No company purchase or income will be created.')) act('quick-complete'); }}>Complete both sites</Button>}
+        {busy && <Loader2 className="h-5 w-5 animate-spin" data-testid="transfer-saving" />}
       </div>
-
-      {/* Status Timeline */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6" data-testid="status-timeline">
-        <div className="flex items-center justify-between">
-          {steps.map((step, idx) => {
-            const done = idx <= currentIdx;
-            const Icon = step.icon;
-            return (
-              <React.Fragment key={step.key}>
-                <div className="flex flex-col items-center gap-1.5">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${done ? 'bg-teal-100' : 'bg-slate-100'}`}>
-                    <Icon className={`w-5 h-5 ${done ? step.color : 'text-slate-400'}`} />
-                  </div>
-                  <span className={`text-xs font-medium ${done ? 'text-slate-800' : 'text-slate-400'}`}>{step.label}</span>
-                </div>
-                {idx < steps.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-2 ${idx < currentIdx ? 'bg-teal-400' : 'bg-slate-200'}`} />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Transfer Info */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h3 className="font-semibold text-slate-700 mb-3">Source</h3>
-          <p className="text-lg font-bold text-slate-900" data-testid="source-site">{transfer.source_site_name}</p>
-          {transfer.dispatched_at && <p className="text-xs text-slate-500 mt-1">Dispatched: {formatDate(transfer.dispatched_at)}</p>}
-        </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h3 className="font-semibold text-slate-700 mb-3">Destination</h3>
-          <p className="text-lg font-bold text-slate-900" data-testid="dest-site">{transfer.destination_site_name}</p>
-          {transfer.received_at && <p className="text-xs text-slate-500 mt-1">Received: {formatDate(transfer.received_at)}</p>}
-        </div>
-      </div>
-
-      {/* Meta Info */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-          <div><span className="text-slate-500 block text-xs">Vehicle</span><span className="font-medium text-slate-800">{transfer.vehicle_no || '-'}</span></div>
-          <div><span className="text-slate-500 block text-xs">Challan</span><span className="font-medium text-slate-800">{transfer.challan_id ? 'Created' : 'Pending'}</span></div>
-          <div><span className="text-slate-500 block text-xs">Bill</span><span className="font-medium text-slate-800">{transfer.bill_id ? 'Created' : 'Pending'}</span></div>
-          <div><span className="text-slate-500 block text-xs">Remarks</span><span className="font-medium text-slate-800">{transfer.remarks || '-'}</span></div>
-        </div>
-      </div>
-
-      {/* Line Items */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="p-4 border-b border-slate-200">
-          <h3 className="font-semibold text-slate-700">Line Items ({(transfer.line_items || []).length})</h3>
-        </div>
-        <table className="w-full text-sm" data-testid="line-items-table">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">#</th>
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">Item</th>
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">Unit</th>
-              <th className="text-right py-2.5 px-4 text-xs font-semibold text-slate-500">Qty</th>
-              <th className="text-right py-2.5 px-4 text-xs font-semibold text-slate-500">Rate</th>
-              <th className="text-right py-2.5 px-4 text-xs font-semibold text-slate-500">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(transfer.line_items || []).map((li, i) => (
-              <tr key={i} className="border-b border-slate-100">
-                <td className="py-2.5 px-4 text-slate-400">{i + 1}</td>
-                <td className="py-2.5 px-4 font-medium text-slate-800">{li.item_name}</td>
-                <td className="py-2.5 px-4 text-slate-600">{li.unit}</td>
-                <td className="py-2.5 px-4 text-right text-slate-700">{li.quantity}</td>
-                <td className="py-2.5 px-4 text-right text-slate-700">{formatCurrency(li.rate)}</td>
-                <td className="py-2.5 px-4 text-right font-semibold text-slate-900">{formatCurrency(li.amount)}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr className="bg-slate-50">
-              <td colSpan={5} className="py-3 px-4 text-right font-semibold text-slate-700">Total</td>
-              <td className="py-3 px-4 text-right font-bold text-lg text-slate-900" data-testid="total-amount">{formatCurrency(transfer.total_amount)}</td>
-            </tr>
-          </tfoot>
-        </table>
+    </header>
+    {error && <p role="alert" data-testid="transfer-refresh-error" className="text-sm text-red-700">{error}</p>}
+    <ol className="grid grid-cols-5 gap-2 border-y border-slate-200 py-5" data-testid="status-timeline">
+      {phases.map((step, i) => <li key={step} className={`min-w-0 break-words text-center text-xs capitalize ${i <= phase ? 'font-semibold text-teal-700' : 'text-slate-400'}`} data-testid={`transfer-phase-${step}`}><span className={`mx-auto mb-2 block h-2 w-2 rounded-full ${i <= phase ? 'bg-teal-600' : 'bg-slate-200'}`} />{step}</li>)}
+    </ol>
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+      <div><p className="text-xs text-slate-500">Source</p><p className="break-words font-semibold" data-testid="source-site">{transfer.source_site_name}</p></div>
+      <div><p className="text-xs text-slate-500">Destination</p><p className="break-words font-semibold" data-testid="dest-site">{transfer.destination_site_name}</p></div>
+      <div><p className="text-xs text-slate-500">Dispatched carrying value</p><p className="font-semibold" data-testid="transfer-total">{formatCurrency(transfer.total_amount)}</p></div>
     </div>
+    <p className="border-l-4 border-teal-500 bg-teal-50 p-3 text-sm text-teal-950" data-testid="transfer-accounting-policy">Internal material movement — not a new company purchase, payable or income.</p>
+    <section data-testid="transfer-material-progress" className="divide-y divide-slate-200">
+      {transfer.line_items.map((line, i) => <article key={i} className="py-5" data-testid={`transfer-material-${i}`}>
+        <h2 className="break-words text-base font-semibold" data-testid={`transfer-material-name-${i}`}>{line.item_name} <span className="text-sm font-normal text-slate-500">({line.unit})</span></h2>
+        <dl className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+          {[[['requested', 'approved'].includes(transfer.status) ? 'Planned' : 'Sent', line.quantity], ["Accepted", line.received_quantity || 0], ["Returned", line.returned_quantity || 0], ["Pending", line.pending_quantity || 0], ["Disputed", line.disputed_quantity || 0], ["Value", formatCurrency(line.amount)]].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words text-sm font-semibold" data-testid={`transfer-${i}-${label.toLowerCase()}`}>{value}</dd></div>)}
+        </dl>
+      </article>)}
+    </section>
+    <div className="flex flex-wrap gap-4 border-t border-slate-200 pt-5">
+      {transfer.challan_id && <Link className="text-sm font-medium text-teal-700 underline" to={`/challans/${transfer.challan_id}`} data-testid="transfer-source-challan-link">Dispatch challan</Link>}
+      {transfer.bill_id && <Link className="text-sm font-medium text-teal-700 underline" to={`/bills/${transfer.bill_id}`} data-testid="transfer-legacy-voucher-link">Legacy internal voucher</Link>}
     </div>
-  );
-};
-
-export default SiteTransferDetailPage;
+    {[...(transfer.receipts || []), ...(transfer.returns || [])].length > 0 && <section className="space-y-3" data-testid="transfer-movement-history"><h2 className="text-lg font-semibold">Movement history</h2>
+      {[...(transfer.receipts || []).map(x => ({ ...x, kind: 'Receipt' })), ...(transfer.returns || []).map(x => ({ ...x, kind: 'Source return' }))].sort((a, b) => a.date.localeCompare(b.date)).map(row => <div key={row.id} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-2 text-sm" data-testid={`transfer-movement-${row.id}`}><span>{formatDate(row.date)} · {row.kind}</span><span>{formatCurrency(row.amount)}</span>{row.reason && <p className="w-full break-words text-xs text-slate-500">{row.reason}</p>}</div>)}
+    </section>}
+  </div>;
+}

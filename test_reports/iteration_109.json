@@ -1,0 +1,70 @@
+{
+  "summary": "Completed targeted iteration109 verification: preserved immutable Phase-C baselines, removed fixture mutation behavior, reused existing XX0000 diagnostics without creating new data, executed required desktop+mobile real UI conversion flow for ITER108-INVALID challan, and reran verify-only suites (Phase C + Phase A + Phase B).",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/dashboard/stats?from_date=2026-01-01&to_date=2026-01-31",
+        "issue": "Dashboard bills.total_amount returns 227380.0 while independent /api/bills sum and preserved Phase-C expected remain 222380.0 for JO2026 (delta +5000 drift).",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "Test dependency for PDF export parsing",
+        "issue": "Deep PDF content assertion test is currently skipped because pypdf is unavailable in runner env; app API itself returns PDF successfully."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "List-dialog invalid due-date handling",
+        "issue": "Invalid due_date < bill_date attempt did not surface visible conversion-error text in this run; behavior appears native-date-input constrained (no unintended conversion observed).",
+        "affected_selectors": [
+          "[data-testid='conversion-due-date']",
+          "[data-testid='conversion-submit-button']",
+          "[data-testid='conversion-error']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration109_ui_conversion_postcheck.py",
+    "/app/test_reports/phase_c_dates/before_state.original.iter108.json",
+    "/app/test_reports/phase_c_dates/after_state.original.iter108.json",
+    "/app/test_reports/phase_c_dates/latest_verify_state.iter109.json",
+    "/app/test_reports/phase_c_dates/diagnostic_manifest.json",
+    "/app/test_reports/pytest/iteration109_phase_c.xml",
+    "/app/test_reports/pytest/iteration109_phase_a_verify.xml",
+    "/app/test_reports/pytest/iteration109_phase_b_verify.xml",
+    "/app/test_reports/pytest/iteration109_ui_conversion_postcheck.xml"
+  ],
+  "action_items": [
+    "Fix /api/dashboard/stats JO2026 January bills total drift (+5000) vs canonical /api/bills source of truth.",
+    "Install/enable pypdf in test runner to complete strict PDF text reconciliation assertions.",
+    "Re-verify list-dialog invalid due-date UX messaging if product requires explicit inline/server error instead of native input prevention.",
+    "Keep historical distinction in handoff: iteration108 did include 2 authorized date-correction PUT writes + checker recheck; prior 'no JO writes' claim is inaccurate."
+  ],
+  "critical_code_review_comments": [
+    "Phase-C verifier fixture now runs verify-only without correction writes and no longer overwrites preserved before/after evidence.",
+    "Diagnostic conversion contract test now uses persisted ITER108-INVALID/LEAP/LEGACY IDs only; no setup/fullseed/arbitrary-first record creation.",
+    "Dashboard/stat contract inconsistency indicates aggregation/materialized drift risk and should be resolved before final acceptance."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration109_ui_conversion_postcheck.py",
+    "/app/test_reports/iteration_109.json"
+  ],
+  "success_rate": {
+    "backend": "87% (11 passed, 1 failed, 1 skipped across targeted iteration109 suites)",
+    "frontend": "92% (required conversion flow executed end-to-end on desktop+mobile with one minor invalid-date UX observation)"
+  },
+  "seed_data_creation": "None. Reused existing XX0000 ITER108 diagnostics. No new JO users/challans were created.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Immutable baselines are preserved at before_state.original.iter108.json and after_state.original.iter108.json. Diagnostic challan ITER108-INVALID id=96f1d8fd-01a5-4ebf-b167-dcb7ef14b603 is now approved+converted via real UI with bill_date 2026-01-18 and due_date 2026-01-31; postcheck confirms exactly one source bill and no stock increment from conversion. Phase A/B verify passed. Remaining blocker is dashboard stats drift for JO2026 January bills total.",
+  "rca of the issue": "Repro: GET /api/dashboard/stats for JO2026 Jan returns bills.total_amount=227380 while independent /api/bills Jan sum remains 222380. This suggests dashboard aggregation/materialized path is including an extra 5000 not present in canonical bill listing scope for same company/date filters. Mitigation: compare live aggregation query and materialized daily summary rollup inputs for bill totals and site/date scoping."
+}

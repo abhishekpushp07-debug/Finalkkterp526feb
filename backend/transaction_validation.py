@@ -3,10 +3,11 @@ import math
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import HTTPException
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 
 class NonNegativeAmounts(BaseModel):
+    correction_reason: str | None = Field(default=None, max_length=500)
     @model_validator(mode="after")
     def check_financial_values(self):
         for field in type(self).model_fields:

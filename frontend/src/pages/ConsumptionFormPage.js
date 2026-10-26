@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
+import api from '../services/managedAxios';
 import { ArrowLeft, ArrowUpFromLine, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -16,6 +17,8 @@ const ConsumptionFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
+  const [positions, setPositions] = useState([]);
+  const [stages, setStages] = useState([]);
   const [form, setForm] = useState({
     consumption_date: new Date().toISOString().split('T')[0], 
     site_id: '', 
@@ -25,12 +28,28 @@ const ConsumptionFormPage = () => {
     items: [{ item_id: '', item_name: '', unit: '', quantity: 0, purpose: '' }]
   });
 
+  useEffect(() => {
+    setPositions([]); setStages([]);
+    if (!form.site_id) return;
+    let active = true;
+    Promise.all([api.get('/api/inventory/stock', { params: { site_id: form.site_id } }), api.get(`/api/work-programme/site-stages-dropdown/${form.site_id}`)])
+      .then(([stock, stage]) => { if (active) { setPositions(stock.data.stock || []); setStages(stage.data.stages || []); } })
+      .catch(() => { if (active) toast.error('Stock positions could not be loaded'); });
+    return () => { active = false; };
+  }, [form.site_id]);
+
   // Handle item selection with smart auto-fill
   const handleItemSelect = (index, item) => {
     const lines = [...form.items];
     if (item) {
       lines[index].item_id = item.id;
       lines[index].item_name = item.name;
+      const available = positions.filter(position => position.item_id === item.id && position.quantity > 0);
+      if (available.length === 1) {
+        lines[index].source_wp_stage_id = available[0].wp_stage_id || null;
+        lines[index].wp_stage_id = available[0].wp_stage_id || null;
+        lines[index].unit = available[0].unit;
+      }
       
       // Auto-select primary unit
       if (item.valid_units?.length > 0) {
@@ -66,16 +85,16 @@ const ConsumptionFormPage = () => {
     if (!form.items.some(i => i.item_name && i.quantity > 0)) { toast.error('Add at least one item'); return; }
     setLoading(true);
     try { 
-      await inventoryAPI.createConsumption(form); 
+      const result = await inventoryAPI.createConsumption({ ...form, items: form.items.filter(item => Number(item.quantity) > 0) });
       toast.success('Consumption recorded! Stock deducted.'); 
-      navigate('/inventory'); 
+      navigate(`/inventory/consumptions/${result.data.consumption.id}/return`);
     }
     catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
     finally { setLoading(false); }
   };
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
       <div className="max-w-5xl mx-auto px-4 py-6">
       <div className="flex items-center gap-4">
         <Button variant="ghost" onClick={() => navigate('/inventory')}>
@@ -189,6 +208,20 @@ const ConsumptionFormPage = () => {
                   </div>
 
                   {/* Delete */}
+                  <div className="md:col-span-6 space-y-2">
+                    <Label>Stock location / stage</Label>
+                    <select className="w-full rounded-md border border-slate-200 bg-white p-2 text-sm" data-testid={`consume-source-stage-${i}`} value={line.source_wp_stage_id || ''} onChange={e => handleLineChange(i, 'source_wp_stage_id', e.target.value || null)}>
+                      <option value="">Unassigned stock</option>
+                      {positions.filter(p => p.item_id === line.item_id && p.wp_stage_id && p.quantity > 0).map(p => <option key={p.id} value={p.wp_stage_id}>{stages.find(s => s.id === p.wp_stage_id)?.stage_name || 'Stock stage'} · {p.quantity} {p.unit}</option>)}
+                    </select>
+                  </div>
+                  <div className="md:col-span-6 space-y-2">
+                    <Label>Work-package cost attribution</Label>
+                    <select className="w-full rounded-md border border-slate-200 bg-white p-2 text-sm" data-testid={`consume-cost-stage-${i}`} value={line.wp_stage_id || ''} onChange={e => handleLineChange(i, 'wp_stage_id', e.target.value || null)}>
+                      <option value="">Same as stock location</option>
+                      {stages.map(stage => <option key={stage.id} value={stage.id}>{stage.stage_name}</option>)}
+                    </select>
+                  </div>
                   <div className="md:col-span-1 flex items-end justify-end">
                     {form.items.length > 1 && (
                       <Button type="button" variant="ghost" size="sm" onClick={() => removeLine(i)} className="text-red-500">

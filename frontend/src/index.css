@@ -39,7 +39,8 @@ body {
 }
 
 /* Smooth scroll containers - GPU accelerated */
-[style*="overflow"],
+.scroll-container,
+[data-scroll="true"],
 .overflow-auto,
 .overflow-y-auto,
 .overflow-x-auto,

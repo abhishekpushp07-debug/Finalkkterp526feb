@@ -1,0 +1,83 @@
+{
+  "summary": "Executed focused Phase1 verification across historical JO suites + new targeted contracts + real UI journeys (desktop/mobile). Core Phase A/B and most Phase C/iteration110 checks pass. Found one real data-drift failure and one real transfer-alias contract break; UI controls load but mobile dashboard has horizontal-overflow offenders.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/inventory/transfers vs /api/site-transfers",
+        "issue": "Canonical transfer list is in /api/site-transfers (site_transfers_v2) but /api/inventory/transfers returns legacy stock_transfers (empty/mismatched). New test shows 1 canonical transfer missing from alias.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/bills (date-scoped consistency used by Phase-C verifier)",
+        "issue": "test_iteration108_phase_c_date_reconciliation fails at frozen expectation: latest oct_sum_company became 0.00 instead of expected 8000.00 while other Phase-C invariants still pass.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Mobile dashboard shell",
+        "issue": "Horizontal overflow diagnostics report root-level overflow (main scrollWidth 394 > clientWidth 390) with root classes present; this matches the known offender pattern.",
+        "selector": "main.lg:ml-72.flex-1.pt-16.lg:pt-0.overflow-y-auto.scroll-owner and parent spacing wrappers",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Challan conversion invalid-date validation",
+        "issue": "Inline validation is working: due_date < bill_date shows explicit error text and blocks submit.",
+        "affected_selectors": [
+          "[data-testid='conversion-due-date']",
+          "[data-testid='conversion-submit-button']",
+          "[data-testid='conversion-error']"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Dashboard mobile 390x844",
+        "issues": [
+          "Detected 4px horizontal overflow at container level.",
+          "Known layout class signatures present: '-m-3 lg:-m-6 min-h-screen' and 'max-w-6xl mx-auto px-4 py-6 space-y-6'."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration111_phase1_targeted_contracts.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration110_summary_trust_guard.py",
+    "/app/test_reports/pytest/iteration111_core.xml",
+    "/app/test_reports/pytest/iteration111_backend.xml",
+    "/app/test_reports/pytest/iteration111_backend_rerun.xml",
+    "/app/test_reports/pytest/iteration111_targeted.xml"
+  ],
+  "action_items": [
+    "Unify transfer alias behavior: /api/inventory/transfers should read canonical site_transfers_v2 (or be deprecated/redirected) to keep list/detail consistent with /api/site-transfers.",
+    "Investigate Phase-C October scoped bill total drift (expected 8000 vs observed 0 in latest verifier run) and reconcile frozen manifest expectations.",
+    "Fix mobile dashboard overflow by removing/adjusting negative margin shell classes and container spacing interaction on 390x844.",
+    "Keep /api/auth/me response contract explicit for tests (currently no company_id in payload; tests must resolve company via DB/code)."
+  ],
+  "critical_code_review_comments": [
+    "backend/routers/inventory.py still exposes legacy /api/inventory/transfers backed by db.stock_transfers while transfer create/approve path is canonicalized to site_transfers_v2; this dual-source behavior causes real list mismatches.",
+    "stock_receipts.py service-line guard behaved correctly in sampled checks: service bills had no bill_receive stock transaction rows.",
+    "supplier_settlement allocation guards behaved correctly for wrong-site and excess allocation rejection in targeted tests."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/backend/tests/test_iteration110_summary_trust_guard.py",
+    "/app/backend/tests/test_iteration111_phase1_targeted_contracts.py",
+    "/app/test_reports/iteration_111.json"
+  ],
+  "success_rate": {
+    "backend": "~87% on targeted reruns (14 passed, 2 failed across iteration108/110/111 verification groups; transfer alias mismatch + Phase-C Oct scope drift are genuine failures)",
+    "frontend": "~90% for exercised flows (login + payment/site-transfer/consumption form controls + invalid-date inline validation passed; mobile overflow defect remains)"
+  },
+  "seed_data_creation": "Created isolated XX0000 challan fixture for UI invalid-date probe: challan_id=330e76a0-c470-43ef-a39e-5041ccac1060 (remarks: PH1V111 UI invalid-date fixture).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run /app/backend/tests/test_iteration111_phase1_targeted_contracts.py first to recheck transfer alias mismatch after fix. Then rerun phase-C verifier to confirm October scoped bill total behavior. UI overflow evidence came from mobile dashboard evaluate() with body/doc widths equal but inner main container exceeding viewport by 4px.",
+  "rca of the issue": "Transfer alias RCA: inventory router endpoint /api/inventory/transfers queries db.stock_transfers (legacy), while canonical transfer lifecycle uses site_transfers_v2 via /api/site-transfers and transfer_service; therefore list/detail parity breaks. Phase-C drift RCA (current evidence): date-scoped October total in verifier moved from preserved 8000 to 0 without breaking most other A/B/C invariants, indicating scoped source-set mutation or filter-path behavior change rather than broad financial collapse."
+}

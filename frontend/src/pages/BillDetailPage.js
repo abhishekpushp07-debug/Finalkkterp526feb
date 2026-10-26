@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { BillLineItems } from '../components/BillLineItems';
+import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -61,6 +62,7 @@ const BillDetailPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
           <AttachmentHeartBadge entityType="bill" entityId={id} count={(bill.attachments || []).length} size="md" />
           {hasPermission('bill_edit') && (
             <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
@@ -87,6 +89,8 @@ const BillDetailPage = () => {
           </div>
         </div>
       )}
+      {bill.adjustment_of_bill_id && <button className="text-sm font-medium text-teal-700 underline" data-testid="bill-adjustment-source-link" onClick={() => navigate(`/bills/${bill.adjustment_of_bill_id}`)}>Original invoice · {bill.adjustment_of_bill_id}</button>}
+      {bill.adjustment_ids?.length > 0 && <div className="space-y-2 border-y border-slate-200 py-4" data-testid="bill-adjustment-links"><h2 className="text-base font-semibold">Linked adjustments</h2>{bill.adjustment_ids.map((linkedId, index) => <button key={linkedId} data-testid={`bill-adjustment-link-${index}`} className="block text-sm text-teal-700 underline" onClick={() => navigate(`/bills/${linkedId}`)}>Adjustment {index + 1}</button>)}</div>}
 
       {bill.document_type === 'site_to_site' && (
         <div className="glass-card p-4 border-l-4 border-orange-400 bg-orange-50/50">
@@ -124,6 +128,7 @@ const BillDetailPage = () => {
         <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700 break-all" data-testid="bill-remarks">{bill.remarks}</p></div>
       )}
       <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
+      {bill.party_type === 'supplier' && <SupplierSettlementPanel partyId={bill.party_id} siteId={bill.site_id} />}
 
       <div className="glass-card p-4 text-sm text-slate-500"><p>Created: {formatDate(bill.created_at)}</p></div>
       </div>

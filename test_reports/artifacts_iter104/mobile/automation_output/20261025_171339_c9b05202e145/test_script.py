@@ -1,7 +1,7 @@
 async def run_test(page, output_dir, page_url):
     import asyncio, random
 
-    BASE = "https://erp-hardening-phase.preview.emergentagent.com"
+    BASE = "https://sitepe-ultimate.preview.emergentagent.com"
     CODE = "TE1475"
     PHONE = "9396144511"
 

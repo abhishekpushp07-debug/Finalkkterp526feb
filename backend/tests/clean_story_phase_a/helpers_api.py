@@ -4,6 +4,7 @@ from typing import Any
 
 import requests
 from dotenv import dotenv_values
+from auth_session_helper import login_session
 
 from .config import BASE_ENV_PATH
 
@@ -48,13 +49,8 @@ def auth_post(path: str, payload: dict[str, Any], spacing_sec: float = 9.2) -> d
 
 
 def login(company_code: str, phone: str, spacing_sec: float = 9.2) -> requests.Session:
-    out = auth_post("/api/auth/login", {"company_code": company_code, "phone": phone}, spacing_sec)
-    if out["status"] != 200:
-        raise AssertionError(f"login failed {company_code}/{phone}: {out['status']} {out['json']}")
-    token = out["json"]["token"]
-    s = new_session()
-    s.headers.update({"Authorization": f"Bearer {token}"})
-    return s
+    _ = spacing_sec
+    return login_session(company_code, phone)
 
 
 def expect_list_envelope(data: dict[str, Any], allowed: tuple[str, ...]) -> list[dict[str, Any]]:

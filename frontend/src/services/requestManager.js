@@ -6,6 +6,8 @@
  * TASK C: Dedupe identical in-flight GETs (same URL+params → reuse promise).
  */
 
+import { prepareSaveIntent, signalSaveStatus } from './saveIntent';
+
 const MAX_CONCURRENT = 4;
 let inflight = 0;
 const queue = [];               // { run, priority, resolve, reject, label }
@@ -87,7 +89,28 @@ export function managedRequest(axiosInstance, config) {
     if (group) group.add(controller);
   }
 
-  const run = () => axiosInstance.request(config);
+  const run = async () => {
+    const clearIntent = await prepareSaveIntent(config);
+    try {
+      const response = await axiosInstance.request(config);
+      if (response.status >= 200 && response.status < 300) clearIntent?.();
+      if (!String(config.url).includes('/auth/') && !String(config.url).includes('/business-commands')) {
+        signalSaveStatus('ready');
+      }
+      return response;
+    } catch (error) {
+      const status = error.response?.status;
+      // Preserve identity on uncertain outcomes and busy saves. A conclusive
+      // validation/permission rejection can safely begin a corrected attempt.
+      if ([400, 401, 403, 404, 422].includes(status)
+          || error.response?.headers?.['x-business-command-state'] === 'rolled_back') clearIntent?.();
+      if (status === 423) {
+        const detail = error.response?.data?.detail;
+        signalSaveStatus('pending', typeof detail === 'string' ? detail : 'A save is pending. Do not create a duplicate entry.');
+      }
+      throw error;
+    }
+  };
 
   let promise;
   if (inflight < MAX_CONCURRENT) {

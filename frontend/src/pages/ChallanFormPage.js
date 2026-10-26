@@ -312,6 +312,11 @@ const ChallanFormPage = () => {
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
+        {isEdit && <div className="border-l-4 border-amber-400 bg-amber-50 p-4">
+          <label htmlFor="challan-correction-reason" className="mb-2 block text-sm font-medium">Correction reason</label>
+          <Input id="challan-correction-reason" data-testid="challan-correction-reason" required minLength={3} maxLength={500} value={formData.correction_reason || ''} onChange={e => setFormData({ ...formData, correction_reason: e.target.value })} />
+          <p className="mt-2 text-xs text-amber-900" data-testid="challan-rechecking-notice">Saved corrections require checking again.</p>
+        </div>}
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Challan Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

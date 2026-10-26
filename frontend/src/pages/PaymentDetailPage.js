@@ -9,6 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
+import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
@@ -60,7 +61,7 @@ const PaymentDetailPage = () => {
   const typeBadge = getPaymentTypeBadge(payment.payment_type);
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
       <div className="max-w-5xl mx-auto px-4 py-6">
       {/* Header */}
       <div className="flex items-center justify-between page-header">
@@ -182,6 +183,7 @@ const PaymentDetailPage = () => {
       )}
 
       {/* Attachments */}
+      {payment.party_type === 'supplier' && <SupplierSettlementPanel partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
       <AttachmentManager 
         module="payments" 
         entityId={id} 

@@ -13,6 +13,7 @@ import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
+import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 
 const CHALLAN_STATUSES = [
   { value: 'pending',      label: 'Pending' },
@@ -49,6 +50,17 @@ const ChallansPage = () => {
   });
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
+  const [conversionTarget, setConversionTarget] = useState(null);
+  const [conversionLoadingId, setConversionLoadingId] = useState(null);
+
+  const openConversion = async (row) => {
+    setConversionLoadingId(row.id);
+    try {
+      const { data } = await challanAPI.getChallan(row.id);
+      setConversionTarget(data.challan);
+    } catch { toast.error('Receipt details could not be loaded'); }
+    finally { setConversionLoadingId(null); }
+  };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadChallans(); }, [filters, pagination.page]);
@@ -87,26 +99,21 @@ const ChallansPage = () => {
     !!(filters.from_date || filters.to_date),
   ].filter(Boolean).length;
 
-  const handleConvert = async (id) => {
-    try { await challanAPI.convertToBill(id); toast.success('Converted to bill!'); loadChallans(); }
-    catch (e) { toast.error(e.response?.data?.detail || 'Failed to convert'); }
-  };
-
   const statusStyles = { draft: 'bg-slate-100 text-slate-700', submitted: 'bg-yellow-100 text-yellow-700', office_edited: 'bg-blue-100 text-blue-700', approved: 'bg-emerald-100 text-emerald-700', converted: 'bg-sky-100 text-sky-700', rejected: 'bg-red-100 text-red-700', pending: 'bg-amber-100 text-amber-700' };
 
   const handleCSV = () => {
     if (!challans.length) return;
     const rows = [['Challan No','Date','Status','Site','Party','Amount','Checked']];
-    challans.forEach(c => rows.push([c.challan_no, c.challan_date, c.status, c.site_name, c.party_name, c.total_amount||c.grand_total, c.checked_status]));
-    const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
+    challans.forEach(c => rows.push([c.challan_no, c.challan_date, c.status, c.site_name, c.party_name, c.grand_total ?? c.total_amount ?? 0, c.checked_status]));
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `challans_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-    toast.success('CSV exported');
+    toast.success('Current page exported');
   };
 
   const columns = [
     { key: 'challan_no', label: 'Challan No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.challan_no}</span> },
-    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-slate-900">{formatCurrency(r.total_amount || r.grand_total)}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`challan-amount-${r.id}`} className="font-semibold text-slate-900">{formatCurrency(r.grand_total ?? r.total_amount ?? 0)}</span> },
     { key: 'challan_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.challan_date)}</span> },
     { key: 'status', label: 'Status', priority: 1, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
@@ -115,15 +122,16 @@ const ChallansPage = () => {
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
         <AttachmentHeartBadge entityType="challan" entityId={r.id} count={(r.attachments || []).length} />
-        <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><FileText className="w-4 h-4" /></Button>
-        {hasPermission('challan_edit') && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
-        {hasPermission('challan_convert') && r.status === 'approved' && <Button size="sm" variant="ghost" className="text-sky-600" onClick={e => { e.stopPropagation(); handleConvert(r.id); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
+        <Button size="sm" variant="ghost" title="View challan" data-testid={`view-challan-${r.id}`} onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}`); }}><FileText className="w-4 h-4" /></Button>
+        {hasPermission('challan_edit') && <Button size="sm" variant="ghost" title="Edit challan" data-testid={`edit-challan-${r.id}`} onClick={e => { e.stopPropagation(); navigate(`/challans/${r.id}/edit`); }}><Edit className="w-4 h-4" /></Button>}
+        {hasPermission('challan_convert') && ['approved', 'partially_invoiced'].includes(r.status) && <Button size="sm" variant="ghost" title="Convert to bill" data-testid={`convert-challan-${r.id}`} disabled={conversionLoadingId === r.id} className="text-sky-600" onClick={e => { e.stopPropagation(); openConversion(r); }}><ArrowRightCircle className="w-4 h-4" /></Button>}
       </div>
     )},
   ];
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="challans-page">
+    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="challans-page">
+      {conversionTarget && <ChallanConversionDialog challan={conversionTarget} onClose={() => setConversionTarget(null)} onConverted={loadChallans} />}
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
         {/* Header */}
@@ -144,7 +152,7 @@ const ChallansPage = () => {
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={handleCSV} disabled={!challans.length} data-testid="export-csv-btn"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 10, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', opacity: challans.length ? 1 : 0.5 }}>
-                <Download style={{ width: 13, height: 13 }} />CSV
+                <Download style={{ width: 13, height: 13 }} />CSV (page)
               </button>
               {hasPermission('challan_create') && (
                 <button onClick={() => navigate('/challans/new')} data-testid="new-challan-btn"

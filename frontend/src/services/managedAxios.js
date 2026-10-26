@@ -7,9 +7,10 @@
  */
 import axios from 'axios';
 import { managedRequest, getQueueStats, getLogRing } from './requestManager';
+import { BACKEND_URL } from './backendUrl';
 
 // Shared auth interceptor — mirrors AuthContext token injection
-const rawAxios = axios.create();
+const rawAxios = axios.create({ baseURL: BACKEND_URL });
 rawAxios.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;

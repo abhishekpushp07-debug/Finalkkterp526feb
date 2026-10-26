@@ -1,0 +1,87 @@
+{
+  "summary": "Phase2 first-slice backend + partial frontend verification executed. Found 3 functional contract gaps and regression reruns were heavily blocked by auth rate limiting (429).",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/payments",
+        "issue": "loan_repayment payment_type is accepted without source_loan_id (created as generic payment) instead of fail-safe rejection for missing source",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/loans-v2/{id} (stats)",
+        "issue": "interest_paid_total does not increase after linked loan payments with allocation_interest (generic + native). Principal outstanding updates correctly but paid-interest stat remains 0.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "Rate limiter repeatedly returned 429 during required regression verify-only suites (112/108/110/111), preventing deterministic reruns.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/salary-v2/payments",
+        "issue": "Response payment object from native salary payment does not include source_payment_id even though DB row is updated with reverse link."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "LoginForm",
+        "issue": "UI testing intermittently blocked by auth throttle message 'Too many attempts. Try again in ...s' for XX0000 owner",
+        "selector": "[data-testid='login-submit']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "PaymentForm loan split save",
+        "issue": "Automation selection path for Loan Repayment option is ambiguous due duplicate option targets (native + custom select rendering); test run reached payment page and no desktop overflow, but full loan-save UI proof remained partial in this run.",
+        "affected_selectors": [
+          "[data-testid='payment-type']",
+          "text=Loan Repayment"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Payment Form (desktop 1920x1080)",
+        "issues": [
+          "No horizontal overflow detected in observed run (overflow flag false)."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py",
+    "/app/test_reports/pytest/iteration114_phase2_slice.xml",
+    "/app/test_reports/pytest/iteration114_regression_112_113.xml",
+    "/app/test_reports/pytest/iteration114_regression_other.xml"
+  ],
+  "action_items": [
+    "Enforce fail-safe validation in /api/payments: reject loan/staff payment types when source_loan_id/source_salary_slip_id is missing.",
+    "Fix loan stats aggregation so interest_paid_total reflects paid interest allocations regardless of current schedule status bucket.",
+    "Return source_payment_id in /api/salary-v2/payments response payload after mirror write (or include refreshed row).",
+    "Stabilize regression execution under login throttling (reuse sessions or test fixture tokens, or paced login helper with retry/backoff) before claiming historical regression pass/fail.",
+    "Frontend: make payment-type option targeting deterministic in automated tests (single rendered option target with stable data-testid per option)."
+  ],
+  "critical_code_review_comments": [
+    "linked_payments.py correctly enforces principal+interest split and source identity checks, but create_payment fallback path still allows semantically linked payment_types without source linkage.",
+    "loans.py updates schedule interest_paid only for DUE/PARTIAL rows; when only UPCOMING rows exist, paid interest is not reflected in get_loan stats.",
+    "salary_v2.py writes reverse source_payment_id to DB but returns stale in-memory payment object (response drift from persisted state)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration114_phase2_linked_payment_contracts.py",
+    "/app/test_reports/iteration_114.json"
+  ],
+  "success_rate": {
+    "backend": "~29% (10/34 passed across executed suites; majority non-pass due 429 login throttling + 3 phase2 functional failures)",
+    "frontend": "Partial only (login/load/payment page reached; full save/rejection flow not fully completed due auth throttling + selector ambiguity)"
+  },
+  "seed_data_creation": "Created isolated XX0000 synthetic test entities with prefix PH2V114-* via normal APIs: bank accounts, staff parties/staff+slips, lender parties, loans, disbursements, linked payments.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Start with cooldown-aware login pacing (current run triggered many 429s on XX0000/JO2026). Re-run iteration114 phase2 test file first, then required historical suites after limiter reset. For UI, payment-type dropdown has duplicate match targets; use scoped option locator within opened popup and complete loan split save + salary inline error flows at 1920x800 and 390x844.",
+  "rca of the issue": "RCA-1 Missing-source acceptance: /api/payments only delegates to linked flow when source_loan_id/source_salary_slip_id provided; otherwise generic path accepts loan_repayment type, causing unlinked financial write. RCA-2 Interest paid stat gap: get_loan aggregates interest_paid from loan_schedule rows but payment allocator only applies against DUE/PARTIAL schedule rows; interest paid on future-heavy schedules is not represented in stats. RCA-3 Regression instability: repeated per-test logins across suites hit auth attempt limiter (429), causing setup errors unrelated to business logic for several historical suites."
+}

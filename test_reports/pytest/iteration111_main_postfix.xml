@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="16" time="5.866" timestamp="2026-10-26T05:36:33.689762+00:00" hostname="agent-env-82c664ca-ea78-4890-816a-21621c63b72f"><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_alias_list_and_detail_consistency_contract" time="0.516" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_transfer_tenant_isolation_denies_cross_company_read" time="0.269" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_payment_allocation_rejects_wrong_site_and_excess_allocation" time="0.220" /><testcase classname="tests.test_iteration111_phase1_targeted_contracts" name="test_service_bills_have_no_physical_receipt_stock_effect" time="0.004" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_fixture_safety_and_immutability" time="2.095" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_authorized_bills_dates_sources_and_amounts" time="0.000" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_frozen_expected_jan_oct_and_dashboard_stats" time="0.479" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_ledger_bank_stock_invariants" time="0.000" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_meera_audit_before_after_date_evidence" time="0.154" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_checker_identity_and_actor_source_integrity" time="0.198"><failure message="AssertionError: GET /api/site-transfers/12265e69-b04d-4817-92e9-944039af45c1 =&gt; 403, expected=(200,), body={&quot;detail&quot;:&quot;Permission denied: site_transfer_view&quot;}&#10;assert 403 in (200,)&#10; +  where 403 = &lt;Response [403]&gt;.status_code">phase_c_context = {'after': {'a04_bill': {'attachments': [], 'bill_date': '2026-01-04', 'bill_no': 'BILL00001/2026-27', 'bill_type': 'su..._challan_id': '0ed06775-75cd-4ef0-aada-7b9fcea27fc1', 'a10_bill_id': '6c919d93-6510-4f7e-82d4-aade78c6b077', ...}, ...}
+
+    def test_phase_c_checker_identity_and_actor_source_integrity(phase_c_context):
+        ids = phase_c_context["ids"]
+        latest = phase_c_context["latest"]
+        dev = phase_c_context["sessions"]["dev"]
+    
+        for bill in [latest["a04_bill"], latest["a10_bill"]]:
+            assert bill.get("checked_status") == "checked"
+            assert bill.get("checked_by") == ids["iqbal_user_id"]
+            assert bill.get("created_by") == ids["meera_user_id"]
+    
+        a02 = _req(dev, "GET", f"/api/challans/{ids['a02_challan_id']}", 200).json()["challan"]
+        a09 = _req(dev, "GET", f"/api/challans/{ids['a09_challan_id']}", 200).json()["challan"]
+        assert a02.get("created_by") == ids["ravi_user_id"]
+        assert a09.get("created_by") == ids["ravi_user_id"]
+    
+        tr_id = phase_c_context["manifest"]["events"]["A05_transfer"]["id"]
+&gt;       transfer = _req(dev, "GET", f"/api/site-transfers/{tr_id}", 200).json().get("transfer", {})
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_iteration108_phase_c_date_reconciliation.py:474: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+session = &lt;requests.sessions.Session object at 0xfea84fe73bd0&gt;, method = 'GET'
+path = '/api/site-transfers/12265e69-b04d-4817-92e9-944039af45c1'
+expected = 200, kwargs = {}, resp = &lt;Response [403]&gt;, exp = (200,)
+@py_assert1 = 403, @py_assert3 = False
+@py_format5 = '403\n{403 = &lt;Response [403]&gt;.status_code\n} in (200,)'
+@py_format7 = 'GET /api/site-transfers/12265e69-b04d-4817-92e9-944039af45c1 =&gt; 403, expected=(200,), body={"detail":"Permission denied: site_transfer_view"}\n&gt;assert 403\n{403 = &lt;Response [403]&gt;.status_code\n} in (200,)'
+
+    def _req(session: requests.Session, method: str, path: str, expected, **kwargs) -&gt; requests.Response:
+        resp = session.request(method, f"{BASE_URL}{path}", timeout=120, **kwargs)
+        exp = expected if isinstance(expected, tuple) else (expected,)
+&gt;       assert resp.status_code in exp, f"{method} {path} =&gt; {resp.status_code}, expected={exp}, body={resp.text[:700]}"
+E       AssertionError: GET /api/site-transfers/12265e69-b04d-4817-92e9-944039af45c1 =&gt; 403, expected=(200,), body={"detail":"Permission denied: site_transfer_view"}
+E       assert 403 in (200,)
+E        +  where 403 = &lt;Response [403]&gt;.status_code
+
+tests/test_iteration108_phase_c_date_reconciliation.py:41: AssertionError</failure></testcase><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_conversion_contracts_with_existing_diagnostics_only" time="0.525" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_exports_reconcile_dates_balances_and_farida_value" time="0.468" /><testcase classname="tests.test_iteration108_phase_c_date_reconciliation" name="test_phase_c_formula_prevention_controlled_fixture" time="0.019" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_summary_range_is_verified_rejects_missing_partial_duplicate_and_legacy" time="0.001" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_dashboard_stats_falls_back_to_canonical_and_cache_is_not_materialized_for_jo2026" time="0.287" /><testcase classname="tests.test_iteration110_summary_trust_guard" name="test_dashboard_stats_site_scope_stays_canonical_for_jo2026_site_a" time="0.234" /></testsuite></testsuites>

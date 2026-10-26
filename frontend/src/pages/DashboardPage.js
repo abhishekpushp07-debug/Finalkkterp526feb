@@ -23,7 +23,7 @@ const CompanyInsightsShell = lazy(() => import(/* webpackChunkName: "insights-sh
 
 // Chart skeleton — shows while recharts loads
 const ChartsSkeleton = () => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 16 }}>
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 16 }}>
     {[1, 2, 3, 4].map(i => (
       <div key={i} style={{ background: '#fff', borderRadius: 16, padding: 16, height: 300, border: '1px solid #f1f5f9' }}>
         <div style={{ width: 140, height: 12, background: '#f1f5f9', borderRadius: 6, marginBottom: 14 }} />
@@ -79,7 +79,7 @@ const KpiCard = React.memo(({ icon: Icon, value, label, sub, pal, onClick, testI
           : `0 2px 4px rgba(${pal.shadow},0.10),0 8px 20px rgba(${pal.shadow},0.14),0 1px 0 rgba(255,255,255,0.9) inset`,
         transform: hovered ? 'translateY(-2px)' : 'none',
         transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
-        cursor: 'pointer', padding: 16, position: 'relative', overflow: 'hidden',
+        cursor: 'pointer', padding: 16, position: 'relative', overflow: 'hidden', minWidth: 0,
       }}>
       {/* Radial glow */}
       <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${pal.shadow},0.12), transparent 70%)`, pointerEvents: 'none' }} />
@@ -89,8 +89,8 @@ const KpiCard = React.memo(({ icon: Icon, value, label, sub, pal, onClick, testI
         </div>
         {sub && <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${pal.shadow},0.12)`, color: pal.accent }}>{sub}</span>}
       </div>
-      <p style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: '-0.03em', lineHeight: 1 }}>{value}</p>
-      <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p>
+      <p data-testid={`${testId}-value`} style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: 0, lineHeight: 1.1, overflowWrap: 'anywhere' }}>{value}</p>
+      <p data-testid={`${testId}-label`} style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p>
     </div>
   );
 });
@@ -216,7 +216,7 @@ const DashboardPage = () => {
   if (loading && !stats) {
     // ── SKELETON UI: Show instantly while data loads ──
     return (
-      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
+      <div className="min-w-0 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
         <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
           {/* Header Skeleton */}
           <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 18, padding: '18px 20px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
@@ -256,20 +256,20 @@ const DashboardPage = () => {
   const partyTypeOpts = dynPT.filter(pt => ['supplier', 'subcontractor', 'labour_contractor'].includes(pt.code)).map(pt => ({ value: pt.code, label: pt.label, color: pt.code === 'supplier' ? 'bg-blue-500' : pt.code === 'subcontractor' ? 'bg-violet-500' : 'bg-amber-500' }));
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
+    <div className="min-w-0 min-h-screen" style={{ background: T.pageBg }} data-testid="dashboard-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {/* ── HEADER ── */}
         <FloatCard bg={T.cardBg} accent={T.primary} shadow="13,148,136">
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, maxWidth: '100%' }}>
+              <div style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 12, background: 'linear-gradient(135deg,#14b8a6,#0891b2)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(20,184,166,0.35)' }}>
                 <BarChart3 style={{ width: 20, height: 20, color: '#fff' }} />
               </div>
-              <div>
-                <h1 style={{ fontSize: 20, fontWeight: 900, color: T.textPrimary, margin: 0, letterSpacing: '-0.02em' }}>
+              <div style={{ minWidth: 0 }}>
+                <h1 data-testid="dashboard-greeting" style={{ fontSize: 20, fontWeight: 900, color: T.textPrimary, margin: 0, letterSpacing: 0, overflowWrap: 'anywhere' }}>
                   Welcome, {user?.name}!
                 </h1>
-                <p style={{ fontSize: 10, color: T.textMuted, margin: '3px 0 0' }}>
+                <p data-testid="dashboard-period-label" style={{ fontSize: 10, color: T.textMuted, margin: '3px 0 0', overflowWrap: 'anywhere' }}>
                   Company-level overview · {filters.site_ids.length === 0 ? 'All Sites' : `${filters.site_ids.length} site(s)`} · Past {Math.round((new Date(filters.to_date) - new Date(filters.from_date)) / 86400000)} days
                 </p>
               </div>
@@ -305,7 +305,7 @@ const DashboardPage = () => {
                   { key: 'recent_activity', label: 'Recent Activity' },
                 ].map(w => (
                   <label key={w.key} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 10, cursor: 'pointer', background: isWidgetVisible(w.key) ? 'rgba(13,148,136,0.07)' : '#f8fafc', border: `1px solid ${isWidgetVisible(w.key) ? 'rgba(13,148,136,0.2)' : '#e2e8f0'}` }}>
-                    <input type="checkbox" checked={isWidgetVisible(w.key)} onChange={() => toggleWidget(w.key)} style={{ accentColor: '#0d9488' }} />
+                    <input type="checkbox" data-testid={`dashboard-widget-${w.key.replaceAll('_', '-')}`} checked={isWidgetVisible(w.key)} onChange={() => toggleWidget(w.key)} style={{ accentColor: '#0d9488' }} />
                     <span style={{ fontSize: 11, fontWeight: 600, color: isWidgetVisible(w.key) ? '#0d9488' : '#64748b' }}>{w.label}</span>
                   </label>
                 ))}
@@ -370,7 +370,7 @@ const DashboardPage = () => {
 
         {/* ── QUICK ACTIONS + RECENT ACTIVITY ── */}
         {(isWidgetVisible('quick_actions') || isWidgetVisible('recent_activity')) && (
-          <div style={{ display: 'grid', gridTemplateColumns: isWidgetVisible('recent_activity') ? '240px 1fr' : '1fr', gap: 16 }}>
+          <div data-testid="dashboard-actions-activity" className={`grid min-w-0 gap-4 ${isWidgetVisible('recent_activity') && isWidgetVisible('quick_actions') ? 'lg:grid-cols-[240px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
             {isWidgetVisible('quick_actions') && (
               <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent="#0d9488" shadow="13,148,136">
                 <div style={{ padding: '16px' }}>
