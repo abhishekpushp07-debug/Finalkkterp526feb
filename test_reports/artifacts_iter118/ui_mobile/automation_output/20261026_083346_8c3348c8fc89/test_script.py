@@ -11,13 +11,13 @@ async def run_test(page, output_dir, page_url):
         print("Step M2: Logged in")
 
         # Check existing mobile payment before creating
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-payments-page"]', timeout=20000)
 
         existing = await page.evaluate('''async () => {
           const token = localStorage.getItem('token');
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const r = await fetch('/api/salary-v2/payments?staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&month=2027-03&limit=200', { headers });
+          const r = await fetch('/api/salary-v2/payments?staff_id=sitepe-rbac&month=2027-03&limit=200', { headers });
           const j = await r.json();
           const list = j.payments || [];
           const mobile = list.find(p => Number(p.amount)===100 && (p.remarks||'').toLowerCase().includes('mobile')) || null;
@@ -60,7 +60,7 @@ async def run_test(page, output_dir, page_url):
             print("Step M4 skipped: mobile payment already exists")
 
         # Verify list + overflow
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-payments-page"]', timeout=20000)
         overflow = await page.evaluate('''() => ({
           htmlScrollWidth: document.documentElement.scrollWidth,
@@ -73,7 +73,7 @@ async def run_test(page, output_dir, page_url):
         final_state = await page.evaluate('''async () => {
           const token = localStorage.getItem('token');
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const r = await fetch('/api/salary-v2/payments?staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&month=2027-03&limit=200', { headers });
+          const r = await fetch('/api/salary-v2/payments?staff_id=sitepe-rbac&month=2027-03&limit=200', { headers });
           const j = await r.json();
           const list = j.payments || [];
           const mobile = list.find(p => Number(p.amount)===100 && (p.remarks||'').toLowerCase().includes('mobile')) || null;

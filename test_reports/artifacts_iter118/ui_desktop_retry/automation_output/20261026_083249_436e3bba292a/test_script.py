@@ -24,7 +24,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1200)
         print("Step A2: Logged in")
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=20000)
 
         state = await page.evaluate('''async () => {
@@ -133,7 +133,7 @@ async def run_test(page, output_dir, page_url):
                 print("Step A10 recovery save clicked")
 
         # final 22 in slips UI
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=20000)
         await page.fill('[data-testid="filter-month"]', '2027-03')
         await page.wait_for_timeout(1000)
@@ -152,7 +152,7 @@ async def run_test(page, output_dir, page_url):
             print("Step A11 final22 skipped; pay button absent")
 
         # refund 20 if not present
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=20000)
         if advance_id:
             detail2 = await page.evaluate(f'''async () => {{

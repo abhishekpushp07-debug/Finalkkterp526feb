@@ -1,0 +1,52 @@
+{
+  "summary": "Iteration138 completed: closed fixture-dependent permission gaps with deterministic IDs from plan, removed skip-prone salary helper coupling, tightened iteration136 assertions, executed targeted137+136+133+readonly regressions, and validated real UI loan action matrix at desktop/mobile with one deterministic zero-cash V2 loan-limit fixture lifecycle.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/backend/tests/test_iteration136_permission_hardening.py",
+    "/app/backend/tests/test_iteration133_source_reports.py",
+    "/app/backend/tests/test_iteration117_readonly_perf_probe.py",
+    "/app/backend/tests/test_iteration118_readonly_regression.py",
+    "/app/backend/tests/test_iteration135_missing_actor_audit_adapter.py",
+    "/app/tests/iteration138_permission_matrix_ctl.py",
+    "/app/test_reports/pytest/iteration138_targeted_regression.xml",
+    "/app/test_reports/pytest/iteration138_targeted137.xml",
+    "/app/test_reports/pytest/iteration138_postrestore_sourcecheck.xml",
+    "/app/test_reports/phaud138_permissions_manifest.json"
+  ],
+  "action_items": [
+    "No blocking defect left in this scoped run; keep these suites in regression gate for future permission/router changes.",
+    "If any future rerun starts with this loan already closed, verify saved manifest state instead of recreating a second fixture."
+  ],
+  "critical_code_review_comments": [
+    "Fixed real RCA: iteration137 salary fixture helper wrongly returned early when XX salary slips shared one site, incorrectly skipping valid foreign GC0001 source checks.",
+    "Cross-tenant salary lock/unlock now tested against frozen foreign slip ID directly, independent of in-tenant site-shape assumptions.",
+    "Out-of-scope salary lock denial now verifies both audit_version=2 (module_name+record_id) and legacy audit counts remain unchanged.",
+    "Iteration136 assertions were tightened per request: bill-register export with matching view requires exact 200 + Excel content-type; valid UUID mutation probes require exact 404 (not 422).",
+    "No application integrations were MOCKED in this run."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/backend/tests/test_iteration136_permission_hardening.py",
+    "/app/tests/iteration138_permission_matrix_ctl.py",
+    "/app/test_reports/phaud138_permissions_manifest.json",
+    "/app/test_reports/iteration_138.json"
+  ],
+  "success_rate": {
+    "backend": "100% (36/36 pass in final requested suite)",
+    "frontend": "100% (create/edit matrix verified at 1920x800 and 390x844; close via UI succeeded)"
+  },
+  "seed_data_creation": "Created exactly one deterministic fixture: PHAUD138 Permission Loan Limit (loan_id=39339683-1061-4966-9141-ab97034a5eb9), zero-drawdown/zero-payment/zero-rate/zero-refund, then closed on 2029-04-01 with required reason.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Final requested regression command passed: WRITE_SETUP=0 pytest test_iteration137_permission_scopes + test_iteration136_permission_hardening + test_iteration133_source_reports + test_iteration117_readonly_perf_probe + test_iteration118_readonly_regression + test_iteration135_missing_actor_audit_adapter => 36 passed. Post-UI grant/site restore was executed and source-report split rechecked (test_iteration133_source_reports::test_09 passed). Manifest persisted at /app/test_reports/phaud138_permissions_manifest.json with bank_before=bank_after (opening 10000, closing 9990), snapshot role_ids/direct_permission_keys/assigned_site_ids all restored to empty.",
+  "rca of the issue": "Root cause for prior137 false skip: helper bundled foreign-slip lookup with requirement for a two-site XX salary shape; when both XX slips lived on same site, helper returned None and test skipped despite confirmed foreign slip existing. Mitigation implemented: deterministic frozen-ID fixture resolution (XX primary/secondary + GC foreign) with explicit company/site checks, independent foreign guard assertion, and strict per-site export/lock proofs."
+}

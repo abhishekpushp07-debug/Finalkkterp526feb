@@ -15,7 +15,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://sitepe-ultimate.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://sitepe-rbac.preview.emergentagent.com').rstrip('/')
 
 class TestKPIDrilldownAPI:
     """Tests for /api/simple-reports/kpi-drilldown endpoint"""

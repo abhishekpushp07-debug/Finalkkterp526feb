@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(700)
         print('R2 Step2 site selected')
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=15000)
         await page.wait_for_timeout(1200)
         await page.fill('[data-testid="advance-search"]', 'PHAUD117 UI Staff')
@@ -61,7 +61,7 @@ async def run_test(page, output_dir, page_url):
             await page.wait_for_timeout(1600)
             print('R2 Step6 salary recovery done')
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=15000)
         await page.fill('[data-testid="filter-month"]', '2027-03')
         await page.wait_for_timeout(1000)
@@ -75,7 +75,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1700)
         print('R2 Step7 desktop payout done')
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=15000)
         await page.fill('[data-testid="advance-search"]', 'PHAUD117 UI Staff')
         await page.wait_for_timeout(1000)

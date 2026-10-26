@@ -33,6 +33,6 @@
   "seed_data_creation": "None. No new transactions, users, or role changes were created.",
   "retest_needed": false,
   "should_main_agent_self_test": true,
-  "context_for_next_testing_agent": "Scoped rerun only. Verified test_07 precedence/guard behavior via pytest and verified optional test_iteration133_source_reports full file (9/9 pass). UI verified at /reports/site-cost with XX0000/1, site_id=6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a, dates 2029-04-01..2029-06-30: totals purchase=1000, closing_stock=500, fuel_allocation=500 and export header filename=site-purchase-usage.csv.",
+  "context_for_next_testing_agent": "Scoped rerun only. Verified test_07 precedence/guard behavior via pytest and verified optional test_iteration133_source_reports full file (9/9 pass). UI verified at /reports/site-cost with XX0000/1, site_id=sitepe-rbac, dates 2029-04-01..2029-06-30: totals purchase=1000, closing_stock=500, fuel_allocation=500 and export header filename=site-purchase-usage.csv.",
   "rca of the issue": "Fuel negative guard path now evaluates unit validation before chronology conflict for wrong unit payloads, returning 400 first and preventing phantom writes. Source report export filename is correctly read from backend Content-Disposition and used in UI download flow."
 }

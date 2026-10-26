@@ -2,7 +2,7 @@ async def run_test(page, output_dir, page_url):
     import re
     from datetime import datetime
 
-    base_url = "https://sitepe-ultimate.preview.emergentagent.com"
+    base_url = "https://sitepe-rbac.preview.emergentagent.com"
     site_id = "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a"
     vehicle_id = "572bdec3-5d30-45cf-880b-2aab3aa29105"
     item_name = "PHAUD124 Diesel"

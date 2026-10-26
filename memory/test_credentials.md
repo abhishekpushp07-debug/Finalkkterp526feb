@@ -114,3 +114,13 @@ reliability as fully verified or import JO2026/LO2600 into production.
 | Name | Company code | Phone | Role intent | Signup/API status |
 |---|---|---|---|---|
 | RBAC126 Employee | XX0000 | 9000000126 | non-admin employee for RBAC zero-access verification | Signed up via `/api/auth/signup/employee` and approved via `/api/users/approve` with non-admin designation |
+
+### Verification state — 2026-10-26 (iterations136–138)
+- No new accounts, passwords or login tokens were created/persisted as credentials.
+- Existing RBAC126 Employee temporary direct grants, role IDs and assigned site IDs
+  were restored to empty after real role/site-scope checks and the final141-pass bundle.
+- Company-code+phone login remains unchanged; there is no password for these users.
+- PHAUD138 is a closed zero-drawdown loan fixture, NOT a new user/account. See
+  `/app/test_reports/phaud138_permissions_manifest.json`; never reopen/recreate.
+- Test helpers cache real sessions only in memory and pace cache-miss logins9.2s.
+  Never relax actual auth limits, spoof request IPs, or persist bearer tokens to run tests.

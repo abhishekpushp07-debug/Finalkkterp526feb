@@ -5,7 +5,7 @@ import { Checkbox } from '../ui/checkbox';
 export const PermissionTree = ({ catalogue, selected, inherited = [], onChange, disabled = false, prefix = 'permissions' }) => {
   const [search, setSearch] = useState('');
   const chosen = new Set(selected); const locked = new Set(inherited);
-  const filtered = catalogue.filter(p => `${p.module} ${p.feature} ${p.action}`.replaceAll('_', ' ').toLowerCase().includes(search.toLowerCase()));
+  const filtered = catalogue.filter(p => !p.review_required && `${p.module} ${p.feature} ${p.action}`.replaceAll('_', ' ').toLowerCase().includes(search.toLowerCase()));
   const groups = useMemo(() => {
     const result = {};
     for (const p of filtered) { result[p.module] ||= {}; result[p.module][p.feature] ||= []; result[p.module][p.feature].push(p); }

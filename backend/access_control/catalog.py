@@ -1,5 +1,4 @@
 """Deny-default, auto-registered route catalogue; no role grants happen here."""
-import hashlib
 import re
 from fastapi.routing import APIRoute
 from pymongo import UpdateOne
@@ -51,37 +50,24 @@ def dependency_permissions(dependant, method=None, path=""):
 
 
 def build_catalog(app):
+    from .rules import route_policy
     CATALOG.clear(); POLICIES.clear()
     for route in app.routes:
         if not isinstance(route, APIRoute) or not route.path.startswith("/api"):
             continue
         for method in route.methods:
-            if route.path in PUBLIC:
-                POLICIES[(method, route.path)] = {"kind": "public"}; continue
-            if route.path in SELF:
-                POLICIES[(method, route.path)] = {"kind": "self"}; continue
-            if route.path.startswith("/api/ceo/"):
-                POLICIES[(method, route.path)] = {"kind": "platform"}; continue
-            module, feature = resource_for(route.path)
-            action = action_for(route.path, method)
-            key = f"{module}.{feature}.{action}"
-            old = dependency_permissions(route.dependant, method, route.path)
-            if route.path == "/api/global-audit/record":
-                module, feature, action, key = "audit", "history", "view", "audit.history.view"
-            if not old:
-                if module == "reports": old = ["report_export" if action == "export" else "report_view"]
-                elif feature == "inventory": old = ["challan_view" if action == "view" else "challan_create"]
-                elif feature == "checking": old = ["checking_view" if action == "view" else "checking_verify"]
-                elif feature == "p2": old = ["p2_view" if action == "view" else "p2_manage"]
-                elif feature == "fd_bg": old = ["fd_view", "bg_view"] if action == "view" else ["fd_manage", "bg_manage"]
-                elif feature == "salary": old = ["salary_view" if action == "view" else "salary_create"]
-            # This legacy endpoint formats caller-supplied report data. Preserve
-            # existing report viewers, while V2 roles need the export leaf itself.
-            if route.path == "/api/export/report": old = sorted(set(old + ["report_view"]))
-            policy = {"kind": "business", "permission": key, "legacy_permissions": old, "module": module, "feature": feature, "action": action}
+            policy = route_policy(route, method)
+            if (method, route.path) in POLICIES:
+                raise RuntimeError(f"Duplicate API permission route: {method} {route.path}")
             POLICIES[(method, route.path)] = policy
+            if policy["kind"] != "business":
+                continue
+            key = policy["permission"]
+            module, feature, action = key.split(".")
+            old = policy.get("legacy_permissions", [])
             row = CATALOG.setdefault(key, {"id": key, "key": key, "company_id": "__catalog__", "module": module,
-                "feature": feature, "action": action, "label": feature.replace("_", " ").title(), "routes": [], "legacy_codes": [], "active": True})
+                "feature": feature, "action": action, "label": feature.replace("_", " ").title(), "routes": [], "legacy_codes": [], "active": True,
+                "review_required": policy.get("review_required", False)})
             row["routes"].append({"path": route.path, "method": method})
             row["legacy_codes"] = sorted(set(row["legacy_codes"] + old))
     # Record-level history permission is separate from central admin browsing.
@@ -97,8 +83,9 @@ async def register_catalog(db):
 
 def legacy_keys(codes, full=False):
     codes = set(codes)
-    return sorted(key for key, row in CATALOG.items() if full or codes.intersection(row["legacy_codes"]) or
-                  (row["action"] == "view" and row["module"] == "masters" and bool(codes)))
+    return sorted(key for key, row in CATALOG.items() if not row.get("review_required") and
+                  (full or codes.intersection(row["legacy_codes"]) or
+                  (row["action"] == "view" and row["module"] == "masters" and bool(codes))))
 
 
 def aliases_for(keys):

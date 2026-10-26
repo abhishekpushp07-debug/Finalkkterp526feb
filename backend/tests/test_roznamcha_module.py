@@ -9,7 +9,7 @@ from datetime import datetime
 
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', '').rstrip('/')
 if not BASE_URL:
-    BASE_URL = "https://sitepe-ultimate.preview.emergentagent.com"
+    BASE_URL = "https://sitepe-rbac.preview.emergentagent.com"
 
 COMPANY_CODE = "1234"
 PHONE = "9876543210"

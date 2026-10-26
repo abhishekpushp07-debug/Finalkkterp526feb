@@ -201,7 +201,7 @@ class TestPrepareRuntimeScript:
             ["node", "scripts/prepare-runtime.mjs"],
             cwd=root,
             env={
-                "REACT_APP_BACKEND_URL": "https://sitepe-ultimate.preview.emergentagent.com",
+                "REACT_APP_BACKEND_URL": "https://sitepe-rbac.preview.emergentagent.com",
                 "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}",
             },
         )
@@ -209,7 +209,7 @@ class TestPrepareRuntimeScript:
         assert (root / ".fake_yarn_called").exists(), "Should build when manifest is incomplete"
         env_cfg = (root / "build" / "env-config.js").read_text()
         assert "window.__RUNTIME_CONFIG__" in env_cfg
-        assert "https://sitepe-ultimate.preview.emergentagent.com" in env_cfg
+        assert "https://sitepe-rbac.preview.emergentagent.com" in env_cfg
 
     def test_skips_rebuild_when_build_complete(self, tmp_path: Path):
         root = _fixture_frontend(tmp_path)
@@ -236,7 +236,7 @@ class TestPrepareRuntimeScript:
             ["node", "scripts/prepare-runtime.mjs"],
             cwd=root,
             env={
-                "REACT_APP_BACKEND_URL": "https://sitepe-ultimate.preview.emergentagent.com",
+                "REACT_APP_BACKEND_URL": "https://sitepe-rbac.preview.emergentagent.com",
                 "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}",
             },
         )

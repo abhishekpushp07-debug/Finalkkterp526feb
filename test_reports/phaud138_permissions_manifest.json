@@ -1,0 +1,47 @@
+{
+  "campaign": "PHAUD138 permission loan matrix",
+  "company_code": "XX0000",
+  "loan_name": "PHAUD138 Permission Loan Limit",
+  "ids": {
+    "bank_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+    "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+    "loan_id": "39339683-1061-4966-9141-ab97034a5eb9"
+  },
+  "employee": {
+    "phone": "9000000126",
+    "id": "7f9b4b57-330b-41b6-a434-9fe0054a1246",
+    "designation_id": "e7b8fa33-5701-412b-83a9-5015528001e4"
+  },
+  "employee_snapshot": {
+    "role_ids": [],
+    "direct_permission_keys": [],
+    "assigned_site_ids": []
+  },
+  "bank_before": {
+    "opening_balance": 10000.0,
+    "closing_balance": 9990.0
+  },
+  "loan_status_after_prepare": "active",
+  "created_in_this_run": true,
+  "grants_create": [
+    "finance.loan.create",
+    "finance.loan.view",
+    "masters.bank.view",
+    "masters.site.view"
+  ],
+  "grants_edit": [
+    "finance.loan.edit",
+    "finance.loan.view",
+    "masters.bank.view",
+    "masters.site.view"
+  ],
+  "closed": {
+    "date": "2029-04-01",
+    "reason": "Permission verification complete; unused limit closed",
+    "status": "closed"
+  },
+  "bank_after": {
+    "opening_balance": 10000.0,
+    "closing_balance": 9990.0
+  }
+}

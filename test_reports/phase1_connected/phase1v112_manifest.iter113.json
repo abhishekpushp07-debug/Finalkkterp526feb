@@ -119,7 +119,16 @@
       "efa664b6-2ea8-49c0-9745-ab86256b63a1",
       "646e7348-d8be-4200-b757-c15966c76368",
       "2ade9f26-c9d2-400a-a8f9-22af0bb6b30b",
-      "0a755741-6331-4238-ae27-ac8d5bed78e4"
+      "0a755741-6331-4238-ae27-ac8d5bed78e4",
+      "f5c6de6b-0b39-4420-b40e-639fad94c302",
+      "ec538b62-29c7-4c99-bdbd-baeced02aed0",
+      "d68d77fc-0e61-448d-9105-865e40536592",
+      "af3ec7b2-4858-4e7d-a22a-5489353aa63b",
+      "2ae2c404-aa4f-4ede-ace9-41e3591f38d9",
+      "6c1de4c7-f960-4f20-ba5b-b0d2068b05c0",
+      "96e06c84-5c4a-4928-9259-b9a52d4f696c",
+      "0138cca2-0c59-4587-a6ae-d6a48eca6fe9",
+      "2c173321-db4c-48fa-9441-b7db45da28b4"
     ],
     "payments": [
       "76fee73e-8573-4e0b-802c-ba9e005ece35",
@@ -157,7 +166,10 @@
       "40e5d054-6ff9-4285-aea6-0bf8f24b2db9",
       "cef4acb5-8b06-4502-9ace-c632774fa0d7",
       "1d458331-05dc-4085-8aee-03a849dde8ae",
-      "4139904b-a51a-43b4-aa2e-d1b6b1e29cf1"
+      "4139904b-a51a-43b4-aa2e-d1b6b1e29cf1",
+      "8e4fc3b6-42fb-47e5-a3a2-8c3e4debedff",
+      "62174a35-5652-47ce-b639-4425ab068aaa",
+      "6b74c6ca-6c8c-4828-9fab-9db27639cec4"
     ],
     "site_transfers": [
       "bafa3340-7bca-4794-8d3f-fcb98e8eb712",
@@ -184,7 +196,10 @@
       "56d2ba17-ba3b-4a93-9b05-9bb2ca5cab59",
       "106ea92c-0e8e-47aa-bf56-8310ed1d7666",
       "7ce01a6b-707d-492d-a34e-0ddcd43b0fe0",
-      "8b3acd14-8c15-41bd-ba3e-4be17e149531"
+      "8b3acd14-8c15-41bd-ba3e-4be17e149531",
+      "d4d51a59-d21b-4ccd-baf1-70bd7b649182",
+      "9e3db8c1-8027-49ef-a5cc-4c48a347c3bd",
+      "c22f6de6-b5b9-4d5e-9923-f2a55590660f"
     ],
     "consumptions": [
       "57454303-665e-4e01-b8b7-15b5a3f999c4",
@@ -211,7 +226,10 @@
       "69b8f7f9-af06-4ebe-86b9-c7bc5f7f6828",
       "e9bc7a52-8f9d-4c00-a86f-385950ceee81",
       "20af7c00-bdff-4e5a-9fea-502658c75ce7",
-      "6481d46f-a59f-4fd2-8fd8-1fc424c0f679"
+      "6481d46f-a59f-4fd2-8fd8-1fc424c0f679",
+      "32fa7d66-973a-4835-87d1-49d5864a223c",
+      "cfde045a-3ac0-4a64-ad05-ba1ce54fd1ef",
+      "bb3007ec-3163-4a49-8e31-05e420c0a175"
     ],
     "bank_accounts": [
       "dda70fcc-504a-45d8-ac1b-7bc6ec5d2736",

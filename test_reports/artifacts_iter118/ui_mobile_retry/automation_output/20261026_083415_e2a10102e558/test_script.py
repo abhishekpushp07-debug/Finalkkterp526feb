@@ -9,13 +9,13 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(1500)
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/payments', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-payments-page"]', timeout=20000)
 
         pre = await page.evaluate('''async () => {
           const token = localStorage.getItem('token');
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const r = await fetch('/api/salary-v2/payments?staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&month=2027-03&limit=200', { headers });
+          const r = await fetch('/api/salary-v2/payments?staff_id=sitepe-rbac&month=2027-03&limit=200', { headers });
           const j = await r.json();
           const list = j.payments || [];
           return {
@@ -51,7 +51,7 @@ async def run_test(page, output_dir, page_url):
         post = await page.evaluate('''async () => {
           const token = localStorage.getItem('token');
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const r = await fetch('/api/salary-v2/payments?staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&month=2027-03&limit=200', { headers });
+          const r = await fetch('/api/salary-v2/payments?staff_id=sitepe-rbac&month=2027-03&limit=200', { headers });
           const j = await r.json();
           const list = j.payments || [];
           const mobile = list.find(p => Number(p.amount)===100 && (p.remarks||'').toLowerCase().includes('mobile')) || null;

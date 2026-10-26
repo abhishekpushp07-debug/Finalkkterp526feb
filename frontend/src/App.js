@@ -11,6 +11,7 @@ import ScrollDebugBanner from './components/ScrollDebugBanner';
 import LoginPage from './pages/LoginPage';
 import CompanySignupPage from './pages/CompanySignupPage';
 import EmployeeSignupPage from './pages/EmployeeSignupPage';
+import UnknownRoutePage from './pages/UnknownRoutePage';
 
 // ── B5: Prefetch top routes on idle after login ─────────────────────────
 const prefetchRoutes = () => {
@@ -409,7 +410,7 @@ function AppRoutes() {
       </Route>
       
       {/* Catch all */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<UnknownRoutePage />} />
     </Routes>
     </Suspense>
   );

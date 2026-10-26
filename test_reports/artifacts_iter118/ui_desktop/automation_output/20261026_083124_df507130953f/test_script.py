@@ -22,7 +22,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1200)
         print("Step 2: Login submitted")
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=20000)
         print("Step 3: Advances page loaded")
 
@@ -150,7 +150,7 @@ async def run_test(page, output_dir, page_url):
                 # Re-open for bank refund after salary operations later
 
         # Salary slips final 22 payment
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=20000)
         await page.fill('[data-testid="filter-month"]', '2027-03')
         await page.wait_for_timeout(1000)
@@ -170,7 +170,7 @@ async def run_test(page, output_dir, page_url):
             print("Step 14: Final 22 payment button not visible (possibly already settled)")
 
         # Bank refund 20
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=20000)
         if advance_id and await page.locator(f'[data-testid="settle-{advance_id}"]').count() > 0:
             await page.click(f'[data-testid="settle-{advance_id}"]', force=True)

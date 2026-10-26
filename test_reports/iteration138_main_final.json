@@ -1,0 +1,33 @@
+{
+  "status": "verified_scoped_checkpoint",
+  "independent_report": "/app/test_reports/iteration_138.json",
+  "full_regression": {
+    "xml": "/app/test_reports/pytest/iteration138_full_paced.xml",
+    "log": "/app/test_reports/iteration138_full_paced.log",
+    "passed": 141,
+    "skipped": 9,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 2,
+    "duration_seconds": 146.82,
+    "skip_reason": "Intentional opt-in source setup not rerun; frozen sources verified instead"
+  },
+  "prior_attempts": {
+    "full_unpaced": "Timed out at300s during real auth429; no complete XML; not a pass",
+    "bounded_core": "139 passed9 skipped",
+    "legacy_batch": "2 failures from test login429, preserved in iteration138_legacy_journeys.xml",
+    "resolution": "Test-only serialized/paced cached logins; full same suite then passed without changing app auth limits or financial expectations"
+  },
+  "ui": "Independent targeted desktop1920x800/mobile390x844 permission matrices passed; no whole-UI certification",
+  "build": "Frontend build and Python compile pass",
+  "production_changes": false,
+  "business_api_mocked": false,
+  "controlled_fault_injection_mocked": true,
+  "pending": [
+    "Legacy native/control permission migration and missing selectors",
+    "Scoped replacement for fail-closed older payroll/report branches",
+    "Remaining source-family audits and record history rollout",
+    "Mixed-site payroll business journey fixture",
+    "Capacity proof and inactive private storage/remote backups"
+  ]
+}

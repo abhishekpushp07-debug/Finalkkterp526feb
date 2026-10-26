@@ -629,7 +629,7 @@ const LoansPage = () => {
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Auto-scheduled interest · {filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
               </div>
             </div>
-            {hasPermission('loan_manage') && (
+            {hasPermission('finance.loan.create') && (
               <button onClick={() => setShowCreate(true)} data-testid="new-loan-btn"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none', boxShadow: '0 4px 12px rgba(13,148,136,0.3)' }}>
                 <Plus style={{ width: 13, height: 13 }} />New Loan

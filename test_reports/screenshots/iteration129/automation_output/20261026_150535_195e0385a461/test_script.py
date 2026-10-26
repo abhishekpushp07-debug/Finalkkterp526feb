@@ -3,7 +3,7 @@ async def run_test(page, output_dir, page_url):
 
     page.on("console", lambda msg: print(f"CONSOLE: {msg.text}"))
 
-    base_url = "https://sitepe-ultimate.preview.emergentagent.com"
+    base_url = "https://sitepe-rbac.preview.emergentagent.com"
     owner_code = "XX0000"
     owner_phone = "1"
     employee_phone = "9000000126"

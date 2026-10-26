@@ -41,7 +41,11 @@ async def my_access(user=Depends(get_current_user)):
 
 @router.get("/catalog", response_model=DataResponse)
 async def catalogue(user=Depends(admin)):
-    return {"permissions": list(CATALOG.values()), "route_coverage": {"total": len(POLICIES), "protected": sum(p["kind"] == "business" for p in POLICIES.values())}}
+    return {"permissions": list(CATALOG.values()), "route_coverage": {
+        "total": len(POLICIES),
+        "protected": sum(p["kind"] == "business" for p in POLICIES.values()),
+        "unreviewed": sum(bool(p.get("review_required")) for p in POLICIES.values()),
+        "basis": "Exact method/template inventory; not handler/site-scope or full ERP certification"}}
 
 
 @router.get("/users", response_model=DataResponse)

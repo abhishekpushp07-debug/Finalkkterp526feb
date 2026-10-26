@@ -1,6 +1,6 @@
 # CS4 Smoke Test — Verbatim Proofs
 # Date: 2026-02-27
-# API: https://sitepe-ultimate.preview.emergentagent.com
+# API: https://sitepe-rbac.preview.emergentagent.com
 # Auth: company_code=0001, phone=9000000001
 
 ========================================================================

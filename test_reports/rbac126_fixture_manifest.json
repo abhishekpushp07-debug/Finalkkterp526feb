@@ -2,5 +2,10 @@
   "fixture": "iteration126_rbac",
   "employee_phone": "9000000126",
   "employee_id": "7f9b4b57-330b-41b6-a434-9fe0054a1246",
-  "initial_zero_confirmed": true
+  "initial_zero_confirmed": true,
+  "final_zero_confirmed": true,
+  "role_names": [
+    "RBAC126_ROLE_A",
+    "RBAC126_ROLE_B"
+  ]
 }

@@ -2,147 +2,147 @@
   "scope": "bounded_readonly_probe_not_capacity_test",
   "total_calls": 20,
   "max_concurrency": 2,
-  "p50_ms": 378.5,
-  "p95_ms": 1531.7,
+  "p50_ms": 99.59,
+  "p95_ms": 156.17,
   "rows": [
     {
       "path": "/api/staff-advances?limit=25&search=PHAUD117",
       "status": 200,
-      "latency_ms": 729.8,
-      "payload_bytes": 1783,
-      "rowcount": 2
-    },
-    {
-      "path": "/api/salary-v2/ledger/19bd79a5-7e14-4b7f-ac1e-132296119eee",
-      "status": 200,
-      "latency_ms": 388.91,
-      "payload_bytes": 2213,
-      "rowcount": 5
+      "latency_ms": 156.17,
+      "payload_bytes": 2620,
+      "rowcount": 3
     },
     {
       "path": "/api/salary-v2/slips?month=2027-03&staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&limit=20",
       "status": 200,
-      "latency_ms": 1881.75,
-      "payload_bytes": 1203,
+      "latency_ms": 228.16,
+      "payload_bytes": 1345,
       "rowcount": 1
+    },
+    {
+      "path": "/api/salary-v2/ledger/19bd79a5-7e14-4b7f-ac1e-132296119eee",
+      "status": 200,
+      "latency_ms": 119.65,
+      "payload_bytes": 3778,
+      "rowcount": 10
+    },
+    {
+      "path": "/api/ledgers/183306c7-abc7-4fa4-8d76-a3a11c8ffcec?from_date=2027-03-01&to_date=2027-04-30",
+      "status": 200,
+      "latency_ms": 93.73,
+      "payload_bytes": 3615,
+      "rowcount": 10
     },
     {
       "path": "/api/reports/bank-book?bank_account_id=e4a77608-359d-494e-afac-ce03be4f1618&from_date=2027-03-01&to_date=2027-04-30",
       "status": 200,
-      "latency_ms": 379.53,
+      "latency_ms": 107.81,
       "payload_bytes": 412,
       "rowcount": 1
     },
     {
       "path": "/api/staff-advances/748abdb0-c011-4ad1-adb4-c7bfb0d66618",
       "status": 200,
-      "latency_ms": 217.77,
-      "payload_bytes": 2179,
+      "latency_ms": 131.49,
+      "payload_bytes": 2180,
       "rowcount": 3
-    },
-    {
-      "path": "/api/ledgers/183306c7-abc7-4fa4-8d76-a3a11c8ffcec?from_date=2027-03-01&to_date=2027-04-30",
-      "status": 200,
-      "latency_ms": 1531.7,
-      "payload_bytes": 2048,
-      "rowcount": 5
     },
     {
       "path": "/api/salary-v2/ledger/b781dac9-5d91-4d73-85d1-29f66ec65f98",
       "status": 200,
-      "latency_ms": 235.82,
+      "latency_ms": 95.5,
       "payload_bytes": 2461,
+      "rowcount": 6
+    },
+    {
+      "path": "/api/ledgers/58543f04-4bba-4b51-b054-ba278eb9b269?from_date=2027-01-01&to_date=2027-02-28",
+      "status": 200,
+      "latency_ms": 98.0,
+      "payload_bytes": 2296,
       "rowcount": 6
     },
     {
       "path": "/api/fd-bg/fd?limit=20",
       "status": 200,
-      "latency_ms": 220.33,
+      "latency_ms": 100.15,
       "payload_bytes": 943,
       "rowcount": 1
-    },
-    {
-      "path": "/api/fd-bg/bg?limit=20",
-      "status": 200,
-      "latency_ms": 383.68,
-      "payload_bytes": 836,
-      "rowcount": 1
-    },
-    {
-      "path": "/api/ledgers/58543f04-4bba-4b51-b054-ba278eb9b269?from_date=2027-01-01&to_date=2027-02-28",
-      "status": 200,
-      "latency_ms": 774.7,
-      "payload_bytes": 2296,
-      "rowcount": 6
     },
     {
       "path": "/api/staff-advances?limit=25&search=PHAUD117",
       "status": 200,
-      "latency_ms": 240.41,
-      "payload_bytes": 1783,
-      "rowcount": 2
+      "latency_ms": 75.95,
+      "payload_bytes": 2620,
+      "rowcount": 3
+    },
+    {
+      "path": "/api/fd-bg/bg?limit=20",
+      "status": 200,
+      "latency_ms": 111.83,
+      "payload_bytes": 836,
+      "rowcount": 1
     },
     {
       "path": "/api/salary-v2/ledger/19bd79a5-7e14-4b7f-ac1e-132296119eee",
       "status": 200,
-      "latency_ms": 370.07,
-      "payload_bytes": 2213,
-      "rowcount": 5
+      "latency_ms": 99.04,
+      "payload_bytes": 3778,
+      "rowcount": 10
     },
     {
       "path": "/api/salary-v2/slips?month=2027-03&staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&limit=20",
       "status": 200,
-      "latency_ms": 597.15,
-      "payload_bytes": 1203,
+      "latency_ms": 111.3,
+      "payload_bytes": 1345,
+      "rowcount": 1
+    },
+    {
+      "path": "/api/reports/bank-book?bank_account_id=e4a77608-359d-494e-afac-ce03be4f1618&from_date=2027-03-01&to_date=2027-04-30",
+      "status": 200,
+      "latency_ms": 83.57,
+      "payload_bytes": 412,
       "rowcount": 1
     },
     {
       "path": "/api/ledgers/183306c7-abc7-4fa4-8d76-a3a11c8ffcec?from_date=2027-03-01&to_date=2027-04-30",
       "status": 200,
-      "latency_ms": 377.47,
-      "payload_bytes": 2048,
-      "rowcount": 5
-    },
-    {
-      "path": "/api/reports/bank-book?bank_account_id=e4a77608-359d-494e-afac-ce03be4f1618&from_date=2027-03-01&to_date=2027-04-30",
-      "status": 200,
-      "latency_ms": 336.84,
-      "payload_bytes": 412,
-      "rowcount": 1
+      "latency_ms": 92.12,
+      "payload_bytes": 3615,
+      "rowcount": 10
     },
     {
       "path": "/api/staff-advances/748abdb0-c011-4ad1-adb4-c7bfb0d66618",
       "status": 200,
-      "latency_ms": 374.27,
-      "payload_bytes": 2179,
+      "latency_ms": 83.49,
+      "payload_bytes": 2180,
       "rowcount": 3
     },
     {
       "path": "/api/salary-v2/ledger/b781dac9-5d91-4d73-85d1-29f66ec65f98",
       "status": 200,
-      "latency_ms": 389.52,
+      "latency_ms": 120.65,
       "payload_bytes": 2461,
       "rowcount": 6
     },
     {
       "path": "/api/ledgers/58543f04-4bba-4b51-b054-ba278eb9b269?from_date=2027-01-01&to_date=2027-02-28",
       "status": 200,
-      "latency_ms": 231.03,
+      "latency_ms": 77.72,
       "payload_bytes": 2296,
       "rowcount": 6
     },
     {
-      "path": "/api/fd-bg/bg?limit=20",
+      "path": "/api/fd-bg/fd?limit=20",
       "status": 200,
-      "latency_ms": 219.26,
-      "payload_bytes": 836,
+      "latency_ms": 89.92,
+      "payload_bytes": 943,
       "rowcount": 1
     },
     {
-      "path": "/api/fd-bg/fd?limit=20",
+      "path": "/api/fd-bg/bg?limit=20",
       "status": 200,
-      "latency_ms": 549.94,
-      "payload_bytes": 943,
+      "latency_ms": 129.66,
+      "payload_bytes": 836,
       "rowcount": 1
     }
   ],
@@ -152,6 +152,7 @@
       "advance_company_cursor",
       "advance_payment_identity",
       "advance_site_cursor",
+      "advance_staff_cursor",
       "advance_staff_recovery"
     ],
     "staff_advance_settlements_indexes": [

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.659" timestamp="2026-10-26T17:41:24.473251+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.clean_story_phase_a.test_clean_story_phase_a_verify" name="test_clean_story_phase_a_verify_only" time="2.407"><failure message="AssertionError: login blocked by rate limiter beyond 15s for JO2026/9000000208; stop run for this suite">def test_clean_story_phase_a_verify_only():
+        manifest = load_manifest()
+        if not manifest.get("company"):
+            pytest.skip("Setup manifest missing. Run: python -m backend.tests.clean_story_phase_a.setup_phase_a")
+    
+        runtime_code = manifest.get("company", {}).get("identity", {}).get("actual_code") or COMPANY["code"]
+        owner = login(runtime_code, COMPANY["owner_phone"])
+        owner_me = req(owner, "GET", "/api/auth/me", 200).json()
+        owner_id = owner_me["user"]["id"]
+    
+        sessions = {"owner": owner}
+        for phone in ["9000000202", "9000000203", "9000000204", "9000000205", "9000000206", "9000000207", "9000000208"]:
+&gt;           sessions[phone] = login(runtime_code, phone)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/clean_story_phase_a/test_clean_story_phase_a_verify.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/clean_story_phase_a/helpers_api.py:53: in login
+    return login_session(company_code, phone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+company_code = 'JO2026', phone = '9000000208'
+
+    def login_session(company_code: str, phone: str) -&gt; requests.Session:
+        """Login once per actor and reuse in-memory session across modules/process run."""
+        key = (company_code, phone)
+        with _LOCK:
+            cached = _CACHE.get(key)
+        if cached is not None:
+            return cached
+    
+        s = _new_session()
+        waited = 0.0
+        while True:
+            resp = s.post(
+                f"{BASE_URL}/api/auth/login",
+                json={"company_code": company_code, "phone": phone},
+                timeout=120,
+            )
+            if resp.status_code == 200:
+                token = resp.json()["token"]
+                s.headers.update({"Authorization": f"Bearer {token}"})
+                with _LOCK:
+                    _CACHE[key] = s
+                return s
+    
+            if resp.status_code == 429:
+                wait_for = _retry_after_seconds(resp)
+                if waited + wait_for &gt; MAX_WAIT_SECONDS:
+&gt;                   raise AssertionError(
+                        f"login blocked by rate limiter beyond {MAX_WAIT_SECONDS}s for {company_code}/{phone}; "
+                        "stop run for this suite"
+                    )
+E                   AssertionError: login blocked by rate limiter beyond 15s for JO2026/9000000208; stop run for this suite
+
+tests/auth_session_helper.py:63: AssertionError</failure></testcase><testcase classname="tests.clean_story_phase_b.test_clean_story_phase_b_verify" name="test_clean_story_phase_b_verify_only" time="0.169"><failure message="AssertionError: login blocked by rate limiter beyond 15s for JO2026/9000000208; stop run for this suite">def test_clean_story_phase_b_verify_only():
+        manifest = load_manifest()
+        if not manifest.get("events", {}).get("B01_loan_lata"):
+            pytest.skip("Phase B setup not present. Run setup CLI with --run first.")
+    
+&gt;       sessions = {name: login(COMPANY_CODE, phone) for name, phone in PHONES.items()}
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/clean_story_phase_b/test_clean_story_phase_b_verify.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/clean_story_phase_b/test_clean_story_phase_b_verify.py:26: in &lt;dictcomp&gt;
+    sessions = {name: login(COMPANY_CODE, phone) for name, phone in PHONES.items()}
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/clean_story_phase_b/helpers_api.py:36: in login
+    return login_session(company_code, phone)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+company_code = 'JO2026', phone = '9000000208'
+
+    def login_session(company_code: str, phone: str) -&gt; requests.Session:
+        """Login once per actor and reuse in-memory session across modules/process run."""
+        key = (company_code, phone)
+        with _LOCK:
+            cached = _CACHE.get(key)
+        if cached is not None:
+            return cached
+    
+        s = _new_session()
+        waited = 0.0
+        while True:
+            resp = s.post(
+                f"{BASE_URL}/api/auth/login",
+                json={"company_code": company_code, "phone": phone},
+                timeout=120,
+            )
+            if resp.status_code == 200:
+                token = resp.json()["token"]
+                s.headers.update({"Authorization": f"Bearer {token}"})
+                with _LOCK:
+                    _CACHE[key] = s
+                return s
+    
+            if resp.status_code == 429:
+                wait_for = _retry_after_seconds(resp)
+                if waited + wait_for &gt; MAX_WAIT_SECONDS:
+&gt;                   raise AssertionError(
+                        f"login blocked by rate limiter beyond {MAX_WAIT_SECONDS}s for {company_code}/{phone}; "
+                        "stop run for this suite"
+                    )
+E                   AssertionError: login blocked by rate limiter beyond 15s for JO2026/9000000208; stop run for this suite
+
+tests/auth_session_helper.py:63: AssertionError</failure></testcase></testsuite></testsuites>

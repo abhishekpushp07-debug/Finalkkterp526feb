@@ -64,7 +64,7 @@ async def run_test(page, output_dir, page_url):
             raise Exception(f"No suitable lender loan found: {data}")
         print(f"Step 3: Found loan fixture {data['loanId']}")
 
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/payments/new')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/payments/new')
         await page.wait_for_timeout(1200)
 
         # Desktop overflow check
@@ -165,7 +165,7 @@ async def run_test(page, output_dir, page_url):
 
         # Salary inline rejection flow
         if data.get('staffPartyId'):
-            await page.goto('https://sitepe-ultimate.preview.emergentagent.com/payments/new')
+            await page.goto('https://sitepe-rbac.preview.emergentagent.com/payments/new')
             await page.wait_for_timeout(1000)
 
             await page.click('[data-testid="payment-type"]', force=True)
@@ -207,7 +207,7 @@ async def run_test(page, output_dir, page_url):
 
         # Mobile viewport overflow check
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/payments/new')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/payments/new')
         await page.wait_for_timeout(1200)
 
         # Open dropdowns + scroll split section to stress overflow

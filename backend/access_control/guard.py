@@ -19,7 +19,9 @@ def install_access_guards(app):
         def wrap(original, path):
             @wraps(original)
             async def guarded(request):
-                policy = POLICIES[(request.method, path)]
+                policy = POLICIES.get((request.method, path))
+                if not policy:
+                    raise HTTPException(403, "Endpoint permission has not been registered")
                 context = request_context.get()
                 if context is not None:
                     context["route_template"] = path
@@ -33,11 +35,14 @@ def install_access_guards(app):
                     if user.get("is_ceo"):
                         raise HTTPException(403, "Platform identity cannot access company resources")
                     key = policy["permission"]
-                    if not user.get("is_super_admin") and key not in user.get("permission_keys", []):
+                    if not user.get("is_super_admin") and (policy.get("review_required") or key not in user.get("permission_keys", [])):
                         raise HTTPException(403, f"Permission denied: {key}")
                     if path.startswith(("/api/access-control/", "/api/global-audit")) and not path.endswith("/record"):
                         from .service import require_super
                         require_super(user)
+                    from .source_checks import check_delegated_read, guard_legacy_report_scope
+                    guard_legacy_report_scope(user, path, request.method)
+                    check_delegated_read(user, path, request)
                     if context is not None:
                         context["authorized_permission"] = key
                 if context is not None:

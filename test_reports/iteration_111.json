@@ -75,7 +75,7 @@
     "backend": "~87% on targeted reruns (14 passed, 2 failed across iteration108/110/111 verification groups; transfer alias mismatch + Phase-C Oct scope drift are genuine failures)",
     "frontend": "~90% for exercised flows (login + payment/site-transfer/consumption form controls + invalid-date inline validation passed; mobile overflow defect remains)"
   },
-  "seed_data_creation": "Created isolated XX0000 challan fixture for UI invalid-date probe: challan_id=330e76a0-c470-43ef-a39e-5041ccac1060 (remarks: PH1V111 UI invalid-date fixture).",
+  "seed_data_creation": "Created isolated XX0000 challan fixture for UI invalid-date probe: challan_id=sitepe-rbac (remarks: PH1V111 UI invalid-date fixture).",
   "retest_needed": true,
   "should_main_agent_self_test": false,
   "context_for_next_testing_agent": "Run /app/backend/tests/test_iteration111_phase1_targeted_contracts.py first to recheck transfer alias mismatch after fix. Then rerun phase-C verifier to confirm October scoped bill total behavior. UI overflow evidence came from mobile dashboard evaluate() with body/doc widths equal but inner main container exceeding viewport by 4px.",

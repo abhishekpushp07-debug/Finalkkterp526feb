@@ -30,7 +30,7 @@ export const LoanHistory = ({ loan, revision, canManage, onReverse }) => {
         <p className="text-xs text-slate-400 break-all" data-testid={`loan-source-id-${row.id}`}>{row.id}</p>
       </div><div className="space-y-1 text-right"><p className="font-semibold text-sm" data-testid={`loan-event-amount-${row.id}`}>{kind === 'rates' ? `${row.interest_rate}% p.a.` : loanMoney(row.amount_total ?? row.amount)}</p>
         {row.source_payment_id && <Link className="text-xs inline-flex items-center gap-1 text-teal-700" data-testid={`loan-main-payment-${row.id}`} to={`/payments/${row.source_payment_id}`}><ExternalLink size={12} />Payment</Link>}
-        {canManage && loan.status === 'active' && row.event_type === 'payment' && !row.reversal && <Button variant="ghost" size="sm" data-testid={`loan-reverse-${row.id}`} onClick={() => onReverse(row)}><Undo2 size={14} className="mr-1" />Reverse</Button>}
+        {canManage && loan.status === 'active' && row.event_type === 'payment' && !row.reversal && <Button variant="ghost" size="sm" data-testid={`loan-reverse-${row.id}`} data-access-permission="finance.loan.edit" onClick={() => onReverse(row)}><Undo2 size={14} className="mr-1" />Reverse</Button>}
       </div></div>)}</div>
     {cursor && <Button variant="outline" disabled={loading} onClick={() => load(cursor)} data-testid="loan-history-more">Load earlier entries</Button>}
     {loading && <p className="text-sm" data-testid="loan-history-loading">Loading…</p>}

@@ -1,6 +1,6 @@
 async def run_test(page, output_dir, page_url):
     try:
-        base_url = "https://sitepe-ultimate.preview.emergentagent.com"
+        base_url = "https://sitepe-rbac.preview.emergentagent.com"
         owner_phone = "9396144511"
         approved_emp_phone = "9376129975"
 

@@ -1,202 +1,151 @@
-<analysis>Here is the handoff summary based on the LLM message history:
+<analysis>**original_problem_statement:** 
+The user's overarching objective is to build a world best SitePe construction ERP with deeply connected, mathematically correct, real business journeys. Requirements include executing features autonomously (no random data/mocking of business APIs, only real downstream reconciliation), processing source workflows first before creating generic reports, ensuring bank/cost invariance across 15-20+ downstream locations, and maintaining robust system features like a save-safety layer (preventing idempotency/duplication issues), Global Audit logging, and explicit RBAC scoped by tenant. 
 
-**original_problem_statement**: ULTIMATE ERP TEST for SitePe ERP. Deep hardening, audit, and data reset. The user requested a clean, interconnected, realistic data journey using 12-24 distinct roles to rigorously verify calculations, reports, and data flows. The user also wants world best backend strength capable of handling millions of documents and a 2,000-concurrent-user target load test without rushing or taking shortcuts.
+**User's preferred language**: The user's primary language is **Hinglish**. INSTRUCT NEXT AGENT: You MUST respond to the user and write preamble messages in Hinglish.
 
-**User's preferred language**: Hinglish (Hindi/English mix). INSTRUCT next agent to respond in the user's preferred language (Hinglish) only.
-
-**what currently exists?**: A heavily hardened full-stack ERP (React + FastAPI + MongoDB). It features bounded cursor pagination, a custom transaction manager, materialized views for dashboard stats, and robust in-memory TTL caching with write fences for bank ledgers. Auth relies on phone + a 6-character company code. The environment runs via Supervisor. The codebase contains over 2 million synthetic records in the preview environment for capacity testing.
+**what currently exists?** 
+A full-stack React + FastAPI + MongoDB ERP app. Major components implemented include material/inventory flows, payroll/staff advance, government receipts, retained bills, complete loan lifecycle (dated accrual/prepayments/refunds), and vehicle fuel logs. Infrastructure includes a strong  journal wrapper for safety,  service capturing raw DB mutation diffs, and comprehensive  mapping (RBAC). Reports for bank book, purchase/fuel, and loan-interest are built and verified against strict invariant tests.
 
 **Last working item**: 
-    - Last item agent was working: Fixing authentication/signup bugs on production (). The  had an incorrect 4-character maximum length limit and digit-only stripping for company codes (which require 6 alphanumeric characters). Also addressed frontend session recovery upon transient backend errors and normalization of spaces/lowercase inputs. The fixes were verified in preview and pushed to deployment.
-    - Status: USER VERIFICATION PENDING (The deployment was asynchronously triggered and finished its health check; waiting for the user to confirm signup/login works on live).
-    - Agent Testing Done: Y
-    - Which testing method agent to use?: testing_agent (Testing was thoroughly conducted using testing_agent for auth regressions in iterations 101 through 105).
-    - User Testing Done: N
+- **Last item agent was working**: Expanding the audit gap and verifying permission coverage as instructed by the user's latest message (Permission coverage bi chute na). The agent had just finished resolving source-based reporting anomalies, fixing frontend bugs in , closing audit gaps for system/public-registration actors, and passing a massive 120-test combined regression suite.
+- **Status**: IN PROGRESS
+- **Agent Testing Done**: Y (for previous reports/audit work). 
+- **Which testing method agent to use?**:  for deep backend API verification +  for frontend flow checks.
+- **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
-  Issue 1: Live Production Auth Verification (P0)
-     - Attempted fixes: Deployed 6-char auth code limit fix, copy-paste normalization, and session resilience fixes.
-     - Next debug checklist: Check with the user if they can now successfully create an account on , approve an employee, and log in. Note: Preview database data (like JO2026) was *not* migrated to live production as a safety measure. 
-     - Why fix this issue and what will be achieved with the fix?: Required for the user to actually access the production application.
-     - Status: USER VERIFICATION PENDING
-     - Is recurring issue? N
-     - Should Test frontend/backend/both after fix?: Both (Front-end form logic, Backend verification)
-     - Blocked on other issue: None
+- **Issue 1: Systematic RBAC/Permission coverage audit across all 50+ modules (P0)**
+  - **Attempted fixes**: New task triggered by the user in the latest message.
+  - **Next debug checklist**: Systematically scan  and frontend UI action components ( mappings) to verify all endpoints/buttons are protected by specific role/action mappings. 
+  - **Why fix this issue and what will be achieved with the fix?**: Ensures no API endpoint or UI element slips past the zero-trust default access model. The user specifically commanded: Permission coverage bi chute na.
+  - **Status**: IN PROGRESS
+  - **Is recurring issue?**: N
+  - **Should Test frontend/backend/both after fix?**: Both (using ).
+  - **Blocked on other issue**: None.
 
-  Issue 2: 2000-Concurrent-User Capacity Certification Blocked by Gateway (P1)
-     - Attempted fixes: Scaled tests to 1, 10, 50, and 100 VUs. The 100 VU test hits a hard  HTML challenge from the Cloudflare preview gateway, preventing true backend limits from being measured.
-     - Next debug checklist: Coordinate with platform limits or adjust load generator to bypass/respect the edge challenge; do not claim 2000-user load capability until it actually passes without 429s.
-     - Why fix this issue and what will be achieved with the fix?: Delivers on user's world best scaling requirement.
-     - Status: BLOCKED
-     - Is recurring issue? Y
-     - Should Test frontend/backend/both after fix?: Backend
-     - Blocked on other issue: Environment/Infrastructure limitations
+- **Issue 2: Scale testing block /  on Preview Gateway (P2)**
+  - **Attempted fixes**: None. Gateway limits blocked the load testing for the requested 2,000-concurrent-user threshold. 
+  - **Next debug checklist**: Assess local container capability. Do not claim capacity validations until load tests actually run without gateway blocks.
+  - **Why fix this issue?**: Proof of scale is a core requirement of the user.
+  - **Status**: BLOCKED (Environment limitation)
+  - **Is recurring issue?**: Y.
+  - **Should Test frontend/backend/both after fix?**: Backend.
+  - **Blocked on other issue**: Infrastructure limits.
 
-**In progress Task List**: 
-  Task 1: Complete connected journey verification across all intended 24 roles/events (Phase C)
-     - Where to resume: Follow up on the clean connected journey tests after Phase B. Check remaining supplier due routes/report catalogs for accuracy.
-     - What will be achieved with this?: Guaranteed correctness for the interconnected accounting flow.
-     - Status: IN PROGRESS
-     - Should Test frontend/backend/both after fix?: Both
-     - Blocked on something: N/A
+**In progress Task List**:
+- **Task 1: Deep audit and integration of remaining unverified originating families (P1)**
+  - **Where to resume**: Review P2, deposits, FD, cash, equipment, and legacy entry paths. Follow the pattern set by .
+  - **What will be achieved with this?**: Fulfills the deep-audit mandate mapping all downstream ledger/bank impacts.
+  - **Status**: NOT STARTED
+  - **Should Test frontend/backend/both after fix?**: Both
+  - **Blocked on something**: None.
 
-**Upcoming and Future Tasks**
-    Upcoming Tasks:
-    - P1: Confirm and execute explicit Production Data Reset (ONLY if explicitly instructed by user for the actual production environment. DO NOT touch production databases without absolute confirmation).
-    - P1: Private attachment storage E2E (Blocked currently on managed integration/key availability).
-    Future Tasks:
-    - P2: Site Lifecycle V1
-    - P2: CEO Performance Dashboard
+**Upcoming and Future Tasks**:
+  **Upcoming Tasks:**
+  - P1: Implement Record-level History button/timeline affordances consistently across all relevant edit/view pages (integrating with global audit DB).
+  - P1: Reconcile and build remaining generic reports one-by-one from canonical definitions.
+  - P2: Evaluate and refactor legacy P2 access and bill-save audit behavior.
+  
+  **Future Tasks:**
+  - P2: Site Lifecycle / CEO Dashboard setup.
+  - P2: Secure object-storage and off-server backup integration setup (currently inactive/blocked, do not falsely present as active).
 
 **Completed work in this session**
-- Fixed Dashboard materialization summary incompleteness (, )
-- Implemented read-cache and write-fence middleware for the Bank Ledger (, , )
-- Fixed  endpoint to accurately reflect deployment readiness instead of getting stuck on 503 ()
-- Fixed  to correctly trigger a CRA production build if build artifacts are missing at startup ([runtime] Frontend assets and public runtime configuration ready.).
-- Auth flow bugs: Fixed Company code 4-char limit (), added whitespace/lowercase normalization (, ), and solved session redirection loss on transient failures ().
+- Verified , , and  source-based reports against frozen manifests (Iteration 133).
+- Fixed frontend  bug causing stale search options to remain clickable.
+- Fixed  negative guard return status (Iteration 134).
+- Covered audit gap by adding missing-actor audit adapter to capture system/public-registration changes (Iteration 135).
+- Reached a completely green regression test state: .
 
 **Earlier issues found/mentioned but not fixed**
-   Issue 1: Private Attachment Storage E2E
-   - Debug checklist: Await managed environment storage integration keys. Do not request the user to paste keys directly.
-   - Why to solve this issue and what will be achieved with this?: Ensures file uploads (images, PDFs) work securely with durable storage.
-   - Should Test frontend/backend/both after fix: Both
-   - Is recurring issue? N
+None that impact core logic, but capacity load testing (2000 users) remains incomplete due to 429 throttling on preview URL limits. 
 
 **Known issue recurrence from previous fork**
-  - Issue recurrence in previous fork: 429 API rate limiting (Gateway block) during load tests.
-  - Recurrence count: 2
-  - Status: BLOCKED
+- **Issue recurrence in previous fork**: Test manifest variance/data contamination causing testing timeouts.
+- **Recurrence count**: 2
+- **Status**: RESOLVED (Using scoped frozen PHAUD manifests and enforcing cleanup logic).
+*Note: Make sure to maintain clean fixtures when writing regression tests. Do not leave DB artifacts lying around.*
 
 **Code Architecture**
-- Frontend: React SPA using CRA (yarn install v1.22.22
-[1/4] Resolving packages...
-[2/4] Fetching packages...
-[3/4] Linking dependencies...
-[4/4] Building fresh packages...
-success Saved lockfile.
-Done in 0.14s.), Tailwind, Shadcn UI. Runs on a lightweight static Node server () handling gzip and SPA fallbacks.
-- Backend: FastAPI (Python 3.11). Highly modularized (Settings in , everything else in ).
-- Database: MongoDB via Motor async driver. 
-- Infrastructure: Supervisor daemon manages concurrent execution of , , and {"t":{"$date":"2026-10-25T18:33:29.537+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"parallel execution pool","numThreads":0,"minThreads":0,"maxThreads":128}}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"CONTROL",  "id":23285,   "ctx":"main","msg":"Automatically disabling TLS 1.0, to force-enable TLS 1.0 specify --sslDisabledProtocols 'none'"}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"NETWORK",  "id":4915701, "ctx":"main","msg":"Initialized wire specification","attr":{"spec":{"incomingExternalClient":{"minWireVersion":0,"maxWireVersion":21},"incomingInternalClient":{"minWireVersion":0,"maxWireVersion":21},"outgoing":{"minWireVersion":6,"maxWireVersion":21},"isInternalClient":true}}}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"NETWORK",  "id":4648601, "ctx":"main","msg":"Implicit TCP FastOpen unavailable. If TCP FastOpen is required, set tcpFastOpenServer, tcpFastOpenClient, and tcpFastOpenQueueSize."}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"ThreadPool2","numThreads":0,"minThreads":0,"maxThreads":1}}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"OCSPCache","numThreads":0,"minThreads":0,"maxThreads":8}}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"ThreadPool1","numThreads":0,"minThreads":0,"maxThreads":1}}
-{"t":{"$date":"2026-10-25T18:33:29.539+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"AuthorizationManager","numThreads":0,"minThreads":0,"maxThreads":1000000000}}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"IndexBuildsCoordinatorMongod","numThreads":0,"minThreads":0,"maxThreads":1000000000}}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"REPL",     "id":5123008, "ctx":"main","msg":"Successfully registered PrimaryOnlyService","attr":{"service":"TenantMigrationDonorService","namespace":"config.tenantMigrationDonors"}}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"REPL",     "id":5123008, "ctx":"main","msg":"Successfully registered PrimaryOnlyService","attr":{"service":"TenantMigrationRecipientService","namespace":"config.tenantMigrationRecipients"}}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"W",  "c":"NETWORK",  "id":11621101,"ctx":"main","msg":"Overriding max connections to honor `capMemoryConsumptionForPreAuthBuffers` settings","attr":{"limit":104857}}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"CONTROL",  "id":5945603, "ctx":"main","msg":"Multi threading initialized"}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"ReadWriteConcernDefaults","numThreads":0,"minThreads":0,"maxThreads":1}}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"TENANT_M", "id":7091600, "ctx":"main","msg":"Starting TenantMigrationAccessBlockerRegistry"}
-{"t":{"$date":"2026-10-25T18:33:29.540+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"main","msg":"Starting thread pool","attr":{"poolName":"TenantMigrationBlockerAsyncThreadPool","numThreads":0,"minThreads":0,"maxThreads":4}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":4615611, "ctx":"initandlisten","msg":"MongoDB starting","attr":{"pid":233,"port":27017,"dbPath":"/data/db","architecture":"64-bit","host":"agent-env-82c664ca-ea78-4890-816a-21621c63b72f"}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"W",  "c":"CONTROL",  "id":20720,   "ctx":"initandlisten","msg":"Memory available to mongo process is less than total system memory","attr":{"availableMemSizeMB":8192,"systemMemSizeMB":15971}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":23403,   "ctx":"initandlisten","msg":"Build Info","attr":{"buildInfo":{"version":"7.0.45","gitVersion":"a52313e13ab55c9bddf7c3ff91dab286fa381796","openSSLVersion":"OpenSSL 3.0.22 25 Aug 2026","modules":[],"allocator":"tcmalloc","environment":{"distmod":"ubuntu2204","distarch":"aarch64","target_arch":"aarch64"}}}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":51765,   "ctx":"initandlisten","msg":"Operating System","attr":{"os":{"name":"PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"","version":"Kernel 6.12.85+"}}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"CONTROL",  "id":21951,   "ctx":"initandlisten","msg":"Options set by command line","attr":{"options":{}}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"W",  "c":"NETWORK",  "id":11621101,"ctx":"initandlisten","msg":"Overriding max connections to honor `capMemoryConsumptionForPreAuthBuffers` settings","attr":{"limit":104857}}
-{"t":{"$date":"2026-10-25T18:33:29.541+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"initandlisten","msg":"Starting thread pool","attr":{"poolName":"OCSPManagerHTTP","numThreads":0,"minThreads":1,"maxThreads":10}}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"E",  "c":"CONTROL",  "id":20568,   "ctx":"initandlisten","msg":"Error setting up listener","attr":{"error":{"code":9001,"codeName":"SocketException","errmsg":"setup bind :: caused by :: Address already in use"}}}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"REPL",     "id":4784900, "ctx":"initandlisten","msg":"Stepping down the ReplicationCoordinator for shutdown","attr":{"waitTimeMillis":15000}}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"REPL",     "id":4794602, "ctx":"initandlisten","msg":"Attempting to enter quiesce mode"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"-",        "id":6371601, "ctx":"initandlisten","msg":"Shutting down the FLE Crud thread pool"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"COMMAND",  "id":4784901, "ctx":"initandlisten","msg":"Shutting down the MirrorMaestro"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"SHARDING", "id":4784902, "ctx":"initandlisten","msg":"Shutting down the WaitForMajorityService"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"NETWORK",  "id":4784905, "ctx":"initandlisten","msg":"Shutting down the global connection pool"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"NETWORK",  "id":4784918, "ctx":"initandlisten","msg":"Shutting down the ReplicaSetMonitor"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"SHARDING", "id":4784921, "ctx":"initandlisten","msg":"Shutting down the MigrationUtilExecutor"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"EXECUTOR", "id":11280000,"ctx":"initandlisten","msg":"Starting thread pool","attr":{"poolName":"MoveChunk","numThreads":0,"minThreads":0,"maxThreads":16}}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"ASIO",     "id":22582,   "ctx":"MigrationUtil-TaskExecutor","msg":"Killing all outstanding egress activity."}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"COMMAND",  "id":4784923, "ctx":"initandlisten","msg":"Shutting down the ServiceEntryPoint"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":4784928, "ctx":"initandlisten","msg":"Shutting down the TTL monitor"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":6278511, "ctx":"initandlisten","msg":"Shutting down the Change Stream Expired Pre-images Remover"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":4784929, "ctx":"initandlisten","msg":"Acquiring the global lock for shutdown"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"-",        "id":4784931, "ctx":"initandlisten","msg":"Dropping the scope cache for shutdown"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"-",        "id":10175800,"ctx":"initandlisten","msg":"Shutting down the standalone executor"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":20565,   "ctx":"initandlisten","msg":"Now exiting"}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":8423404, "ctx":"initandlisten","msg":"mongod shutdown complete","attr":{"Summary of time elapsed":{"Statistics":{"Enter terminal shutdown":"0 ms","Step down the replication coordinator for shutdown":"0 ms","Time spent in quiesce mode":"0 ms","Shut down FLE Crud subsystem":"0 ms","Shut down MirrorMaestro":"0 ms","Shut down WaitForMajorityService":"0 ms","Shut down the global connection pool":"0 ms","Shut down the replica set monitor":"0 ms","Shut down the migration util executor":"0 ms","Shut down the TTL monitor":"0 ms","Shut down expired pre-images and documents removers":"0 ms","Wait for the oplog cap maintainer thread to stop":"0 ms","Shut down full-time data capture":"0 ms","Shut down standalone executor":"0 ms","shutdownTask total elapsed time":"0 ms"}}}}
-{"t":{"$date":"2026-10-25T18:33:29.542+00:00"},"s":"I",  "c":"CONTROL",  "id":23138,   "ctx":"initandlisten","msg":"Shutting down","attr":{"exitCode":48}} internally. Hot reload enabled.
+- **Frontend**: React (CRA) using  and -style components. Uses contexts (, ) and specific access policy mappings.
+- **Backend**: FastAPI with modular routers . Central logic handled via service modules.
+- **Save Safety**:  journal wrapper provides distributed safe-saves, locks, and compensations.
+- **Audit/Security**:  service captures DB mutations.  maps tenant RBAC permissions.
 
 **Key Technical Concepts**
-REST APIs, JWT phone/company-code authentication (no password), In-memory TTL Caching (), Write-Fence Middleware for data consistency, Bounded Stable Cursor Pagination, Materialized View/Summary generation for high-performance dashboard reads.
+- React, FastAPI, MongoDB (Motor).
+- Connected business principles: Never make duplicate records of money flow (e.g., fuel issue from stock should not repeat as a purchase expense).
+- Downstream propagation: All inputs MUST immediately reflect in accounting ledgers (cash, bank, stock, etc).
 
 **key DB schema**
-  - : {id, phone, name, company_id, roles, is_admin}
-  - : {id, code, name, owner_id}
-  -  (bills, receipts, expenses): {id, type, amount, status, company_id, source_id, net_amount}
-  - : {company_id, site_id, item_id, wp_stage_id, qty, value}
+- : 
+- : 
+- : 
+- , , , .
 
 **changes in tech stack**
-  - N/A
+- None.
 
 **All files of reference**
-  -  &  (Auth frontend forms)
-  -  (Auth code sanitizers)
-  -  (Session resilience logic)
-  -  (Main entrypoint, middleware, readyz probe)
-  -  (Capacity Load Testing harness)
-  -  (Preview mock users reference)
-  -  (Supervisor orchestrator config)
+-  (Updated UI presentation of reports)
+-  (Fixed debounce stale selection bug)
+-  (Fixed HTTP status for negative fuel allocation)
+-  (New test file for report invariants)
+- , ,  (Test agent manifests and validations)
 
-**Areas that need refactoring**: 
-FastAPI  hooks in  are deprecated; consider migrating to the  context manager to remove terminal warnings.
+**Areas that need refactoring**:
+- Frontend permission gating (, ): Ensure they explicitly map to the newly enforced RBAC policies for every single UI button and route, not just broad page-level heuristics.
 
 **key api endpoints**
-  - 
-  - 
-  - 
-  - 
-  - 
+- 
+- 
+- 
+- 
+- 
 
 **Critical Info for New Agent**
-- **Auth Accounts Note:** The user was confused as to why test accounts like  didn't work on the live URL (). **Preview test data was strictly separated and never migrated to production**. To test production, the user must create a brand new company natively on the live site.
-- **Language**: You **MUST** interact with the user in Hinglish.
-- **Testing**: Preview deployment endpoints are guarded by Cloudflare. Any attempt to perform a load test > 50 Concurrent Users will fail due to a 429 HTML challenge. Do not assume the backend code is failing during load limits.
-- **Deployments**: The application relies on asynchronous pipeline deployments. The agent successfully dispatched a deployment at the end of the previous session, and it passed readiness. Wait for user input regarding their live testing success. 
+- Language: User communicates and expects responses in **Hinglish**.
+- Always verify deep downstream effects for ANY CRUD operation. The user cares heavily about full ERP ledger reconciliation (e.g., if fuel is consumed, inventory value updates, fuel logs update, but NO new bank payment is created because it was already purchased).
+- Do not use Mocked test data for validating business invariants. Use real DB state transitions. Mocking is ONLY allowed for fault/rollback injections.
+- The latest instruction states: Permission coverage bi chute na -> Start by thoroughly auditing the RBAC layer logic to ensure no endpoint or UI action in the 50+ modules lacks explicit authorization checks.
 
 **documents and test reports created in this job**
-  - 
-  -  (Updated)
-  - 
+- 
+- 
+- 
 
 **Last 10 User Messages and any pending HUMAN messages**
- - (Message 267)  - Done. Passed.
- - (Message 260)  - Triggered asynchronous deploy.
- - (Message 188)  - Fixed.
- - (Message 181)  - Handled.
- - (Message 176)  - Addressed via clarification.
- - (Message 174) 
- - (Message 153) 
- - (Message 152)  - Investigated and fixed.
- - (Message 148)  - Gave preview credentials and explained lack of live data migration.
- - (Message 100)  - Done.
+- **User (Message 51)**: Continue from where the conversation left off...
+- **User (Message 55/56)**: [Response to ask_human] Isi priority mein continue... Permission coverage bi chute na (Keep same priority but make sure permission coverage isn't missed).
+- **User (Message 57)**: Execution paused by user.
+*(Pending Task: Acknowledge the user's latest message and immediately begin the Permission coverage audit across the frontend UI components and backend endpoints).*
 
 **Project Health Check:**
-Broken (Auth logic is fixed in repo and deployed, but User Live Verification is still pending on production to ensure access works).
+- Broken: None (Regression tests are at 100% green).
+- Mocked: Business logic (strictly prohibited to mock), fault injection paths (mocked intentionally for rollback validation).
 
 **3rd Party Integrations**
- None strictly utilized yet (Emergent-managed keys to be utilized for future attachment storage).
+- No 3rd party integrations are currently requested or configured. All tests are local DB instances.
 
 **Testing status**
-  - Testing agent used after significant changes: YES
-  - Troubleshoot agent used after agent stuck in loop: YES (Deployer agent / Troubleshooter used)
-  - Test files created: 
-  - Known regressions: None (429 block is infrastructure).
+- Testing agent used after significant changes: YES. Iterations 133, 134, and 135 successfully verified report values, status codes, and audit actor insertions.
+- Troubleshoot agent used after agent stuck in loop: NO.
+- Test files created: , .
+- Known regressions: None currently. (Fixed fuel HTTP 400->409 bug).
 
 **Credentials to test flow:**
-(Preview Environment ONLY):
-- Company: 
-- Phone:  (No password required)
+- Read . Login utilizes  +  (No password is required in the current setup).
 
 **What agent forgot to execute**
-No specific forgotten tasks; the agent was waiting for the asynchronous deployment to finish and the user to manually verify if the live site authentication flow acts correctly with a newly created account.
+- Agent was about to execute the permission checks but the script paused. Start by conducting the explicit Permission Coverage Audit across all UI features and API endpoints as per the user's last command.
 
 **Debugging checklist for current issue**
-    Issue: Wait for User verification of Live Auth Fixes.
-    Frontend files to check: , , 
-    Backend files to check: 
-    Database to check: Production MongoDB ( and  collections) to see if the user was able to create new credentials successfully.</analysis>
+    Issue: Full-system Permission (RBAC) Coverage Audit missing.
+
+    Frontend files to check: 
+    - 
+    -  wrapper implementations.
+  
+    Backend files to check:
+    -  (Ensure every route utilizes  dependency).
+    -  (Verify catalog entries cover all endpoints).</analysis>

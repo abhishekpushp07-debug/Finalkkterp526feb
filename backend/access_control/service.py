@@ -45,6 +45,8 @@ def validate_keys(keys):
     unknown = set(keys) - set(CATALOG)
     if unknown:
         raise HTTPException(400, f"Unknown permission: {sorted(unknown)[0]}")
+    if any(CATALOG[key].get("review_required") for key in keys):
+        raise HTTPException(409, "New endpoint policy needs review before it can be assigned")
     return sorted(set(keys))
 
 

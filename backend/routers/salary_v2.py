@@ -405,12 +405,22 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
 
 @router.post("/slips/{slip_id}/lock")
 async def lock_slip(slip_id: str, user: dict = Depends(get_current_user)):
+    from access_control.salary_scope import assert_salary_record
+    slip = await db.salary_slips.find_one({"id": slip_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not slip:
+        raise HTTPException(404, "Salary slip not found")
+    assert_salary_record(user, slip)
     await db.salary_slips.update_one({"id": slip_id, "company_id": user["company_id"]}, {"$set": {"is_locked": True, "updated_at": _now()}})
     return {"message": "Slip locked"}
 
 
 @router.post("/slips/{slip_id}/unlock")
 async def unlock_slip(slip_id: str, user: dict = Depends(get_current_user)):
+    from access_control.salary_scope import assert_salary_record
+    slip = await db.salary_slips.find_one({"id": slip_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not slip:
+        raise HTTPException(404, "Salary slip not found")
+    assert_salary_record(user, slip)
     await db.salary_slips.update_one({"id": slip_id, "company_id": user["company_id"]}, {"$set": {"is_locked": False, "updated_at": _now()}})
     return {"message": "Slip unlocked"}
 
@@ -614,20 +624,23 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
                                   designation: Optional[str] = None, payment_status: Optional[str] = None,
                                   user: dict = Depends(get_current_user)):
     """Export salary register as CSV download."""
+    from access_control.salary_scope import salary_scope
+    from access_control.source_checks import require_source
+    require_source(user, "finance.salary.view")
     from fastapi.responses import StreamingResponse
     import io, csv
 
     cid = user["company_id"]
-    q = {"company_id": cid}
+    q = {"company_id": cid, **salary_scope(user, site_id)}
     if month:
         q["month"] = month
     if payment_status:
         q["payment_status"] = payment_status
     if designation:
         q["designation"] = designation
-    if site_id:
-        q["site_costs.site_id"] = site_id
-    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).to_list(None)
+    slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).limit(5001).to_list(5001)
+    if len(slips) > 5000:
+        raise HTTPException(409, "Narrow the salary export period; maximum 5000 complete records")
 
     output = io.StringIO()
     writer = csv.writer(output)

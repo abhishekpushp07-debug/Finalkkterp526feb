@@ -188,8 +188,8 @@ const StaffMasterPage = () => {
                   <td className="p-3 text-center text-xs">{s.pf_enabled ? 'PF' : ''} {s.esi_enabled ? 'ESI' : ''}</td>
                   <td className="p-3">
                     <div className="flex gap-1">
-                      <button onClick={() => openEdit(s)} className="p-1 text-slate-400 hover:text-blue-600"><Edit2 className="w-3.5 h-3.5" /></button>
-                      <button onClick={() => handleDelete(s.id)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <Button variant="ghost" size="icon" data-testid={`edit-staff-${s.id}`} data-access-permission="finance.salary.edit" aria-label="Edit staff" onClick={() => openEdit(s)}><Edit2 className="w-3.5 h-3.5" /></Button>
+                      <Button variant="ghost" size="icon" data-testid={`delete-staff-${s.id}`} data-access-permission="finance.salary.delete" aria-label="Delete staff" onClick={() => handleDelete(s.id)}><Trash2 className="w-3.5 h-3.5" /></Button>
                     </div>
                   </td>
                 </tr>
@@ -241,7 +241,7 @@ const StaffMasterPage = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving || allocTotal !== 100} className="bg-blue-600 hover:bg-blue-700" data-testid="save-staff-btn">
+            <Button onClick={handleSave} disabled={saving || allocTotal !== 100} className="bg-blue-600 hover:bg-blue-700" data-testid="save-staff-btn" data-access-permission={`finance.salary.${editId ? 'edit' : 'create'}`}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Save className="w-4 h-4 mr-1" />}
               {editId ? 'Update' : 'Create'}
             </Button>

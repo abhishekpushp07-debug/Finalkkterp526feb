@@ -7,6 +7,7 @@ import { Button } from '../ui/button';
 
 export const loanError = e => typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Save could not complete. Check the amounts and dates.';
 export const loanMoney = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
+export const loanActionPermission = kind => `finance.loan.${['drawdown', 'payment', 'refund'].includes(kind) ? 'create' : 'edit'}`;
 const titles = { payment: 'Record payment', drawdown: 'Record drawdown', refund: 'Refund prepaid interest', rate: 'Change interest rate', reverse: 'Reverse payment', close: 'Close loan', override: 'Correct period interest' };
 
 export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
@@ -55,7 +56,7 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
         {kind === 'reverse' && <p className="text-sm break-words" data-testid="loan-reversal-source">{action.source.date} · {loanMoney(action.source.amount_total)} · {action.source.id}</p>}
         {input('reason', cash && kind !== 'refund' ? 'Reference / remarks' : 'Reason', 'text', { required: !['payment', 'drawdown'].includes(kind), minLength: ['payment', 'drawdown'].includes(kind) ? 0 : 3, maxLength: 1000 })}
         {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="loan-action-error">{error}</p>}
-        <div className="flex gap-2 justify-end"><Button type="button" variant="outline" disabled={saving} onClick={onClose} data-testid="loan-action-cancel">Cancel</Button><Button disabled={saving} type="submit" data-testid="loan-action-save">{saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />}Save</Button></div>
+        <div className="flex gap-2 justify-end"><Button type="button" variant="outline" disabled={saving} onClick={onClose} data-testid="loan-action-cancel">Cancel</Button><Button disabled={saving} type="submit" data-testid="loan-action-save" data-access-permission={loanActionPermission(kind)}>{saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />}Save</Button></div>
       </form>
     </DialogContent>
   </Dialog>;

@@ -1,0 +1,56 @@
+{
+  "summary": "Iteration137 targeted permission audit executed on preview with real XX0000 owner and RBAC126 employee. Added robust backend scope tests for route-catalog integrity, unreviewed-key isolation, semantic permission splits, and delegated source export guards; plus static frontend route-policy coverage and targeted UI matrix for unknown-route, FD/salary control hiding, loan create-vs-edit new-loan visibility, and mobile sidebar stability.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/salary-v2/slips/{slip_id}/lock,/unlock and /api/salary-v2/export/salary-register scoped fixtures",
+        "issue": "3 mandatory salary scope tests are still pending because current preview data did not provide required fixture shape in this run (no GC0001 salary slip found for cross-tenant lock check and no deterministic XX0000 salary fixture split with one permitted + one disallowed allocation under the selection logic)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Loan UI matrix (view+create vs view+edit on active V2 loan)",
+        "issue": "Pending: no active V2 loan (interest_contract_version=2) was discoverable via live API in this run, so per-action button matrix on LoanLifecycleDetail could not be fully asserted.",
+        "affected_selectors": [
+          "[data-testid=\"loan-open-drawdown\"]",
+          "[data-testid=\"loan-open-rate\"]",
+          "[data-testid=\"loan-action-save\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/backend/tests/test_iteration137_frontend_policy_static.py",
+    "/app/test_reports/pytest/iteration137_targeted.xml"
+  ],
+  "action_items": [
+    "Provide/confirm one active V2 loan fixture in XX0000 for the remaining UI action-matrix assertion (create-only vs edit-only action buttons and edit modal save visibility).",
+    "Provide deterministic salary-slip fixtures for: (a) cross-tenant existing salary slip ID (GC0001) and (b) XX0000 mixed allocation scenario with one explicitly permitted and one disallowed row, then rerun skipped scope tests 07/08/09 in test_iteration137_permission_scopes.py.",
+    "After fixtures are available, rerun only iteration137 targeted suite and update report with final scope closure evidence."
+  ],
+  "critical_code_review_comments": [
+    "Route-policy baseline and runtime catalog integrity checks passed: exact 648 mappings and zero unreviewed runtime policies.",
+    "Unreviewed route isolation and validate_keys deny behavior passed in structural tests (new route cannot inherit public/business grants).",
+    "Permission split contracts passed for salary lock/unlock, challan convert, loan rate-change, site-transfer quick-complete, and roznamcha expense check gating."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/backend/tests/test_iteration137_frontend_policy_static.py",
+    "/app/test_reports/iteration_137.json"
+  ],
+  "success_rate": {
+    "backend": "73%",
+    "frontend": "75%"
+  },
+  "seed_data_creation": "None. No new users or financial creates. Temporary RBAC126 direct grants and site assignments were restored to original snapshot in finally blocks.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Pytest run: 8 passed, 3 skipped (iteration137 targeted suite). Skips are data-fixture dependent (salary cross-tenant + allocation-scope fixtures). UI run confirmed: unknown-route page present desktop/mobile with back button; owner login unaffected; with finance.fd_bg.view and finance.salary.view, FD New/Close and Salary pay/edit/delete controls were absent; with loan.view+create, new-loan button visible; with loan.view+edit, new-loan button hidden; mobile sidebar close/open/overlay behaved with hidden closed-state classes after desktop->mobile resize. Remaining UI loan per-action matrix pending due no active V2 loan found.",
+  "rca of the issue": "Pending scopes are blocked by fixture availability, not by selector instability: dataset currently lacks/does not expose required active V2 loan and required salary slip combinations for strict cross-tenant + mixed-site allocation assertions. Mitigation: freeze and expose explicit fixture IDs in manifests (similar to PHAUD manifests) and rerun targeted tests without modifying business state."
+}

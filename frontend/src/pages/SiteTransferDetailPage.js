@@ -34,7 +34,7 @@ export default function SiteTransferDetailPage() {
   const siteAccess = site => user?.is_admin || user?.is_owner || !user?.assigned_site_ids?.length || user.assigned_site_ids.includes(site);
   const source = siteAccess(transfer.source_site_id);
   const destination = siteAccess(transfer.destination_site_id);
-  const canMove = hasPermission('site_transfer_create');
+  const canMove = hasPermission('operations.site_transfer.create');
   const cargoOpen = ['dispatched', 'partially_received'].includes(transfer.status);
   const phases = ['requested', 'approved', 'dispatched', 'received', 'closed'];
   const phase = transfer.status === 'partially_received' ? 2 : phases.indexOf(transfer.status);
@@ -44,12 +44,12 @@ export default function SiteTransferDetailPage() {
       <div className="flex min-w-0 items-center gap-3"><Link to="/site-transfers" aria-label="Back to transfers" data-testid="transfer-back-link"><ArrowLeft className="h-5 w-5" /></Link>
         <ArrowLeftRight className="h-6 w-6 shrink-0 text-teal-600" /><div className="min-w-0"><h1 className="break-words text-2xl font-bold" data-testid="transfer-number">{transfer.transfer_no}</h1><p className="text-sm text-slate-500" data-testid="transfer-date">{formatDate(transfer.transfer_date)}</p></div></div>
       <div className="flex flex-wrap gap-2">
-        {source && transfer.status === 'requested' && hasPermission('challan_check') && <Button disabled={busy} onClick={() => act('approve')} data-testid="transfer-approve-button">Approve</Button>}
+        {source && transfer.status === 'requested' && <Button disabled={busy} onClick={() => act('approve')} data-testid="transfer-approve-button">Approve</Button>}
         {source && canMove && transfer.status === 'approved' && <Button disabled={busy} onClick={() => act('dispatch')} data-testid="transfer-dispatch-button">Dispatch</Button>}
         {destination && canMove && cargoOpen && <Button disabled={busy} onClick={() => setMovement('receive')} data-testid="transfer-receive-button"><PackageCheck className="mr-2 h-4 w-4" />Receive</Button>}
         {source && canMove && cargoOpen && <Button variant="outline" disabled={busy} onClick={() => setMovement('return')} data-testid="transfer-return-button"><RotateCcw className="mr-2 h-4 w-4" />Return to source</Button>}
-        {canMove && transfer.status === 'received' && <Button disabled={busy} onClick={() => act('close')} data-testid="transfer-close-button">Close transfer</Button>}
-        {source && destination && hasPermission('challan_check') && ['requested', 'approved'].includes(transfer.status) && <Button variant="outline" disabled={busy} data-testid="quick-complete-btn" onClick={() => { if (window.confirm('Confirm that you control both sites and all cargo is physically received. No company purchase or income will be created.')) act('quick-complete'); }}>Complete both sites</Button>}
+        {transfer.status === 'received' && <Button disabled={busy} onClick={() => act('close')} data-testid="transfer-close-button">Close transfer</Button>}
+        {source && destination && ['requested', 'approved'].includes(transfer.status) && <Button variant="outline" disabled={busy} data-testid="quick-complete-btn" onClick={() => { if (window.confirm('Confirm that you control both sites and all cargo is physically received. No company purchase or income will be created.')) act('quick-complete'); }}>Complete both sites</Button>}
         {busy && <Loader2 className="h-5 w-5 animate-spin" data-testid="transfer-saving" />}
       </div>
     </header>

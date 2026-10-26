@@ -2,6 +2,7 @@ import React, { useState, lazy, Suspense, useCallback, useEffect, useRef } from 
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { CommandStatusBanner } from './CommandStatusBanner';
 import { AccessBoundary } from './access/AccessBoundary';
+import { canVisitPage } from '../services/pagePolicies';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { createCancelGroup, cancelGroup } from '../services/requestManager';
@@ -262,11 +263,11 @@ const Layout = () => {
   ];
 
   const filteredMenuItems = menuItems.filter(
-    item => !item.permission || hasPermission(item.permission)
+    item => canVisitPage(user, item.path)
   );
 
   const filteredSettingsItems = settingsItems.filter(
-    item => !item.permission || hasPermission(item.permission)
+    item => canVisitPage(user, item.path)
   );
 
   const isActive = (path) => {
@@ -424,7 +425,7 @@ const Layout = () => {
                   Roznamcha
                 </span>
               </div>
-              {roznamchaItems.map((item) => (
+              {roznamchaItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
                   item={item}
@@ -438,7 +439,7 @@ const Layout = () => {
                   P2
                 </span>
               </div>
-              {p2Items.map((item) => (
+              {p2Items.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
                   item={item}
@@ -452,7 +453,7 @@ const Layout = () => {
                   FD & BG
                 </span>
               </div>
-              {fdBgItems.map((item) => (
+              {fdBgItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
                   item={item}
@@ -483,7 +484,7 @@ const Layout = () => {
                   Work Programme
                 </span>
               </div>
-              {wpNavItems.map((item) => (
+              {wpNavItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
                   item={item}

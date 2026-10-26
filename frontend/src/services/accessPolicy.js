@@ -1,17 +1,9 @@
-const roots = { bills: 'finance.bill', payments: 'finance.payment', expenses: 'finance.expense', receipts: 'finance.receipt', loans: 'finance.loan', advances: 'finance.advance', salary: 'finance.salary', 'salary-module': 'finance.salary', checking: 'workflow.checking', challans: 'operations.challan', inventory: 'operations.inventory', 'site-transfers': 'operations.site_transfer', roznamcha: 'finance.roznamcha', p2: 'finance.p2', 'fd-bg': 'finance.fd_bg', dashboard: 'reports.dashboard' };
-const masters = { projects: 'project', sites: 'site', parties: 'party', items: 'item', banks: 'bank', designations: 'designation' };
-export const resourceForPage = path => {
-  const p = path.split('/').filter(Boolean);
-  if (p[0] === 'admin') return p[1] === 'access-control' ? 'admin.access_control' : 'admin.audit';
-  if (p[0] === 'settings') return masters[p[1]] ? `masters.${masters[p[1]]}` : p[1] === 'users' ? 'admin.user' : p[1] === 'masters' || p[1] === 'mappings' ? 'masters' : `operations.${(p[1] || '').replaceAll('-', '_')}`;
-  if (p[0] === 'reports') return 'reports';
-  return roots[p[0]] || `operations.${(p[0] || '').replaceAll('-', '_')}`;
-};
+import { pagePolicy, canPermission } from './pagePolicies';
+export const resourceForPage = path => pagePolicy(path)?.resources[0] || 'unassigned';
 export const canPageAction = (user, path, action, resource) => {
   if (!user) return false;
-  if (user.is_super_admin || user.is_owner || user.legacy_access) return true;
-  const base = resource || resourceForPage(path);
-  return (user.permission_keys || []).some(key => (key.startsWith(`${base}.`)) && (key.endsWith(`.${action}`) || (action === 'write' && /\.(create|edit)$/.test(key))));
+  const resources = resource ? [resource] : pagePolicy(path)?.resources || [];
+  return resources.some(base => (action === 'write' ? ['create', 'edit'] : [action]).some(a => canPermission(user, `${base}.${a}`)));
 };
 export const inferControlAction = (text, type, path) => {
   const s = String(text || '').toLowerCase();

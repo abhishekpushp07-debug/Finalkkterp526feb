@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.fill('[data-testid="login-phone"]', '1')
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(2200)
-        await page.goto('https://sitepe-ultimate.preview.emergentagent.com/loans', wait_until='domcontentloaded')
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/loans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         await page.click('[data-testid="loan-status-filter"]', force=True)
         await page.wait_for_timeout(200)

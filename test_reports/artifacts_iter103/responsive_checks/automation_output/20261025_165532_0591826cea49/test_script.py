@@ -4,7 +4,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 1920, "height": 800})
         for i, path in enumerate(paths):
-            await page.goto(f'https://sitepe-ultimate.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+            await page.goto(f'https://sitepe-rbac.preview.emergentagent.com{path}', wait_until='domcontentloaded')
             await page.wait_for_timeout(500)
             ov = await page.evaluate("""() => ({
               body: document.body.scrollWidth > window.innerWidth,
@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         for i, path in enumerate(paths):
-            await page.goto(f'https://sitepe-ultimate.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+            await page.goto(f'https://sitepe-rbac.preview.emergentagent.com{path}', wait_until='domcontentloaded')
             await page.wait_for_timeout(500)
             ov = await page.evaluate("""() => ({
               body: document.body.scrollWidth > window.innerWidth,
