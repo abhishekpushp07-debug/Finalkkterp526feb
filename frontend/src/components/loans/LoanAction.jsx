@@ -40,7 +40,7 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
   return <Dialog open onOpenChange={open => !open && !saving && onClose()}>
     <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto" data-testid="loan-action-dialog">
       <DialogHeader><DialogTitle>{titles[kind]}</DialogTitle></DialogHeader>
-      <form className="space-y-4 min-w-0" onSubmit={submit} data-testid="loan-action-form">
+      <form className="space-y-4 min-w-0" onSubmit={submit} data-access-permission={loanActionPermission(kind)} data-testid="loan-action-form">
         {input('date', 'Effective date', 'date', { min: loan.start_date })}
         {kind === 'payment' && <div className="grid grid-cols-2 gap-3">{input('principal', 'Principal (₹)', 'number', { min: 0, step: '0.01' })}{input('interest', 'Interest (₹)', 'number', { min: 0, step: '0.01' })}<p className="col-span-2 font-semibold" data-testid="loan-action-total">Total: {loanMoney(Number(form.principal) + Number(form.interest))}</p></div>}
         {['drawdown', 'refund', 'override'].includes(kind) && input('amount', kind === 'override' ? 'Agreed period interest (₹)' : 'Amount (₹)', 'number', { min: kind === 'override' ? 0 : 0.01, step: '0.01' })}

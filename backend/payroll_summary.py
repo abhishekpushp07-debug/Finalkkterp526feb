@@ -5,6 +5,7 @@ from ledger_periods import validate_period
 from staff_financials import salary_cost_total
 from supplier_settlement import money
 from transaction_queries import site_scope
+from access_control.salary_scope import salary_scope, assert_salary_record
 
 
 async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staff_id=None):
@@ -12,12 +13,13 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
     cid = user["company_id"]
     scope = site_scope(user, site_id)
     ids = scope.get("site_id", {}).get("$in", [])
-    match = {"company_id": cid}
+    match = {"company_id": cid, **salary_scope(user, site_id)}
     staff = None
     if staff_id:
         staff = await db.salary_staff.find_one({"company_id": cid, "id": staff_id}, {"_id": 0})
         if not staff:
             raise HTTPException(404, "Staff not found")
+        assert_salary_record(user, staff, "site_allocations")
         if ids and not any(row.get("site_id") in ids for row in staff.get("site_allocations", [])):
             raise HTTPException(403, "Staff is outside this site scope")
         match["staff_id"] = staff_id
@@ -53,7 +55,7 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
         {"$group": {"_id": None, "amount": {"$sum": {"$subtract": ["$amount", {"$cond": [
             {"$eq": ["$financial_contract_version", 2]}, {"$ifNull": [{"$arrayElemAt": ["$recovery.amount", 0]}, 0]},
             {"$ifNull": ["$settled_amount", 0]}]}]}}}}, {"$project": {"_id": 0}}], maxTimeMS=10000).to_list(1)
-    staff_query = {"company_id": cid, "record_type": "staff_master", "status": "active"}
+    staff_query = {"company_id": cid, "record_type": "staff_master", "status": "active", **salary_scope(user, site_id, "site_allocations")}
     if staff_id:
         staff_query["id"] = staff_id
     if ids:

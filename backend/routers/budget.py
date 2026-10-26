@@ -3,13 +3,15 @@ Budget Module — Monthly budget planning with auto-fetch expenditure.
 Collections: budget_categories, monthly_budgets, budget_audit
 """
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+import re
 from typing import Optional
 from datetime import datetime, timezone, timedelta, date
 from dateutil.relativedelta import relativedelta
 import uuid
 
 from deps import db, get_current_user
+from transaction_queries import site_scope, assert_site_access
 
 router = APIRouter(prefix="/api", tags=["Budget"])
 
@@ -52,9 +54,9 @@ def month_range(month_str: str):
     return start.strftime("%Y-%m-%d"), till_yest_str
 
 
-async def ensure_predefined_categories(company_id: str):
+async def ensure_predefined_categories(company_id: str, allowed_sites=None):
     """Ensure all predefined + site categories exist for this company."""
-    for p in PREDEFINED:
+    for p in ([] if allowed_sites else PREDEFINED):
         existing = await db.budget_categories.find_one(
             {"company_id": company_id, "category_key": p["key"]}, {"_id": 0, "id": 1}
         )
@@ -72,7 +74,7 @@ async def ensure_predefined_categories(company_id: str):
 
     # Site categories — one per active site
     active_sites = await db.sites.find(
-        {"company_id": company_id, "status": "active"},
+        {"company_id": company_id, "status": "active", **({"id": {"$in": allowed_sites}} if allowed_sites else {})},
         {"_id": 0, "id": 1, "name": 1}
     ).to_list(100)
 
@@ -179,13 +181,13 @@ async def fetch_auto_values(company_id: str, category_key: str, site_id: Optiona
     return None, None
 
 
-async def ensure_monthly_rows(company_id: str, month: str):
+async def ensure_monthly_rows(company_id: str, month: str, category_scope=None):
     """Ensure monthly_budget rows exist for all categories; auto-populate."""
     today_str = ist_today()
     month_start, till_yest_str = month_range(month)
 
     categories = await db.budget_categories.find(
-        {"company_id": company_id, "is_active": True},
+        {"company_id": company_id, "is_active": True, **(category_scope or {})},
         {"_id": 0}
     ).to_list(500)
 
@@ -220,9 +222,9 @@ class AddCategoryRequest(BaseModel):
     note: Optional[str] = None
 
 class UpdateBudgetRequest(BaseModel):
-    budget_amount: Optional[float] = None
-    exp_till_yesterday_override: Optional[float] = None
-    exp_today_override: Optional[float] = None
+    budget_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    exp_till_yesterday_override: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    exp_today_override: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     reason: Optional[str] = None
     clear_till_yesterday_override: bool = False
     clear_today_override: bool = False
@@ -246,19 +248,20 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
         raise HTTPException(400, "month must be YYYY-MM-DD (use 1st of month)")
 
     # Ensure predefined + site categories exist
-    await ensure_predefined_categories(company_id)
+    scope = site_scope(user)
+    await ensure_predefined_categories(company_id, scope.get("site_id", {}).get("$in"))
 
     # Ensure monthly rows
-    await ensure_monthly_rows(company_id, month)
+    await ensure_monthly_rows(company_id, month, scope)
 
     # Fetch all categories
     cats = {c["id"]: c for c in await db.budget_categories.find(
-        {"company_id": company_id, "is_active": True}, {"_id": 0}
+        {"company_id": company_id, "is_active": True, **scope}, {"_id": 0}
     ).to_list(500)}
 
     # Fetch monthly rows (all)
     rows_raw = await db.monthly_budgets.find(
-        {"company_id": company_id, "month": month}, {"_id": 0}
+        {"company_id": company_id, "month": month, "category_id": {"$in": list(cats)}}, {"_id": 0}
     ).to_list(500)
 
     rows = []
@@ -269,8 +272,8 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
             continue
 
         budget = row.get("budget_amount", 0.0) or 0.0
-        if budget == 0:
-            continue  # Hide zero-budget rows
+        # Zero is an editable, real planning state, not an absent record. Hiding
+        # it prevents the first budget from ever being entered through the UI.
 
         till_auto   = row.get("exp_till_yesterday_auto")
         today_auto  = row.get("exp_today_auto")
@@ -349,6 +352,12 @@ async def update_monthly_budget(
     )
     if not row:
         raise HTTPException(404, "Budget row not found")
+    category = await db.budget_categories.find_one({"company_id": company_id, "id": row["category_id"]}, {"_id": 0})
+    if not category:
+        raise HTTPException(404, "Budget category not found")
+    if site_scope(user) and not category.get("site_id"):
+        raise HTTPException(403, "Company-wide budget category requires company-wide scope")
+    assert_site_access(user, category.get("site_id"))
 
     updates = {"updated_at": datetime.now(timezone.utc).isoformat()}
     audits = []
@@ -377,7 +386,7 @@ async def update_monthly_budget(
         audits.append({"field": "exp_today_override", "old": old, "new": req.exp_today_override})
 
     if updates:
-        await db.monthly_budgets.update_one({"id": budget_id}, {"$set": updates})
+        await db.monthly_budgets.update_one({"id": budget_id, "company_id": company_id}, {"$set": updates})
 
     for a in audits:
         await db.budget_audit.insert_one({
@@ -398,13 +407,15 @@ async def update_monthly_budget(
 @router.post("/budget/categories")
 async def add_custom_category(req: AddCategoryRequest, user: dict = Depends(get_current_user)):
     company_id = user["company_id"]
+    if site_scope(user):
+        raise HTTPException(403, "Company-wide custom categories require company-wide scope")
     name = req.name.strip()
     if not name:
         raise HTTPException(400, "Category name required")
 
     # Soft uniqueness check
     existing = await db.budget_categories.find_one(
-        {"company_id": company_id, "name": {"$regex": f"^{name}$", "$options": "i"}},
+        {"company_id": company_id, "name": {"$regex": f"^{re.escape(name)}$", "$options": "i"}},
         {"_id": 0, "id": 1}
     )
     if existing:
@@ -439,11 +450,11 @@ async def recalculate_auto(month: str, user: dict = Depends(get_current_user)):
     month_start, till_yest_str = month_range(month)
 
     cats = {c["id"]: c for c in await db.budget_categories.find(
-        {"company_id": company_id, "is_active": True}, {"_id": 0}
+        {"company_id": company_id, "is_active": True, **site_scope(user)}, {"_id": 0}
     ).to_list(500)}
 
     rows = await db.monthly_budgets.find(
-        {"company_id": company_id, "month": month}, {"_id": 0, "id": 1, "category_id": 1}
+        {"company_id": company_id, "month": month, "category_id": {"$in": list(cats)}}, {"_id": 0, "id": 1, "category_id": 1}
     ).to_list(500)
 
     updated = 0
@@ -457,7 +468,7 @@ async def recalculate_auto(month: str, user: dict = Depends(get_current_user)):
         )
         if till_auto is not None or today_auto is not None:
             await db.monthly_budgets.update_one(
-                {"id": row["id"]},
+                {"id": row["id"], "company_id": company_id},
                 {"$set": {
                     "exp_till_yesterday_auto": till_auto,
                     "exp_today_auto": today_auto,
@@ -473,9 +484,10 @@ async def recalculate_auto(month: str, user: dict = Depends(get_current_user)):
 async def list_categories(user: dict = Depends(get_current_user)):
     """List all categories for this company."""
     company_id = user["company_id"]
-    await ensure_predefined_categories(company_id)
+    scope = site_scope(user)
+    await ensure_predefined_categories(company_id, scope.get("site_id", {}).get("$in"))
     cats = await db.budget_categories.find(
-        {"company_id": company_id, "is_active": True},
+        {"company_id": company_id, "is_active": True, **scope},
         {"_id": 0}
     ).sort("name", 1).to_list(500)
     return {"categories": cats}

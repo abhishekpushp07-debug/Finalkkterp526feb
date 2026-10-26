@@ -1,0 +1,50 @@
+{
+  "summary": "Completed iteration142 acceptance validation on preview URL with real auth/users: backend reruns (126/137/139) + new iteration142 read-only effects/scoped isolation suite + targeted UI effects/history checks on bill detail desktop/mobile.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Restricted-role effects child-group redaction UI",
+        "issue": "Could not validate in-dialog restricted child-group message on bill detail because RBAC126 employee is currently zero-grant and blocked at page boundary (Access not assigned) before opening Effects dialog.",
+        "affected_selectors": [
+          "[data-testid=\"page-access-denied\"]",
+          "[data-testid^=\"effects-restricted-\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration126_rbac_global_audit.py",
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/backend/tests/test_iteration139_scoped_replacement.py",
+    "/app/backend/tests/test_iteration142_readonly_effects_and_isolation.py",
+    "/app/test_reports/pytest/iteration142_new.xml",
+    "/app/test_reports/pytest/iteration142_full_bundle.xml"
+  ],
+  "action_items": [
+    "If UI acceptance must explicitly prove restricted child-group redaction message, temporarily grant RBAC126 employee minimum bill/effects access (audit.history.view + finance.bill.view without finance.payment.view), then rerun targeted UI check for effects-restricted-* selectors.",
+    "Optionally add a deterministic XX0000 P2 receipt fixture if mandatory to prove non-empty p2_deals effect group in this campaign."
+  ],
+  "critical_code_review_comments": [
+    "No critical API/privacy regressions found in tested iteration142 scope; /api/global-audit/effects remained read-only with no bank/stock/docs/counter mutation across repeated GET snapshots.",
+    "No MOCKED business integrations in this run; all checks used live preview APIs and real stored fixtures."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration142_readonly_effects_and_isolation.py",
+    "/app/test_reports/iteration_142.json"
+  ],
+  "success_rate": {
+    "backend": "97% (35 passed, 1 skipped across required rerun bundle)",
+    "frontend": "85% (owner effects/history desktop+mobile PASS; restricted-role redaction dialog not reached due page-level deny)"
+  },
+  "seed_data_creation": "None. No new accounts and no new financial fixtures created.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Required backend reruns are green with new iteration142 suite passing. Employee grants/sites are restored by fixtures. UI confirms Effects/History tabs and read-only panel on real bill fixture. Remaining UI proof gap is restricted child-group message because employee currently denied at page boundary before dialog.",
+  "rca of the issue": "Primary unclosed UI proof is fixture/state, not a verified defect: current RBAC126 actor lacks baseline bill page access, so restricted effects groups cannot render in dialog. Mitigation: apply temporary scoped grants for dedicated UI assertion and restore after run."
+}

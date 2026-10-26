@@ -6,6 +6,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { LoanAction, loanError, loanMoney, loanActionPermission } from './LoanAction';
 import { LoanHistory } from './LoanHistory';
+import { GlobalHistoryButton } from '../access/GlobalHistory';
 
 export const LoanLifecycleDetail = ({ initialLoan, onBack }) => {
   const { hasPermission } = useAuth();
@@ -33,6 +34,7 @@ export const LoanLifecycleDetail = ({ initialLoan, onBack }) => {
   const actions = [['drawdown', 'Drawdown', Plus], ['payment', 'Payment', CreditCard], ['refund', 'Refund', Undo2], ['rate', 'Rate change', Percent], ['override', 'Interest correction', Pencil], ['close', 'Close loan', Lock]];
   const rows = position?.schedule || [];
   return <div className="space-y-6 min-w-0" data-testid="loan-lifecycle-detail">
+    <GlobalHistoryButton module="loans_v2" recordId={loan.id} testId="loan-effects-history" />
     <header className="flex gap-3 items-start"><Button size="icon" variant="outline" onClick={onBack} data-testid="loan-back" aria-label="Back to loans"><ArrowLeft size={18} /></Button><div className="min-w-0 flex-1"><h1 className="text-xl font-bold break-words" data-testid="loan-detail-title">{loan.loan_name}</h1><p className="text-sm text-slate-500 break-words" data-testid="loan-detail-terms">{loan.lender_display_name} · {stats.effective_interest_rate ?? loan.interest_rate}% p.a. · {loan.principal_basis === 'drawdowns' ? 'Drawdown basis' : 'Opening debt'} · {loan.status}{loan.closed_date ? ` ${loan.closed_date}` : ''}</p></div></header>
     <div className="flex items-end gap-2 flex-wrap"><label className="text-sm space-y-1">Position as of<Input type="date" value={asOf} onChange={e => { setAsOf(e.target.value); setSchedulePage(1); }} data-testid="loan-as-of" /></label><Button variant="outline" onClick={load} disabled={loading} data-testid="loan-reload"><RefreshCw size={15} className="mr-1" />Refresh</Button></div>
     {loading && <p className="text-sm" data-testid="loan-position-loading">Calculating position…</p>}

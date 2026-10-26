@@ -28,6 +28,7 @@ export const ReportShell = ({
   actions,
   testId,
   children,
+  'data-testid': suppliedTestId,
 }) => {
   const navigate = useNavigate();
   const pal = palette || PALETTE[0];
@@ -38,7 +39,7 @@ export const ReportShell = ({
   };
 
   return (
-    <PageWrapperWide data-testid={testId || 'report-shell'}>
+    <PageWrapperWide data-testid={suppliedTestId || testId || 'report-shell'}>
 
       {/* ── Breadcrumbs (only if more than 1 crumb) ─────────────────────── */}
       {breadcrumbs.length > 1 && (

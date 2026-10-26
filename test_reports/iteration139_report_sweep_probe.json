@@ -1,0 +1,277 @@
+{
+  "route_count": 68,
+  "routes": [
+    {
+      "route": "/api/reports/bank-book",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/bill-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/challan-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/checking-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/dues-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/expense-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/bank-reconciliation",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/bills-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/cash-flow",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/expenses-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/outstanding-payables",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/outstanding-receivables",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/payments-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/profitability",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/receipts-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/financial/tax-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/abc-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/consumption-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/dead-stock",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/expiry-tracking",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/grn-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/movement-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/rate-variance",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/reorder-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/site-wise-stock",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/stock-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/supplier-wise-purchase",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/inventory/transfer-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/approval-workflow",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/audit-trail",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/challan-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/checking-status",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/compliance-checklist",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/data-quality",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/document-aging",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/exception-report",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/kpi-dashboard",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/mismatch-report",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/summary-dashboard",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/operations/user-activity",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/compliance-status",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/credit-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/inactive-parties",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/labour-contractor-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/ledger/58543f04-4bba-4b51-b054-ba278eb9b269",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/new-parties",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/outstanding-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/payment-history",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/rate-comparison",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/subcontractor-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/supplier-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/parties/transaction-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/party-outstanding",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/payment-register",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/cost-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/daily-progress",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/equipment-utilization",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/labour-analysis",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/material-consumption-vs-budget",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/monthly-review",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/overview",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/progress-tracking",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/resource-utilization",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/site-performance",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/subcontractor-performance",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/projects/weekly-summary",
+      "status": 200
+    },
+    {
+      "route": "/api/reports/site-profit",
+      "status": 200
+    }
+  ]
+}

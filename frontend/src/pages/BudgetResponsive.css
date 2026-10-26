@@ -1,0 +1,21 @@
+@media (max-width: 767px) {
+  .budget-ledger-table, .budget-ledger-table tbody { display: block; max-width: 100%; }
+  .budget-ledger-table thead { display: none; }
+  .budget-ledger-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 0; }
+  .budget-ledger-table td { display: block; min-width: 0; text-align: left !important; overflow-wrap: anywhere; padding: 8px !important; }
+  .budget-ledger-table td > div { min-width: 0 !important; flex-wrap: wrap; }
+  .budget-ledger-table tr:not(.budget-total-row) td:first-child { display: none; }
+  .budget-ledger-table tr:not(.budget-total-row) td:nth-child(2), .budget-ledger-table .budget-total-row td:first-child { grid-column: 1 / -1; }
+  .budget-ledger-table td::before { display: block; font-size: 10px; font-weight: 500; color: #64748b; margin-bottom: 4px; }
+  .budget-ledger-table tr:not(.budget-total-row) td:nth-child(3)::before,
+  .budget-ledger-table .budget-total-row td:nth-child(2)::before { content: 'Budget'; }
+  .budget-ledger-table tr:not(.budget-total-row) td:nth-child(4)::before,
+  .budget-ledger-table .budget-total-row td:nth-child(3)::before { content: 'Till yesterday'; }
+  .budget-ledger-table tr:not(.budget-total-row) td:nth-child(5)::before,
+  .budget-ledger-table .budget-total-row td:nth-child(4)::before { content: 'Today'; }
+  .budget-ledger-table tr:not(.budget-total-row) td:nth-child(6)::before,
+  .budget-ledger-table .budget-total-row td:nth-child(5)::before { content: 'Budget left'; }
+  .budget-ledger-table tr:not(.budget-total-row) td:nth-child(7)::before,
+  .budget-ledger-table .budget-total-row td:nth-child(6)::before { content: 'Status'; }
+  .budget-ledger-table .budget-total-row td::before { color: #cbd5e1; }
+}

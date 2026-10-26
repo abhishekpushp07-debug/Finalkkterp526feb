@@ -1,0 +1,43 @@
+{
+  "status": "verified_scoped_checkpoint",
+  "scope": "Explicit legacy controls, scoped payroll/legacy-comprehensive reports, readonly effects/history, responsive shared UI",
+  "independent_reports": [139, 140, 142, 143, 144, 145, 148],
+  "final_regression": {
+    "xml": "/app/test_reports/pytest/iteration149_full.xml",
+    "passed": 157,
+    "skipped": 10,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 2,
+    "seconds": 213.811,
+    "skip_scope": "Opt-in write setups and unavailable genuine mixed-source fixture; not full-source acceptance"
+  },
+  "final_build": "/app/test_reports/iteration150_final_build.log",
+  "final_ui_evidence": "/root/.emergent/automation_output/20261026_203937_c5a789791bd4/console_20261026_203937.log",
+  "final_ui": {
+    "desktop": "1920x800 overflow[]",
+    "mobile": "390x844 overflow[]",
+    "dialog_description_target_valid": true,
+    "radix_description_warnings": 0,
+    "actual_audit_events": 2,
+    "history_persists_through_resize": true,
+    "escape_close": true,
+    "unique_responsive_table_actions": true
+  },
+  "route_inventory": 649,
+  "unreviewed_current_routes": 0,
+  "frozen_control_identities": 1660,
+  "control_occurrences": 1708,
+  "cleanup": "Actual tenant role/direct collections and sites empty; personal filter removed; all144-147 BGs closed zero-charge; bank9990 unchanged",
+  "business_api_mocked": false,
+  "historical_controlled_fault_injection_mocked": true,
+  "unfinished": [
+    "Remaining originating-family and complete handler/object/site business journey audit",
+    "Real mixed-site payroll journey and nonempty P2 source-to-close effects evidence",
+    "Canonical financial budget category overlap definitions and remaining reports",
+    "Additional source-effects mappings outside currently registered contracts",
+    "2000-user capacity proof",
+    "Private storage and remote backups inactive"
+  ],
+  "production_changes": false
+}

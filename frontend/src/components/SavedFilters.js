@@ -55,7 +55,7 @@ export const SavedFilters = ({ page, currentFilters, onApply }) => {
     <div className="relative inline-flex items-center gap-1" data-testid="saved-filters">
       {/* Save current */}
       {hasActiveFilters && (
-        <Button size="sm" variant="ghost" className="h-8 text-xs text-slate-500" onClick={() => setShowSave(!showSave)} data-testid="save-filter-btn">
+        <Button size="sm" variant="ghost" className="h-8 text-xs text-slate-500" onClick={() => setShowSave(!showSave)} data-access-permission="operations.saved_filters.create" data-testid="save-filter-btn">
           <Bookmark className="w-3.5 h-3.5 mr-1" /> Save
         </Button>
       )}
@@ -73,8 +73,8 @@ export const SavedFilters = ({ page, currentFilters, onApply }) => {
           <p className="text-xs text-slate-500 mb-2">Save current filters as:</p>
           <div className="flex gap-2">
             <Input className="h-8 text-sm" placeholder="Filter name..." value={name} onChange={e => setName(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleSave()} data-testid="filter-name-input" autoFocus />
-            <Button size="sm" className="h-8" onClick={handleSave}>Save</Button>
+              onKeyDown={e => e.key === 'Enter' && handleSave()} data-access-permission="operations.saved_filters.create" data-testid="filter-name-input" autoFocus />
+            <Button size="sm" className="h-8" onClick={handleSave} data-access-permission="operations.saved_filters.create" data-testid="confirm-save-filter">Save</Button>
           </div>
         </div>
       )}
@@ -89,7 +89,7 @@ export const SavedFilters = ({ page, currentFilters, onApply }) => {
                 data-testid={`apply-filter-${sf.id}`}>
                 {sf.name}
               </button>
-              <button className="p-1 text-slate-400 hover:text-red-500 shrink-0" onClick={() => handleDelete(sf.id)}>
+              <button className="p-1 text-slate-400 hover:text-red-500 shrink-0" onClick={() => handleDelete(sf.id)} data-access-permission="operations.saved_filters.delete" data-testid={`delete-filter-${sf.id}`} aria-label={`Delete filter ${sf.name}`}>
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>

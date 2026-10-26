@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -43,14 +44,15 @@ const BGPage = () => {
       const params = {};
       if (filters.site_id) params.site_id = filters.site_id;
       if (filters.status) params.status = filters.status;
-      const [bgR, fdR, bankR] = await Promise.all([
-        api.get('/api/fd-bg/bg', { params }),
+      const bgR = await api.get('/api/fd-bg/bg', { params });
+      setBgs(bgR.data.bgs || []);
+      // Optional create-form selectors must not suppress authorized BG reads.
+      const [fdR, bankR] = await Promise.allSettled([
         api.get('/api/fd-bg/fd', { params: { status: 'ACTIVE' } }),
         api.get('/api/bank-accounts'),
       ]);
-      setBgs(bgR.data.bgs || []);
-      setFds(fdR.data.fds || []);
-      setBanks(bankR.data.accounts || []);
+      setFds(fdR.status === 'fulfilled' ? fdR.value.data.fds || [] : []);
+      setBanks(bankR.status === 'fulfilled' ? bankR.value.data.accounts || [] : []);
     } catch { toast.error('Failed to load'); }
     finally { setLoading(false); }
   };
@@ -147,9 +149,10 @@ const BGPage = () => {
             { key: 'linked', label: 'FD', priority: 3, render: b => b.linked_fd_id ? <Link2 className="w-4 h-4 text-cyan-500" /> : <span className="text-slate-400">-</span> },
             { key: 'status', label: 'Status', priority: 1, render: b => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> },
             { key: 'actions', label: '', priority: 1, render: b => (
-              <div className="flex gap-1">
-                <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }}><Eye className="w-4 h-4" /></Button>
-                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowCharge(b.id); }} data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
+              <div className="flex gap-1 flex-wrap">
+                <GlobalHistoryButton module="bg_master" recordId={b.id} testId={`bg-history-${b.id}`} />
+                <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }} data-testid={`bg-view-${b.id}`} aria-label={`View bank guarantee ${b.bg_number}`}><Eye className="w-4 h-4" /></Button>
+                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
               </div>
             )},
           ]}
@@ -175,7 +178,7 @@ const BGPage = () => {
           </>
         }
       >
-        <form id="bg-create-form" onSubmit={createBG} className="space-y-3">
+        <form id="bg-create-form" onSubmit={createBG} data-access-permission="finance.fd_bg.create" className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="bg-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="bg-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name}</SelectItem>)}</SelectContent></Select></div>
@@ -210,11 +213,11 @@ const BGPage = () => {
         footer={
           <>
             <ReportModalBtn label="Cancel" variant="secondary" palette={PALETTE[4]} onClick={() => setShowCharge(null)} testId="charge-cancel-btn" />
-            <ReportModalBtn label="Add Charge" variant="primary" palette={PALETTE[4]} onClick={() => document.getElementById('charge-create-form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))} testId="submit-charge-btn" />
+            <ReportModalBtn label="Add Charge" variant="primary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => document.getElementById('charge-create-form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))} testId="submit-charge-btn" />
           </>
         }
       >
-        <form id="charge-create-form" onSubmit={addCharge} className="space-y-3">
+        <form id="charge-create-form" onSubmit={addCharge} data-access-permission="finance.fd_bg.create" className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Type *</label><Select value={chargeForm.charge_type} onValueChange={v => setChargeForm(f => ({ ...f, charge_type: v }))}><SelectTrigger data-testid="charge-type"><SelectValue /></SelectTrigger><SelectContent>{CHARGE_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Date</label><Input type="date" value={chargeForm.charge_date} onChange={e => setChargeForm(f => ({ ...f, charge_date: e.target.value }))} /></div>
@@ -238,8 +241,8 @@ const BGPage = () => {
         testId="bg-detail-modal"
         footer={detailData?.bg?.status === 'ACTIVE' ? (
           <>
-            <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} onClick={() => { setShowCharge(showDetail); }} testId="bg-add-charge-btn" />
-            <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
+            <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => { setShowCharge(showDetail); }} testId="bg-add-charge-btn" />
+            <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.edit" onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
           </>
         ) : null}
       >

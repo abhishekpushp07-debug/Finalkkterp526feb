@@ -4,13 +4,17 @@ Salary Module — Staff salary entry with auto site resolution.
 - Otherwise → salary posts to Office Site
 - Creates a payment record for profit engine integration
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone
 import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log
+from transaction_queries import site_scope, assert_site_access
+from payment_sources import payment_bank
+from ledger_periods import validate_period
+from payroll_recoveries import period_end
 
 router = APIRouter(prefix="/api/salary", tags=["Salary"])
 
@@ -65,6 +69,10 @@ async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_per
     site_id, site_name, source = await _resolve_salary_site(cid, req.staff_party_id, req.override_site_id)
     if not site_id:
         raise HTTPException(status_code=400, detail="No valid site found for salary posting")
+    assert_site_access(user, site_id)
+    period_end(req.salary_month)
+    validate_period(None, req.payment_date)
+    req.bank_account_id = await payment_bank(user, req.is_cash, req.bank_account_id)
 
     # Duplicate check for same staff + month
     existing = await db.salary_entries.find_one({
@@ -77,7 +85,7 @@ async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_per
     now = datetime.now(timezone.utc).isoformat()
 
     # Get site's project_id
-    site_doc = await db.sites.find_one({"id": site_id}, {"_id": 0, "project_id": 1})
+    site_doc = await db.sites.find_one({"id": site_id, "company_id": cid}, {"_id": 0, "project_id": 1})
 
     entry = {
         "id": str(uuid.uuid4()), "company_id": cid,
@@ -135,13 +143,12 @@ async def list_salary_entries(
     site_id: Optional[str] = None,
     date_from: Optional[str] = None,
     date_to: Optional[str] = None,
-    page: int = 1, limit: int = 50,
+    page: int = Query(1, ge=1, le=200), limit: int = Query(50, ge=1, le=200),
     user: dict = Depends(get_current_user)
 ):
-    q = {"company_id": user["company_id"]}
+    q = {"company_id": user["company_id"], **site_scope(user, site_id)}
     if salary_month: q["salary_month"] = salary_month
     if staff_party_id: q["staff_party_id"] = staff_party_id
-    if site_id: q["site_id"] = site_id
     if date_from: q["payment_date"] = {"$gte": date_from}
     if date_to: q.setdefault("payment_date", {})["$lte"] = date_to
     total = await db.salary_entries.count_documents(q)
@@ -153,4 +160,8 @@ async def list_salary_entries(
 async def get_salary_site_resolution(staff_party_id: str, user: dict = Depends(get_current_user)):
     """Preview which site a salary will post to."""
     site_id, site_name, source = await _resolve_salary_site(user["company_id"], staff_party_id)
+    party = await db.parties.find_one({"company_id": user["company_id"], "id": staff_party_id, "party_type": "staff"}, {"_id": 0, "id": 1})
+    if not party or not site_id:
+        raise HTTPException(404, "Staff posting site not found")
+    assert_site_access(user, site_id)
     return {"site_id": site_id, "site_name": site_name, "source": source}

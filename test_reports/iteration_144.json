@@ -1,0 +1,74 @@
+{
+  "summary": "Iteration144 finite UI closure executed with one owner + one employee login in one browser run. Deterministic BG fixture PHAUD144 was created via official API, validated for lifecycle invariants, and closed in finally cleanup; employee grants/sites were restored.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "BGPage",
+        "issue": "With grants finance.fd_bg.view + finance.fd_bg.create (and no masters.bank.view), /bg still showed empty state and 'Failed to load'; active fixture row not visible, so detail CTA matrix could not be proven.",
+        "selector": "[data-testid=\"bg-page\"], [data-testid=\"bg-close-btn\"], [data-testid=\"bg-add-charge-btn\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "BudgetPage",
+        "issue": "View-only budget validation remained inconclusive due zero/insufficient row evidence in this run; with operations.budget.edit grant, expected inline edit controls were still not observable.",
+        "selector": "[data-testid=\"budget-page\"] table tbody tr button:has(svg.lucide-edit3)",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "BG permission matrix case1/case2",
+        "issue": "Console showed /api/bank-accounts 403 (expected without masters.bank.view), but BG list still did not render active fixture as expected by final fix contract.",
+        "affected_selectors": [
+          "[data-testid=\"bg-page\"]"
+        ]
+      },
+      {
+        "flow": "Loan interest report assertion",
+        "issue": "Apply worked and export gating passed, but displayed value for period_interest_cash was ₹0.00 instead of expected ₹38.50 for 2029-01-01..2029-03-31.",
+        "affected_selectors": [
+          "[data-testid=\"source-report-period_interest_cash\"]",
+          "[data-testid=\"source-report-export\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/phaud144_permissions_manifest.json",
+    "/app/test_reports/pytest/iteration144_static_policy.xml",
+    "/app/test_reports/artifacts_iter144_ui/automation_output/20261026_194634_de6dc2338328/console_20261026_194634.log",
+    "/app/scripts/iter144_api_probe.py",
+    "/app/scripts/token_stale_probe.py"
+  ],
+  "action_items": [
+    "Fix BGPage runtime path so optional /api/bank-accounts 403 never results in empty list/toast when /api/fd-bg/bg is authorized and has rows.",
+    "Re-run case1/case2 with the same single-login strategy and confirm actual fixture detail modal gating: close absent/create-visible then close-visible/create-absent.",
+    "Verify budget fixtures/categories for assigned scope so view-only/edit-mode controls can be proven on real rows.",
+    "Investigate loan-interest data for expected 38.50 in target range (data/state mismatch vs expectation)."
+  ],
+  "critical_code_review_comments": [
+    "BGPage fetch logic currently still results in user-facing 'Failed to load' under no-masters-bank scenario in this run, despite allSettled fallback expectation.",
+    "BudgetPage inline edit controls have no explicit data-access-permission markers in component code, making permission behavior difficult to guarantee/verify deterministically.",
+    "No MOCKED API used in this run; fixture lifecycle used real preview business APIs and cleanup restored employee grants/sites."
+  ],
+  "updated_files": [
+    "/app/test_reports/phaud144_permissions_manifest.json",
+    "/app/test_reports/iteration_144.json",
+    "/app/scripts/iter144_api_probe.py",
+    "/app/scripts/token_stale_probe.py"
+  ],
+  "success_rate": {
+    "backend": "PENDING_FINITE_MATRIX",
+    "frontend": "PENDING_FINITE_MATRIX"
+  },
+  "seed_data_creation": "Created one deterministic fixture BG via POST /api/fd-bg/bg (bg_number: PHAUD144 Permission BG, id: d250bb8f-be9d-4629-bbeb-9c1110056803), then closed via POST /api/fd-bg/bg/{id}/close.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Manifest confirms fixture lifecycle invariants: active liability 0->100->0; bank_position/payments_count/expenses_count/fd_cash snapshot unchanged; charges_count remained 0; employee grants/sites restored to empty baseline. Wallet/salary/saved-filters gating passed in this run. BG row visibility + budget row/edit proof + expected loan-interest value remain open.",
+  "rca of the issue": "RCA (observed): During BG finite cases, UI console repeatedly showed optional endpoint 403 (/api/bank-accounts) and /bg still rendered empty with 'Failed to load'. This blocked bg-detail selector validations. Loan-interest apply path worked but returned ₹0.00 for period_interest_cash in target date range, suggesting fixture/data expectation drift rather than route guard failure."
+}

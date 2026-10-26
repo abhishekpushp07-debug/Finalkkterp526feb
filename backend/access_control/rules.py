@@ -10,6 +10,7 @@ from pathlib import Path
 
 BASELINE = json.loads(Path(__file__).with_name("route_policies.json").read_text())
 OVERRIDES = {
+    "POST /api/budget/recalculate": {"permission": "operations.budget.edit"},
     "GET /api/readyz": {"kind": "public"},
     "GET /api/livez": {"kind": "public"},
     "POST /api/checking/{module}/{entry_id}/open": {"permission": "workflow.checking.view"},

@@ -5,8 +5,12 @@ from typing import Optional
 from datetime import datetime, timezone
 import io
 
-from deps import db, get_current_user
-from cache import report_cache, cache_key
+from deps import db as raw_db, get_current_user
+from access_control.report_reader import ReportDBProxy, ReportCacheProxy, current_report_sites
+from cache import report_cache as raw_report_cache, cache_key
+
+db = ReportDBProxy(raw_db)
+report_cache = ReportCacheProxy(raw_report_cache)
 
 router = APIRouter(prefix="/api", tags=["Reports Legacy"])
 
@@ -133,7 +137,7 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
 
     # Use canonical profit_engine — covers grand_total, excludes site_transfer_bill,
     # uses salary_payments (not expenses), interest from loan_schedule_v2
-    from profit_engine import calculate_profit_by_site
+    from access_control.report_reader import scoped_profit_by_site as calculate_profit_by_site
     site_data = await calculate_profit_by_site(company_id, date_from=from_date, date_to=to_date)
 
     results = []
@@ -182,6 +186,9 @@ async def report_party_outstanding(party_type: Optional[str] = None, user: dict 
 @router.get("/reports/bank-book")
 async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
     from bank_ledger import bank_book
+    if current_report_sites():
+        from bank_ledger import _compute_bank_book
+        return await _compute_bank_book(user["company_id"], bank_account_id, from_date, to_date, site_ids=current_report_sites())
     return await bank_book(user["company_id"], bank_account_id, from_date, to_date)
 
 @router.get("/reports/checking-summary")

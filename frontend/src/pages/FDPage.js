@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
@@ -117,6 +118,7 @@ const FDPage = () => {
             { key: 'bank_name', label: 'Bank', priority: 3, render: f => <span className="text-slate-600 text-xs">{f.bank_name}</span> },
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
             { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
+            { key: 'history', label: '', priority: 1, render: f => <GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /> },
             { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.principal_amount) })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
           ]}
           data={fds}

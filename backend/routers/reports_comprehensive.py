@@ -10,9 +10,13 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 import io
 
-from deps import db, get_current_user, get_payable_party_types, get_labour_party_types
-from profit_engine import calculate_profit, calculate_profit_by_site
-from cache import report_cache, cache_key
+from deps import db as raw_db, get_current_user, get_payable_party_types, get_labour_party_types
+from access_control.report_reader import (ReportDBProxy, ReportCacheProxy, current_report_sites,
+    scoped_profit as calculate_profit, scoped_profit_by_site as calculate_profit_by_site)
+from cache import report_cache as raw_report_cache, cache_key
+
+db = ReportDBProxy(raw_db)
+report_cache = ReportCacheProxy(raw_report_cache)
 
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
 
@@ -97,7 +101,7 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
     """Report 1: Financial Summary Dashboard — CORRECTED with profit engine"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
-    sites_list = [site_id] if site_id else None
+    sites_list = current_report_sites() or ([site_id] if site_id else None)
 
     # Cache (90s TTL)
     ck = cache_key("rpt:fin-summary", cid, period=period, fd=from_date, td=to_date, sid=site_id)
@@ -326,7 +330,7 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
 
     # Loan Interest (accrued, from Loans Module — via oracle)
     from report_logic_canonical.oracle import canonical_interest
-    interest_total, _ = await canonical_interest(cid, sd_str, ed_str) if not site_id else (0.0, "")
+    interest_total, _ = await canonical_interest(cid, sd_str, ed_str) if not site_id and not current_report_sites() else (0.0, "")
 
     total = dk_total + sal_total + roz_total + p2_total + bg_total + interest_total
     by_cat = _group_by(dk_exp, "category", "amount")
@@ -520,6 +524,15 @@ async def bank_reconciliation(period: str = "fy", from_date: str = None, to_date
     """Report 10: Bank Reconciliation"""
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
+    if current_report_sites():
+        from bank_ledger import _compute_bank_book
+        movement = await _compute_bank_book(cid, date_from=sd.date().isoformat(), date_to=ed.date().isoformat(), site_ids=current_report_sites())
+        rows = [{"bank_name": row["bank_name"], "opening_movements": row["opening_balance"],
+                 "credits": row["total_credit"], "debits": row["total_debit"],
+                 "net_movements": row["closing_balance"]} for row in movement["banks"]]
+        return {"report_name": "Site Bank Movements", "basis": movement["basis"],
+                "sections": {"by_bank": rows, "summary": {"net_movements": movement["total_balance"]},
+                             "note": "Assigned-site movements only; company bank balance and opening excluded."}}
     banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
     payments = await db.payments.find({"company_id": cid, "is_cash": False, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
     receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
@@ -553,7 +566,10 @@ async def outstanding_payables(
     """
     from report_logic_canonical.oracle import canonical_party_outstanding
     cid = user["company_id"]
-    total_outstanding, defn = await canonical_party_outstanding(cid, from_date, to_date)
+    if current_report_sites():
+        total_outstanding = None
+    else:
+        total_outstanding, defn = await canonical_party_outstanding(cid, from_date, to_date)
 
     # Oracle gives total — we also need per-party breakdown for the report
     pm = await _party_map(cid)
@@ -599,6 +615,8 @@ async def outstanding_payables(
                 "opening_balance": round(ob, 2), "outstanding": round(bal, 2),
             })
 
+    if total_outstanding is None:
+        total_outstanding = sum(row["outstanding"] for row in outstanding)
     return {
         "report_name": "Outstanding Payables",
         "period": {"from": from_date or "All Time", "to": to_date or "Today"},
@@ -2084,9 +2102,10 @@ async def operations_summary(period: str = "month", from_date: str = None, to_da
 
 @router.get("/catalog")
 async def get_report_catalog(user: dict = Depends(get_current_user)):
-    """Get complete catalog of all 60 reports organized by section"""
+    """Active reports and explicit retired routes; counts match the catalogue."""
     return {
-        "total_reports": 60,
+        "total_reports": 59,
+        "retired_reports": [{"endpoint": "/financial/budget-variance", "replacement": "/budget", "reason": "Budget vs actual moved to Budget Planner"}],
         "sections": [
             {
                 "id": "financial", "name": "Financial Reports", "icon": "indian-rupee",
@@ -2183,111 +2202,19 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
 
 @router.get("/export/{section}/{report_slug}")
 async def export_report(section: str, report_slug: str, format: str = "excel", period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Universal export endpoint for any report"""
-    import xlsxwriter
-    from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
-    from reportlab.lib.styles import getSampleStyleSheet
-    from reportlab.lib import colors
+    """Export exactly the source report, including its scoped totals and rows."""
+    from access_control.report_export import export_payload
+    import inspect
+    target = f"/api/reports/{section}/{report_slug}"
+    source = next((r.endpoint for r in router.routes if r.path == target and "GET" in r.methods), None)
+    if source is None or source is export_report:
+        raise HTTPException(404, "Report not found")
+    values = {"period": period, "from_date": from_date, "to_date": to_date, "site_id": site_id, "user": user}
+    params = inspect.signature(source).parameters
+    missing = [name for name, param in params.items() if param.default is inspect.Parameter.empty and name not in values]
+    if missing:
+        raise HTTPException(400, f"Select report source filter: {missing[0]}")
+    payload = await source(**{key: value for key, value in values.items() if key in params})
+    return export_payload(payload, f"{section}_{report_slug}", format)
 
-    # Build the internal endpoint path
-    endpoint = f"/api/reports/{section}/{report_slug}"
 
-    # Call the report endpoint internally
-    from starlette.testclient import TestClient
-    # Instead of calling internally, we fetch the data directly
-    # This is a simplified approach - we'll fetch data using the same DB
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-
-    # Generic data fetch based on section
-    report_data = {"report_name": f"{section}/{report_slug}", "data": []}
-
-    if format == "excel":
-        output = io.BytesIO()
-        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
-        worksheet = workbook.add_worksheet("Report")
-        header_fmt = workbook.add_format({'bold': True, 'bg_color': '#1a365d', 'font_color': 'white', 'border': 1})
-        cell_fmt = workbook.add_format({'border': 1})
-        money_fmt = workbook.add_format({'border': 1, 'num_format': '#,##0.00'})
-
-        worksheet.write(0, 0, f"Report: {section} / {report_slug}", workbook.add_format({'bold': True, 'font_size': 14}))
-        worksheet.write(1, 0, f"Period: {sd.isoformat()[:10]} to {ed.isoformat()[:10]}")
-        worksheet.write(2, 0, f"Generated: {datetime.now(timezone.utc).isoformat()[:19]}")
-
-        # Fetch appropriate data based on section
-        row = 4
-        if section == "financial" and report_slug == "bills-analysis":
-            q = {"company_id": cid, **_date_filter("bill_date", sd, ed)}
-            if site_id: q["site_id"] = site_id
-            bills = await db.bills.find(q, {"_id": 0}).to_list(None)
-            pm = await _party_map(cid)
-            headers = ["Bill No", "Date", "Party", "Type", "Subtotal", "Tax", "Total", "Status"]
-            for col, h in enumerate(headers):
-                worksheet.write(row, col, h, header_fmt)
-            for i, b in enumerate(bills):
-                worksheet.write(row + 1 + i, 0, b.get("bill_no", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 1, b.get("bill_date", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 2, pm.get(b.get("party_id"), {}).get("name", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 3, b.get("bill_type", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 4, b.get("subtotal", 0), money_fmt)
-                worksheet.write(row + 1 + i, 5, b.get("tax_amount", 0), money_fmt)
-                worksheet.write(row + 1 + i, 6, b.get("total_amount", 0), money_fmt)
-                worksheet.write(row + 1 + i, 7, b.get("checked_status", ""), cell_fmt)
-        elif section == "financial" and report_slug == "payments-analysis":
-            q = {"company_id": cid, **_date_filter("payment_date", sd, ed)}
-            if site_id: q["site_id"] = site_id
-            payments = await db.payments.find(q, {"_id": 0}).to_list(None)
-            pm = await _party_map(cid)
-            headers = ["Payment No", "Date", "Party", "Type", "Amount", "Mode", "Status"]
-            for col, h in enumerate(headers):
-                worksheet.write(row, col, h, header_fmt)
-            for i, p in enumerate(payments):
-                worksheet.write(row + 1 + i, 0, p.get("payment_no", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 1, p.get("payment_date", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 2, pm.get(p.get("party_id"), {}).get("name", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 3, p.get("payment_type", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 4, p.get("amount", 0), money_fmt)
-                worksheet.write(row + 1 + i, 5, "Cash" if p.get("is_cash") else "Bank", cell_fmt)
-                worksheet.write(row + 1 + i, 6, p.get("checked_status", ""), cell_fmt)
-        elif section == "operations" and report_slug == "challan-register":
-            q = {"company_id": cid, **_date_filter("challan_date", sd, ed)}
-            if site_id: q["site_id"] = site_id
-            challans = await db.challans.find(q, {"_id": 0}).to_list(None)
-            pm = await _party_map(cid)
-            headers = ["Challan No", "Date", "Party", "Vehicle", "Amount", "Status", "Checked"]
-            for col, h in enumerate(headers):
-                worksheet.write(row, col, h, header_fmt)
-            for i, c in enumerate(challans):
-                worksheet.write(row + 1 + i, 0, c.get("challan_no", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 1, c.get("challan_date", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 2, pm.get(c.get("party_id"), {}).get("name", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 3, c.get("vehicle_no", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 4, c.get("total_amount", 0), money_fmt)
-                worksheet.write(row + 1 + i, 5, c.get("status", ""), cell_fmt)
-                worksheet.write(row + 1 + i, 6, c.get("checked_status", ""), cell_fmt)
-        else:
-            worksheet.write(row, 0, "Export available for this report type", cell_fmt)
-
-        workbook.close()
-        output.seek(0)
-        filename = f"{section}_{report_slug}_{datetime.now(timezone.utc).strftime('%Y%m%d')}.xlsx"
-        return StreamingResponse(output, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f"attachment; filename={filename}"})
-
-    else:  # PDF
-        output = io.BytesIO()
-        doc = SimpleDocTemplate(output, pagesize=landscape(A4))
-        styles = getSampleStyleSheet()
-        elements = [
-            Paragraph(f"Report: {section} / {report_slug}", styles['Title']),
-            Paragraph(f"Period: {sd.isoformat()[:10]} to {ed.isoformat()[:10]}", styles['Normal']),
-            Spacer(1, 20)
-        ]
-        data = [["Report exported successfully. Use Excel format for detailed data."]]
-        t = Table(data)
-        t.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.grey), ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke), ('GRID', (0, 0), (-1, -1), 1, colors.black)]))
-        elements.append(t)
-        doc.build(elements)
-        output.seek(0)
-        filename = f"{section}_{report_slug}_{datetime.now(timezone.utc).strftime('%Y%m%d')}.pdf"
-        return StreamingResponse(output, media_type="application/pdf", headers={"Content-Disposition": f"attachment; filename={filename}"})

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
@@ -93,7 +94,7 @@ const SalaryHomePage = () => {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{modules.map(m => (
-        <button key={m.path} onClick={() => navigate(m.path)} className="text-left p-5 rounded-xl border border-slate-200 bg-white hover:shadow-lg transition-all group" data-testid={`salary-nav-${m.label.toLowerCase().replace(/\s/g, '-')}`}>
+        <button key={m.path} onClick={() => navigate(m.path)} data-access-permission={`finance.salary.${m.path === '/salary/payroll' ? 'create' : 'view'}`} className="text-left p-5 rounded-xl border border-slate-200 bg-white hover:shadow-lg transition-all group" data-testid={`salary-nav-${m.label.toLowerCase().replace(/\s/g, '-')}`}>
           <div className="flex items-center justify-between mb-3"><div className={`p-2 rounded-lg ${m.color}`}><m.icon className="w-5 h-5 text-white" /></div><ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" /></div>
           <h3 className="font-bold text-sm text-slate-900">{m.label}</h3><p className="text-xs text-slate-500 mt-1">{m.desc}</p>
         </button>
@@ -367,6 +368,7 @@ const SalarySlipsPage = () => {
               <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}</span></div>
               <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
               <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{formatCurrency(s.balance)} due</strong>{s.balance > 0 && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
+              <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`mobile-salary-history-${s.id}`} />
             </article>)}
           </div>
           <table className="hidden md:table w-full text-sm" data-testid="slips-table">
@@ -385,6 +387,7 @@ const SalarySlipsPage = () => {
                   <td className="p-3 text-right font-semibold">{formatCurrency(s.balance)}</td>
                   <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span></td>
                   <td className="p-3">
+                    <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`salary-history-${s.id}`} />
                     {s.balance > 0 && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
                   </td>
                 </tr>

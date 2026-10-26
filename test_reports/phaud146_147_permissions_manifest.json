@@ -1,0 +1,18 @@
+{
+  "basis": "Real native zero-charge BG source-to-close permission journeys; no reopening on reruns",
+  "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+  "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+  "bank_before_and_after": 9990.0,
+  "records": [
+    {"name": "PHAUD144 Permission BG", "id": "d250bb8f-be9d-4629-bbeb-9c1110056803", "status": "CLOSED", "total_charges": 0, "ui_status": "Incomplete early stale-build evidence; source lifecycle verified"},
+    {"name": "PHAUD145 Permission BG", "id": "ced422c5-ceb5-44c6-9a71-563bd91a3e9d", "status": "CLOSED", "total_charges": 0, "ui_status": "Backend lifecycle verified; active UI was closed too early by that test"},
+    {"name": "PHAUD146 Permission BG", "id": "dd55e401-68d7-4904-98ad-099e4f3d2786", "status": "CLOSED", "total_charges": 0, "ui_status": "Duplicate hidden table controls exposed; partial attempt retained"},
+    {"name": "PHAUD147 Permission BG", "id": "44d1ccd6-6e37-4b06-9fd7-6912c4e93016", "status": "CLOSED", "total_charges": 0, "ui_status": "Actual ACTIVE create/edit matrix passed desktop/mobile before close; subsequent148/150 verified portal/layout/history fixes read-only"}
+  ],
+  "active_liability_restored": true,
+  "employee_role_ids_restored": [],
+  "employee_direct_permissions_restored": [],
+  "employee_sites_restored": [],
+  "real_external_bank_transfer": false,
+  "tokens_stored": false
+}

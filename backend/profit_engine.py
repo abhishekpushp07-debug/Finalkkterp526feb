@@ -67,7 +67,7 @@ async def calculate_profit(
         sal_for_sites = sum(sal_by_site_map.get(sid, 0) for sid in sites)
     else:
         sal_for_sites = sum(sal_by_site_map.values())
-    total_salary = sal_for_sites + sal_company_level
+    total_salary = sal_for_sites + (sal_company_level if not sites else 0)
 
     # Interest is company-level: 0 when filtering by site
     interest_accrued = 0.0 if sites else v["interest"]
@@ -179,10 +179,10 @@ async def calculate_profit(
     }
 
 
-async def calculate_profit_by_site(company_id, date_from=None, date_to=None, checked="all"):
+async def calculate_profit_by_site(company_id, date_from=None, date_to=None, checked="all", site_ids=None):
     """Per-site profit using canonical logic."""
     sites = await db.sites.find(
-        {"company_id": company_id, "status": "active"}, {"_id": 0}
+        {"company_id": company_id, "status": "active", **({"id": {"$in": site_ids}} if site_ids else {})}, {"_id": 0}
     ).to_list(500)
     results = []
     for site in sites:

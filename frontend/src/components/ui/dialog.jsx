@@ -23,11 +23,19 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => (
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
-const DialogContent = React.forwardRef(({ className, children, ...props }, ref) => (
+const containsDescription = children => React.Children.toArray(children).some(child =>
+  React.isValidElement(child) && (
+    child.type === DialogPrimitive.Description || child.type?.displayName === 'DialogDescription' ||
+    containsDescription(child.props.children)
+  )
+)
+
+const DialogContent = React.forwardRef(({ className, children, overlayStyle, ...props }, ref) => (
   <DialogPortal>
-    <DialogOverlay data-testid={props['data-testid'] ? `${props['data-testid']}-overlay` : undefined} />
+    <DialogOverlay style={overlayStyle} data-testid={props['data-testid'] ? `${props['data-testid']}-overlay` : undefined} />
     <DialogPrimitive.Content
       ref={ref}
+      {...(!containsDescription(children) ? { 'aria-describedby': undefined } : {})}
       className={cn(
         "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-lg",
         className

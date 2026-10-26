@@ -124,7 +124,7 @@ const WalletSetupPage = () => {
                     <div className={`p-1.5 rounded-lg ${typeColors[w.wallet_type]?.split(' ')[0] || 'bg-slate-100'}`}><Icon className="w-4 h-4" /></div>
                     <span className="text-xs font-medium uppercase text-slate-400">{w.wallet_type}</span>
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
+                  <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
                     {w.active ? <ToggleRight className="w-6 h-6 text-emerald-500" /> : <ToggleLeft className="w-6 h-6" />}
                   </button>
                 </div>

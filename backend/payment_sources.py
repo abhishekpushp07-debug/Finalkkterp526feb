@@ -39,6 +39,8 @@ async def salary_source(user, slip_id):
     slip = await db.salary_slips.find_one({"id": slip_id, "company_id": cid}, {"_id": 0})
     if not slip:
         raise HTTPException(404, "Salary slip not found")
+    from access_control.salary_scope import assert_salary_record
+    assert_salary_record(user, slip)
     staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid}, {"_id": 0})
     party_id = (staff or {}).get("masters_party_id")
     if not party_id or not await db.parties.find_one(

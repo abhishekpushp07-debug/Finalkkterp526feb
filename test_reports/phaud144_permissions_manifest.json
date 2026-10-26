@@ -1,0 +1,123 @@
+{
+  "run_started_at": "2026-10-26T19:46:36.111037Z",
+  "base_url": "https://sitepe-rbac.preview.emergentagent.com",
+  "single_login_strategy": "one_owner_login_one_employee_login",
+  "cases": {
+    "case1_bg_view_create": {
+      "bg_visible": false,
+      "close_absent": null,
+      "add_charge_visible": null,
+      "submit_visible": null
+    },
+    "case2_bg_view_edit": {
+      "close_visible": null,
+      "add_charge_absent": null,
+      "row_add_charge_absent": true,
+      "mobile_no_overflow": true
+    },
+    "case3_wallet": {
+      "toggle_absent_without_edit": true,
+      "toggle_visible_with_edit": true
+    },
+    "case4_salary": {
+      "payroll_hidden_view": true,
+      "payroll_visible_create": true,
+      "slips_month_usable": true
+    },
+    "case5_saved_filters": {
+      "save_absent_no_create": true,
+      "save_visible_with_create": true,
+      "delete_absent_no_delete": true,
+      "delete_visible_with_delete": true,
+      "created": true,
+      "deleted": true
+    },
+    "case6_budget": {
+      "rows_loaded": false,
+      "edit_absent_view_only": true,
+      "edit_visible_with_edit": false
+    },
+    "case7_loan_interest": {
+      "apply_works": true,
+      "contains_38_50": false,
+      "export_absent": true,
+      "export_visible": true,
+      "csv_downloaded": true
+    }
+  },
+  "issues": [
+    "Case1: BG list missing without masters.bank.view",
+    "Case1: could not open BG detail",
+    "Case2: could not open BG detail",
+    "Case6: insufficient budget rows for proof",
+    "Case6: edit controls absent with edit grant",
+    "Case7: expected 38.50, got \u20b90.00"
+  ],
+  "fixture": {
+    "snapshot_before": {
+      "bank_position": 9990.0,
+      "active_bg_liability": 0.0,
+      "payments_count": 144,
+      "expenses_count": 27,
+      "fd_cash_total": 2100.0,
+      "fd_cash_entries": 1
+    },
+    "created_in_this_run": true,
+    "snapshot_after_create": {
+      "bank_position": 9990.0,
+      "active_bg_liability": 100.0,
+      "payments_count": 144,
+      "expenses_count": 27,
+      "fd_cash_total": 2100.0,
+      "fd_cash_entries": 1
+    },
+    "snapshot_after_close": {
+      "bank_position": 9990.0,
+      "active_bg_liability": 0.0,
+      "payments_count": 144,
+      "expenses_count": 27,
+      "fd_cash_total": 2100.0,
+      "fd_cash_entries": 1
+    },
+    "bg_after_cleanup": {
+      "id": "d250bb8f-be9d-4629-bbeb-9c1110056803",
+      "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+      "site_id": "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+      "site_name": "PHAUD124 Site",
+      "bg_number": "PHAUD144 Permission BG",
+      "bank_account_id": "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+      "bank_name": "PHAUD124 Bank",
+      "beneficiary_name": "PHAUD144 Beneficiary",
+      "bg_amount": 100.0,
+      "issue_date": "2029-05-01",
+      "expiry_date": "2029-06-01",
+      "linked_fd_id": null,
+      "total_charges": 0,
+      "status": "CLOSED",
+      "notes": "PHAUD144 deterministic permission fixture",
+      "checked_status": "unchecked",
+      "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+      "created_by_name": "X",
+      "created_at": "2026-10-26T19:46:46.564289+00:00",
+      "updated_at": "2026-10-26T19:46:46.564289+00:00",
+      "closed_at": "2026-10-26T19:47:23.000068+00:00",
+      "closed_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c"
+    },
+    "charges_count": 0,
+    "fixture_bg_id": "d250bb8f-be9d-4629-bbeb-9c1110056803",
+    "bg_number": "PHAUD144 Permission BG"
+  },
+  "employee_snapshot_before": {
+    "employee_id": "7f9b4b57-330b-41b6-a434-9fe0054a1246",
+    "designation_id": "e7b8fa33-5701-412b-83a9-5015528001e4",
+    "role_ids": [],
+    "direct_permission_keys": [],
+    "assigned_site_ids": []
+  },
+  "employee_restored": true,
+  "saved_filter_cleanup": "status_403",
+  "final_cleanup": {
+    "fixture_close": "closed"
+  },
+  "run_finished_at": "2026-10-26T19:47:24.147377Z"
+}

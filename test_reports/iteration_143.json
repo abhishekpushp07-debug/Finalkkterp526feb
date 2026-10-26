@@ -1,0 +1,66 @@
+{
+  "summary": "Iteration143 targeted acceptance completed for static policy hardening + backend readonly/effects regression; UI control proof is partial due real fixture unavailability and auth rate-limit lock during repeated grant-switch login cycles.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Employee grant-switch browser matrix (BG/wallet/saved-filters/salary/budget/source-report)",
+        "issue": "Run interrupted by auth rate limiter (429 on /api/auth/login) before final source-report phase; strict full employee UI matrix could not be completed in one stable session.",
+        "affected_selectors": [
+          "[data-testid=\"login-company-code\"]",
+          "[data-testid=\"source-report-from\"]"
+        ]
+      },
+      {
+        "flow": "BG employee view/create checks",
+        "issue": "No active BG rows were available for the tested employee state (table empty + failed load toast from dependent API 403), so close/add-charge visibility assertions on an actual ACTIVE BG are unverified.",
+        "affected_selectors": [
+          "[data-testid^=\"bg-row-\"]",
+          "[data-testid=\"bg-close-btn\"]",
+          "[data-testid=\"bg-add-charge-btn\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration142_readonly_effects_and_isolation.py",
+    "/app/backend/tests/test_iteration137_frontend_policy_static.py",
+    "/app/backend/tests/test_iteration143_frontend_control_policy_static.py",
+    "/app/backend/tests/test_iteration143_restore_employee_state.py",
+    "/app/test_reports/pytest/iteration143_full_t1.xml",
+    "/app/test_reports/pytest/iteration143_frontend_policy_guard.xml",
+    "/app/test_reports/pytest/iteration143_iter142_rerun.xml",
+    "/app/test_reports/pytest/iteration143_restore_state.xml",
+    "/app/test_reports/artifacts_iter143_source_smoke_retry/source_report_loan_interest_1920x800.jpeg",
+    "/app/test_reports/artifacts_iter143_ui_desktop_retry3/automation_output/20261026_193215_9564dccbd629/console_20261026_193215.log"
+  ],
+  "action_items": [
+    "Re-run employee UI matrix in a paced single-auth session (or cached session reuse) to avoid login 429 during grant switching.",
+    "Provide/confirm an ACTIVE BG fixture visible to RBAC126 employee for strict bg-close-btn/bg-add-charge-btn presence checks.",
+    "Re-validate Saved Filters create/no-delete and salary/budget restricted controls in one deterministic run after rate-limit-safe orchestration."
+  ],
+  "critical_code_review_comments": [
+    "Static policy hardening is healthy: inventory=1709 candidates, reviewed decisions=1661, pending UNREVIEWED=0, and only known false-positive local mutation finding remains (ResponsiveTable Set.delete local state).",
+    "Frontend production build compiles successfully with explicit-access plugin changes.",
+    "No MOCKED API used in validated backend suites; all assertions used real preview endpoints and DB-backed fixtures."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration143_frontend_control_policy_static.py",
+    "/app/backend/tests/test_iteration143_restore_employee_state.py",
+    "/app/test_reports/iteration_143.json"
+  ],
+  "success_rate": {
+    "backend": "100% (7/7 pass in final targeted bundle; plus restore test pass)",
+    "frontend": "60% (owner source-report smoke PASS incl ₹38.50 + export; employee grant-switch matrix partial)"
+  },
+  "seed_data_creation": "None. No financial fixture creation. Optional saved-filter write was attempted but final deterministic verification incomplete due auth lock.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "RBAC126 employee was explicitly restored to empty direct grants and empty assigned sites via test_iteration143_restore_employee_state.py. Backend regression suites are green. Resume with a rate-limit-safe UI run focused only on employee grant-switch DOM proofs (BG active fixture, wallet toggle visibility, saved-filters create/delete/no-delete, salary payroll nav visibility gating, budget view-only control absence).",
+  "rca of the issue": "RCA: repeated real logins during grant-switch browser checks hit auth limiter (429), causing incomplete final UI assertions and restore attempt failure inside browser script. Mitigation applied: separate backend restore test using paced login helper successfully reset employee state."
+}

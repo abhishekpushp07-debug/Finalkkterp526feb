@@ -33,6 +33,7 @@ if (config.enableHealthCheck) {
 }
 
 const webpackConfig = {
+  babel: { plugins: [require.resolve('./plugins/explicit-access-plugin.cjs')] },
   eslint: {
     configure: {
       extends: ["plugin:react-hooks/recommended"],
@@ -73,7 +74,7 @@ const webpackConfig = {
 // Only add babel metadata plugin during dev server
 if (config.enableVisualEdits && babelMetadataPlugin) {
   webpackConfig.babel = {
-    plugins: [babelMetadataPlugin],
+    plugins: [require.resolve('./plugins/explicit-access-plugin.cjs'), babelMetadataPlugin],
   };
 }
 

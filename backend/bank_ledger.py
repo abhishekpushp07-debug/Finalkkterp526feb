@@ -40,7 +40,7 @@ async def bank_book(company_id, bank_account_id=None, date_from=None, date_to=No
     )
 
 
-async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, date_to=None):
+async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, date_to=None, *, site_ids=None):
     query = {"company_id": company_id}
     if bank_account_id:
         query["id"] = bank_account_id
@@ -71,6 +71,12 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
         ("salary_payments", "payment_date", "amount", "debit", {"payment_mode": {"$ne": "cash"}}, exclude_mirrored("source_salary_payment_id")),
         ("loan_payments_v2", "date", "amount_total", "debit", {}, exclude_mirrored("source_loan_payment_id")),
     ]
+    if site_ids:
+        from access_control.report_reader import report_reader
+        reader = report_reader(db, {"company_id": company_id, "assigned_site_ids": site_ids}, ",".join(site_ids))
+        specs = [(collection, field, amount, direction, filters,
+                  reader[collection].prefix() + stages)
+                 for collection, field, amount, direction, filters, stages in specs]
     grouped = await asyncio.gather(*[
         source_totals(collection, company_id, ids, field, amount, direction, date_from, date_to,
                       filters=filters, stages=stages)
@@ -86,12 +92,16 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
     results = []
     for bank in banks:
         total = totals[bank["id"]]
-        opening = bank.get("opening_balance", 0) + total["before_credit"] - total["before_debit"]
+        if site_ids and not total["count"] and not total["before_credit"] and not total["before_debit"]:
+            continue
+        opening = (0 if site_ids else bank.get("opening_balance", 0)) + total["before_credit"] - total["before_debit"]
         closing = opening + total["credit"] - total["debit"]
         results.append({"bank_id": bank["id"], "bank_name": bank.get("bank_name", bank.get("name", "")),
-                        "account_no": bank.get("account_no", bank.get("account_number", "")),
+                        "account_no": "" if site_ids else bank.get("account_no", bank.get("account_number", "")),
                         "opening_balance": round(opening, 2), "total_debit": round(total["debit"], 2),
                         "total_credit": round(total["credit"], 2), "closing_balance": round(closing, 2),
                         "transactions": total["count"], "source_totals": total["sources"]})
     return {"banks": results, "total_balance": round(sum(bank["closing_balance"] for bank in results), 2),
-            "basis": "posted_bank_cash", "excludes": ["unreceived_fd_interest", "bg_lien", "unsettled_commission_accrual"]}
+            "basis": "site_allocated_movements_not_bank_balance" if site_ids else "posted_bank_cash",
+            "site_ids": site_ids or [],
+            "excludes": ["unreceived_fd_interest", "bg_lien", "unsettled_commission_accrual"] + (["company_bank_opening", "other_sites", "unallocated_sources"] if site_ids else [])}

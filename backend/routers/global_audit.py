@@ -16,6 +16,14 @@ class AuditResponse(BaseModel):
     next_cursor: Optional[dict[str, str]]
 
 
+class EffectsResponse(BaseModel):
+    source: dict[str, Any]
+    groups: list[dict[str, Any]]
+    basis: str
+    coverage: str
+    empty_meaning: str
+
+
 async def query_events(query, before_time, before_id, limit):
     if bool(before_time) != bool(before_id): raise HTTPException(400, "Both audit cursor fields are required")
     if before_time: query["$or"] = [{"created_at": {"$lt": before_time}}, {"created_at": before_time, "id": {"$lt": before_id}}]
@@ -44,12 +52,12 @@ async def record_history(module: str, record_id: str, before_time: Optional[str]
                          limit: int = Query(25, ge=1, le=100), user=Depends(get_current_user)):
     if not user.get("is_super_admin") and "audit.history.view" not in user.get("permission_keys", []): raise HTTPException(403, "Record history permission required")
     q = {"company_id": user["company_id"], "audit_version": 2, "module_name": module, "record_id": record_id}
-    if not user.get("is_super_admin"):
-        from access_control.catalog import resource_for
-        base = {"loans_v2": "loans-v2", "govt_receipts": "govt-receipts", "bank_accounts": "bank-accounts"}.get(module, module.replace("_", "-"))
-        mod, feature = resource_for(f"/api/{base}")
-        if f"{mod}.{feature}.view" not in user.get("permission_keys", []): raise HTTPException(403, "Source view permission required")
-        # Company masters have no site_id; require their own view grant instead.
-        # Operational/financial records still require the user's allowed sites.
-        if mod != "masters": q.update(site_scope(user))
+    from access_control.record_scope import authorized_record
+    await authorized_record(user, module, record_id, allow_deleted=True)
     return await query_events(q, before_time, before_id, limit)
+
+
+@router.get("/effects", response_model=EffectsResponse)
+async def record_effects(module: str, record_id: str, user=Depends(get_current_user)):
+    from global_audit.effects import source_effects
+    return await source_effects(user, module, record_id)

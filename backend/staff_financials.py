@@ -5,6 +5,7 @@ from deps import db
 from ledger_periods import validate_period
 from supplier_settlement import money
 from transaction_queries import site_scope
+from access_control.salary_scope import salary_scope
 
 
 async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None):
@@ -61,7 +62,7 @@ async def staff_party_ledger(user, party, from_date=None, to_date=None, site_ids
         "type": {"$literal": "payment"}, "date": "$payment_date", "ref_no": "$payment_no", "site_id": 1,
         "description": {"$ifNull": ["$remarks", "$payment_type"]}, "checked_status": 1,
         "debit": {"$literal": 0}, "credit": "$amount"}}]
-    slip_match = {"company_id": cid, "staff_id": (staff or {}).get("id", "__missing_staff__")}
+    slip_match = {"company_id": cid, "staff_id": (staff or {}).get("id", "__missing_staff__"), **salary_scope(user, site_ids)}
     if scope:
         slip_match.update({"site_costs.site_id": scope["site_id"]})
     slip_pipeline = [{"$match": slip_match}]

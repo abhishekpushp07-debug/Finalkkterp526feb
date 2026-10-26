@@ -124,3 +124,16 @@ reliability as fully verified or import JO2026/LO2600 into production.
   `/app/test_reports/phaud138_permissions_manifest.json`; never reopen/recreate.
 - Test helpers cache real sessions only in memory and pace cache-miss logins9.2s.
   Never relax actual auth limits, spoof request IPs, or persist bearer tokens to run tests.
+
+### Final verification state — 2026-10-26 (iterations139–150)
+- Same existing accounts, unchanged company-code/phone login; no new credentials.
+- Confirmed actual `user_has_roles.role_ids=[]`,
+  `user_has_direct_permissions.permission_keys=[]` and users.assigned_site_ids=[]
+  for RBAC126 Employee after final tests. Do NOT infer grants from fields on users;
+  grant documents live in those separate tenant-scoped collections.
+- All PHAUD144/145/146/147 permission BG fixtures are CLOSED/zerocharges; personal
+  PHAUD144 saved filter deleted. Do not reopen/recreate financial sources to run
+  read-only regressions. Manifest `/app/test_reports/phaud146_147_permissions_manifest.json`.
+- Current preview frontend serves `build` via static_server.mjs. After UI edits,
+  `yarn build` and verify new served asset hash before testing; do not clear cache
+  or broaden grants to compensate for testing an older bundle.

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, memo } from 'react';
+import React, { useState, useCallback, useEffect, memo } from 'react';
 import { ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
 
 let VirtualList;
@@ -31,6 +31,13 @@ export const ResponsiveTable = ({
 }) => {
   const [expandedRows, setExpandedRows] = useState(new Set());
   const [virtualFailed, setVirtualFailed] = useState(false);
+  const [desktop, setDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)');
+    const changed = event => setDesktop(event.matches);
+    media.addEventListener('change', changed);
+    return () => media.removeEventListener('change', changed);
+  }, []);
 
   const toggleRow = (id) => {
     setExpandedRows(prev => {
@@ -56,14 +63,6 @@ export const ResponsiveTable = ({
     if (typeof val === 'object') return JSON.stringify(val);
     return String(val);
   };
-
-  if (data.length === 0) {
-    return (
-      <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400" data-testid={`${testIdPrefix}-empty`}>
-        {emptyMessage}
-      </div>
-    );
-  }
 
   const shouldVirtualize = useVirtualization && !virtualFailed && VirtualList && data.length > 200;
   const listHeight = Math.min(data.length * ROW_HEIGHT, Math.max(400, typeof window !== 'undefined' ? window.innerHeight - 280 : 600));
@@ -98,10 +97,13 @@ export const ResponsiveTable = ({
     console.warn('[ResponsiveTable] Virtualization failed, falling back to standard table');
   }, []);
 
+  // Keep hook order stable when filtering between populated and empty results.
+  if (data.length === 0) return <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-400" data-testid={`${testIdPrefix}-empty`}>{emptyMessage}</div>;
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden" data-testid={`${testIdPrefix}-container`}>
       {/* Desktop Table */}
-      <div className="hidden md:block overflow-x-auto">
+      {desktop && <div className="overflow-x-auto">
         {/* Sticky Header */}
         <div className="flex border-b border-slate-200 bg-slate-50" style={{ minHeight: 40, alignItems: 'center' }}>
           {columns.map(col => (
@@ -159,10 +161,10 @@ export const ResponsiveTable = ({
             </tbody>
           </table>
         )}
-      </div>
+      </div>}
 
       {/* Mobile Card View */}
-      <div className="md:hidden divide-y divide-slate-100" data-testid={`${testIdPrefix}-mobile`}>
+      {!desktop && <div className="divide-y divide-slate-100" data-testid={`${testIdPrefix}-mobile`}>
         {data.map((row, i) => {
           const rowId = row[keyField] || i;
           const isExpanded = expandedRows.has(rowId);
@@ -174,7 +176,7 @@ export const ResponsiveTable = ({
               >
                 <div className="flex-1 min-w-0">
                   {mobileCols.map((col, ci) => (
-                    <div key={col.key} className={ci === 0 ? 'font-medium text-slate-800 truncate' : 'text-sm text-slate-500'}>
+                    <div key={col.key} className={ci === 0 ? 'font-medium text-slate-800 break-words' : 'text-sm text-slate-500'}>
                       {getCellValue(row, col)}
                     </div>
                   ))}
@@ -186,7 +188,7 @@ export const ResponsiveTable = ({
                   )}
                 </div>
                 {hiddenOnMobile.length > 0 && (
-                  <button className="p-1 text-slate-400 shrink-0">
+                  <button type="button" data-access-action="local" aria-label={isExpanded ? 'Collapse row details' : 'Expand row details'} aria-expanded={isExpanded} data-testid={`${testIdPrefix}-expand-${rowId}`} onClick={event => { event.stopPropagation(); toggleRow(rowId); }} className="p-1 text-slate-400 shrink-0">
                     {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                   </button>
                 )}
@@ -204,7 +206,7 @@ export const ResponsiveTable = ({
             </div>
           );
         })}
-      </div>
+      </div>}
 
       {/* Footer */}
       {footer && (

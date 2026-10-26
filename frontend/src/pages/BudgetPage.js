@@ -7,6 +7,8 @@ import {
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
+import './BudgetResponsive.css';
+import { useAuth } from '../context/AuthContext';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -38,7 +40,7 @@ const currentMonth = () => {
 };
 
 // ── Inline Editable Cell ──────────────────────────────────────────────────
-const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, onReset, accent }) => {
+const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, onReset, accent, testId }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
@@ -68,7 +70,7 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, o
       {editing ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <input
-            ref={inputRef}
+            ref={inputRef} data-testid={`${testId}-input`} data-access-permission="operations.budget.edit"
             type="number"
             min="0"
             value={draft}
@@ -76,7 +78,7 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, o
             onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') cancel(); }}
             style={{ width: 90, height: 28, padding: '0 6px', fontSize: 11, border: `1.5px solid ${accent}`, borderRadius: 6, outline: 'none' }}
           />
-          <button onClick={commit} style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+          <button onClick={commit} data-testid={`${testId}-save`} data-access-permission="operations.budget.edit" aria-label="Save override" style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
             <Check style={{ width: 10, height: 10, color: '#fff' }} />
           </button>
           <button onClick={cancel} style={{ padding: 4, background: '#f1f5f9', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
@@ -87,7 +89,7 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, o
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{fmt(displayValue)}</span>
-            <button onClick={start} style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
+            <button onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit override" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
               <Edit3 style={{ width: 10, height: 10, color: '#64748b' }} />
             </button>
             {isManual && onReset && (
@@ -114,7 +116,7 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, o
 };
 
 // ── Budget Cell (simple editable) ────────────────────────────────────────
-const BudgetCell = ({ value, onSave, accent }) => {
+const BudgetCell = ({ value, onSave, accent, testId }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
@@ -133,12 +135,12 @@ const BudgetCell = ({ value, onSave, accent }) => {
 
   return editing ? (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-      <input ref={inputRef} type="number" min="0" value={draft}
+      <input ref={inputRef} type="number" min="0" value={draft} data-testid={`${testId}-input`} data-access-permission="operations.budget.edit"
         onChange={e => setDraft(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }}
         style={{ width: 100, height: 28, padding: '0 6px', fontSize: 11, border: `1.5px solid ${accent}`, borderRadius: 6, outline: 'none' }}
       />
-      <button onClick={commit} style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
+      <button onClick={commit} data-testid={`${testId}-save`} data-access-permission="operations.budget.edit" aria-label="Save budget" style={{ padding: 4, background: accent, border: 'none', borderRadius: 4, cursor: 'pointer' }}>
         <Check style={{ width: 10, height: 10, color: '#fff' }} />
       </button>
       <button onClick={() => setEditing(false)} style={{ padding: 4, background: '#f1f5f9', border: 'none', borderRadius: 4, cursor: 'pointer' }}>
@@ -148,7 +150,7 @@ const BudgetCell = ({ value, onSave, accent }) => {
   ) : (
     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
       <span style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }}>{fmt(value)}</span>
-      <button onClick={start} style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
+      <button onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit budget" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
         <Edit3 style={{ width: 10, height: 10, color: '#64748b' }} />
       </button>
     </div>
@@ -233,6 +235,8 @@ const AddCategoryModal = ({ onClose, onAdded }) => {
 
 // ── MAIN PAGE ─────────────────────────────────────────────────────────────
 const BudgetPage = () => {
+  const { user } = useAuth();
+  const companyWide = user?.is_owner || user?.is_admin || !user?.assigned_site_ids?.length;
   const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -285,7 +289,7 @@ const BudgetPage = () => {
   const leftShadow = totalLeft >= 0 ? '5,150,105' : '225,29,72';
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="budget-page">
+    <div className="min-h-screen w-full min-w-0" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="budget-page">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
 
         {/* ── HEADER ── */}
@@ -328,11 +332,11 @@ const BudgetPage = () => {
                 {recalcLoading ? 'Recalculating…' : 'Recalculate'}
               </button>
 
-              <button onClick={() => setShowAddModal(true)}
+              {companyWide && <button data-access-permission="operations.budget.create" data-testid="budget-add-category" onClick={() => setShowAddModal(true)}
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none', boxShadow: '0 4px 12px rgba(13,148,136,0.3)' }}>
                 <Plus style={{ width: 12, height: 12 }} />
                 Add Category
-              </button>
+              </button>}
             </div>
           </div>
         </FloatCard>
@@ -426,17 +430,17 @@ const BudgetPage = () => {
             <div style={{ padding: '40px 20px', textAlign: 'center' }}>
               <IndianRupee style={{ width: 40, height: 40, color: '#cbd5e1', margin: '0 auto 12px' }} />
               <p style={{ fontSize: 15, fontWeight: 800, color: '#475569', margin: '0 0 6px' }}>No active budgets for {monthLabel(month)}</p>
-              <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 16px' }}>Click a category's Budget cell to set a budget amount. Rows with 0 budget are hidden.</p>
+              <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 16px' }}>No budget categories match this scope.</p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center', padding: '10px 16px', background: 'rgba(13,148,136,0.06)', borderRadius: 12, border: '1px solid rgba(13,148,136,0.15)', display: 'inline-flex' }}>
                 <Info style={{ width: 14, height: 14, color: '#0d9488' }} />
-                <span style={{ fontSize: 11, color: '#0d9488', fontWeight: 600 }}>All categories exist — set budget &gt; 0 to see them here</span>
+                <span style={{ fontSize: 11, color: '#0d9488', fontWeight: 600 }}>Assigned-site categories only</span>
               </div>
             </div>
           </FloatCard>
         ) : (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+              <table className="budget-ledger-table" data-testid="budget-ledger-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
                   <tr style={{ background: 'linear-gradient(90deg,rgba(13,148,136,0.08),rgba(13,148,136,0.04))' }}>
                     {['#', 'Category', 'Budget', 'Till Yesterday', 'Today', 'Budget Left', 'Status', 'Remarks'].map((h, i) => (
@@ -460,7 +464,7 @@ const BudgetPage = () => {
                     const rowBg = ri % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)';
 
                     return (
-                      <tr key={row.monthly_budget_id}
+                      <tr key={row.monthly_budget_id} data-testid={`budget-row-${row.monthly_budget_id}`}
                         style={{ background: rowBg, borderBottom: '1px solid rgba(13,148,136,0.06)', transition: 'background 0.15s' }}
                         onMouseEnter={e => e.currentTarget.style.background = 'rgba(13,148,136,0.04)'}
                         onMouseLeave={e => e.currentTarget.style.background = rowBg}
@@ -485,7 +489,7 @@ const BudgetPage = () => {
 
                         {/* Budget — editable */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                          <BudgetCell value={row.budget_amount} accent={pal.accent}
+                          <BudgetCell value={row.budget_amount} accent={pal.accent} testId={`budget-value-${row.monthly_budget_id}`}
                             onSave={async val => await updateRow(row.monthly_budget_id, { budget_amount: val })}
                           />
                         </td>
@@ -493,7 +497,7 @@ const BudgetPage = () => {
                         {/* Till Yesterday — auto + override */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                           <EditableCell
-                            value={row.exp_till_yesterday_final}
+                            value={row.exp_till_yesterday_final} testId={`budget-till-${row.monthly_budget_id}`}
                             autoValue={row.exp_till_yesterday_auto}
                             hasOverride={row.has_override_till_yesterday}
                             hasAutoSupport={row.has_auto_support}
@@ -508,7 +512,7 @@ const BudgetPage = () => {
                         {/* Today — auto + override */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                           <EditableCell
-                            value={row.exp_today_final}
+                            value={row.exp_today_final} testId={`budget-today-${row.monthly_budget_id}`}
                             autoValue={row.exp_today_auto}
                             hasOverride={row.has_override_today}
                             hasAutoSupport={row.has_auto_support}
@@ -551,7 +555,7 @@ const BudgetPage = () => {
 
                   {/* GRAND TOTAL ROW */}
                   {rows.length > 0 && (
-                    <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
+                    <tr className="budget-total-row" data-testid="budget-total-row" style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
                       <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.5)', fontSize: 9, fontWeight: 900 }} colSpan={2}>GRAND TOTAL</td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, color: '#fff', fontSize: 13 }}>{fmt(totals.total_budget)}</td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, color: '#fde68a', fontSize: 12 }}>{fmt(totals.total_spent_till_yesterday)}</td>
@@ -599,12 +603,12 @@ const BudgetPage = () => {
           </FloatCard>
         )}
 
-        {/* ── ALL CATEGORIES TABLE (hidden budgets) — info ── */}
+        {/* Scoped category planning state */}
         <FloatCard bg="linear-gradient(145deg,#fefce8,#fef9c3)" accent="#ca8a04" shadow="202,138,4">
           <div style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
             <AlertCircle style={{ width: 16, height: 16, color: '#ca8a04', flexShrink: 0 }} />
             <p style={{ fontSize: 11, color: '#92400e', margin: 0, fontWeight: 600 }}>
-              Categories with Budget = 0 are hidden. Click any Budget cell in the table and set an amount to show that row.
+              Zero-budget categories remain visible. Only categories within your site access are included.
               Use "Add Category" to create unlimited custom categories.
             </p>
           </div>

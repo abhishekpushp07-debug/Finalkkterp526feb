@@ -1,4 +1,13 @@
 {
+  "GET /api/global-audit/effects": {
+    "kind": "business",
+    "permission": "audit.history.view",
+    "legacy_permissions": [],
+    "module": "audit",
+    "feature": "history",
+    "action": "view",
+    "endpoint": "routers.global_audit.record_effects"
+  },
   "DELETE /api/access-control/roles/{role_id}": {
     "kind": "business",
     "permission": "admin.access_control.delete",

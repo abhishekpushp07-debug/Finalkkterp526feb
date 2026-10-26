@@ -1,0 +1,75 @@
+{
+  "summary": "Executed targeted iteration139 acceptance on real preview APIs/UI with XX0000 owner + RBAC126 employee. Scoped salary read flows, row filtering, wrong-site 403 fences, and route sweep mostly passed; found 3 blocking gaps in report coverage/export and one scoped-report deny regression.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/reports/export/pdf?report_type=dues-summary&site_id=<assigned_site>",
+        "issue": "Returns 403 for scoped user with detail 'No scoped report contract for collection: companies' instead of exporting scoped PDF.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/reports/catalog (coverage contract for legacy+comprehensive GET routes)",
+        "issue": "Catalog-derived sweep exposes only 68 unique routes; expected contract target is 69 (9 legacy + 60 advanced).",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/salary-v2/reports/salary-register (site-limited, out-of-scope assignment)",
+        "issue": "Regression from iteration137 guard expectation: endpoint returned 200 empty payload where test contract expected explicit 403 deny for restricted legacy/report context.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/salary-v2/payroll/run mixed in/out-of-scope selection",
+        "issue": "Fixture-dependent full-batch rejection test skipped (no deterministic mixed-site staff fixture found in current frozen data)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Reports route desktop check",
+        "issue": "Navigation to /reports resolves to Simple Reports screen but expected stable test hook(s) (e.g., reports-hub/reports-title/reports-center-home) were absent for robust automation detection.",
+        "affected_selectors": [
+          "[data-testid=\"reports-hub\"]",
+          "[data-testid=\"reports-title\"]",
+          "[data-testid=\"reports-center-home\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration139_scoped_replacement.py",
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/test_reports/pytest/iteration139_scoped_replacement.xml",
+    "/app/test_reports/pytest/iteration139_regression137.xml",
+    "/app/test_reports/iteration139_report_sweep_probe.json"
+  ],
+  "action_items": [
+    "Fix scoped legacy PDF export path by adding/handling 'companies' access in report_reader flow for report header metadata without opening unscoped data leaks.",
+    "Reconcile /api/reports/catalog against mounted comprehensive report endpoints; missing route likely /api/reports/financial/budget-variance based on sweep gap.",
+    "Decide and enforce intended deny contract for site-limited users on /api/salary-v2/reports/salary-register in out-of-scope assignment (explicit 403 vs silent 200-empty), then update tests/contracts consistently.",
+    "Add stable data-testid on the active /reports landing shell so automated acceptance can deterministically assert route success without text heuristics."
+  ],
+  "critical_code_review_comments": [
+    "RCA: report_reader.ReportCollection.prefix() has no scoped contract for 'companies', but legacy PDF export reads db.companies for title/header, causing fail-closed 403 in scoped mode.",
+    "Route catalog appears incomplete against runtime report endpoints; this weakens permission/certification completeness for advanced report families.",
+    "Current scoped behavior for salary report endpoint diverges from prior hardening expectation in iteration137 test_09; policy intent should be clarified and codified centrally (guard vs query-level empty results).",
+    "No integration/API was MOCKED in this run; all tested results came from real preview endpoints."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration139_scoped_replacement.py",
+    "/app/test_reports/iteration_139.json"
+  ],
+  "success_rate": {
+    "backend": "79% (15 passed, 3 failed, 1 skipped across targeted iteration139 + regression137 suites)",
+    "frontend": "75% (desktop+mobile smoke mostly passed; one desktop reports-selector detection gap)"
+  },
+  "seed_data_creation": "None. No financial create/close flows were executed. Employee grants/site assignments were restored in fixture teardown.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/backend/tests/test_iteration139_scoped_replacement.py as primary acceptance suite. Current status: 6 pass, 2 fail, 1 skip. Sweep artifact at /app/test_reports/iteration139_report_sweep_probe.json confirms 68/68 routes returned 200 with no 5xx under scoped actor. Regression rerun /app/backend/tests/test_iteration137_permission_scopes.py now fails only test_09 (expected403 vs actual200 on /api/salary-v2/reports/salary-register in out-of-scope assignment). Mobile 390x844 and desktop 1920x800 screenshots captured; no horizontal overflow detected in tested screens.",
+  "rca of the issue": "1) Legacy PDF export failure root cause: scoped report proxy fail-closes unknown collection 'companies', but export path reads company metadata from db.companies. Repro: scoped employee with report grants -> GET /api/reports/export/pdf?report_type=dues-summary&site_id=<assigned>; actual 403 detail mentions companies. Mitigation: add explicit read-safe companies projection in report_reader or bypass through tenant-safe metadata helper. 2) Coverage gap root cause: /api/reports/catalog output enumerates one fewer advanced route than implementation contract; sweep indicates 68 total routes, likely missing financial/budget-variance enumeration. 3) Scoped deny regression root cause: legacy hard-block contract for site-limited user appears replaced by scoped-empty behavior on /api/salary-v2/reports/salary-register when assigned unrelated site; if product intent remains explicit deny, guard/scoping condition must be reinstated for this path."
+}

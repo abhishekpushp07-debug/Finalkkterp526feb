@@ -29,21 +29,7 @@ def check_delegated_read(user, route, request):
 
 
 def guard_legacy_report_scope(user, route, method="GET"):
-    # These older handlers aggregate whole-company data and shared caches. Do not
-    # pretend a caller-supplied site filter scopes every branch. New source-report
-    # endpoints keep their independently validated site/company contracts.
-    restricted = user.get("assigned_site_ids") and not (user.get("is_owner") or user.get("is_admin"))
-    if restricted and route.startswith("/api/reports/") and route != "/api/reports/catalog":
-        raise HTTPException(403, "Legacy report requires company-wide scope; use a permitted source report")
-    # Several older payroll list/report/staff handlers expose full multi-site
-    # records. Keep only source-validated operations available to restricted
-    # actors until each remaining branch has a complete allocation-scope proof.
-    salary_routes = route == "/api/salary" or route.startswith(("/api/salary/", "/api/salary-v2/"))
-    scoped_salary = {
-        ("GET", "/api/salary-v2/export/salary-register"),
-        ("POST", "/api/salary-v2/payments"),
-        ("POST", "/api/salary-v2/slips/{slip_id}/lock"),
-        ("POST", "/api/salary-v2/slips/{slip_id}/unlock"),
-    }
-    if restricted and salary_routes and (method, route) not in scoped_salary:
-        raise HTTPException(403, "This payroll view/action requires company-wide scope until allocation-scoped access is available")
+    # Blanket containment retired: payroll validates allocation/source predicates;
+    # legacy/comprehensive reports apply an explicit scoped read adapter before
+    # every database operation and scope-keyed caching. Action guard stays active.
+    return

@@ -1,0 +1,57 @@
+{
+  "summary": "Executed required iteration140 acceptance subset on real preview env: reran backend iteration139 + iteration137 suites, then performed live desktop/mobile explicit-control UI matrix using existing XX0000 owner and RBAC126 employee with reversible grant/site updates.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Salary module navigation gating",
+        "issue": "With grant set limited to finance.salary.view (without finance.salary.create/edit/delete/approve), salary payroll-run navigation remains visible on desktop and mobile.",
+        "selector": "[data-testid=\"salary-nav-payroll-run\"]",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Reports export visibility with explicit export grant",
+        "issue": "On tested /reports shell, no export controls appeared before or after reports.export.export grant; this prevented completion of requested SourceReports Apply-visible/export-toggle acceptance from UI side.",
+        "affected_selectors": [
+          "[data-testid*=\"export\"]",
+          "[data-testid=\"nav-reports\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration139_scoped_replacement.py",
+    "/app/backend/tests/test_iteration137_permission_scopes.py",
+    "/app/test_reports/pytest/iteration140_scoped_replacement.xml",
+    "/app/test_reports/pytest/iteration140_regression137.xml"
+  ],
+  "action_items": [
+    "Fix salary view-only UI gating so payroll-run entry is hidden unless create/run authority is explicitly granted.",
+    "Provide/confirm deterministic Source Reports UI route + testid hooks for Apply/export controls so export visibility can be asserted with and without reports.export.export.",
+    "Validate salary sub-pages (slips/staff/payments/payroll-run) for mutation controls hidden/blocked under view-only grant, not just nav-level presence.",
+    "If iteration141 financial/read-only suite is required, provide exact test filename(s); no iteration141 backend test module was discoverable in /app/backend/tests."
+  ],
+  "critical_code_review_comments": [
+    "ScopedControl currently allows action='local' universally; ensure sensitive navigation that leads to mutation paths is not classified/treated as harmless local action.",
+    "Permission catalog keys are singular for masters: masters.unit.* and masters.vehicle.* (not plural). Tests and grant-setup helpers should avoid plural assumptions.",
+    "No business API responses were MOCKED in this run; all validations used real preview endpoints and live auth/rbac flows."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_140.json"
+  ],
+  "success_rate": {
+    "backend": "95% (18 passed, 1 skipped across iteration139 + iteration137 suites)",
+    "frontend": "70% (core matrix checks executed on desktop/mobile; two acceptance gaps remain)"
+  },
+  "seed_data_creation": "None. No new auth users or financial fixtures created. Employee direct grants and assigned sites restored to pre-test snapshot in cleanup.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend regressions are green now: iteration139 suite passed except fixture-dependent skip; iteration137 suite fully passed including prior test_09. UI matrix confirmed: FD view-only hides New, P2 view+create shows New Deal and keeps Cancel hidden, Units create + Vehicle view-only behaves correctly with corrected keys, but salary view-only still exposes payroll-run nav. Reports export toggle for source-report acceptance could not be proven on current /reports shell due absent export controls/test hooks.",
+  "rca of the issue": "RCA-1: Salary run entry leakage likely from control policy classification/action mapping (view-only actor still sees salary-nav-payroll-run), indicating insufficient separation of view vs create/run action in UI gating. RCA-2: Reports export acceptance could not be closed because tested reports shell did not expose export controls even after reports.export.export grant; either route/selector mismatch or missing source-report specific UI hook in this shell."
+}

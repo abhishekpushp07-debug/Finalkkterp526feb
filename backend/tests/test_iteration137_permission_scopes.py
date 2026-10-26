@@ -204,20 +204,21 @@ def employee_state(owner_session):
     _set_sites(owner_session, employee_now, snapshot["assigned_site_ids"])
 
 
-def test_01_route_baseline_is_exact_648_with_no_review_required_in_baseline():
+def test_01_route_baseline_matches_reviewed_snapshot_with_no_review_required_in_baseline():
     # Module: static route baseline integrity (exact method/template inventory).
-    assert len(BASELINE) == 648
+    assert len(BASELINE) == 649
+    assert BASELINE['GET /api/global-audit/effects']['permission'] == 'audit.history.view'
     assert all(identity.count(" ") == 1 for identity in BASELINE)
     assert all(not row.get("review_required") for row in BASELINE.values())
 
 
-def test_02_catalog_route_coverage_is_648_and_unreviewed_zero(owner_session):
+def test_02_catalog_route_coverage_matches_snapshot_and_unreviewed_zero(owner_session):
     # Module: runtime catalog reports exact coverage and no pending review-required routes.
     catalog = _request(owner_session, "GET", "/api/access-control/catalog")
     assert catalog.status_code == 200, _json(catalog)
     body = catalog.json()
     rc = body["route_coverage"]
-    assert rc["total"] == 648
+    assert rc["total"] == len(BASELINE)
     assert rc["unreviewed"] == 0
     assert rc["protected"] > 0
     assert all(not row.get("review_required") for row in body.get("permissions", []))
@@ -433,7 +434,13 @@ def test_09_site_restricted_salary_export_filters_rows_and_blocks_unauthorized_s
 
     legacy_salary = _request(employee_session, "GET", "/api/salary-v2/reports/salary-register")
     legacy_reports = _request(employee_session, "GET", "/api/reports/bill-register")
-    assert legacy_salary.status_code == 403, _json(legacy_salary)
+    # Iteration139 replaces the temporary blanket block with actual row scope.
+    # A default-scope list is usable but cannot contain the inaccessible source.
+    assert legacy_salary.status_code == 200, _json(legacy_salary)
+    assert PRIMARY_STAFF_NAME not in legacy_salary.text
+    assert SECONDARY_STAFF_NAME not in legacy_salary.text
+    explicit_wrong = _request(employee_session, "GET", "/api/salary-v2/reports/salary-register", params={"site_id": fixture["salary_site"]})
+    assert explicit_wrong.status_code == 403, _json(explicit_wrong)
     assert legacy_reports.status_code == 403, _json(legacy_reports)
 
     owner_export = _request(owner_session, "GET", "/api/salary-v2/export/salary-register")

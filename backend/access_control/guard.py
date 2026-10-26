@@ -37,7 +37,7 @@ def install_access_guards(app):
                     key = policy["permission"]
                     if not user.get("is_super_admin") and (policy.get("review_required") or key not in user.get("permission_keys", [])):
                         raise HTTPException(403, f"Permission denied: {key}")
-                    if path.startswith(("/api/access-control/", "/api/global-audit")) and not path.endswith("/record"):
+                    if path.startswith(("/api/access-control/", "/api/global-audit")) and path not in ("/api/global-audit/record", "/api/global-audit/effects"):
                         from .service import require_super
                         require_super(user)
                     from .source_checks import check_delegated_read, guard_legacy_report_scope
@@ -47,6 +47,18 @@ def install_access_guards(app):
                         context["authorized_permission"] = key
                 if context is not None:
                     context["actor"] = {k: user.get(k) for k in ("id", "name", "company_id")}
+                if path.startswith("/api/reports/"):
+                    from .report_reader import report_context
+                    from transaction_queries import site_scope
+                    from ledger_periods import validate_period
+                    requested = request.query_params.get("site_id") or request.query_params.get("site_ids")
+                    site_scope(user, requested)
+                    validate_period(request.query_params.get("from_date"), request.query_params.get("to_date"))
+                    report_token = report_context.set({"user": user, "requested": requested})
+                    try:
+                        return await original(request)
+                    finally:
+                        report_context.reset(report_token)
                 return await original(request)
             return guarded
         route.app = request_response(wrap(handler, route.path))

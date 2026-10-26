@@ -1,0 +1,64 @@
+{
+  "summary": "Targeted iteration145 testing completed on deployed hash /static/js/main.090d4457.js. Backend targeted pytest for 3 requested cases passed (BG lifecycle invariants, budget scoped zero-row/edit guards, loan-interest scoped cost+export). Frontend targeted run passed for budget and loan-interest checks; BG list now loads rows despite optional bank endpoint 403, but ACTIVE-row detail permission matrix was not fully proven because only CLOSED rows were present in UI during this run.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "BGPage",
+        "issue": "Could not deterministically open BG detail using stable selectors for explicit ACTIVE-row action matrix proof; row actions do not expose row-id-specific data-testid on eye button and ACTIVE rows were unavailable (both listed fixtures CLOSED).",
+        "selector": "[data-testid^=\"bg-row-\"] button",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "BG list load without masters.bank.view",
+        "issue": "Console still logs /api/bank-accounts 403 (expected) but /bg successfully rendered rows (regression fixed). Active detail CTA matrix remained unproven due no ACTIVE row at runtime.",
+        "affected_selectors": [
+          "[data-testid=\"bg-page\"]",
+          "[data-testid^=\"bg-row-\"]"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Budget page",
+        "issues": [
+          "Info banner text still says 'Categories with Budget = 0 are hidden' while zero-budget rows are now intentionally visible; copy is outdated/confusing."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration145_targeted_closure.py",
+    "/app/test_reports/pytest/iteration145_targeted.xml",
+    "/app/test_reports/artifacts_iter145_ui/automation_output/20261026_200837_812473a0d27d/console_20261026_200837.log"
+  ],
+  "action_items": [
+    "Add stable BG detail selectors (e.g., data-testid on eye button with BG id) to allow deterministic ACTIVE-row permission matrix assertion in UI.",
+    "Keep one authorized ACTIVE deterministic BG available during UI matrix step (then close in finally) to explicitly prove close/add-charge visibility swap between create vs edit grants.",
+    "Update Budget page helper copy to match new zero-budget visibility behavior."
+  ],
+  "critical_code_review_comments": [
+    "BG table uses index-based row test ids (bg-row-0/1) rather than entity id; this weakens deterministic UI testing and can hide row-order flakiness.",
+    "BG action eye button lacks dedicated data-testid, forcing brittle positional button targeting.",
+    "No MOCKED API used; all checks executed against real preview APIs and DB-backed data."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration145_targeted_closure.py",
+    "/app/test_reports/pytest/iteration145_targeted.xml",
+    "/app/test_reports/iteration_145.json"
+  ],
+  "success_rate": {
+    "backend": "100% (4/4 tests passed)",
+    "frontend": "85% (budget+loan-interest pass; BG active-detail matrix partial)"
+  },
+  "seed_data_creation": "Created one deterministic BG successor PHAUD145 Permission BG via official API in backend test, validated active liability +100 then closed; no charge save; no payment/expense/fd-cash mutations.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Employee RBAC126 grants/sites were restored in browser finally and pytest fixture teardown. Loan-interest UI metric showed ₹38.50 on period_interest_cost and export gating worked (hidden without export grant, visible with export grant). Budget mobile overflow check returned doc_overflow=0 and offenders=[]. BG list rendered CLOSED rows (PHAUD144, PHAUD145) under no masters.bank.view despite bank endpoint 403 logs.",
+  "rca of the issue": "RCA: previous stale-static-build issue is resolved (runtime hash confirmed). Remaining closure gap is testability/runtime-state: BG detail matrix requires an ACTIVE row plus stable row-level selectors. In current state, only CLOSED rows were present, so close/add-charge control swap cannot be demonstrated end-to-end in UI though backend permission and lifecycle contracts pass."
+}

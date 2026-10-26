@@ -1,0 +1,1 @@
+{"file":"components/ResponsiveTable.js","line":171,"key":"components/ResponsiveTable.js:ResponsiveTable:div:ca5dedc303db","action":"local","control":"onClick={() => hiddenOnMobile.length > 0 && toggleRow(rowId)}","findings":["next.delete(id)"]}
