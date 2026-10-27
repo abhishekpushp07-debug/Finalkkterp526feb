@@ -415,8 +415,10 @@ def test_03_known_source_links_receipt_fuel_salary_loan_fd_bg_p2(owner_session, 
     assert {r["id"] for r in draw_rows}.issubset(expected_draw_ids)
     assert {r["id"] for r in pay_rows_loan}.issubset(expected_loan_pay_ids)
 
-    fd_child = mongo.fd_cash_movements.find_one({"company_id": fx["company_id"]}, {"_id": 0, "id": 1, "fd_id": 1})
-    bg_child = mongo.bg_charges.find_one({"company_id": fx["company_id"]}, {"_id": 0, "id": 1, "bg_id": 1})
+    # Select an authorized saved source, never whichever new tenant row an index
+    # happens to return first. This test must not broaden the employee's sites.
+    fd_child = mongo.fd_cash_movements.find_one({"company_id": fx["company_id"], "site_id": {"$in": [SITE_A, SITE_B]}}, {"_id": 0, "id": 1, "fd_id": 1})
+    bg_child = mongo.bg_charges.find_one({"company_id": fx["company_id"], "site_id": {"$in": [SITE_A, SITE_B]}}, {"_id": 0, "id": 1, "bg_id": 1})
     p2_child = mongo.p2_receipts.find_one({"company_id": fx["company_id"]}, {"_id": 0, "id": 1, "p2_deal_id": 1})
     assert fd_child and bg_child
     fd_row = mongo.fd_master.find_one({"company_id": fx["company_id"], "id": fd_child["fd_id"]}, {"_id": 0, "id": 1})

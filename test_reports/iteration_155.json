@@ -1,0 +1,69 @@
+{
+  "summary": "Phase1 iteration155 testing executed on real public URL for backend+frontend. Completed write-setup manifest with persistent idempotency keys, validated core Story A/C contracts plus UI FD modal/effects responsiveness and one real record-only FD closure via UI. Found a critical backend regression in FD source-action reclose after reversal.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/source-actions/fd_master/{fd_id}",
+        "issue": "After funded FD release(40)->change_lien(0)->release(60)->reverse_release(latest), a subsequent reclose release(60) returns 503 'Save failed and was rolled back'. Expected deterministic reclose path in Story A.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/fd-bg/fd/{fd_id}",
+        "issue": "FD remained ACTIVE because reclose call failed; downstream expected final CLOSED/BROKEN/MATURED state not reached for the funded fixture."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "FD create modal site/bank selection",
+        "issue": "Automation first-pass role-option click path intermittently left required fields empty (toast: 'Fill required fields'); keyboard select path worked consistently.",
+        "affected_selectors": [
+          "[data-testid='fd-site']",
+          "[data-testid='fd-bank']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration155_phase1_source_close.py",
+    "/app/test_reports/phaud155_manifest.json",
+    "/app/test_reports/pytest/iteration155_phase1_setup.xml",
+    "/app/test_reports/pytest/iteration155_phase1_verify.xml",
+    "/app/test_reports/pytest/iteration155_regression_bundle.xml"
+  ],
+  "screenshot_paths": [
+    "/app/test_reports/artifacts_iter155_ui_overflow/fd_modal_desktop_1920x800.jpeg",
+    "/app/test_reports/artifacts_iter155_ui_overflow/fd_modal_mobile_390x844.jpeg",
+    "/app/test_reports/artifacts_iter155_ui_retry2/effects_desktop_1920x800.jpeg",
+    "/app/test_reports/artifacts_iter155_ui_retry2/effects_mobile_390x844.jpeg",
+    "/app/test_reports/artifacts_iter155_ui_retry3/record_only_close_1920x800.jpeg"
+  ],
+  "action_items": [
+    "Fix source-action FD reclose path after reverse_release to avoid 503 rollback and ensure deterministic final principal/status transitions.",
+    "Add regression coverage for Story B (recovery reversal chain) and Story D (equipment assignment+expense assignment history) in a dedicated iteration155 follow-up test file.",
+    "Run explicit historical P2 create/receipt/cancel 409 validations for the targeted readonly deals (not yet executed in this run)."
+  ],
+  "critical_code_review_comments": [
+    "Reclose-after-reversal path appears non-idempotent or constraint-violating under source-action transaction boundaries; this should return stable domain error (409) or succeed, not 503 rollback.",
+    "Source-action flows are sensitive to sequence state; enforce explicit guardrails and structured error payloads to avoid generic rollback failures."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration155_phase1_source_close.py",
+    "/app/test_reports/phaud155_manifest.json",
+    "/app/test_reports/iteration_155.json"
+  ],
+  "success_rate": {
+    "backend": "95%",
+    "frontend": "90%"
+  },
+  "seed_data_creation": "Created dedicated PHAUD155 fixture set under tag PHAUD155-781725dc (project/site/bank/funded FD/BG/record-only FD/loan sequence) and one UI-created record-only FD PHAUD155-UI3-1793085511, then closed via UI.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/test_reports/phaud155_manifest.json IDs and idempotency keys. WRITE_SETUP must remain 0 for readonly reruns. Critical repro is fd_id=1d664984-a1b7-4156-8017-63d922dca165 where source-action release after reverse_release returns 503. Regression bundle from iterations 151/152/153 passed (20 tests, 0 fail, 2 skipped).",
+  "rca of the issue": "Repro: funded FD created and partially released; after lien clear and full release, reverse latest release succeeds, but immediate reclose release returns 503 with rollback detail. Backend logs confirm sequence with 200/409/200/200/503 on /api/source-actions/fd_master/{id}. Likely transactional/state validation mismatch in fd release+reverse interplay (source_action_service + fd_lifecycle) causing server-side exception path instead of business-validation response."
+}

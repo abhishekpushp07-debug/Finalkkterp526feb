@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UnresolvedP2Source } from '../components/access/SourceFields';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatCurrency, formatDate } from '../services/api';
 import {
@@ -92,7 +93,7 @@ const P2DealDetailPage = () => {
           </div>
         </div>
         <div className="flex gap-2">
-          {deal.status === 'OPEN' && (
+          {deal.status === 'OPEN' && deal.source_validation?.can_create_financial_effect && (
             <>
               <Button variant="outline" onClick={cancelDeal} className="text-red-600 border-red-200 hover:bg-red-50" data-testid="cancel-deal-btn"><Ban className="w-4 h-4 mr-1" />Cancel</Button>
               <Button onClick={() => setShowReceipt(true)} className="bg-emerald-600 hover:bg-emerald-700" data-testid="add-receipt-btn"><Plus className="w-4 h-4 mr-1" />Add Receipt</Button>
@@ -103,6 +104,7 @@ const P2DealDetailPage = () => {
       </div>
 
       {/* Amount Cards */}
+      <UnresolvedP2Source />
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" data-testid="deal-amounts">
         <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500">Bill Amount</p><p className="text-xl font-bold text-slate-900">{formatCurrency(deal.bill_amount)}</p></div>
         <div className="bg-white border border-rose-200 rounded-lg p-4"><p className="text-xs text-rose-500">Commission ({deal.commission_type === 'PERCENT' ? `${deal.commission_rate_or_amount}%` : 'Flat'})</p><p className="text-xl font-bold text-rose-700">{formatCurrency(deal.commission_amount)}</p></div>

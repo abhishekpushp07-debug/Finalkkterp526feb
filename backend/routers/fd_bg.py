@@ -4,7 +4,7 @@ BG (Bank Guarantee) Module — Commission/charges ARE site expenses.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Literal
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 import uuid
@@ -35,12 +35,15 @@ class FDCreate(BaseModel):
     interest_rate: Optional[float] = Field(default=None, ge=0, le=100, allow_inf_nan=False)
     maturity_amount: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False)
     notes: Optional[str] = None
+    funding_basis: Literal["funded", "record_only"] = "funded"
 
 class FDClose(BaseModel):
-    amount_received: float = Field(gt=0, allow_inf_nan=False)
+    amount_received: float = Field(ge=0, allow_inf_nan=False)
     interest_earned: float = Field(default=0, ge=0, allow_inf_nan=False)
     close_date: str
     interest_to_site: bool = True  # True=same site income, False=office income
+    principal_loss: float = Field(default=0, ge=0, allow_inf_nan=False)
+    reason: Optional[str] = None
 
 class BGCreate(BaseModel):
     site_id: str
@@ -52,6 +55,7 @@ class BGCreate(BaseModel):
     expiry_date: str
     linked_fd_id: Optional[str] = None
     notes: Optional[str] = None
+    lien_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
 
 class BGChargeCreate(BaseModel):
     charge_date: str
@@ -91,6 +95,7 @@ async def create_fd(req: FDCreate, user: dict = Depends(get_current_user)):
         "bank_name": bank.get("bank_name", "") if bank else "",
         "fd_number": req.fd_number,
         "principal_amount": req.principal_amount,
+        "funding_basis": req.funding_basis, "principal_remaining": req.principal_amount,
         "start_date": req.start_date, "maturity_date": req.maturity_date,
         "interest_rate": req.interest_rate,
         "maturity_amount": req.maturity_amount or req.principal_amount,
@@ -129,8 +134,9 @@ async def get_fd(fd_id: str, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="FD not found")
     assert_site_access(user, fd["site_id"])
     linked_bgs = await db.bg_master.find({"linked_fd_id": fd_id, "company_id": user["company_id"]}, {"_id": 0}).to_list(50)
-    cash = await db.fd_cash_movements.find({"company_id": user["company_id"], "fd_id": fd_id}, {"_id": 0}).limit(10).to_list(10)
-    return {"fd": fd, "linked_bgs": linked_bgs, "cash_movements": cash}
+    cash = await db.fd_cash_movements.find({"company_id": user["company_id"], "fd_id": fd_id}, {"_id": 0}).sort([("movement_date", -1), ("created_at", -1), ("id", -1)]).limit(51).to_list(51)
+    from deposit_positions import deposit_position
+    return {"fd": fd, "linked_bgs": linked_bgs, "cash_movements": cash[:50], "has_more_cash_movements": len(cash) > 50, "position": await deposit_position(fd)}
 
 
 @router.post("/fd/{fd_id}/close")
@@ -165,11 +171,19 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
         fd = await db.fd_master.find_one({"id": req.linked_fd_id, "company_id": cid, "status": "ACTIVE"}, {"_id": 0})
         if not fd:
             raise HTTPException(status_code=400, detail="Linked FD not found or not active")
+        if fd.get("funding_basis") == "record_only":
+            raise HTTPException(409, "A record-only deposit is not funded collateral")
         assert_site_access(user, fd["site_id"])
         if fd["bank_account_id"] != req.bank_account_id:
             raise HTTPException(409, "Linked FD and guarantee must use the same issuing bank")
         if req.issue_date < fd["start_date"]:
             raise HTTPException(400, "Guarantee cannot predate its linked FD")
+        from deposit_positions import deposit_position, lien_total
+        lien = req.lien_amount if req.lien_amount is not None else fd["principal_amount"]
+        if money(lien) != lien or lien + await lien_total(fd) > (await deposit_position(fd))["principal_remaining"]:
+            raise HTTPException(409, "Linked collateral exceeds remaining unpledged FD principal")
+    elif req.lien_amount:
+        raise HTTPException(400, "Collateral amount needs a linked FD")
 
     now = datetime.now(timezone.utc).isoformat()
     bg = {
@@ -182,6 +196,7 @@ async def create_bg(req: BGCreate, user: dict = Depends(get_current_user)):
         "bg_amount": req.bg_amount,
         "issue_date": req.issue_date, "expiry_date": req.expiry_date,
         "linked_fd_id": req.linked_fd_id,
+        "lien_amount": lien if req.linked_fd_id else 0,
         "total_charges": 0, "status": "ACTIVE",
         "notes": req.notes, "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],

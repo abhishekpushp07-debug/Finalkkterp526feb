@@ -84,6 +84,8 @@ async def add_recovery_to_slip(user, advance, request):
         raise HTTPException(400, f"Salary recovery date must match the salary period end {effective_date}")
     if slip.get("financial_contract_version") != 2:
         raise HTTPException(409, "Legacy salary slip needs reviewed reconciliation before linked recovery")
+    if slip.get("last_recovery_correction_date") and effective_date < slip["last_recovery_correction_date"]:
+        raise HTTPException(409, "A later recovery correction exists; use the next supported payroll period")
     for cost in slip.get("site_costs", []):
         assert_site_access(user, cost["site_id"])
     paid = await db.salary_payments.aggregate([

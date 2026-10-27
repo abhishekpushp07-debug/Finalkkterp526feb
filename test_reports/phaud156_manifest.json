@@ -1,0 +1,954 @@
+{
+  "story": "PHAUD156",
+  "company_code": "XX0000",
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "write_setup_initialized": true,
+  "tag": "PHAUD156-7a181c4e",
+  "frozen_expected_before_writes": {
+    "b_bank_opening": 1000.0,
+    "d_bank_opening": 1000.0,
+    "salary_gross": 100.0,
+    "salary_recovery": 20.0,
+    "salary_initial_payout": 80.0,
+    "equipment_total_cost": 55.0
+  },
+  "ids": {
+    "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+    "site_a_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+    "site_b_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+    "bank_b_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+    "bank_d_id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+    "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+    "staff_id": "f04fe334-7f43-4a24-a991-258c148bfa8e",
+    "advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+    "slip_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+    "equipment_id": "62c6b6bb-d856-481a-8910-ecc04c085778"
+  },
+  "sources": {
+    "salary_payment_80_id": "8a4f608f-7375-4797-8c1a-11f15fec8906",
+    "recovery_settlement_id": "e05f5b46-b163-4dc6-8a43-bca9fa492fdb",
+    "recovery_reverse_id": "6ac245c6-9526-4c35-879f-717f8158d982",
+    "salary_payment_20_id": "956b6b0f-7bc3-40f6-9274-6657356e30d2",
+    "refund_settlement_1_id": "42164254-026a-4bf0-8cd0-f79d3831f301",
+    "refund_reverse_id": "8ad1efd5-6716-4cd3-8d19-a054d3f45d9d",
+    "refund_settlement_2_id": "f865a6b3-140a-409d-b1ec-41749ee1377b",
+    "expense_25_id": "f0aad086-868e-4dd5-8387-0671ea243920",
+    "expense_30_id": "f4835263-da79-429f-98f9-e502b379f238"
+  },
+  "operations": [
+    {
+      "name": "create_project",
+      "key": "PHAUD156-7a181c4e-project",
+      "method": "POST",
+      "path": "/api/projects",
+      "body": {
+        "name": "PHAUD156-7a181c4e Project",
+        "code": "181C4E",
+        "start_date": "2026-01-01"
+      },
+      "status": 200,
+      "received_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+      "response": {
+        "message": "Project created",
+        "project": {
+          "id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "name": "PHAUD156-7a181c4e Project",
+          "code": "181C4E",
+          "description": null,
+          "client_name": null,
+          "work_order_no": null,
+          "work_order_value": null,
+          "start_date": "2026-01-01",
+          "expected_end_date": null,
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.092918+00:00",
+          "updated_at": "2026-10-27T07:31:53.092925+00:00"
+        }
+      }
+    },
+    {
+      "name": "create_site_a",
+      "key": "PHAUD156-7a181c4e-site-a",
+      "method": "POST",
+      "path": "/api/sites",
+      "body": {
+        "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+        "name": "PHAUD156-7a181c4e Site A",
+        "code": "1C4EA",
+        "is_office": false
+      },
+      "status": 200,
+      "received_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+      "response": {
+        "message": "Site created",
+        "site": {
+          "id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "name": "PHAUD156-7a181c4e Site A",
+          "code": "1C4EA",
+          "address": null,
+          "is_office": false,
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.178653+00:00",
+          "updated_at": "2026-10-27T07:31:53.178658+00:00"
+        }
+      }
+    },
+    {
+      "name": "create_site_b",
+      "key": "PHAUD156-7a181c4e-site-b",
+      "method": "POST",
+      "path": "/api/sites",
+      "body": {
+        "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+        "name": "PHAUD156-7a181c4e Site B",
+        "code": "1C4EB",
+        "is_office": false
+      },
+      "status": 200,
+      "received_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+      "response": {
+        "message": "Site created",
+        "site": {
+          "id": "96cfc35e-16fe-4757-9d35-de2824725553",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "name": "PHAUD156-7a181c4e Site B",
+          "code": "1C4EB",
+          "address": null,
+          "is_office": false,
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.267111+00:00",
+          "updated_at": "2026-10-27T07:31:53.267118+00:00"
+        }
+      }
+    },
+    {
+      "name": "create_bank_b",
+      "key": "PHAUD156-7a181c4e-bank-b",
+      "method": "POST",
+      "path": "/api/bank-accounts",
+      "body": {
+        "bank_name": "PHAUD156-7a181c4e Bank B",
+        "account_name": "PHAUD156-7a181c4e Salary",
+        "account_no": "15696711110",
+        "ifsc_code": "HDFC0001234",
+        "branch": "PHAUD156-B",
+        "opening_balance": 1000,
+        "opening_balance_date": "2028-03-01"
+      },
+      "status": 200,
+      "received_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+      "response": {
+        "message": "Bank account created",
+        "account": {
+          "id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "bank_name": "PHAUD156-7a181c4e Bank B",
+          "account_name": "PHAUD156-7a181c4e Salary",
+          "account_no": "15696711110",
+          "ifsc_code": "HDFC0001234",
+          "branch": "PHAUD156-B",
+          "opening_balance": 1000.0,
+          "opening_balance_date": "2028-03-01",
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.346844+00:00",
+          "updated_at": "2026-10-27T07:31:53.346849+00:00"
+        }
+      }
+    },
+    {
+      "name": "create_bank_d",
+      "key": "PHAUD156-7a181c4e-bank-d",
+      "method": "POST",
+      "path": "/api/bank-accounts",
+      "body": {
+        "bank_name": "PHAUD156-7a181c4e Bank D",
+        "account_name": "PHAUD156-7a181c4e Equipment",
+        "account_no": "25677250954",
+        "ifsc_code": "HDFC0005678",
+        "branch": "PHAUD156-D",
+        "opening_balance": 1000,
+        "opening_balance_date": "2026-01-01"
+      },
+      "status": 200,
+      "received_id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+      "response": {
+        "message": "Bank account created",
+        "account": {
+          "id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "bank_name": "PHAUD156-7a181c4e Bank D",
+          "account_name": "PHAUD156-7a181c4e Equipment",
+          "account_no": "25677250954",
+          "ifsc_code": "HDFC0005678",
+          "branch": "PHAUD156-D",
+          "opening_balance": 1000.0,
+          "opening_balance_date": "2026-01-01",
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.425279+00:00",
+          "updated_at": "2026-10-27T07:31:53.425284+00:00"
+        }
+      }
+    },
+    {
+      "name": "create_staff_party",
+      "key": "PHAUD156-7a181c4e-party-staff",
+      "method": "POST",
+      "path": "/api/parties",
+      "body": {
+        "party_type": "staff",
+        "name": "PHAUD156-7a181c4e Staff",
+        "phone": "9166213813",
+        "opening_balance": 0,
+        "opening_balance_type": "cr",
+        "assigned_site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897"
+      },
+      "status": 200,
+      "received_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+      "response": {
+        "message": "Party created",
+        "party": {
+          "id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "party_type": "staff",
+          "name": "PHAUD156-7a181c4e Staff",
+          "name_lower": "phaud156-7a181c4e staff",
+          "code": null,
+          "phone": "9166213813",
+          "email": null,
+          "address": null,
+          "gstin": null,
+          "pan": null,
+          "bank_name": null,
+          "bank_account_no": null,
+          "bank_ifsc": null,
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr",
+          "assigned_site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.510729+00:00",
+          "updated_at": "2026-10-27T07:31:53.510736+00:00",
+          "security_deposit_amount": 0.0
+        }
+      }
+    },
+    {
+      "name": "create_salary_staff",
+      "key": "PHAUD156-7a181c4e-salary-staff",
+      "method": "POST",
+      "path": "/api/salary-v2/staff",
+      "body": {
+        "name": "PHAUD156-7a181c4e Staff",
+        "phone": "",
+        "designation": "PHAUD156 Worker",
+        "salary_type": "monthly",
+        "base_salary": 90.91,
+        "masters_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+        "site_allocations": [
+          {
+            "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+            "allocation_pct": 50,
+            "effective_from": "2028-03-01"
+          },
+          {
+            "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+            "allocation_pct": 50,
+            "effective_from": "2028-03-01"
+          }
+        ]
+      },
+      "status": 200,
+      "received_id": "f04fe334-7f43-4a24-a991-258c148bfa8e",
+      "response": {
+        "message": "Staff created",
+        "staff": {
+          "id": "f04fe334-7f43-4a24-a991-258c148bfa8e",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "record_type": "staff_master",
+          "masters_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "name": "PHAUD156-7a181c4e Staff",
+          "phone": "",
+          "designation": "PHAUD156 Worker",
+          "joining_date": null,
+          "salary_type": "monthly",
+          "base_salary": 90.91,
+          "site_allocations": [
+            {
+              "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+              "allocation_pct": 50,
+              "effective_from": "2028-03-01"
+            },
+            {
+              "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+              "allocation_pct": 50,
+              "effective_from": "2028-03-01"
+            }
+          ],
+          "bank_details": null,
+          "pf_enabled": false,
+          "esi_enabled": false,
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.604468+00:00",
+          "updated_at": "2026-10-27T07:31:53.604472+00:00"
+        }
+      }
+    },
+    {
+      "name": "create_advance_30",
+      "key": "PHAUD156-7a181c4e-adv-30",
+      "method": "POST",
+      "path": "/api/staff-advances",
+      "body": {
+        "advance_date": "2028-03-10",
+        "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+        "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+        "amount": 30,
+        "is_cash": false,
+        "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+        "purpose": "PHAUD156-7a181c4e advance",
+        "remarks": "PHAUD156-7a181c4e advance 30"
+      },
+      "status": 200,
+      "received_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+      "response": {
+        "advance": {
+          "advance_date": "2028-03-10",
+          "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "amount": 30.0,
+          "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "is_cash": false,
+          "purpose": "PHAUD156-7a181c4e advance",
+          "remarks": "PHAUD156-7a181c4e advance 30",
+          "id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "site_name": "PHAUD156-7a181c4e Site A",
+          "advance_no": "ADV00006/2026-27",
+          "staff_name": "PHAUD156-7a181c4e Staff",
+          "financial_contract_version": 2,
+          "source_payment_id": "314e1a9e-6460-49e2-8397-e64503f2ec96",
+          "status": "outstanding",
+          "settled_amount": 0,
+          "remaining_amount": 30.0,
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.686921+00:00",
+          "updated_at": "2026-10-27T07:31:53.686921+00:00"
+        },
+        "payment": {
+          "id": "314e1a9e-6460-49e2-8397-e64503f2ec96",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "payment_no": "PAY00156/2026-27",
+          "payment_date": "2028-03-10",
+          "payment_type": "staff_advance",
+          "party_type": "staff",
+          "party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 30.0,
+          "reference_no": "ADV00006/2026-27",
+          "source_module": "staff_advance",
+          "source_staff_advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+          "financial_contract_version": 2,
+          "remarks": "PHAUD156-7a181c4e advance 30",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.686921+00:00",
+          "updated_at": "2026-10-27T07:31:53.686921+00:00"
+        },
+        "message": "Advance and payment recorded"
+      }
+    },
+    {
+      "name": "run_payroll_mar",
+      "key": "PHAUD156-7a181c4e-run-payroll-mar",
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "body": {
+        "month": "2028-03",
+        "staff_ids": [
+          "f04fe334-7f43-4a24-a991-258c148bfa8e"
+        ],
+        "override_components": {
+          "f04fe334-7f43-4a24-a991-258c148bfa8e": {
+            "advance_recovery": 20
+          }
+        }
+      },
+      "status": 200,
+      "received_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+            "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+            "staff_id": "f04fe334-7f43-4a24-a991-258c148bfa8e",
+            "staff_name": "PHAUD156-7a181c4e Staff",
+            "designation": "PHAUD156 Worker",
+            "month": "2028-03",
+            "salary_type": "monthly",
+            "salary_date": "2028-03-31",
+            "financial_contract_version": 2,
+            "party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+            "party_type": "staff",
+            "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+            "salary_cost": 100.0,
+            "salary_entitlement": 100.0,
+            "advance_recovery_amount": 20.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 90.91,
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 90.91,
+                "amount": 90.91
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 9.09
+              }
+            ],
+            "deductions": [
+              {
+                "name": "Advance Recovery",
+                "code": "advance_recovery",
+                "type": "fixed",
+                "value": 20,
+                "amount": 20
+              }
+            ],
+            "gross": 100.0,
+            "total_deductions": 20.0,
+            "net_salary": 80.0,
+            "site_costs": [
+              {
+                "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+                "site_name": "PHAUD156-7a181c4e Site A",
+                "allocation_pct": 50,
+                "cost": 50.0
+              },
+              {
+                "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+                "site_name": "PHAUD156-7a181c4e Site B",
+                "allocation_pct": 50,
+                "cost": 50.0
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 80.0,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+            "created_at": "2026-10-27T07:31:53.807534+00:00",
+            "updated_at": "2026-10-27T07:31:53.807538+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "salary_pay_80",
+      "key": "PHAUD156-7a181c4e-salary-pay-80",
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "body": {
+        "slip_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+        "amount": 80,
+        "payment_date": "2028-03-31",
+        "payment_mode": "bank",
+        "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+        "remarks": "PHAUD156-7a181c4e salary payout 80"
+      },
+      "status": 200,
+      "received_id": "8a4f608f-7375-4797-8c1a-11f15fec8906",
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "8a4f608f-7375-4797-8c1a-11f15fec8906",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "pay_no": "SPAY00031/2026-27",
+          "slip_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+          "staff_id": "f04fe334-7f43-4a24-a991-258c148bfa8e",
+          "staff_name": "PHAUD156-7a181c4e Staff",
+          "month": "2028-03",
+          "amount": 80.0,
+          "payment_date": "2028-03-31",
+          "payment_mode": "bank",
+          "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "remarks": "PHAUD156-7a181c4e salary payout 80",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:31:53.905327+00:00",
+          "updated_at": "2026-10-27T07:31:53.905327+00:00",
+          "financial_contract_version": 2,
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_costs": [
+            {
+              "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+              "site_name": "PHAUD156-7a181c4e Site A",
+              "allocation_pct": 50,
+              "cost": 50.0
+            },
+            {
+              "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+              "site_name": "PHAUD156-7a181c4e Site B",
+              "allocation_pct": 50,
+              "cost": 50.0
+            }
+          ],
+          "source_payment_id": "90e9b3c8-fd22-4dc0-a6b1-fa3a57881b2a"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      }
+    },
+    {
+      "name": "reverse_recovery_20",
+      "key": "PHAUD156-7a181c4e-reverse-recovery-20",
+      "method": "POST",
+      "path": "/api/source-actions/staff_advances/f5cab269-7454-4cb7-b5a2-c037437406da",
+      "body": {
+        "action": "reverse_settlement",
+        "target_id": "e05f5b46-b163-4dc6-8a43-bca9fa492fdb",
+        "date": "2028-04-02",
+        "reason": "PHAUD156-7a181c4e reverse salary recovery"
+      },
+      "status": 200,
+      "received_id": "6ac245c6-9526-4c35-879f-717f8158d982",
+      "response": {
+        "message": "Settlement reversed with dated linked sources; checking required",
+        "result": {
+          "message": "Settlement reversed with dated linked sources; checking required",
+          "settlement": {
+            "id": "6ac245c6-9526-4c35-879f-717f8158d982",
+            "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+            "advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+            "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+            "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+            "amount": -20.0,
+            "settlement_date": "2028-04-02",
+            "settlement_type": "salary_recovery_reversal",
+            "salary_slip_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+            "source_payment_id": null,
+            "remarks": "PHAUD156-7a181c4e reverse salary recovery",
+            "checked_status": "unchecked",
+            "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+            "created_at": "2026-10-27T07:32:25.275577+00:00",
+            "reverses_settlement_id": "e05f5b46-b163-4dc6-8a43-bca9fa492fdb"
+          }
+        }
+      }
+    },
+    {
+      "name": "salary_pay_20",
+      "key": "PHAUD156-7a181c4e-salary-pay-20",
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "body": {
+        "slip_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+        "amount": 20,
+        "payment_date": "2028-04-03",
+        "payment_mode": "bank",
+        "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+        "remarks": "PHAUD156-7a181c4e salary payout 20"
+      },
+      "status": 200,
+      "received_id": "956b6b0f-7bc3-40f6-9274-6657356e30d2",
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "956b6b0f-7bc3-40f6-9274-6657356e30d2",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "pay_no": "SPAY00032/2026-27",
+          "slip_id": "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+          "staff_id": "f04fe334-7f43-4a24-a991-258c148bfa8e",
+          "staff_name": "PHAUD156-7a181c4e Staff",
+          "month": "2028-03",
+          "amount": 20.0,
+          "payment_date": "2028-04-03",
+          "payment_mode": "bank",
+          "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "remarks": "PHAUD156-7a181c4e salary payout 20",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:25.376916+00:00",
+          "updated_at": "2026-10-27T07:32:25.376916+00:00",
+          "financial_contract_version": 2,
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_costs": [
+            {
+              "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+              "site_name": "PHAUD156-7a181c4e Site A",
+              "allocation_pct": 50,
+              "cost": 50.0
+            },
+            {
+              "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+              "site_name": "PHAUD156-7a181c4e Site B",
+              "allocation_pct": 50,
+              "cost": 50.0
+            }
+          ],
+          "source_payment_id": "6f4ce23b-6de7-4700-9b02-2033407b33d7"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      }
+    },
+    {
+      "name": "refund_advance_30_first",
+      "key": "PHAUD156-7a181c4e-refund-30-1",
+      "method": "POST",
+      "path": "/api/staff-advances/f5cab269-7454-4cb7-b5a2-c037437406da/settle",
+      "body": {
+        "settlement_date": "2028-04-04",
+        "amount": 30,
+        "settlement_type": "bank_refund",
+        "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+        "remarks": "PHAUD156-7a181c4e bank refund first"
+      },
+      "status": 200,
+      "received_id": "42164254-026a-4bf0-8cd0-f79d3831f301",
+      "response": {
+        "message": "Advance refund recorded",
+        "settlement": {
+          "id": "42164254-026a-4bf0-8cd0-f79d3831f301",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+          "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "amount": 30.0,
+          "settlement_date": "2028-04-04",
+          "settlement_type": "bank_refund",
+          "salary_slip_id": null,
+          "source_payment_id": "23bdf41b-80b7-40af-901a-fb412474d349",
+          "remarks": "PHAUD156-7a181c4e bank refund first",
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:25.491879+00:00"
+        },
+        "payment": {
+          "id": "23bdf41b-80b7-40af-901a-fb412474d349",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "payment_no": "REF00159/2026-27",
+          "payment_date": "2028-04-04",
+          "payment_type": "staff_advance",
+          "party_type": "staff",
+          "party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": -30.0,
+          "reference_no": "ADV00006/2026-27",
+          "source_module": "staff_advance_refund",
+          "source_staff_advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+          "financial_contract_version": 2,
+          "remarks": "PHAUD156-7a181c4e bank refund first",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:25.491856+00:00",
+          "updated_at": "2026-10-27T07:32:25.491856+00:00",
+          "source_payment_id": "314e1a9e-6460-49e2-8397-e64503f2ec96",
+          "source_advance_settlement_id": "42164254-026a-4bf0-8cd0-f79d3831f301"
+        }
+      }
+    },
+    {
+      "name": "reverse_refund_30",
+      "key": "PHAUD156-7a181c4e-reverse-refund-30",
+      "method": "POST",
+      "path": "/api/source-actions/staff_advances/f5cab269-7454-4cb7-b5a2-c037437406da",
+      "body": {
+        "action": "reverse_settlement",
+        "target_id": "42164254-026a-4bf0-8cd0-f79d3831f301",
+        "date": "2028-04-05",
+        "reason": "PHAUD156-7a181c4e reverse refund"
+      },
+      "status": 200,
+      "received_id": "8ad1efd5-6716-4cd3-8d19-a054d3f45d9d",
+      "response": {
+        "message": "Settlement reversed with dated linked sources; checking required",
+        "result": {
+          "message": "Settlement reversed with dated linked sources; checking required",
+          "settlement": {
+            "id": "8ad1efd5-6716-4cd3-8d19-a054d3f45d9d",
+            "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+            "advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+            "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+            "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+            "amount": -30.0,
+            "settlement_date": "2028-04-05",
+            "settlement_type": "bank_refund_reversal",
+            "salary_slip_id": null,
+            "source_payment_id": "76191c30-d40a-4029-ab96-533fb3ac927a",
+            "remarks": "PHAUD156-7a181c4e reverse refund",
+            "checked_status": "unchecked",
+            "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+            "created_at": "2026-10-27T07:32:25.607062+00:00",
+            "reverses_settlement_id": "42164254-026a-4bf0-8cd0-f79d3831f301"
+          }
+        }
+      }
+    },
+    {
+      "name": "refund_advance_30_second",
+      "key": "PHAUD156-7a181c4e-refund-30-2",
+      "method": "POST",
+      "path": "/api/staff-advances/f5cab269-7454-4cb7-b5a2-c037437406da/settle",
+      "body": {
+        "settlement_date": "2028-04-06",
+        "amount": 30,
+        "settlement_type": "bank_refund",
+        "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+        "remarks": "PHAUD156-7a181c4e bank refund second"
+      },
+      "status": 200,
+      "received_id": "f865a6b3-140a-409d-b1ec-41749ee1377b",
+      "response": {
+        "message": "Advance refund recorded",
+        "settlement": {
+          "id": "f865a6b3-140a-409d-b1ec-41749ee1377b",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+          "staff_party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "amount": 30.0,
+          "settlement_date": "2028-04-06",
+          "settlement_type": "bank_refund",
+          "salary_slip_id": null,
+          "source_payment_id": "102c3999-3f16-41d2-b74f-1a2a12fded1b",
+          "remarks": "PHAUD156-7a181c4e bank refund second",
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:25.704375+00:00"
+        },
+        "payment": {
+          "id": "102c3999-3f16-41d2-b74f-1a2a12fded1b",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "payment_no": "REF00161/2026-27",
+          "payment_date": "2028-04-06",
+          "payment_type": "staff_advance",
+          "party_type": "staff",
+          "party_id": "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "bank_account_id": "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": -30.0,
+          "reference_no": "ADV00006/2026-27",
+          "source_module": "staff_advance_refund",
+          "source_staff_advance_id": "f5cab269-7454-4cb7-b5a2-c037437406da",
+          "financial_contract_version": 2,
+          "remarks": "PHAUD156-7a181c4e bank refund second",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:25.704350+00:00",
+          "updated_at": "2026-10-27T07:32:25.704350+00:00",
+          "source_payment_id": "314e1a9e-6460-49e2-8397-e64503f2ec96",
+          "source_advance_settlement_id": "f865a6b3-140a-409d-b1ec-41749ee1377b"
+        }
+      }
+    },
+    {
+      "name": "reverse_refund_duplicate_denied",
+      "key": "PHAUD156-7a181c4e-reverse-refund-duplicate",
+      "method": "POST",
+      "path": "/api/source-actions/staff_advances/f5cab269-7454-4cb7-b5a2-c037437406da",
+      "body": {
+        "action": "reverse_settlement",
+        "target_id": "42164254-026a-4bf0-8cd0-f79d3831f301",
+        "date": "2028-04-07",
+        "reason": "PHAUD156-7a181c4e duplicate reverse expected deny"
+      },
+      "status": 409,
+      "received_id": null,
+      "response": {
+        "detail": "Correction is unavailable or its original source has already changed"
+      }
+    },
+    {
+      "name": "create_equipment",
+      "key": "PHAUD156-7a181c4e-equipment",
+      "method": "POST",
+      "path": "/api/masters/equipment",
+      "body": {
+        "name": "PHAUD156-7a181c4e Equipment",
+        "code": "EQ-181C4E",
+        "equipment_type": "excavator",
+        "owner_type": "own",
+        "hourly_rate": 0,
+        "daily_rate": 0,
+        "current_site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+        "assignment_date": "2026-01-01"
+      },
+      "status": 200,
+      "received_id": "62c6b6bb-d856-481a-8910-ecc04c085778",
+      "response": {
+        "message": "Equipment created",
+        "equipment": {
+          "id": "62c6b6bb-d856-481a-8910-ecc04c085778",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "name": "PHAUD156-7a181c4e Equipment",
+          "code": "EQ-181C4E",
+          "equipment_type": "excavator",
+          "owner_type": "own",
+          "owner_party_id": null,
+          "hourly_rate": 0.0,
+          "daily_rate": 0.0,
+          "current_site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "status": "active",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:25.899482+00:00",
+          "updated_at": "2026-10-27T07:32:25.899488+00:00"
+        }
+      }
+    },
+    {
+      "name": "equipment_expense_25_a",
+      "key": "PHAUD156-7a181c4e-exp-25-a",
+      "method": "POST",
+      "path": "/api/expenses",
+      "body": {
+        "expense_date": "2026-01-15",
+        "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+        "category": "Equipment",
+        "description": "PHAUD156-7a181c4e equipment expense A",
+        "party_id": null,
+        "bank_account_id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+        "is_cash": false,
+        "amount": 25,
+        "remarks": "PHAUD156-7a181c4e expense 25 A",
+        "equipment_id": "62c6b6bb-d856-481a-8910-ecc04c085778"
+      },
+      "status": 200,
+      "received_id": "f0aad086-868e-4dd5-8387-0671ea243920",
+      "response": {
+        "message": "Expense created",
+        "expense": {
+          "id": "f0aad086-868e-4dd5-8387-0671ea243920",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "expense_no": "EXP00028/2026-27",
+          "expense_date": "2026-01-15",
+          "site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "category": "Equipment",
+          "description": "PHAUD156-7a181c4e equipment expense A",
+          "party_id": null,
+          "bank_account_id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+          "is_cash": false,
+          "amount": 25.0,
+          "remarks": "PHAUD156-7a181c4e expense 25 A",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:26.015561+00:00",
+          "updated_at": "2026-10-27T07:32:26.015570+00:00",
+          "equipment_id": "62c6b6bb-d856-481a-8910-ecc04c085778",
+          "equipment_name": "PHAUD156-7a181c4e Equipment",
+          "equipment_assignment_id": "afb64a2d-8365-4ced-9b95-541482dd5649",
+          "equipment_site_id": "9c6072fa-bf7d-4af4-ac02-b3c2857d3897"
+        }
+      }
+    },
+    {
+      "name": "equipment_assign_b",
+      "key": "PHAUD156-7a181c4e-equip-assign-b",
+      "method": "POST",
+      "path": "/api/source-actions/equipment/62c6b6bb-d856-481a-8910-ecc04c085778",
+      "body": {
+        "action": "assign_site",
+        "target_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+        "date": "2026-02-01",
+        "reason": "PHAUD156-7a181c4e assign to B"
+      },
+      "status": 200,
+      "received_id": "62c6b6bb-d856-481a-8910-ecc04c085778",
+      "response": {
+        "message": "Equipment reassigned; earlier dated charges unchanged",
+        "result": {
+          "message": "Equipment reassigned; earlier dated charges unchanged",
+          "equipment_id": "62c6b6bb-d856-481a-8910-ecc04c085778"
+        }
+      }
+    },
+    {
+      "name": "equipment_expense_30_b",
+      "key": "PHAUD156-7a181c4e-exp-30-b",
+      "method": "POST",
+      "path": "/api/expenses",
+      "body": {
+        "expense_date": "2026-02-15",
+        "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+        "category": "Equipment",
+        "description": "PHAUD156-7a181c4e equipment expense B",
+        "party_id": null,
+        "bank_account_id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+        "is_cash": false,
+        "amount": 30,
+        "remarks": "PHAUD156-7a181c4e expense 30 B",
+        "equipment_id": "62c6b6bb-d856-481a-8910-ecc04c085778"
+      },
+      "status": 200,
+      "received_id": "f4835263-da79-429f-98f9-e502b379f238",
+      "response": {
+        "message": "Expense created",
+        "expense": {
+          "id": "f4835263-da79-429f-98f9-e502b379f238",
+          "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+          "expense_no": "EXP00029/2026-27",
+          "expense_date": "2026-02-15",
+          "site_id": "96cfc35e-16fe-4757-9d35-de2824725553",
+          "project_id": "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+          "category": "Equipment",
+          "description": "PHAUD156-7a181c4e equipment expense B",
+          "party_id": null,
+          "bank_account_id": "71e8c218-9a2d-46d6-804c-28a1c124852a",
+          "is_cash": false,
+          "amount": 30.0,
+          "remarks": "PHAUD156-7a181c4e expense 30 B",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+          "created_at": "2026-10-27T07:32:26.807775+00:00",
+          "updated_at": "2026-10-27T07:32:26.807781+00:00",
+          "equipment_id": "62c6b6bb-d856-481a-8910-ecc04c085778",
+          "equipment_name": "PHAUD156-7a181c4e Equipment",
+          "equipment_assignment_id": "e202d289-9639-4c01-b429-7a3b5cc0ba4d",
+          "equipment_site_id": "96cfc35e-16fe-4757-9d35-de2824725553"
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ request_context = ContextVar("business_request", default=None)
 active_journal = ContextVar("business_journal", default=None)
 
 WRITE_ROOTS = (
+    "/api/source-actions",
     "/api/govt-receipts",
     "/api/challans", "/api/bills", "/api/payments", "/api/site-transfers",
     "/api/inventory/", "/api/checking/", "/api/stock-counts", "/api/grn",

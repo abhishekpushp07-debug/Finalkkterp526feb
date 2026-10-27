@@ -8,6 +8,8 @@ def transaction_index_specs():
     for collection in ("loan_payments_v2", "loan_disbursements_v2"):
         specs[collection] = [IndexModel([("company_id", 1), ("loan_id", 1), ("date", -1), ("id", -1)], name=f"{collection}_source_date")]
     specs["loan_payments_v2"].append(IndexModel([("company_id", 1), ("reverses_payment_id", 1)], unique=True, name="loan_one_payment_reversal", partialFilterExpression={"event_type": "payment_reversal"}))
+    specs["loan_disbursements_v2"].append(IndexModel([("company_id", 1), ("reverses_drawdown_id", 1)], unique=True,
+        name="loan_one_draw_reversal", partialFilterExpression={"reverses_drawdown_id": {"$type": "string"}}))
     for collection in ("loan_rate_events", "loan_interest_overrides"):
         specs[collection] = [IndexModel([("company_id", 1), ("loan_id", 1), ("effective_date", -1), ("id", -1)], name=f"{collection}_effective")]
     specs["loan_schedule_v2"] = [IndexModel([("company_id", 1), ("loan_id", 1), ("period_start_date", 1)], name="loan_period_identity")]
@@ -49,6 +51,8 @@ def transaction_index_specs():
             partialFilterExpression={"financial_contract_version": 2}),
     ]
     specs["staff_advance_settlements"] = [
+        IndexModel([("company_id", 1), ("reverses_settlement_id", 1)], unique=True, name="advance_one_settlement_reversal",
+            partialFilterExpression={"reverses_settlement_id": {"$type": "string"}}),
         IndexModel([("company_id", 1), ("advance_id", 1), ("settlement_date", -1), ("id", -1)], name="advance_settlement_journey"),
         IndexModel([("company_id", 1), ("salary_slip_id", 1)], name="advance_salary_recovery_source"),
     ]
@@ -58,7 +62,10 @@ def transaction_index_specs():
     ]
     specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance")]
     specs["fd_cash_movements"] = [
-        IndexModel([("company_id", 1), ("fd_id", 1), ("movement_type", 1)], name="fd_one_closure", unique=True),
+        IndexModel([("company_id", 1), ("id", 1)], name="fd_cash_event_identity", unique=True),
+        IndexModel([("company_id", 1), ("reverses_movement_id", 1)], name="fd_one_movement_reversal", unique=True,
+            partialFilterExpression={"reverses_movement_id": {"$type": "string"}}),
+        IndexModel([("company_id", 1), ("fd_id", 1), ("movement_date", -1), ("created_at", -1)], name="fd_source_event_timeline"),
         IndexModel([("company_id", 1), ("bank_account_id", 1), ("movement_date", 1), ("amount", 1)], name="fd_cash_bank_period"),
     ]
     specs["roznamcha_entries"] = [
@@ -77,3 +84,20 @@ def transaction_index_specs():
     ])
     specs.setdefault("inventory_stock", []).append(IndexModel([("company_id", 1), ("site_id", 1), ("unit", 1), ("item_name", 1), ("id", 1)], name="fuel_stock_picker_scope"))
     return specs
+
+
+async def migrate_deposit_event_indexes(database):
+    """Install stronger per-event identities BEFORE removing obsolete per-type cap.
+
+    No source documents are changed. Existing closure/interest history remains.
+    Duplicate existing identities fail migration rather than silently deduplicate.
+    """
+    await database.fd_cash_movements.create_indexes(transaction_index_specs()["fd_cash_movements"])
+    await database.fd_income.create_indexes([IndexModel([("company_id", 1), ("source_cash_movement_id", 1)],
+        name="fd_one_income_per_cash_event", unique=True,
+        partialFilterExpression={"source_cash_movement_id": {"$type": "string"}})])
+    indexes = await database.fd_cash_movements.index_information()
+    if "fd_one_closure" in indexes:
+        if indexes["fd_one_closure"].get("key") != [("company_id", 1), ("fd_id", 1), ("movement_type", 1)]:
+            raise RuntimeError("Unexpected legacy FD index definition; manual review required")
+        await database.fd_cash_movements.drop_index("fd_one_closure")

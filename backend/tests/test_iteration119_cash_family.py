@@ -400,23 +400,27 @@ def test_cross_tenant_wallet_access_denied(ctx):
 async def test_p2_defensive_cancellation_contract():
     # Defensive record-preservation only. Never create paper-invoice deals via public APIs.
     from routers.p2 import cancel_deal
+    from source_corrections import SourceCorrection
     cid = f"TEST119-CANCEL-{uuid.uuid4().hex}"
-    user = {"id": "in-process-only", "company_id": cid, "name": "Record preservation test"}
+    user = {"id": "in-process-only", "company_id": cid, "name": "Record preservation test", "is_owner": True, "is_admin": True}
+    correction = SourceCorrection(action="cancel_recorded_posting", date="2027-06-01", reason="Withdraw unsupported uncollected legacy posting")
     try:
         original = {"id": "original-expense", "company_id": cid, "p2_deal_id": "unreceived",
                     "amount": 30, "expense_date": "2027-05-10", "site_id": "isolated-test-site"}
         await raw_db.p2_deals.insert_many([
-            {"id": "unreceived", "company_id": cid, "status": "OPEN"},
-            {"id": "received", "company_id": cid, "status": "OPEN"}])
+            {"id": "unreceived", "company_id": cid, "status": "OPEN", "deal_date": "2027-05-10", "commission_amount": 30, "office_site_id": "isolated-test-site"},
+            {"id": "received", "company_id": cid, "status": "OPEN", "office_site_id": "isolated-test-site"}])
         await raw_db.p2_expenses.insert_one(dict(original))
         await raw_db.p2_receipts.insert_one({"id": "record-only", "company_id": cid, "p2_deal_id": "received", "amount_received": 100})
-        await cancel_deal("unreceived", user)
+        await cancel_deal("unreceived", user, correction)
         preserved = await raw_db.p2_expenses.find_one({"id": original["id"], "company_id": cid}, {"_id": 0})
         assert preserved == original
         contra = await raw_db.p2_expenses.find_one({"reversal_of": original["id"], "company_id": cid}, {"_id": 0})
         assert contra["amount"] == -30
+        assert contra["expense_date"] == "2027-06-01"  # no silent backdate into original May
+        assert (await raw_db.p2_deals.find_one({"company_id": cid, "id": "unreceived"}))["cancellation_date"] == "2027-06-01"
         with pytest.raises(HTTPException) as error:
-            await cancel_deal("received", user)
+            await cancel_deal("received", user, correction)
         assert error.value.status_code == 409
         assert await raw_db.p2_receipts.count_documents({"company_id": cid}) == 1
         assert (await raw_db.p2_deals.find_one({"id": "received", "company_id": cid}))["status"] == "OPEN"

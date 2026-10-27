@@ -1,0 +1,26 @@
+{
+  "case_type": "approved_phase1_source_exceptions_and_regression_fixes",
+  "status": "verified_bounded_defined_flows",
+  "date": "2026-10-27",
+  "backend": {"passed": 188, "skipped": 11, "failed": 0, "collected": 199, "junit": "/app/test_reports/pytest/iteration158_full_final.xml"},
+  "frontend": {"build157": "pass_currently_served", "readyz": 200, "ui_report": "/app/test_reports/iteration_155.json", "viewports": ["1920x800", "390x844"], "overflow": "none after narrowed mobile selector", "actual_record_only_closure": "verified CLOSED, no cash"},
+  "outcomes": {
+    "fd": {"principal_remaining": 0, "cash_returned": 101, "actual_interest": 2, "explicit_principal_loss": 1, "net_profit": 1},
+    "loan": {"principal_remaining": 0, "cash_net_movement": 0, "same_bank_as_fd_final": 1001},
+    "recovery": {"final_bank": 900, "advance_remaining": 0, "salary_due": 0, "combined_staff_ledger": 0},
+    "equipment": {"cost_site_a": 25, "cost_site_b": 30, "final_bank": 945},
+    "p2": "Historical gross/commission/net/cash retained; financial closure distinct from source_unresolved; only single source-backed uncollected posting can be dated-cancelled, no collected cash erased"
+  },
+  "fixes_discovered_in_testing": [
+    "obsolete FD unique-per-movement-type index replaced safely by event/reversal identities; original503 rollback retained, newkey success and replay verified",
+    "P2 service called Request dependency with wrong signature; corrected to actual service permission checker",
+    "legacy loan-interest parent lookup omitted site restriction, leaking unrelated interest into site profit; exact source-site query now enforced without altering company totals",
+    "authorization denials now deterministic403 rather than filtered-action409",
+    "broad mobile test-id CSS affected modal descendants; narrowed selector, mobile verified"
+  ],
+  "source_evidence": "/app/memory/PHASE1_SOURCE_EVIDENCE_158.md",
+  "cleanup": {"employee_role_assignments": 0, "employee_direct_grants": 0, "employee_assigned_sites": [], "test157_loans_remaining": 0, "warning_fixture_remaining": 0, "new_auth_accounts": false},
+  "remaining_limits": ["Unresolved genuine P2/legacy opening evidence remains explicitly pending; new P2 deals/collections blocked", "Not every historical source or all20downstream screens certified", "Phase2 report catalogue separate", "2000-active-user capacity unverified", "Private storage/backups inactive"],
+  "production_changes": false,
+  "mocking": "Business APIs not mocked. MOCKED controlled failure/rollback tests only; synthetic corrupt/legacy fixtures labelled and isolated."
+}

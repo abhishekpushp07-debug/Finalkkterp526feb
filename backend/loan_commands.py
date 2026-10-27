@@ -39,8 +39,9 @@ async def writable(loan, when, bank_id=None):
 
 
 async def touch(loan, user, action, source):
+    from source_corrections import recheck_update
     await db.loans_v2.update_one({"company_id": loan["company_id"], "id": loan["id"]},
-        {"$inc": {"revision": 1}, "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}})
+        {"$inc": {"revision": 1}, **recheck_update({})})
     await create_audit_log(loan["company_id"], "loan", loan["id"], action, user["id"], user.get("name", ""), after_data={k: v for k, v in source.items() if k != "_id"})
 
 
@@ -143,3 +144,23 @@ async def close_loan(loan, req, user):
     await db.loans_v2.update_one({"company_id": loan["company_id"], "id": loan["id"]}, {"$set": {"status": "closed", "closed_date": req.date, "closure_reason": req.reason}})
     await touch(loan, user, "close", {"date": req.date, "reason": req.reason, "stats": position["stats"]})
     return {"message": "Loan closed", "position": position}
+
+
+async def reverse_drawdown(loan, req, user):
+    when = req.date.isoformat()
+    sources = await writable(loan, when)
+    original = await db.loan_disbursements_v2.find_one({**scope(loan), "id": req.target_id}, {"_id": 0})
+    if not original or original.get("event_type") != "drawdown" or not original.get("bank_account_id"):
+        raise HTTPException(409, "Select an original funded drawdown, not an opening balance")
+    if await db.loan_disbursements_v2.find_one({**scope(loan), "reverses_drawdown_id": original["id"]}, {"_id": 0, "id": 1}):
+        raise HTTPException(409, "Drawdown already reversed")
+    from source_corrections import dated
+    dated(req, max([original["date"], *[r["date"] for r in sources["draws"] + sources["payments"]]]))
+    row = event(loan, user, when, amount=-original["amount"], bank_account_id=original["bank_account_id"],
+        event_type="drawdown_reversal", reverses_drawdown_id=original["id"], remarks=req.reason,
+        site_id=loan.get("site_id"))
+    sources["draws"].append(row)
+    validate_timeline(loan, sources)
+    await db.loan_disbursements_v2.insert_one(dict(row))
+    await touch(loan, user, "drawdown_reversal", row)
+    return {"message": "Drawdown reversed in original bank; principal and history retained", "disbursement": row}

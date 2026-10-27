@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-10-26T22:46:01.601065+00:00",
+  "captured_at": "2026-10-27T08:00:39.495169+00:00",
   "apply_mode": false,
   "a04_bill": {
     "id": "6a4b2b61-eece-4812-81da-bdf3735d2564",
@@ -122,7 +122,7 @@
     "source_challan_no": "CH00003/2026-27"
   },
   "metrics": {
-    "captured_at": "2026-10-26T22:46:00.461260+00:00",
+    "captured_at": "2026-10-27T08:00:38.578414+00:00",
     "bills": {
       "jan_ids": [
         "0a331a36-6b3c-4d1c-8bdc-756896def248",

@@ -46,7 +46,7 @@ async def fd_summary(site_ids: Optional[str] = None, bank_ids: Optional[str] = N
     for f in active:
         k = f.get("site_name", "Unknown")
         by_site[k]["active_count"] += 1
-        by_site[k]["active_principal"] += f.get("principal_amount", 0)
+        by_site[k]["active_principal"] += 0 if f.get("funding_basis") == "record_only" else f.get("principal_remaining", f.get("principal_amount", 0))
         by_site[k]["bank"] = f.get("bank_name", "")
         md = f.get("maturity_date", "")
         if md and (not by_site[k]["next_maturity"] or md < by_site[k]["next_maturity"]):
@@ -54,7 +54,7 @@ async def fd_summary(site_ids: Optional[str] = None, bank_ids: Optional[str] = N
 
     return {
         "report_name": "FD Summary",
-        "tiles": {"total_principal": sum(f.get("principal_amount", 0) for f in active), "active_count": len(active), "maturing_30_days": len(maturing_30), "closed_this_period": len(closed_period)},
+        "tiles": {"total_principal": sum(f.get("principal_remaining", f.get("principal_amount", 0)) for f in active if f.get("funding_basis") != "record_only"), "active_count": len(active), "maturing_30_days": len(maturing_30), "closed_this_period": len(closed_period)},
         "data": sorted([{"site": k, "bank": v["bank"], "active_count": v["active_count"], "active_principal": v["active_principal"], "next_maturity": v["next_maturity"]} for k, v in by_site.items()], key=lambda x: x["active_principal"], reverse=True),
     }
 
@@ -94,30 +94,8 @@ async def fd_maturity(site_ids: Optional[str] = None, date_from: Optional[str] =
 @router.get("/fd-ledger")
 async def fd_ledger(site_ids: Optional[str] = None, date_from: Optional[str] = None,
                     date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    sites = _parse(site_ids)
-    if sites: q["site_id"] = {"$in": sites}
-    if date_from: q["start_date"] = {"$gte": date_from}
-    if date_to: q.setdefault("start_date", {})["$lte"] = date_to
-    fds = await db.fd_master.find(q, {"_id": 0}).to_list(None)
-
-    created_total = sum(f.get("principal_amount", 0) for f in fds)
-    closed_total = sum(f.get("amount_received", 0) for f in fds if f["status"] in ("CLOSED", "MATURED", "BROKEN"))
-
-    data = []
-    for f in fds:
-        if f["status"] == "ACTIVE":
-            data.append({"date": f["start_date"], "site": f.get("site_name", ""), "bank": f.get("bank_name", ""), "fd_no": f["fd_number"], "in_close": 0, "out_create": f["principal_amount"]})
-        else:
-            data.append({"date": f.get("close_date", f["start_date"]), "site": f.get("site_name", ""), "bank": f.get("bank_name", ""), "fd_no": f["fd_number"], "in_close": f.get("amount_received", 0), "out_create": 0})
-
-    data.sort(key=lambda x: x["date"], reverse=True)
-    return {
-        "report_name": "FD Ledger (In/Out)",
-        "tiles": {"created_amount": created_total, "closed_amount": closed_total, "net_blocked": created_total - closed_total},
-        "data": data,
-    }
+    from deposit_ledger import deposit_ledger
+    return await deposit_ledger(user, site_ids, date_from, date_to)
 
 
 # ═══════════════════════════════════════

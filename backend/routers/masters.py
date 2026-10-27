@@ -89,6 +89,7 @@ class EquipmentRequest(BaseModel):
     hourly_rate: float = 0.0
     daily_rate: float = 0.0
     current_site_id: Optional[str] = None
+    assignment_date: Optional[str] = None
 
 class CostCenterRequest(BaseModel):
     name: str
@@ -744,14 +745,16 @@ async def get_equipment(
     query = {"company_id": user["company_id"], "status": "active"}
     if equipment_type:
         query["equipment_type"] = equipment_type
-    if site_id:
-        query["current_site_id"] = site_id
+    from transaction_queries import site_scope
+    scope = site_scope(user, site_id)
+    if scope:
+        query["current_site_id"] = scope["site_id"]
     
     equipment = await db.equipment.find(query, {"_id": 0}).to_list(500)
     
     # Enrich with site name
     _eq_sids = {e.get("current_site_id") for e in equipment if e.get("current_site_id")}
-    _eq_sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_eq_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _eq_sids else {}
+    _eq_sm = {s["id"]: s["name"] for s in await db.sites.find({"company_id": user["company_id"], "id": {"$in": list(_eq_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _eq_sids else {}
     for e in equipment:
         if e.get("current_site_id"):
             e["current_site_name"] = _eq_sm.get(e["current_site_id"])
@@ -762,6 +765,8 @@ async def get_equipment(
 async def create_equipment(request: EquipmentRequest, user: dict = Depends(require_permission("master_item"))):
     """Create equipment"""
     from feature_flags import flag_enabled
+    from equipment_sources import validate_equipment, record_assignment
+    await validate_equipment(request, user)
     # FIX C025: Validate equipment_type and owner_type
     from validators import validate_enum_field, VALID_EQUIPMENT_TYPES, VALID_OWNER_TYPES
     validate_enum_field(request.equipment_type, VALID_EQUIPMENT_TYPES, "equipment_type")
@@ -798,6 +803,7 @@ async def create_equipment(request: EquipmentRequest, user: dict = Depends(requi
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     await db.equipment.insert_one(equipment)
+    await record_assignment(equipment, None, user, request.assignment_date)
     return {"message": "Equipment created", "equipment": {k: v for k, v in equipment.items() if k != "_id"}}
 
 # FIX B046: Missing PUT for equipment
@@ -807,6 +813,12 @@ async def update_equipment(equipment_id: str, request: EquipmentRequest, user: d
     from validators import validate_enum_field, VALID_EQUIPMENT_TYPES, VALID_OWNER_TYPES
     validate_enum_field(request.equipment_type, VALID_EQUIPMENT_TYPES, "equipment_type")
     validate_enum_field(request.owner_type, VALID_OWNER_TYPES, "owner_type")
+    from equipment_sources import validate_equipment, record_assignment
+    previous = await db.equipment.find_one({"company_id": user["company_id"], "id": equipment_id}, {"_id": 0})
+    if not previous:
+        raise HTTPException(404, "Equipment not found")
+    await validate_equipment(request, user, previous)
+    await record_assignment({**previous, "current_site_id": request.current_site_id}, previous, user, request.assignment_date)
     result = await db.equipment.update_one(
         {"id": equipment_id, "company_id": user["company_id"]},
         {"$set": {
@@ -818,7 +830,7 @@ async def update_equipment(equipment_id: str, request: EquipmentRequest, user: d
             "updated_at": datetime.now(timezone.utc).isoformat()
         }}
     )
-    if result.modified_count == 0:
+    if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Equipment not found")
     return {"message": "Equipment updated"}
 

@@ -23,6 +23,7 @@ class EffectsResponse(BaseModel):
     coverage: str
     empty_meaning: str
     reconciliation: dict[str, Any]
+    actions: list[dict[str, Any]]
 
 
 async def query_events(query, before_time, before_id, limit):

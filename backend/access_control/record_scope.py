@@ -52,6 +52,8 @@ async def authorized_record(user, module, record_id, allow_deleted=False):
             raise HTTPException(403, "Source record is outside assigned sites")
     elif allowed and module == "sites" and record_id not in allowed:
         raise HTTPException(403, "Site is outside assigned sites")
+    elif allowed and module == "equipment" and row.get("current_site_id") not in allowed:
+        raise HTTPException(403, "Equipment is outside assigned sites")
     if module == "payments" and row.get("source_salary_slip_id"):
         salary = await db.salary_slips.find_one({"company_id": user["company_id"], "id": row["source_salary_slip_id"]}, {"_id": 0})
         if not salary:

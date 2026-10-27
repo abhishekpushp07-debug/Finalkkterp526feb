@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { DepositFundingField, DepositLossField } from '../components/access/SourceFields';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -60,13 +61,13 @@ const FDPage = () => {
   const closeFD = async (e) => {
     e.preventDefault();
     try {
-      await api.post(`/api/fd-bg/fd/${showClose}/close`, { ...closeForm, amount_received: parseFloat(closeForm.amount_received), interest_earned: parseFloat(closeForm.interest_earned) || 0 });
+      await api.post(`/api/fd-bg/fd/${showClose}/close`, { ...closeForm, principal_loss: Number(closeForm.principal_loss || 0), amount_received: parseFloat(closeForm.amount_received), interest_earned: parseFloat(closeForm.interest_earned) || 0 });
       toast.success('FD closed'); setShowClose(null); load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
 
   const activeFDs = fds.filter(f => f.status === 'ACTIVE');
-  const totalPrincipal = activeFDs.reduce((s, f) => s + (f.principal_amount || 0), 0);
+  const totalPrincipal = activeFDs.filter(f => f.funding_basis !== 'record_only').reduce((s, f) => s + (f.principal_remaining ?? f.principal_amount ?? 0), 0);
 
   return (
     <div className="space-y-5" data-testid="fd-page">
@@ -113,7 +114,7 @@ const FDPage = () => {
         <ResponsiveTable
           columns={[
             { key: 'fd_number', label: 'FD No', priority: 1, render: f => <span className="font-mono text-cyan-700 font-medium">{f.fd_number}</span> },
-            { key: 'principal_amount', label: 'Principal', priority: 1, align: 'right', render: f => <span className="font-semibold">{formatCurrency(f.principal_amount)}</span> },
+            { key: 'principal_amount', label: 'Principal', priority: 1, align: 'right', render: f => <span className="font-semibold" data-testid={`fd-principal-display-${f.id}`}>{formatCurrency(f.principal_amount)}<span className="block text-xs font-normal">{f.funding_basis === 'record_only' ? 'Record only · no bank posting' : `Remaining ${formatCurrency(f.principal_remaining ?? f.principal_amount)}`}</span></span> },
             { key: 'site_name', label: 'Site', priority: 2, render: f => <span className="text-slate-700">{f.site_name}</span> },
             { key: 'bank_name', label: 'Bank', priority: 3, render: f => <span className="text-slate-600 text-xs">{f.bank_name}</span> },
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
@@ -138,6 +139,7 @@ const FDPage = () => {
         testId="fd-form-modal"
       >
         <form onSubmit={createFD} className="space-y-3">
+              <DepositFundingField value={form.funding_basis} onFundingChange={value => setForm(f => ({ ...f, funding_basis: value }))} />
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="fd-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="fd-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name} - {b.account_name}</SelectItem>)}</SelectContent></Select></div>
@@ -169,6 +171,7 @@ const FDPage = () => {
         testId="fd-close-modal"
       >
         <form onSubmit={closeFD} className="space-y-3">
+              <DepositLossField value={closeForm.principal_loss} onLossChange={value => setCloseForm(f => ({ ...f, principal_loss: value }))} />
               <div><label className="text-xs text-slate-500 block mb-1">Amount Received *</label><Input type="number" value={closeForm.amount_received} onChange={e => setCloseForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="close-amount" /></div>
               <div><label className="text-xs text-slate-500 block mb-1">Interest Earned</label><Input type="number" value={closeForm.interest_earned} onChange={e => setCloseForm(f => ({ ...f, interest_earned: e.target.value }))} data-testid="close-interest" /></div>
               <div><label className="text-xs text-slate-500 block mb-1">Close Date</label><Input type="date" value={closeForm.close_date} onChange={e => setCloseForm(f => ({ ...f, close_date: e.target.value }))} /></div>

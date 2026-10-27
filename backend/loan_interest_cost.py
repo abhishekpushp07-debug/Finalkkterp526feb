@@ -36,6 +36,8 @@ async def accrued_loan_cost(company_id, date_from=None, date_to=None, site_ids=N
     if batch:
         total += await consume(batch)
     legacy_query = {"company_id": company_id, "interest_contract_version": {"$ne": 2}, "status": "active"}
+    if site_ids is not None:
+        legacy_query["site_id"] = {"$in": site_ids}
     legacy_count = await db.loans_v2.count_documents(legacy_query, maxTimeMS=10000)
     match = {"company_id": company_id}
     if date_from or date_to:
@@ -56,5 +58,5 @@ async def accrued_loan_cost(company_id, date_from=None, date_to=None, site_ids=N
     return float(rounded(total + legacy_amount)), {"function": "canonical_interest", "loan_count": count + legacy_count,
         "new_contract_accrued_cost": float(rounded(total)), "legacy_schedule_cost": float(legacy_amount),
         "formula": "V2 cumulative earned interest at end minus opening; legacy active schedule amounts preserved",
-        "note": "Closed V2 loans retain historical cost. Cash prepayment/principal never add cost. Legacy basis not migrated.",
+        "note": "Closed V2 loans retain historical cost. Cash prepayment/principal never add cost. Legacy basis not migrated; unassigned legacy interest stays company-level, never copied into a selected site.",
         "schedule_entries": legacy[0]["count"] if legacy else 0}

@@ -61,7 +61,7 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
         ("payments", "payment_date", "amount", "debit", {"is_cash": {"$ne": True}}, []),
         ("govt_receipts", "receipt_date", "net_amount", "credit", {}, []),
         ("loan_disbursements_v2", "date", "amount", "credit", {}, []),
-        ("fd_master", "start_date", "principal_amount", "debit", {}, []),
+        ("fd_master", "start_date", "principal_amount", "debit", {"funding_basis": {"$ne": "record_only"}}, []),
         ("fd_cash_movements", "movement_date", "amount", "credit", {}, []),
         ("bill_withholding_remittances", "remittance_date", "amount", "debit", {}, []),
         ("bg_charges", "charge_date", "total_amount", "debit", {}, bg_bank),

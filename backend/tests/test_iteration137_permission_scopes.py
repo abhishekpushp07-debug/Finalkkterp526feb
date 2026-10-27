@@ -206,7 +206,8 @@ def employee_state(owner_session):
 
 def test_01_route_baseline_matches_reviewed_snapshot_with_no_review_required_in_baseline():
     # Module: static route baseline integrity (exact method/template inventory).
-    assert len(BASELINE) == 649
+    assert len(BASELINE) == 650
+    assert BASELINE['POST /api/source-actions/{module}/{record_id}']['permission'] == 'audit.history.view'
     assert BASELINE['GET /api/global-audit/effects']['permission'] == 'audit.history.view'
     assert all(identity.count(" ") == 1 for identity in BASELINE)
     assert all(not row.get("review_required") for row in BASELINE.values())

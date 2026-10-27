@@ -93,7 +93,9 @@ async def test_01_phase_b_historical_p2_boundary_and_snapshots(sessions_and_ids)
     checks = effects.get("reconciliation", {}).get("checks", [])
     commission_check = next((c for c in checks if "commission" in c.get("key", "") or "commission" in c.get("title", "").lower()), None)
     assert commission_check is not None and commission_check["status"] == "matched"
-    assert all(c["status"] == "matched" for c in checks)
+    assert all(c["status"] == "matched" for c in checks if c["key"] != "p2-source-evidence")
+    # Phase155 distinguishes financial link integrity from unvalidated commercial evidence.
+    assert next(c for c in checks if c["key"] == "p2-source-evidence")["status"] == "unresolved"
 
     bank_feb = _req(
         jo_owner,

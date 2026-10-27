@@ -1,4 +1,10 @@
 {
+  "POST /api/source-actions/{module}/{record_id}": {
+    "kind": "business", "permission": "audit.history.view", "legacy_permissions": [],
+    "module": "audit", "feature": "history", "action": "view",
+    "endpoint": "routers.source_actions.correct_source",
+    "note": "History access is only entry gate. Handler explicitly requires exact source.view + source.edit + all source sites and additional salary.edit for recovery; journal-protected command root."
+  },
   "GET /api/global-audit/effects": {
     "kind": "business",
     "permission": "audit.history.view",

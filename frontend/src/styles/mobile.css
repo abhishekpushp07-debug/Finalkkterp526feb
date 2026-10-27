@@ -529,7 +529,6 @@ html, body, #root {
   
   /* Modal/dialog on mobile — full width */
   [role="dialog"],
-  [data-testid*="modal"],
   .modal-content {
     width: 95vw !important;
     max-width: 95vw !important;

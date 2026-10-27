@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UnresolvedP2Source } from '../components/access/SourceFields';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency, formatDate } from '../services/api';
 import {
@@ -71,7 +72,7 @@ const P2DashboardPage = () => {
             <p className="text-sm text-slate-500">GST bill commission tracking &amp; receivables</p>
           </div>
         </div>
-        <Button onClick={() => navigate('/p2/new')} className="bg-rose-600 hover:bg-rose-700" data-testid="new-deal-btn">
+        <Button disabled onClick={() => navigate('/p2/new')} className="bg-rose-600 hover:bg-rose-700" data-testid="new-deal-btn">
           <Plus className="w-4 h-4 mr-2" />New Deal
         </Button>
       </div>
@@ -107,6 +108,7 @@ const P2DashboardPage = () => {
       )}
 
       {/* Filters */}
+      <UnresolvedP2Source />
       <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-4" data-testid="p2-filters">
         <div>
           <label className="text-xs text-slate-500 block mb-1">Party</label>

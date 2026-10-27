@@ -129,10 +129,16 @@ async def canonical_other_income(
     ]).to_list(1)
     total = agg[0]["total"] if agg else 0
     doc_count = agg[0]["count"] if agg else 0
+    fd_rows = await db.fd_income.aggregate([
+        {"$match": q}, {"$group": {"_id": None, "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+        {"$project": {"_id": 0, "total": 1, "count": 1}}], maxTimeMS=10000).to_list(1)
+    fd_interest = fd_rows[0]["total"] if fd_rows else 0
+    total += fd_interest
     return round(total, 2), {
         "function": "canonical_other_income",
-        "formula": "SUM(other_income.total_amount)",
-        "collection": "other_income",
+        "formula": "SUM(other_income.total_amount) + SUM(fd_income.amount including dated reversals)",
+        "collection": "other_income + fd_income",
+        "fd_actual_interest": round(fd_interest, 2),
         "count": doc_count,
     }
 
@@ -254,7 +260,7 @@ async def canonical_payments(
     elif party_type_filter == "non_supplier":
         q["party_type"] = {"$ne": "supplier"}
     # Exclude dual-write payments (already counted in overhead/interest)
-    q["source_module"] = {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund"]}
+    q["source_module"] = {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]}
     if cost_only:
         q["cost_basis"] = {"$ne": "liability_settlement"}
 
@@ -364,7 +370,7 @@ async def canonical_interest(
     Loan interest accrued.
     READ-ONLY from Loan Module (loans_v2 + loan_schedule_v2).
     DO NOT use interest_entries (orphaned/legacy).
-    Interest is COMPANY-LEVEL cost, not attributed to individual sites.
+    Uses recorded loan site attribution; unassigned legacy cost stays company-level.
     """
     from loan_interest_cost import accrued_loan_cost
     return await accrued_loan_cost(company_id, date_from, date_to, site_ids)
@@ -498,6 +504,16 @@ async def canonical_govt_expense(
 # C11: Overhead (now includes Govt Expense)
 # ──────────────────────────────────────────────────────────────────
 
+async def canonical_fd_loss(company_id, date_from=None, date_to=None, site_ids=None):
+    query = {"company_id": company_id}
+    _sq(query, site_ids)
+    _dq(query, "movement_date", date_from, date_to)
+    rows = await db.fd_cash_movements.aggregate([
+        {"$match": query}, {"$group": {"_id": None, "total": {"$sum": "$principal_loss"}}},
+        {"$project": {"_id": 0, "total": 1}}], maxTimeMS=10000).to_list(1)
+    return round(rows[0]["total"] if rows else 0, 2), {"basis": "dated_explicit_deposit_principal_loss_including_contras_not_principal_cash"}
+
+
 async def canonical_overhead(
     company_id: str,
     date_from: Optional[str] = None,
@@ -511,12 +527,13 @@ async def canonical_overhead(
     p2,    p2_d  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
     bg,    bg_d  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
     ge,    ge_d  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
-    total = round(dk + sal + roz + p2 + bg + ge, 2)
+    fd_loss, _ = await canonical_fd_loss(company_id, date_from, date_to, site_ids)
+    total = round(dk + sal + roz + p2 + bg + ge + fd_loss, 2)
     return total, {
         "function": "canonical_overhead",
         "formula": "dk + salary + roznamcha + p2_commission + bg_charges + govt_expense",
         "breakdown": {"dk": dk, "salary": sal, "roznamcha": roz, "p2_commission": p2,
-                      "bg_charges": bg, "govt_expense": ge},
+                      "bg_charges": bg, "govt_expense": ge, "fd_principal_loss": fd_loss},
         "total": total,
     }
 
@@ -682,7 +699,8 @@ async def canonical_snapshot(
     roz,     d12  = await canonical_roznamcha(company_id, date_from, date_to, site_ids)
     p2,      d13  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
     ge,      d14  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
-    overhead      = round(dk + sal + roz + p2 + bg + ge, 2)
+    fd_loss, d16  = await canonical_fd_loss(company_id, date_from, date_to, site_ids)
+    overhead      = round(dk + sal + roz + p2 + bg + ge + fd_loss, 2)
     gross_profit  = round(eff_rev - bills - nsup_cost - overhead, 2)
     net_profit    = round(total_rev - bills - nsup_cost - overhead - interest, 2)
     outstanding,d15 = await canonical_party_outstanding(company_id, date_from, date_to, site_ids)
@@ -713,6 +731,7 @@ async def canonical_snapshot(
             "roznamcha":        roz,
             "p2_commission":    p2,
             "govt_expense":     ge,
+            "fd_principal_loss": fd_loss,
             "overhead":         overhead,
             "gross_profit":     gross_profit,
             "net_profit":       net_profit,
@@ -731,5 +750,6 @@ async def canonical_snapshot(
             "roznamcha":    d12,
             "p2_commission":d13,
             "govt_expense": d14,
+            "fd_principal_loss": d16,
         },
     }

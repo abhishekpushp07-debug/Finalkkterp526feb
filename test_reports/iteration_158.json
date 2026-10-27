@@ -1,0 +1,38 @@
+{
+  "summary": "Focused backend validation completed for iteration158 scope: added isolated legacy-interest leakage regression tests and executed bounded full suite from iteration157 list with required env flags (WRITE_SETUP=0, WARN_UI_FIXTURE unset, VERIFY_STAFF_EDIT unset).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration157_legacy_interest_scope.py",
+    "/app/test_reports/pytest/iteration158_legacy_interest.xml",
+    "/app/test_reports/pytest/iteration158_full_final.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Verified /app/backend/loan_interest_cost.py legacy query now enforces site filter in both count and lookup pipeline; isolated leak reproduction no longer crosses site scope.",
+    "Verified route baseline contract now expects 650 reviewed routes and passes in bounded suite.",
+    "Existing rollback/fault-injection checks remain explicitly MOCKED where designed (no production behavior claim broadened)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration157_legacy_interest_scope.py",
+    "/app/test_reports/pytest/iteration158_legacy_interest.xml",
+    "/app/test_reports/pytest/iteration158_full_final.xml",
+    "/app/test_reports/iteration_158.json"
+  ],
+  "success_rate": {
+    "backend": "188 passed, 11 skipped (199 collected)",
+    "frontend": "N/A"
+  },
+  "seed_data_creation": "Created isolated TEST157 in-test company/loan/site/schedule fixtures only inside test_iteration157_legacy_interest_scope, then cleanup deleted exact company+foreign fixture rows from companies/sites/loans_v2/loan_schedule_v2.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Bounded suite rerun is green including prior iteration119 P2 cancellation helper fix, iteration155 funded FD closure state, iteration156 permission/source boundary checks, and new iteration157 legacy-interest scoping checks. No app code edits performed.",
+  "rca of the issue": "RCA validated: legacy schedule aggregation previously joined all active legacy loans at company level due missing site clause in lookup/count path, causing unrelated site/unassigned legacy interest leakage into site-filtered profit. Regression tests now assert A=10, B=20, [A,B]=30, company=60, []=0, foreign=0 for both accrued_loan_cost and canonical_interest, plus frozen PHAUD155 direct profit contract (other_income=2, fd_principal_loss=1, interest=0, net=1)."
+}

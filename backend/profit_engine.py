@@ -116,6 +116,7 @@ async def calculate_profit(
             "interest_accrued": interest_accrued,
             "bg_charges": bg_charges,
             "govt_expense": v["govt_expense"],
+            "fd_principal_loss": v["fd_principal_loss"],
             "other_expense": other_expense,
             "total": total_expense,
         },

@@ -1,0 +1,120 @@
+{
+  "story": "PHAUD155",
+  "company_code": "XX0000",
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "write_setup_initialized": true,
+  "tag": "PHAUD155-781725dc",
+  "ids": {
+    "project_id": "bc89baa1-388a-473a-ba18-c89a482be8a4",
+    "site_id": "22c17ebf-82b9-47ce-a060-4cbb7d14a838",
+    "bank_id": "8ebfb947-ab4a-452d-91f1-d8d0acfd5c15",
+    "fd_funded_id": "1d664984-a1b7-4156-8017-63d922dca165",
+    "bg_id": "dff242de-908a-43c1-bccc-286578db8a34",
+    "fd_record_only_id": "2d8c2564-20ea-4b01-822f-2f9f53ff45d6",
+    "loan_id": "e657362c-d696-4fae-966d-c5d728c1f107",
+    "loan_draw_id": "87531c8f-216a-4b3e-9772-0e353070521b",
+    "loan_payment_id": "19bfa22b-7268-460a-a6d5-4f4f17d5372e"
+  },
+  "expected": {
+    "fd_interest_total": 2.0,
+    "fd_principal_loss_total": 1.0,
+    "fd_final_principal_remaining": 0.0,
+    "loan_final_principal": 0.0
+  },
+  "assertions_during_setup": {
+    "release_denied_under_lien_status": 409,
+    "record_only_link_denied_status": 409,
+    "reverse_draw_denied_before_payment_reversal_status": 409,
+    "fd_reclose_status": 503,
+    "fd_reclose_body": "{\"detail\":\"Save failed and was rolled back. No business change was completed.\"}"
+  },
+  "reclose_fix_attempt": {
+    "key": "PHAUD155-781725dc-fd-release-3-indexfix",
+    "reason": "Obsolete per-type fd_one_closure index replaced by unique event/reversal identities; original failed command remains terminal rolled_back",
+    "original_setup_failure_preserved": true,
+    "expected_status": 200,
+    "expected_final_principal": 0
+  },
+  "idempotency_keys": [
+    {
+      "op": "create_project",
+      "key": "PHAUD155-781725dc-project"
+    },
+    {
+      "op": "create_site",
+      "key": "PHAUD155-781725dc-site"
+    },
+    {
+      "op": "create_bank",
+      "key": "PHAUD155-781725dc-bank"
+    },
+    {
+      "op": "create_fd_funded",
+      "key": "PHAUD155-781725dc-fd-funded"
+    },
+    {
+      "op": "create_bg_linked",
+      "key": "PHAUD155-781725dc-bg"
+    },
+    {
+      "op": "fd_release_40",
+      "key": "PHAUD155-781725dc-fd-release-1"
+    },
+    {
+      "op": "bg_change_lien_0",
+      "key": "PHAUD155-781725dc-bg-lien0"
+    },
+    {
+      "op": "fd_release_60",
+      "key": "PHAUD155-781725dc-fd-release-2"
+    },
+    {
+      "op": "fd_reverse_release",
+      "key": "PHAUD155-781725dc-fd-reverse"
+    },
+    {
+      "op": "fd_reclose_60",
+      "key": "PHAUD155-781725dc-fd-release-3"
+    },
+    {
+      "op": "close_bg",
+      "key": "PHAUD155-781725dc-close-bg"
+    },
+    {
+      "op": "create_fd_record_only",
+      "key": "PHAUD155-781725dc-fd-record-only"
+    },
+    {
+      "op": "close_record_only_fd",
+      "key": "PHAUD155-781725dc-close-record-only"
+    },
+    {
+      "op": "create_lender_party",
+      "key": "PHAUD155-781725dc-lender"
+    },
+    {
+      "op": "create_loan",
+      "key": "PHAUD155-781725dc-loan"
+    },
+    {
+      "op": "loan_draw",
+      "key": "PHAUD155-781725dc-loan-draw"
+    },
+    {
+      "op": "loan_payment_40",
+      "key": "PHAUD155-781725dc-loan-pay"
+    },
+    {
+      "op": "loan_reverse_payment",
+      "key": "PHAUD155-781725dc-loan-payment-reversal"
+    },
+    {
+      "op": "loan_reverse_draw",
+      "key": "PHAUD155-781725dc-loan-draw-reversal"
+    },
+    {
+      "op": "loan_close",
+      "key": "PHAUD155-781725dc-loan-close"
+    }
+  ]
+}

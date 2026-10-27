@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UnresolvedP2Source } from '../components/access/SourceFields';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
 import {
@@ -124,7 +125,8 @@ const P2DealFormPage = () => {
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={() => navigate('/p2')}>Cancel</Button>
-          <Button type="submit" disabled={saving} className="bg-rose-600 hover:bg-rose-700" data-testid="submit-btn">
+          <UnresolvedP2Source />
+          <Button type="submit" disabled className="bg-rose-600 hover:bg-rose-700" data-testid="submit-btn">
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}Create Deal
           </Button>
         </div>

@@ -115,6 +115,7 @@ class PaymentRequest(NonNegativeAmounts):
     loan_allocation_interest: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
 
 class ExpenseRequest(NonNegativeAmounts):
+    equipment_id: Optional[str] = None
     expense_date: str
     site_id: str
     category: str
@@ -761,6 +762,8 @@ async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = 
 @router.post("/expenses")
 async def create_expense(request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
     assert_site_access(user, request.site_id)
+    from equipment_sources import equipment_charge_fields
+    equipment_fields = await equipment_charge_fields(request, user)
     # FIX E013: Validate expense amount > 0
     if request.amount <= 0:
         raise HTTPException(400, "Expense amount must be greater than 0")
@@ -785,6 +788,7 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
             raise HTTPException(400, f"Invalid party_id: '{request.party_id}'")
     expense_no = await get_next_number(user["company_id"], "expense", "EXP")
     expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    expense.update(equipment_fields)
     await db.expenses.insert_one(expense)
     await create_audit_log(user["company_id"], "expense", expense["id"], "create", user["id"], user["name"], after_data=expense)
     await on_expense_create(user["company_id"], expense["site_id"], expense["expense_date"], expense.get("amount",0))
@@ -805,10 +809,17 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
     if not before: raise HTTPException(status_code=404, detail="Expense not found")
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
+    from equipment_sources import equipment_charge_fields
+    from source_corrections import recheck_update
+    if before.get("equipment_id") and not request.equipment_id:
+        raise HTTPException(409, "A linked equipment charge cannot silently lose its source reference")
+    equipment_fields = await equipment_charge_fields(request, user)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     update_data = {"expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
-    await db.expenses.update_one({"id": expense_id}, {"$set": update_data})
+    update_data.update(equipment_fields)
+    update_data["checked_status"] = "unchecked"
+    await db.expenses.update_one({"id": expense_id, "company_id": user["company_id"]}, recheck_update(update_data))
     await on_source_change(user["company_id"], "expenses", before, {**before, **update_data})
     await create_audit_log(user["company_id"], "expense", expense_id, "update", user["id"], user["name"], before, {**before, **update_data})
     return {"message": "Expense updated"}

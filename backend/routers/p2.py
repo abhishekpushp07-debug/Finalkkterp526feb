@@ -1,6 +1,6 @@
 """
-P2 Module — Commission paid for purchasing GST bills.
-Deal → Commission (Office Site expense) → Partial Receipts → Dues tracking.
+Legacy P2 historical records. Financial totals are not commercial-source proof.
+Unsupported new financial writes fail closed pending genuine source validation.
 
 Rules:
 - Commission = Office Site expense → company P&L overhead, NOT execution site profit
@@ -16,6 +16,8 @@ import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
 from financial_access import p2_access
+from p2_source_evidence import source_evidence, require_supported_commercial_source
+from source_corrections import SourceCorrection
 
 router = APIRouter(prefix="/api/p2", tags=["P2"], dependencies=[Depends(p2_access)])
 
@@ -92,6 +94,7 @@ async def _recalc_deal(deal_id: str, company_id: str):
 
 @router.post("/deals")
 async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user)):
+    require_supported_commercial_source()
     cid = user["company_id"]
     if req.bill_amount <= 0:
         raise HTTPException(status_code=400, detail="Bill amount must be positive")
@@ -201,6 +204,8 @@ async def list_deals(
 
     total = await db.p2_deals.count_documents(q)
     deals = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).skip((page - 1) * limit).limit(limit).to_list(limit)
+    for deal in deals:
+        deal["source_validation"] = source_evidence(deal)
     return {"deals": deals, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 
 
@@ -213,33 +218,22 @@ async def get_deal(deal_id: str, user: dict = Depends(get_current_user)):
     receipts = await db.p2_receipts.find(
         {"p2_deal_id": deal_id, "company_id": user["company_id"]}, {"_id": 0}
     ).sort("receipt_date", 1).to_list(500)
+    deal["source_validation"] = source_evidence(deal)
     return {"deal": deal, "receipts": receipts}
 
 
 @router.post("/deals/{deal_id}/cancel")
-async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user)):
+async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user), request: Optional[SourceCorrection] = None):
+    if request is None:
+        require_supported_commercial_source()
     cid = user["company_id"]
     deal = await db.p2_deals.find_one({"id": deal_id, "company_id": cid}, {"_id": 0})
     if not deal:
         raise HTTPException(status_code=404, detail="Deal not found")
-    if deal["status"] == "CANCELLED":
-        raise HTTPException(status_code=400, detail="Already cancelled")
-    if await db.p2_receipts.find_one({"company_id": cid, "p2_deal_id": deal_id}, {"_id": 0, "id": 1}):
-        raise HTTPException(409, "A received deal cannot be erased by cancellation; reconcile its original cash sources first")
-    await db.p2_deals.update_one({"id": deal_id}, {"$set": {
-        "status": "CANCELLED", "updated_at": datetime.now(timezone.utc).isoformat()
-    }})
-    # Preserve original records. A dated contra makes cancellation auditable.
-    originals = await db.p2_expenses.find({"p2_deal_id": deal_id, "company_id": cid}, {"_id": 0}).limit(11).to_list(11)
-    if len(originals) > 10:
-        raise HTTPException(409, "Multiple historical adjustments need reviewed reconciliation")
-    for expense in originals:
-        if expense.get("amount", 0) > 0:
-            await db.p2_expenses.insert_one({**expense, "id": str(uuid.uuid4()), "amount": -expense["amount"],
-                "reversal_of": expense["id"], "source": "p2_cancellation", "checked_status": "unchecked",
-                "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()})
-    await create_audit_log(cid, "p2_deal", deal_id, "cancel", user["id"], user["name"])
-    return {"message": "Deal cancelled with preserved sources and an audit-linked contra"}
+    if request.action != "cancel_recorded_posting":
+        raise HTTPException(400, "Use a dated recorded-posting cancellation with reason")
+    from p2_source_evidence import cancel_recorded_posting
+    return await cancel_recorded_posting(deal, request, user)
 
 
 # ═══════════════════════════════════════
@@ -248,6 +242,7 @@ async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user)):
 
 @router.post("/receipts")
 async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_user)):
+    require_supported_commercial_source()
     cid = user["company_id"]
     if req.amount_received <= 0:
         raise HTTPException(status_code=400, detail="Amount must be positive")

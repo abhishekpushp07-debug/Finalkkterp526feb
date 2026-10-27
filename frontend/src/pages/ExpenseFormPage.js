@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { EquipmentChargeField } from '../components/access/SourceFields';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { expenseAPI, bankAPI } from '../services/api';
@@ -44,7 +45,7 @@ const ExpenseFormPage = () => {
         expense_date: e.expense_date || '', site_id: e.site_id || '', category: e.category || '',
         description: e.description || '', party_id: e.party_id || null,
         bank_account_id: e.bank_account_id || '', is_cash: e.is_cash !== false,
-        amount: e.amount || 0, remarks: e.remarks || ''
+        amount: e.amount || 0, remarks: e.remarks || '', equipment_id: e.equipment_id || null
       });
     } catch { toast.error('Failed to load expense'); navigate('/expenses'); }
     finally { setLoadingData(false); }
@@ -79,6 +80,7 @@ const ExpenseFormPage = () => {
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Expense Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <EquipmentChargeField value={formData.equipment_id} onEquipmentChange={value => setFormData(f => ({ ...f, equipment_id: value }))} />
             <div className="space-y-2"><Label>Expense Date *</Label><Input type="date" value={formData.expense_date} onChange={(e) => setFormData({ ...formData, expense_date: e.target.value })} className="input-glossy" required data-testid="expense-date" /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="expense-site"><SelectValue placeholder="Select site" /></SelectTrigger>

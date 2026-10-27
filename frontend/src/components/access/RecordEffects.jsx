@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GitBranch, LockKeyhole } from 'lucide-react';
 import api from '../../services/managedAxios';
 import { LinkReconciliation } from './LinkReconciliation';
+import { SourceCorrections } from './SourceCorrections';
 
 const text = value => value == null ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value);
 const label = key => key.replaceAll('_', ' ');
@@ -29,6 +30,7 @@ export const RecordEffects = ({ module, recordId }) => {
       <Values values={data.source.recorded_values || {}} prefix="record-source-value" />
     </section>
     <LinkReconciliation reconciliation={data.reconciliation} />
+    <SourceCorrections module={module} recordId={recordId} actions={data.actions} />
     <p className="text-xs text-slate-500" data-testid="record-effects-basis">{data.basis}</p>
     {data.groups.map(group => <section className="border-b pb-4 space-y-3" key={group.key} data-testid={`effects-group-${group.key}`}>
       <h2 className="text-base font-semibold">{group.title}</h2>

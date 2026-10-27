@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
+import { EquipmentAssignmentFields } from '../components/access/SourceFields';
 import { 
   Plus, Edit, Search, X, Save, Loader2, Package, Scale, Truck, Users, 
   Folder, Receipt, Wrench, Building2, FileText, RefreshCw, Database
@@ -681,6 +682,8 @@ const EquipmentTab = ({ hasPermission }) => {
                     <span className={`px-2 py-0.5 rounded ${eq.owner_type === 'own' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{eq.owner_type}</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1">₹{eq.hourly_rate}/hr • ₹{eq.daily_rate}/day</p>
+                  <p className="text-xs text-slate-500" data-testid={`equipment-current-site-${eq.id}`}>{eq.current_site_name || 'Unassigned'}</p>
+                  <GlobalHistoryButton module="equipment" recordId={eq.id} testId={`equipment-history-${eq.id}`} />
                 </div>
               </div>
             </div>
@@ -690,6 +693,7 @@ const EquipmentTab = ({ hasPermission }) => {
 
       <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Equipment" palette={PALETTE[0]} size="md" testId="masters-dialog">
           <DialogHeader><DialogTitle>New Equipment</DialogTitle></DialogHeader>
+          <EquipmentAssignmentFields form={form} onAssignmentChange={setForm} />
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="JCB / Excavator" /></div>

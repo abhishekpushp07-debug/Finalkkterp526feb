@@ -23,7 +23,7 @@ async def check_expected_links(user, module, source, deleted=False):
                             source.get("paid_amount", 0), ["finance.salary"])
         if source.get("financial_contract_version") == 2:
             await checks.amount("salary-recovery", "Recorded advance recovery", "staff_advance_settlements",
-                                {"salary_slip_id": sid, "settlement_type": "salary_recovery"}, "amount",
+                                {"salary_slip_id": sid, "settlement_type": {"$in": ["salary_recovery", "salary_recovery_reversal"]}}, "amount",
                                 source.get("advance_recovery_amount", 0), ["finance.advance"])
             await checks.mirrors("salary-cash", "Payroll cash postings", "salary_payments", {"slip_id": sid},
                                  "payments", "source_salary_payment_id", "source_payment_id", ["finance.payment"],
@@ -39,16 +39,28 @@ async def check_expected_links(user, module, source, deleted=False):
                             {"id": source.get("source_payment_id"), "source_staff_advance_id": sid}, ["finance.payment"])
         await checks.amount("advance-settlement", "Recorded advance settlement", "staff_advance_settlements",
                             {"advance_id": sid}, "amount", source.get("settled_amount", 0), ["finance.advance"])
-    elif module == "fd_master" and (source.get("closure_cash_id") or source.get("close_date")):
+        await checks.mirrors("advance-refund-cash", "Advance refund / reversal cash", "staff_advance_settlements",
+                             {"advance_id": sid, "settlement_type": {"$in": ["cash_refund", "bank_refund", "cash_refund_reversal", "bank_refund_reversal"]}},
+                             "payments", "source_advance_settlement_id", "source_payment_id", ["finance.payment"],
+                             [("advance_id", "source_staff_advance_id"), ("settlement_date", "payment_date"), ("bank_account_id", "bank_account_id")], signed_amount=-1)
+    elif module == "fd_master":
         await checks.amount("fd-closure", "FD closure bank receipt", "fd_cash_movements", {"fd_id": sid}, "amount",
                             source.get("amount_received", source.get("maturity_received", 0)), ["finance.fd_bg"])
-        await checks.exists("fd-closure-link", "FD closure link", "fd_cash_movements",
-                            {"fd_id": sid, "id": source.get("closure_cash_id")}, ["finance.fd_bg"])
+        await checks.amount("fd-interest", "Actual FD interest postings", "fd_income", {"fd_id": sid}, "amount",
+                            source.get("interest_earned", 0), ["finance.fd_bg"])
+        await checks.mirrors("fd-interest-sources", "Dated FD interest source links", "fd_cash_movements",
+                             {"fd_id": sid, "interest_received": {"$ne": 0}}, "fd_income", "source_cash_movement_id", None, ["finance.fd_bg"],
+                             [("fd_id", "fd_id"), ("interest_received", "amount"), ("movement_date", "income_date")])
+        if source.get("closure_cash_id"):
+            await checks.exists("fd-closure-link", "FD closure link", "fd_cash_movements",
+                                {"fd_id": sid, "id": source["closure_cash_id"]}, ["finance.fd_bg"])
     elif module == "govt_receipts" and source.get("receipt_contract_version") == 2:
         await checks.mirrors("receipt-events", "Receipt settlement postings", "govt_receipt_events", {"receipt_id": sid},
                              "govt_receipts", "source_event_id", "mirror_receipt_id", ["finance.receipt"],
                              [("receipt_id", "source_receipt_id"), ("cash_amount", "net_amount"), ("date", "receipt_date")])
     elif module == "p2_deals":
+        checks.checks.append({"key": "p2-source-evidence", "title": "Underlying commercial source", "status": "unresolved",
+                             "message": "Source unresolved: recorded totals or financial closure are not proof of a genuine underlying transaction."})
         await checks.amount("p2-receipts", "Recorded net collections", "p2_receipts", {"p2_deal_id": sid},
                             "amount_received", source.get("received_total", 0), ["finance.p2"])
         commission = source.get("commission_amount", 0)
@@ -57,4 +69,11 @@ async def check_expected_links(user, module, source, deleted=False):
         if commission:
             await checks.exists("p2-original", "Original commission posting", "p2_expenses",
                                 {"p2_deal_id": sid, "amount": {"$gt": 0}}, ["finance.p2"])
+    elif module == "expenses" and source.get("equipment_id"):
+        await checks.exists("equipment-assignment", "Dated equipment assignment source", "equipment_assignments",
+                            {"equipment_id": source["equipment_id"], "id": source.get("equipment_assignment_id"),
+                             "site_id": source["site_id"], "effective_date": {"$lte": source["expense_date"]}}, ["masters.equipment"])
+    elif module == "loans_v2":
+        checks.checks.append({"key": "legacy-loan-opening", "title": "Legacy opening source", "status": "unresolved",
+                             "message": "Recorded legacy balance retained; dated draw/interest correction needs reviewed opening sources. No cash movement inferred."})
     return checks.response()
